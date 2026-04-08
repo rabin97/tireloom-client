@@ -11,8 +11,7 @@ export const ROLE_OPTIONS = [
     title: "Build a profile that carries trust",
     description:
       "For creators who need a serious professional identity, media kit, verified metrics, and campaign-ready visibility.",
-    accent:
-      "from-cyan-300/25 via-blue-400/15 to-teal-300/20 border-cyan-400/20",
+    accent: "from-cyan-100 via-white to-sky-50",
   },
   {
     value: "BRAND" as const,
@@ -21,8 +20,7 @@ export const ROLE_OPTIONS = [
     title: "Run creator programs with structure",
     description:
       "For brands that need campaigns, creator targeting, approvals, payments, analytics, and team-ready workspaces.",
-    accent:
-      "from-amber-300/25 via-orange-300/15 to-yellow-300/20 border-amber-400/20",
+    accent: "from-amber-50 via-white to-orange-50",
   },
   {
     value: "AGENCY" as const,
@@ -31,8 +29,7 @@ export const ROLE_OPTIONS = [
     title: "Operate both talent and client-side workflows",
     description:
       "For agencies managing creators and brands with shared workspaces, service visibility, and relationship context.",
-    accent:
-      "from-fuchsia-300/20 via-violet-300/15 to-indigo-300/20 border-fuchsia-400/20",
+    accent: "from-fuchsia-50 via-white to-violet-100",
   },
 ] as const;
 
