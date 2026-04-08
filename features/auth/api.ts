@@ -1,0 +1,126 @@
+import { API_BASE_URL } from "@/features/auth/constants";
+import type {
+  ApiEnvelope,
+  ApiErrorShape,
+  AuthSession,
+  CurrentUser,
+  CreatorOnboardingResult,
+  OrganizationOnboardingResult,
+  RegisterResult,
+} from "@/features/auth/types";
+
+type RequestOptions = RequestInit & {
+  token?: string;
+  unwrapEnvelope?: boolean;
+};
+
+export class ApiError extends Error {
+  statusCode: number;
+  fieldErrors?: Record<string, string>;
+
+  constructor({ message, statusCode, fieldErrors }: ApiErrorShape) {
+    super(message);
+    this.name = "ApiError";
+    this.statusCode = statusCode;
+    this.fieldErrors = fieldErrors;
+  }
+}
+
+async function request<T>(path: string, options: RequestOptions = {}) {
+  const { token, unwrapEnvelope = true, headers, ...rest } = options;
+
+  const response = await fetch(`${API_BASE_URL}${path}`, {
+    ...rest,
+    cache: "no-store",
+    headers: {
+      "Content-Type": "application/json",
+      ...(token ? { Authorization: `Bearer ${token}` } : {}),
+      ...headers,
+    },
+  });
+
+  const payload = (await response.json().catch(() => null)) as
+    | ApiEnvelope<T>
+    | T
+    | null;
+
+  if (!response.ok) {
+    const envelope = payload as ApiEnvelope<unknown> | null;
+
+    throw new ApiError({
+      statusCode: response.status,
+      message:
+        envelope?.message ||
+        response.statusText ||
+        "Something went wrong while talking to the server.",
+      fieldErrors: envelope?.errors ?? undefined,
+    });
+  }
+
+  if (!unwrapEnvelope) {
+    return payload as T;
+  }
+
+  return (payload as ApiEnvelope<T>).data as T;
+}
+
+export function registerUser(payload: {
+  firstName: string;
+  lastName: string;
+  email: string;
+  username: string;
+  password: string;
+  systemRole: string;
+  acceptTermsAndConditions: boolean;
+}) {
+  return request<RegisterResult>("/user/register", {
+    method: "POST",
+    body: JSON.stringify(payload),
+  });
+}
+
+export function signIn(payload: {
+  email: string;
+  password: string;
+  role: string;
+}) {
+  return request<AuthSession>("/auth/sign-in", {
+    method: "POST",
+    body: JSON.stringify(payload),
+    unwrapEnvelope: false,
+  });
+}
+
+export function fetchCurrentUser(token: string) {
+  return request<CurrentUser>("/user/me", {
+    method: "GET",
+    token,
+  });
+}
+
+export function onboardCreator(
+  token: string,
+  payload: Record<string, unknown>,
+) {
+  return request<CreatorOnboardingResult>("/user/onboard/creator", {
+    method: "PUT",
+    token,
+    body: JSON.stringify(payload),
+  });
+}
+
+export function onboardBrand(token: string, payload: Record<string, unknown>) {
+  return request<OrganizationOnboardingResult>("/user/onboard/brand", {
+    method: "PUT",
+    token,
+    body: JSON.stringify(payload),
+  });
+}
+
+export function onboardAgency(token: string, payload: Record<string, unknown>) {
+  return request<OrganizationOnboardingResult>("/user/onboard/agency", {
+    method: "PUT",
+    token,
+    body: JSON.stringify(payload),
+  });
+}

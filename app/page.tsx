@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import type { LucideIcon } from "lucide-react";
 import {
@@ -52,6 +53,7 @@ const creatorCategories = [
     icon: Sparkles,
     chips: ["Verified reach", "Tier gating", "Brand invites"],
     className: "lg:col-span-4",
+    compact: true,
     accentClass:
       "from-sky-200/45 via-white/90 to-cyan-100/40 text-slate-900",
   },
@@ -61,6 +63,7 @@ const creatorCategories = [
     icon: PenSquare,
     chips: ["Brief tracking", "Revisions", "Editorial workflow"],
     className: "lg:col-span-3",
+    compact: true,
     accentClass:
       "from-orange-200/45 via-white/90 to-yellow-100/40 text-slate-900",
   },
@@ -70,6 +73,7 @@ const creatorCategories = [
     icon: Mic,
     chips: ["Episode slots", "Audience geo", "Performance reports"],
     className: "lg:col-span-3",
+    compact: true,
     accentClass:
       "from-emerald-200/45 via-white/90 to-teal-100/40 text-slate-900",
   },
@@ -79,6 +83,7 @@ const creatorCategories = [
     icon: Video,
     chips: ["Reels", "UGC", "Publishing windows"],
     className: "lg:col-span-4",
+    compact: true,
     accentClass:
       "from-fuchsia-200/35 via-white/90 to-pink-100/35 text-slate-900",
   },
@@ -223,33 +228,43 @@ type CardItem = {
   chips: string[];
   className: string;
   accentClass: string;
+  compact?: boolean;
 };
 
 function CreatorCard({ item }: { item: CardItem }) {
   const Icon = item.icon;
+  const chips = item.compact ? item.chips.slice(0, 2) : item.chips;
 
   return (
     <article
-      className={`group relative overflow-hidden rounded-[1.75rem] border border-white/10 bg-gradient-to-br ${item.accentClass} p-5 shadow-[0_18px_60px_rgba(15,23,42,0.18)] transition-transform duration-300 hover:-translate-y-1 ${item.className}`}
+      className={`group relative overflow-hidden rounded-[1.75rem] border border-white/70 bg-gradient-to-br ${item.accentClass} p-4 shadow-[0_18px_60px_rgba(15,23,42,0.12)] transition-transform duration-300 hover:-translate-y-1 sm:p-5 ${item.className}`}
     >
       <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(255,255,255,0.45),transparent_35%)] opacity-70" />
-      <div className="relative flex h-full flex-col justify-between gap-8">
-        <div className="space-y-4">
-          <div className="inline-flex rounded-full bg-slate-950/8 p-3 text-slate-900 ring-1 ring-slate-950/10">
+      <div className="relative flex h-full flex-col gap-5">
+        <div className="space-y-3">
+          <div className="inline-flex rounded-full bg-slate-950/8 p-3 text-slate-900 ring-1 ring-slate-950/10 backdrop-blur-sm">
             <Icon className="size-5" />
           </div>
           <div className="space-y-2">
-            <h3 className="font-heading text-xl font-semibold">{item.title}</h3>
-            <p className="max-w-sm text-sm leading-6 text-slate-700">
+            <h3 className="font-heading text-[1.9rem] font-semibold leading-none tracking-[-0.03em] text-slate-950">
+              {item.title}
+            </h3>
+            <p
+              className={`text-slate-700 ${
+                item.compact
+                  ? "max-w-[18rem] text-[0.95rem] leading-6 line-clamp-4"
+                  : "max-w-sm text-[1.02rem] leading-7"
+              }`}
+            >
               {item.subtitle}
             </p>
           </div>
         </div>
-        <div className="flex flex-wrap gap-2">
-          {item.chips.map((chip) => (
+        <div className="mt-auto flex flex-wrap gap-2">
+          {chips.map((chip) => (
             <span
               key={chip}
-              className="rounded-full bg-white/80 px-3 py-1 text-xs font-medium text-slate-700 ring-1 ring-slate-950/8"
+              className="rounded-full bg-white/85 px-3 py-1 text-xs font-medium text-slate-700 ring-1 ring-slate-950/8 backdrop-blur-sm"
             >
               {chip}
             </span>
@@ -299,13 +314,13 @@ export default function Home() {
               variant="ghost"
               className="rounded-full border border-white/10 bg-white/5 px-5 text-white hover:bg-white/10 hover:text-white"
             >
-              <a href="#faq">Talk to sales</a>
+              <Link href="/login">Login</Link>
             </Button>
             <Button
               asChild
               className="animate-pulse-glow rounded-full bg-white px-5 text-slate-950 hover:bg-slate-100"
             >
-              <a href="#cta">Book a demo</a>
+              <Link href="/register">Create account</Link>
             </Button>
           </div>
         </div>
@@ -313,159 +328,164 @@ export default function Home() {
 
       <section className="relative">
         <div className="mx-auto flex w-full max-w-7xl flex-col gap-16 px-6 pb-20 pt-16 lg:px-8 lg:pb-28 lg:pt-24">
-          <div className="grid gap-14 lg:grid-cols-[1.05fr_0.95fr] lg:items-center">
-            <div className="space-y-8">
-              <div className="inline-flex items-center gap-2 rounded-full border border-cyan-400/20 bg-cyan-400/10 px-4 py-2 text-sm text-cyan-100">
-                <Sparkles className="size-4" />
-                Identity-first infrastructure for creator platforms
-              </div>
+          <div className="dark-panel relative overflow-hidden rounded-[2.75rem] border border-white/10 px-6 py-8 soft-ring lg:px-10 lg:py-10">
+            <div className="grid-surface absolute inset-0 opacity-15" />
+            <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_left,rgba(56,189,248,0.18),transparent_26%),radial-gradient(circle_at_86%_18%,rgba(251,191,36,0.1),transparent_18%),linear-gradient(180deg,rgba(255,255,255,0.05),transparent_38%)]" />
+            <div className="relative grid gap-14 lg:grid-cols-[1.05fr_0.95fr] lg:items-center">
+              <div className="space-y-8">
+                <div className="inline-flex items-center gap-2 rounded-full border border-cyan-400/20 bg-cyan-400/10 px-4 py-2 text-sm text-cyan-100">
+                  <Sparkles className="size-4" />
+                  Identity-first infrastructure for creator platforms
+                </div>
 
-              <div className="space-y-6">
-                <h1 className="font-heading max-w-3xl text-5xl font-semibold tracking-[-0.04em] text-white sm:text-6xl lg:text-7xl">
-                  Launch a creator commerce platform that feels trusted on day one.
-                </h1>
-                <p className="max-w-2xl text-lg leading-8 text-slate-300 sm:text-xl">
-                  Fosstar brings together creator profiles, verification, workspaces,
-                  campaigns, deals, messaging, payments, and reporting so brands,
-                  agencies, and creators can operate in one system.
-                </p>
-              </div>
+                <div className="space-y-6">
+                  <h1 className="font-heading max-w-3xl text-5xl font-semibold tracking-[-0.04em] text-white sm:text-6xl lg:text-7xl">
+                    Launch a creator commerce platform that feels trusted on day one.
+                  </h1>
+                  <p className="max-w-2xl text-lg leading-8 text-slate-200 sm:text-xl">
+                    Fosstar brings together creator profiles, verification, workspaces,
+                    campaigns, deals, messaging, payments, and reporting so brands,
+                    agencies, and creators can operate in one system.
+                  </p>
+                </div>
 
-              <div className="flex flex-col gap-3 sm:flex-row">
+                <div className="flex flex-col gap-3 sm:flex-row">
                 <Button
                   asChild
                   size="lg"
                   className="h-12 rounded-full bg-cyan-300 px-6 text-base font-semibold text-slate-950 hover:bg-cyan-200"
                 >
-                  <a href="#cta">
+                  <Link href="/register">
                     Start the platform story
                     <ArrowRight className="size-4" />
-                  </a>
+                  </Link>
                 </Button>
-                <Button
-                  asChild
-                  size="lg"
-                  variant="outline"
-                  className="h-12 rounded-full border-white/20 bg-white/5 px-6 text-base text-white hover:bg-white/10 hover:text-white"
-                >
-                  <a href="#platform">Explore the workflow</a>
-                </Button>
-              </div>
-
-              <div className="grid gap-4 pt-2 sm:grid-cols-3">
-                {trustStats.map((stat) => (
-                  <div
-                    key={stat.value}
-                    className="rounded-3xl border border-white/10 bg-white/5 p-4 text-white backdrop-blur"
+                  <Button
+                    asChild
+                    size="lg"
+                    variant="outline"
+                    className="h-12 rounded-full border-white/20 bg-white/8 px-6 text-base text-white hover:bg-white/14 hover:text-white"
                   >
-                    <p className="font-heading text-lg font-semibold">{stat.value}</p>
-                    <p className="mt-2 text-sm leading-6 text-slate-300">
-                      {stat.label}
-                    </p>
-                  </div>
-                ))}
-              </div>
-            </div>
+                    <a href="#platform">Explore the workflow</a>
+                  </Button>
+                </div>
 
-            <div className="relative">
-              <div className="dark-panel grid-surface relative overflow-hidden rounded-[2rem] border border-white/10 p-5 text-white soft-ring">
-                <div className="absolute -left-10 top-10 size-28 rounded-full bg-cyan-300/15 blur-3xl" />
-                <div className="absolute bottom-0 right-0 size-40 rounded-full bg-amber-300/10 blur-3xl" />
-
-                <div className="grid gap-4 md:grid-cols-2">
-                  <div className="glass-panel rounded-[1.5rem] border border-white/60 p-5 text-slate-900 md:col-span-2">
-                    <div className="flex items-start justify-between gap-4">
-                      <div>
-                        <p className="text-sm font-medium text-slate-500">
-                          Launch control
-                        </p>
-                        <h2 className="font-heading mt-2 text-2xl font-semibold">
-                          Everything your backend already models, turned into a sellable product story.
-                        </h2>
-                      </div>
-                      <BadgeCheck className="mt-1 size-6 text-cyan-600" />
-                    </div>
-                    <div className="mt-6 grid gap-3 sm:grid-cols-3">
-                      <div className="rounded-2xl bg-slate-950 px-4 py-3 text-white">
-                        <p className="text-xs uppercase tracking-[0.2em] text-slate-400">
-                          Trust
-                        </p>
-                        <p className="mt-2 text-sm font-medium">
-                          verified socials, badges, tiers
-                        </p>
-                      </div>
-                      <div className="rounded-2xl bg-white px-4 py-3 ring-1 ring-slate-200">
-                        <p className="text-xs uppercase tracking-[0.2em] text-slate-500">
-                          Ops
-                        </p>
-                        <p className="mt-2 text-sm font-medium text-slate-800">
-                          workspaces, roles, approvals
-                        </p>
-                      </div>
-                      <div className="rounded-2xl bg-cyan-50 px-4 py-3 ring-1 ring-cyan-100">
-                        <p className="text-xs uppercase tracking-[0.2em] text-cyan-700">
-                          Revenue
-                        </p>
-                        <p className="mt-2 text-sm font-medium text-slate-800">
-                          deals, payments, reporting
-                        </p>
-                      </div>
-                    </div>
-                  </div>
-
-                  <div className="animate-float rounded-[1.5rem] border border-white/12 bg-white/6 p-5 backdrop-blur-sm">
-                    <p className="text-xs uppercase tracking-[0.2em] text-cyan-200">
-                      Creator card
-                    </p>
-                    <div className="mt-4 flex items-start gap-3">
-                      <div className="flex size-12 items-center justify-center rounded-2xl bg-gradient-to-br from-cyan-300 to-blue-500 text-sm font-semibold text-slate-950">
-                        AR
-                      </div>
-                      <div>
-                        <p className="font-heading text-lg font-semibold">
-                          Aisha Rao
-                        </p>
-                        <p className="text-sm text-slate-300">
-                          Tech educator • Trusted tier
-                        </p>
-                      </div>
-                    </div>
-                    <div className="mt-5 grid grid-cols-2 gap-3 text-sm">
-                      <div className="rounded-2xl bg-white/8 p-3">
-                        <p className="text-slate-400">Reach</p>
-                        <p className="mt-1 font-semibold text-white">2.4M</p>
-                      </div>
-                      <div className="rounded-2xl bg-white/8 p-3">
-                        <p className="text-slate-400">Rating</p>
-                        <p className="mt-1 font-semibold text-white">4.9 / 5</p>
-                      </div>
-                    </div>
-                  </div>
-
-                  <div className="animate-float-delayed rounded-[1.5rem] border border-white/12 bg-slate-950/55 p-5 backdrop-blur-sm">
-                    <p className="text-xs uppercase tracking-[0.2em] text-amber-200">
-                      Brand workspace
-                    </p>
-                    <div className="mt-4 flex items-center justify-between">
-                      <p className="font-heading text-lg font-semibold">
-                        Spring launch campaign
+                <div className="grid gap-4 pt-2 sm:grid-cols-3">
+                  {trustStats.map((stat) => (
+                    <div
+                      key={stat.value}
+                      className="rounded-3xl border border-white/12 bg-slate-950/22 p-4 text-white backdrop-blur-md"
+                    >
+                      <p className="font-heading text-lg font-semibold">{stat.value}</p>
+                      <p className="mt-2 text-sm leading-6 text-slate-200">
+                        {stat.label}
                       </p>
-                      <span className="rounded-full bg-emerald-300/15 px-3 py-1 text-xs text-emerald-200">
-                        12 shortlisted
-                      </span>
                     </div>
-                    <ul className="mt-4 space-y-3 text-sm text-slate-300">
-                      {[
-                        "Invite creators by tier and niche",
-                        "Track approvals and revisions",
-                        "Review payments and reports",
-                      ].map((item) => (
-                        <li key={item} className="flex items-center gap-2">
-                          <CheckCircle2 className="size-4 text-cyan-300" />
-                          {item}
-                        </li>
-                      ))}
-                    </ul>
+                  ))}
+                </div>
+              </div>
+
+              <div className="relative">
+                <div className="dark-panel relative overflow-hidden rounded-[2rem] border border-white/10 p-5 text-white soft-ring">
+                  <div className="grid-surface absolute inset-0 opacity-25" />
+                  <div className="absolute -left-10 top-10 size-28 rounded-full bg-cyan-300/15 blur-3xl" />
+                  <div className="absolute bottom-0 right-0 size-40 rounded-full bg-amber-300/10 blur-3xl" />
+
+                  <div className="grid gap-4 md:grid-cols-2">
+                    <div className="glass-panel rounded-[1.5rem] border border-white/60 p-5 text-slate-900 md:col-span-2">
+                      <div className="flex items-start justify-between gap-4">
+                        <div>
+                          <p className="text-sm font-medium text-slate-500">
+                            Launch control
+                          </p>
+                          <h2 className="font-heading mt-2 text-2xl font-semibold">
+                            Everything your backend already models, turned into a sellable product story.
+                          </h2>
+                        </div>
+                        <BadgeCheck className="mt-1 size-6 text-cyan-600" />
+                      </div>
+                      <div className="mt-6 grid gap-3 sm:grid-cols-3">
+                        <div className="rounded-2xl bg-slate-950 px-4 py-3 text-white">
+                          <p className="text-xs uppercase tracking-[0.2em] text-slate-400">
+                            Trust
+                          </p>
+                          <p className="mt-2 text-sm font-medium">
+                            verified socials, badges, tiers
+                          </p>
+                        </div>
+                        <div className="rounded-2xl bg-white px-4 py-3 ring-1 ring-slate-200">
+                          <p className="text-xs uppercase tracking-[0.2em] text-slate-500">
+                            Ops
+                          </p>
+                          <p className="mt-2 text-sm font-medium text-slate-800">
+                            workspaces, roles, approvals
+                          </p>
+                        </div>
+                        <div className="rounded-2xl bg-cyan-50 px-4 py-3 ring-1 ring-cyan-100">
+                          <p className="text-xs uppercase tracking-[0.2em] text-cyan-700">
+                            Revenue
+                          </p>
+                          <p className="mt-2 text-sm font-medium text-slate-800">
+                            deals, payments, reporting
+                          </p>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="animate-float rounded-[1.5rem] border border-white/12 bg-white/6 p-5 backdrop-blur-sm">
+                      <p className="text-xs uppercase tracking-[0.2em] text-cyan-200">
+                        Creator card
+                      </p>
+                      <div className="mt-4 flex items-start gap-3">
+                        <div className="flex size-12 items-center justify-center rounded-2xl bg-gradient-to-br from-cyan-300 to-blue-500 text-sm font-semibold text-slate-950">
+                          AR
+                        </div>
+                        <div>
+                          <p className="font-heading text-lg font-semibold">
+                            Aisha Rao
+                          </p>
+                          <p className="text-sm text-slate-300">
+                            Tech educator • Trusted tier
+                          </p>
+                        </div>
+                      </div>
+                      <div className="mt-5 grid grid-cols-2 gap-3 text-sm">
+                        <div className="rounded-2xl bg-white/8 p-3">
+                          <p className="text-slate-400">Reach</p>
+                          <p className="mt-1 font-semibold text-white">2.4M</p>
+                        </div>
+                        <div className="rounded-2xl bg-white/8 p-3">
+                          <p className="text-slate-400">Rating</p>
+                          <p className="mt-1 font-semibold text-white">4.9 / 5</p>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="animate-float-delayed rounded-[1.5rem] border border-white/12 bg-slate-950/55 p-5 backdrop-blur-sm">
+                      <p className="text-xs uppercase tracking-[0.2em] text-amber-200">
+                        Brand workspace
+                      </p>
+                      <div className="mt-4 flex items-center justify-between">
+                        <p className="font-heading text-lg font-semibold">
+                          Spring launch campaign
+                        </p>
+                        <span className="rounded-full bg-emerald-300/15 px-3 py-1 text-xs text-emerald-200">
+                          12 shortlisted
+                        </span>
+                      </div>
+                      <ul className="mt-4 space-y-3 text-sm text-slate-300">
+                        {[
+                          "Invite creators by tier and niche",
+                          "Track approvals and revisions",
+                          "Review payments and reports",
+                        ].map((item) => (
+                          <li key={item} className="flex items-center gap-2">
+                            <CheckCircle2 className="size-4 text-cyan-300" />
+                            {item}
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
                   </div>
                 </div>
               </div>
@@ -503,20 +523,21 @@ export default function Home() {
 
       <section id="creators" className="relative pb-20 lg:pb-28">
         <div className="mx-auto w-full max-w-7xl px-6 lg:px-8">
-          <div className="dark-panel grid-surface relative overflow-hidden rounded-[2.5rem] border border-white/10 px-6 py-8 text-white lg:px-10 lg:py-10">
-            <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_left,rgba(56,189,248,0.16),transparent_24%),radial-gradient(circle_at_bottom_right,rgba(251,191,36,0.12),transparent_20%)]" />
-            <div className="relative grid gap-10 lg:grid-cols-[0.88fr_1.12fr]">
+          <div className="relative overflow-hidden rounded-[2.5rem] border border-slate-200/80 bg-[linear-gradient(180deg,rgba(255,255,255,0.94),rgba(247,250,252,0.98))] px-6 py-8 text-slate-900 shadow-[0_24px_80px_rgba(15,23,42,0.08)] lg:px-10 lg:py-10">
+            <div className="grid-surface absolute inset-0 opacity-50" />
+            <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_left,rgba(125,211,252,0.2),transparent_28%),radial-gradient(circle_at_85%_15%,rgba(253,224,71,0.18),transparent_24%),radial-gradient(circle_at_bottom_right,rgba(147,197,253,0.18),transparent_26%)]" />
+            <div className="relative grid gap-10 lg:grid-cols-[0.84fr_1.16fr]">
               <div className="flex flex-col justify-between gap-8">
                 <div className="space-y-5">
-                  <span className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/6 px-4 py-2 text-sm text-cyan-100">
+                  <span className="inline-flex items-center gap-2 rounded-full border border-cyan-200 bg-white/80 px-4 py-2 text-sm text-cyan-700 shadow-sm">
                     <Sparkles className="size-4" />
                     Creator categories that feel curated
                   </span>
                   <div className="space-y-4">
-                    <h2 className="font-heading text-4xl font-semibold tracking-[-0.03em] sm:text-5xl">
+                    <h2 className="font-heading max-w-2xl text-4xl font-semibold tracking-[-0.03em] text-slate-950 sm:text-5xl">
                       From photographers to podcasters, every creator type gets a home.
                     </h2>
-                    <p className="max-w-xl text-base leading-7 text-slate-300">
+                    <p className="max-w-xl text-base leading-7 text-slate-600">
                       The backend already supports identity, trust, deliverables,
                       reviews, media kits, campaigns, and social analytics. This
                       section translates that power into a visual story buyers can
@@ -526,18 +547,22 @@ export default function Home() {
                 </div>
 
                 <div className="grid gap-4 sm:grid-cols-2">
-                  <div className="rounded-[1.5rem] border border-white/10 bg-white/6 p-5">
-                    <p className="text-sm text-slate-300">Category coverage</p>
-                    <p className="font-heading mt-2 text-4xl font-semibold">12+</p>
-                    <p className="mt-2 text-sm leading-6 text-slate-400">
+                  <div className="rounded-[1.5rem] border border-white/80 bg-white/75 p-5 shadow-[0_12px_36px_rgba(15,23,42,0.05)] backdrop-blur-sm">
+                    <p className="text-sm text-slate-500">Category coverage</p>
+                    <p className="font-heading mt-2 text-4xl font-semibold text-slate-950">
+                      12+
+                    </p>
+                    <p className="mt-2 text-sm leading-6 text-slate-600">
                       Visual creators, editorial talent, educators, streamers, UGC
                       specialists, and agencies.
                     </p>
                   </div>
-                  <div className="rounded-[1.5rem] border border-white/10 bg-white/6 p-5">
-                    <p className="text-sm text-slate-300">Trust built in</p>
-                    <p className="font-heading mt-2 text-4xl font-semibold">1 layer</p>
-                    <p className="mt-2 text-sm leading-6 text-slate-400">
+                  <div className="rounded-[1.5rem] border border-white/80 bg-white/75 p-5 shadow-[0_12px_36px_rgba(15,23,42,0.05)] backdrop-blur-sm">
+                    <p className="text-sm text-slate-500">Trust built in</p>
+                    <p className="font-heading mt-2 text-4xl font-semibold text-slate-950">
+                      1 layer
+                    </p>
+                    <p className="mt-2 text-sm leading-6 text-slate-600">
                       Verification, reviews, tiers, and performance reporting woven
                       into discovery.
                     </p>
@@ -545,7 +570,7 @@ export default function Home() {
                 </div>
               </div>
 
-              <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-12 lg:auto-rows-[11.25rem]">
+              <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-12 lg:auto-rows-[13rem]">
                 {creatorCategories.map((item) => (
                   <CreatorCard key={item.title} item={item} />
                 ))}

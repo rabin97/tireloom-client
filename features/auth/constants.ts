@@ -1,0 +1,159 @@
+export const API_BASE_URL =
+  process.env.NEXT_PUBLIC_API_BASE_URL ?? "http://localhost:8000/api/v1";
+
+export const SYSTEM_ROLES = ["CREATOR", "BRAND", "AGENCY"] as const;
+
+export const ROLE_OPTIONS = [
+  {
+    value: "CREATOR" as const,
+    label: "Creator",
+    shortLabel: "Creator",
+    title: "Build a profile that carries trust",
+    description:
+      "For creators who need a serious professional identity, media kit, verified metrics, and campaign-ready visibility.",
+    accent:
+      "from-cyan-300/25 via-blue-400/15 to-teal-300/20 border-cyan-400/20",
+  },
+  {
+    value: "BRAND" as const,
+    label: "Brand",
+    shortLabel: "Brand",
+    title: "Run creator programs with structure",
+    description:
+      "For brands that need campaigns, creator targeting, approvals, payments, analytics, and team-ready workspaces.",
+    accent:
+      "from-amber-300/25 via-orange-300/15 to-yellow-300/20 border-amber-400/20",
+  },
+  {
+    value: "AGENCY" as const,
+    label: "Agency",
+    shortLabel: "Agency",
+    title: "Operate both talent and client-side workflows",
+    description:
+      "For agencies managing creators and brands with shared workspaces, service visibility, and relationship context.",
+    accent:
+      "from-fuchsia-300/20 via-violet-300/15 to-indigo-300/20 border-fuchsia-400/20",
+  },
+] as const;
+
+export const CONTENT_CATEGORIES = [
+  "FASHION",
+  "BEAUTY",
+  "TECH",
+  "GAMING",
+  "FOOD",
+  "TRAVEL",
+  "FITNESS",
+  "HEALTH",
+  "LIFESTYLE",
+  "FINANCE",
+  "EDUCATION",
+  "PARENTING",
+  "PETS",
+  "SPORTS",
+  "MUSIC",
+  "ART",
+  "COMEDY",
+  "NEWS",
+  "POLITICS",
+  "SUSTAINABILITY",
+  "AUTOMOTIVE",
+  "REAL_ESTATE",
+  "CRYPTO",
+  "DIY",
+  "BUSINESS",
+  "SAAS",
+  "STARTUP",
+  "OTHER",
+] as const;
+
+export const MEDIA_TYPES = [
+  "IMAGE",
+  "VIDEO",
+  "REEL",
+  "STORY",
+  "PODCAST_EPISODE",
+  "BLOG_POST",
+  "TWEET",
+  "CAROUSEL",
+  "LIVE_STREAM",
+  "NEWSLETTER",
+  "OTHER",
+] as const;
+
+export const PLATFORM_TYPES = [
+  "INSTAGRAM",
+  "YOUTUBE",
+  "TIKTOK",
+  "TWITTER_X",
+  "FACEBOOK",
+  "LINKEDIN",
+  "PINTEREST",
+  "SNAPCHAT",
+  "TWITCH",
+  "PODCAST",
+  "BLOG",
+  "SUBSTACK",
+  "BEEHIIV",
+  "OTHER",
+] as const;
+
+export const CREATOR_TIERS = [
+  "NEWCOMER",
+  "RISING",
+  "TRUSTED",
+  "PRO",
+  "ELITE",
+] as const;
+
+export const PAYMENT_METHODS = [
+  "BANK_TRANSFER",
+  "UPI",
+  "PAYPAL",
+  "STRIPE",
+  "CRYPTO",
+  "CHEQUE",
+  "RAZORPAY",
+] as const;
+
+export const GENDERS = [
+  "MALE",
+  "FEMALE",
+  "NON_BINARY",
+  "PREFER_NOT_TO_SAY",
+  "OTHER",
+] as const;
+
+export const COMPANY_SIZES = [
+  "1-10",
+  "11-50",
+  "51-200",
+  "201-1000",
+  "1000+",
+] as const;
+
+export const CURRENCIES = ["INR", "USD", "EUR", "GBP"] as const;
+
+export const USERNAME_REGEX = /^[a-z0-9](?:[a-z0-9._-]{1,28}[a-z0-9])?$/;
+export const WORKSPACE_SLUG_REGEX =
+  /^[a-z0-9](?:[a-z0-9-]{1,48}[a-z0-9])?$/;
+export const PASSWORD_REGEX =
+  /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z\d]).{8,100}$/;
+
+export const CREATOR_ONBOARDING_STEPS = [
+  "Profile",
+  "Content",
+  "Commercial",
+] as const;
+
+export const BRAND_ONBOARDING_STEPS = [
+  "Company",
+  "Targeting",
+  "Workspace",
+] as const;
+
+export const AGENCY_ONBOARDING_STEPS = [
+  "Agency",
+  "Services",
+  "Workspace",
+] as const;
