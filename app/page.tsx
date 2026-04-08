@@ -1,65 +1,840 @@
-import Image from "next/image";
+import { Button } from "@/components/ui/button";
+import type { LucideIcon } from "lucide-react";
+import {
+  ArrowRight,
+  BadgeCheck,
+  BarChart3,
+  Building2,
+  Camera,
+  CheckCircle2,
+  CreditCard,
+  FileText,
+  Globe2,
+  Handshake,
+  MessageSquare,
+  Mic,
+  PenSquare,
+  Search,
+  ShieldCheck,
+  Sparkles,
+  Star,
+  Users,
+  Video,
+} from "lucide-react";
+
+const navigation = [
+  { label: "Platform", href: "#platform" },
+  { label: "Creators", href: "#creators" },
+  { label: "Workflow", href: "#workflow" },
+  { label: "Testimonials", href: "#testimonials" },
+  { label: "FAQ", href: "#faq" },
+];
+
+const trustStats = [
+  { value: "Identity-first", label: "profiles, tiers, badges, and verified social proof" },
+  { value: "Workspace-ready", label: "brand and agency teams with roles and permissions" },
+  { value: "End-to-end", label: "campaigns, deals, deliverables, payments, and reports" },
+];
+
+const creatorCategories = [
+  {
+    title: "Photographers",
+    subtitle: "Portfolio-led profiles with licensing notes, approvals, and client-ready media kits.",
+    icon: Camera,
+    chips: ["Usage rights", "Proof galleries", "Client approvals"],
+    className: "lg:col-span-5 lg:row-span-2",
+    accentClass:
+      "from-amber-200/50 via-white/90 to-rose-100/40 text-slate-900",
+  },
+  {
+    title: "Influencers",
+    subtitle: "Verified audience metrics, platform sync, and campaign invitations in one pipeline.",
+    icon: Sparkles,
+    chips: ["Verified reach", "Tier gating", "Brand invites"],
+    className: "lg:col-span-4",
+    accentClass:
+      "from-sky-200/45 via-white/90 to-cyan-100/40 text-slate-900",
+  },
+  {
+    title: "Content Writers",
+    subtitle: "Briefs, revision requests, and approval flows for blogs, newsletters, and scripts.",
+    icon: PenSquare,
+    chips: ["Brief tracking", "Revisions", "Editorial workflow"],
+    className: "lg:col-span-3",
+    accentClass:
+      "from-orange-200/45 via-white/90 to-yellow-100/40 text-slate-900",
+  },
+  {
+    title: "Podcasters",
+    subtitle: "Host reads, sponsorship slots, performance reporting, and audience geography.",
+    icon: Mic,
+    chips: ["Episode slots", "Audience geo", "Performance reports"],
+    className: "lg:col-span-3",
+    accentClass:
+      "from-emerald-200/45 via-white/90 to-teal-100/40 text-slate-900",
+  },
+  {
+    title: "Video Creators",
+    subtitle: "Deliverables, deadlines, and post-metrics for reels, long-form, and UGC.",
+    icon: Video,
+    chips: ["Reels", "UGC", "Publishing windows"],
+    className: "lg:col-span-4",
+    accentClass:
+      "from-fuchsia-200/35 via-white/90 to-pink-100/35 text-slate-900",
+  },
+  {
+    title: "Agency Pods",
+    subtitle: "Manage creators and brands together with team roles, messaging, and shared visibility.",
+    icon: Building2,
+    chips: ["Workspaces", "Custom roles", "Multi-seat ops"],
+    className: "lg:col-span-5",
+    accentClass:
+      "from-blue-200/40 via-white/90 to-indigo-100/35 text-slate-900",
+  },
+];
+
+const platformFeatures = [
+  {
+    title: "Identity-rich creator profiles",
+    body: "Go beyond follower count with tiers, endorsements, experience, certifications, media kits, and audience insights.",
+    icon: BadgeCheck,
+  },
+  {
+    title: "Workspaces for brands and agencies",
+    body: "Give companies real team structure with owners, managers, analysts, invites, and plan-based access controls.",
+    icon: Users,
+  },
+  {
+    title: "Campaign marketplace with trust gates",
+    body: "Match campaigns by niche, geography, platforms, and creator tier so opportunities feel curated instead of chaotic.",
+    icon: Search,
+  },
+  {
+    title: "Deal execution built in",
+    body: "Handle deliverables, revisions, contracts, approvals, and payment states without leaving the platform.",
+    icon: Handshake,
+  },
+  {
+    title: "Realtime messaging and notifications",
+    body: "Keep conversations, updates, invites, and workflow alerts connected to campaigns and deals.",
+    icon: MessageSquare,
+  },
+  {
+    title: "Analytics and reporting loop",
+    body: "Turn performance and reviews back into trust signals that strengthen discovery, ranking, and future deals.",
+    icon: BarChart3,
+  },
+];
+
+const workflowSteps = [
+  {
+    title: "Onboard the right creator identity",
+    body: "Capture profiles, platforms, badges, audience demographics, and portfolio depth from the start.",
+    icon: Globe2,
+  },
+  {
+    title: "Run campaigns with real fit signals",
+    body: "Invite or accept creators based on tier, reach, content type, geography, and verified trust indicators.",
+    icon: ShieldCheck,
+  },
+  {
+    title: "Manage execution without spreadsheets",
+    body: "Coordinate briefs, deliverables, approvals, revisions, signatures, and messages in a single flow.",
+    icon: FileText,
+  },
+  {
+    title: "Close the loop with proof",
+    body: "Track payments, campaign reports, post metrics, and reviews so trust compounds after every collaboration.",
+    icon: CreditCard,
+  },
+];
+
+const testimonials = [
+  {
+    quote:
+      "We needed creator profiles, campaign workflow, payments, and analytics in one product story. Fosstar finally makes that feel like one system instead of seven tools taped together.",
+    name: "Anika Rao",
+    role: "Growth Lead, creator marketplace pilot",
+  },
+  {
+    quote:
+      "The workspace model is the unlock. Agencies can manage talent, brands can bring their teams, and permissions still stay clean.",
+    name: "Marcus Lee",
+    role: "Operator, brand partnership team",
+  },
+  {
+    quote:
+      "What stood out most was the trust layer. Verified socials, tiers, reviews, and media kits make discovery feel premium from day one.",
+    name: "Tara Nambiar",
+    role: "Community strategist, creator network",
+  },
+];
+
+const reviewCards = [
+  {
+    title: "Launch clarity",
+    rating: "4.9/5",
+    body: "Teams get a clear path from creator onboarding to revenue operations.",
+  },
+  {
+    title: "Ops visibility",
+    rating: "4.8/5",
+    body: "Campaign owners, agencies, and finance can all work from the same source of truth.",
+  },
+  {
+    title: "Creator trust",
+    rating: "4.9/5",
+    body: "Profiles feel more credible because trust signals are modeled into the product itself.",
+  },
+];
+
+const faqs = [
+  {
+    question: "Who is Fosstar built for?",
+    answer:
+      "Fosstar fits creator networks, brands, agencies, and operators who want more than a directory. It is designed for teams that need identity, trust, campaigns, collaboration, payments, and reporting to work together.",
+  },
+  {
+    question: "Can the platform support both creators and B2B workspaces?",
+    answer:
+      "Yes. The backend already models individual creator identities separately from brand and agency workspaces, so multi-seat operations and personal creator profiles can coexist cleanly.",
+  },
+  {
+    question: "Does the product handle the full campaign lifecycle?",
+    answer:
+      "That is a core part of the architecture. Campaigns lead into applications or invites, then deals, deliverables, revisions, contracts, payments, reporting, and reviews.",
+  },
+  {
+    question: "What makes the creator discovery layer different?",
+    answer:
+      "Discovery is based on richer signals such as profile quality, social verification, audience demographics, tier progression, endorsements, reviews, and campaign-fit targeting.",
+  },
+  {
+    question: "Can we tailor this for our own market or niche?",
+    answer:
+      "Yes. The domain model is broad enough to support vertical marketplaces, agency platforms, branded creator programs, and niche creator communities with different positioning and workflows.",
+  },
+];
+
+type CardItem = {
+  title: string;
+  subtitle: string;
+  icon: LucideIcon;
+  chips: string[];
+  className: string;
+  accentClass: string;
+};
+
+function CreatorCard({ item }: { item: CardItem }) {
+  const Icon = item.icon;
+
+  return (
+    <article
+      className={`group relative overflow-hidden rounded-[1.75rem] border border-white/10 bg-gradient-to-br ${item.accentClass} p-5 shadow-[0_18px_60px_rgba(15,23,42,0.18)] transition-transform duration-300 hover:-translate-y-1 ${item.className}`}
+    >
+      <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(255,255,255,0.45),transparent_35%)] opacity-70" />
+      <div className="relative flex h-full flex-col justify-between gap-8">
+        <div className="space-y-4">
+          <div className="inline-flex rounded-full bg-slate-950/8 p-3 text-slate-900 ring-1 ring-slate-950/10">
+            <Icon className="size-5" />
+          </div>
+          <div className="space-y-2">
+            <h3 className="font-heading text-xl font-semibold">{item.title}</h3>
+            <p className="max-w-sm text-sm leading-6 text-slate-700">
+              {item.subtitle}
+            </p>
+          </div>
+        </div>
+        <div className="flex flex-wrap gap-2">
+          {item.chips.map((chip) => (
+            <span
+              key={chip}
+              className="rounded-full bg-white/80 px-3 py-1 text-xs font-medium text-slate-700 ring-1 ring-slate-950/8"
+            >
+              {chip}
+            </span>
+          ))}
+        </div>
+      </div>
+    </article>
+  );
+}
 
 export default function Home() {
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
+    <main className="relative overflow-hidden">
+      <div className="absolute inset-x-0 top-0 -z-10 h-[44rem] bg-[radial-gradient(circle_at_top_left,rgba(56,189,248,0.2),transparent_28%),radial-gradient(circle_at_top_right,rgba(251,191,36,0.18),transparent_22%),linear-gradient(180deg,rgba(15,23,42,0.95),rgba(15,23,42,0.86)_45%,transparent)]" />
+
+      <header className="sticky top-0 z-50 border-b border-white/10 bg-slate-950/70 backdrop-blur-xl">
+        <div className="mx-auto flex w-full max-w-7xl items-center justify-between px-6 py-4 lg:px-8">
+          <a href="#" className="flex items-center gap-3 text-white">
+            <div className="flex size-10 items-center justify-center rounded-2xl bg-gradient-to-br from-cyan-400 via-blue-500 to-teal-400 text-sm font-bold text-slate-950 shadow-lg shadow-cyan-500/20">
+              F
+            </div>
+            <div>
+              <p className="font-heading text-lg font-semibold tracking-tight">
+                Fosstar
+              </p>
+              <p className="text-xs text-slate-400">
+                creator commerce platform
+              </p>
+            </div>
           </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
+
+          <nav className="hidden items-center gap-8 text-sm text-slate-300 lg:flex">
+            {navigation.map((item) => (
+              <a
+                key={item.href}
+                href={item.href}
+                className="transition-colors hover:text-white"
+              >
+                {item.label}
+              </a>
+            ))}
+          </nav>
+
+          <div className="hidden items-center gap-3 sm:flex">
+            <Button
+              asChild
+              variant="ghost"
+              className="rounded-full border border-white/10 bg-white/5 px-5 text-white hover:bg-white/10 hover:text-white"
+            >
+              <a href="#faq">Talk to sales</a>
+            </Button>
+            <Button
+              asChild
+              className="animate-pulse-glow rounded-full bg-white px-5 text-slate-950 hover:bg-slate-100"
+            >
+              <a href="#cta">Book a demo</a>
+            </Button>
+          </div>
         </div>
-      </main>
-    </div>
+      </header>
+
+      <section className="relative">
+        <div className="mx-auto flex w-full max-w-7xl flex-col gap-16 px-6 pb-20 pt-16 lg:px-8 lg:pb-28 lg:pt-24">
+          <div className="grid gap-14 lg:grid-cols-[1.05fr_0.95fr] lg:items-center">
+            <div className="space-y-8">
+              <div className="inline-flex items-center gap-2 rounded-full border border-cyan-400/20 bg-cyan-400/10 px-4 py-2 text-sm text-cyan-100">
+                <Sparkles className="size-4" />
+                Identity-first infrastructure for creator platforms
+              </div>
+
+              <div className="space-y-6">
+                <h1 className="font-heading max-w-3xl text-5xl font-semibold tracking-[-0.04em] text-white sm:text-6xl lg:text-7xl">
+                  Launch a creator commerce platform that feels trusted on day one.
+                </h1>
+                <p className="max-w-2xl text-lg leading-8 text-slate-300 sm:text-xl">
+                  Fosstar brings together creator profiles, verification, workspaces,
+                  campaigns, deals, messaging, payments, and reporting so brands,
+                  agencies, and creators can operate in one system.
+                </p>
+              </div>
+
+              <div className="flex flex-col gap-3 sm:flex-row">
+                <Button
+                  asChild
+                  size="lg"
+                  className="h-12 rounded-full bg-cyan-300 px-6 text-base font-semibold text-slate-950 hover:bg-cyan-200"
+                >
+                  <a href="#cta">
+                    Start the platform story
+                    <ArrowRight className="size-4" />
+                  </a>
+                </Button>
+                <Button
+                  asChild
+                  size="lg"
+                  variant="outline"
+                  className="h-12 rounded-full border-white/20 bg-white/5 px-6 text-base text-white hover:bg-white/10 hover:text-white"
+                >
+                  <a href="#platform">Explore the workflow</a>
+                </Button>
+              </div>
+
+              <div className="grid gap-4 pt-2 sm:grid-cols-3">
+                {trustStats.map((stat) => (
+                  <div
+                    key={stat.value}
+                    className="rounded-3xl border border-white/10 bg-white/5 p-4 text-white backdrop-blur"
+                  >
+                    <p className="font-heading text-lg font-semibold">{stat.value}</p>
+                    <p className="mt-2 text-sm leading-6 text-slate-300">
+                      {stat.label}
+                    </p>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            <div className="relative">
+              <div className="dark-panel grid-surface relative overflow-hidden rounded-[2rem] border border-white/10 p-5 text-white soft-ring">
+                <div className="absolute -left-10 top-10 size-28 rounded-full bg-cyan-300/15 blur-3xl" />
+                <div className="absolute bottom-0 right-0 size-40 rounded-full bg-amber-300/10 blur-3xl" />
+
+                <div className="grid gap-4 md:grid-cols-2">
+                  <div className="glass-panel rounded-[1.5rem] border border-white/60 p-5 text-slate-900 md:col-span-2">
+                    <div className="flex items-start justify-between gap-4">
+                      <div>
+                        <p className="text-sm font-medium text-slate-500">
+                          Launch control
+                        </p>
+                        <h2 className="font-heading mt-2 text-2xl font-semibold">
+                          Everything your backend already models, turned into a sellable product story.
+                        </h2>
+                      </div>
+                      <BadgeCheck className="mt-1 size-6 text-cyan-600" />
+                    </div>
+                    <div className="mt-6 grid gap-3 sm:grid-cols-3">
+                      <div className="rounded-2xl bg-slate-950 px-4 py-3 text-white">
+                        <p className="text-xs uppercase tracking-[0.2em] text-slate-400">
+                          Trust
+                        </p>
+                        <p className="mt-2 text-sm font-medium">
+                          verified socials, badges, tiers
+                        </p>
+                      </div>
+                      <div className="rounded-2xl bg-white px-4 py-3 ring-1 ring-slate-200">
+                        <p className="text-xs uppercase tracking-[0.2em] text-slate-500">
+                          Ops
+                        </p>
+                        <p className="mt-2 text-sm font-medium text-slate-800">
+                          workspaces, roles, approvals
+                        </p>
+                      </div>
+                      <div className="rounded-2xl bg-cyan-50 px-4 py-3 ring-1 ring-cyan-100">
+                        <p className="text-xs uppercase tracking-[0.2em] text-cyan-700">
+                          Revenue
+                        </p>
+                        <p className="mt-2 text-sm font-medium text-slate-800">
+                          deals, payments, reporting
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="animate-float rounded-[1.5rem] border border-white/12 bg-white/6 p-5 backdrop-blur-sm">
+                    <p className="text-xs uppercase tracking-[0.2em] text-cyan-200">
+                      Creator card
+                    </p>
+                    <div className="mt-4 flex items-start gap-3">
+                      <div className="flex size-12 items-center justify-center rounded-2xl bg-gradient-to-br from-cyan-300 to-blue-500 text-sm font-semibold text-slate-950">
+                        AR
+                      </div>
+                      <div>
+                        <p className="font-heading text-lg font-semibold">
+                          Aisha Rao
+                        </p>
+                        <p className="text-sm text-slate-300">
+                          Tech educator • Trusted tier
+                        </p>
+                      </div>
+                    </div>
+                    <div className="mt-5 grid grid-cols-2 gap-3 text-sm">
+                      <div className="rounded-2xl bg-white/8 p-3">
+                        <p className="text-slate-400">Reach</p>
+                        <p className="mt-1 font-semibold text-white">2.4M</p>
+                      </div>
+                      <div className="rounded-2xl bg-white/8 p-3">
+                        <p className="text-slate-400">Rating</p>
+                        <p className="mt-1 font-semibold text-white">4.9 / 5</p>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="animate-float-delayed rounded-[1.5rem] border border-white/12 bg-slate-950/55 p-5 backdrop-blur-sm">
+                    <p className="text-xs uppercase tracking-[0.2em] text-amber-200">
+                      Brand workspace
+                    </p>
+                    <div className="mt-4 flex items-center justify-between">
+                      <p className="font-heading text-lg font-semibold">
+                        Spring launch campaign
+                      </p>
+                      <span className="rounded-full bg-emerald-300/15 px-3 py-1 text-xs text-emerald-200">
+                        12 shortlisted
+                      </span>
+                    </div>
+                    <ul className="mt-4 space-y-3 text-sm text-slate-300">
+                      {[
+                        "Invite creators by tier and niche",
+                        "Track approvals and revisions",
+                        "Review payments and reports",
+                      ].map((item) => (
+                        <li key={item} className="flex items-center gap-2">
+                          <CheckCircle2 className="size-4 text-cyan-300" />
+                          {item}
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div className="glass-panel soft-ring rounded-[2rem] border border-white/70 px-6 py-5">
+            <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+              <div>
+                <p className="text-sm font-semibold uppercase tracking-[0.24em] text-slate-500">
+                  Built for creator ecosystems
+                </p>
+                <p className="mt-2 max-w-3xl text-base leading-7 text-slate-600">
+                  Fosstar is designed for brands, agencies, creator networks, and
+                  marketplace operators who need trust, collaboration, and revenue
+                  operations to coexist in one platform.
+                </p>
+              </div>
+              <div className="flex flex-wrap gap-3 text-sm font-medium text-slate-700">
+                {["Creators", "Brands", "Agencies", "Operator teams", "Community platforms"].map(
+                  (item) => (
+                    <span
+                      key={item}
+                      className="rounded-full bg-white px-4 py-2 ring-1 ring-slate-200"
+                    >
+                      {item}
+                    </span>
+                  ),
+                )}
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="creators" className="relative pb-20 lg:pb-28">
+        <div className="mx-auto w-full max-w-7xl px-6 lg:px-8">
+          <div className="dark-panel grid-surface relative overflow-hidden rounded-[2.5rem] border border-white/10 px-6 py-8 text-white lg:px-10 lg:py-10">
+            <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_left,rgba(56,189,248,0.16),transparent_24%),radial-gradient(circle_at_bottom_right,rgba(251,191,36,0.12),transparent_20%)]" />
+            <div className="relative grid gap-10 lg:grid-cols-[0.88fr_1.12fr]">
+              <div className="flex flex-col justify-between gap-8">
+                <div className="space-y-5">
+                  <span className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/6 px-4 py-2 text-sm text-cyan-100">
+                    <Sparkles className="size-4" />
+                    Creator categories that feel curated
+                  </span>
+                  <div className="space-y-4">
+                    <h2 className="font-heading text-4xl font-semibold tracking-[-0.03em] sm:text-5xl">
+                      From photographers to podcasters, every creator type gets a home.
+                    </h2>
+                    <p className="max-w-xl text-base leading-7 text-slate-300">
+                      The backend already supports identity, trust, deliverables,
+                      reviews, media kits, campaigns, and social analytics. This
+                      section translates that power into a visual story buyers can
+                      understand immediately.
+                    </p>
+                  </div>
+                </div>
+
+                <div className="grid gap-4 sm:grid-cols-2">
+                  <div className="rounded-[1.5rem] border border-white/10 bg-white/6 p-5">
+                    <p className="text-sm text-slate-300">Category coverage</p>
+                    <p className="font-heading mt-2 text-4xl font-semibold">12+</p>
+                    <p className="mt-2 text-sm leading-6 text-slate-400">
+                      Visual creators, editorial talent, educators, streamers, UGC
+                      specialists, and agencies.
+                    </p>
+                  </div>
+                  <div className="rounded-[1.5rem] border border-white/10 bg-white/6 p-5">
+                    <p className="text-sm text-slate-300">Trust built in</p>
+                    <p className="font-heading mt-2 text-4xl font-semibold">1 layer</p>
+                    <p className="mt-2 text-sm leading-6 text-slate-400">
+                      Verification, reviews, tiers, and performance reporting woven
+                      into discovery.
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-12 lg:auto-rows-[11.25rem]">
+                {creatorCategories.map((item) => (
+                  <CreatorCard key={item.title} item={item} />
+                ))}
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="platform" className="pb-20 lg:pb-28">
+        <div className="mx-auto w-full max-w-7xl px-6 lg:px-8">
+          <div className="mx-auto max-w-3xl text-center">
+            <p className="text-sm font-semibold uppercase tracking-[0.24em] text-slate-500">
+              Platform pillars
+            </p>
+            <h2 className="font-heading mt-4 text-4xl font-semibold tracking-[-0.03em] text-slate-950 sm:text-5xl">
+              A creator platform that sells the whole lifecycle, not just discovery.
+            </h2>
+            <p className="mt-4 text-base leading-7 text-slate-600 sm:text-lg">
+              Every major concept in the NestJS backend becomes a clear marketing
+              promise here: trust, workspaces, campaigns, collaboration, payments,
+              and measurable outcomes.
+            </p>
+          </div>
+
+          <div className="mt-12 grid gap-5 md:grid-cols-2 xl:grid-cols-3">
+            {platformFeatures.map((feature) => {
+              const Icon = feature.icon;
+
+              return (
+                <article
+                  key={feature.title}
+                  className="glass-panel soft-ring rounded-[1.75rem] border border-white/70 p-6"
+                >
+                  <div className="flex size-12 items-center justify-center rounded-2xl bg-slate-950 text-cyan-300">
+                    <Icon className="size-5" />
+                  </div>
+                  <h3 className="font-heading mt-6 text-2xl font-semibold tracking-tight text-slate-950">
+                    {feature.title}
+                  </h3>
+                  <p className="mt-3 text-sm leading-7 text-slate-600">
+                    {feature.body}
+                  </p>
+                </article>
+              );
+            })}
+          </div>
+        </div>
+      </section>
+
+      <section id="workflow" className="pb-20 lg:pb-28">
+        <div className="mx-auto grid w-full max-w-7xl gap-10 px-6 lg:grid-cols-[0.9fr_1.1fr] lg:px-8">
+          <div className="space-y-5">
+            <p className="text-sm font-semibold uppercase tracking-[0.24em] text-slate-500">
+              Workflow
+            </p>
+            <h2 className="font-heading text-4xl font-semibold tracking-[-0.03em] text-slate-950 sm:text-5xl">
+              One operating system from profile creation to paid results.
+            </h2>
+            <p className="max-w-xl text-base leading-7 text-slate-600 sm:text-lg">
+              This flow mirrors the backend mental model: identity, profile, campaign,
+              deal, reporting, then trust compounding back into discovery.
+            </p>
+
+            <div className="glass-panel soft-ring rounded-[1.75rem] border border-white/70 p-6">
+              <div className="flex items-center gap-3">
+                <div className="flex size-11 items-center justify-center rounded-2xl bg-cyan-100 text-cyan-700">
+                  <ShieldCheck className="size-5" />
+                </div>
+                <div>
+                  <p className="font-heading text-xl font-semibold text-slate-950">
+                    Trust compounds over time
+                  </p>
+                  <p className="text-sm text-slate-600">
+                    Reviews, badges, analytics, and completion history increase
+                    discoverability after each successful campaign.
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div className="space-y-4">
+            {workflowSteps.map((step, index) => {
+              const Icon = step.icon;
+
+              return (
+                <article
+                  key={step.title}
+                  className="glass-panel soft-ring rounded-[1.75rem] border border-white/70 p-6"
+                >
+                  <div className="flex flex-col gap-5 sm:flex-row sm:items-start">
+                    <div className="flex items-center gap-4">
+                      <div className="flex size-12 items-center justify-center rounded-2xl bg-slate-950 text-white">
+                        <Icon className="size-5" />
+                      </div>
+                      <div className="rounded-full bg-slate-950 px-3 py-1 text-sm font-semibold text-white">
+                        0{index + 1}
+                      </div>
+                    </div>
+                    <div>
+                      <h3 className="font-heading text-2xl font-semibold text-slate-950">
+                        {step.title}
+                      </h3>
+                      <p className="mt-3 text-sm leading-7 text-slate-600">
+                        {step.body}
+                      </p>
+                    </div>
+                  </div>
+                </article>
+              );
+            })}
+          </div>
+        </div>
+      </section>
+
+      <section id="testimonials" className="pb-20 lg:pb-28">
+        <div className="mx-auto w-full max-w-7xl px-6 lg:px-8">
+          <div className="grid gap-6 lg:grid-cols-[1fr_0.8fr]">
+            <div className="dark-panel rounded-[2.25rem] border border-white/10 p-8 text-white">
+              <p className="text-sm font-semibold uppercase tracking-[0.24em] text-cyan-100">
+                Testimonials
+              </p>
+              <h2 className="font-heading mt-4 text-4xl font-semibold tracking-[-0.03em] sm:text-5xl">
+                Marketing proof that matches the product’s depth.
+              </h2>
+              <p className="mt-4 max-w-2xl text-base leading-7 text-slate-300">
+                Position the platform around credibility, collaboration, and
+                commercial outcomes instead of generic creator-marketplace claims.
+              </p>
+
+              <div className="mt-8 grid gap-5 lg:grid-cols-3">
+                {testimonials.map((testimonial) => (
+                  <article
+                    key={testimonial.name}
+                    className="rounded-[1.5rem] border border-white/10 bg-white/6 p-5"
+                  >
+                    <div className="flex items-center gap-1 text-amber-300">
+                      {Array.from({ length: 5 }).map((_, index) => (
+                        <Star key={index} className="size-4 fill-current" />
+                      ))}
+                    </div>
+                    <p className="mt-4 text-sm leading-7 text-slate-200">
+                      “{testimonial.quote}”
+                    </p>
+                    <div className="mt-6 border-t border-white/10 pt-4">
+                      <p className="font-heading text-lg font-semibold">
+                        {testimonial.name}
+                      </p>
+                      <p className="text-sm text-slate-400">{testimonial.role}</p>
+                    </div>
+                  </article>
+                ))}
+              </div>
+            </div>
+
+            <div className="space-y-5">
+              {reviewCards.map((review) => (
+                <article
+                  key={review.title}
+                  className="glass-panel soft-ring rounded-[1.75rem] border border-white/70 p-6"
+                >
+                  <div className="flex items-center justify-between gap-4">
+                    <div>
+                      <p className="text-sm font-medium text-slate-500">
+                        {review.title}
+                      </p>
+                      <p className="font-heading mt-2 text-4xl font-semibold text-slate-950">
+                        {review.rating}
+                      </p>
+                    </div>
+                    <div className="flex items-center gap-1 text-amber-500">
+                      {Array.from({ length: 5 }).map((_, index) => (
+                        <Star key={index} className="size-4 fill-current" />
+                      ))}
+                    </div>
+                  </div>
+                  <p className="mt-4 text-sm leading-7 text-slate-600">
+                    {review.body}
+                  </p>
+                </article>
+              ))}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="faq" className="pb-20 lg:pb-28">
+        <div className="mx-auto grid w-full max-w-7xl gap-10 px-6 lg:grid-cols-[0.86fr_1.14fr] lg:px-8">
+          <div>
+            <p className="text-sm font-semibold uppercase tracking-[0.24em] text-slate-500">
+              FAQ
+            </p>
+            <h2 className="font-heading mt-4 text-4xl font-semibold tracking-[-0.03em] text-slate-950 sm:text-5xl">
+              The questions buyers ask before they say yes.
+            </h2>
+            <p className="mt-4 max-w-xl text-base leading-7 text-slate-600 sm:text-lg">
+              These answers are written to match the actual backend architecture,
+              so the landing page is grounded in what the product is really built to
+              support.
+            </p>
+          </div>
+
+          <div className="space-y-4">
+            {faqs.map((faq) => (
+              <details
+                key={faq.question}
+                className="glass-panel soft-ring group rounded-[1.5rem] border border-white/70 p-6"
+              >
+                <summary className="flex cursor-pointer list-none items-center justify-between gap-4 font-heading text-xl font-semibold text-slate-950">
+                  {faq.question}
+                  <span className="rounded-full bg-slate-950 px-3 py-1 text-xs font-medium text-white transition-transform group-open:rotate-45">
+                    +
+                  </span>
+                </summary>
+                <p className="mt-4 max-w-3xl text-sm leading-7 text-slate-600">
+                  {faq.answer}
+                </p>
+              </details>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section id="cta" className="pb-16">
+        <div className="mx-auto w-full max-w-7xl px-6 lg:px-8">
+          <div className="dark-panel relative overflow-hidden rounded-[2.5rem] border border-white/10 px-6 py-10 text-white sm:px-8 sm:py-12 lg:px-12">
+            <div className="absolute inset-y-0 right-0 w-1/2 bg-[radial-gradient(circle_at_center,rgba(255,255,255,0.1),transparent_55%)]" />
+            <div className="relative flex flex-col gap-8 lg:flex-row lg:items-end lg:justify-between">
+              <div className="max-w-3xl">
+                <p className="text-sm font-semibold uppercase tracking-[0.24em] text-cyan-100">
+                  Ready to launch
+                </p>
+                <h2 className="font-heading mt-4 text-4xl font-semibold tracking-[-0.03em] sm:text-5xl">
+                  Turn Fosstar into the marketing page your platform deserves.
+                </h2>
+                <p className="mt-4 text-base leading-7 text-slate-300 sm:text-lg">
+                  Position your product around trust, creator identity, collaborative
+                  workspaces, campaign execution, and measurable outcomes from the
+                  first scroll.
+                </p>
+              </div>
+
+              <div className="flex flex-col gap-3 sm:flex-row">
+                <Button
+                  asChild
+                  size="lg"
+                  className="h-12 rounded-full bg-white px-6 text-base font-semibold text-slate-950 hover:bg-slate-100"
+                >
+                  <a href="mailto:hello@fosstar.io">
+                    Book a walkthrough
+                    <ArrowRight className="size-4" />
+                  </a>
+                </Button>
+                <Button
+                  asChild
+                  size="lg"
+                  variant="outline"
+                  className="h-12 rounded-full border-white/20 bg-white/5 px-6 text-base text-white hover:bg-white/10 hover:text-white"
+                >
+                  <a href="#platform">See the platform pillars</a>
+                </Button>
+              </div>
+            </div>
+          </div>
+
+          <footer className="flex flex-col gap-6 px-1 pb-4 pt-10 text-sm text-slate-500 md:flex-row md:items-center md:justify-between">
+            <div>
+              <p className="font-heading text-lg font-semibold text-slate-900">
+                Fosstar
+              </p>
+              <p className="mt-1">
+                Creator commerce infrastructure for modern networks, brands, and agencies.
+              </p>
+            </div>
+            <div className="flex flex-wrap gap-5">
+              {navigation.map((item) => (
+                <a
+                  key={item.href}
+                  href={item.href}
+                  className="transition-colors hover:text-slate-900"
+                >
+                  {item.label}
+                </a>
+              ))}
+            </div>
+          </footer>
+        </div>
+      </section>
+    </main>
   );
 }
