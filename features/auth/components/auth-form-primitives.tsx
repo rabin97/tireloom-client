@@ -42,15 +42,17 @@ export function Field({
 export function AuthInput(
   props: React.ComponentProps<"input"> & { error?: boolean },
 ) {
+  const { error, className, ...inputProps } = props;
+
   return (
     <input
-      {...props}
+      {...inputProps}
       className={cn(
         "auth-input-surface h-12 w-full rounded-[1.15rem] border px-4 text-sm text-slate-950 outline-none transition placeholder:text-slate-400 focus:-translate-y-px focus:border-cyan-400 focus:ring-4 focus:ring-cyan-100",
-        props.error
+        error
           ? "border-rose-300 focus:border-rose-400 focus:ring-rose-100"
           : "border-slate-200/80",
-        props.className,
+        className,
       )}
     />
   );
@@ -59,15 +61,17 @@ export function AuthInput(
 export function AuthTextarea(
   props: React.ComponentProps<"textarea"> & { error?: boolean },
 ) {
+  const { error, className, ...textareaProps } = props;
+
   return (
     <textarea
-      {...props}
+      {...textareaProps}
       className={cn(
         "auth-input-surface min-h-[140px] w-full rounded-[1.15rem] border px-4 py-3 text-sm text-slate-950 outline-none transition placeholder:text-slate-400 focus:border-cyan-400 focus:ring-4 focus:ring-cyan-100",
-        props.error
+        error
           ? "border-rose-300 focus:border-rose-400 focus:ring-rose-100"
           : "border-slate-200/80",
-        props.className,
+        className,
       )}
     />
   );
@@ -76,15 +80,17 @@ export function AuthTextarea(
 export function AuthSelect(
   props: React.ComponentProps<"select"> & { error?: boolean },
 ) {
+  const { error, className, ...selectProps } = props;
+
   return (
     <select
-      {...props}
+      {...selectProps}
       className={cn(
         "auth-input-surface h-12 w-full rounded-[1.15rem] border px-4 text-sm text-slate-950 outline-none transition focus:border-cyan-400 focus:ring-4 focus:ring-cyan-100",
-        props.error
+        error
           ? "border-rose-300 focus:border-rose-400 focus:ring-rose-100"
           : "border-slate-200/80",
-        props.className,
+        className,
       )}
     />
   );

@@ -68,18 +68,6 @@ export function RegisterForm() {
         systemRole: values.role,
         acceptTermsAndConditions: true,
       });
-
-      const session = await signIn({
-        email: values.email,
-        password: values.password,
-        role: values.role,
-      });
-
-      setAuthSession(session);
-
-      startTransition(() => {
-        router.push(getOnboardingHref(values.role));
-      });
     } catch (error) {
       if (error instanceof ApiError) {
         setSubmissionError(error.message);
@@ -99,6 +87,36 @@ export function RegisterForm() {
       }
 
       setSubmissionError("We could not create your account right now.");
+      return;
+    }
+
+    try {
+      const session = await signIn({
+        email: values.email,
+        password: values.password,
+        role: values.role,
+      });
+
+      setAuthSession(session);
+
+      startTransition(() => {
+        router.push(getOnboardingHref(values.role));
+      });
+    } catch (error) {
+      if (error instanceof ApiError) {
+        startTransition(() => {
+          router.push(
+            `/login?email=${encodeURIComponent(values.email)}&role=${encodeURIComponent(values.role)}`,
+          );
+        });
+        return;
+      }
+
+      startTransition(() => {
+        router.push(
+          `/login?email=${encodeURIComponent(values.email)}&role=${encodeURIComponent(values.role)}`,
+        );
+      });
     }
   }
 

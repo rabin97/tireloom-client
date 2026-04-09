@@ -29,15 +29,24 @@ export class ApiError extends Error {
 async function request<T>(path: string, options: RequestOptions = {}) {
   const { token, unwrapEnvelope = true, headers, ...rest } = options;
 
-  const response = await fetch(`${API_BASE_URL}${path}`, {
-    ...rest,
-    cache: "no-store",
-    headers: {
-      "Content-Type": "application/json",
-      ...(token ? { Authorization: `Bearer ${token}` } : {}),
-      ...headers,
-    },
-  });
+  let response: Response;
+
+  try {
+    response = await fetch(`${API_BASE_URL}${path}`, {
+      ...rest,
+      cache: "no-store",
+      headers: {
+        "Content-Type": "application/json",
+        ...(token ? { Authorization: `Bearer ${token}` } : {}),
+        ...headers,
+      },
+    });
+  } catch {
+    throw new ApiError({
+      statusCode: 0,
+      message: "We could not complete your request right now. Please try again.",
+    });
+  }
 
   const payload = (await response.json().catch(() => null)) as
     | ApiEnvelope<T>
@@ -46,10 +55,15 @@ async function request<T>(path: string, options: RequestOptions = {}) {
 
   if (!response.ok) {
     const envelope = payload as ApiEnvelope<unknown> | null;
+    const genericMessage =
+      response.status >= 500
+        ? "We could not complete your request right now. Please try again."
+        : undefined;
 
     throw new ApiError({
       statusCode: response.status,
       message:
+        genericMessage ||
         envelope?.message ||
         response.statusText ||
         "Something went wrong while talking to the server.",
