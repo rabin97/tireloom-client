@@ -36,10 +36,10 @@ type PulseState =
   | { status: "ready"; session: AuthSession; user: CurrentUser };
 
 const dockItems = [
-  { label: "Pulse", active: true },
-  { label: "Discover", active: false },
-  { label: "Campaigns", active: false },
-  { label: "Inbox", active: false },
+  { label: "Pulse", href: "/pulse", active: true },
+  { label: "Discover", href: "/discover", active: false },
+  { label: "Campaigns", href: "/campaigns", active: false },
+  { label: "Inbox", href: "/pulse", active: false },
 ] as const;
 
 const toneClasses = {
@@ -219,17 +219,18 @@ function PulseDock({
 
             <nav className="hidden items-center gap-1 rounded-full border border-white/8 bg-white/[0.03] p-1 lg:flex">
               {dockItems.map((item) => (
-                <span
-                  key={item.label}
+                <Link
+                  key={item.href}
+                  href={item.href}
                   className={cn(
                     "rounded-full px-3 py-2 text-sm transition",
                     item.active
                       ? "bg-white text-slate-950 shadow-[0_8px_20px_rgba(255,255,255,0.18)]"
-                      : "text-slate-400",
+                      : "text-slate-400 hover:bg-white/[0.06] hover:text-white",
                   )}
                 >
                   {item.label}
-                </span>
+                </Link>
               ))}
             </nav>
           </div>
@@ -255,6 +256,14 @@ function PulseDock({
               </div>
 
               <div className="flex items-center gap-2">
+                <Button
+                  asChild
+                  size="sm"
+                  variant="ghost"
+                  className="rounded-full border border-white/10 bg-white/[0.04] text-slate-200 hover:bg-white/[0.08] hover:text-white"
+                >
+                  <Link href="/profile">Profile</Link>
+                </Button>
                 <Button
                   size="icon"
                   variant="ghost"

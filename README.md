@@ -24,6 +24,18 @@ The execution plan explains:
 - how the feed should feel without rigid sidebars
 - which route groups and layout shells we should introduce
 - the recommended implementation order for upcoming modules
+So I would structure it like this:
+
+/ = marketing in page.tsx
+/pulse = authenticated product home
+/discover = creator search and saved lists
+/campaigns = opportunities and campaign management
+/inbox = messaging and notifications
+/u/[username] = public identity profile
+/kit/[slug] = public media kit
+/workspace/[slug] = brand or agency operations
+/deals/[id] = execution room
+
 
 ## Local Development
 
