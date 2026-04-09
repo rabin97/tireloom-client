@@ -35,6 +35,7 @@ import {
   buildBrandDefaults,
   formatEnumLabel,
   getOwnedWorkspace,
+  getProductHomeHref,
   slugify,
   toBrandPayload,
 } from "@/features/auth/utils";
@@ -176,7 +177,7 @@ export function BrandOnboardingForm({
 
           <div className="flex flex-col gap-3 sm:flex-row">
             <Button asChild className="rounded-full bg-slate-950 text-white hover:bg-slate-800">
-              <Link href="/">Return to the homepage</Link>
+              <Link href={getProductHomeHref()}>Open Pulse</Link>
             </Button>
             <Button asChild variant="outline" className="rounded-full">
               <Link href="/login?role=BRAND">Open login</Link>

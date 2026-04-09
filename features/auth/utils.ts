@@ -67,6 +67,10 @@ export function getOnboardingHref(role: SystemRole) {
   return `/onboarding/${role.toLowerCase()}`;
 }
 
+export function getProductHomeHref() {
+  return "/pulse";
+}
+
 export function hasCompletedOnboarding(user: CurrentUser, role: SystemRole) {
   if (role === "CREATOR") {
     return Boolean(user.creatorProfile?.id);
@@ -81,7 +85,7 @@ export function hasCompletedOnboarding(user: CurrentUser, role: SystemRole) {
 
 export function resolvePostSignInHref(user: CurrentUser) {
   return hasCompletedOnboarding(user, user.systemRole)
-    ? "/"
+    ? getProductHomeHref()
     : getOnboardingHref(user.systemRole);
 }
 

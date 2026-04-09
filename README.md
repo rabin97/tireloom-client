@@ -7,6 +7,7 @@ Frontend workspace for Fosstar, an identity-first creator platform built on top 
 If you want product and system context before touching UI or routes, read:
 
 - [architecture.md](./architecture.md)
+- [product-execution-plan.md](./product-execution-plan.md)
 
 That document explains:
 
@@ -15,6 +16,14 @@ That document explains:
 - what each actor needs
 - what major product surfaces we should build
 - which creative ideas fit naturally on top of the existing schema
+
+The execution plan explains:
+
+- why `/` should stay marketing for now
+- why `/pulse` should become the authenticated product home
+- how the feed should feel without rigid sidebars
+- which route groups and layout shells we should introduce
+- the recommended implementation order for upcoming modules
 
 ## Local Development
 
