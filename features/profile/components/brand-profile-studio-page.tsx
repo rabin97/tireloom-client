@@ -115,27 +115,27 @@ function BrandStudioState({
   actions: ReactNode;
 }) {
   return (
-    <main className="relative min-h-screen overflow-hidden bg-[#071320] text-white">
-      <div className="absolute inset-0 bg-[radial-gradient(circle_at_14%_16%,rgba(251,191,36,0.16),transparent_24%),radial-gradient(circle_at_84%_12%,rgba(34,211,238,0.12),transparent_18%),radial-gradient(circle_at_78%_74%,rgba(251,113,133,0.12),transparent_22%),linear-gradient(180deg,rgba(7,16,31,0.98),rgba(4,10,20,1))]" />
-      <div className="grid-surface absolute inset-0 opacity-[0.08]" />
+    <main className="app-shell">
+      <div className="app-shell-overlay" />
+      <div className="app-shell-grid" />
       <div className="relative mx-auto flex min-h-screen w-full max-w-6xl items-center px-6 py-12 lg:px-8">
         <div className="grid w-full gap-8 lg:grid-cols-[1.05fr_0.95fr] lg:items-center">
           <section className="space-y-6">
-            <div className="inline-flex rounded-full border border-amber-300/18 bg-amber-300/10 px-4 py-2 text-sm text-amber-50">
+            <div className="inline-flex rounded-full border border-amber-300/18 bg-amber-300/10 px-4 py-2 text-sm text-amber-700 dark:text-amber-50">
               Brand profile studio
             </div>
             <div className="space-y-4">
-              <h1 className="font-heading max-w-2xl text-5xl font-semibold tracking-[-0.055em] text-white sm:text-6xl">
+              <h1 className="font-heading max-w-2xl text-5xl font-semibold tracking-[-0.055em] text-slate-950 dark:text-white sm:text-6xl">
                 {title}
               </h1>
-              <p className="max-w-2xl text-lg leading-8 text-slate-300">
+              <p className="max-w-2xl text-lg leading-8 text-slate-600 dark:text-slate-300">
                 {description}
               </p>
             </div>
             <div className="flex flex-wrap gap-3">{actions}</div>
           </section>
 
-          <section className="grid gap-4 rounded-[2.3rem] border border-white/10 bg-white/[0.04] p-5 shadow-[0_40px_120px_rgba(2,6,23,0.35)] backdrop-blur-2xl sm:grid-cols-2">
+          <section className="grid gap-4 rounded-[2.3rem] border border-slate-200/70 dark:border-white/10 bg-white/80 dark:bg-white/[0.04] p-5 shadow-[0_40px_120px_rgba(2,6,23,0.35)] backdrop-blur-2xl sm:grid-cols-2">
             {[
               {
                 label: "Identity",
@@ -156,12 +156,12 @@ function BrandStudioState({
             ].map((item) => (
               <article
                 key={item.label}
-                className="rounded-[1.7rem] border border-white/10 bg-slate-950/35 p-5"
+                className="rounded-[1.7rem] app-deep-card p-5"
               >
-                <p className="text-[0.72rem] font-semibold uppercase tracking-[0.22em] text-amber-100/80">
+                <p className="text-[0.72rem] font-semibold uppercase tracking-[0.22em] text-amber-700 dark:text-amber-100/80">
                   {item.label}
                 </p>
-                <p className="font-heading mt-3 text-2xl font-semibold tracking-[-0.04em] text-white">
+                <p className="font-heading mt-3 text-2xl font-semibold tracking-[-0.04em] text-slate-950 dark:text-white">
                   {item.title}
                 </p>
               </article>
@@ -183,14 +183,14 @@ function StudioMetric({
   icon: ReactNode;
 }) {
   return (
-    <article className="rounded-[1.8rem] border border-white/10 bg-white/[0.04] p-5 shadow-[0_24px_70px_rgba(2,6,23,0.22)] backdrop-blur-xl">
-      <div className="flex size-11 items-center justify-center rounded-[1rem] border border-amber-300/18 bg-amber-300/10 text-amber-50">
+    <article className="rounded-[1.8rem] border border-slate-200/70 dark:border-white/10 bg-white/80 dark:bg-white/[0.04] p-5 shadow-[0_24px_70px_rgba(2,6,23,0.22)] backdrop-blur-xl">
+      <div className="flex size-11 items-center justify-center rounded-[1rem] border border-amber-300/18 bg-amber-300/10 text-amber-700 dark:text-amber-50">
         {icon}
       </div>
-      <p className="mt-4 text-[0.72rem] font-semibold uppercase tracking-[0.22em] text-amber-100/80">
+      <p className="mt-4 text-[0.72rem] font-semibold uppercase tracking-[0.22em] text-amber-700 dark:text-amber-100/80">
         {label}
       </p>
-      <p className="font-heading mt-3 text-2xl font-semibold tracking-[-0.04em] text-white">
+      <p className="font-heading mt-3 text-2xl font-semibold tracking-[-0.04em] text-slate-950 dark:text-white">
         {value}
       </p>
     </article>
@@ -209,18 +209,18 @@ function StudioSideCard({
   children: ReactNode;
 }) {
   return (
-    <section className="relative overflow-hidden rounded-[2rem] border border-white/10 bg-white/[0.04] p-6 shadow-[0_32px_100px_rgba(2,6,23,0.28)] backdrop-blur-2xl">
+    <section className="relative overflow-hidden rounded-[2rem] border border-slate-200/70 dark:border-white/10 bg-white/80 dark:bg-white/[0.04] p-6 shadow-[0_32px_100px_rgba(2,6,23,0.28)] backdrop-blur-2xl">
       <div className="absolute inset-x-0 top-0 h-36 bg-[radial-gradient(circle_at_top_left,rgba(251,191,36,0.18),transparent_38%),radial-gradient(circle_at_85%_15%,rgba(34,211,238,0.12),transparent_28%)]" />
       <div className="relative space-y-4">
         <div className="space-y-2">
-          <p className="text-[0.72rem] font-semibold uppercase tracking-[0.22em] text-amber-100/80">
+          <p className="text-[0.72rem] font-semibold uppercase tracking-[0.22em] text-amber-700 dark:text-amber-100/80">
             {eyebrow}
           </p>
-          <h2 className="font-heading text-3xl font-semibold tracking-[-0.04em] text-white">
+          <h2 className="font-heading text-3xl font-semibold tracking-[-0.04em] text-slate-950 dark:text-white">
             {title}
           </h2>
           {description ? (
-            <p className="text-sm leading-7 text-slate-300">{description}</p>
+            <p className="text-sm leading-7 text-slate-600 dark:text-slate-300">{description}</p>
           ) : null}
         </div>
         {children}
@@ -239,15 +239,15 @@ function SignalList({
   value: string;
 }) {
   return (
-    <div className="flex items-start gap-3 rounded-[1.4rem] border border-white/10 bg-slate-950/35 p-4">
-      <div className="mt-0.5 flex size-10 items-center justify-center rounded-[0.9rem] border border-white/10 bg-white/[0.04] text-slate-100">
+    <div className="flex items-start gap-3 rounded-[1.4rem] border border-slate-200/70 dark:border-white/10 bg-slate-950/35 p-4">
+      <div className="mt-0.5 flex size-10 items-center justify-center rounded-[0.9rem] border border-slate-200/70 dark:border-white/10 bg-white/80 dark:bg-white/[0.04] text-slate-100">
         {icon}
       </div>
       <div className="min-w-0">
-        <p className="text-[0.7rem] font-semibold uppercase tracking-[0.2em] text-slate-400">
+        <p className="text-[0.7rem] font-semibold uppercase tracking-[0.2em] text-slate-500 dark:text-slate-400">
           {label}
         </p>
-        <p className="mt-2 text-sm leading-6 text-slate-200">{value}</p>
+        <p className="mt-2 text-sm leading-6 text-slate-700 dark:text-slate-200">{value}</p>
       </div>
     </div>
   );
@@ -261,14 +261,14 @@ function ReadinessRow({
   complete: boolean;
 }) {
   return (
-    <div className="flex items-center justify-between gap-4 rounded-[1.2rem] border border-white/10 bg-slate-950/30 px-4 py-3">
-      <p className="text-sm text-slate-200">{label}</p>
+    <div className="flex items-center justify-between gap-4 rounded-[1.2rem] border border-slate-200/70 dark:border-white/10 bg-slate-100/90 dark:bg-slate-950/30 px-4 py-3">
+      <p className="text-sm text-slate-700 dark:text-slate-200">{label}</p>
       <span
         className={cn(
           "inline-flex size-7 items-center justify-center rounded-full border",
           complete
             ? "border-emerald-300/18 bg-emerald-300/10 text-emerald-100"
-            : "border-white/12 bg-white/[0.04] text-slate-500",
+            : "border-slate-200/70 dark:border-white/12 bg-white/80 dark:bg-white/[0.04] text-slate-500",
         )}
       >
         <CheckCircle2 className="size-4" />
@@ -557,14 +557,14 @@ function BrandProfileStudioWorkspace({
   }
 
   return (
-    <main className="relative min-h-screen overflow-hidden bg-[#071320] text-white">
-      <div className="absolute inset-0 bg-[radial-gradient(circle_at_14%_16%,rgba(251,191,36,0.16),transparent_24%),radial-gradient(circle_at_84%_12%,rgba(34,211,238,0.12),transparent_18%),radial-gradient(circle_at_78%_74%,rgba(251,113,133,0.12),transparent_22%),linear-gradient(180deg,rgba(7,16,31,0.98),rgba(4,10,20,1))]" />
-      <div className="grid-surface absolute inset-0 opacity-[0.08]" />
+    <main className="app-shell">
+      <div className="app-shell-overlay" />
+      <div className="app-shell-grid" />
       <div className="absolute left-[-10rem] top-20 size-96 rounded-full bg-amber-400/12 blur-3xl" />
       <div className="absolute bottom-[-8rem] right-[-4rem] size-[26rem] rounded-full bg-cyan-400/10 blur-3xl" />
 
       <div className="relative mx-auto w-full max-w-[1600px] px-4 pb-14 pt-4 sm:px-6 lg:px-8">
-        <header className="rounded-[2rem] border border-white/10 bg-[rgba(7,19,32,0.82)] px-4 py-3 shadow-[0_30px_80px_rgba(2,6,23,0.34)] backdrop-blur-2xl sm:px-5">
+        <header className="rounded-[2rem] app-chrome px-4 py-3 sm:px-5">
           <div className="flex flex-col gap-4 xl:flex-row xl:items-center xl:justify-between">
             <div className="flex items-center gap-4">
               <Link href="/" className="flex items-center gap-3">
@@ -572,20 +572,20 @@ function BrandProfileStudioWorkspace({
                   F
                 </div>
                 <div>
-                  <p className="font-heading text-xl font-semibold tracking-tight text-white">
+                  <p className="font-heading text-xl font-semibold tracking-tight text-slate-950 dark:text-white">
                     Tierloom
                   </p>
-                  <p className="text-xs tracking-[0.08em] text-slate-400">
+                  <p className="text-xs tracking-[0.08em] text-slate-500 dark:text-slate-400">
                     brand profile studio
                   </p>
                 </div>
               </Link>
 
-              <div className="hidden items-center gap-2 rounded-full border border-white/8 bg-white/[0.03] p-1 lg:flex">
+              <div className="hidden items-center gap-2 rounded-full border border-slate-200/60 dark:border-white/8 bg-white/76 dark:bg-white/[0.03] p-1 lg:flex">
                 {["Studio", "Targeting", "Workspace", "Signals"].map((item) => (
                   <span
                     key={item}
-                    className="rounded-full px-3 py-2 text-sm text-slate-300"
+                    className="rounded-full px-3 py-2 text-sm text-slate-600 dark:text-slate-300"
                   >
                     {item}
                   </span>
@@ -598,14 +598,14 @@ function BrandProfileStudioWorkspace({
               <Button
                 asChild
                 variant="ghost"
-                className="rounded-full border border-white/10 bg-white/[0.04] text-white hover:bg-white/[0.08] hover:text-white"
+                className="rounded-full border border-slate-200/70 dark:border-white/10 bg-white/80 dark:bg-white/[0.04] text-slate-950 dark:text-white hover:bg-white/[0.08] hover:text-slate-950 dark:hover:text-white"
               >
                 <Link href="/campaigns">Open campaigns</Link>
               </Button>
               <Button
                 asChild
                 variant="ghost"
-                className="rounded-full border border-white/10 bg-white/[0.04] text-white hover:bg-white/[0.08] hover:text-white"
+                className="rounded-full border border-slate-200/70 dark:border-white/10 bg-white/80 dark:bg-white/[0.04] text-slate-950 dark:text-white hover:bg-white/[0.08] hover:text-slate-950 dark:hover:text-white"
               >
                 <Link href={getProductHomeHref()}>Open Pulse</Link>
               </Button>
@@ -629,22 +629,22 @@ function BrandProfileStudioWorkspace({
         <section className="grid gap-6 py-8 xl:grid-cols-[1.05fr_0.95fr]">
           <div className="space-y-6">
             <div className="flex flex-wrap items-center gap-3">
-              <span className="rounded-full border border-amber-300/18 bg-amber-300/10 px-4 py-2 text-sm text-amber-50">
+              <span className="rounded-full border border-amber-300/18 bg-amber-300/10 px-4 py-2 text-sm text-amber-700 dark:text-amber-50">
                 Brand workspace
               </span>
-              <span className="rounded-full border border-white/10 bg-white/[0.04] px-4 py-2 text-sm text-slate-300">
+              <span className="rounded-full border border-slate-200/70 dark:border-white/10 bg-white/80 dark:bg-white/[0.04] px-4 py-2 text-sm text-slate-600 dark:text-slate-300">
                 /{workspaceSlugLabel}
               </span>
-              <span className="rounded-full border border-white/10 bg-white/[0.04] px-4 py-2 text-sm text-slate-300">
+              <span className="rounded-full border border-slate-200/70 dark:border-white/10 bg-white/80 dark:bg-white/[0.04] px-4 py-2 text-sm text-slate-600 dark:text-slate-300">
                 {readinessScore}% profile readiness
               </span>
             </div>
 
             <div className="space-y-5">
-              <h1 className="font-heading max-w-5xl text-5xl font-semibold tracking-[-0.065em] text-white sm:text-6xl xl:text-7xl">
+              <h1 className="font-heading max-w-5xl text-5xl font-semibold tracking-[-0.065em] text-slate-950 dark:text-white sm:text-6xl xl:text-7xl">
                 Shape the operator-facing brand profile behind every creator program.
               </h1>
-              <p className="max-w-3xl text-lg leading-8 text-slate-300">
+              <p className="max-w-3xl text-lg leading-8 text-slate-600 dark:text-slate-300">
                 This is the private layer where the brand gets precise about story,
                 targeting, budget posture, and workspace context so campaigns feel
                 more intentional before the first shortlist is built.
@@ -687,14 +687,14 @@ function BrandProfileStudioWorkspace({
             title={displayName}
             description={displayTagline}
           >
-            <p className="text-base leading-7 text-slate-300">
+            <p className="text-base leading-7 text-slate-600 dark:text-slate-300">
               {displayDescription}
             </p>
             <div className="flex flex-wrap gap-2">
               {[industryLabel, targetingLabel, platformLabel].map((item) => (
                 <span
                   key={item}
-                  className="rounded-full border border-white/10 bg-white/[0.04] px-3 py-2 text-sm text-slate-200"
+                  className="rounded-full border border-slate-200/70 dark:border-white/10 bg-white/80 dark:bg-white/[0.04] px-3 py-2 text-sm text-slate-700 dark:text-slate-200"
                 >
                   {item}
                 </span>
@@ -1161,7 +1161,7 @@ function BrandProfileStudioWorkspace({
                 <Button
                   asChild
                   variant="ghost"
-                  className="rounded-full border border-white/10 bg-white/[0.04] text-white hover:bg-white/[0.08] hover:text-white"
+                  className="rounded-full border border-slate-200/70 dark:border-white/10 bg-white/80 dark:bg-white/[0.04] text-slate-950 dark:text-white hover:bg-white/[0.08] hover:text-slate-950 dark:hover:text-white"
                 >
                   <Link href="/campaigns">Review campaigns</Link>
                 </Button>
@@ -1233,9 +1233,9 @@ function BrandProfileStudioWorkspace({
                   strategicSuggestions.map((item) => (
                     <div
                       key={item}
-                      className="rounded-[1.4rem] border border-white/10 bg-slate-950/35 p-4"
+                      className="rounded-[1.4rem] border border-slate-200/70 dark:border-white/10 bg-slate-950/35 p-4"
                     >
-                      <p className="text-sm leading-6 text-slate-200">{item}</p>
+                      <p className="text-sm leading-6 text-slate-700 dark:text-slate-200">{item}</p>
                     </div>
                   ))
                 ) : (
@@ -1246,11 +1246,11 @@ function BrandProfileStudioWorkspace({
                   </div>
                 )}
 
-                <div className="rounded-[1.4rem] border border-white/10 bg-slate-950/35 p-4">
-                  <p className="text-[0.72rem] font-semibold uppercase tracking-[0.22em] text-amber-100/80">
+                <div className="rounded-[1.4rem] border border-slate-200/70 dark:border-white/10 bg-slate-950/35 p-4">
+                  <p className="text-[0.72rem] font-semibold uppercase tracking-[0.22em] text-amber-700 dark:text-amber-100/80">
                     Website signal
                   </p>
-                  <p className="mt-2 text-sm leading-6 text-slate-200">
+                  <p className="mt-2 text-sm leading-6 text-slate-700 dark:text-slate-200">
                     {watchedWebsiteUrl?.trim()
                       ? watchedWebsiteUrl.trim()
                       : "No website URL is attached yet, so the profile still loses an external trust cue."}
@@ -1368,7 +1368,7 @@ export function BrandProfileStudioPage() {
             <Button
               asChild
               variant="ghost"
-              className="rounded-full border border-white/10 bg-white/[0.04] text-white hover:bg-white/[0.08] hover:text-white"
+              className="rounded-full border border-slate-200/70 dark:border-white/10 bg-white/80 dark:bg-white/[0.04] text-slate-950 dark:text-white hover:bg-white/[0.08] hover:text-slate-950 dark:hover:text-white"
             >
               <Link href="/register">Create account</Link>
             </Button>
@@ -1391,7 +1391,7 @@ export function BrandProfileStudioPage() {
             <Button
               asChild
               variant="ghost"
-              className="rounded-full border border-white/10 bg-white/[0.04] text-white hover:bg-white/[0.08] hover:text-white"
+              className="rounded-full border border-slate-200/70 dark:border-white/10 bg-white/80 dark:bg-white/[0.04] text-slate-950 dark:text-white hover:bg-white/[0.08] hover:text-slate-950 dark:hover:text-white"
             >
               <Link href="/login">Switch account</Link>
             </Button>
@@ -1417,7 +1417,7 @@ export function BrandProfileStudioPage() {
             <Button
               asChild
               variant="ghost"
-              className="rounded-full border border-white/10 bg-white/[0.04] text-white hover:bg-white/[0.08] hover:text-white"
+              className="rounded-full border border-slate-200/70 dark:border-white/10 bg-white/80 dark:bg-white/[0.04] text-slate-950 dark:text-white hover:bg-white/[0.08] hover:text-slate-950 dark:hover:text-white"
             >
               <Link href={getProductHomeHref()}>Go to Pulse</Link>
             </Button>

@@ -281,9 +281,9 @@ export default function Home() {
     <main className="relative overflow-hidden">
       <div className="absolute inset-x-0 top-0 -z-10 h-[44rem] bg-[radial-gradient(circle_at_top_left,rgba(56,189,248,0.2),transparent_28%),radial-gradient(circle_at_top_right,rgba(251,191,36,0.18),transparent_22%),linear-gradient(180deg,rgba(15,23,42,0.95),rgba(15,23,42,0.86)_45%,transparent)]" />
 
-      <header className="sticky top-0 z-50 border-b border-white/10 bg-slate-950/70 backdrop-blur-xl">
+      <header className="sticky top-0 z-50 border-b border-slate-200/70 dark:border-white/10 bg-slate-950/70 backdrop-blur-xl">
         <div className="mx-auto flex w-full max-w-7xl items-center justify-between px-6 py-4 lg:px-8">
-          <a href="#" className="flex items-center gap-3 text-white">
+          <a href="#" className="flex items-center gap-3 text-slate-950 dark:text-white">
             <div className="flex size-10 items-center justify-center rounded-2xl bg-gradient-to-br from-cyan-400 via-blue-500 to-teal-400 text-sm font-bold text-slate-950 shadow-lg shadow-cyan-500/20">
               F
             </div>
@@ -291,18 +291,18 @@ export default function Home() {
               <p className="font-heading text-lg font-semibold tracking-tight">
                 Tierloom
               </p>
-              <p className="text-xs text-slate-400">
+              <p className="text-xs text-slate-500 dark:text-slate-400">
                 creator commerce platform
               </p>
             </div>
           </a>
 
-          <nav className="hidden items-center gap-8 text-sm text-slate-300 lg:flex">
+          <nav className="hidden items-center gap-8 text-sm text-slate-600 dark:text-slate-300 lg:flex">
             {navigation.map((item) => (
               <a
                 key={item.href}
                 href={item.href}
-                className="transition-colors hover:text-white"
+                className="transition-colors hover:text-slate-950 dark:hover:text-white"
               >
                 {item.label}
               </a>
@@ -314,7 +314,7 @@ export default function Home() {
             <Button
               asChild
               variant="ghost"
-              className="rounded-full border border-white/10 bg-white/5 px-5 text-white hover:bg-white/10 hover:text-white"
+              className="rounded-full border border-slate-200/70 dark:border-white/10 bg-white/82 dark:bg-white/5 px-5 text-slate-950 dark:text-white hover:bg-white/10 hover:text-slate-950 dark:hover:text-white"
             >
               <Link href="/login">Login</Link>
             </Button>
@@ -330,21 +330,21 @@ export default function Home() {
 
       <section className="relative">
         <div className="mx-auto flex w-full max-w-7xl flex-col gap-16 px-6 pb-20 pt-16 lg:px-8 lg:pb-28 lg:pt-24">
-          <div className="dark-panel relative overflow-hidden rounded-[2.75rem] border border-white/10 px-6 py-8 soft-ring lg:px-10 lg:py-10">
+          <div className="dark-panel relative overflow-hidden rounded-[2.75rem] border border-slate-200/70 dark:border-white/10 px-6 py-8 soft-ring lg:px-10 lg:py-10">
             <div className="grid-surface absolute inset-0 opacity-15" />
             <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_left,rgba(56,189,248,0.18),transparent_26%),radial-gradient(circle_at_86%_18%,rgba(251,191,36,0.1),transparent_18%),linear-gradient(180deg,rgba(255,255,255,0.05),transparent_38%)]" />
             <div className="relative grid gap-14 lg:grid-cols-[1.05fr_0.95fr] lg:items-center">
               <div className="space-y-8">
-                <div className="inline-flex items-center gap-2 rounded-full border border-cyan-400/20 bg-cyan-400/10 px-4 py-2 text-sm text-cyan-100">
+                <div className="inline-flex items-center gap-2 rounded-full border border-cyan-400/20 bg-cyan-400/10 px-4 py-2 text-sm text-cyan-700 dark:text-cyan-100">
                   <Sparkles className="size-4" />
                   Identity-first infrastructure for creator platforms
                 </div>
 
                 <div className="space-y-6">
-                  <h1 className="font-heading max-w-3xl text-5xl font-semibold tracking-[-0.04em] text-white sm:text-6xl lg:text-7xl">
+                  <h1 className="font-heading max-w-3xl text-5xl font-semibold tracking-[-0.04em] text-slate-950 dark:text-white sm:text-6xl lg:text-7xl">
                     Launch a creator commerce platform that feels trusted on day one.
                   </h1>
-                  <p className="max-w-2xl text-lg leading-8 text-slate-200 sm:text-xl">
+                  <p className="max-w-2xl text-lg leading-8 text-slate-700 dark:text-slate-200 sm:text-xl">
                     Tierloom brings together creator profiles, verification, workspaces,
                     campaigns, deals, messaging, payments, and reporting so brands,
                     agencies, and creators can operate in one system.
@@ -366,7 +366,7 @@ export default function Home() {
                     asChild
                     size="lg"
                     variant="outline"
-                    className="h-12 rounded-full border-white/20 bg-white/8 px-6 text-base text-white hover:bg-white/14 hover:text-white"
+                    className="h-12 rounded-full border-white/20 bg-white/90 dark:bg-white/8 px-6 text-base text-slate-950 dark:text-white hover:bg-white/14 hover:text-slate-950 dark:hover:text-white"
                   >
                     <a href="#platform">Explore the workflow</a>
                   </Button>
@@ -376,10 +376,10 @@ export default function Home() {
                   {trustStats.map((stat) => (
                     <div
                       key={stat.value}
-                      className="rounded-3xl border border-white/12 bg-slate-950/22 p-4 text-white backdrop-blur-md"
+                      className="rounded-3xl border border-slate-200/70 dark:border-white/12 bg-white/88 dark:bg-slate-950/22 p-4 text-slate-950 dark:text-white backdrop-blur-md"
                     >
                       <p className="font-heading text-lg font-semibold">{stat.value}</p>
-                      <p className="mt-2 text-sm leading-6 text-slate-200">
+                      <p className="mt-2 text-sm leading-6 text-slate-700 dark:text-slate-200">
                         {stat.label}
                       </p>
                     </div>
@@ -388,7 +388,7 @@ export default function Home() {
               </div>
 
               <div className="relative">
-                <div className="dark-panel relative overflow-hidden rounded-[2rem] border border-white/10 p-5 text-white soft-ring">
+                <div className="dark-panel relative overflow-hidden rounded-[2rem] border border-slate-200/70 dark:border-white/10 p-5 text-slate-950 dark:text-white soft-ring">
                   <div className="grid-surface absolute inset-0 opacity-25" />
                   <div className="absolute -left-10 top-10 size-28 rounded-full bg-cyan-300/15 blur-3xl" />
                   <div className="absolute bottom-0 right-0 size-40 rounded-full bg-amber-300/10 blur-3xl" />
@@ -408,7 +408,7 @@ export default function Home() {
                       </div>
                       <div className="mt-6 grid gap-3 sm:grid-cols-3">
                         <div className="rounded-2xl bg-slate-950 px-4 py-3 text-white">
-                          <p className="text-xs uppercase tracking-[0.2em] text-slate-400">
+                          <p className="text-xs uppercase tracking-[0.2em] text-slate-500 dark:text-slate-400">
                             Trust
                           </p>
                           <p className="mt-2 text-sm font-medium">
@@ -434,7 +434,7 @@ export default function Home() {
                       </div>
                     </div>
 
-                    <div className="animate-float rounded-[1.5rem] border border-white/12 bg-white/6 p-5 backdrop-blur-sm">
+                    <div className="animate-float rounded-[1.5rem] border border-slate-200/70 dark:border-white/12 bg-white/84 dark:bg-white/6 p-5 backdrop-blur-sm">
                       <p className="text-xs uppercase tracking-[0.2em] text-cyan-200">
                         Creator card
                       </p>
@@ -446,24 +446,24 @@ export default function Home() {
                           <p className="font-heading text-lg font-semibold">
                             Aisha Rao
                           </p>
-                          <p className="text-sm text-slate-300">
+                          <p className="text-sm text-slate-600 dark:text-slate-300">
                             Tech educator • Trusted tier
                           </p>
                         </div>
                       </div>
                       <div className="mt-5 grid grid-cols-2 gap-3 text-sm">
-                        <div className="rounded-2xl bg-white/8 p-3">
-                          <p className="text-slate-400">Reach</p>
-                          <p className="mt-1 font-semibold text-white">2.4M</p>
+                        <div className="rounded-2xl bg-white/90 dark:bg-white/8 p-3">
+                          <p className="text-slate-500 dark:text-slate-400">Reach</p>
+                          <p className="mt-1 font-semibold text-slate-950 dark:text-white">2.4M</p>
                         </div>
-                        <div className="rounded-2xl bg-white/8 p-3">
-                          <p className="text-slate-400">Rating</p>
-                          <p className="mt-1 font-semibold text-white">4.9 / 5</p>
+                        <div className="rounded-2xl bg-white/90 dark:bg-white/8 p-3">
+                          <p className="text-slate-500 dark:text-slate-400">Rating</p>
+                          <p className="mt-1 font-semibold text-slate-950 dark:text-white">4.9 / 5</p>
                         </div>
                       </div>
                     </div>
 
-                    <div className="animate-float-delayed rounded-[1.5rem] border border-white/12 bg-slate-950/55 p-5 backdrop-blur-sm">
+                    <div className="animate-float-delayed rounded-[1.5rem] border border-slate-200/70 dark:border-white/12 bg-slate-100/92 dark:bg-slate-950/55 p-5 backdrop-blur-sm">
                       <p className="text-xs uppercase tracking-[0.2em] text-amber-200">
                         Brand workspace
                       </p>
@@ -475,7 +475,7 @@ export default function Home() {
                           12 shortlisted
                         </span>
                       </div>
-                      <ul className="mt-4 space-y-3 text-sm text-slate-300">
+                      <ul className="mt-4 space-y-3 text-sm text-slate-600 dark:text-slate-300">
                         {[
                           "Invite creators by tier and niche",
                           "Track approvals and revisions",
@@ -692,14 +692,14 @@ export default function Home() {
       <section id="testimonials" className="pb-20 lg:pb-28">
         <div className="mx-auto w-full max-w-7xl px-6 lg:px-8">
           <div className="grid gap-6 lg:grid-cols-[1fr_0.8fr]">
-            <div className="dark-panel rounded-[2.25rem] border border-white/10 p-8 text-white">
-              <p className="text-sm font-semibold uppercase tracking-[0.24em] text-cyan-100">
+            <div className="dark-panel rounded-[2.25rem] border border-slate-200/70 dark:border-white/10 p-8 text-slate-950 dark:text-white">
+              <p className="text-sm font-semibold uppercase tracking-[0.24em] text-cyan-700 dark:text-cyan-100">
                 Testimonials
               </p>
               <h2 className="font-heading mt-4 text-4xl font-semibold tracking-[-0.03em] sm:text-5xl">
                 Marketing proof that matches the product’s depth.
               </h2>
-              <p className="mt-4 max-w-2xl text-base leading-7 text-slate-300">
+              <p className="mt-4 max-w-2xl text-base leading-7 text-slate-600 dark:text-slate-300">
                 Position the platform around credibility, collaboration, and
                 commercial outcomes instead of generic creator-marketplace claims.
               </p>
@@ -708,21 +708,21 @@ export default function Home() {
                 {testimonials.map((testimonial) => (
                   <article
                     key={testimonial.name}
-                    className="rounded-[1.5rem] border border-white/10 bg-white/6 p-5"
+                    className="rounded-[1.5rem] border border-slate-200/70 dark:border-white/10 bg-white/84 dark:bg-white/6 p-5"
                   >
                     <div className="flex items-center gap-1 text-amber-300">
                       {Array.from({ length: 5 }).map((_, index) => (
                         <Star key={index} className="size-4 fill-current" />
                       ))}
                     </div>
-                    <p className="mt-4 text-sm leading-7 text-slate-200">
+                    <p className="mt-4 text-sm leading-7 text-slate-700 dark:text-slate-200">
                       “{testimonial.quote}”
                     </p>
-                    <div className="mt-6 border-t border-white/10 pt-4">
+                    <div className="mt-6 border-t border-slate-200/70 dark:border-white/10 pt-4">
                       <p className="font-heading text-lg font-semibold">
                         {testimonial.name}
                       </p>
-                      <p className="text-sm text-slate-400">{testimonial.role}</p>
+                      <p className="text-sm text-slate-500 dark:text-slate-400">{testimonial.role}</p>
                     </div>
                   </article>
                 ))}
@@ -799,17 +799,17 @@ export default function Home() {
 
       <section id="cta" className="pb-16">
         <div className="mx-auto w-full max-w-7xl px-6 lg:px-8">
-          <div className="dark-panel relative overflow-hidden rounded-[2.5rem] border border-white/10 px-6 py-10 text-white sm:px-8 sm:py-12 lg:px-12">
+          <div className="dark-panel relative overflow-hidden rounded-[2.5rem] border border-slate-200/70 dark:border-white/10 px-6 py-10 text-slate-950 dark:text-white sm:px-8 sm:py-12 lg:px-12">
             <div className="absolute inset-y-0 right-0 w-1/2 bg-[radial-gradient(circle_at_center,rgba(255,255,255,0.1),transparent_55%)]" />
             <div className="relative flex flex-col gap-8 lg:flex-row lg:items-end lg:justify-between">
               <div className="max-w-3xl">
-                <p className="text-sm font-semibold uppercase tracking-[0.24em] text-cyan-100">
+                <p className="text-sm font-semibold uppercase tracking-[0.24em] text-cyan-700 dark:text-cyan-100">
                   Ready to launch
                 </p>
                 <h2 className="font-heading mt-4 text-4xl font-semibold tracking-[-0.03em] sm:text-5xl">
                   Turn Tierloom into the marketing page your platform deserves.
                 </h2>
-                <p className="mt-4 text-base leading-7 text-slate-300 sm:text-lg">
+                <p className="mt-4 text-base leading-7 text-slate-600 dark:text-slate-300 sm:text-lg">
                   Position your product around trust, creator identity, collaborative
                   workspaces, campaign execution, and measurable outcomes from the
                   first scroll.
@@ -831,7 +831,7 @@ export default function Home() {
                   asChild
                   size="lg"
                   variant="outline"
-                  className="h-12 rounded-full border-white/20 bg-white/5 px-6 text-base text-white hover:bg-white/10 hover:text-white"
+                  className="h-12 rounded-full border-white/20 bg-white/82 dark:bg-white/5 px-6 text-base text-slate-950 dark:text-white hover:bg-white/10 hover:text-slate-950 dark:hover:text-white"
                 >
                   <a href="#platform">See the platform pillars</a>
                 </Button>

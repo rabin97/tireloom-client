@@ -26,27 +26,27 @@ function ProfileStudioAccessState({
   actions: ReactNode;
 }) {
   return (
-    <main className="relative min-h-screen overflow-hidden bg-[#071320] text-white">
-      <div className="absolute inset-0 bg-[radial-gradient(circle_at_14%_16%,rgba(34,211,238,0.16),transparent_24%),radial-gradient(circle_at_84%_12%,rgba(250,204,21,0.12),transparent_18%),radial-gradient(circle_at_78%_74%,rgba(167,139,250,0.12),transparent_22%),linear-gradient(180deg,rgba(7,16,31,0.98),rgba(4,10,20,1))]" />
-      <div className="grid-surface absolute inset-0 opacity-[0.08]" />
+    <main className="app-shell">
+      <div className="app-shell-overlay" />
+      <div className="app-shell-grid" />
       <div className="relative mx-auto flex min-h-screen w-full max-w-6xl items-center px-6 py-12 lg:px-8">
         <div className="grid w-full gap-8 lg:grid-cols-[1.05fr_0.95fr] lg:items-center">
           <section className="space-y-6">
-            <div className="inline-flex rounded-full border border-cyan-300/18 bg-cyan-300/10 px-4 py-2 text-sm text-cyan-50">
+            <div className="inline-flex rounded-full border border-cyan-300/18 bg-cyan-300/10 px-4 py-2 text-sm text-cyan-700 dark:text-cyan-50">
               Profile studio
             </div>
             <div className="space-y-4">
-              <h1 className="font-heading max-w-2xl text-5xl font-semibold tracking-[-0.055em] text-white sm:text-6xl">
+              <h1 className="font-heading max-w-2xl text-5xl font-semibold tracking-[-0.055em] text-slate-950 dark:text-white sm:text-6xl">
                 {title}
               </h1>
-              <p className="max-w-2xl text-lg leading-8 text-slate-300">
+              <p className="max-w-2xl text-lg leading-8 text-slate-600 dark:text-slate-300">
                 {description}
               </p>
             </div>
             <div className="flex flex-wrap gap-3">{actions}</div>
           </section>
 
-          <section className="grid gap-4 rounded-[2.3rem] border border-white/10 bg-white/[0.04] p-5 shadow-[0_40px_120px_rgba(2,6,23,0.35)] backdrop-blur-2xl sm:grid-cols-2">
+          <section className="grid gap-4 rounded-[2.3rem] border border-slate-200/70 dark:border-white/10 bg-white/80 dark:bg-white/[0.04] p-5 shadow-[0_40px_120px_rgba(2,6,23,0.35)] backdrop-blur-2xl sm:grid-cols-2">
             {[
               {
                 label: "Creators",
@@ -67,12 +67,12 @@ function ProfileStudioAccessState({
             ].map((item) => (
               <article
                 key={item.label}
-                className="rounded-[1.7rem] border border-white/10 bg-slate-950/35 p-5"
+                className="rounded-[1.7rem] app-deep-card p-5"
               >
-                <p className="text-[0.72rem] font-semibold uppercase tracking-[0.22em] text-cyan-100/80">
+                <p className="text-[0.72rem] font-semibold uppercase tracking-[0.22em] text-cyan-700/80 dark:text-cyan-100/80">
                   {item.label}
                 </p>
-                <p className="font-heading mt-3 text-2xl font-semibold tracking-[-0.04em] text-white">
+                <p className="font-heading mt-3 text-2xl font-semibold tracking-[-0.04em] text-slate-950 dark:text-white">
                   {item.title}
                 </p>
               </article>
@@ -135,7 +135,7 @@ export function ProfileStudioGateway() {
             <Button
               asChild
               variant="ghost"
-              className="rounded-full border border-white/10 bg-white/[0.04] text-white hover:bg-white/[0.08] hover:text-white"
+              className="rounded-full border border-slate-200/70 dark:border-white/10 bg-white/80 dark:bg-white/[0.04] text-slate-950 dark:text-white hover:bg-white/[0.08] hover:text-slate-950 dark:hover:text-white"
             >
               <Link href="/register">Create account</Link>
             </Button>
@@ -169,7 +169,7 @@ export function ProfileStudioGateway() {
           <Button
             asChild
             variant="ghost"
-            className="rounded-full border border-white/10 bg-white/[0.04] text-white hover:bg-white/[0.08] hover:text-white"
+            className="rounded-full border border-slate-200/70 dark:border-white/10 bg-white/80 dark:bg-white/[0.04] text-slate-950 dark:text-white hover:bg-white/[0.08] hover:text-slate-950 dark:hover:text-white"
           >
             <Link href="/campaigns">Open campaigns</Link>
           </Button>

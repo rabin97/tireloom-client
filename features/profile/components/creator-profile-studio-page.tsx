@@ -178,27 +178,27 @@ function ProfileStudioState({
   actions: React.ReactNode;
 }) {
   return (
-    <main className="relative min-h-screen overflow-hidden bg-[#071320] text-white">
-      <div className="absolute inset-0 bg-[radial-gradient(circle_at_14%_16%,rgba(34,211,238,0.16),transparent_24%),radial-gradient(circle_at_84%_12%,rgba(250,204,21,0.12),transparent_18%),radial-gradient(circle_at_78%_74%,rgba(167,139,250,0.12),transparent_22%),linear-gradient(180deg,rgba(7,16,31,0.98),rgba(4,10,20,1))]" />
-      <div className="grid-surface absolute inset-0 opacity-[0.08]" />
+    <main className="app-shell">
+      <div className="app-shell-overlay" />
+      <div className="app-shell-grid" />
       <div className="relative mx-auto flex min-h-screen w-full max-w-6xl items-center px-6 py-12 lg:px-8">
         <div className="grid w-full gap-8 lg:grid-cols-[1.05fr_0.95fr] lg:items-center">
           <section className="space-y-6">
-            <div className="inline-flex rounded-full border border-cyan-300/18 bg-cyan-300/10 px-4 py-2 text-sm text-cyan-50">
+            <div className="inline-flex rounded-full border border-cyan-300/18 bg-cyan-300/10 px-4 py-2 text-sm text-cyan-700 dark:text-cyan-50">
               Creator Profile Studio
             </div>
             <div className="space-y-4">
-              <h1 className="font-heading max-w-2xl text-5xl font-semibold tracking-[-0.055em] text-white sm:text-6xl">
+              <h1 className="font-heading max-w-2xl text-5xl font-semibold tracking-[-0.055em] text-slate-950 dark:text-white sm:text-6xl">
                 {title}
               </h1>
-              <p className="max-w-2xl text-lg leading-8 text-slate-300">
+              <p className="max-w-2xl text-lg leading-8 text-slate-600 dark:text-slate-300">
                 {description}
               </p>
             </div>
             <div className="flex flex-wrap gap-3">{actions}</div>
           </section>
 
-          <section className="grid gap-4 rounded-[2.3rem] border border-white/10 bg-white/[0.04] p-5 shadow-[0_40px_120px_rgba(2,6,23,0.35)] backdrop-blur-2xl sm:grid-cols-2">
+          <section className="grid gap-4 rounded-[2.3rem] border border-slate-200/70 dark:border-white/10 bg-white/80 dark:bg-white/[0.04] p-5 shadow-[0_40px_120px_rgba(2,6,23,0.35)] backdrop-blur-2xl sm:grid-cols-2">
             {[
               {
                 label: "Identity",
@@ -219,12 +219,12 @@ function ProfileStudioState({
             ].map((item) => (
               <article
                 key={item.label}
-                className="rounded-[1.7rem] border border-white/10 bg-slate-950/35 p-5"
+                className="rounded-[1.7rem] app-deep-card p-5"
               >
-                <p className="text-[0.72rem] font-semibold uppercase tracking-[0.22em] text-cyan-100/80">
+                <p className="text-[0.72rem] font-semibold uppercase tracking-[0.22em] text-cyan-700/80 dark:text-cyan-100/80">
                   {item.label}
                 </p>
-                <p className="font-heading mt-3 text-2xl font-semibold tracking-[-0.04em] text-white">
+                <p className="font-heading mt-3 text-2xl font-semibold tracking-[-0.04em] text-slate-950 dark:text-white">
                   {item.title}
                 </p>
               </article>
@@ -486,14 +486,14 @@ function CreatorProfileStudioWorkspace({
   }
 
   return (
-    <main className="relative min-h-screen overflow-hidden bg-[#071320] text-white">
-      <div className="absolute inset-0 bg-[radial-gradient(circle_at_14%_16%,rgba(34,211,238,0.16),transparent_24%),radial-gradient(circle_at_84%_12%,rgba(250,204,21,0.12),transparent_18%),radial-gradient(circle_at_78%_74%,rgba(167,139,250,0.12),transparent_22%),linear-gradient(180deg,rgba(7,16,31,0.98),rgba(4,10,20,1))]" />
-      <div className="grid-surface absolute inset-0 opacity-[0.08]" />
+    <main className="app-shell">
+      <div className="app-shell-overlay" />
+      <div className="app-shell-grid" />
       <div className="absolute left-[-10rem] top-20 size-96 rounded-full bg-cyan-400/12 blur-3xl" />
       <div className="absolute bottom-[-8rem] right-[-4rem] size-[26rem] rounded-full bg-violet-400/12 blur-3xl" />
 
       <div className="relative mx-auto w-full max-w-[1600px] px-4 pb-14 pt-4 sm:px-6 lg:px-8">
-        <header className="rounded-[2rem] border border-white/10 bg-[rgba(7,19,32,0.82)] px-4 py-3 shadow-[0_30px_80px_rgba(2,6,23,0.34)] backdrop-blur-2xl sm:px-5">
+        <header className="rounded-[2rem] app-chrome px-4 py-3 sm:px-5">
           <div className="flex flex-col gap-4 xl:flex-row xl:items-center xl:justify-between">
             <div className="flex items-center gap-4">
               <Link href="/" className="flex items-center gap-3">
@@ -501,21 +501,21 @@ function CreatorProfileStudioWorkspace({
                   F
                 </div>
                 <div>
-                  <p className="font-heading text-xl font-semibold tracking-tight text-white">
+                  <p className="font-heading text-xl font-semibold tracking-tight text-slate-950 dark:text-white">
                     Tierloom
                   </p>
-                  <p className="text-xs tracking-[0.08em] text-slate-400">
+                  <p className="text-xs tracking-[0.08em] text-slate-500 dark:text-slate-400">
                     creator profile studio
                   </p>
                 </div>
               </Link>
 
-              <div className="hidden items-center gap-2 rounded-full border border-white/8 bg-white/[0.03] p-1 lg:flex">
+              <div className="hidden items-center gap-2 rounded-full border border-slate-200/60 dark:border-white/8 bg-white/76 dark:bg-white/[0.03] p-1 lg:flex">
                 {["Studio", "Public identity", "Proof rack", "Strategy"].map(
                   (item) => (
                     <span
                       key={item}
-                      className="rounded-full px-3 py-2 text-sm text-slate-300"
+                      className="rounded-full px-3 py-2 text-sm text-slate-600 dark:text-slate-300"
                     >
                       {item}
                     </span>
@@ -529,14 +529,14 @@ function CreatorProfileStudioWorkspace({
               <Button
                 asChild
                 variant="ghost"
-                className="rounded-full border border-white/10 bg-white/[0.04] text-white hover:bg-white/[0.08] hover:text-white"
+                className="rounded-full border border-slate-200/70 dark:border-white/10 bg-white/80 dark:bg-white/[0.04] text-slate-950 dark:text-white hover:bg-white/[0.08] hover:text-slate-950 dark:hover:text-white"
               >
                 <Link href={`/u/${user.username}`}>View public page</Link>
               </Button>
               <Button
                 asChild
                 variant="ghost"
-                className="rounded-full border border-white/10 bg-white/[0.04] text-white hover:bg-white/[0.08] hover:text-white"
+                className="rounded-full border border-slate-200/70 dark:border-white/10 bg-white/80 dark:bg-white/[0.04] text-slate-950 dark:text-white hover:bg-white/[0.08] hover:text-slate-950 dark:hover:text-white"
               >
                 <Link href={getProductHomeHref()}>Open Pulse</Link>
               </Button>
@@ -560,22 +560,22 @@ function CreatorProfileStudioWorkspace({
         <section className="grid gap-6 py-8 xl:grid-cols-[1.05fr_0.95fr]">
           <div className="space-y-6">
             <div className="flex flex-wrap items-center gap-3">
-              <span className="rounded-full border border-cyan-300/18 bg-cyan-300/10 px-4 py-2 text-sm text-cyan-50">
+              <span className="rounded-full border border-cyan-300/18 bg-cyan-300/10 px-4 py-2 text-sm text-cyan-700 dark:text-cyan-50">
                 Creator workspace
               </span>
-              <span className="rounded-full border border-white/10 bg-white/[0.04] px-4 py-2 text-sm text-slate-300">
+              <span className="rounded-full border border-slate-200/70 dark:border-white/10 bg-white/80 dark:bg-white/[0.04] px-4 py-2 text-sm text-slate-600 dark:text-slate-300">
                 @{user.username}
               </span>
-              <span className="rounded-full border border-white/10 bg-white/[0.04] px-4 py-2 text-sm text-slate-300">
+              <span className="rounded-full border border-slate-200/70 dark:border-white/10 bg-white/80 dark:bg-white/[0.04] px-4 py-2 text-sm text-slate-600 dark:text-slate-300">
                 {readinessScore}% profile readiness
               </span>
             </div>
 
             <div className="space-y-5">
-              <h1 className="font-heading max-w-5xl text-5xl font-semibold tracking-[-0.065em] text-white sm:text-6xl xl:text-7xl">
+              <h1 className="font-heading max-w-5xl text-5xl font-semibold tracking-[-0.065em] text-slate-950 dark:text-white sm:text-6xl xl:text-7xl">
                 Shape the private studio behind the public identity.
               </h1>
-              <p className="max-w-3xl text-lg leading-8 text-slate-300">
+              <p className="max-w-3xl text-lg leading-8 text-slate-600 dark:text-slate-300">
                 This is where the creator gets to refine narrative, format fit,
                 commercial posture, and curated proof so the public page feels
                 less like a profile and more like a high-trust operating surface.
@@ -605,12 +605,12 @@ function CreatorProfileStudioWorkspace({
               ].map((item) => (
                 <article
                   key={item.label}
-                  className="rounded-[1.8rem] border border-white/10 bg-white/[0.04] p-5 shadow-[0_24px_70px_rgba(2,6,23,0.22)] backdrop-blur-xl"
+                  className="rounded-[1.8rem] border border-slate-200/70 dark:border-white/10 bg-white/80 dark:bg-white/[0.04] p-5 shadow-[0_24px_70px_rgba(2,6,23,0.22)] backdrop-blur-xl"
                 >
-                  <p className="text-[0.72rem] font-semibold uppercase tracking-[0.22em] text-cyan-100/80">
+                  <p className="text-[0.72rem] font-semibold uppercase tracking-[0.22em] text-cyan-700/80 dark:text-cyan-100/80">
                     {item.label}
                   </p>
-                  <p className="font-heading mt-4 text-2xl font-semibold tracking-[-0.04em] text-white">
+                  <p className="font-heading mt-4 text-2xl font-semibold tracking-[-0.04em] text-slate-950 dark:text-white">
                     {item.value}
                   </p>
                 </article>
@@ -618,33 +618,33 @@ function CreatorProfileStudioWorkspace({
             </div>
           </div>
 
-          <aside className="relative overflow-hidden rounded-[2.3rem] border border-white/10 bg-white/[0.04] p-6 shadow-[0_32px_100px_rgba(2,6,23,0.28)] backdrop-blur-2xl">
+          <aside className="relative overflow-hidden rounded-[2.3rem] border border-slate-200/70 dark:border-white/10 bg-white/80 dark:bg-white/[0.04] p-6 shadow-[0_32px_100px_rgba(2,6,23,0.28)] backdrop-blur-2xl">
             <div className="absolute inset-x-0 top-0 h-44 bg-[radial-gradient(circle_at_top_left,rgba(34,211,238,0.22),transparent_38%),radial-gradient(circle_at_85%_15%,rgba(250,204,21,0.14),transparent_26%)]" />
             <div className="relative space-y-6">
               <div className="flex items-start justify-between gap-4">
                 <div>
-                  <p className="text-[0.72rem] font-semibold uppercase tracking-[0.22em] text-cyan-100/80">
+                  <p className="text-[0.72rem] font-semibold uppercase tracking-[0.22em] text-cyan-700/80 dark:text-cyan-100/80">
                     Studio preview
                   </p>
-                  <h2 className="font-heading mt-3 text-3xl font-semibold tracking-[-0.04em] text-white">
+                  <h2 className="font-heading mt-3 text-3xl font-semibold tracking-[-0.04em] text-slate-950 dark:text-white">
                     Keep the public outcome in view while editing.
                   </h2>
                 </div>
-                <div className="flex size-13 items-center justify-center rounded-[1.25rem] border border-cyan-300/18 bg-cyan-300/10 text-cyan-50">
+                <div className="flex size-13 items-center justify-center rounded-[1.25rem] border border-cyan-300/18 bg-cyan-300/10 text-cyan-700 dark:text-cyan-50">
                   <Sparkles className="size-5" />
                 </div>
               </div>
 
               {publicPreview ? (
-                <div className="space-y-4 rounded-[1.9rem] border border-white/10 bg-slate-950/34 p-5">
+                <div className="space-y-4 rounded-[1.9rem] border border-slate-200/70 dark:border-white/10 bg-slate-950/34 p-5">
                   <div className="space-y-2">
-                    <p className="text-[0.72rem] font-semibold uppercase tracking-[0.22em] text-slate-400">
+                    <p className="text-[0.72rem] font-semibold uppercase tracking-[0.22em] text-slate-500 dark:text-slate-400">
                       Public snapshot
                     </p>
-                    <p className="font-heading text-3xl font-semibold tracking-[-0.04em] text-white">
+                    <p className="font-heading text-3xl font-semibold tracking-[-0.04em] text-slate-950 dark:text-white">
                       {publicPreview.displayName}
                     </p>
-                    <p className="text-sm leading-6 text-cyan-100">
+                    <p className="text-sm leading-6 text-cyan-700 dark:text-cyan-100">
                       {publicPreview.tagline}
                     </p>
                   </div>
@@ -657,7 +657,7 @@ function CreatorProfileStudioWorkspace({
                     {publicPreview.niches.slice(0, 3).map((item) => (
                       <span
                         key={item}
-                        className="rounded-full border border-white/10 bg-white/[0.06] px-3 py-1.5 text-xs font-medium text-slate-200"
+                        className="rounded-full border border-slate-200/70 dark:border-white/10 bg-white/88 dark:bg-white/[0.06] px-3 py-1.5 text-xs font-medium text-slate-700 dark:text-slate-200"
                       >
                         {item}
                       </span>
@@ -689,23 +689,23 @@ function CreatorProfileStudioWorkspace({
                 </div>
               ) : null}
 
-              <div className="rounded-[1.8rem] border border-white/10 bg-slate-950/34 p-5">
-                <p className="text-[0.72rem] font-semibold uppercase tracking-[0.22em] text-slate-400">
+              <div className="rounded-[1.8rem] border border-slate-200/70 dark:border-white/10 bg-slate-950/34 p-5">
+                <p className="text-[0.72rem] font-semibold uppercase tracking-[0.22em] text-slate-500 dark:text-slate-400">
                   Readiness checklist
                 </p>
                 <div className="mt-4 space-y-3">
                   {readinessChecks.map((item) => (
                     <div
                       key={item.label}
-                      className="flex items-center justify-between gap-3 rounded-[1.2rem] border border-white/8 bg-white/[0.03] px-4 py-3"
+                      className="flex items-center justify-between gap-3 rounded-[1.2rem] border border-slate-200/60 dark:border-white/8 bg-white/76 dark:bg-white/[0.03] px-4 py-3"
                     >
-                      <p className="text-sm text-slate-200">{item.label}</p>
+                      <p className="text-sm text-slate-700 dark:text-slate-200">{item.label}</p>
                       <span
                         className={cn(
                           "rounded-full px-3 py-1 text-xs font-semibold uppercase tracking-[0.16em]",
                           item.complete
                             ? "bg-emerald-300/16 text-emerald-100"
-                            : "bg-white/[0.06] text-slate-400",
+                            : "bg-white/88 dark:bg-white/[0.06] text-slate-500 dark:text-slate-400",
                         )}
                       >
                         {item.complete ? "Done" : "Open"}
@@ -1051,17 +1051,17 @@ function CreatorProfileStudioWorkspace({
               </div>
             </section>
 
-            <section className="relative overflow-hidden rounded-[2.3rem] border border-white/10 bg-white/[0.04] p-5 shadow-[0_30px_90px_rgba(2,6,23,0.22)] backdrop-blur-2xl sm:p-6">
+            <section className="relative overflow-hidden rounded-[2.3rem] border border-slate-200/70 dark:border-white/10 bg-white/80 dark:bg-white/[0.04] p-5 shadow-[0_30px_90px_rgba(2,6,23,0.22)] backdrop-blur-2xl sm:p-6">
               <div className="absolute inset-x-0 top-0 h-40 bg-[radial-gradient(circle_at_top_left,rgba(34,211,238,0.18),transparent_36%),radial-gradient(circle_at_80%_20%,rgba(167,139,250,0.16),transparent_30%)]" />
               <div className="relative space-y-6">
                 <div className="space-y-2">
-                  <p className="text-[0.72rem] font-semibold uppercase tracking-[0.22em] text-cyan-100/80">
+                  <p className="text-[0.72rem] font-semibold uppercase tracking-[0.22em] text-cyan-700/80 dark:text-cyan-100/80">
                     Showcase studio
                   </p>
-                  <h2 className="font-heading text-4xl font-semibold tracking-[-0.05em] text-white">
+                  <h2 className="font-heading text-4xl font-semibold tracking-[-0.05em] text-slate-950 dark:text-white">
                     Curate proof blocks that make past work feel memorable and trustworthy.
                   </h2>
-                  <p className="max-w-3xl text-sm leading-7 text-slate-300">
+                  <p className="max-w-3xl text-sm leading-7 text-slate-600 dark:text-slate-300">
                     This is the layer that turns raw work history into a presentable proof rack.
                     It is less about dumping links and more about framing what mattered, why it worked,
                     and how the creator collaborates.
@@ -1083,12 +1083,12 @@ function CreatorProfileStudioWorkspace({
                 ) : null}
 
                 <div className="grid gap-6 xl:grid-cols-[0.96fr_1.04fr]">
-                  <div className="space-y-5 rounded-[2rem] border border-white/10 bg-slate-950/34 p-5">
+                  <div className="space-y-5 rounded-[2rem] border border-slate-200/70 dark:border-white/10 bg-slate-950/34 p-5">
                     <div className="space-y-2">
-                      <p className="text-[0.72rem] font-semibold uppercase tracking-[0.22em] text-slate-400">
+                      <p className="text-[0.72rem] font-semibold uppercase tracking-[0.22em] text-slate-500 dark:text-slate-400">
                         Narrative direction
                       </p>
-                      <h3 className="font-heading text-3xl font-semibold tracking-[-0.04em] text-white">
+                      <h3 className="font-heading text-3xl font-semibold tracking-[-0.04em] text-slate-950 dark:text-white">
                         What should a buyer remember first?
                       </h3>
                     </div>
@@ -1136,12 +1136,12 @@ function CreatorProfileStudioWorkspace({
                     </Button>
                   </div>
 
-                  <div className="space-y-5 rounded-[2rem] border border-white/10 bg-slate-950/34 p-5">
+                  <div className="space-y-5 rounded-[2rem] border border-slate-200/70 dark:border-white/10 bg-slate-950/34 p-5">
                     <div className="space-y-2">
-                      <p className="text-[0.72rem] font-semibold uppercase tracking-[0.22em] text-slate-400">
+                      <p className="text-[0.72rem] font-semibold uppercase tracking-[0.22em] text-slate-500 dark:text-slate-400">
                         Add proof case
                       </p>
-                      <h3 className="font-heading text-3xl font-semibold tracking-[-0.04em] text-white">
+                      <h3 className="font-heading text-3xl font-semibold tracking-[-0.04em] text-slate-950 dark:text-white">
                         Turn one past collaboration into a strong proof block.
                       </h3>
                     </div>
@@ -1278,16 +1278,16 @@ function CreatorProfileStudioWorkspace({
                 <div className="space-y-4">
                   <div className="flex items-center justify-between gap-4">
                     <div>
-                      <p className="text-[0.72rem] font-semibold uppercase tracking-[0.22em] text-slate-400">
+                      <p className="text-[0.72rem] font-semibold uppercase tracking-[0.22em] text-slate-500 dark:text-slate-400">
                         Saved proof rack
                       </p>
-                      <h3 className="font-heading mt-2 text-3xl font-semibold tracking-[-0.04em] text-white">
+                      <h3 className="font-heading mt-2 text-3xl font-semibold tracking-[-0.04em] text-slate-950 dark:text-white">
                         {showcaseDraft.workSamples.length
                           ? `${showcaseDraft.workSamples.length} proof cases ready`
                           : "No proof cases yet"}
                       </h3>
                     </div>
-                    <div className="rounded-full border border-white/10 bg-white/[0.05] px-4 py-2 text-sm text-slate-300">
+                    <div className="rounded-full border border-slate-200/70 dark:border-white/10 bg-white/84 dark:bg-white/[0.05] px-4 py-2 text-sm text-slate-600 dark:text-slate-300">
                       Featured first, freshest next
                     </div>
                   </div>
@@ -1297,43 +1297,43 @@ function CreatorProfileStudioWorkspace({
                       {showcaseDraft.workSamples.map((sample) => (
                         <article
                           key={sample.id}
-                          className="rounded-[1.9rem] border border-white/10 bg-slate-950/34 p-5 shadow-[0_20px_60px_rgba(2,6,23,0.18)]"
+                          className="rounded-[1.9rem] border border-slate-200/70 dark:border-white/10 bg-slate-950/34 p-5 shadow-[0_20px_60px_rgba(2,6,23,0.18)]"
                         >
                           <div className="flex items-start justify-between gap-4">
                             <div className="space-y-2">
                               <div className="flex flex-wrap gap-2">
-                                <span className="rounded-full border border-cyan-300/18 bg-cyan-300/10 px-3 py-1 text-xs font-semibold uppercase tracking-[0.16em] text-cyan-100">
+                                <span className="rounded-full border border-cyan-300/18 bg-cyan-300/10 px-3 py-1 text-xs font-semibold uppercase tracking-[0.16em] text-cyan-700 dark:text-cyan-100">
                                   {sample.featured ? "Featured proof" : "Proof case"}
                                 </span>
                                 {sample.year ? (
-                                  <span className="rounded-full border border-white/10 bg-white/[0.05] px-3 py-1 text-xs text-slate-300">
+                                  <span className="rounded-full border border-slate-200/70 dark:border-white/10 bg-white/84 dark:bg-white/[0.05] px-3 py-1 text-xs text-slate-600 dark:text-slate-300">
                                     {sample.year}
                                   </span>
                                 ) : null}
                               </div>
-                              <h4 className="font-heading text-3xl font-semibold tracking-[-0.04em] text-white">
+                              <h4 className="font-heading text-3xl font-semibold tracking-[-0.04em] text-slate-950 dark:text-white">
                                 {sample.title}
                               </h4>
                               {sample.client ? (
-                                <p className="text-sm text-cyan-100">{sample.client}</p>
+                                <p className="text-sm text-cyan-700 dark:text-cyan-100">{sample.client}</p>
                               ) : null}
                             </div>
 
                             <button
                               type="button"
                               onClick={() => removeWorkSample(sample.id)}
-                              className="rounded-full border border-white/10 bg-white/[0.05] p-2 text-slate-300 transition hover:bg-white/[0.1] hover:text-white"
+                              className="rounded-full border border-slate-200/70 dark:border-white/10 bg-white/84 dark:bg-white/[0.05] p-2 text-slate-600 dark:text-slate-300 transition hover:bg-white/[0.1] hover:text-slate-950 dark:hover:text-white"
                             >
                               <Trash2 className="size-4" />
                             </button>
                           </div>
 
-                          <p className="mt-4 text-sm leading-7 text-slate-300">
+                          <p className="mt-4 text-sm leading-7 text-slate-600 dark:text-slate-300">
                             {sample.summary}
                           </p>
 
                           {sample.outcome ? (
-                            <p className="mt-4 text-sm font-semibold uppercase tracking-[0.14em] text-cyan-100">
+                            <p className="mt-4 text-sm font-semibold uppercase tracking-[0.14em] text-cyan-700 dark:text-cyan-100">
                               {sample.outcome}
                             </p>
                           ) : null}
@@ -1342,7 +1342,7 @@ function CreatorProfileStudioWorkspace({
                             {sample.formats.map((item) => (
                               <span
                                 key={`${sample.id}-${item}`}
-                                className="rounded-full border border-white/10 bg-white/[0.06] px-3 py-1.5 text-xs font-medium text-slate-200"
+                                className="rounded-full border border-slate-200/70 dark:border-white/10 bg-white/88 dark:bg-white/[0.06] px-3 py-1.5 text-xs font-medium text-slate-700 dark:text-slate-200"
                               >
                                 {item}
                               </span>
@@ -1353,7 +1353,7 @@ function CreatorProfileStudioWorkspace({
                             {sample.proofTags.map((item) => (
                               <span
                                 key={`${sample.id}-${item}-proof`}
-                                className="rounded-full border border-cyan-300/18 bg-cyan-300/10 px-3 py-1.5 text-xs font-medium text-cyan-50"
+                                className="rounded-full border border-cyan-300/18 bg-cyan-300/10 px-3 py-1.5 text-xs font-medium text-cyan-700 dark:text-cyan-50"
                               >
                                 {item}
                               </span>
@@ -1363,14 +1363,14 @@ function CreatorProfileStudioWorkspace({
                       ))}
                     </div>
                   ) : (
-                    <div className="rounded-[1.9rem] border border-dashed border-white/12 bg-slate-950/26 p-8 text-center">
-                      <div className="mx-auto flex size-14 items-center justify-center rounded-[1.2rem] border border-white/10 bg-white/[0.05] text-cyan-100">
+                    <div className="rounded-[1.9rem] border border-dashed border-slate-200/70 dark:border-white/12 bg-slate-950/26 p-8 text-center">
+                      <div className="mx-auto flex size-14 items-center justify-center rounded-[1.2rem] border border-slate-200/70 dark:border-white/10 bg-white/84 dark:bg-white/[0.05] text-cyan-700 dark:text-cyan-100">
                         <Star className="size-5" />
                       </div>
-                      <h4 className="font-heading mt-4 text-3xl font-semibold tracking-[-0.04em] text-white">
+                      <h4 className="font-heading mt-4 text-3xl font-semibold tracking-[-0.04em] text-slate-950 dark:text-white">
                         Start with one memorable case study.
                       </h4>
-                      <p className="mt-3 max-w-2xl mx-auto text-sm leading-7 text-slate-300">
+                      <p className="mt-3 max-w-2xl mx-auto text-sm leading-7 text-slate-600 dark:text-slate-300">
                         Pick the work that best explains your creator value, then
                         frame the role, outcome, and collaboration style so the
                         public proof story feels intentional.
@@ -1383,12 +1383,12 @@ function CreatorProfileStudioWorkspace({
           </div>
 
           <div className="space-y-6 xl:sticky xl:top-28">
-            <section className="rounded-[2.1rem] border border-white/10 bg-white/[0.04] p-5 shadow-[0_26px_80px_rgba(2,6,23,0.22)] backdrop-blur-2xl">
+            <section className="rounded-[2.1rem] border border-slate-200/70 dark:border-white/10 bg-white/80 dark:bg-white/[0.04] p-5 shadow-[0_26px_80px_rgba(2,6,23,0.22)] backdrop-blur-2xl">
               <div className="space-y-3">
-                <p className="text-[0.72rem] font-semibold uppercase tracking-[0.22em] text-cyan-100/80">
+                <p className="text-[0.72rem] font-semibold uppercase tracking-[0.22em] text-cyan-700/80 dark:text-cyan-100/80">
                   Strategy cues
                 </p>
-                <h2 className="font-heading text-3xl font-semibold tracking-[-0.05em] text-white">
+                <h2 className="font-heading text-3xl font-semibold tracking-[-0.05em] text-slate-950 dark:text-white">
                   Suggestions to make the profile feel more premium and easier to trust.
                 </h2>
               </div>
@@ -1402,31 +1402,31 @@ function CreatorProfileStudioWorkspace({
                 ).map((suggestion, index) => (
                   <div
                     key={`${suggestion}-${index}`}
-                    className="rounded-[1.5rem] border border-white/10 bg-slate-950/30 p-4"
+                    className="rounded-[1.5rem] border border-slate-200/70 dark:border-white/10 bg-slate-100/90 dark:bg-slate-950/30 p-4"
                   >
                     <div className="flex items-start gap-3">
-                      <div className="mt-0.5 flex size-9 items-center justify-center rounded-full bg-cyan-300/12 text-cyan-100">
+                      <div className="mt-0.5 flex size-9 items-center justify-center rounded-full bg-cyan-300/12 text-cyan-700 dark:text-cyan-100">
                         <ArrowRight className="size-4" />
                       </div>
-                      <p className="text-sm leading-7 text-slate-200">{suggestion}</p>
+                      <p className="text-sm leading-7 text-slate-700 dark:text-slate-200">{suggestion}</p>
                     </div>
                   </div>
                 ))}
               </div>
             </section>
 
-            <section className="rounded-[2.1rem] border border-white/10 bg-white/[0.04] p-5 shadow-[0_26px_80px_rgba(2,6,23,0.22)] backdrop-blur-2xl">
+            <section className="rounded-[2.1rem] border border-slate-200/70 dark:border-white/10 bg-white/80 dark:bg-white/[0.04] p-5 shadow-[0_26px_80px_rgba(2,6,23,0.22)] backdrop-blur-2xl">
               <div className="space-y-3">
-                <p className="text-[0.72rem] font-semibold uppercase tracking-[0.22em] text-cyan-100/80">
+                <p className="text-[0.72rem] font-semibold uppercase tracking-[0.22em] text-cyan-700/80 dark:text-cyan-100/80">
                   Showcase angle
                 </p>
-                <h2 className="font-heading text-3xl font-semibold tracking-[-0.05em] text-white">
+                <h2 className="font-heading text-3xl font-semibold tracking-[-0.05em] text-slate-950 dark:text-white">
                   Your current public-facing promise
                 </h2>
               </div>
 
-              <div className="mt-5 rounded-[1.7rem] border border-white/10 bg-slate-950/30 p-5">
-                <p className="font-heading text-2xl font-semibold tracking-[-0.04em] text-white">
+              <div className="mt-5 rounded-[1.7rem] border border-slate-200/70 dark:border-white/10 bg-slate-100/90 dark:bg-slate-950/30 p-5">
+                <p className="font-heading text-2xl font-semibold tracking-[-0.04em] text-slate-950 dark:text-white">
                   {showcaseDraft.signatureOffer || "Define a stronger signature offer"}
                 </p>
                 <div className="mt-4 flex flex-wrap gap-2">
@@ -1434,13 +1434,13 @@ function CreatorProfileStudioWorkspace({
                     showcaseDraft.dreamCollabs.map((item) => (
                       <span
                         key={item}
-                        className="rounded-full border border-white/10 bg-white/[0.06] px-3 py-1.5 text-xs font-medium text-slate-200"
+                        className="rounded-full border border-slate-200/70 dark:border-white/10 bg-white/88 dark:bg-white/[0.06] px-3 py-1.5 text-xs font-medium text-slate-700 dark:text-slate-200"
                       >
                         {item}
                       </span>
                     ))
                   ) : (
-                    <span className="rounded-full border border-white/10 bg-white/[0.06] px-3 py-1.5 text-xs font-medium text-slate-400">
+                    <span className="rounded-full border border-slate-200/70 dark:border-white/10 bg-white/88 dark:bg-white/[0.06] px-3 py-1.5 text-xs font-medium text-slate-500 dark:text-slate-400">
                       Add dream collaboration lanes
                     </span>
                   )}
@@ -1448,12 +1448,12 @@ function CreatorProfileStudioWorkspace({
               </div>
             </section>
 
-            <section className="rounded-[2.1rem] border border-white/10 bg-white/[0.04] p-5 shadow-[0_26px_80px_rgba(2,6,23,0.22)] backdrop-blur-2xl">
+            <section className="rounded-[2.1rem] border border-slate-200/70 dark:border-white/10 bg-white/80 dark:bg-white/[0.04] p-5 shadow-[0_26px_80px_rgba(2,6,23,0.22)] backdrop-blur-2xl">
               <div className="space-y-3">
-                <p className="text-[0.72rem] font-semibold uppercase tracking-[0.22em] text-cyan-100/80">
+                <p className="text-[0.72rem] font-semibold uppercase tracking-[0.22em] text-cyan-700/80 dark:text-cyan-100/80">
                   Next routes
                 </p>
-                <h2 className="font-heading text-3xl font-semibold tracking-[-0.05em] text-white">
+                <h2 className="font-heading text-3xl font-semibold tracking-[-0.05em] text-slate-950 dark:text-white">
                   Use this studio as the source for the rest of the product.
                 </h2>
               </div>
@@ -1477,7 +1477,7 @@ function CreatorProfileStudioWorkspace({
                     key={item.href}
                     asChild
                     variant="ghost"
-                    className="flex h-auto w-full items-center justify-between rounded-[1.4rem] border border-white/10 bg-slate-950/30 px-4 py-4 text-left text-white hover:bg-white/[0.08] hover:text-white"
+                    className="flex h-auto w-full items-center justify-between rounded-[1.4rem] border border-slate-200/70 dark:border-white/10 bg-slate-100/90 dark:bg-slate-950/30 px-4 py-4 text-left text-slate-950 dark:text-white hover:bg-white/[0.08] hover:text-slate-950 dark:hover:text-white"
                   >
                     <Link href={item.href}>
                       <span className="font-heading text-2xl font-semibold tracking-[-0.04em]">
@@ -1597,7 +1597,7 @@ export function CreatorProfileStudioPage() {
             <Button
               asChild
               variant="ghost"
-              className="rounded-full border border-white/10 bg-white/[0.04] text-white hover:bg-white/[0.08] hover:text-white"
+              className="rounded-full border border-slate-200/70 dark:border-white/10 bg-white/80 dark:bg-white/[0.04] text-slate-950 dark:text-white hover:bg-white/[0.08] hover:text-slate-950 dark:hover:text-white"
             >
               <Link href="/register">Create account</Link>
             </Button>
@@ -1620,7 +1620,7 @@ export function CreatorProfileStudioPage() {
             <Button
               asChild
               variant="ghost"
-              className="rounded-full border border-white/10 bg-white/[0.04] text-white hover:bg-white/[0.08] hover:text-white"
+              className="rounded-full border border-slate-200/70 dark:border-white/10 bg-white/80 dark:bg-white/[0.04] text-slate-950 dark:text-white hover:bg-white/[0.08] hover:text-slate-950 dark:hover:text-white"
             >
               <Link href="/login">Switch account</Link>
             </Button>
@@ -1646,7 +1646,7 @@ export function CreatorProfileStudioPage() {
             <Button
               asChild
               variant="ghost"
-              className="rounded-full border border-white/10 bg-white/[0.04] text-white hover:bg-white/[0.08] hover:text-white"
+              className="rounded-full border border-slate-200/70 dark:border-white/10 bg-white/80 dark:bg-white/[0.04] text-slate-950 dark:text-white hover:bg-white/[0.08] hover:text-slate-950 dark:hover:text-white"
             >
               <Link href={getProductHomeHref()}>Go to Pulse</Link>
             </Button>
@@ -1678,14 +1678,14 @@ function PreviewMetric({
   icon: ReactNode;
 }) {
   return (
-    <div className="rounded-[1.4rem] border border-white/10 bg-white/[0.03] p-4">
-      <div className="flex items-center gap-2 text-cyan-100">
+    <div className="rounded-[1.4rem] border border-slate-200/70 dark:border-white/10 bg-white/76 dark:bg-white/[0.03] p-4">
+      <div className="flex items-center gap-2 text-cyan-700 dark:text-cyan-100">
         {icon}
-        <p className="text-xs font-semibold uppercase tracking-[0.2em] text-slate-400">
+        <p className="text-xs font-semibold uppercase tracking-[0.2em] text-slate-500 dark:text-slate-400">
           {label}
         </p>
       </div>
-      <p className="mt-3 text-sm leading-6 text-white">{value}</p>
+      <p className="mt-3 text-sm leading-6 text-slate-950 dark:text-white">{value}</p>
     </div>
   );
 }

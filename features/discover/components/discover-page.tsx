@@ -60,50 +60,50 @@ type DiscoverState =
 const toneClasses = {
   cyan: {
     card:
-      "border-cyan-300/16 bg-[linear-gradient(180deg,rgba(10,20,40,0.92),rgba(4,9,20,0.94))] before:bg-[radial-gradient(circle_at_top_left,rgba(34,211,238,0.2),transparent_38%)]",
-    chip: "border-cyan-300/18 bg-cyan-300/10 text-cyan-50",
-    metric: "text-cyan-100",
+      "border-cyan-200/80 bg-[linear-gradient(180deg,rgba(255,255,255,0.96),rgba(236,254,255,0.92))] before:bg-[radial-gradient(circle_at_top_left,rgba(34,211,238,0.16),transparent_38%)] dark:border-cyan-300/16 dark:bg-[linear-gradient(180deg,rgba(10,20,40,0.92),rgba(4,9,20,0.94))] dark:before:bg-[radial-gradient(circle_at_top_left,rgba(34,211,238,0.2),transparent_38%)]",
+    chip: "border-cyan-300/18 bg-cyan-300/10 text-cyan-700 dark:text-cyan-50",
+    metric: "text-cyan-700 dark:text-cyan-100",
     surface:
-      "border-cyan-300/16 bg-[linear-gradient(180deg,rgba(6,18,34,0.95),rgba(2,8,18,0.98))]",
+      "border-cyan-200/80 bg-[linear-gradient(180deg,rgba(255,255,255,0.96),rgba(236,254,255,0.92))] dark:border-cyan-300/16 dark:bg-[linear-gradient(180deg,rgba(6,18,34,0.95),rgba(2,8,18,0.98))]",
   },
   amber: {
     card:
-      "border-amber-300/16 bg-[linear-gradient(180deg,rgba(18,20,34,0.92),rgba(7,9,18,0.94))] before:bg-[radial-gradient(circle_at_top_left,rgba(251,191,36,0.18),transparent_38%)]",
-    chip: "border-amber-300/18 bg-amber-300/10 text-amber-50",
-    metric: "text-amber-100",
+      "border-amber-200/80 bg-[linear-gradient(180deg,rgba(255,255,255,0.96),rgba(255,251,235,0.92))] before:bg-[radial-gradient(circle_at_top_left,rgba(251,191,36,0.14),transparent_38%)] dark:border-amber-300/16 dark:bg-[linear-gradient(180deg,rgba(18,20,34,0.92),rgba(7,9,18,0.94))] dark:before:bg-[radial-gradient(circle_at_top_left,rgba(251,191,36,0.18),transparent_38%)]",
+    chip: "border-amber-300/18 bg-amber-300/10 text-amber-700 dark:text-amber-50",
+    metric: "text-amber-700 dark:text-amber-100",
     surface:
-      "border-amber-300/16 bg-[linear-gradient(180deg,rgba(28,18,10,0.94),rgba(20,10,4,0.98))]",
+      "border-amber-200/80 bg-[linear-gradient(180deg,rgba(255,255,255,0.96),rgba(255,251,235,0.92))] dark:border-amber-300/16 dark:bg-[linear-gradient(180deg,rgba(28,18,10,0.94),rgba(20,10,4,0.98))]",
   },
   emerald: {
     card:
-      "border-emerald-300/16 bg-[linear-gradient(180deg,rgba(10,20,40,0.92),rgba(3,10,18,0.94))] before:bg-[radial-gradient(circle_at_top_left,rgba(74,222,128,0.18),transparent_38%)]",
-    chip: "border-emerald-300/18 bg-emerald-300/10 text-emerald-50",
-    metric: "text-emerald-100",
+      "border-emerald-200/80 bg-[linear-gradient(180deg,rgba(255,255,255,0.96),rgba(236,253,245,0.92))] before:bg-[radial-gradient(circle_at_top_left,rgba(74,222,128,0.16),transparent_38%)] dark:border-emerald-300/16 dark:bg-[linear-gradient(180deg,rgba(10,20,40,0.92),rgba(3,10,18,0.94))] dark:before:bg-[radial-gradient(circle_at_top_left,rgba(74,222,128,0.18),transparent_38%)]",
+    chip: "border-emerald-300/18 bg-emerald-300/10 text-emerald-700 dark:text-emerald-50",
+    metric: "text-emerald-700 dark:text-emerald-100",
     surface:
-      "border-emerald-300/16 bg-[linear-gradient(180deg,rgba(7,22,17,0.94),rgba(4,12,9,0.98))]",
+      "border-emerald-200/80 bg-[linear-gradient(180deg,rgba(255,255,255,0.96),rgba(236,253,245,0.92))] dark:border-emerald-300/16 dark:bg-[linear-gradient(180deg,rgba(7,22,17,0.94),rgba(4,12,9,0.98))]",
   },
   violet: {
     card:
-      "border-violet-300/16 bg-[linear-gradient(180deg,rgba(14,18,36,0.92),rgba(6,8,20,0.94))] before:bg-[radial-gradient(circle_at_top_left,rgba(167,139,250,0.2),transparent_38%)]",
-    chip: "border-violet-300/18 bg-violet-300/10 text-violet-50",
-    metric: "text-violet-100",
+      "border-violet-200/80 bg-[linear-gradient(180deg,rgba(255,255,255,0.96),rgba(245,243,255,0.92))] before:bg-[radial-gradient(circle_at_top_left,rgba(167,139,250,0.16),transparent_38%)] dark:border-violet-300/16 dark:bg-[linear-gradient(180deg,rgba(14,18,36,0.92),rgba(6,8,20,0.94))] dark:before:bg-[radial-gradient(circle_at_top_left,rgba(167,139,250,0.2),transparent_38%)]",
+    chip: "border-violet-300/18 bg-violet-300/10 text-violet-700 dark:text-violet-50",
+    metric: "text-violet-700 dark:text-violet-100",
     surface:
-      "border-violet-300/16 bg-[linear-gradient(180deg,rgba(20,12,34,0.94),rgba(10,6,20,0.98))]",
+      "border-violet-200/80 bg-[linear-gradient(180deg,rgba(255,255,255,0.96),rgba(245,243,255,0.92))] dark:border-violet-300/16 dark:bg-[linear-gradient(180deg,rgba(20,12,34,0.94),rgba(10,6,20,0.98))]",
   },
   rose: {
     card:
-      "border-rose-300/16 bg-[linear-gradient(180deg,rgba(18,18,34,0.92),rgba(6,8,18,0.94))] before:bg-[radial-gradient(circle_at_top_left,rgba(251,113,133,0.18),transparent_38%)]",
-    chip: "border-rose-300/18 bg-rose-300/10 text-rose-50",
-    metric: "text-rose-100",
+      "border-rose-200/80 bg-[linear-gradient(180deg,rgba(255,255,255,0.96),rgba(255,241,242,0.92))] before:bg-[radial-gradient(circle_at_top_left,rgba(251,113,133,0.14),transparent_38%)] dark:border-rose-300/16 dark:bg-[linear-gradient(180deg,rgba(18,18,34,0.92),rgba(6,8,18,0.94))] dark:before:bg-[radial-gradient(circle_at_top_left,rgba(251,113,133,0.18),transparent_38%)]",
+    chip: "border-rose-300/18 bg-rose-300/10 text-rose-700 dark:text-rose-50",
+    metric: "text-rose-700 dark:text-rose-100",
     surface:
-      "border-rose-300/16 bg-[linear-gradient(180deg,rgba(32,12,22,0.94),rgba(18,6,12,0.98))]",
+      "border-rose-200/80 bg-[linear-gradient(180deg,rgba(255,255,255,0.96),rgba(255,241,242,0.92))] dark:border-rose-300/16 dark:bg-[linear-gradient(180deg,rgba(32,12,22,0.94),rgba(18,6,12,0.98))]",
   },
 } as const;
 
 const roleChipClasses = {
-  CREATOR: "border-cyan-300/18 bg-cyan-300/10 text-cyan-50",
-  BRAND: "border-amber-300/18 bg-amber-300/10 text-amber-50",
-  AGENCY: "border-violet-300/18 bg-violet-300/10 text-violet-50",
+  CREATOR: "border-cyan-300/18 bg-cyan-300/10 text-cyan-700 dark:text-cyan-50",
+  BRAND: "border-amber-300/18 bg-amber-300/10 text-amber-700 dark:text-amber-50",
+  AGENCY: "border-violet-300/18 bg-violet-300/10 text-violet-700 dark:text-violet-50",
 } as const;
 
 const roleIcons = {
@@ -224,27 +224,27 @@ function DiscoverStatePage({
   actions: ReactNode;
 }) {
   return (
-    <main className="relative min-h-screen overflow-hidden bg-[#071320] text-white">
-      <div className="absolute inset-0 bg-[radial-gradient(circle_at_14%_16%,rgba(34,211,238,0.16),transparent_24%),radial-gradient(circle_at_84%_12%,rgba(250,204,21,0.12),transparent_18%),radial-gradient(circle_at_78%_74%,rgba(167,139,250,0.12),transparent_22%),linear-gradient(180deg,rgba(7,16,31,0.98),rgba(4,10,20,1))]" />
-      <div className="grid-surface absolute inset-0 opacity-[0.08]" />
+    <main className="app-shell">
+      <div className="app-shell-overlay" />
+      <div className="app-shell-grid" />
       <div className="relative mx-auto flex min-h-screen w-full max-w-6xl items-center px-6 py-12 lg:px-8">
         <div className="grid w-full gap-8 lg:grid-cols-[1.05fr_0.95fr] lg:items-center">
           <section className="space-y-6">
-            <div className="inline-flex rounded-full border border-cyan-300/18 bg-cyan-300/10 px-4 py-2 text-sm text-cyan-50">
+            <div className="inline-flex rounded-full border border-cyan-300/18 bg-cyan-300/10 px-4 py-2 text-sm text-cyan-700 dark:text-cyan-50">
               {eyebrow}
             </div>
             <div className="space-y-4">
-              <h1 className="font-heading max-w-2xl text-5xl font-semibold tracking-[-0.055em] text-white sm:text-6xl">
+              <h1 className="font-heading max-w-2xl text-5xl font-semibold tracking-[-0.055em] text-slate-950 dark:text-white sm:text-6xl">
                 {title}
               </h1>
-              <p className="max-w-2xl text-lg leading-8 text-slate-300">
+              <p className="max-w-2xl text-lg leading-8 text-slate-600 dark:text-slate-300">
                 {description}
               </p>
             </div>
             <div className="flex flex-wrap gap-3">{actions}</div>
           </section>
 
-          <section className="grid gap-4 rounded-[2.3rem] border border-white/10 bg-white/[0.04] p-5 shadow-[0_40px_120px_rgba(2,6,23,0.35)] backdrop-blur-2xl sm:grid-cols-2">
+          <section className="grid gap-4 rounded-[2.3rem] border border-slate-200/70 dark:border-white/10 bg-white/80 dark:bg-white/[0.04] p-5 shadow-[0_40px_120px_rgba(2,6,23,0.35)] backdrop-blur-2xl sm:grid-cols-2">
             {[
               {
                 label: "Creators",
@@ -265,12 +265,12 @@ function DiscoverStatePage({
             ].map((item) => (
               <article
                 key={item.label}
-                className="rounded-[1.7rem] border border-white/10 bg-slate-950/35 p-5"
+                className="rounded-[1.7rem] app-deep-card p-5"
               >
-                <p className="text-[0.72rem] font-semibold uppercase tracking-[0.22em] text-cyan-100/80">
+                <p className="text-[0.72rem] font-semibold uppercase tracking-[0.22em] text-cyan-700/80 dark:text-cyan-100/80">
                   {item.label}
                 </p>
-                <p className="font-heading mt-3 text-2xl font-semibold tracking-[-0.04em] text-white">
+                <p className="font-heading mt-3 text-2xl font-semibold tracking-[-0.04em] text-slate-950 dark:text-white">
                   {item.title}
                 </p>
               </article>
@@ -304,7 +304,7 @@ function DiscoverDock({
 
   return (
     <header className="sticky top-4 z-30">
-      <div className="rounded-[2rem] border border-white/10 bg-[rgba(7,19,32,0.82)] px-4 py-3 shadow-[0_30px_80px_rgba(2,6,23,0.34)] backdrop-blur-2xl sm:px-5">
+      <div className="rounded-[2rem] app-chrome px-4 py-3 sm:px-5">
         <div className="flex flex-col gap-4 xl:flex-row xl:items-center xl:justify-between">
           <div className="flex items-center gap-4">
             <Link href="/" className="flex items-center gap-3">
@@ -312,26 +312,21 @@ function DiscoverDock({
                 F
               </div>
               <div>
-                <p className="font-heading text-xl font-semibold tracking-tight text-white">
+                <p className="font-heading text-xl font-semibold tracking-tight text-slate-950 dark:text-white">
                   Tierloom
                 </p>
-                <p className="text-xs tracking-[0.08em] text-slate-400">
+                <p className="text-xs tracking-[0.08em] text-slate-500 dark:text-slate-400">
                   discovery network
                 </p>
               </div>
             </Link>
 
-            <nav className="hidden items-center gap-1 rounded-full border border-white/8 bg-white/[0.03] p-1 lg:flex">
+            <nav className="app-nav-track hidden items-center gap-1 rounded-full p-1 lg:flex">
               {navItems.map((item) => (
                 <Link
                   key={item.href}
                   href={item.href}
-                  className={cn(
-                    "rounded-full px-3 py-2 text-sm transition",
-                    item.active
-                      ? "bg-white text-slate-950 shadow-[0_8px_20px_rgba(255,255,255,0.18)]"
-                      : "text-slate-400 hover:bg-white/[0.06] hover:text-white",
-                  )}
+                  className={cn("app-nav-item", item.active && "app-nav-item-active")}
                 >
                   {item.label}
                 </Link>
@@ -340,10 +335,10 @@ function DiscoverDock({
           </div>
 
           <div className="flex flex-1 flex-col gap-3 lg:flex-row lg:items-center lg:justify-end">
-            <label className="group flex h-11 min-w-0 flex-1 items-center gap-3 rounded-full border border-white/10 bg-white/[0.04] px-4 text-slate-300 transition focus-within:border-cyan-300/30 focus-within:bg-white/[0.06] lg:max-w-md">
-              <Search className="size-4 text-slate-500 transition group-focus-within:text-cyan-100" />
+            <label className="app-search group flex h-11 min-w-0 flex-1 items-center gap-3 rounded-full px-4 transition lg:max-w-md">
+              <Search className="app-search-icon size-4" />
               <input
-                className="w-full bg-transparent text-sm text-white placeholder:text-slate-500 focus:outline-none"
+                className="app-search-input"
                 type="search"
                 value={query}
                 onChange={(event) => onQueryChange(event.target.value)}
@@ -352,9 +347,9 @@ function DiscoverDock({
             </label>
 
             <div className="flex items-center justify-between gap-3 sm:justify-end">
-              <div className="rounded-full border border-white/8 bg-white/[0.04] px-4 py-2.5 text-right">
-                <p className="text-sm font-medium text-white">{identity}</p>
-                <p className="text-xs tracking-[0.08em] text-slate-400">
+              <div className="app-identity-chip rounded-full px-4 py-2.5 text-right">
+                <p className="text-sm font-medium text-slate-950 dark:text-white">{identity}</p>
+                <p className="text-xs tracking-[0.08em] text-slate-500 dark:text-slate-400">
                   {roleLabel}
                 </p>
               </div>
@@ -365,7 +360,7 @@ function DiscoverDock({
                   size="icon"
                   variant="ghost"
                   aria-label="Open inbox"
-                  className="rounded-full border border-white/10 bg-white/[0.04] text-slate-200 hover:bg-white/[0.08] hover:text-white"
+                  className="app-icon-button rounded-full"
                 >
                   <MessageSquareMore className="size-4" />
                 </Button>
@@ -373,7 +368,7 @@ function DiscoverDock({
                   size="icon"
                   variant="ghost"
                   aria-label="Open notifications"
-                  className="rounded-full border border-white/10 bg-white/[0.04] text-slate-200 hover:bg-white/[0.08] hover:text-white"
+                  className="app-icon-button rounded-full"
                 >
                   <Bell className="size-4" />
                 </Button>
@@ -414,13 +409,13 @@ function FeedActionButton({
       className={cn(
         "inline-flex items-center gap-2 rounded-full border px-3 py-2 text-sm transition",
         active
-          ? "border-cyan-300/20 bg-cyan-300/10 text-cyan-50"
-          : "border-white/10 bg-white/[0.04] text-slate-300 hover:bg-white/[0.08] hover:text-white",
+          ? "border-cyan-300/20 bg-cyan-300/10 text-cyan-700 dark:text-cyan-50"
+          : "border-slate-200/70 dark:border-white/10 bg-white/80 dark:bg-white/[0.04] text-slate-600 dark:text-slate-300 hover:bg-white/[0.08] hover:text-slate-950 dark:hover:text-white",
       )}
     >
       {icon}
       <span>{label}</span>
-      <span className="text-xs text-slate-400">{formatCount(count)}</span>
+      <span className="text-xs text-slate-500 dark:text-slate-400">{formatCount(count)}</span>
     </button>
   );
 }
@@ -440,22 +435,22 @@ function PostMediaSurface({ post }: { post: DiscoverPost }) {
         <div className="relative space-y-4">
           <div className="flex items-center justify-between gap-3">
             <div className="flex items-center gap-3">
-              <div className="flex size-12 items-center justify-center rounded-[1rem] border border-white/12 bg-white/[0.05] text-white">
+              <div className="flex size-12 items-center justify-center rounded-[1rem] border border-slate-200/70 dark:border-white/12 bg-white/84 dark:bg-white/[0.05] text-slate-950 dark:text-white">
                 <Play className="ml-0.5 size-5" />
               </div>
               <div>
-                <p className="text-sm font-semibold text-white">{post.mediaTitle}</p>
-                <p className="text-xs text-slate-400">{post.mediaMeta}</p>
+                <p className="text-sm font-semibold text-slate-950 dark:text-white">{post.mediaTitle}</p>
+                <p className="text-xs text-slate-500 dark:text-slate-400">{post.mediaMeta}</p>
               </div>
             </div>
-            <div className="rounded-full border border-white/10 bg-white/[0.05] px-3 py-1 text-xs text-slate-300">
+            <div className="rounded-full border border-slate-200/70 dark:border-white/10 bg-white/84 dark:bg-white/[0.05] px-3 py-1 text-xs text-slate-600 dark:text-slate-300">
               {post.mediaMetric}
             </div>
           </div>
           <div className="grid gap-2">
             {post.highlights.map((item, index) => (
               <div key={item} className="flex items-center gap-3">
-                <div className="h-2 flex-1 rounded-full bg-white/[0.06]">
+                <div className="h-2 flex-1 rounded-full bg-white/88 dark:bg-white/[0.06]">
                   <div
                     className={cn(
                       "h-2 rounded-full bg-gradient-to-r",
@@ -468,7 +463,7 @@ function PostMediaSurface({ post }: { post: DiscoverPost }) {
                     style={{ width: `${88 - index * 14}%` }}
                   />
                 </div>
-                <span className="w-40 text-xs text-slate-300">{item}</span>
+                <span className="w-40 text-xs text-slate-600 dark:text-slate-300">{item}</span>
               </div>
             ))}
           </div>
@@ -487,10 +482,10 @@ function PostMediaSurface({ post }: { post: DiscoverPost }) {
       >
         <div className="relative grid gap-4 md:grid-cols-[0.82fr_1.18fr] md:items-center">
           <div className="relative mx-auto h-36 w-full max-w-[12rem]">
-            <div className="absolute inset-x-5 top-3 h-full rounded-[1.2rem] border border-white/10 bg-white/[0.04]" />
-            <div className="absolute inset-x-3 top-1 h-full rounded-[1.2rem] border border-white/10 bg-white/[0.06]" />
-            <div className="absolute inset-0 rounded-[1.2rem] border border-white/12 bg-white/[0.1] p-4">
-              <div className="flex items-center gap-2 text-white">
+            <div className="absolute inset-x-5 top-3 h-full rounded-[1.2rem] border border-slate-200/70 dark:border-white/10 bg-white/80 dark:bg-white/[0.04]" />
+            <div className="absolute inset-x-3 top-1 h-full rounded-[1.2rem] border border-slate-200/70 dark:border-white/10 bg-white/88 dark:bg-white/[0.06]" />
+            <div className="absolute inset-0 rounded-[1.2rem] border border-slate-200/70 dark:border-white/12 bg-white/[0.1] p-4">
+              <div className="flex items-center gap-2 text-slate-950 dark:text-white">
                 <FileStack className="size-4" />
                 <span className="text-sm font-semibold">{post.mediaTitle}</span>
               </div>
@@ -498,7 +493,7 @@ function PostMediaSurface({ post }: { post: DiscoverPost }) {
                 {post.highlights.map((item) => (
                   <div
                     key={item}
-                    className="rounded-full bg-white/[0.08] px-3 py-2 text-xs text-slate-200"
+                    className="rounded-full bg-white/[0.08] px-3 py-2 text-xs text-slate-700 dark:text-slate-200"
                   >
                     {item}
                   </div>
@@ -508,8 +503,8 @@ function PostMediaSurface({ post }: { post: DiscoverPost }) {
           </div>
 
           <div>
-            <p className="text-sm font-semibold text-white">{post.mediaMeta}</p>
-            <p className="mt-2 text-sm leading-6 text-slate-300">
+            <p className="text-sm font-semibold text-slate-950 dark:text-white">{post.mediaMeta}</p>
+            <p className="mt-2 text-sm leading-6 text-slate-600 dark:text-slate-300">
               {post.mediaMetric}
             </p>
           </div>
@@ -529,10 +524,10 @@ function PostMediaSurface({ post }: { post: DiscoverPost }) {
         <div className="relative space-y-4">
           <div className="flex items-center justify-between gap-3">
             <div>
-              <p className="text-sm font-semibold text-white">{post.mediaTitle}</p>
-              <p className="text-xs text-slate-400">{post.mediaMeta}</p>
+              <p className="text-sm font-semibold text-slate-950 dark:text-white">{post.mediaTitle}</p>
+              <p className="text-xs text-slate-500 dark:text-slate-400">{post.mediaMeta}</p>
             </div>
-            <div className="rounded-full border border-white/10 bg-white/[0.05] px-3 py-1 text-xs text-slate-300">
+            <div className="rounded-full border border-slate-200/70 dark:border-white/10 bg-white/84 dark:bg-white/[0.05] px-3 py-1 text-xs text-slate-600 dark:text-slate-300">
               {post.mediaMetric}
             </div>
           </div>
@@ -540,7 +535,7 @@ function PostMediaSurface({ post }: { post: DiscoverPost }) {
             {post.highlights.map((item, index) => (
               <div
                 key={item}
-                className="rounded-[1.2rem] border border-white/10 bg-white/[0.05] p-3"
+                className="rounded-[1.2rem] border border-slate-200/70 dark:border-white/10 bg-white/84 dark:bg-white/[0.05] p-3"
               >
                 <div className="flex h-20 items-end gap-2">
                   <div
@@ -555,7 +550,7 @@ function PostMediaSurface({ post }: { post: DiscoverPost }) {
                     style={{ height: `${52 + index * 12}%` }}
                   />
                 </div>
-                <p className="mt-3 text-xs leading-5 text-slate-200">{item}</p>
+                <p className="mt-3 text-xs leading-5 text-slate-700 dark:text-slate-200">{item}</p>
               </div>
             ))}
           </div>
@@ -574,8 +569,8 @@ function PostMediaSurface({ post }: { post: DiscoverPost }) {
       >
         <div className="absolute inset-0 bg-[radial-gradient(circle_at_20%_20%,rgba(255,255,255,0.08),transparent_40%)]" />
         <div className="relative grid gap-4 md:grid-cols-[0.85fr_1.15fr] md:items-center">
-          <div className="rounded-[1.5rem] border border-white/10 bg-white/[0.05] p-4">
-            <div className="flex items-center gap-2 text-white">
+          <div className="rounded-[1.5rem] border border-slate-200/70 dark:border-white/10 bg-white/84 dark:bg-white/[0.05] p-4">
+            <div className="flex items-center gap-2 text-slate-950 dark:text-white">
               <MapPin className="size-4" />
               <span className="text-sm font-semibold">{post.mediaTitle}</span>
             </div>
@@ -583,7 +578,7 @@ function PostMediaSurface({ post }: { post: DiscoverPost }) {
               {post.highlights.map((item) => (
                 <div
                   key={item}
-                  className="rounded-full border border-white/10 bg-white/[0.04] px-3 py-2 text-xs text-slate-200"
+                  className="rounded-full border border-slate-200/70 dark:border-white/10 bg-white/80 dark:bg-white/[0.04] px-3 py-2 text-xs text-slate-700 dark:text-slate-200"
                 >
                   {item}
                 </div>
@@ -591,8 +586,8 @@ function PostMediaSurface({ post }: { post: DiscoverPost }) {
             </div>
           </div>
           <div>
-            <p className="text-sm font-semibold text-white">{post.mediaMeta}</p>
-            <p className="mt-2 text-sm leading-6 text-slate-300">
+            <p className="text-sm font-semibold text-slate-950 dark:text-white">{post.mediaMeta}</p>
+            <p className="mt-2 text-sm leading-6 text-slate-600 dark:text-slate-300">
               {post.mediaMetric}
             </p>
           </div>
@@ -611,10 +606,10 @@ function PostMediaSurface({ post }: { post: DiscoverPost }) {
       <div className="relative space-y-4">
         <div className="flex items-center justify-between gap-3">
           <div>
-            <p className="text-sm font-semibold text-white">{post.mediaTitle}</p>
-            <p className="text-xs text-slate-400">{post.mediaMeta}</p>
+            <p className="text-sm font-semibold text-slate-950 dark:text-white">{post.mediaTitle}</p>
+            <p className="text-xs text-slate-500 dark:text-slate-400">{post.mediaMeta}</p>
           </div>
-          <div className="rounded-full border border-white/10 bg-white/[0.05] px-3 py-1 text-xs text-slate-300">
+          <div className="rounded-full border border-slate-200/70 dark:border-white/10 bg-white/84 dark:bg-white/[0.05] px-3 py-1 text-xs text-slate-600 dark:text-slate-300">
             {post.mediaMetric}
           </div>
         </div>
@@ -622,7 +617,7 @@ function PostMediaSurface({ post }: { post: DiscoverPost }) {
           {post.highlights.map((item) => (
             <div
               key={item}
-              className="rounded-[1.2rem] border border-white/10 bg-white/[0.05] p-4 text-sm leading-6 text-slate-200"
+              className="rounded-[1.2rem] border border-slate-200/70 dark:border-white/10 bg-white/84 dark:bg-white/[0.05] p-4 text-sm leading-6 text-slate-700 dark:text-slate-200"
             >
               {item}
             </div>
@@ -669,7 +664,7 @@ function DiscoverPostCard({
       <div className="relative space-y-5">
         <div className="flex items-start justify-between gap-4">
           <div className="flex items-start gap-4">
-            <div className="flex size-12 items-center justify-center rounded-[1rem] border border-white/10 bg-white/[0.05] text-white shadow-[0_18px_32px_rgba(2,6,23,0.18)]">
+            <div className="flex size-12 items-center justify-center rounded-[1rem] border border-slate-200/70 dark:border-white/10 bg-white/84 dark:bg-white/[0.05] text-slate-950 dark:text-white shadow-[0_18px_32px_rgba(2,6,23,0.18)]">
               <RoleIcon className="size-5" />
             </div>
 
@@ -691,17 +686,17 @@ function DiscoverPostCard({
                 >
                   {post.typeLabel}
                 </span>
-                <span className="rounded-full border border-white/10 bg-white/[0.05] px-3 py-1 text-xs text-slate-300">
+                <span className="rounded-full border border-slate-200/70 dark:border-white/10 bg-white/84 dark:bg-white/[0.05] px-3 py-1 text-xs text-slate-600 dark:text-slate-300">
                   {post.timestampLabel}
                 </span>
               </div>
 
               <div>
-                <p className="font-heading text-2xl font-semibold tracking-[-0.04em] text-white">
+                <p className="font-heading text-2xl font-semibold tracking-[-0.04em] text-slate-950 dark:text-white">
                   {post.actorName}
                 </p>
-                <p className="text-sm text-cyan-100">{post.actorHandle}</p>
-                <p className="mt-1 text-sm text-slate-300">{post.actorTagline}</p>
+                <p className="text-sm text-cyan-700 dark:text-cyan-100">{post.actorHandle}</p>
+                <p className="mt-1 text-sm text-slate-600 dark:text-slate-300">{post.actorTagline}</p>
               </div>
             </div>
           </div>
@@ -712,8 +707,8 @@ function DiscoverPostCard({
             className={cn(
               "flex size-11 shrink-0 items-center justify-center rounded-[1rem] border transition",
               post.viewerState.saved
-                ? "border-cyan-300/22 bg-cyan-300/10 text-cyan-50"
-                : "border-white/10 bg-white/[0.04] text-slate-300 hover:bg-white/[0.08] hover:text-white",
+                ? "border-cyan-300/22 bg-cyan-300/10 text-cyan-700 dark:text-cyan-50"
+                : "border-slate-200/70 dark:border-white/10 bg-white/80 dark:bg-white/[0.04] text-slate-600 dark:text-slate-300 hover:bg-white/[0.08] hover:text-slate-950 dark:hover:text-white",
             )}
           >
             <Bookmark
@@ -723,17 +718,17 @@ function DiscoverPostCard({
         </div>
 
         <div className="space-y-3">
-          <div className="flex flex-wrap items-center gap-2 text-xs uppercase tracking-[0.18em] text-slate-400">
+          <div className="flex flex-wrap items-center gap-2 text-xs uppercase tracking-[0.18em] text-slate-500 dark:text-slate-400">
             <span>{post.formatLabel}</span>
             <span className="text-slate-600">•</span>
             <span>{post.location}</span>
           </div>
 
-          <h3 className="font-heading text-[2rem] font-semibold leading-[1.03] tracking-[-0.05em] text-white sm:text-[2.3rem]">
+          <h3 className="font-heading text-[2rem] font-semibold leading-[1.03] tracking-[-0.05em] text-slate-950 dark:text-white sm:text-[2.3rem]">
             {post.title}
           </h3>
 
-          <p className="text-sm leading-7 text-slate-300">{post.body}</p>
+          <p className="text-sm leading-7 text-slate-600 dark:text-slate-300">{post.body}</p>
         </div>
 
         <PostMediaSurface post={post} />
@@ -742,7 +737,7 @@ function DiscoverPostCard({
           {post.tags.map((item) => (
             <span
               key={`${post.id}-${item}`}
-              className="rounded-full border border-white/10 bg-white/[0.05] px-3 py-1.5 text-xs font-medium text-slate-200"
+              className="rounded-full border border-slate-200/70 dark:border-white/10 bg-white/84 dark:bg-white/[0.05] px-3 py-1.5 text-xs font-medium text-slate-700 dark:text-slate-200"
             >
               {item}
             </span>
@@ -787,36 +782,36 @@ function DiscoverPostCard({
         </div>
 
         {post.viewerState.commentsOpen ? (
-          <div className="space-y-4 rounded-[1.7rem] border border-white/10 bg-slate-950/28 p-4">
+          <div className="space-y-4 rounded-[1.7rem] border border-slate-200/70 dark:border-white/10 bg-slate-100/90 dark:bg-slate-950/28 p-4">
             <div className="space-y-3">
               {post.comments.map((comment: DiscoverComment) => (
                 <div
                   key={comment.id}
-                  className="rounded-[1.2rem] border border-white/10 bg-white/[0.04] p-4"
+                  className="rounded-[1.2rem] border border-slate-200/70 dark:border-white/10 bg-white/80 dark:bg-white/[0.04] p-4"
                 >
                   <div className="flex flex-wrap items-center gap-2">
-                    <p className="text-sm font-semibold text-white">
+                    <p className="text-sm font-semibold text-slate-950 dark:text-white">
                       {comment.authorName}
                     </p>
-                    <span className="rounded-full border border-white/10 bg-white/[0.04] px-2.5 py-1 text-[0.68rem] uppercase tracking-[0.14em] text-slate-400">
+                    <span className="rounded-full border border-slate-200/70 dark:border-white/10 bg-white/80 dark:bg-white/[0.04] px-2.5 py-1 text-[0.68rem] uppercase tracking-[0.14em] text-slate-500 dark:text-slate-400">
                       {comment.authorRoleLabel}
                     </span>
                     <span className="text-xs text-slate-500">
                       {comment.timestampLabel}
                     </span>
                   </div>
-                  <p className="mt-2 text-sm leading-6 text-slate-300">
+                  <p className="mt-2 text-sm leading-6 text-slate-600 dark:text-slate-300">
                     {comment.body}
                   </p>
                 </div>
               ))}
             </div>
 
-            <div className="rounded-[1.4rem] border border-white/10 bg-white/[0.04] p-3">
+            <div className="rounded-[1.4rem] border border-slate-200/70 dark:border-white/10 bg-white/80 dark:bg-white/[0.04] p-3">
               <textarea
                 value={post.commentDraft}
                 onChange={(event) => onCommentDraftChange(event.target.value)}
-                className="min-h-[88px] w-full resize-none bg-transparent px-2 py-2 text-sm text-white placeholder:text-slate-500 focus:outline-none"
+                className="min-h-[88px] w-full resize-none bg-transparent px-2 py-2 text-sm text-slate-950 dark:text-white placeholder:text-slate-500 focus:outline-none"
                 placeholder="Add perspective, feedback, or a warm response..."
               />
               <div className="flex justify-end">
@@ -998,9 +993,9 @@ function DiscoverReadyPage({
   }
 
   return (
-    <main className="relative min-h-screen overflow-hidden bg-[#071320] text-white">
-      <div className="absolute inset-0 bg-[radial-gradient(circle_at_14%_16%,rgba(34,211,238,0.16),transparent_24%),radial-gradient(circle_at_84%_12%,rgba(250,204,21,0.12),transparent_18%),radial-gradient(circle_at_78%_74%,rgba(167,139,250,0.12),transparent_22%),linear-gradient(180deg,rgba(7,16,31,0.98),rgba(4,10,20,1))]" />
-      <div className="grid-surface absolute inset-0 opacity-[0.08]" />
+    <main className="app-shell">
+      <div className="app-shell-overlay" />
+      <div className="app-shell-grid" />
       <div className="absolute left-[-10rem] top-20 size-96 rounded-full bg-cyan-400/12 blur-3xl" />
       <div className="absolute bottom-[-8rem] right-[-4rem] size-[26rem] rounded-full bg-violet-400/12 blur-3xl" />
 
@@ -1020,15 +1015,15 @@ function DiscoverReadyPage({
 
         <section className="grid gap-6 py-8 xl:grid-cols-[1.05fr_0.95fr] xl:items-start">
           <div className="space-y-6">
-            <div className="inline-flex rounded-full border border-cyan-300/18 bg-cyan-300/10 px-4 py-2 text-sm text-cyan-50 shadow-[0_14px_28px_rgba(34,211,238,0.08)]">
+            <div className="inline-flex rounded-full border border-cyan-300/18 bg-cyan-300/10 px-4 py-2 text-sm text-cyan-700 dark:text-cyan-50 shadow-[0_14px_28px_rgba(34,211,238,0.08)]">
               {experience.kicker}
             </div>
 
             <div className="space-y-5">
-              <h1 className="font-heading max-w-4xl text-5xl font-semibold tracking-[-0.06em] text-white sm:text-6xl xl:text-7xl">
+              <h1 className="font-heading max-w-4xl text-5xl font-semibold tracking-[-0.06em] text-slate-950 dark:text-white sm:text-6xl xl:text-7xl">
                 {experience.title}
               </h1>
-              <p className="max-w-3xl text-lg leading-8 text-slate-300">
+              <p className="max-w-3xl text-lg leading-8 text-slate-600 dark:text-slate-300">
                 {experience.description}
               </p>
             </div>
@@ -1040,18 +1035,18 @@ function DiscoverReadyPage({
                 return (
                   <article
                     key={stat.label}
-                    className="rounded-[1.8rem] border border-white/10 bg-white/[0.04] p-5 shadow-[0_22px_60px_rgba(2,6,23,0.22)] backdrop-blur-xl"
+                    className="rounded-[1.8rem] border border-slate-200/70 dark:border-white/10 bg-white/80 dark:bg-white/[0.04] p-5 shadow-[0_22px_60px_rgba(2,6,23,0.22)] backdrop-blur-xl"
                   >
-                    <div className="inline-flex rounded-full border border-cyan-300/18 bg-cyan-300/10 p-2 text-cyan-50">
+                    <div className="inline-flex rounded-full border border-cyan-300/18 bg-cyan-300/10 p-2 text-cyan-700 dark:text-cyan-50">
                       <Icon className="size-4" />
                     </div>
-                    <p className="mt-4 text-[0.72rem] font-semibold uppercase tracking-[0.22em] text-cyan-100/80">
+                    <p className="mt-4 text-[0.72rem] font-semibold uppercase tracking-[0.22em] text-cyan-700/80 dark:text-cyan-100/80">
                       {stat.label}
                     </p>
-                    <p className="font-heading mt-3 text-2xl font-semibold tracking-[-0.04em] text-white">
+                    <p className="font-heading mt-3 text-2xl font-semibold tracking-[-0.04em] text-slate-950 dark:text-white">
                       {stat.value}
                     </p>
-                    <p className="mt-2 text-sm leading-6 text-slate-300">
+                    <p className="mt-2 text-sm leading-6 text-slate-600 dark:text-slate-300">
                       {stat.detail}
                     </p>
                   </article>
@@ -1060,7 +1055,7 @@ function DiscoverReadyPage({
             </div>
           </div>
 
-          <aside className="relative overflow-hidden rounded-[2.3rem] border border-white/10 bg-white/[0.04] p-6 shadow-[0_32px_100px_rgba(2,6,23,0.28)] backdrop-blur-2xl">
+          <aside className="relative overflow-hidden rounded-[2.3rem] border border-slate-200/70 dark:border-white/10 bg-white/80 dark:bg-white/[0.04] p-6 shadow-[0_32px_100px_rgba(2,6,23,0.28)] backdrop-blur-2xl">
             <div
               className={cn(
                 "absolute inset-x-0 top-0 h-44 bg-gradient-to-br opacity-85",
@@ -1070,19 +1065,19 @@ function DiscoverReadyPage({
             <div className="relative space-y-6">
               <div className="flex items-start justify-between gap-4">
                 <div>
-                  <p className="text-[0.72rem] font-semibold uppercase tracking-[0.22em] text-cyan-100/80">
+                  <p className="text-[0.72rem] font-semibold uppercase tracking-[0.22em] text-cyan-700/80 dark:text-cyan-100/80">
                     Feed model
                   </p>
-                  <h2 className="font-heading mt-3 text-3xl font-semibold tracking-[-0.04em] text-white">
+                  <h2 className="font-heading mt-3 text-3xl font-semibold tracking-[-0.04em] text-slate-950 dark:text-white">
                     {experience.boardTitle}
                   </h2>
                 </div>
-                <div className="flex size-13 items-center justify-center rounded-[1.25rem] border border-cyan-300/18 bg-cyan-300/10 text-cyan-50">
+                <div className="flex size-13 items-center justify-center rounded-[1.25rem] border border-cyan-300/18 bg-cyan-300/10 text-cyan-700 dark:text-cyan-50">
                   <Compass className="size-5" />
                 </div>
               </div>
 
-              <p className="text-sm leading-7 text-slate-300">
+              <p className="text-sm leading-7 text-slate-600 dark:text-slate-300">
                 {experience.boardDescription}
               </p>
 
@@ -1090,10 +1085,10 @@ function DiscoverReadyPage({
                 {experience.guides.slice(0, 2).map((guide) => (
                   <div
                     key={guide.role}
-                    className="rounded-[1.6rem] border border-white/10 bg-slate-950/32 p-4"
+                    className="rounded-[1.6rem] border border-slate-200/70 dark:border-white/10 bg-slate-100/90 dark:bg-slate-950/32 p-4"
                   >
                     <div className="flex items-center justify-between gap-3">
-                      <p className="text-[0.72rem] font-semibold uppercase tracking-[0.22em] text-cyan-100/80">
+                      <p className="text-[0.72rem] font-semibold uppercase tracking-[0.22em] text-cyan-700/80 dark:text-cyan-100/80">
                         {guide.role.toLowerCase()} lane
                       </p>
                       <span
@@ -1105,10 +1100,10 @@ function DiscoverReadyPage({
                         {guide.role}
                       </span>
                     </div>
-                    <p className="font-heading mt-2 text-2xl font-semibold tracking-[-0.04em] text-white">
+                    <p className="font-heading mt-2 text-2xl font-semibold tracking-[-0.04em] text-slate-950 dark:text-white">
                       {guide.title}
                     </p>
-                    <p className="mt-2 text-sm leading-6 text-slate-300">
+                    <p className="mt-2 text-sm leading-6 text-slate-600 dark:text-slate-300">
                       {guide.description}
                     </p>
                   </div>
@@ -1119,20 +1114,20 @@ function DiscoverReadyPage({
         </section>
 
         <section className="grid gap-6 pb-6 xl:grid-cols-[1.08fr_0.92fr] xl:items-start">
-          <section className="rounded-[2.2rem] border border-white/10 bg-white/[0.04] p-5 shadow-[0_26px_80px_rgba(2,6,23,0.22)] backdrop-blur-2xl">
+          <section className="rounded-[2.2rem] border border-slate-200/70 dark:border-white/10 bg-white/80 dark:bg-white/[0.04] p-5 shadow-[0_26px_80px_rgba(2,6,23,0.22)] backdrop-blur-2xl">
             <div className="flex flex-col gap-5 lg:flex-row lg:items-start lg:justify-between">
               <div className="space-y-3">
-                <p className="text-[0.72rem] font-semibold uppercase tracking-[0.22em] text-cyan-100/80">
+                <p className="text-[0.72rem] font-semibold uppercase tracking-[0.22em] text-cyan-700/80 dark:text-cyan-100/80">
                   {experience.composerTitle}
                 </p>
-                <h2 className="font-heading text-3xl font-semibold tracking-[-0.05em] text-white">
+                <h2 className="font-heading text-3xl font-semibold tracking-[-0.05em] text-slate-950 dark:text-white">
                   Post into Discover
                 </h2>
-                <p className="max-w-2xl text-sm leading-7 text-slate-300">
+                <p className="max-w-2xl text-sm leading-7 text-slate-600 dark:text-slate-300">
                   {experience.composerDescription}
                 </p>
               </div>
-              <div className="rounded-full border border-amber-300/18 bg-amber-300/10 px-4 py-2 text-xs font-medium text-amber-50">
+              <div className="rounded-full border border-amber-300/18 bg-amber-300/10 px-4 py-2 text-xs font-medium text-amber-700 dark:text-amber-50">
                 Local prototype only. No API writes yet.
               </div>
             </div>
@@ -1146,8 +1141,8 @@ function DiscoverReadyPage({
                   className={cn(
                     "rounded-full border px-4 py-2.5 text-sm transition",
                     activeTemplate?.id === template.id
-                      ? "border-cyan-300/30 bg-cyan-300/12 text-cyan-50 shadow-[0_14px_28px_rgba(34,211,238,0.08)]"
-                      : "border-white/10 bg-white/[0.04] text-slate-300 hover:bg-white/[0.08] hover:text-white",
+                      ? "border-cyan-300/30 bg-cyan-300/12 text-cyan-700 dark:text-cyan-50 shadow-[0_14px_28px_rgba(34,211,238,0.08)]"
+                      : "border-slate-200/70 dark:border-white/10 bg-white/80 dark:bg-white/[0.04] text-slate-600 dark:text-slate-300 hover:bg-white/[0.08] hover:text-slate-950 dark:hover:text-white",
                   )}
                 >
                   {template.label}
@@ -1159,13 +1154,13 @@ function DiscoverReadyPage({
               <input
                 value={composerTitle}
                 onChange={(event) => setComposerTitle(event.target.value)}
-                className="h-12 w-full rounded-[1.2rem] border border-white/10 bg-slate-950/32 px-4 text-sm text-white outline-none transition placeholder:text-slate-500 focus:border-cyan-300/30"
+                className="h-12 w-full rounded-[1.2rem] border border-slate-200/70 dark:border-white/10 bg-slate-100/90 dark:bg-slate-950/32 px-4 text-sm text-slate-950 dark:text-white outline-none transition placeholder:text-slate-500 focus:border-cyan-300/30"
                 placeholder={activeTemplate?.seedTitle ?? "Write a post title"}
               />
               <textarea
                 value={composerBody}
                 onChange={(event) => setComposerBody(event.target.value)}
-                className="min-h-[150px] w-full rounded-[1.2rem] border border-white/10 bg-slate-950/32 px-4 py-4 text-sm leading-7 text-white outline-none transition placeholder:text-slate-500 focus:border-cyan-300/30"
+                className="min-h-[150px] w-full rounded-[1.2rem] border border-slate-200/70 dark:border-white/10 bg-slate-100/90 dark:bg-slate-950/32 px-4 py-4 text-sm leading-7 text-slate-950 dark:text-white outline-none transition placeholder:text-slate-500 focus:border-cyan-300/30"
                 placeholder={activeTemplate?.seedBody ?? "Write your discovery post"}
               />
             </div>
@@ -1176,13 +1171,13 @@ function DiscoverReadyPage({
                   {activeTemplate.tags.map((tag) => (
                     <span
                       key={`${activeTemplate.id}-${tag}`}
-                      className="rounded-full border border-white/10 bg-white/[0.05] px-3 py-1.5 text-xs font-medium text-slate-200"
+                      className="rounded-full border border-slate-200/70 dark:border-white/10 bg-white/84 dark:bg-white/[0.05] px-3 py-1.5 text-xs font-medium text-slate-700 dark:text-slate-200"
                     >
                       {tag}
                     </span>
                   ))}
                 </div>
-                <p className="text-sm leading-6 text-slate-400">
+                <p className="text-sm leading-6 text-slate-500 dark:text-slate-400">
                   {activeTemplate.description}
                 </p>
               </div>
@@ -1200,7 +1195,7 @@ function DiscoverReadyPage({
               <Button
                 type="button"
                 variant="ghost"
-                className="rounded-full border border-white/10 bg-white/[0.04] text-white hover:bg-white/[0.08] hover:text-white"
+                className="rounded-full border border-slate-200/70 dark:border-white/10 bg-white/80 dark:bg-white/[0.04] text-slate-950 dark:text-white hover:bg-white/[0.08] hover:text-slate-950 dark:hover:text-white"
                 onClick={() => {
                   if (!activeTemplate) {
                     return;
@@ -1215,12 +1210,12 @@ function DiscoverReadyPage({
             </div>
           </section>
 
-          <section className="rounded-[2.2rem] border border-white/10 bg-white/[0.04] p-5 shadow-[0_26px_80px_rgba(2,6,23,0.22)] backdrop-blur-2xl">
+          <section className="rounded-[2.2rem] border border-slate-200/70 dark:border-white/10 bg-white/80 dark:bg-white/[0.04] p-5 shadow-[0_26px_80px_rgba(2,6,23,0.22)] backdrop-blur-2xl">
             <div className="space-y-3">
-              <p className="text-[0.72rem] font-semibold uppercase tracking-[0.22em] text-cyan-100/80">
+              <p className="text-[0.72rem] font-semibold uppercase tracking-[0.22em] text-cyan-700/80 dark:text-cyan-100/80">
                 Research-backed posting lanes
               </p>
-              <h2 className="font-heading text-3xl font-semibold tracking-[-0.05em] text-white">
+              <h2 className="font-heading text-3xl font-semibold tracking-[-0.05em] text-slate-950 dark:text-white">
                 What each role can post here
               </h2>
             </div>
@@ -1229,10 +1224,10 @@ function DiscoverReadyPage({
               {experience.guides.map((guide) => (
                 <div
                   key={guide.role}
-                  className="rounded-[1.6rem] border border-white/10 bg-slate-950/30 p-4"
+                  className="rounded-[1.6rem] border border-slate-200/70 dark:border-white/10 bg-slate-100/90 dark:bg-slate-950/30 p-4"
                 >
                   <div className="flex items-center justify-between gap-3">
-                    <p className="font-heading text-2xl font-semibold tracking-[-0.04em] text-white">
+                    <p className="font-heading text-2xl font-semibold tracking-[-0.04em] text-slate-950 dark:text-white">
                       {guide.role === "CREATOR"
                         ? "Creators"
                         : guide.role === "BRAND"
@@ -1248,14 +1243,14 @@ function DiscoverReadyPage({
                       {guide.role}
                     </span>
                   </div>
-                  <p className="mt-2 text-sm leading-6 text-slate-300">
+                  <p className="mt-2 text-sm leading-6 text-slate-600 dark:text-slate-300">
                     {guide.description}
                   </p>
                   <div className="mt-4 flex flex-wrap gap-2">
                     {guide.postTypes.map((item) => (
                       <span
                         key={`${guide.role}-${item}`}
-                        className="rounded-full border border-white/10 bg-white/[0.04] px-3 py-1.5 text-xs text-slate-200"
+                        className="rounded-full border border-slate-200/70 dark:border-white/10 bg-white/80 dark:bg-white/[0.04] px-3 py-1.5 text-xs text-slate-700 dark:text-slate-200"
                       >
                         {item}
                       </span>
@@ -1270,13 +1265,13 @@ function DiscoverReadyPage({
         <section className="py-2">
           <div className="flex flex-col gap-4 xl:flex-row xl:items-end xl:justify-between">
             <div className="space-y-2">
-              <p className="text-[0.72rem] font-semibold uppercase tracking-[0.22em] text-slate-400">
+              <p className="text-[0.72rem] font-semibold uppercase tracking-[0.22em] text-slate-500 dark:text-slate-400">
                 Feed filters
               </p>
-              <h2 className="font-heading text-4xl font-semibold tracking-[-0.05em] text-white">
+              <h2 className="font-heading text-4xl font-semibold tracking-[-0.05em] text-slate-950 dark:text-white">
                 Discovery modes
               </h2>
-              <p className="max-w-2xl text-sm leading-7 text-slate-300">
+              <p className="max-w-2xl text-sm leading-7 text-slate-600 dark:text-slate-300">
                 Switch between content modes and role filters to see how this feed can become a real creator-brand-agency market instead of a static list.
               </p>
             </div>
@@ -1296,8 +1291,8 @@ function DiscoverReadyPage({
                   className={cn(
                     "rounded-full border px-4 py-2.5 text-sm transition",
                     activeMode === mode.value
-                      ? "border-cyan-300/30 bg-cyan-300/12 text-cyan-50 shadow-[0_14px_28px_rgba(34,211,238,0.08)]"
-                      : "border-white/10 bg-white/[0.04] text-slate-300 hover:bg-white/[0.08] hover:text-white",
+                      ? "border-cyan-300/30 bg-cyan-300/12 text-cyan-700 dark:text-cyan-50 shadow-[0_14px_28px_rgba(34,211,238,0.08)]"
+                      : "border-slate-200/70 dark:border-white/10 bg-white/80 dark:bg-white/[0.04] text-slate-600 dark:text-slate-300 hover:bg-white/[0.08] hover:text-slate-950 dark:hover:text-white",
                   )}
                 >
                   {mode.label}
@@ -1318,8 +1313,8 @@ function DiscoverReadyPage({
                   className={cn(
                     "rounded-full border px-4 py-2.5 text-sm transition",
                     activeRoleFilter === filter.value
-                      ? "border-amber-300/30 bg-amber-300/12 text-amber-50 shadow-[0_14px_28px_rgba(251,191,36,0.08)]"
-                      : "border-white/10 bg-white/[0.04] text-slate-300 hover:bg-white/[0.08] hover:text-white",
+                      ? "border-amber-300/30 bg-amber-300/12 text-amber-700 dark:text-amber-50 shadow-[0_14px_28px_rgba(251,191,36,0.08)]"
+                      : "border-slate-200/70 dark:border-white/10 bg-white/80 dark:bg-white/[0.04] text-slate-600 dark:text-slate-300 hover:bg-white/[0.08] hover:text-slate-950 dark:hover:text-white",
                   )}
                 >
                   {filter.label}
@@ -1456,14 +1451,14 @@ function DiscoverReadyPage({
                 />
               ))
             ) : (
-              <div className="rounded-[2rem] border border-white/10 bg-white/[0.04] p-8 text-center shadow-[0_30px_90px_rgba(2,6,23,0.2)] backdrop-blur-2xl">
-                <p className="text-[0.72rem] font-semibold uppercase tracking-[0.22em] text-cyan-100/80">
+              <div className="rounded-[2rem] border border-slate-200/70 dark:border-white/10 bg-white/80 dark:bg-white/[0.04] p-8 text-center shadow-[0_30px_90px_rgba(2,6,23,0.2)] backdrop-blur-2xl">
+                <p className="text-[0.72rem] font-semibold uppercase tracking-[0.22em] text-cyan-700/80 dark:text-cyan-100/80">
                   No match
                 </p>
-                <h3 className="font-heading mt-3 text-3xl font-semibold tracking-[-0.04em] text-white">
+                <h3 className="font-heading mt-3 text-3xl font-semibold tracking-[-0.04em] text-slate-950 dark:text-white">
                   Broaden the query or switch the feed mode.
                 </h3>
-                <p className="mt-3 text-sm leading-7 text-slate-300">
+                <p className="mt-3 text-sm leading-7 text-slate-600 dark:text-slate-300">
                   This feed filters by both role and post type, so one smaller query or a different mode usually opens it back up.
                 </p>
               </div>
@@ -1471,12 +1466,12 @@ function DiscoverReadyPage({
           </div>
 
           <div className="space-y-6 xl:sticky xl:top-28">
-            <section className="rounded-[2.2rem] border border-white/10 bg-white/[0.04] p-5 shadow-[0_26px_80px_rgba(2,6,23,0.22)] backdrop-blur-2xl">
+            <section className="rounded-[2.2rem] border border-slate-200/70 dark:border-white/10 bg-white/80 dark:bg-white/[0.04] p-5 shadow-[0_26px_80px_rgba(2,6,23,0.22)] backdrop-blur-2xl">
               <div className="space-y-3">
-                <p className="text-[0.72rem] font-semibold uppercase tracking-[0.22em] text-cyan-100/80">
+                <p className="text-[0.72rem] font-semibold uppercase tracking-[0.22em] text-cyan-700/80 dark:text-cyan-100/80">
                   Saved board
                 </p>
-                <h2 className="font-heading text-3xl font-semibold tracking-[-0.05em] text-white">
+                <h2 className="font-heading text-3xl font-semibold tracking-[-0.05em] text-slate-950 dark:text-white">
                   {savedPosts.length
                     ? `${savedPosts.length} posts saved locally`
                     : "Nothing saved yet"}
@@ -1488,14 +1483,14 @@ function DiscoverReadyPage({
                   savedPosts.map((post) => (
                     <div
                       key={post.id}
-                      className="rounded-[1.5rem] border border-white/10 bg-slate-950/30 p-4"
+                      className="rounded-[1.5rem] border border-slate-200/70 dark:border-white/10 bg-slate-100/90 dark:bg-slate-950/30 p-4"
                     >
                       <div className="flex items-start justify-between gap-3">
                         <div>
-                          <p className="font-heading text-2xl font-semibold tracking-[-0.04em] text-white">
+                          <p className="font-heading text-2xl font-semibold tracking-[-0.04em] text-slate-950 dark:text-white">
                             {post.actorName}
                           </p>
-                          <p className="mt-1 text-sm text-cyan-100">
+                          <p className="mt-1 text-sm text-cyan-700 dark:text-cyan-100">
                             {post.typeLabel}
                           </p>
                         </div>
@@ -1510,30 +1505,30 @@ function DiscoverReadyPage({
                               },
                             }))
                           }
-                          className="rounded-full border border-white/10 bg-white/[0.05] px-3 py-1 text-xs text-slate-300 transition hover:bg-white/[0.1] hover:text-white"
+                          className="rounded-full border border-slate-200/70 dark:border-white/10 bg-white/84 dark:bg-white/[0.05] px-3 py-1 text-xs text-slate-600 dark:text-slate-300 transition hover:bg-white/[0.1] hover:text-slate-950 dark:hover:text-white"
                         >
                           Remove
                         </button>
                       </div>
-                      <p className="mt-3 text-sm leading-6 text-slate-300">
+                      <p className="mt-3 text-sm leading-6 text-slate-600 dark:text-slate-300">
                         {post.title}
                       </p>
                     </div>
                   ))
                 ) : (
-                  <div className="rounded-[1.5rem] border border-dashed border-white/12 bg-slate-950/24 p-5 text-sm leading-7 text-slate-300">
+                  <div className="rounded-[1.5rem] border border-dashed border-slate-200/70 dark:border-white/12 bg-slate-950/24 p-5 text-sm leading-7 text-slate-600 dark:text-slate-300">
                     Save posts here while comparing proof, openings, launches, research, and roster movement. This is the bridge between discovery and later workflow surfaces.
                   </div>
                 )}
               </div>
             </section>
 
-            <section className="rounded-[2.2rem] border border-white/10 bg-white/[0.04] p-5 shadow-[0_26px_80px_rgba(2,6,23,0.22)] backdrop-blur-2xl">
+            <section className="rounded-[2.2rem] border border-slate-200/70 dark:border-white/10 bg-white/80 dark:bg-white/[0.04] p-5 shadow-[0_26px_80px_rgba(2,6,23,0.22)] backdrop-blur-2xl">
               <div className="space-y-3">
-                <p className="text-[0.72rem] font-semibold uppercase tracking-[0.22em] text-cyan-100/80">
+                <p className="text-[0.72rem] font-semibold uppercase tracking-[0.22em] text-cyan-700/80 dark:text-cyan-100/80">
                   Interaction system
                 </p>
-                <h2 className="font-heading text-3xl font-semibold tracking-[-0.05em] text-white">
+                <h2 className="font-heading text-3xl font-semibold tracking-[-0.05em] text-slate-950 dark:text-white">
                   Unique, but still intuitive
                 </h2>
               </div>
@@ -1542,10 +1537,10 @@ function DiscoverReadyPage({
                 {experience.interactionHints.map((hint) => (
                   <div
                     key={hint.label}
-                    className="rounded-[1.4rem] border border-white/10 bg-slate-950/30 p-4"
+                    className="rounded-[1.4rem] border border-slate-200/70 dark:border-white/10 bg-slate-100/90 dark:bg-slate-950/30 p-4"
                   >
-                    <p className="text-sm font-semibold text-white">{hint.label}</p>
-                    <p className="mt-2 text-sm leading-6 text-slate-300">
+                    <p className="text-sm font-semibold text-slate-950 dark:text-white">{hint.label}</p>
+                    <p className="mt-2 text-sm leading-6 text-slate-600 dark:text-slate-300">
                       {hint.description}
                     </p>
                   </div>
@@ -1553,12 +1548,12 @@ function DiscoverReadyPage({
               </div>
             </section>
 
-            <section className="rounded-[2.2rem] border border-white/10 bg-white/[0.04] p-5 shadow-[0_26px_80px_rgba(2,6,23,0.22)] backdrop-blur-2xl">
+            <section className="rounded-[2.2rem] border border-slate-200/70 dark:border-white/10 bg-white/80 dark:bg-white/[0.04] p-5 shadow-[0_26px_80px_rgba(2,6,23,0.22)] backdrop-blur-2xl">
               <div className="space-y-3">
-                <p className="text-[0.72rem] font-semibold uppercase tracking-[0.22em] text-cyan-100/80">
+                <p className="text-[0.72rem] font-semibold uppercase tracking-[0.22em] text-cyan-700/80 dark:text-cyan-100/80">
                   Why this feed works
                 </p>
-                <h2 className="font-heading text-3xl font-semibold tracking-[-0.05em] text-white">
+                <h2 className="font-heading text-3xl font-semibold tracking-[-0.05em] text-slate-950 dark:text-white">
                   Discovery should reward movement, not just profiles
                 </h2>
               </div>
@@ -1571,9 +1566,9 @@ function DiscoverReadyPage({
                 ].map((item) => (
                   <div
                     key={item}
-                    className="rounded-[1.4rem] border border-white/10 bg-slate-950/30 p-4"
+                    className="rounded-[1.4rem] border border-slate-200/70 dark:border-white/10 bg-slate-100/90 dark:bg-slate-950/30 p-4"
                   >
-                    <p className="text-sm leading-6 text-slate-300">{item}</p>
+                    <p className="text-sm leading-6 text-slate-600 dark:text-slate-300">{item}</p>
                   </div>
                 ))}
               </div>
@@ -1683,7 +1678,7 @@ export function DiscoverPage() {
             <Button
               asChild
               variant="ghost"
-              className="rounded-full border border-white/10 bg-white/[0.04] text-white hover:bg-white/[0.08] hover:text-white"
+              className="rounded-full border border-slate-200/70 dark:border-white/10 bg-white/80 dark:bg-white/[0.04] text-slate-950 dark:text-white hover:bg-white/[0.08] hover:text-slate-950 dark:hover:text-white"
             >
               <Link href="/register">Create account</Link>
             </Button>
@@ -1710,7 +1705,7 @@ export function DiscoverPage() {
             <Button
               asChild
               variant="ghost"
-              className="rounded-full border border-white/10 bg-white/[0.04] text-white hover:bg-white/[0.08] hover:text-white"
+              className="rounded-full border border-slate-200/70 dark:border-white/10 bg-white/80 dark:bg-white/[0.04] text-slate-950 dark:text-white hover:bg-white/[0.08] hover:text-slate-950 dark:hover:text-white"
             >
               <Link href={getProductHomeHref()}>Go to Pulse</Link>
             </Button>

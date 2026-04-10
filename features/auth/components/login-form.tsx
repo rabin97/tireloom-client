@@ -160,7 +160,7 @@ export function LoginForm({
             <p className="font-heading mt-2 text-2xl font-semibold">
               {selectedRoleOption.title}
             </p>
-            <p className="mt-2 text-sm leading-6 text-slate-300">
+            <p className="mt-2 text-sm leading-6 text-slate-600 dark:text-slate-300">
               {selectedRoleOption.description}
             </p>
           </div>

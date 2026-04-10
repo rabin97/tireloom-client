@@ -43,33 +43,33 @@ type PulseState =
 const toneClasses = {
   cyan: {
     panel:
-      "border-cyan-300/18 bg-[linear-gradient(180deg,rgba(10,20,40,0.9),rgba(4,9,20,0.92))] before:bg-[radial-gradient(circle_at_top_left,rgba(34,211,238,0.22),transparent_36%)]",
-    icon: "bg-cyan-300/14 text-cyan-100 ring-cyan-200/12",
-    metric: "text-cyan-100",
+      "border-cyan-200/80 bg-[linear-gradient(180deg,rgba(255,255,255,0.96),rgba(236,254,255,0.92))] before:bg-[radial-gradient(circle_at_top_left,rgba(34,211,238,0.16),transparent_36%)] dark:border-cyan-300/18 dark:bg-[linear-gradient(180deg,rgba(10,20,40,0.9),rgba(4,9,20,0.92))] dark:before:bg-[radial-gradient(circle_at_top_left,rgba(34,211,238,0.22),transparent_36%)]",
+    icon: "bg-cyan-100 text-cyan-700 ring-cyan-200/40 dark:bg-cyan-300/14 dark:text-cyan-100 dark:ring-cyan-200/12",
+    metric: "text-cyan-700 dark:text-cyan-100",
   },
   emerald: {
     panel:
-      "border-emerald-300/18 bg-[linear-gradient(180deg,rgba(10,20,40,0.9),rgba(3,10,18,0.92))] before:bg-[radial-gradient(circle_at_top_left,rgba(74,222,128,0.18),transparent_36%)]",
-    icon: "bg-emerald-300/12 text-emerald-100 ring-emerald-200/12",
-    metric: "text-emerald-100",
+      "border-emerald-200/80 bg-[linear-gradient(180deg,rgba(255,255,255,0.96),rgba(236,253,245,0.92))] before:bg-[radial-gradient(circle_at_top_left,rgba(74,222,128,0.16),transparent_36%)] dark:border-emerald-300/18 dark:bg-[linear-gradient(180deg,rgba(10,20,40,0.9),rgba(3,10,18,0.92))] dark:before:bg-[radial-gradient(circle_at_top_left,rgba(74,222,128,0.18),transparent_36%)]",
+    icon: "bg-emerald-100 text-emerald-700 ring-emerald-200/40 dark:bg-emerald-300/12 dark:text-emerald-700 dark:text-emerald-100 dark:ring-emerald-200/12",
+    metric: "text-emerald-700 dark:text-emerald-100",
   },
   amber: {
     panel:
-      "border-amber-300/18 bg-[linear-gradient(180deg,rgba(18,20,34,0.9),rgba(7,9,18,0.94))] before:bg-[radial-gradient(circle_at_top_left,rgba(251,191,36,0.2),transparent_36%)]",
-    icon: "bg-amber-300/12 text-amber-100 ring-amber-200/12",
-    metric: "text-amber-100",
+      "border-amber-200/80 bg-[linear-gradient(180deg,rgba(255,255,255,0.96),rgba(255,251,235,0.92))] before:bg-[radial-gradient(circle_at_top_left,rgba(251,191,36,0.16),transparent_36%)] dark:border-amber-300/18 dark:bg-[linear-gradient(180deg,rgba(18,20,34,0.9),rgba(7,9,18,0.94))] dark:before:bg-[radial-gradient(circle_at_top_left,rgba(251,191,36,0.2),transparent_36%)]",
+    icon: "bg-amber-100 text-amber-700 ring-amber-200/40 dark:bg-amber-300/12 dark:text-amber-100 dark:ring-amber-200/12",
+    metric: "text-amber-700 dark:text-amber-100",
   },
   violet: {
     panel:
-      "border-violet-300/18 bg-[linear-gradient(180deg,rgba(14,18,36,0.9),rgba(6,8,20,0.94))] before:bg-[radial-gradient(circle_at_top_left,rgba(167,139,250,0.2),transparent_36%)]",
-    icon: "bg-violet-300/12 text-violet-100 ring-violet-200/12",
-    metric: "text-violet-100",
+      "border-violet-200/80 bg-[linear-gradient(180deg,rgba(255,255,255,0.96),rgba(245,243,255,0.92))] before:bg-[radial-gradient(circle_at_top_left,rgba(167,139,250,0.16),transparent_36%)] dark:border-violet-300/18 dark:bg-[linear-gradient(180deg,rgba(14,18,36,0.9),rgba(6,8,20,0.94))] dark:before:bg-[radial-gradient(circle_at_top_left,rgba(167,139,250,0.2),transparent_36%)]",
+    icon: "bg-violet-100 text-violet-700 ring-violet-200/40 dark:bg-violet-300/12 dark:text-violet-100 dark:ring-violet-200/12",
+    metric: "text-violet-700 dark:text-violet-100",
   },
   rose: {
     panel:
-      "border-rose-300/18 bg-[linear-gradient(180deg,rgba(18,18,34,0.9),rgba(6,8,18,0.94))] before:bg-[radial-gradient(circle_at_top_left,rgba(251,113,133,0.18),transparent_36%)]",
-    icon: "bg-rose-300/12 text-rose-100 ring-rose-200/12",
-    metric: "text-rose-100",
+      "border-rose-200/80 bg-[linear-gradient(180deg,rgba(255,255,255,0.96),rgba(255,241,242,0.92))] before:bg-[radial-gradient(circle_at_top_left,rgba(251,113,133,0.14),transparent_36%)] dark:border-rose-300/18 dark:bg-[linear-gradient(180deg,rgba(18,18,34,0.9),rgba(6,8,18,0.94))] dark:before:bg-[radial-gradient(circle_at_top_left,rgba(251,113,133,0.18),transparent_36%)]",
+    icon: "bg-rose-100 text-rose-700 ring-rose-200/40 dark:bg-rose-300/12 dark:text-rose-100 dark:ring-rose-200/12",
+    metric: "text-rose-700 dark:text-rose-100",
   },
 } as const;
 
@@ -83,18 +83,18 @@ const spanClasses: Record<PulseCard["span"], string> = {
 
 function PulseLoadingState({ title, body }: { title: string; body: string }) {
   return (
-    <main className="relative min-h-screen overflow-hidden bg-[#071320] text-white">
-      <div className="absolute inset-0 bg-[radial-gradient(circle_at_12%_18%,rgba(34,211,238,0.16),transparent_24%),radial-gradient(circle_at_82%_12%,rgba(250,204,21,0.1),transparent_18%),linear-gradient(180deg,rgba(8,15,30,0.98),rgba(4,10,21,1))]" />
-      <div className="grid-surface absolute inset-0 opacity-[0.08]" />
+    <main className="app-shell">
+      <div className="app-shell-overlay" />
+      <div className="app-shell-grid" />
       <div className="relative flex min-h-screen items-center justify-center px-6">
-        <div className="max-w-xl rounded-[2rem] border border-white/10 bg-white/[0.04] p-10 text-center shadow-[0_40px_120px_rgba(2,6,23,0.35)] backdrop-blur-2xl">
-          <div className="mx-auto mb-5 flex size-14 items-center justify-center rounded-[1.4rem] bg-cyan-300/14 text-cyan-100 ring-1 ring-cyan-200/18">
+        <div className="max-w-xl rounded-[2rem] border border-slate-200/70 dark:border-white/10 bg-white/80 dark:bg-white/[0.04] p-10 text-center shadow-[0_40px_120px_rgba(2,6,23,0.35)] backdrop-blur-2xl">
+          <div className="mx-auto mb-5 flex size-14 items-center justify-center rounded-[1.4rem] bg-cyan-300/14 text-cyan-700 dark:text-cyan-100 ring-1 ring-cyan-200/18">
             <Sparkles className="size-6" />
           </div>
-          <h1 className="font-heading text-4xl font-semibold tracking-[-0.05em] text-white">
+          <h1 className="font-heading text-4xl font-semibold tracking-[-0.05em] text-slate-950 dark:text-white">
             {title}
           </h1>
-          <p className="mt-4 text-base leading-7 text-slate-300">{body}</p>
+          <p className="mt-4 text-base leading-7 text-slate-600 dark:text-slate-300">{body}</p>
         </div>
       </div>
     </main>
@@ -111,27 +111,27 @@ function PulseAccessState({
   actions: ReactNode;
 }) {
   return (
-    <main className="relative min-h-screen overflow-hidden bg-[#071320] text-white">
-      <div className="absolute inset-0 bg-[radial-gradient(circle_at_18%_14%,rgba(56,189,248,0.16),transparent_22%),radial-gradient(circle_at_80%_78%,rgba(192,132,252,0.14),transparent_18%),linear-gradient(180deg,rgba(7,16,31,0.98),rgba(4,10,20,1))]" />
-      <div className="grid-surface absolute inset-0 opacity-[0.08]" />
+    <main className="app-shell">
+      <div className="app-shell-overlay" />
+      <div className="app-shell-grid" />
       <div className="relative mx-auto flex min-h-screen w-full max-w-6xl items-center px-6 py-12 lg:px-8">
         <div className="grid w-full gap-8 lg:grid-cols-[1.1fr_0.9fr] lg:items-center">
           <section className="space-y-6">
-            <div className="inline-flex rounded-full border border-cyan-300/18 bg-cyan-300/10 px-4 py-2 text-sm text-cyan-50">
+            <div className="inline-flex rounded-full border border-cyan-300/18 bg-cyan-300/10 px-4 py-2 text-sm text-cyan-700 dark:text-cyan-50">
               Product home
             </div>
             <div className="space-y-4">
-              <h1 className="font-heading max-w-2xl text-5xl font-semibold tracking-[-0.055em] text-white sm:text-6xl">
+              <h1 className="font-heading max-w-2xl text-5xl font-semibold tracking-[-0.055em] text-slate-950 dark:text-white sm:text-6xl">
                 {title}
               </h1>
-              <p className="max-w-2xl text-lg leading-8 text-slate-300">
+              <p className="max-w-2xl text-lg leading-8 text-slate-600 dark:text-slate-300">
                 {description}
               </p>
             </div>
             <div className="flex flex-wrap gap-3">{actions}</div>
           </section>
 
-          <section className="rounded-[2.3rem] border border-white/10 bg-white/[0.04] p-5 shadow-[0_40px_120px_rgba(2,6,23,0.35)] backdrop-blur-2xl">
+          <section className="rounded-[2.3rem] app-panel p-5">
             <div className="grid gap-4 md:grid-cols-2">
               <PreviewCard
                 eyebrow="Identity signals"
@@ -171,14 +171,14 @@ function PreviewCard({
   body: string;
 }) {
   return (
-    <article className="rounded-[1.7rem] border border-white/10 bg-slate-950/35 p-5">
-      <p className="text-[0.72rem] font-semibold uppercase tracking-[0.22em] text-cyan-100/80">
+    <article className="rounded-[1.7rem] app-deep-card p-5">
+      <p className="text-[0.72rem] font-semibold uppercase tracking-[0.22em] text-cyan-700/80 dark:text-cyan-100/80">
         {eyebrow}
       </p>
-      <h2 className="font-heading mt-3 text-2xl font-semibold tracking-[-0.04em] text-white">
+      <h2 className="font-heading mt-3 text-2xl font-semibold tracking-[-0.04em] text-slate-950 dark:text-white">
         {title}
       </h2>
-      <p className="mt-3 text-sm leading-6 text-slate-300">{body}</p>
+      <p className="mt-3 text-sm leading-6 text-slate-600 dark:text-slate-300">{body}</p>
     </article>
   );
 }
@@ -207,7 +207,7 @@ function PulseDock({
 
   return (
     <header className="sticky top-4 z-30">
-      <div className="rounded-[2rem] border border-white/10 bg-[rgba(7,19,32,0.82)] px-4 py-3 shadow-[0_30px_80px_rgba(2,6,23,0.34)] backdrop-blur-2xl sm:px-5">
+      <div className="rounded-[2rem] app-chrome px-4 py-3 sm:px-5">
         <div className="flex flex-col gap-4 xl:flex-row xl:items-center xl:justify-between">
           <div className="flex items-center gap-4">
             <Link href="/" className="flex items-center gap-3">
@@ -215,26 +215,21 @@ function PulseDock({
                 F
               </div>
               <div>
-                <p className="font-heading text-xl font-semibold tracking-tight text-white">
+                <p className="font-heading text-xl font-semibold tracking-tight text-slate-950 dark:text-white">
                   Tierloom
                 </p>
-                <p className="text-xs tracking-[0.08em] text-slate-400">
+                <p className="text-xs tracking-[0.08em] text-slate-500 dark:text-slate-400">
                   pulse product home
                 </p>
               </div>
             </Link>
 
-            <nav className="hidden items-center gap-1 rounded-full border border-white/8 bg-white/[0.03] p-1 lg:flex">
+            <nav className="app-nav-track hidden items-center gap-1 rounded-full p-1 lg:flex">
               {dockItems.map((item) => (
                 <Link
                   key={item.href}
                   href={item.href}
-                  className={cn(
-                    "rounded-full px-3 py-2 text-sm transition",
-                    item.active
-                      ? "bg-white text-slate-950 shadow-[0_8px_20px_rgba(255,255,255,0.18)]"
-                      : "text-slate-400 hover:bg-white/[0.06] hover:text-white",
-                  )}
+                  className={cn("app-nav-item", item.active && "app-nav-item-active")}
                 >
                   {item.label}
                 </Link>
@@ -243,10 +238,10 @@ function PulseDock({
           </div>
 
           <div className="flex flex-1 flex-col gap-3 lg:flex-row lg:items-center lg:justify-end">
-            <label className="group flex h-11 min-w-0 flex-1 items-center gap-3 rounded-full border border-white/10 bg-white/[0.04] px-4 text-slate-300 transition focus-within:border-cyan-300/30 focus-within:bg-white/[0.06] lg:max-w-md">
-              <Search className="size-4 text-slate-500 transition group-focus-within:text-cyan-100" />
+            <label className="app-search group flex h-11 min-w-0 flex-1 items-center gap-3 rounded-full px-4 transition lg:max-w-md">
+              <Search className="app-search-icon size-4" />
               <input
-                className="w-full bg-transparent text-sm text-white placeholder:text-slate-500 focus:outline-none"
+                className="app-search-input"
                 type="search"
                 value={query}
                 onChange={(event) => onQueryChange(event.target.value)}
@@ -255,9 +250,9 @@ function PulseDock({
             </label>
 
             <div className="flex items-center justify-between gap-3 sm:justify-end">
-              <div className="rounded-full border border-white/8 bg-white/[0.04] px-4 py-2.5 text-right">
-                <p className="text-sm font-medium text-white">{identity}</p>
-                <p className="text-xs tracking-[0.08em] text-slate-400">
+              <div className="app-identity-chip rounded-full px-4 py-2.5 text-right">
+                <p className="text-sm font-medium text-slate-950 dark:text-white">{identity}</p>
+                <p className="text-xs tracking-[0.08em] text-slate-500 dark:text-slate-400">
                   {supportLabel}
                 </p>
               </div>
@@ -268,7 +263,7 @@ function PulseDock({
                   asChild
                   size="sm"
                   variant="ghost"
-                  className="rounded-full border border-white/10 bg-white/[0.04] text-slate-200 hover:bg-white/[0.08] hover:text-white"
+                  className="app-icon-button rounded-full"
                 >
                   <Link href="/profile">Profile</Link>
                 </Button>
@@ -276,7 +271,7 @@ function PulseDock({
                   size="icon"
                   variant="ghost"
                   aria-label="Open inbox"
-                  className="rounded-full border border-white/10 bg-white/[0.04] text-slate-200 hover:bg-white/[0.08] hover:text-white"
+                  className="app-icon-button rounded-full"
                 >
                   <MessageSquareMore className="size-4" />
                 </Button>
@@ -284,7 +279,7 @@ function PulseDock({
                   size="icon"
                   variant="ghost"
                   aria-label="Open notifications"
-                  className="rounded-full border border-white/10 bg-white/[0.04] text-slate-200 hover:bg-white/[0.08] hover:text-white"
+                  className="app-icon-button rounded-full"
                 >
                   <Bell className="size-4" />
                 </Button>
@@ -323,10 +318,10 @@ function PulseCardView({ card }: { card: PulseCard }) {
         <div className="space-y-4">
           <div className="flex items-start justify-between gap-3">
             <div className="space-y-2">
-              <p className="text-[0.72rem] font-semibold uppercase tracking-[0.22em] text-slate-400">
+              <p className="text-[0.72rem] font-semibold uppercase tracking-[0.22em] text-slate-500 dark:text-slate-400">
                 {card.eyebrow}
               </p>
-              <h2 className="font-heading text-[2rem] leading-[1.02] font-semibold tracking-[-0.04em] text-white">
+              <h2 className="font-heading text-[2rem] leading-[1.02] font-semibold tracking-[-0.04em] text-slate-950 dark:text-white">
                 {card.title}
               </h2>
             </div>
@@ -340,7 +335,7 @@ function PulseCardView({ card }: { card: PulseCard }) {
             </div>
           </div>
 
-          <p className="max-w-xl text-sm leading-7 text-slate-300">{card.body}</p>
+          <p className="max-w-xl text-sm leading-7 text-slate-600 dark:text-slate-300">{card.body}</p>
         </div>
 
         <div className="mt-auto space-y-4">
@@ -354,7 +349,7 @@ function PulseCardView({ card }: { card: PulseCard }) {
             {card.chips.map((chip) => (
               <span
                 key={chip}
-                className="rounded-full border border-white/10 bg-white/[0.06] px-3 py-1.5 text-xs font-medium tracking-[0.04em] text-slate-200"
+                className="rounded-full border border-slate-200/70 dark:border-white/10 bg-white/88 dark:bg-white/[0.06] px-3 py-1.5 text-xs font-medium tracking-[0.04em] text-slate-700 dark:text-slate-200"
               >
                 {chip}
               </span>
@@ -463,14 +458,14 @@ export function PulsePage() {
             <Button
               asChild
               variant="outline"
-              className="rounded-full border-white/12 bg-white/[0.04] text-white hover:bg-white/[0.08] hover:text-white"
+              className="rounded-full border-slate-200/70 dark:border-white/12 bg-white/80 dark:bg-white/[0.04] text-slate-950 dark:text-white hover:bg-white/[0.08] hover:text-slate-950 dark:hover:text-white"
             >
               <Link href="/register">Create account</Link>
             </Button>
             <Button
               asChild
               variant="ghost"
-              className="rounded-full text-slate-300 hover:bg-white/[0.06] hover:text-white"
+              className="rounded-full text-slate-600 dark:text-slate-300 hover:bg-white/[0.06] hover:text-slate-950 dark:hover:text-white"
             >
               <Link href="/">Back to public site</Link>
             </Button>
@@ -496,7 +491,7 @@ export function PulsePage() {
             <Button
               asChild
               variant="ghost"
-              className="rounded-full text-slate-300 hover:bg-white/[0.06] hover:text-white"
+              className="rounded-full text-slate-600 dark:text-slate-300 hover:bg-white/[0.06] hover:text-slate-950 dark:hover:text-white"
             >
               <Link href="/">Back to public site</Link>
             </Button>
@@ -530,9 +525,9 @@ export function PulsePage() {
     experience.composerActions[0];
 
   return (
-    <main className="relative min-h-screen overflow-hidden bg-[#071320] text-white">
-      <div className="absolute inset-0 bg-[radial-gradient(circle_at_14%_16%,rgba(34,211,238,0.17),transparent_24%),radial-gradient(circle_at_84%_10%,rgba(250,204,21,0.12),transparent_18%),radial-gradient(circle_at_78%_74%,rgba(167,139,250,0.12),transparent_20%),linear-gradient(180deg,rgba(7,16,31,0.98),rgba(4,10,20,1))]" />
-      <div className="grid-surface absolute inset-0 opacity-[0.08]" />
+    <main className="app-shell">
+      <div className="app-shell-overlay" />
+      <div className="app-shell-grid" />
       <div className="absolute left-[-10rem] top-24 size-96 rounded-full bg-cyan-400/10 blur-3xl" />
       <div className="absolute bottom-[-8rem] right-[-6rem] size-[28rem] rounded-full bg-violet-400/10 blur-3xl" />
 
@@ -553,15 +548,15 @@ export function PulsePage() {
 
         <section className="grid gap-6 py-8 xl:grid-cols-[1.15fr_0.85fr] xl:items-start">
           <div className="space-y-6">
-            <div className="inline-flex rounded-full border border-cyan-300/18 bg-cyan-300/10 px-4 py-2 text-sm text-cyan-50 shadow-[0_14px_28px_rgba(34,211,238,0.08)]">
+            <div className="inline-flex rounded-full border border-cyan-300/18 bg-cyan-300/10 px-4 py-2 text-sm text-cyan-700 dark:text-cyan-50 shadow-[0_14px_28px_rgba(34,211,238,0.08)]">
               {experience.kicker}
             </div>
 
             <div className="space-y-5">
-              <h1 className="font-heading max-w-4xl text-5xl font-semibold tracking-[-0.06em] text-white sm:text-6xl xl:text-7xl">
+              <h1 className="font-heading max-w-4xl text-5xl font-semibold tracking-[-0.06em] text-slate-950 dark:text-white sm:text-6xl xl:text-7xl">
                 {experience.title}
               </h1>
-              <p className="max-w-3xl text-lg leading-8 text-slate-300">
+              <p className="max-w-3xl text-lg leading-8 text-slate-600 dark:text-slate-300">
                 {experience.description}
               </p>
             </div>
@@ -570,12 +565,12 @@ export function PulsePage() {
               {experience.stats.map((stat) => (
                 <article
                   key={stat.label}
-                  className="rounded-[1.8rem] border border-white/10 bg-white/[0.04] p-5 shadow-[0_22px_60px_rgba(2,6,23,0.22)] backdrop-blur-xl"
+                  className="rounded-[1.8rem] border border-slate-200/70 dark:border-white/10 bg-white/80 dark:bg-white/[0.04] p-5 shadow-[0_22px_60px_rgba(2,6,23,0.22)] backdrop-blur-xl"
                 >
-                  <p className="text-[0.72rem] font-semibold uppercase tracking-[0.22em] text-cyan-100/80">
+                  <p className="text-[0.72rem] font-semibold uppercase tracking-[0.22em] text-cyan-700/80 dark:text-cyan-100/80">
                     {stat.label}
                   </p>
-                  <p className="font-heading mt-4 text-2xl font-semibold tracking-[-0.04em] text-white">
+                  <p className="font-heading mt-4 text-2xl font-semibold tracking-[-0.04em] text-slate-950 dark:text-white">
                     {stat.value}
                   </p>
                 </article>
@@ -585,7 +580,7 @@ export function PulsePage() {
 
           <aside
             className={cn(
-              "relative overflow-hidden rounded-[2.2rem] border border-white/10 bg-white/[0.04] p-6 shadow-[0_32px_100px_rgba(2,6,23,0.28)] backdrop-blur-2xl",
+              "relative overflow-hidden rounded-[2.2rem] border border-slate-200/70 dark:border-white/10 bg-white/80 dark:bg-white/[0.04] p-6 shadow-[0_32px_100px_rgba(2,6,23,0.28)] backdrop-blur-2xl",
             )}
           >
             <div
@@ -597,19 +592,19 @@ export function PulsePage() {
             <div className="relative space-y-6">
               <div className="flex items-center justify-between gap-3">
                 <div>
-                  <p className="text-[0.72rem] font-semibold uppercase tracking-[0.22em] text-cyan-100/80">
+                  <p className="text-[0.72rem] font-semibold uppercase tracking-[0.22em] text-cyan-700/80 dark:text-cyan-100/80">
                     Network radar
                   </p>
-                  <h2 className="font-heading mt-3 text-3xl font-semibold tracking-[-0.04em] text-white">
+                  <h2 className="font-heading mt-3 text-3xl font-semibold tracking-[-0.04em] text-slate-950 dark:text-white">
                     {experience.radarTitle}
                   </h2>
                 </div>
-                <div className="flex size-12 items-center justify-center rounded-[1.2rem] border border-white/10 bg-slate-950/30 text-cyan-100">
+                <div className="flex size-12 items-center justify-center rounded-[1.2rem] border border-slate-200/70 dark:border-white/10 bg-slate-100/90 dark:bg-slate-950/30 text-cyan-700 dark:text-cyan-100">
                   <Compass className="size-5" />
                 </div>
               </div>
 
-              <p className="max-w-xl text-sm leading-7 text-slate-300">
+              <p className="max-w-xl text-sm leading-7 text-slate-600 dark:text-slate-300">
                 {experience.radarSummary}
               </p>
 
@@ -617,12 +612,12 @@ export function PulsePage() {
                 {experience.radarSignals.map((signal) => (
                   <div
                     key={signal.label}
-                    className="rounded-[1.5rem] border border-white/10 bg-slate-950/32 px-4 py-4"
+                    className="rounded-[1.5rem] border border-slate-200/70 dark:border-white/10 bg-slate-100/90 dark:bg-slate-950/32 px-4 py-4"
                   >
-                    <p className="text-xs font-semibold uppercase tracking-[0.2em] text-slate-400">
+                    <p className="text-xs font-semibold uppercase tracking-[0.2em] text-slate-500 dark:text-slate-400">
                       {signal.label}
                     </p>
-                    <p className="mt-2 text-sm leading-6 text-white">{signal.value}</p>
+                    <p className="mt-2 text-sm leading-6 text-slate-950 dark:text-white">{signal.value}</p>
                   </div>
                 ))}
               </div>
@@ -632,18 +627,18 @@ export function PulsePage() {
 
         <section
           id="signal-studio"
-          className="rounded-[2.4rem] border border-white/10 bg-white/[0.04] p-5 shadow-[0_32px_100px_rgba(2,6,23,0.25)] backdrop-blur-2xl sm:p-6"
+          className="rounded-[2.4rem] border border-slate-200/70 dark:border-white/10 bg-white/80 dark:bg-white/[0.04] p-5 shadow-[0_32px_100px_rgba(2,6,23,0.25)] backdrop-blur-2xl sm:p-6"
         >
           <div className="grid gap-6 xl:grid-cols-[1.05fr_0.95fr] xl:items-start">
             <div className="space-y-5">
               <div className="space-y-3">
-                <p className="text-[0.72rem] font-semibold uppercase tracking-[0.22em] text-cyan-100/80">
+                <p className="text-[0.72rem] font-semibold uppercase tracking-[0.22em] text-cyan-700/80 dark:text-cyan-100/80">
                   Signal studio
                 </p>
-                <h2 className="font-heading text-4xl font-semibold tracking-[-0.05em] text-white">
+                <h2 className="font-heading text-4xl font-semibold tracking-[-0.05em] text-slate-950 dark:text-white">
                   {experience.composerTitle}
                 </h2>
-                <p className="max-w-3xl text-sm leading-7 text-slate-300">
+                <p className="max-w-3xl text-sm leading-7 text-slate-600 dark:text-slate-300">
                   {experience.composerDescription}
                 </p>
               </div>
@@ -666,7 +661,7 @@ export function PulsePage() {
                         "rounded-[1.6rem] border px-4 py-4 text-left transition",
                         isActive
                           ? "border-cyan-300/28 bg-cyan-300/10 shadow-[0_20px_48px_rgba(34,211,238,0.08)]"
-                          : "border-white/10 bg-slate-950/28 hover:border-white/18 hover:bg-white/[0.05]",
+                          : "border-slate-200/70 dark:border-white/10 bg-slate-100/90 dark:bg-slate-950/28 hover:border-white/18 hover:bg-white/[0.05]",
                       )}
                     >
                       <div className="flex items-start gap-3">
@@ -674,17 +669,17 @@ export function PulsePage() {
                           className={cn(
                             "mt-0.5 flex size-10 items-center justify-center rounded-[1rem] ring-1",
                             isActive
-                              ? "bg-cyan-300/12 text-cyan-100 ring-cyan-200/18"
-                              : "bg-white/[0.06] text-slate-200 ring-white/8",
+                              ? "bg-cyan-300/12 text-cyan-700 dark:text-cyan-100 ring-cyan-200/18"
+                              : "bg-white/88 dark:bg-white/[0.06] text-slate-700 dark:text-slate-200 ring-white/8",
                           )}
                         >
                           <Icon className="size-4" />
                         </div>
                         <div>
-                          <p className="font-heading text-xl font-semibold tracking-[-0.03em] text-white">
+                          <p className="font-heading text-xl font-semibold tracking-[-0.03em] text-slate-950 dark:text-white">
                             {action.label}
                           </p>
-                          <p className="mt-2 text-sm leading-6 text-slate-300">
+                          <p className="mt-2 text-sm leading-6 text-slate-600 dark:text-slate-300">
                             {action.hint}
                           </p>
                         </div>
@@ -695,22 +690,22 @@ export function PulsePage() {
               </div>
             </div>
 
-            <div className="rounded-[2rem] border border-white/10 bg-slate-950/36 p-5">
-              <p className="text-[0.72rem] font-semibold uppercase tracking-[0.22em] text-cyan-100/80">
+            <div className="rounded-[2rem] border border-slate-200/70 dark:border-white/10 bg-slate-950/36 p-5">
+              <p className="text-[0.72rem] font-semibold uppercase tracking-[0.22em] text-cyan-700/80 dark:text-cyan-100/80">
                 Selected format
               </p>
-              <h3 className="font-heading mt-3 text-3xl font-semibold tracking-[-0.04em] text-white">
+              <h3 className="font-heading mt-3 text-3xl font-semibold tracking-[-0.04em] text-slate-950 dark:text-white">
                 {selectedComposerAction?.label}
               </h3>
-              <p className="mt-3 text-sm leading-7 text-slate-300">
+              <p className="mt-3 text-sm leading-7 text-slate-600 dark:text-slate-300">
                 {selectedComposerAction?.hint}
               </p>
 
-              <div className="mt-6 rounded-[1.7rem] border border-white/10 bg-white/[0.03] p-4">
-                <p className="text-xs font-semibold uppercase tracking-[0.2em] text-slate-400">
+              <div className="mt-6 rounded-[1.7rem] border border-slate-200/70 dark:border-white/10 bg-white/76 dark:bg-white/[0.03] p-4">
+                <p className="text-xs font-semibold uppercase tracking-[0.2em] text-slate-500 dark:text-slate-400">
                   Composer direction
                 </p>
-                <p className="mt-3 text-sm leading-7 text-white">
+                <p className="mt-3 text-sm leading-7 text-slate-950 dark:text-white">
                   This first Pulse build keeps the composer strategic. When native
                   posting arrives later, this area can open typed creation flows
                   instead of a generic “what’s on your mind?” box.
@@ -734,7 +729,7 @@ export function PulsePage() {
                 <Button
                   type="button"
                   variant="ghost"
-                  className="rounded-full border border-white/10 bg-white/[0.04] text-white hover:bg-white/[0.08] hover:text-white"
+                  className="rounded-full border border-slate-200/70 dark:border-white/10 bg-white/80 dark:bg-white/[0.04] text-slate-950 dark:text-white hover:bg-white/[0.08] hover:text-slate-950 dark:hover:text-white"
                   onClick={() =>
                     startTransition(() => {
                       setSelectedSignal(experience.composerActions[0]?.label ?? null);
@@ -752,13 +747,13 @@ export function PulsePage() {
         <section className="py-8">
           <div className="flex flex-col gap-4 xl:flex-row xl:items-end xl:justify-between">
             <div className="space-y-2">
-              <p className="text-[0.72rem] font-semibold uppercase tracking-[0.22em] text-slate-400">
+              <p className="text-[0.72rem] font-semibold uppercase tracking-[0.22em] text-slate-500 dark:text-slate-400">
                 Stream mode
               </p>
-              <h2 className="font-heading text-4xl font-semibold tracking-[-0.05em] text-white">
+              <h2 className="font-heading text-4xl font-semibold tracking-[-0.05em] text-slate-950 dark:text-white">
                 {activeModeMeta.label}
               </h2>
-              <p className="max-w-2xl text-sm leading-7 text-slate-300">
+              <p className="max-w-2xl text-sm leading-7 text-slate-600 dark:text-slate-300">
                 {activeModeMeta.description}
               </p>
             </div>
@@ -776,8 +771,8 @@ export function PulsePage() {
                   className={cn(
                     "rounded-full border px-4 py-2.5 text-sm transition",
                     activeMode === mode.value
-                      ? "border-cyan-300/30 bg-cyan-300/12 text-cyan-50 shadow-[0_14px_28px_rgba(34,211,238,0.08)]"
-                      : "border-white/10 bg-white/[0.04] text-slate-300 hover:bg-white/[0.08] hover:text-white",
+                      ? "border-cyan-300/30 bg-cyan-300/12 text-cyan-700 dark:text-cyan-50 shadow-[0_14px_28px_rgba(34,211,238,0.08)]"
+                      : "border-slate-200/70 dark:border-white/10 bg-white/80 dark:bg-white/[0.04] text-slate-600 dark:text-slate-300 hover:bg-white/[0.08] hover:text-slate-950 dark:hover:text-white",
                   )}
                 >
                   {mode.label}
@@ -792,14 +787,14 @@ export function PulsePage() {
             visibleCards.map((card) => <PulseCardView key={card.id} card={card} />)
           ) : (
             <div className="md:col-span-12">
-              <div className="rounded-[2rem] border border-white/10 bg-white/[0.04] p-8 text-center shadow-[0_30px_90px_rgba(2,6,23,0.2)] backdrop-blur-2xl">
-                <p className="text-[0.72rem] font-semibold uppercase tracking-[0.22em] text-cyan-100/80">
+              <div className="rounded-[2rem] border border-slate-200/70 dark:border-white/10 bg-white/80 dark:bg-white/[0.04] p-8 text-center shadow-[0_30px_90px_rgba(2,6,23,0.2)] backdrop-blur-2xl">
+                <p className="text-[0.72rem] font-semibold uppercase tracking-[0.22em] text-cyan-700/80 dark:text-cyan-100/80">
                   No exact match
                 </p>
-                <h2 className="font-heading mt-3 text-3xl font-semibold tracking-[-0.04em] text-white">
+                <h2 className="font-heading mt-3 text-3xl font-semibold tracking-[-0.04em] text-slate-950 dark:text-white">
                   Try a broader search or switch the stream mode.
                 </h2>
-                <p className="mt-3 text-sm leading-7 text-slate-300">
+                <p className="mt-3 text-sm leading-7 text-slate-600 dark:text-slate-300">
                   Pulse is already filtering across trust signals, opportunities,
                   proof, and following activity. A smaller query usually opens the
                   stream back up.
@@ -810,16 +805,16 @@ export function PulsePage() {
         </section>
 
         <section className="pt-8">
-          <div className="rounded-[2.3rem] border border-white/10 bg-white/[0.04] p-6 shadow-[0_30px_90px_rgba(2,6,23,0.22)] backdrop-blur-2xl">
+          <div className="rounded-[2.3rem] border border-slate-200/70 dark:border-white/10 bg-white/80 dark:bg-white/[0.04] p-6 shadow-[0_30px_90px_rgba(2,6,23,0.22)] backdrop-blur-2xl">
             <div className="grid gap-6 xl:grid-cols-[0.92fr_1.08fr] xl:items-center">
               <div className="space-y-3">
-                <p className="text-[0.72rem] font-semibold uppercase tracking-[0.22em] text-cyan-100/80">
+                <p className="text-[0.72rem] font-semibold uppercase tracking-[0.22em] text-cyan-700/80 dark:text-cyan-100/80">
                   What comes next
                 </p>
-                <h2 className="font-heading text-4xl font-semibold tracking-[-0.05em] text-white">
+                <h2 className="font-heading text-4xl font-semibold tracking-[-0.05em] text-slate-950 dark:text-white">
                   Pulse is the first product square. The rest of the network can grow around it.
                 </h2>
-                <p className="max-w-2xl text-sm leading-7 text-slate-300">
+                <p className="max-w-2xl text-sm leading-7 text-slate-600 dark:text-slate-300">
                   After this open-canvas home, the next modules should be Discover,
                   Campaigns, Inbox, and public identity surfaces. Pulse then becomes
                   the place where all those systems send motion back into the product.
@@ -830,12 +825,12 @@ export function PulsePage() {
                 {["Discover", "Campaigns", "Inbox"].map((item) => (
                   <div
                     key={item}
-                    className="rounded-[1.6rem] border border-white/10 bg-slate-950/30 p-4"
+                    className="rounded-[1.6rem] border border-slate-200/70 dark:border-white/10 bg-slate-100/90 dark:bg-slate-950/30 p-4"
                   >
-                    <p className="font-heading text-2xl font-semibold tracking-[-0.04em] text-white">
+                    <p className="font-heading text-2xl font-semibold tracking-[-0.04em] text-slate-950 dark:text-white">
                       {item}
                     </p>
-                    <p className="mt-2 text-sm leading-6 text-slate-300">
+                    <p className="mt-2 text-sm leading-6 text-slate-600 dark:text-slate-300">
                       Planned as the next module orbiting the Pulse home.
                     </p>
                   </div>
@@ -847,7 +842,7 @@ export function PulsePage() {
               <Button
                 asChild
                 variant="ghost"
-                className="rounded-full border border-white/10 bg-white/[0.05] text-white hover:bg-white/[0.1] hover:text-white"
+                className="rounded-full border border-slate-200/70 dark:border-white/10 bg-white/84 dark:bg-white/[0.05] text-slate-950 dark:text-white hover:bg-white/[0.1] hover:text-slate-950 dark:hover:text-white"
               >
                 <Link href="/">
                 Continue into module planning

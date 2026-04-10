@@ -78,10 +78,10 @@ export function OnboardingGateway({ role }: { role: SystemRole }) {
 
   if (state.status === "loading") {
     return (
-      <main className="flex min-h-screen items-center justify-center bg-slate-950 px-6 text-white">
+      <main className="flex min-h-screen items-center justify-center bg-[linear-gradient(180deg,rgba(252,253,255,0.98),rgba(243,247,251,1))] px-6 text-slate-950 dark:bg-slate-950 dark:text-white">
         <div className="space-y-3 text-center">
           <p className="font-heading text-3xl font-semibold">Loading onboarding…</p>
-          <p className="text-slate-300">
+          <p className="text-slate-600 dark:text-slate-300">
             We are checking your session and matching the role-specific flow.
           </p>
         </div>
@@ -91,7 +91,7 @@ export function OnboardingGateway({ role }: { role: SystemRole }) {
 
   if (state.status === "no-session") {
     return (
-      <main className="flex min-h-screen items-center justify-center bg-slate-950 px-6 text-white">
+      <main className="flex min-h-screen items-center justify-center bg-[linear-gradient(180deg,rgba(252,253,255,0.98),rgba(243,247,251,1))] px-6 text-slate-950 dark:bg-slate-950 dark:text-white">
         <div className="glass-panel soft-ring max-w-xl rounded-[2rem] border border-white/70 p-8 text-slate-950">
           <FormNotice
             title="Sign in first"
@@ -112,7 +112,7 @@ export function OnboardingGateway({ role }: { role: SystemRole }) {
 
   if (state.status === "role-mismatch") {
     return (
-      <main className="flex min-h-screen items-center justify-center bg-slate-950 px-6 text-white">
+      <main className="flex min-h-screen items-center justify-center bg-[linear-gradient(180deg,rgba(252,253,255,0.98),rgba(243,247,251,1))] px-6 text-slate-950 dark:bg-slate-950 dark:text-white">
         <div className="glass-panel soft-ring max-w-xl rounded-[2rem] border border-white/70 p-8 text-slate-950">
           <FormNotice
             tone="error"
@@ -136,7 +136,7 @@ export function OnboardingGateway({ role }: { role: SystemRole }) {
 
   if (state.status === "error") {
     return (
-      <main className="flex min-h-screen items-center justify-center bg-slate-950 px-6 text-white">
+      <main className="flex min-h-screen items-center justify-center bg-[linear-gradient(180deg,rgba(252,253,255,0.98),rgba(243,247,251,1))] px-6 text-slate-950 dark:bg-slate-950 dark:text-white">
         <div className="glass-panel soft-ring max-w-xl rounded-[2rem] border border-white/70 p-8 text-slate-950">
           <FormNotice
             tone="error"

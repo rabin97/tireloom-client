@@ -25,11 +25,11 @@ import { cn } from "@/lib/utils";
 import { ModeToggle } from "@/components/mode-toggle";
 
 const toneClasses = {
-  cyan: "border-cyan-300/18 bg-cyan-300/10 text-cyan-50",
-  amber: "border-amber-300/18 bg-amber-300/10 text-amber-50",
+  cyan: "border-cyan-300/18 bg-cyan-300/10 text-cyan-700 dark:text-cyan-50",
+  amber: "border-amber-300/18 bg-amber-300/10 text-amber-700 dark:text-amber-50",
   emerald: "border-emerald-300/18 bg-emerald-300/10 text-emerald-50",
-  violet: "border-violet-300/18 bg-violet-300/10 text-violet-50",
-  rose: "border-rose-300/18 bg-rose-300/10 text-rose-50",
+  violet: "border-violet-300/18 bg-violet-300/10 text-violet-700 dark:text-violet-50",
+  rose: "border-rose-300/18 bg-rose-300/10 text-rose-700 dark:text-rose-50",
 } as const;
 
 const proofToneClasses = {
@@ -97,14 +97,14 @@ export function PublicCreatorProfilePage({
   }, [username]);
 
   return (
-    <main className="relative min-h-screen overflow-hidden bg-[#071320] text-white">
-      <div className="absolute inset-0 bg-[radial-gradient(circle_at_10%_14%,rgba(34,211,238,0.16),transparent_22%),radial-gradient(circle_at_88%_12%,rgba(250,204,21,0.12),transparent_18%),radial-gradient(circle_at_78%_70%,rgba(192,132,252,0.12),transparent_22%),linear-gradient(180deg,rgba(8,15,30,0.98),rgba(5,10,21,1))]" />
-      <div className="grid-surface absolute inset-0 opacity-[0.08]" />
+    <main className="app-shell">
+      <div className="app-shell-overlay" />
+      <div className="app-shell-grid" />
       <div className="absolute left-[-10rem] top-20 size-96 rounded-full bg-cyan-400/12 blur-3xl" />
       <div className="absolute bottom-[-8rem] right-[-4rem] size-[26rem] rounded-full bg-violet-400/12 blur-3xl" />
 
       <div className="relative mx-auto w-full max-w-[1600px] px-4 pb-14 pt-4 sm:px-6 lg:px-8">
-        <header className="rounded-[2rem] border border-white/10 bg-[rgba(7,19,32,0.82)] px-4 py-3 shadow-[0_30px_80px_rgba(2,6,23,0.34)] backdrop-blur-2xl sm:px-5">
+        <header className="rounded-[2rem] app-chrome px-4 py-3 sm:px-5">
           <div className="flex flex-col gap-4 xl:flex-row xl:items-center xl:justify-between">
             <div className="flex items-center gap-4">
               <Link href="/" className="flex items-center gap-3">
@@ -112,20 +112,20 @@ export function PublicCreatorProfilePage({
                   F
                 </div>
                 <div>
-                  <p className="font-heading text-xl font-semibold tracking-tight text-white">
+                  <p className="font-heading text-xl font-semibold tracking-tight text-slate-950 dark:text-white">
                     Tierloom
                   </p>
-                  <p className="text-xs tracking-[0.08em] text-slate-400">
+                  <p className="text-xs tracking-[0.08em] text-slate-500 dark:text-slate-400">
                     public creator identity
                   </p>
                 </div>
               </Link>
 
-              <div className="hidden items-center gap-2 rounded-full border border-white/8 bg-white/[0.03] p-1 lg:flex">
+              <div className="hidden items-center gap-2 rounded-full border border-slate-200/60 dark:border-white/8 bg-white/76 dark:bg-white/[0.03] p-1 lg:flex">
                 {["Identity", "Proof", "Reviews", "Signals"].map((item) => (
                   <span
                     key={item}
-                    className="rounded-full px-3 py-2 text-sm text-slate-300"
+                    className="rounded-full px-3 py-2 text-sm text-slate-600 dark:text-slate-300"
                   >
                     {item}
                   </span>
@@ -139,7 +139,7 @@ export function PublicCreatorProfilePage({
                 <Button
                   asChild
                   variant="ghost"
-                  className="rounded-full border border-white/10 bg-white/[0.04] text-white hover:bg-white/[0.08] hover:text-white"
+                  className="rounded-full border border-slate-200/70 dark:border-white/10 bg-white/80 dark:bg-white/[0.04] text-slate-950 dark:text-white hover:bg-white/[0.08] hover:text-slate-950 dark:hover:text-white"
                 >
                   <Link href="/profile">Edit profile studio</Link>
                 </Button>
@@ -147,7 +147,7 @@ export function PublicCreatorProfilePage({
               <Button
                 asChild
                 variant="ghost"
-                className="rounded-full border border-white/10 bg-white/[0.04] text-white hover:bg-white/[0.08] hover:text-white"
+                className="rounded-full border border-slate-200/70 dark:border-white/10 bg-white/80 dark:bg-white/[0.04] text-slate-950 dark:text-white hover:bg-white/[0.08] hover:text-slate-950 dark:hover:text-white"
               >
                 <Link href="/pulse">Open Pulse</Link>
               </Button>
@@ -164,13 +164,13 @@ export function PublicCreatorProfilePage({
         <section className="grid gap-6 py-8 xl:grid-cols-[1.1fr_0.9fr] xl:items-start">
           <div className="space-y-6">
             <div className="flex flex-wrap items-center gap-3">
-              <span className="rounded-full border border-cyan-300/18 bg-cyan-300/10 px-4 py-2 text-sm text-cyan-50">
+              <span className="rounded-full border border-cyan-300/18 bg-cyan-300/10 px-4 py-2 text-sm text-cyan-700 dark:text-cyan-50">
                 Creator public surface
               </span>
-              <span className="rounded-full border border-white/10 bg-white/[0.04] px-4 py-2 text-sm text-slate-300">
+              <span className="rounded-full border border-slate-200/70 dark:border-white/10 bg-white/80 dark:bg-white/[0.04] px-4 py-2 text-sm text-slate-600 dark:text-slate-300">
                 @{displayedProfile.username}
               </span>
-              <span className="rounded-full border border-white/10 bg-white/[0.04] px-4 py-2 text-sm text-slate-300">
+              <span className="rounded-full border border-slate-200/70 dark:border-white/10 bg-white/80 dark:bg-white/[0.04] px-4 py-2 text-sm text-slate-600 dark:text-slate-300">
                 {displayedProfile.profileStateLabel}
               </span>
               {sessionBackedForThisProfile ? (
@@ -181,16 +181,16 @@ export function PublicCreatorProfilePage({
             </div>
 
             <div className="space-y-5">
-              <p className="text-sm font-semibold uppercase tracking-[0.22em] text-cyan-100/80">
+              <p className="text-sm font-semibold uppercase tracking-[0.22em] text-cyan-700/80 dark:text-cyan-100/80">
                 {displayedProfile.tagline}
               </p>
-              <h1 className="font-heading max-w-5xl text-5xl font-semibold tracking-[-0.065em] text-white sm:text-6xl xl:text-7xl">
+              <h1 className="font-heading max-w-5xl text-5xl font-semibold tracking-[-0.065em] text-slate-950 dark:text-white sm:text-6xl xl:text-7xl">
                 {displayedProfile.displayName}
               </h1>
             <p className="max-w-4xl font-heading text-3xl font-semibold leading-[1.06] tracking-[-0.05em] text-slate-100 sm:text-4xl">
                 {displayedProfile.headline}
               </p>
-              <p className="max-w-3xl text-lg leading-8 text-slate-300">
+              <p className="max-w-3xl text-lg leading-8 text-slate-600 dark:text-slate-300">
                 {displayedProfile.bio}
               </p>
             </div>
@@ -199,7 +199,7 @@ export function PublicCreatorProfilePage({
               {displayedProfile.trustChips.map((chip) => (
                 <span
                   key={chip}
-                  className="rounded-full border border-white/10 bg-white/[0.05] px-3 py-2 text-sm text-slate-200"
+                  className="rounded-full border border-slate-200/70 dark:border-white/10 bg-white/84 dark:bg-white/[0.05] px-3 py-2 text-sm text-slate-700 dark:text-slate-200"
                 >
                   {chip}
                 </span>
@@ -213,7 +213,7 @@ export function PublicCreatorProfilePage({
                 return (
                   <article
                     key={metric.label}
-                    className="rounded-[1.8rem] border border-white/10 bg-white/[0.04] p-5 shadow-[0_24px_70px_rgba(2,6,23,0.22)] backdrop-blur-xl"
+                    className="rounded-[1.8rem] border border-slate-200/70 dark:border-white/10 bg-white/80 dark:bg-white/[0.04] p-5 shadow-[0_24px_70px_rgba(2,6,23,0.22)] backdrop-blur-xl"
                   >
                     <div
                       className={cn(
@@ -223,13 +223,13 @@ export function PublicCreatorProfilePage({
                     >
                       <Icon className="size-4" />
                     </div>
-                    <p className="mt-4 text-[0.72rem] font-semibold uppercase tracking-[0.22em] text-slate-400">
+                    <p className="mt-4 text-[0.72rem] font-semibold uppercase tracking-[0.22em] text-slate-500 dark:text-slate-400">
                       {metric.label}
                     </p>
-                    <p className="font-heading mt-3 text-2xl font-semibold tracking-[-0.04em] text-white">
+                    <p className="font-heading mt-3 text-2xl font-semibold tracking-[-0.04em] text-slate-950 dark:text-white">
                       {metric.value}
                     </p>
-                    <p className="mt-2 text-sm leading-6 text-slate-300">
+                    <p className="mt-2 text-sm leading-6 text-slate-600 dark:text-slate-300">
                       {metric.detail}
                     </p>
                   </article>
@@ -239,19 +239,19 @@ export function PublicCreatorProfilePage({
           </div>
 
           <aside className="space-y-5">
-            <div className="relative overflow-hidden rounded-[2.3rem] border border-white/10 bg-white/[0.04] p-6 shadow-[0_32px_100px_rgba(2,6,23,0.28)] backdrop-blur-2xl">
+            <div className="relative overflow-hidden rounded-[2.3rem] border border-slate-200/70 dark:border-white/10 bg-white/80 dark:bg-white/[0.04] p-6 shadow-[0_32px_100px_rgba(2,6,23,0.28)] backdrop-blur-2xl">
               <div className="absolute inset-x-0 top-0 h-44 bg-[radial-gradient(circle_at_top_left,rgba(34,211,238,0.22),transparent_38%),radial-gradient(circle_at_85%_15%,rgba(250,204,21,0.14),transparent_26%)]" />
               <div className="relative space-y-6">
                 <div className="flex items-start justify-between gap-4">
                   <div>
-                    <p className="text-[0.72rem] font-semibold uppercase tracking-[0.22em] text-cyan-100/80">
+                    <p className="text-[0.72rem] font-semibold uppercase tracking-[0.22em] text-cyan-700/80 dark:text-cyan-100/80">
                       Identity deck
                     </p>
-                    <h2 className="font-heading mt-3 text-3xl font-semibold tracking-[-0.04em] text-white">
+                    <h2 className="font-heading mt-3 text-3xl font-semibold tracking-[-0.04em] text-slate-950 dark:text-white">
                       A public creator page that reads like a trust surface.
                     </h2>
                   </div>
-                  <div className="flex size-13 items-center justify-center rounded-[1.25rem] border border-cyan-300/18 bg-cyan-300/10 text-cyan-50">
+                  <div className="flex size-13 items-center justify-center rounded-[1.25rem] border border-cyan-300/18 bg-cyan-300/10 text-cyan-700 dark:text-cyan-50">
                     <Sparkles className="size-5" />
                   </div>
                 </div>
@@ -279,11 +279,11 @@ export function PublicCreatorProfilePage({
                   />
                 </div>
 
-                <div className="rounded-[1.8rem] border border-white/10 bg-slate-950/34 p-5">
-                  <p className="text-[0.72rem] font-semibold uppercase tracking-[0.22em] text-slate-400">
+                <div className="rounded-[1.8rem] border border-slate-200/70 dark:border-white/10 bg-slate-950/34 p-5">
+                  <p className="text-[0.72rem] font-semibold uppercase tracking-[0.22em] text-slate-500 dark:text-slate-400">
                     Why this page feels different
                   </p>
-                  <p className="mt-3 text-sm leading-7 text-slate-300">
+                  <p className="mt-3 text-sm leading-7 text-slate-600 dark:text-slate-300">
                     Instead of trapping the creator inside a left-profile / right-sidebar template,
                     this page treats identity, proof, and working style as one open public story.
                   </p>
@@ -291,8 +291,8 @@ export function PublicCreatorProfilePage({
               </div>
             </div>
 
-            <div className="rounded-[2rem] border border-white/10 bg-slate-950/30 p-5">
-              <p className="text-[0.72rem] font-semibold uppercase tracking-[0.22em] text-cyan-100/80">
+            <div className="rounded-[2rem] border border-slate-200/70 dark:border-white/10 bg-slate-100/90 dark:bg-slate-950/30 p-5">
+              <p className="text-[0.72rem] font-semibold uppercase tracking-[0.22em] text-cyan-700/80 dark:text-cyan-100/80">
                 Creator fit
               </p>
               <div className="mt-4 grid gap-3">
@@ -305,12 +305,12 @@ export function PublicCreatorProfilePage({
         </section>
 
         <section className="grid gap-6 xl:grid-cols-[1.05fr_0.95fr]">
-          <div className="rounded-[2.4rem] border border-white/10 bg-white/[0.04] p-5 shadow-[0_30px_90px_rgba(2,6,23,0.24)] backdrop-blur-2xl sm:p-6">
+          <div className="rounded-[2.4rem] border border-slate-200/70 dark:border-white/10 bg-white/80 dark:bg-white/[0.04] p-5 shadow-[0_30px_90px_rgba(2,6,23,0.24)] backdrop-blur-2xl sm:p-6">
             <div className="space-y-3">
-              <p className="text-[0.72rem] font-semibold uppercase tracking-[0.22em] text-cyan-100/80">
+              <p className="text-[0.72rem] font-semibold uppercase tracking-[0.22em] text-cyan-700/80 dark:text-cyan-100/80">
                 Featured proof
               </p>
-              <h2 className="font-heading text-4xl font-semibold tracking-[-0.05em] text-white">
+              <h2 className="font-heading text-4xl font-semibold tracking-[-0.05em] text-slate-950 dark:text-white">
                 Public proof blocks that help buyers feel the creator before the pitch deck.
               </h2>
             </div>
@@ -319,7 +319,7 @@ export function PublicCreatorProfilePage({
               {displayedProfile.proofBlocks.map((block) => (
                 <article
                   key={block.title}
-                  className="group relative overflow-hidden rounded-[1.9rem] border border-white/10 bg-slate-950/32 p-5 shadow-[0_20px_60px_rgba(2,6,23,0.18)]"
+                  className="group relative overflow-hidden rounded-[1.9rem] border border-slate-200/70 dark:border-white/10 bg-slate-100/90 dark:bg-slate-950/32 p-5 shadow-[0_20px_60px_rgba(2,6,23,0.18)]"
                 >
                   <div
                     className={cn(
@@ -329,19 +329,19 @@ export function PublicCreatorProfilePage({
                   />
                   <div className="relative space-y-4">
                     <div>
-                      <p className="text-[0.72rem] font-semibold uppercase tracking-[0.22em] text-slate-400">
+                      <p className="text-[0.72rem] font-semibold uppercase tracking-[0.22em] text-slate-500 dark:text-slate-400">
                         {block.label}
                       </p>
-                      <h3 className="font-heading mt-3 text-3xl font-semibold tracking-[-0.04em] text-white">
+                      <h3 className="font-heading mt-3 text-3xl font-semibold tracking-[-0.04em] text-slate-950 dark:text-white">
                         {block.title}
                       </h3>
                     </div>
 
-                    <p className="text-sm leading-7 text-slate-300">
+                    <p className="text-sm leading-7 text-slate-600 dark:text-slate-300">
                       {block.summary}
                     </p>
 
-                    <p className="text-sm font-semibold uppercase tracking-[0.12em] text-cyan-100">
+                    <p className="text-sm font-semibold uppercase tracking-[0.12em] text-cyan-700 dark:text-cyan-100">
                       {block.metric}
                     </p>
 
@@ -349,7 +349,7 @@ export function PublicCreatorProfilePage({
                       {block.tags.map((tag) => (
                         <span
                           key={tag}
-                          className="rounded-full border border-white/10 bg-white/[0.06] px-3 py-1.5 text-xs font-medium text-slate-200"
+                          className="rounded-full border border-slate-200/70 dark:border-white/10 bg-white/88 dark:bg-white/[0.06] px-3 py-1.5 text-xs font-medium text-slate-700 dark:text-slate-200"
                         >
                           {tag}
                         </span>
@@ -362,12 +362,12 @@ export function PublicCreatorProfilePage({
           </div>
 
           <div className="space-y-6">
-            <section className="rounded-[2.2rem] border border-white/10 bg-white/[0.04] p-5 shadow-[0_26px_80px_rgba(2,6,23,0.22)] backdrop-blur-2xl">
+            <section className="rounded-[2.2rem] border border-slate-200/70 dark:border-white/10 bg-white/80 dark:bg-white/[0.04] p-5 shadow-[0_26px_80px_rgba(2,6,23,0.22)] backdrop-blur-2xl">
               <div className="space-y-3">
-                <p className="text-[0.72rem] font-semibold uppercase tracking-[0.22em] text-cyan-100/80">
+                <p className="text-[0.72rem] font-semibold uppercase tracking-[0.22em] text-cyan-700/80 dark:text-cyan-100/80">
                   Working style
                 </p>
-                <h2 className="font-heading text-3xl font-semibold tracking-[-0.05em] text-white">
+                <h2 className="font-heading text-3xl font-semibold tracking-[-0.05em] text-slate-950 dark:text-white">
                   The commercial story is visible, not hidden in a contact email.
                 </h2>
               </div>
@@ -376,7 +376,7 @@ export function PublicCreatorProfilePage({
                 {displayedProfile.collaborationModes.map((mode) => (
                   <span
                     key={mode}
-                    className="rounded-full border border-white/10 bg-white/[0.06] px-3 py-2 text-sm text-slate-200"
+                    className="rounded-full border border-slate-200/70 dark:border-white/10 bg-white/88 dark:bg-white/[0.06] px-3 py-2 text-sm text-slate-700 dark:text-slate-200"
                   >
                     {mode}
                   </span>
@@ -387,15 +387,15 @@ export function PublicCreatorProfilePage({
                 {displayedProfile.signalBlocks.map((signal) => (
                   <div
                     key={signal.label}
-                    className="rounded-[1.5rem] border border-white/10 bg-slate-950/30 p-4"
+                    className="rounded-[1.5rem] border border-slate-200/70 dark:border-white/10 bg-slate-100/90 dark:bg-slate-950/30 p-4"
                   >
-                    <p className="text-xs font-semibold uppercase tracking-[0.2em] text-slate-400">
+                    <p className="text-xs font-semibold uppercase tracking-[0.2em] text-slate-500 dark:text-slate-400">
                       {signal.label}
                     </p>
-                    <p className="font-heading mt-2 text-2xl font-semibold tracking-[-0.04em] text-white">
+                    <p className="font-heading mt-2 text-2xl font-semibold tracking-[-0.04em] text-slate-950 dark:text-white">
                       {signal.value}
                     </p>
-                    <p className="mt-2 text-sm leading-6 text-slate-300">
+                    <p className="mt-2 text-sm leading-6 text-slate-600 dark:text-slate-300">
                       {signal.detail}
                     </p>
                   </div>
@@ -403,12 +403,12 @@ export function PublicCreatorProfilePage({
               </div>
             </section>
 
-            <section className="rounded-[2.2rem] border border-white/10 bg-white/[0.04] p-5 shadow-[0_26px_80px_rgba(2,6,23,0.22)] backdrop-blur-2xl">
+            <section className="rounded-[2.2rem] border border-slate-200/70 dark:border-white/10 bg-white/80 dark:bg-white/[0.04] p-5 shadow-[0_26px_80px_rgba(2,6,23,0.22)] backdrop-blur-2xl">
               <div className="space-y-3">
-                <p className="text-[0.72rem] font-semibold uppercase tracking-[0.22em] text-cyan-100/80">
+                <p className="text-[0.72rem] font-semibold uppercase tracking-[0.22em] text-cyan-700/80 dark:text-cyan-100/80">
                   Reviews and voice
                 </p>
-                <h2 className="font-heading text-3xl font-semibold tracking-[-0.05em] text-white">
+                <h2 className="font-heading text-3xl font-semibold tracking-[-0.05em] text-slate-950 dark:text-white">
                   Trust should sound human on the page.
                 </h2>
               </div>
@@ -417,18 +417,18 @@ export function PublicCreatorProfilePage({
                 {displayedProfile.reviews.map((review) => (
                   <article
                     key={`${review.name}-${review.role}`}
-                    className="rounded-[1.6rem] border border-white/10 bg-slate-950/30 p-4"
+                    className="rounded-[1.6rem] border border-slate-200/70 dark:border-white/10 bg-slate-100/90 dark:bg-slate-950/30 p-4"
                   >
                     <div className="flex items-center gap-2 text-amber-200">
                       {Array.from({ length: 5 }).map((_, index) => (
                         <Star key={`${review.name}-${index}`} className="size-3.5 fill-current" />
                       ))}
                     </div>
-                    <p className="mt-3 text-sm leading-7 text-slate-200">
+                    <p className="mt-3 text-sm leading-7 text-slate-700 dark:text-slate-200">
                       “{review.quote}”
                     </p>
-                    <p className="mt-4 font-medium text-white">{review.name}</p>
-                    <p className="text-sm text-slate-400">{review.role}</p>
+                    <p className="mt-4 font-medium text-slate-950 dark:text-white">{review.name}</p>
+                    <p className="text-sm text-slate-500 dark:text-slate-400">{review.role}</p>
                   </article>
                 ))}
               </div>
@@ -437,16 +437,16 @@ export function PublicCreatorProfilePage({
         </section>
 
         <section className="pt-8">
-          <div className="rounded-[2.4rem] border border-white/10 bg-white/[0.04] p-6 shadow-[0_30px_90px_rgba(2,6,23,0.22)] backdrop-blur-2xl">
+          <div className="rounded-[2.4rem] border border-slate-200/70 dark:border-white/10 bg-white/80 dark:bg-white/[0.04] p-6 shadow-[0_30px_90px_rgba(2,6,23,0.22)] backdrop-blur-2xl">
             <div className="grid gap-6 xl:grid-cols-[0.9fr_1.1fr] xl:items-center">
               <div className="space-y-4">
-                <p className="text-[0.72rem] font-semibold uppercase tracking-[0.22em] text-cyan-100/80">
+                <p className="text-[0.72rem] font-semibold uppercase tracking-[0.22em] text-cyan-700/80 dark:text-cyan-100/80">
                   Skills stack
                 </p>
-                <h2 className="font-heading text-4xl font-semibold tracking-[-0.05em] text-white">
+                <h2 className="font-heading text-4xl font-semibold tracking-[-0.05em] text-slate-950 dark:text-white">
                   Public identity works better when creative language and commercial language sit side by side.
                 </h2>
-                <p className="max-w-2xl text-sm leading-7 text-slate-300">
+                <p className="max-w-2xl text-sm leading-7 text-slate-600 dark:text-slate-300">
                   This section intentionally feels more like a capability board than a resume list. It helps
                   teams understand how the creator thinks, works, and converts profile trust into collaboration confidence.
                 </p>
@@ -456,12 +456,12 @@ export function PublicCreatorProfilePage({
                 {displayedProfile.skills.map((skill, index) => (
                   <div
                     key={skill}
-                    className="rounded-[1.6rem] border border-white/10 bg-slate-950/28 p-4"
+                    className="rounded-[1.6rem] border border-slate-200/70 dark:border-white/10 bg-slate-100/90 dark:bg-slate-950/28 p-4"
                   >
                     <p className="text-[0.72rem] font-semibold uppercase tracking-[0.22em] text-slate-500">
                       Skill lane {index + 1}
                     </p>
-                    <p className="font-heading mt-2 text-2xl font-semibold tracking-[-0.04em] text-white">
+                    <p className="font-heading mt-2 text-2xl font-semibold tracking-[-0.04em] text-slate-950 dark:text-white">
                       {skill}
                     </p>
                   </div>
@@ -482,7 +482,7 @@ export function PublicCreatorProfilePage({
               <Button
                 asChild
                 variant="ghost"
-                className="rounded-full border border-white/10 bg-white/[0.05] text-white hover:bg-white/[0.1] hover:text-white"
+                className="rounded-full border border-slate-200/70 dark:border-white/10 bg-white/84 dark:bg-white/[0.05] text-slate-950 dark:text-white hover:bg-white/[0.1] hover:text-slate-950 dark:hover:text-white"
               >
                 <Link href="/pulse">
                   Explore Pulse
@@ -507,14 +507,14 @@ function SignalPill({
   icon: ReactNode;
 }) {
   return (
-    <div className="rounded-[1.5rem] border border-white/10 bg-slate-950/30 px-4 py-4">
-      <div className="flex items-center gap-2 text-cyan-100">
+    <div className="rounded-[1.5rem] border border-slate-200/70 dark:border-white/10 bg-slate-100/90 dark:bg-slate-950/30 px-4 py-4">
+      <div className="flex items-center gap-2 text-cyan-700 dark:text-cyan-100">
         {icon}
-        <p className="text-xs font-semibold uppercase tracking-[0.2em] text-slate-400">
+        <p className="text-xs font-semibold uppercase tracking-[0.2em] text-slate-500 dark:text-slate-400">
           {label}
         </p>
       </div>
-      <p className="mt-3 text-sm leading-6 text-white">{value}</p>
+      <p className="mt-3 text-sm leading-6 text-slate-950 dark:text-white">{value}</p>
     </div>
   );
 }
@@ -527,15 +527,15 @@ function CompactList({
   values: string[];
 }) {
   return (
-    <div className="rounded-[1.5rem] border border-white/10 bg-slate-950/30 p-4">
-      <p className="text-xs font-semibold uppercase tracking-[0.2em] text-slate-400">
+    <div className="rounded-[1.5rem] border border-slate-200/70 dark:border-white/10 bg-slate-100/90 dark:bg-slate-950/30 p-4">
+      <p className="text-xs font-semibold uppercase tracking-[0.2em] text-slate-500 dark:text-slate-400">
         {label}
       </p>
       <div className="mt-3 flex flex-wrap gap-2">
         {values.map((value) => (
           <span
             key={value}
-            className="rounded-full border border-white/10 bg-white/[0.06] px-3 py-1.5 text-xs font-medium text-slate-200"
+            className="rounded-full border border-slate-200/70 dark:border-white/10 bg-white/88 dark:bg-white/[0.06] px-3 py-1.5 text-xs font-medium text-slate-700 dark:text-slate-200"
           >
             {value}
           </span>

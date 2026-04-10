@@ -144,14 +144,14 @@ export function AgencyOnboardingForm({
         steps={AGENCY_ONBOARDING_STEPS}
         currentStep={AGENCY_ONBOARDING_STEPS.length - 1}
         sidebar={
-          <div className="rounded-[2rem] border border-white/10 bg-slate-950/30 p-5 backdrop-blur-md">
-            <p className="text-sm font-semibold uppercase tracking-[0.24em] text-cyan-100">
+          <div className="rounded-[2rem] border border-slate-200/70 dark:border-white/10 bg-slate-100/90 dark:bg-slate-950/30 p-5 backdrop-blur-md">
+            <p className="text-sm font-semibold uppercase tracking-[0.24em] text-cyan-700 dark:text-cyan-100">
               Workspace
             </p>
-            <p className="font-heading mt-3 text-2xl font-semibold text-white">
+            <p className="font-heading mt-3 text-2xl font-semibold text-slate-950 dark:text-white">
               {completion.workspace?.name ?? "Created"}
             </p>
-            <p className="mt-1 text-sm text-slate-300">
+            <p className="mt-1 text-sm text-slate-600 dark:text-slate-300">
               {completion.workspace?.slug ? `/${completion.workspace.slug}` : "Auto-generated slug"}
             </p>
           </div>
@@ -193,21 +193,21 @@ export function AgencyOnboardingForm({
       currentStep={currentStep}
       sidebar={
         <div className="space-y-4">
-          <div className="rounded-[2rem] border border-white/10 bg-slate-950/30 p-5 backdrop-blur-md">
-            <p className="text-sm font-semibold uppercase tracking-[0.24em] text-cyan-100">
+          <div className="rounded-[2rem] border border-slate-200/70 dark:border-white/10 bg-slate-100/90 dark:bg-slate-950/30 p-5 backdrop-blur-md">
+            <p className="text-sm font-semibold uppercase tracking-[0.24em] text-cyan-700 dark:text-cyan-100">
               Account owner
             </p>
-            <p className="font-heading mt-3 text-2xl font-semibold text-white">
+            <p className="font-heading mt-3 text-2xl font-semibold text-slate-950 dark:text-white">
               {user.firstName} {user.lastName}
             </p>
-            <p className="mt-1 text-sm text-slate-300">{user.email}</p>
+            <p className="mt-1 text-sm text-slate-600 dark:text-slate-300">{user.email}</p>
           </div>
 
-          <div className="rounded-[2rem] border border-white/10 bg-slate-950/30 p-5 backdrop-blur-md">
-            <p className="text-sm font-semibold uppercase tracking-[0.24em] text-cyan-100">
+          <div className="rounded-[2rem] border border-slate-200/70 dark:border-white/10 bg-slate-100/90 dark:bg-slate-950/30 p-5 backdrop-blur-md">
+            <p className="text-sm font-semibold uppercase tracking-[0.24em] text-cyan-700 dark:text-cyan-100">
               Why this step matters
             </p>
-            <p className="mt-3 text-sm leading-7 text-slate-300">
+            <p className="mt-3 text-sm leading-7 text-slate-600 dark:text-slate-300">
               {agencyStepDescriptions[currentStep]}
             </p>
           </div>

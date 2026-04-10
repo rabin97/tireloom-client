@@ -47,34 +47,34 @@ type CampaignsState =
 
 const toneClasses = {
   cyan: {
-    chip: "border-cyan-300/18 bg-cyan-300/10 text-cyan-50",
+    chip: "border-cyan-300/18 bg-cyan-300/10 text-cyan-700 dark:text-cyan-50",
     panel:
-      "border-cyan-300/16 bg-[linear-gradient(180deg,rgba(10,20,40,0.9),rgba(4,9,20,0.92))] before:bg-[radial-gradient(circle_at_top_left,rgba(34,211,238,0.2),transparent_36%)]",
-    metric: "text-cyan-100",
+      "border-cyan-200/80 bg-[linear-gradient(180deg,rgba(255,255,255,0.96),rgba(236,254,255,0.92))] before:bg-[radial-gradient(circle_at_top_left,rgba(34,211,238,0.16),transparent_36%)] dark:border-cyan-300/16 dark:bg-[linear-gradient(180deg,rgba(10,20,40,0.9),rgba(4,9,20,0.92))] dark:before:bg-[radial-gradient(circle_at_top_left,rgba(34,211,238,0.2),transparent_36%)]",
+    metric: "text-cyan-700 dark:text-cyan-100",
   },
   amber: {
-    chip: "border-amber-300/18 bg-amber-300/10 text-amber-50",
+    chip: "border-amber-300/18 bg-amber-300/10 text-amber-700 dark:text-amber-50",
     panel:
-      "border-amber-300/16 bg-[linear-gradient(180deg,rgba(18,20,34,0.9),rgba(7,9,18,0.94))] before:bg-[radial-gradient(circle_at_top_left,rgba(251,191,36,0.2),transparent_36%)]",
-    metric: "text-amber-100",
+      "border-amber-200/80 bg-[linear-gradient(180deg,rgba(255,255,255,0.96),rgba(255,251,235,0.92))] before:bg-[radial-gradient(circle_at_top_left,rgba(251,191,36,0.16),transparent_36%)] dark:border-amber-300/16 dark:bg-[linear-gradient(180deg,rgba(18,20,34,0.9),rgba(7,9,18,0.94))] dark:before:bg-[radial-gradient(circle_at_top_left,rgba(251,191,36,0.2),transparent_36%)]",
+    metric: "text-amber-700 dark:text-amber-100",
   },
   emerald: {
-    chip: "border-emerald-300/18 bg-emerald-300/10 text-emerald-50",
+    chip: "border-emerald-300/18 bg-emerald-300/10 text-emerald-700 dark:text-emerald-50",
     panel:
-      "border-emerald-300/16 bg-[linear-gradient(180deg,rgba(10,20,40,0.9),rgba(3,10,18,0.92))] before:bg-[radial-gradient(circle_at_top_left,rgba(74,222,128,0.18),transparent_36%)]",
-    metric: "text-emerald-100",
+      "border-emerald-200/80 bg-[linear-gradient(180deg,rgba(255,255,255,0.96),rgba(236,253,245,0.92))] before:bg-[radial-gradient(circle_at_top_left,rgba(74,222,128,0.16),transparent_36%)] dark:border-emerald-300/16 dark:bg-[linear-gradient(180deg,rgba(10,20,40,0.9),rgba(3,10,18,0.92))] dark:before:bg-[radial-gradient(circle_at_top_left,rgba(74,222,128,0.18),transparent_36%)]",
+    metric: "text-emerald-700 dark:text-emerald-100",
   },
   violet: {
-    chip: "border-violet-300/18 bg-violet-300/10 text-violet-50",
+    chip: "border-violet-300/18 bg-violet-300/10 text-violet-700 dark:text-violet-50",
     panel:
-      "border-violet-300/16 bg-[linear-gradient(180deg,rgba(14,18,36,0.9),rgba(6,8,20,0.94))] before:bg-[radial-gradient(circle_at_top_left,rgba(167,139,250,0.2),transparent_36%)]",
-    metric: "text-violet-100",
+      "border-violet-200/80 bg-[linear-gradient(180deg,rgba(255,255,255,0.96),rgba(245,243,255,0.92))] before:bg-[radial-gradient(circle_at_top_left,rgba(167,139,250,0.16),transparent_36%)] dark:border-violet-300/16 dark:bg-[linear-gradient(180deg,rgba(14,18,36,0.9),rgba(6,8,20,0.94))] dark:before:bg-[radial-gradient(circle_at_top_left,rgba(167,139,250,0.2),transparent_36%)]",
+    metric: "text-violet-700 dark:text-violet-100",
   },
   rose: {
-    chip: "border-rose-300/18 bg-rose-300/10 text-rose-50",
+    chip: "border-rose-300/18 bg-rose-300/10 text-rose-700 dark:text-rose-50",
     panel:
-      "border-rose-300/16 bg-[linear-gradient(180deg,rgba(18,18,34,0.9),rgba(6,8,18,0.94))] before:bg-[radial-gradient(circle_at_top_left,rgba(251,113,133,0.18),transparent_36%)]",
-    metric: "text-rose-100",
+      "border-rose-200/80 bg-[linear-gradient(180deg,rgba(255,255,255,0.96),rgba(255,241,242,0.92))] before:bg-[radial-gradient(circle_at_top_left,rgba(251,113,133,0.14),transparent_36%)] dark:border-rose-300/16 dark:bg-[linear-gradient(180deg,rgba(18,18,34,0.9),rgba(6,8,18,0.94))] dark:before:bg-[radial-gradient(circle_at_top_left,rgba(251,113,133,0.18),transparent_36%)]",
+    metric: "text-rose-700 dark:text-rose-100",
   },
 } as const;
 
@@ -90,27 +90,27 @@ function CampaignsStatePage({
   actions: ReactNode;
 }) {
   return (
-    <main className="relative min-h-screen overflow-hidden bg-[#071320] text-white">
-      <div className="absolute inset-0 bg-[radial-gradient(circle_at_14%_16%,rgba(34,211,238,0.16),transparent_24%),radial-gradient(circle_at_84%_12%,rgba(250,204,21,0.12),transparent_18%),radial-gradient(circle_at_78%_74%,rgba(167,139,250,0.12),transparent_22%),linear-gradient(180deg,rgba(7,16,31,0.98),rgba(4,10,20,1))]" />
-      <div className="grid-surface absolute inset-0 opacity-[0.08]" />
+    <main className="app-shell">
+      <div className="app-shell-overlay" />
+      <div className="app-shell-grid" />
       <div className="relative mx-auto flex min-h-screen w-full max-w-6xl items-center px-6 py-12 lg:px-8">
         <div className="grid w-full gap-8 lg:grid-cols-[1.05fr_0.95fr] lg:items-center">
           <section className="space-y-6">
-            <div className="inline-flex rounded-full border border-cyan-300/18 bg-cyan-300/10 px-4 py-2 text-sm text-cyan-50">
+            <div className="inline-flex rounded-full border border-cyan-300/18 bg-cyan-300/10 px-4 py-2 text-sm text-cyan-700 dark:text-cyan-50">
               {eyebrow}
             </div>
             <div className="space-y-4">
-              <h1 className="font-heading max-w-2xl text-5xl font-semibold tracking-[-0.055em] text-white sm:text-6xl">
+              <h1 className="font-heading max-w-2xl text-5xl font-semibold tracking-[-0.055em] text-slate-950 dark:text-white sm:text-6xl">
                 {title}
               </h1>
-              <p className="max-w-2xl text-lg leading-8 text-slate-300">
+              <p className="max-w-2xl text-lg leading-8 text-slate-600 dark:text-slate-300">
                 {description}
               </p>
             </div>
             <div className="flex flex-wrap gap-3">{actions}</div>
           </section>
 
-          <section className="grid gap-4 rounded-[2.3rem] border border-white/10 bg-white/[0.04] p-5 shadow-[0_40px_120px_rgba(2,6,23,0.35)] backdrop-blur-2xl sm:grid-cols-2">
+          <section className="grid gap-4 rounded-[2.3rem] border border-slate-200/70 dark:border-white/10 bg-white/80 dark:bg-white/[0.04] p-5 shadow-[0_40px_120px_rgba(2,6,23,0.35)] backdrop-blur-2xl sm:grid-cols-2">
             {[
               {
                 label: "Pipeline",
@@ -131,12 +131,12 @@ function CampaignsStatePage({
             ].map((item) => (
               <article
                 key={item.label}
-                className="rounded-[1.7rem] border border-white/10 bg-slate-950/35 p-5"
+                className="rounded-[1.7rem] app-deep-card p-5"
               >
-                <p className="text-[0.72rem] font-semibold uppercase tracking-[0.22em] text-cyan-100/80">
+                <p className="text-[0.72rem] font-semibold uppercase tracking-[0.22em] text-cyan-700/80 dark:text-cyan-100/80">
                   {item.label}
                 </p>
-                <p className="font-heading mt-3 text-2xl font-semibold tracking-[-0.04em] text-white">
+                <p className="font-heading mt-3 text-2xl font-semibold tracking-[-0.04em] text-slate-950 dark:text-white">
                   {item.title}
                 </p>
               </article>
@@ -172,7 +172,7 @@ function CampaignDock({
 
   return (
     <header className="sticky top-4 z-30">
-      <div className="rounded-[2rem] border border-white/10 bg-[rgba(7,19,32,0.82)] px-4 py-3 shadow-[0_30px_80px_rgba(2,6,23,0.34)] backdrop-blur-2xl sm:px-5">
+      <div className="rounded-[2rem] app-chrome px-4 py-3 sm:px-5">
         <div className="flex flex-col gap-4 xl:flex-row xl:items-center xl:justify-between">
           <div className="flex items-center gap-4">
             <Link href="/" className="flex items-center gap-3">
@@ -180,26 +180,21 @@ function CampaignDock({
                 F
               </div>
               <div>
-                <p className="font-heading text-xl font-semibold tracking-tight text-white">
+                <p className="font-heading text-xl font-semibold tracking-tight text-slate-950 dark:text-white">
                   Tierloom
                 </p>
-                <p className="text-xs tracking-[0.08em] text-slate-400">
+                <p className="text-xs tracking-[0.08em] text-slate-500 dark:text-slate-400">
                   campaigns command center
                 </p>
               </div>
             </Link>
 
-            <nav className="hidden items-center gap-1 rounded-full border border-white/8 bg-white/[0.03] p-1 lg:flex">
+            <nav className="app-nav-track hidden items-center gap-1 rounded-full p-1 lg:flex">
               {navItems.map((item) => (
                 <Link
                   key={item.href}
                   href={item.href}
-                  className={cn(
-                    "rounded-full px-3 py-2 text-sm transition",
-                    item.active
-                      ? "bg-white text-slate-950 shadow-[0_8px_20px_rgba(255,255,255,0.18)]"
-                      : "text-slate-400 hover:bg-white/[0.06] hover:text-white",
-                  )}
+                  className={cn("app-nav-item", item.active && "app-nav-item-active")}
                 >
                   {item.label}
                 </Link>
@@ -208,10 +203,10 @@ function CampaignDock({
           </div>
 
           <div className="flex flex-1 flex-col gap-3 lg:flex-row lg:items-center lg:justify-end">
-            <label className="group flex h-11 min-w-0 flex-1 items-center gap-3 rounded-full border border-white/10 bg-white/[0.04] px-4 text-slate-300 transition focus-within:border-cyan-300/30 focus-within:bg-white/[0.06] lg:max-w-md">
-              <Search className="size-4 text-slate-500 transition group-focus-within:text-cyan-100" />
+            <label className="app-search group flex h-11 min-w-0 flex-1 items-center gap-3 rounded-full px-4 transition lg:max-w-md">
+              <Search className="app-search-icon size-4" />
               <input
-                className="w-full bg-transparent text-sm text-white placeholder:text-slate-500 focus:outline-none"
+                className="app-search-input"
                 type="search"
                 value={query}
                 onChange={(event) => onQueryChange(event.target.value)}
@@ -220,9 +215,9 @@ function CampaignDock({
             </label>
 
             <div className="flex items-center justify-between gap-3 sm:justify-end">
-              <div className="rounded-full border border-white/8 bg-white/[0.04] px-4 py-2.5 text-right">
-                <p className="text-sm font-medium text-white">{identity}</p>
-                <p className="text-xs tracking-[0.08em] text-slate-400">
+              <div className="app-identity-chip rounded-full px-4 py-2.5 text-right">
+                <p className="text-sm font-medium text-slate-950 dark:text-white">{identity}</p>
+                <p className="text-xs tracking-[0.08em] text-slate-500 dark:text-slate-400">
                   {roleLabel}
                 </p>
               </div>
@@ -233,7 +228,7 @@ function CampaignDock({
                   size="icon"
                   variant="ghost"
                   aria-label="Open inbox"
-                  className="rounded-full border border-white/10 bg-white/[0.04] text-slate-200 hover:bg-white/[0.08] hover:text-white"
+                  className="app-icon-button rounded-full"
                 >
                   <MessageSquareMore className="size-4" />
                 </Button>
@@ -241,7 +236,7 @@ function CampaignDock({
                   size="icon"
                   variant="ghost"
                   aria-label="Open notifications"
-                  className="rounded-full border border-white/10 bg-white/[0.04] text-slate-200 hover:bg-white/[0.08] hover:text-white"
+                  className="app-icon-button rounded-full"
                 >
                   <Bell className="size-4" />
                 </Button>
@@ -277,10 +272,10 @@ function CampaignCardView({ card }: { card: CampaignCard }) {
       <div className="relative space-y-4">
         <div className="flex items-start justify-between gap-3">
           <div className="space-y-2">
-            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-slate-400">
+            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-slate-500 dark:text-slate-400">
               {card.partner}
             </p>
-            <h3 className="font-heading text-[1.9rem] font-semibold leading-[1.04] tracking-[-0.04em] text-white">
+            <h3 className="font-heading text-[1.9rem] font-semibold leading-[1.04] tracking-[-0.04em] text-slate-950 dark:text-white">
               {card.title}
             </h3>
           </div>
@@ -289,10 +284,10 @@ function CampaignCardView({ card }: { card: CampaignCard }) {
           </span>
         </div>
 
-        <p className="text-sm leading-7 text-slate-300">{card.summary}</p>
+        <p className="text-sm leading-7 text-slate-600 dark:text-slate-300">{card.summary}</p>
 
-        <div className="rounded-[1.3rem] border border-white/10 bg-white/[0.04] px-4 py-3">
-          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-slate-400">
+        <div className="rounded-[1.3rem] border border-slate-200/70 dark:border-white/10 bg-white/80 dark:bg-white/[0.04] px-4 py-3">
+          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-slate-500 dark:text-slate-400">
             {card.metricLabel}
           </p>
           <p className={cn("mt-2 text-sm font-semibold uppercase tracking-[0.12em]", tone.metric)}>
@@ -304,7 +299,7 @@ function CampaignCardView({ card }: { card: CampaignCard }) {
           {card.chips.map((chip) => (
             <span
               key={chip}
-              className="rounded-full border border-white/10 bg-white/[0.06] px-3 py-1.5 text-xs font-medium text-slate-200"
+              className="rounded-full border border-slate-200/70 dark:border-white/10 bg-white/88 dark:bg-white/[0.06] px-3 py-1.5 text-xs font-medium text-slate-700 dark:text-slate-200"
             >
               {chip}
             </span>
@@ -416,7 +411,7 @@ export function CampaignsPage() {
             <Button
               asChild
               variant="ghost"
-              className="rounded-full border border-white/10 bg-white/[0.04] text-white hover:bg-white/[0.08] hover:text-white"
+              className="rounded-full border border-slate-200/70 dark:border-white/10 bg-white/80 dark:bg-white/[0.04] text-slate-950 dark:text-white hover:bg-white/[0.08] hover:text-slate-950 dark:hover:text-white"
             >
               <Link href="/register">Create account</Link>
             </Button>
@@ -443,7 +438,7 @@ export function CampaignsPage() {
             <Button
               asChild
               variant="ghost"
-              className="rounded-full border border-white/10 bg-white/[0.04] text-white hover:bg-white/[0.08] hover:text-white"
+              className="rounded-full border border-slate-200/70 dark:border-white/10 bg-white/80 dark:bg-white/[0.04] text-slate-950 dark:text-white hover:bg-white/[0.08] hover:text-slate-950 dark:hover:text-white"
             >
               <Link href={getProductHomeHref()}>Go to Pulse</Link>
             </Button>
@@ -478,9 +473,9 @@ export function CampaignsPage() {
     .filter((lane) => lane.cards.length > 0);
 
   return (
-    <main className="relative min-h-screen overflow-hidden bg-[#071320] text-white">
-      <div className="absolute inset-0 bg-[radial-gradient(circle_at_14%_16%,rgba(34,211,238,0.16),transparent_24%),radial-gradient(circle_at_84%_12%,rgba(250,204,21,0.12),transparent_18%),radial-gradient(circle_at_78%_74%,rgba(167,139,250,0.12),transparent_22%),linear-gradient(180deg,rgba(7,16,31,0.98),rgba(4,10,20,1))]" />
-      <div className="grid-surface absolute inset-0 opacity-[0.08]" />
+    <main className="app-shell">
+      <div className="app-shell-overlay" />
+      <div className="app-shell-grid" />
       <div className="absolute left-[-10rem] top-20 size-96 rounded-full bg-cyan-400/12 blur-3xl" />
       <div className="absolute bottom-[-8rem] right-[-4rem] size-[26rem] rounded-full bg-violet-400/12 blur-3xl" />
 
@@ -501,15 +496,15 @@ export function CampaignsPage() {
 
         <section className="grid gap-6 py-8 xl:grid-cols-[1.05fr_0.95fr] xl:items-start">
           <div className="space-y-6">
-            <div className="inline-flex rounded-full border border-cyan-300/18 bg-cyan-300/10 px-4 py-2 text-sm text-cyan-50 shadow-[0_14px_28px_rgba(34,211,238,0.08)]">
+            <div className="inline-flex rounded-full border border-cyan-300/18 bg-cyan-300/10 px-4 py-2 text-sm text-cyan-700 dark:text-cyan-50 shadow-[0_14px_28px_rgba(34,211,238,0.08)]">
               {experience.kicker}
             </div>
 
             <div className="space-y-5">
-              <h1 className="font-heading max-w-4xl text-5xl font-semibold tracking-[-0.06em] text-white sm:text-6xl xl:text-7xl">
+              <h1 className="font-heading max-w-4xl text-5xl font-semibold tracking-[-0.06em] text-slate-950 dark:text-white sm:text-6xl xl:text-7xl">
                 {experience.title}
               </h1>
-              <p className="max-w-3xl text-lg leading-8 text-slate-300">
+              <p className="max-w-3xl text-lg leading-8 text-slate-600 dark:text-slate-300">
                 {experience.description}
               </p>
             </div>
@@ -521,18 +516,18 @@ export function CampaignsPage() {
                 return (
                   <article
                     key={stat.label}
-                    className="rounded-[1.8rem] border border-white/10 bg-white/[0.04] p-5 shadow-[0_22px_60px_rgba(2,6,23,0.22)] backdrop-blur-xl"
+                    className="rounded-[1.8rem] border border-slate-200/70 dark:border-white/10 bg-white/80 dark:bg-white/[0.04] p-5 shadow-[0_22px_60px_rgba(2,6,23,0.22)] backdrop-blur-xl"
                   >
-                    <div className="inline-flex rounded-full border border-cyan-300/18 bg-cyan-300/10 p-2 text-cyan-50">
+                    <div className="inline-flex rounded-full border border-cyan-300/18 bg-cyan-300/10 p-2 text-cyan-700 dark:text-cyan-50">
                       <Icon className="size-4" />
                     </div>
-                    <p className="mt-4 text-[0.72rem] font-semibold uppercase tracking-[0.22em] text-cyan-100/80">
+                    <p className="mt-4 text-[0.72rem] font-semibold uppercase tracking-[0.22em] text-cyan-700/80 dark:text-cyan-100/80">
                       {stat.label}
                     </p>
-                    <p className="font-heading mt-3 text-2xl font-semibold tracking-[-0.04em] text-white">
+                    <p className="font-heading mt-3 text-2xl font-semibold tracking-[-0.04em] text-slate-950 dark:text-white">
                       {stat.value}
                     </p>
-                    <p className="mt-2 text-sm leading-6 text-slate-300">
+                    <p className="mt-2 text-sm leading-6 text-slate-600 dark:text-slate-300">
                       {stat.detail}
                     </p>
                   </article>
@@ -541,7 +536,7 @@ export function CampaignsPage() {
             </div>
           </div>
 
-          <aside className="relative overflow-hidden rounded-[2.3rem] border border-white/10 bg-white/[0.04] p-6 shadow-[0_32px_100px_rgba(2,6,23,0.28)] backdrop-blur-2xl">
+          <aside className="relative overflow-hidden rounded-[2.3rem] border border-slate-200/70 dark:border-white/10 bg-white/80 dark:bg-white/[0.04] p-6 shadow-[0_32px_100px_rgba(2,6,23,0.28)] backdrop-blur-2xl">
             <div
               className={cn(
                 "absolute inset-x-0 top-0 h-44 bg-gradient-to-br opacity-85",
@@ -551,19 +546,19 @@ export function CampaignsPage() {
             <div className="relative space-y-6">
               <div className="flex items-start justify-between gap-4">
                 <div>
-                  <p className="text-[0.72rem] font-semibold uppercase tracking-[0.22em] text-cyan-100/80">
+                  <p className="text-[0.72rem] font-semibold uppercase tracking-[0.22em] text-cyan-700/80 dark:text-cyan-100/80">
                     Action panel
                   </p>
-                  <h2 className="font-heading mt-3 text-3xl font-semibold tracking-[-0.04em] text-white">
+                  <h2 className="font-heading mt-3 text-3xl font-semibold tracking-[-0.04em] text-slate-950 dark:text-white">
                     {experience.actionPanelTitle}
                   </h2>
                 </div>
-                <div className="flex size-13 items-center justify-center rounded-[1.25rem] border border-cyan-300/18 bg-cyan-300/10 text-cyan-50">
+                <div className="flex size-13 items-center justify-center rounded-[1.25rem] border border-cyan-300/18 bg-cyan-300/10 text-cyan-700 dark:text-cyan-50">
                   <Sparkles className="size-5" />
                 </div>
               </div>
 
-              <p className="text-sm leading-7 text-slate-300">
+              <p className="text-sm leading-7 text-slate-600 dark:text-slate-300">
                 {experience.actionPanelBody}
               </p>
 
@@ -574,17 +569,17 @@ export function CampaignsPage() {
                   return (
                     <div
                       key={action.label}
-                      className="rounded-[1.6rem] border border-white/10 bg-slate-950/32 px-4 py-4"
+                      className="rounded-[1.6rem] border border-slate-200/70 dark:border-white/10 bg-slate-100/90 dark:bg-slate-950/32 px-4 py-4"
                     >
                       <div className="flex items-start gap-3">
-                        <div className="mt-0.5 flex size-10 items-center justify-center rounded-[1rem] border border-cyan-300/18 bg-cyan-300/10 text-cyan-50">
+                        <div className="mt-0.5 flex size-10 items-center justify-center rounded-[1rem] border border-cyan-300/18 bg-cyan-300/10 text-cyan-700 dark:text-cyan-50">
                           <Icon className="size-4" />
                         </div>
                         <div>
-                          <p className="font-heading text-2xl font-semibold tracking-[-0.04em] text-white">
+                          <p className="font-heading text-2xl font-semibold tracking-[-0.04em] text-slate-950 dark:text-white">
                             {action.label}
                           </p>
-                          <p className="mt-2 text-sm leading-6 text-slate-300">
+                          <p className="mt-2 text-sm leading-6 text-slate-600 dark:text-slate-300">
                             {action.description}
                           </p>
                         </div>
@@ -600,13 +595,13 @@ export function CampaignsPage() {
         <section className="py-4">
           <div className="flex flex-col gap-4 xl:flex-row xl:items-end xl:justify-between">
             <div className="space-y-2">
-              <p className="text-[0.72rem] font-semibold uppercase tracking-[0.22em] text-slate-400">
+              <p className="text-[0.72rem] font-semibold uppercase tracking-[0.22em] text-slate-500 dark:text-slate-400">
                 Campaign mode
               </p>
-              <h2 className="font-heading text-4xl font-semibold tracking-[-0.05em] text-white">
+              <h2 className="font-heading text-4xl font-semibold tracking-[-0.05em] text-slate-950 dark:text-white">
                 {activeModeMeta.label}
               </h2>
-              <p className="max-w-2xl text-sm leading-7 text-slate-300">
+              <p className="max-w-2xl text-sm leading-7 text-slate-600 dark:text-slate-300">
                 {activeModeMeta.description}
               </p>
             </div>
@@ -624,8 +619,8 @@ export function CampaignsPage() {
                   className={cn(
                     "rounded-full border px-4 py-2.5 text-sm transition",
                     activeMode === mode.value
-                      ? "border-cyan-300/30 bg-cyan-300/12 text-cyan-50 shadow-[0_14px_28px_rgba(34,211,238,0.08)]"
-                      : "border-white/10 bg-white/[0.04] text-slate-300 hover:bg-white/[0.08] hover:text-white",
+                      ? "border-cyan-300/30 bg-cyan-300/12 text-cyan-700 dark:text-cyan-50 shadow-[0_14px_28px_rgba(34,211,238,0.08)]"
+                      : "border-slate-200/70 dark:border-white/10 bg-white/80 dark:bg-white/[0.04] text-slate-600 dark:text-slate-300 hover:bg-white/[0.08] hover:text-slate-950 dark:hover:text-white",
                   )}
                 >
                   {mode.label}
@@ -640,16 +635,16 @@ export function CampaignsPage() {
             lanes.map((lane) => (
               <section
                 key={lane.id}
-                className="rounded-[2rem] border border-white/10 bg-white/[0.04] p-4 shadow-[0_26px_80px_rgba(2,6,23,0.22)] backdrop-blur-2xl"
+                className="rounded-[2rem] border border-slate-200/70 dark:border-white/10 bg-white/80 dark:bg-white/[0.04] p-4 shadow-[0_26px_80px_rgba(2,6,23,0.22)] backdrop-blur-2xl"
               >
                 <div className="space-y-2 px-2 pb-4 pt-2">
-                  <p className="text-[0.72rem] font-semibold uppercase tracking-[0.22em] text-cyan-100/80">
+                  <p className="text-[0.72rem] font-semibold uppercase tracking-[0.22em] text-cyan-700/80 dark:text-cyan-100/80">
                     {lane.label}
                   </p>
-                  <h3 className="font-heading text-3xl font-semibold tracking-[-0.04em] text-white">
+                  <h3 className="font-heading text-3xl font-semibold tracking-[-0.04em] text-slate-950 dark:text-white">
                     {lane.cards.length} cards live
                   </h3>
-                  <p className="text-sm leading-6 text-slate-300">
+                  <p className="text-sm leading-6 text-slate-600 dark:text-slate-300">
                     {lane.description}
                   </p>
                 </div>
@@ -663,14 +658,14 @@ export function CampaignsPage() {
             ))
           ) : (
             <div className="xl:col-span-4">
-              <div className="rounded-[2rem] border border-white/10 bg-white/[0.04] p-8 text-center shadow-[0_30px_90px_rgba(2,6,23,0.2)] backdrop-blur-2xl">
-                <p className="text-[0.72rem] font-semibold uppercase tracking-[0.22em] text-cyan-100/80">
+              <div className="rounded-[2rem] border border-slate-200/70 dark:border-white/10 bg-white/80 dark:bg-white/[0.04] p-8 text-center shadow-[0_30px_90px_rgba(2,6,23,0.2)] backdrop-blur-2xl">
+                <p className="text-[0.72rem] font-semibold uppercase tracking-[0.22em] text-cyan-700/80 dark:text-cyan-100/80">
                   No match
                 </p>
-                <h3 className="font-heading mt-3 text-3xl font-semibold tracking-[-0.04em] text-white">
+                <h3 className="font-heading mt-3 text-3xl font-semibold tracking-[-0.04em] text-slate-950 dark:text-white">
                   Broaden the search or switch the campaign mode.
                 </h3>
-                <p className="mt-3 text-sm leading-7 text-slate-300">
+                <p className="mt-3 text-sm leading-7 text-slate-600 dark:text-slate-300">
                   This board is filtering by campaign mode and your search query at
                   the same time, so a lighter query usually brings the board back.
                 </p>
@@ -681,15 +676,15 @@ export function CampaignsPage() {
 
         <section className="pt-8">
           <div className="grid gap-6 xl:grid-cols-[1.04fr_0.96fr]">
-            <div className="rounded-[2.3rem] border border-white/10 bg-white/[0.04] p-6 shadow-[0_30px_90px_rgba(2,6,23,0.22)] backdrop-blur-2xl">
+            <div className="rounded-[2.3rem] border border-slate-200/70 dark:border-white/10 bg-white/80 dark:bg-white/[0.04] p-6 shadow-[0_30px_90px_rgba(2,6,23,0.22)] backdrop-blur-2xl">
               <div className="space-y-3">
-                <p className="text-[0.72rem] font-semibold uppercase tracking-[0.22em] text-cyan-100/80">
+                <p className="text-[0.72rem] font-semibold uppercase tracking-[0.22em] text-cyan-700/80 dark:text-cyan-100/80">
                   System principles
                 </p>
-                <h2 className="font-heading text-4xl font-semibold tracking-[-0.05em] text-white">
+                <h2 className="font-heading text-4xl font-semibold tracking-[-0.05em] text-slate-950 dark:text-white">
                   Campaigns should stay connected to identity, proof, and deal flow.
                 </h2>
-                <p className="max-w-2xl text-sm leading-7 text-slate-300">
+                <p className="max-w-2xl text-sm leading-7 text-slate-600 dark:text-slate-300">
                   Tierloom’s campaign surface is strongest when it remembers what the
                   backend already models: invites, applications, deals, deliverables,
                   revisions, payments, and reports all feed each other. This page is
@@ -714,12 +709,12 @@ export function CampaignsPage() {
                 ].map((item) => (
                   <div
                     key={item.title}
-                    className="rounded-[1.6rem] border border-white/10 bg-slate-950/30 p-4"
+                    className="rounded-[1.6rem] border border-slate-200/70 dark:border-white/10 bg-slate-100/90 dark:bg-slate-950/30 p-4"
                   >
-                    <p className="font-heading text-2xl font-semibold tracking-[-0.04em] text-white">
+                    <p className="font-heading text-2xl font-semibold tracking-[-0.04em] text-slate-950 dark:text-white">
                       {item.title}
                     </p>
-                    <p className="mt-2 text-sm leading-6 text-slate-300">
+                    <p className="mt-2 text-sm leading-6 text-slate-600 dark:text-slate-300">
                       {item.body}
                     </p>
                   </div>
@@ -727,12 +722,12 @@ export function CampaignsPage() {
               </div>
             </div>
 
-            <div className="rounded-[2.3rem] border border-white/10 bg-white/[0.04] p-6 shadow-[0_30px_90px_rgba(2,6,23,0.22)] backdrop-blur-2xl">
+            <div className="rounded-[2.3rem] border border-slate-200/70 dark:border-white/10 bg-white/80 dark:bg-white/[0.04] p-6 shadow-[0_30px_90px_rgba(2,6,23,0.22)] backdrop-blur-2xl">
               <div className="space-y-3">
-                <p className="text-[0.72rem] font-semibold uppercase tracking-[0.22em] text-cyan-100/80">
+                <p className="text-[0.72rem] font-semibold uppercase tracking-[0.22em] text-cyan-700/80 dark:text-cyan-100/80">
                   Campaign insights
                 </p>
-                <h2 className="font-heading text-4xl font-semibold tracking-[-0.05em] text-white">
+                <h2 className="font-heading text-4xl font-semibold tracking-[-0.05em] text-slate-950 dark:text-white">
                   Read the system, not only the tasks.
                 </h2>
               </div>
@@ -741,15 +736,15 @@ export function CampaignsPage() {
                 {experience.insights.map((insight) => (
                   <div
                     key={insight.label}
-                    className="rounded-[1.6rem] border border-white/10 bg-slate-950/30 p-4"
+                    className="rounded-[1.6rem] border border-slate-200/70 dark:border-white/10 bg-slate-100/90 dark:bg-slate-950/30 p-4"
                   >
-                    <p className="text-xs font-semibold uppercase tracking-[0.2em] text-slate-400">
+                    <p className="text-xs font-semibold uppercase tracking-[0.2em] text-slate-500 dark:text-slate-400">
                       {insight.label}
                     </p>
-                    <p className="font-heading mt-2 text-2xl font-semibold tracking-[-0.04em] text-white">
+                    <p className="font-heading mt-2 text-2xl font-semibold tracking-[-0.04em] text-slate-950 dark:text-white">
                       {insight.value}
                     </p>
-                    <p className="mt-2 text-sm leading-6 text-slate-300">
+                    <p className="mt-2 text-sm leading-6 text-slate-600 dark:text-slate-300">
                       {insight.detail}
                     </p>
                   </div>
@@ -769,7 +764,7 @@ export function CampaignsPage() {
                 <Button
                   asChild
                   variant="ghost"
-                  className="rounded-full border border-white/10 bg-white/[0.05] text-white hover:bg-white/[0.1] hover:text-white"
+                  className="rounded-full border border-slate-200/70 dark:border-white/10 bg-white/84 dark:bg-white/[0.05] text-slate-950 dark:text-white hover:bg-white/[0.1] hover:text-slate-950 dark:hover:text-white"
                 >
                   <Link href="/profile">
                     Open profile studio
