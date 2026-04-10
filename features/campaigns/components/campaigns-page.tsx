@@ -25,6 +25,7 @@ import { clearAuthSession, getAuthSession } from "@/features/auth/storage";
 import {
   getOnboardingHref,
   getProductHomeHref,
+  getWorkspaceHref,
   hasCompletedOnboarding,
 } from "@/features/auth/utils";
 import {
@@ -149,12 +150,14 @@ function CampaignsStatePage({
 function CampaignDock({
   identity,
   roleLabel,
+  workspaceHref,
   query,
   onQueryChange,
   onSignOut,
 }: {
   identity: string;
   roleLabel: string;
+  workspaceHref: string;
   query: string;
   onQueryChange: (value: string) => void;
   onSignOut: () => void;
@@ -162,6 +165,7 @@ function CampaignDock({
   const navItems = [
     { label: "Pulse", href: getProductHomeHref(), active: false },
     { label: "Campaigns", href: "/campaigns", active: true },
+    { label: "Workspace", href: workspaceHref, active: false },
     { label: "Profile", href: "/profile", active: false },
   ] as const;
 
@@ -482,6 +486,7 @@ export function CampaignsPage() {
         <CampaignDock
           identity={state.user.username.startsWith("@") ? state.user.username : `@${state.user.username}`}
           roleLabel={experience.roleLabel}
+          workspaceHref={getWorkspaceHref(state.user)}
           query={query}
           onQueryChange={setQuery}
           onSignOut={() => {

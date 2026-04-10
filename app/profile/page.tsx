@@ -1,13 +1,13 @@
 import type { Metadata } from "next";
 
-import { CreatorProfileStudioPage } from "@/features/profile/components/creator-profile-studio-page";
+import { ProfileStudioGateway } from "@/features/profile/components/profile-studio-gateway";
 
 export const metadata: Metadata = {
-  title: "Creator Profile Studio | Fosstar",
+  title: "Profile Studio | Fosstar",
   description:
-    "Authenticated creator profile workspace for updating identity, commercial context, and curated proof on Fosstar.",
+    "Authenticated creator, brand, and agency profile workspace for shaping identity, targeting, services, and operating context on Fosstar.",
 };
 
-export default function CreatorProfileStudioRoute() {
-  return <CreatorProfileStudioPage />;
+export default function ProfileStudioRoute() {
+  return <ProfileStudioGateway />;
 }

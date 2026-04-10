@@ -15,6 +15,13 @@ import type {
   SystemRole,
 } from "@/features/auth/types";
 
+export type WorkspaceContext = {
+  name: string;
+  slug: string;
+  href: string;
+  isPersonal: boolean;
+};
+
 export function formatEnumLabel(value: string) {
   const replacements: Record<string, string> = {
     TWITTER_X: "Twitter / X",
@@ -69,6 +76,49 @@ export function getOnboardingHref(role: SystemRole) {
 
 export function getProductHomeHref() {
   return "/pulse";
+}
+
+export function getWorkspaceContext(user: CurrentUser): WorkspaceContext {
+  if (user.systemRole === "CREATOR") {
+    const source =
+      trimOptional(user.creatorProfile?.profileSlug) ||
+      trimOptional(user.username) ||
+      `${user.firstName} ${user.lastName}`;
+    const slug = slugify(source) || "creator-workspace";
+    const name = `${user.firstName} ${user.lastName} workspace`;
+
+    return {
+      name,
+      slug,
+      href: `/workspace/${slug}`,
+      isPersonal: true,
+    };
+  }
+
+  const ownedWorkspace = getOwnedWorkspace(user, user.systemRole);
+  const organizationName =
+    user.systemRole === "BRAND"
+      ? user.brandProfile?.companyName
+      : user.agencyProfile?.agencyName;
+  const fallbackName =
+    ownedWorkspace?.name ||
+    organizationName ||
+    `${user.firstName} ${user.lastName} workspace`;
+  const fallbackSlug =
+    ownedWorkspace?.slug ||
+    slugify(fallbackName) ||
+    (user.systemRole === "BRAND" ? "brand-workspace" : "agency-workspace");
+
+  return {
+    name: fallbackName,
+    slug: fallbackSlug,
+    href: `/workspace/${fallbackSlug}`,
+    isPersonal: false,
+  };
+}
+
+export function getWorkspaceHref(user: CurrentUser) {
+  return getWorkspaceContext(user).href;
 }
 
 export function hasCompletedOnboarding(user: CurrentUser, role: SystemRole) {

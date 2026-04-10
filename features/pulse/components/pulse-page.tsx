@@ -23,7 +23,11 @@ import {
 import { Button } from "@/components/ui/button";
 import { ApiError, fetchCurrentUser } from "@/features/auth/api";
 import { clearAuthSession, getAuthSession } from "@/features/auth/storage";
-import { hasCompletedOnboarding, getOnboardingHref } from "@/features/auth/utils";
+import {
+  getOnboardingHref,
+  getWorkspaceHref,
+  hasCompletedOnboarding,
+} from "@/features/auth/utils";
 import { buildPulseExperience, pulseModes, type PulseCard, type PulseMode } from "@/features/pulse/data";
 import type { AuthSession, CurrentUser } from "@/features/auth/types";
 import { cn } from "@/lib/utils";
@@ -34,13 +38,6 @@ type PulseState =
   | { status: "unauthenticated" }
   | { status: "error"; message: string }
   | { status: "ready"; session: AuthSession; user: CurrentUser };
-
-const dockItems = [
-  { label: "Pulse", href: "/pulse", active: true },
-  { label: "Discover", href: "/discover", active: false },
-  { label: "Campaigns", href: "/campaigns", active: false },
-  { label: "Inbox", href: "/pulse", active: false },
-] as const;
 
 const toneClasses = {
   cyan: {
@@ -188,16 +185,25 @@ function PreviewCard({
 function PulseDock({
   identity,
   supportLabel,
+  workspaceHref,
   query,
   onQueryChange,
   onSignOut,
 }: {
   identity: string;
   supportLabel: string;
+  workspaceHref: string;
   query: string;
   onQueryChange: (value: string) => void;
   onSignOut: () => void;
 }) {
+  const dockItems = [
+    { label: "Pulse", href: "/pulse", active: true },
+    { label: "Discover", href: "/discover", active: false },
+    { label: "Campaigns", href: "/campaigns", active: false },
+    { label: "Workspace", href: workspaceHref, active: false },
+  ] as const;
+
   return (
     <header className="sticky top-4 z-30">
       <div className="rounded-[2rem] border border-white/10 bg-[rgba(7,19,32,0.82)] px-4 py-3 shadow-[0_30px_80px_rgba(2,6,23,0.34)] backdrop-blur-2xl sm:px-5">
@@ -532,6 +538,7 @@ export function PulsePage() {
         <PulseDock
           identity={experience.identityLabel}
           supportLabel={experience.supportLabel}
+          workspaceHref={getWorkspaceHref(state.user)}
           query={query}
           onQueryChange={setQuery}
           onSignOut={() => {
