@@ -24,9 +24,9 @@ export async function generateMetadata({
   const { username } = await params;
 
   return {
-    title: `${formatDisplayName(username)} | Creator Identity | Fosstar`,
+    title: `${formatDisplayName(username)} | Creator Identity | Tierloom`,
     description:
-      "Public creator identity page for trust signals, proof blocks, niches, formats, and collaboration readiness on Fosstar.",
+      "Public creator identity page for trust signals, proof blocks, niches, formats, and collaboration readiness on Tierloom.",
   };
 }
 

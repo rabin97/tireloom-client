@@ -1,14 +1,14 @@
-# Fosstar Client Architecture and Product Context
+# Tierloom Client Architecture and Product Context
 
 ## Why This Document Exists
 
-This document gives the frontend team, designers, and product collaborators a shared understanding of what Fosstar is meant to become.
+This document gives the frontend team, designers, and product collaborators a shared understanding of what Tierloom is meant to become.
 
 The backend Prisma schema is already rich and opinionated. That means the client should not be designed like a generic influencer marketplace or a simple dashboard app. The schema describes a much more ambitious product:
 
-> Fosstar is an identity-first creator platform where trust, reputation, and career progression sit at the center, and marketplace workflows are built on top of that foundation.
+> Tierloom is an identity-first creator platform where trust, reputation, and career progression sit at the center, and marketplace workflows are built on top of that foundation.
 
-This makes Fosstar closer to LinkedIn for creators than to a plain campaign board.
+This makes Tierloom closer to LinkedIn for creators than to a plain campaign board.
 
 ## Source of Truth
 
@@ -22,12 +22,12 @@ When there is any uncertainty about product direction, use these backend files a
 One important note:
 
 - some older backend comments and modules still use legacy naming like `Collabr` or `influencer`
-- the current product identity in this workspace is `Fosstar`
+- the current product identity in this workspace is `Tierloom`
 - the canonical creator entity in the schema is `CreatorProfile`
 
 ## Product Summary
 
-Fosstar combines four products into one connected platform:
+Tierloom combines four products into one connected platform:
 
 1. a professional identity network for creators
 2. a trust and verification system for creator reputation
@@ -40,9 +40,9 @@ The core product belief is:
 - campaigns are important, but they are not the only source of value
 - strong creator identity should exist even before the first paid collaboration
 
-## What Fosstar Is Not
+## What Tierloom Is Not
 
-Fosstar should not be treated as:
+Tierloom should not be treated as:
 
 - just an influencer listing board
 - just a CRM for brands
@@ -71,7 +71,7 @@ If we design the client correctly, every major screen should reinforce one of th
 
 ### Creator
 
-Creators use Fosstar to:
+Creators use Tierloom to:
 
 - build a public professional profile
 - verify social accounts and audience quality
@@ -82,7 +82,7 @@ Creators use Fosstar to:
 
 ### Brand
 
-Brands use Fosstar to:
+Brands use Tierloom to:
 
 - create a verified company presence
 - run campaigns and target specific creator segments
@@ -92,7 +92,7 @@ Brands use Fosstar to:
 
 ### Agency
 
-Agencies use Fosstar to:
+Agencies use Tierloom to:
 
 - represent creators
 - manage brand relationships
@@ -266,7 +266,7 @@ Main models:
 
 What this means for the client:
 
-- Fosstar is a network, not only a marketplace
+- Tierloom is a network, not only a marketplace
 - profile views, follows, direct messaging, and saved entities all support long-term relationships
 
 ### 9. Billing and Plan Enforcement
@@ -713,7 +713,7 @@ Ship:
 
 ## Final Positioning Statement
 
-If we execute this well, Fosstar becomes:
+If we execute this well, Tierloom becomes:
 
 > a professional identity and collaboration platform for the creator economy, where trust, reputation, and operational execution are all connected in one system
 

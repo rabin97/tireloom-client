@@ -25,9 +25,9 @@ export async function generateMetadata({
   const normalizedSlug = slug.toLowerCase();
 
   return {
-    title: `${formatWorkspaceTitle(normalizedSlug)} | Workspace | Fosstar`,
+    title: `${formatWorkspaceTitle(normalizedSlug)} | Workspace | Tierloom`,
     description:
-      "Role-aware creator, brand, and agency workspace overview for operations, ownership, approvals, and trust signals on Fosstar.",
+      "Role-aware creator, brand, and agency workspace overview for operations, ownership, approvals, and trust signals on Tierloom.",
   };
 }
 

@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
+import { ModeToggle } from "@/components/mode-toggle";
 import type { LucideIcon } from "lucide-react";
 import {
   ArrowRight,
@@ -157,7 +158,7 @@ const workflowSteps = [
 const testimonials = [
   {
     quote:
-      "We needed creator profiles, campaign workflow, payments, and analytics in one product story. Fosstar finally makes that feel like one system instead of seven tools taped together.",
+      "We needed creator profiles, campaign workflow, payments, and analytics in one product story. Tierloom finally makes that feel like one system instead of seven tools taped together.",
     name: "Anika Rao",
     role: "Growth Lead, creator marketplace pilot",
   },
@@ -195,9 +196,9 @@ const reviewCards = [
 
 const faqs = [
   {
-    question: "Who is Fosstar built for?",
+    question: "Who is Tierloom built for?",
     answer:
-      "Fosstar fits creator networks, brands, agencies, and operators who want more than a directory. It is designed for teams that need identity, trust, campaigns, collaboration, payments, and reporting to work together.",
+      "Tierloom fits creator networks, brands, agencies, and operators who want more than a directory. It is designed for teams that need identity, trust, campaigns, collaboration, payments, and reporting to work together.",
   },
   {
     question: "Can the platform support both creators and B2B workspaces?",
@@ -288,7 +289,7 @@ export default function Home() {
             </div>
             <div>
               <p className="font-heading text-lg font-semibold tracking-tight">
-                Fosstar
+                Tierloom
               </p>
               <p className="text-xs text-slate-400">
                 creator commerce platform
@@ -309,6 +310,7 @@ export default function Home() {
           </nav>
 
           <div className="hidden items-center gap-3 sm:flex">
+            <ModeToggle />
             <Button
               asChild
               variant="ghost"
@@ -343,7 +345,7 @@ export default function Home() {
                     Launch a creator commerce platform that feels trusted on day one.
                   </h1>
                   <p className="max-w-2xl text-lg leading-8 text-slate-200 sm:text-xl">
-                    Fosstar brings together creator profiles, verification, workspaces,
+                    Tierloom brings together creator profiles, verification, workspaces,
                     campaigns, deals, messaging, payments, and reporting so brands,
                     agencies, and creators can operate in one system.
                   </p>
@@ -499,7 +501,7 @@ export default function Home() {
                   Built for creator ecosystems
                 </p>
                 <p className="mt-2 max-w-3xl text-base leading-7 text-slate-600">
-                  Fosstar is designed for brands, agencies, creator networks, and
+                  Tierloom is designed for brands, agencies, creator networks, and
                   marketplace operators who need trust, collaboration, and revenue
                   operations to coexist in one platform.
                 </p>
@@ -805,7 +807,7 @@ export default function Home() {
                   Ready to launch
                 </p>
                 <h2 className="font-heading mt-4 text-4xl font-semibold tracking-[-0.03em] sm:text-5xl">
-                  Turn Fosstar into the marketing page your platform deserves.
+                  Turn Tierloom into the marketing page your platform deserves.
                 </h2>
                 <p className="mt-4 text-base leading-7 text-slate-300 sm:text-lg">
                   Position your product around trust, creator identity, collaborative
@@ -820,7 +822,7 @@ export default function Home() {
                   size="lg"
                   className="h-12 rounded-full bg-white px-6 text-base font-semibold text-slate-950 hover:bg-slate-100"
                 >
-                  <a href="mailto:hello@fosstar.io">
+                  <a href="mailto:hello@tierloom.io">
                     Book a walkthrough
                     <ArrowRight className="size-4" />
                   </a>
@@ -840,7 +842,7 @@ export default function Home() {
           <footer className="flex flex-col gap-6 px-1 pb-4 pt-10 text-sm text-slate-500 md:flex-row md:items-center md:justify-between">
             <div>
               <p className="font-heading text-lg font-semibold text-slate-900">
-                Fosstar
+                Tierloom
               </p>
               <p className="mt-1">
                 Creator commerce infrastructure for modern networks, brands, and agencies.

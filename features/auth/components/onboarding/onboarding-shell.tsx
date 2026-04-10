@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { ModeToggle } from "@/components/mode-toggle";
 
 import { Stepper } from "@/features/auth/components/auth-form-primitives";
 import { formatEnumLabel } from "@/features/auth/utils";
@@ -39,7 +40,7 @@ export function OnboardingShell({
             </div>
             <div>
               <p className="font-heading text-xl font-semibold tracking-tight text-white">
-                Fosstar
+                Tierloom
               </p>
               <p className="text-xs tracking-[0.08em] text-slate-400">
                 role-based onboarding
@@ -48,6 +49,7 @@ export function OnboardingShell({
           </Link>
 
           <div className="hidden items-center gap-3 sm:flex">
+            <ModeToggle />
             <span className="rounded-full border border-cyan-300/20 bg-cyan-300/10 px-4 py-2 text-sm text-cyan-50">
               {formatEnumLabel(role)}
             </span>

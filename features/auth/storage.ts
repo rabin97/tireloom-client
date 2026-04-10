@@ -1,6 +1,6 @@
 import type { AuthSession } from "@/features/auth/types";
 
-const AUTH_STORAGE_KEY = "fosstar.auth.session";
+const AUTH_STORAGE_KEY = "tierloom.auth.session";
 
 export function getAuthSession() {
   if (typeof window === "undefined") {

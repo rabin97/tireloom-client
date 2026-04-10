@@ -1,6 +1,6 @@
 import type { CreatorWorkSampleValues } from "@/features/profile/schemas";
 
-const SHOWCASE_STORAGE_PREFIX = "fosstar.creator.showcase";
+const SHOWCASE_STORAGE_PREFIX = "tierloom.creator.showcase";
 
 export type CreatorWorkSample = CreatorWorkSampleValues & {
   id: string;

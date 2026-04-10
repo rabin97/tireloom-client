@@ -1,6 +1,6 @@
-# Fosstar Client
+# Tierloom Client
 
-Frontend workspace for Fosstar, an identity-first creator platform built on top of a NestJS and Prisma backend.
+Frontend workspace for Tierloom, an identity-first creator platform built on top of a NestJS and Prisma backend.
 
 ## Start Here
 
@@ -11,7 +11,7 @@ If you want product and system context before touching UI or routes, read:
 
 That document explains:
 
-- what Fosstar is trying to become
+- what Tierloom is trying to become
 - how the backend schema is structured
 - what each actor needs
 - what major product surfaces we should build

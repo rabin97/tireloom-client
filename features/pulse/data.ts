@@ -469,7 +469,7 @@ function buildAgencyExperience(user: CurrentUser): PulseExperience {
         id: "agency-5",
         eyebrow: "Relationship proof",
         title: "A brand renewed because the agency pod cut revision friction in half.",
-        body: "Proof in Fosstar should capture operational excellence, not only public-facing audience numbers.",
+        body: "Proof in Tierloom should capture operational excellence, not only public-facing audience numbers.",
         metric: "Renewal likely",
         chips: ["Revisions", "Renewal", "Client trust"],
         kind: "proof",

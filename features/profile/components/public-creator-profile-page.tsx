@@ -22,6 +22,7 @@ import {
   type PublicCreatorProfile,
 } from "@/features/profile/data";
 import { cn } from "@/lib/utils";
+import { ModeToggle } from "@/components/mode-toggle";
 
 const toneClasses = {
   cyan: "border-cyan-300/18 bg-cyan-300/10 text-cyan-50",
@@ -112,7 +113,7 @@ export function PublicCreatorProfilePage({
                 </div>
                 <div>
                   <p className="font-heading text-xl font-semibold tracking-tight text-white">
-                    Fosstar
+                    Tierloom
                   </p>
                   <p className="text-xs tracking-[0.08em] text-slate-400">
                     public creator identity
@@ -133,6 +134,7 @@ export function PublicCreatorProfilePage({
             </div>
 
             <div className="flex flex-wrap items-center gap-3">
+              <ModeToggle />
               {sessionBackedForThisProfile ? (
                 <Button
                   asChild

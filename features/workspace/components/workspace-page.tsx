@@ -36,6 +36,7 @@ import {
   type WorkspaceMode,
 } from "@/features/workspace/data";
 import { cn } from "@/lib/utils";
+import { ModeToggle } from "@/components/mode-toggle";
 
 type WorkspaceState =
   | { status: "loading" }
@@ -194,7 +195,7 @@ function WorkspaceDock({
               </div>
               <div>
                 <p className="font-heading text-xl font-semibold tracking-tight text-white">
-                  Fosstar
+                  Tierloom
                 </p>
                 <p className="text-xs tracking-[0.08em] text-slate-400">
                   workspace overview
@@ -241,6 +242,7 @@ function WorkspaceDock({
               </div>
 
               <div className="flex items-center gap-2">
+                <ModeToggle />
                 <Button
                   size="icon"
                   variant="ghost"

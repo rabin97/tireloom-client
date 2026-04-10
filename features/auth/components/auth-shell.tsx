@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { ModeToggle } from "@/components/mode-toggle";
 
 type AuthShellProps = {
   eyebrow: string;
@@ -42,7 +43,7 @@ export function AuthShell({
             </div>
             <div>
               <p className="font-heading text-xl font-semibold tracking-tight text-white">
-                Fosstar
+                Tierloom
               </p>
               <p className="text-xs tracking-[0.08em] text-slate-400">
                 creator commerce platform
@@ -69,6 +70,7 @@ export function AuthShell({
             >
               Register
             </Link>
+            <ModeToggle />
           </nav>
         </header>
 

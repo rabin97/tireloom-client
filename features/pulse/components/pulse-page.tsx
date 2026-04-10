@@ -31,6 +31,7 @@ import {
 import { buildPulseExperience, pulseModes, type PulseCard, type PulseMode } from "@/features/pulse/data";
 import type { AuthSession, CurrentUser } from "@/features/auth/types";
 import { cn } from "@/lib/utils";
+import { ModeToggle } from "@/components/mode-toggle";
 
 type PulseState =
   | { status: "loading" }
@@ -215,7 +216,7 @@ function PulseDock({
               </div>
               <div>
                 <p className="font-heading text-xl font-semibold tracking-tight text-white">
-                  Fosstar
+                  Tierloom
                 </p>
                 <p className="text-xs tracking-[0.08em] text-slate-400">
                   pulse product home
@@ -262,6 +263,7 @@ function PulseDock({
               </div>
 
               <div className="flex items-center gap-2">
+                <ModeToggle />
                 <Button
                   asChild
                   size="sm"

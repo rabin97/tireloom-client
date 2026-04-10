@@ -1,4 +1,4 @@
-# Fosstar Product Execution Plan
+# Tierloom Product Execution Plan
 
 ## Why This Document Exists
 
@@ -16,7 +16,7 @@ This document should be used together with:
 
 - [architecture.md](./architecture.md)
 
-`architecture.md` explains what Fosstar is.
+`architecture.md` explains what Tierloom is.
 
 This file explains how we should build it.
 
@@ -28,7 +28,7 @@ The public root route should remain the marketing page for now.
 
 Why:
 
-- Fosstar still needs a strong public entry point
+- Tierloom still needs a strong public entry point
 - the platform needs positioning, SEO, and a shareable story
 - brands, creators, agencies, investors, and collaborators need a clean public landing surface
 - the app already has a meaningful product story beyond a social feed
@@ -64,13 +64,13 @@ Recommended name:
 
 Why `Pulse` fits better:
 
-- Fosstar is not a casual social network
+- Tierloom is not a casual social network
 - the product stream includes trust signals, opportunity signals, profile momentum, and collaboration updates
 - `Pulse` feels more like the live heartbeat of a professional creator network
 
 ## Product Home Philosophy
 
-The Fosstar home should feel like:
+The Tierloom home should feel like:
 
 - an open professional network plaza
 - a living identity graph
@@ -122,7 +122,7 @@ Conceptually:
 
 The top dock should include:
 
-- Fosstar mark
+- Tierloom mark
 - global search
 - create action
 - inbox
@@ -561,7 +561,7 @@ Build long-term collaboration context from saved profiles, notes, conversations,
 
 ## Final Recommendation
 
-The strongest architecture for Fosstar right now is:
+The strongest architecture for Tierloom right now is:
 
 - keep `/` as marketing
 - make `/pulse` the app home

@@ -61,6 +61,7 @@ import {
   toAgencyPayload,
 } from "@/features/auth/utils";
 import { cn } from "@/lib/utils";
+import { ModeToggle } from "@/components/mode-toggle";
 
 type StudioState =
   | { status: "loading" }
@@ -527,7 +528,7 @@ function AgencyProfileStudioWorkspace({
                 </div>
                 <div>
                   <p className="font-heading text-xl font-semibold tracking-tight text-white">
-                    Fosstar
+                    Tierloom
                   </p>
                   <p className="text-xs tracking-[0.08em] text-slate-400">
                     agency profile studio
@@ -548,6 +549,7 @@ function AgencyProfileStudioWorkspace({
             </div>
 
             <div className="flex flex-wrap items-center gap-3">
+              <ModeToggle />
               <Button
                 asChild
                 variant="ghost"

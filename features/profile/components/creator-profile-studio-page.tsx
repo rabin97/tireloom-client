@@ -72,6 +72,7 @@ import {
   type CreatorWorkSample,
 } from "@/features/profile/storage";
 import { cn } from "@/lib/utils";
+import { ModeToggle } from "@/components/mode-toggle";
 
 type StudioState =
   | { status: "loading" }
@@ -501,7 +502,7 @@ function CreatorProfileStudioWorkspace({
                 </div>
                 <div>
                   <p className="font-heading text-xl font-semibold tracking-tight text-white">
-                    Fosstar
+                    Tierloom
                   </p>
                   <p className="text-xs tracking-[0.08em] text-slate-400">
                     creator profile studio
@@ -524,6 +525,7 @@ function CreatorProfileStudioWorkspace({
             </div>
 
             <div className="flex flex-wrap items-center gap-3">
+              <ModeToggle />
               <Button
                 asChild
                 variant="ghost"
@@ -1166,7 +1168,7 @@ function CreatorProfileStudioWorkspace({
                         >
                           <AuthInput
                             {...workSampleForm.register("client")}
-                            placeholder="Fosstar Labs"
+                            placeholder="Tierloom Labs"
                             error={Boolean(workSampleForm.formState.errors.client)}
                           />
                         </Field>

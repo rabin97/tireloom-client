@@ -36,6 +36,7 @@ import {
 } from "@/features/campaigns/data";
 import type { AuthSession, CurrentUser } from "@/features/auth/types";
 import { cn } from "@/lib/utils";
+import { ModeToggle } from "@/components/mode-toggle";
 
 type CampaignsState =
   | { status: "loading" }
@@ -180,7 +181,7 @@ function CampaignDock({
               </div>
               <div>
                 <p className="font-heading text-xl font-semibold tracking-tight text-white">
-                  Fosstar
+                  Tierloom
                 </p>
                 <p className="text-xs tracking-[0.08em] text-slate-400">
                   campaigns command center
@@ -227,6 +228,7 @@ function CampaignDock({
               </div>
 
               <div className="flex items-center gap-2">
+                <ModeToggle />
                 <Button
                   size="icon"
                   variant="ghost"
@@ -688,7 +690,7 @@ export function CampaignsPage() {
                   Campaigns should stay connected to identity, proof, and deal flow.
                 </h2>
                 <p className="max-w-2xl text-sm leading-7 text-slate-300">
-                  Fosstar’s campaign surface is strongest when it remembers what the
+                  Tierloom’s campaign surface is strongest when it remembers what the
                   backend already models: invites, applications, deals, deliverables,
                   revisions, payments, and reports all feed each other. This page is
                   designed to keep that chain legible.

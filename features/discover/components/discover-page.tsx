@@ -48,6 +48,7 @@ import {
 } from "@/features/discover/data";
 import type { AuthSession, CurrentUser, SystemRole } from "@/features/auth/types";
 import { cn } from "@/lib/utils";
+import { ModeToggle } from "@/components/mode-toggle";
 
 type DiscoverState =
   | { status: "loading" }
@@ -312,7 +313,7 @@ function DiscoverDock({
               </div>
               <div>
                 <p className="font-heading text-xl font-semibold tracking-tight text-white">
-                  Fosstar
+                  Tierloom
                 </p>
                 <p className="text-xs tracking-[0.08em] text-slate-400">
                   discovery network
@@ -359,6 +360,7 @@ function DiscoverDock({
               </div>
 
               <div className="flex items-center gap-2">
+                <ModeToggle />
                 <Button
                   size="icon"
                   variant="ghost"

@@ -3,9 +3,9 @@ import type { Metadata } from "next";
 import { CampaignsPage } from "@/features/campaigns/components/campaigns-page";
 
 export const metadata: Metadata = {
-  title: "Campaigns | Fosstar",
+  title: "Campaigns | Tierloom",
   description:
-    "Authenticated campaign command center for creators, brands, and agencies on Fosstar.",
+    "Authenticated campaign command center for creators, brands, and agencies on Tierloom.",
 };
 
 export default function CampaignsRoute() {

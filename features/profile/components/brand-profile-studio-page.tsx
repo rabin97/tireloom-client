@@ -63,6 +63,7 @@ import {
   toBrandPayload,
 } from "@/features/auth/utils";
 import { cn } from "@/lib/utils";
+import { ModeToggle } from "@/components/mode-toggle";
 
 type StudioState =
   | { status: "loading" }
@@ -572,7 +573,7 @@ function BrandProfileStudioWorkspace({
                 </div>
                 <div>
                   <p className="font-heading text-xl font-semibold tracking-tight text-white">
-                    Fosstar
+                    Tierloom
                   </p>
                   <p className="text-xs tracking-[0.08em] text-slate-400">
                     brand profile studio
@@ -593,6 +594,7 @@ function BrandProfileStudioWorkspace({
             </div>
 
             <div className="flex flex-wrap items-center gap-3">
+              <ModeToggle />
               <Button
                 asChild
                 variant="ghost"
@@ -749,7 +751,7 @@ function BrandProfileStudioWorkspace({
                   >
                     <AuthInput
                       {...form.register("companyName")}
-                      placeholder="Fosstar Labs"
+                      placeholder="Tierloom Labs"
                       error={Boolean(form.formState.errors.companyName)}
                     />
                   </Field>
@@ -1045,7 +1047,7 @@ function BrandProfileStudioWorkspace({
                   >
                     <AuthInput
                       {...form.register("workspaceName")}
-                      placeholder="Fosstar brand team"
+                      placeholder="Tierloom brand team"
                       error={Boolean(form.formState.errors.workspaceName)}
                     />
                   </Field>
@@ -1058,7 +1060,7 @@ function BrandProfileStudioWorkspace({
                   >
                     <AuthInput
                       {...form.register("workspaceSlug")}
-                      placeholder="fosstar-brand-team"
+                      placeholder="tierloom-brand-team"
                       error={Boolean(form.formState.errors.workspaceSlug)}
                       onChange={(event) => {
                         setSlugEdited(true);

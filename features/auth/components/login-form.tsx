@@ -206,7 +206,7 @@ export function LoginForm({
       </form>
 
       <p className="text-sm text-slate-600">
-        New to Fosstar?{" "}
+        New to Tierloom?{" "}
         <Link className="font-semibold text-slate-950" href="/register">
           Create an account
         </Link>

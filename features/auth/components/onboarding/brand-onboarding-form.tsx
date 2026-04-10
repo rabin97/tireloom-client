@@ -248,7 +248,7 @@ export function BrandOnboardingForm({
                 >
                   <AuthInput
                     {...form.register("companyName")}
-                    placeholder="Fosstar Labs"
+                    placeholder="Tierloom Labs"
                     error={Boolean(form.formState.errors.companyName)}
                   />
                 </Field>
@@ -466,7 +466,7 @@ export function BrandOnboardingForm({
                 >
                   <AuthInput
                     {...form.register("workspaceName")}
-                    placeholder="Fosstar Team"
+                    placeholder="Tierloom Team"
                     error={Boolean(form.formState.errors.workspaceName)}
                   />
                 </Field>
@@ -486,7 +486,7 @@ export function BrandOnboardingForm({
                         shouldValidate: true,
                       });
                     }}
-                    placeholder="fosstar-team"
+                    placeholder="tierloom-team"
                     error={Boolean(form.formState.errors.workspaceSlug)}
                   />
                 </Field>
