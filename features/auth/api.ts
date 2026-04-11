@@ -96,7 +96,6 @@ export function registerUser(payload: {
 export function signIn(payload: {
   email: string;
   password: string;
-  role: string;
 }) {
   return request<AuthSession>("/auth/sign-in", {
     method: "POST",

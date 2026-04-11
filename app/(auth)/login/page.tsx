@@ -1,49 +1,43 @@
 import { AuthShell } from "@/features/auth/components/auth-shell";
 import { LoginForm } from "@/features/auth/components/login-form";
-import { isSystemRole } from "@/features/auth/utils";
 
 type LoginPageProps = {
   searchParams: Promise<{
     email?: string;
-    role?: string;
   }>;
 };
 
 export default async function LoginPage({ searchParams }: LoginPageProps) {
   const params = await searchParams;
-  const roleParam = params.role?.toUpperCase();
-  const initialRole =
-    roleParam && isSystemRole(roleParam) ? roleParam : "CREATOR";
 
   return (
     <AuthShell
-      eyebrow="Login"
-      title="Open the right session for the right role."
-      description="Because the backend validates sign-in against `systemRole`, this login flow makes role context explicit. That keeps onboarding, permissions, and workspace behavior aligned from the first request."
+      eyebrow="Welcome back"
+      title="Sign in once and we will reopen the right Tierloom workflow automatically."
+      description="This sign-in is built for real creators, brands, and agencies, but the role no longer has to be chosen here. Enter your email and password, and Tierloom will resolve the correct account context from the backend before routing you into the right next step."
       highlights={[
         {
-          label: "Role-matched",
-          body: "The selected role is checked against the account before the session is issued.",
+          label: "Backend-resolved access",
+          body: "We identify the correct account role after sign-in, so the page stays simpler while routing stays accurate.",
         },
         {
-          label: "Profile-aware",
-          body: "After sign-in, we inspect profile completion and route unfinished accounts straight into onboarding.",
+          label: "Smooth continuation",
+          body: "If onboarding is still in progress, we resume it automatically instead of asking you to figure out the next screen yourself.",
         },
         {
-          label: "Clean handoff",
-          body: "No guesswork about whether the next screen should be discovery, workspace setup, or creator onboarding.",
+          label: "Cleaner sign-in UX",
+          body: "No role selection, less scrolling, and a faster path back into creator, brand, or agency work.",
         },
       ]}
       footer={
         <p>
-          This is designed around the actual backend auth flow, not a generic
-          email-password screen copied from a starter template.
+          If you just created your account, sign in here and we will resume the
+          right onboarding flow automatically.
         </p>
       }
     >
       <LoginForm
         initialEmail={params.email ?? ""}
-        initialRole={initialRole}
         showResumeNotice={Boolean(params.email)}
       />
     </AuthShell>

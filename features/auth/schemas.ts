@@ -92,7 +92,6 @@ export const registerSchema = z
   });
 
 export const loginSchema = z.object({
-  role: z.enum(SYSTEM_ROLES),
   email: z.string().trim().email("Enter a valid email address."),
   password: z.string().min(1, "Password is required."),
 });

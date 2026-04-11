@@ -1,7 +1,6 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Building2, Sparkles, Users } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { startTransition, useState } from "react";
@@ -14,9 +13,8 @@ import {
   Field,
   FormSection,
   FormNotice,
-  OptionCards,
 } from "@/features/auth/components/auth-form-primitives";
-import { ROLE_OPTIONS } from "@/features/auth/constants";
+import { AuthRoleExperiencePanel } from "@/features/auth/components/auth-role-experience-panel";
 import {
   type RegisterFormValues,
   registerSchema,
@@ -24,11 +22,45 @@ import {
 import { setAuthSession } from "@/features/auth/storage";
 import { getOnboardingHref } from "@/features/auth/utils";
 
-const roleIcons = {
-  CREATOR: Sparkles,
-  BRAND: Building2,
-  AGENCY: Users,
-} as const;
+const registerRoleCopy: Record<
+  RegisterFormValues["role"],
+  {
+    railDescription: string;
+    summaryDescription: string;
+    outcomes: [string, string, string];
+  }
+> = {
+  CREATOR: {
+    railDescription: "Creator profile, proof, and commercial setup",
+    summaryDescription:
+      "We create your account, sign you in, and start creator onboarding with profile, niche, and commercial setup aligned from the first step.",
+    outcomes: [
+      "creator profile fields open first",
+      "proof and positioning start in the right flow",
+      "your onboarding path stays creator-specific end to end",
+    ],
+  },
+  BRAND: {
+    railDescription: "Company identity, targeting, and workspace setup",
+    summaryDescription:
+      "We create the base account, sign you in, and route you into brand onboarding so company, targeting, and workspace setup begin in one motion.",
+    outcomes: [
+      "company and campaign context start together",
+      "brand targeting questions open immediately",
+      "workspace setup follows brand operations from day one",
+    ],
+  },
+  AGENCY: {
+    railDescription: "Services, clients, talent, and workspace setup",
+    summaryDescription:
+      "We create the account, sign you in, and launch agency onboarding so service visibility, delivery setup, and workspace structure stay aligned.",
+    outcomes: [
+      "agency-specific onboarding opens immediately",
+      "service and relationship setup start in the right lane",
+      "workspace context is shaped for client and talent ops",
+    ],
+  },
+};
 
 export function RegisterForm() {
   const router = useRouter();
@@ -52,8 +84,7 @@ export function RegisterForm() {
     control: form.control,
     name: "role",
   });
-  const selectedRoleOption =
-    ROLE_OPTIONS.find((option) => option.value === selectedRole) ?? ROLE_OPTIONS[0];
+  const selectedRoleValue = (selectedRole ?? "CREATOR") as RegisterFormValues["role"];
 
   async function onSubmit(values: RegisterFormValues) {
     setSubmissionError(null);
@@ -94,7 +125,6 @@ export function RegisterForm() {
       const session = await signIn({
         email: values.email,
         password: values.password,
-        role: values.role,
       });
 
       setAuthSession(session);
@@ -105,17 +135,13 @@ export function RegisterForm() {
     } catch (error) {
       if (error instanceof ApiError) {
         startTransition(() => {
-          router.push(
-            `/login?email=${encodeURIComponent(values.email)}&role=${encodeURIComponent(values.role)}`,
-          );
+          router.push(`/login?email=${encodeURIComponent(values.email)}`);
         });
         return;
       }
 
       startTransition(() => {
-        router.push(
-          `/login?email=${encodeURIComponent(values.email)}&role=${encodeURIComponent(values.role)}`,
-        );
+        router.push(`/login?email=${encodeURIComponent(values.email)}`);
       });
     }
   }
@@ -145,46 +171,23 @@ export function RegisterForm() {
       ) : null}
 
       <form className="space-y-5" onSubmit={form.handleSubmit(onSubmit)}>
-        <FormSection
-          title="Role lens"
-          description="Pick the operating context now so the backend can create the right user role and route you into the correct profile onboarding."
-        >
-          <Field
-            label="I am joining as"
-            hint="This sets the system role used by registration and the onboarding flow that follows."
-            error={form.formState.errors.role?.message}
-          >
-            <OptionCards
-              columns="three"
-              value={selectedRole}
-              onChange={(nextValue) =>
-                form.setValue("role", nextValue as RegisterFormValues["role"], {
-                  shouldDirty: true,
-                  shouldValidate: true,
-                })
-              }
-              options={ROLE_OPTIONS.map((option) => ({
-                value: option.value,
-                label: option.shortLabel,
-                description: option.description,
-                icon: roleIcons[option.value],
-                accent: option.accent,
-              }))}
-            />
-          </Field>
-
-          <div className="mt-4 rounded-[1.5rem] border border-slate-900/8 bg-slate-950 px-4 py-4 text-white shadow-[0_18px_40px_rgba(15,23,42,0.12)]">
-            <p className="text-[0.7rem] font-semibold uppercase tracking-[0.22em] text-cyan-200/80">
-              Selected path
-            </p>
-            <p className="font-heading mt-2 text-2xl font-semibold">
-              {selectedRoleOption.title}
-            </p>
-            <p className="mt-2 text-sm leading-6 text-slate-600 dark:text-slate-300">
-              {selectedRoleOption.description}
-            </p>
-          </div>
-        </FormSection>
+        <AuthRoleExperiencePanel
+          value={selectedRoleValue}
+          onChange={(nextValue) =>
+            form.setValue("role", nextValue, {
+              shouldDirty: true,
+              shouldValidate: true,
+            })
+          }
+          error={form.formState.errors.role?.message}
+          disabled={form.formState.isSubmitting}
+          sectionEyebrow="Access mode"
+          sectionDescription="Choose the operating role this account should start with so the backend can create the right user role and launch the correct onboarding flow."
+          fieldLabel="Join Tierloom as"
+          fieldHint="This role shapes the onboarding questions, profile contract, and workspace path that follow."
+          summaryEyebrow="What happens after signup"
+          copyByRole={registerRoleCopy}
+        />
 
         <FormSection
           title="Base identity"

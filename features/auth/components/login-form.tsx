@@ -1,85 +1,86 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Building2, Sparkles, Users } from "lucide-react";
+import {
+  ArrowRight,
+  Eye,
+  EyeOff,
+  LoaderCircle,
+  Mail,
+  ShieldCheck,
+} from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { startTransition, useState } from "react";
-import { useForm, useWatch } from "react-hook-form";
+import { useEffect, useState, useTransition } from "react";
+import { useForm } from "react-hook-form";
 
 import { Button } from "@/components/ui/button";
 import { ApiError, fetchCurrentUser, signIn } from "@/features/auth/api";
 import {
   AuthInput,
   Field,
-  FormSection,
   FormNotice,
-  OptionCards,
 } from "@/features/auth/components/auth-form-primitives";
-import { ROLE_OPTIONS } from "@/features/auth/constants";
 import { type LoginFormValues, loginSchema } from "@/features/auth/schemas";
 import { setAuthSession } from "@/features/auth/storage";
 import { resolvePostSignInHref } from "@/features/auth/utils";
 
-const roleIcons = {
-  CREATOR: Sparkles,
-  BRAND: Building2,
-  AGENCY: Users,
-} as const;
-
 export function LoginForm({
   initialEmail = "",
-  initialRole = "CREATOR",
   showResumeNotice = false,
 }: {
   initialEmail?: string;
-  initialRole?: LoginFormValues["role"];
   showResumeNotice?: boolean;
 }) {
   const router = useRouter();
   const [submissionError, setSubmissionError] = useState<string | null>(null);
+  const [showPassword, setShowPassword] = useState(false);
+  const [statusMessage, setStatusMessage] = useState("");
+  const [isRouting, startRouteTransition] = useTransition();
 
   const form = useForm<LoginFormValues>({
     resolver: zodResolver(loginSchema as never),
     defaultValues: {
-      role: initialRole,
       email: initialEmail,
       password: "",
     },
   });
 
-  const selectedRole = useWatch({
-    control: form.control,
-    name: "role",
-  });
-  const selectedRoleOption =
-    ROLE_OPTIONS.find((option) => option.value === selectedRole) ?? ROLE_OPTIONS[0];
+  const isBusy = form.formState.isSubmitting || isRouting;
+
+  useEffect(() => {
+    router.prefetch("/register");
+    router.prefetch("/pulse");
+  }, [router]);
 
   async function onSubmit(values: LoginFormValues) {
     setSubmissionError(null);
+    setStatusMessage("Checking your credentials and loading your account.");
 
     try {
       const session = await signIn({
         email: values.email,
         password: values.password,
-        role: values.role,
       });
 
       setAuthSession(session);
       const user = await fetchCurrentUser(session.accessToken);
+      const nextHref = resolvePostSignInHref(user);
 
-      startTransition(() => {
-        router.push(resolvePostSignInHref(user));
+      router.prefetch(nextHref);
+      setStatusMessage("Signed in. Opening your Tierloom workspace.");
+
+      startRouteTransition(() => {
+        router.replace(nextHref);
       });
     } catch (error) {
       if (error instanceof ApiError) {
         setSubmissionError(error.message);
+        setStatusMessage("Sign-in failed. Review the message and try again.");
 
         Object.entries(error.fieldErrors ?? {}).forEach(([field, message]) => {
-          const nextField = field === "role" ? "role" : field;
-
-          if (nextField in values) {
-            form.setError(nextField as keyof LoginFormValues, {
+          if (field in values) {
+            form.setError(field as keyof LoginFormValues, {
               type: "server",
               message,
             });
@@ -89,30 +90,53 @@ export function LoginForm({
         return;
       }
 
+      setStatusMessage("Sign-in failed. Please try again.");
       setSubmissionError("We could not sign you in right now.");
     }
   }
 
   return (
-    <div className="space-y-6">
-      <div className="space-y-2">
-        <p className="text-sm font-semibold uppercase tracking-[0.24em] text-slate-500">
-          Session Access
-        </p>
-        <h2 className="font-heading text-3xl font-semibold tracking-[-0.04em] text-slate-950">
-          Sign in with the role context your backend expects.
-        </h2>
-        <p className="max-w-2xl text-sm leading-6 text-slate-600">
-          The server validates the session against `systemRole`, so this login
-          flow makes role choice explicit instead of hiding it after the fact.
-        </p>
+    <div className="space-y-5">
+      <p className="sr-only" aria-live="polite">
+        {statusMessage}
+      </p>
+
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+        <div className="space-y-3">
+          <div className="flex justify-between ">
+
+          <div className="inline-flex items-center gap-2 rounded-full border border-slate-200/80 bg-white/85 px-3 py-2 text-xs font-semibold uppercase tracking-[0.18em] text-slate-600 shadow-[0_10px_24px_rgba(15,23,42,0.06)]">
+            <ShieldCheck className="size-3.5 text-cyan-600" />
+            Backend-routed access
+          </div>
+           <Link
+          className="inline-flex items-center gap-2 self-start rounded-full border border-slate-200/80 bg-white/85 px-4 py-2 text-sm font-semibold text-slate-950 shadow-[0_12px_24px_rgba(15,23,42,0.06)] transition hover:-translate-y-0.5 hover:bg-white"
+          href="/register"
+        >
+          New account
+          <ArrowRight className="size-4" />
+        </Link>
+          </div>
+          <div className="space-y-2">
+            <h2 className="font-heading text-3xl font-semibold tracking-[-0.05em] text-slate-950 sm:text-[2.2rem] w-90">
+              Continue where your account left off.
+            </h2>
+            <p className="max-w-2xl text-sm leading-6 text-slate-600">
+              Enter your email and password once. After sign-in, Tierloom checks
+              the account on the backend, resolves the right creator, brand, or
+              agency context, and routes you into the correct next screen.
+            </p>
+          </div>
+        </div>
+
+       
       </div>
 
       {showResumeNotice ? (
         <FormNotice
           tone="success"
           title="Your account is ready"
-          description="Finish signing in and we will take you directly into the correct onboarding flow."
+          description="Finish signing in and we will take you directly back into the right onboarding flow."
         />
       ) : null}
 
@@ -124,73 +148,70 @@ export function LoginForm({
         />
       ) : null}
 
-      <form className="space-y-5" onSubmit={form.handleSubmit(onSubmit)}>
-        <FormSection
-          title="Role context"
-          description="Sessions are checked against the selected system role, so we keep that choice explicit before credentials are submitted."
-        >
-          <Field
-            label="Sign in as"
-            hint="Choose the role that matches the account session you want to open."
-            error={form.formState.errors.role?.message}
-          >
-            <OptionCards
-              columns="three"
-              value={selectedRole}
-              onChange={(nextValue) =>
-                form.setValue("role", nextValue as LoginFormValues["role"], {
-                  shouldDirty: true,
-                  shouldValidate: true,
-                })
-              }
-              options={ROLE_OPTIONS.map((option) => ({
-                value: option.value,
-                label: option.shortLabel,
-                description: option.description,
-                icon: roleIcons[option.value],
-                accent: option.accent,
-              }))}
-            />
-          </Field>
+      <form className="space-y-4" onSubmit={form.handleSubmit(onSubmit)}>
+        <section className="auth-panel rounded-[1.85rem] p-4 sm:p-5">
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+            <div className="space-y-1.5">
+              <p className="text-[0.72rem] font-semibold uppercase tracking-[0.22em] text-slate-500">
+                Credentials
+              </p>
+              <p className="max-w-2xl text-sm leading-6 text-slate-600">
+                Once your credentials are confirmed, we resolve your account
+                role from the backend and route you into onboarding or Pulse
+                automatically.
+              </p>
+            </div>
 
-          <div className="mt-4 rounded-[1.5rem] border border-slate-900/8 bg-slate-950 px-4 py-4 text-white shadow-[0_18px_40px_rgba(15,23,42,0.12)]">
-            <p className="text-[0.7rem] font-semibold uppercase tracking-[0.22em] text-cyan-200/80">
-              Session mode
-            </p>
-            <p className="font-heading mt-2 text-2xl font-semibold">
-              {selectedRoleOption.title}
-            </p>
-            <p className="mt-2 text-sm leading-6 text-slate-600 dark:text-slate-300">
-              {selectedRoleOption.description}
-            </p>
+            <div className="inline-flex items-center gap-2 self-start rounded-full border border-slate-200/80 bg-white/80 px-3 py-2 text-xs font-medium text-slate-600 shadow-[inset_0_1px_0_rgba(255,255,255,0.72)]">
+              <ShieldCheck className="size-3.5 text-cyan-600" />
+              fast account handoff
+            </div>
           </div>
-        </FormSection>
 
-        <FormSection
-          title="Credentials"
-          description="Once the role and credentials match, we inspect profile completion and route you into the right next step."
-        >
-          <div className="space-y-5">
+          <div className="mt-4 space-y-4">
             <Field label="Email" error={form.formState.errors.email?.message}>
-              <AuthInput
-                {...form.register("email")}
-                autoComplete="email"
-                placeholder="you@company.com"
-                error={Boolean(form.formState.errors.email)}
-              />
+              <div className="relative">
+                <Mail className="pointer-events-none absolute left-4 top-1/2 size-4 -translate-y-1/2 text-slate-400" />
+                <AuthInput
+                  {...form.register("email")}
+                  autoComplete="email"
+                  autoFocus={!initialEmail}
+                  className="pl-11"
+                  disabled={isBusy}
+                  placeholder="you@company.com"
+                  error={Boolean(form.formState.errors.email)}
+                />
+              </div>
             </Field>
 
             <Field
               label="Password"
+              hint="Use the password connected to your Tierloom account."
               error={form.formState.errors.password?.message}
             >
-              <AuthInput
-                {...form.register("password")}
-                autoComplete="current-password"
-                placeholder="Enter your password"
-                type="password"
-                error={Boolean(form.formState.errors.password)}
-              />
+              <div className="relative">
+                <AuthInput
+                  {...form.register("password")}
+                  autoComplete="current-password"
+                  className="pr-12"
+                  disabled={isBusy}
+                  placeholder="Enter your password"
+                  type={showPassword ? "text" : "password"}
+                  error={Boolean(form.formState.errors.password)}
+                />
+                <button
+                  type="button"
+                  aria-label={showPassword ? "Hide password" : "Show password"}
+                  className="absolute right-3 top-1/2 flex size-8 -translate-y-1/2 items-center justify-center rounded-full text-slate-500 transition hover:bg-slate-100 hover:text-slate-900"
+                  onClick={() => setShowPassword((current) => !current)}
+                >
+                  {showPassword ? (
+                    <EyeOff className="size-4" />
+                  ) : (
+                    <Eye className="size-4" />
+                  )}
+                </button>
+              </div>
             </Field>
           </div>
 
@@ -198,18 +219,41 @@ export function LoginForm({
             type="submit"
             size="lg"
             className="mt-5 h-12 w-full rounded-full bg-slate-950 text-base text-white shadow-[0_18px_40px_rgba(15,23,42,0.16)] hover:bg-slate-800"
-            disabled={form.formState.isSubmitting}
+            disabled={isBusy}
           >
-            {form.formState.isSubmitting ? "Opening your session..." : "Sign in"}
+            {isBusy ? (
+              <>
+                <LoaderCircle className="size-4 animate-spin" />
+                Opening your workspace...
+              </>
+            ) : (
+              <>
+                Continue to Tierloom
+                <ArrowRight className="size-4" />
+              </>
+            )}
           </Button>
-        </FormSection>
+
+          <div className="mt-4 flex flex-wrap gap-2">
+            <span className="rounded-full border border-slate-200/80 bg-white/85 px-3 py-1.5 text-xs font-medium text-slate-600">
+              account role resolved after sign-in
+            </span>
+            <span className="rounded-full border border-slate-200/80 bg-white/85 px-3 py-1.5 text-xs font-medium text-slate-600">
+              onboarding resumes automatically
+            </span>
+            <span className="rounded-full border border-slate-200/80 bg-white/85 px-3 py-1.5 text-xs font-medium text-slate-600">
+              finished accounts open Pulse directly
+            </span>
+          </div>
+        </section>
       </form>
 
-      <p className="text-sm text-slate-600">
+      <p className="text-sm leading-6 text-slate-600">
         New to Tierloom?{" "}
         <Link className="font-semibold text-slate-950" href="/register">
           Create an account
         </Link>
+        {" "}and we will bring you back here only if the next step needs it.
       </p>
     </div>
   );
