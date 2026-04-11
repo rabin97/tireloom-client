@@ -3,19 +3,21 @@
 import {
   ArrowRight,
   Bell,
-  Bookmark,
   Building2,
-  Compass,
+  Check,
   FileStack,
+  Image as ImageIcon,
   LogOut,
   MapPin,
   MessageSquareMore,
   Play,
+  Plus,
   Repeat2,
   Search,
   Send,
   Sparkles,
   Target,
+  TrendingUp,
   UsersRound,
 } from "lucide-react";
 import Link from "next/link";
@@ -28,9 +30,11 @@ import {
   type ReactNode,
 } from "react";
 
+import { ModeToggle } from "@/components/mode-toggle";
 import { Button } from "@/components/ui/button";
 import { ApiError, fetchCurrentUser } from "@/features/auth/api";
 import { clearAuthSession, getAuthSession } from "@/features/auth/storage";
+import type { AuthSession, CurrentUser, SystemRole } from "@/features/auth/types";
 import {
   getOnboardingHref,
   getProductHomeHref,
@@ -41,14 +45,13 @@ import {
   discoverModes,
   discoverRoleFilters,
   type DiscoverComment,
+  type DiscoverExperience,
   type DiscoverMode,
   type DiscoverPost,
   type DiscoverRoleFilter,
   type DiscoverTemplate,
 } from "@/features/discover/data";
-import type { AuthSession, CurrentUser, SystemRole } from "@/features/auth/types";
 import { cn } from "@/lib/utils";
-import { ModeToggle } from "@/components/mode-toggle";
 
 type DiscoverState =
   | { status: "loading" }
@@ -57,53 +60,72 @@ type DiscoverState =
   | { status: "error"; message: string }
   | { status: "ready"; session: AuthSession; user: CurrentUser };
 
-const toneClasses = {
+type SpotlightRole = Extract<SystemRole, "CREATOR" | "BRAND" | "AGENCY">;
+
+type SpotlightItem = {
+  handle: string;
+  name: string;
+  tagline: string;
+  role: SpotlightRole;
+  metricLabel: string;
+  metricValue: string;
+};
+
+const toneStyles = {
   cyan: {
-    card:
-      "border-cyan-200/80 bg-[linear-gradient(180deg,rgba(255,255,255,0.96),rgba(236,254,255,0.92))] before:bg-[radial-gradient(circle_at_top_left,rgba(34,211,238,0.16),transparent_38%)] dark:border-cyan-300/16 dark:bg-[linear-gradient(180deg,rgba(10,20,40,0.92),rgba(4,9,20,0.94))] dark:before:bg-[radial-gradient(circle_at_top_left,rgba(34,211,238,0.2),transparent_38%)]",
-    chip: "border-cyan-300/18 bg-cyan-300/10 text-cyan-700 dark:text-cyan-50",
-    metric: "text-cyan-700 dark:text-cyan-100",
-    surface:
-      "border-cyan-200/80 bg-[linear-gradient(180deg,rgba(255,255,255,0.96),rgba(236,254,255,0.92))] dark:border-cyan-300/16 dark:bg-[linear-gradient(180deg,rgba(6,18,34,0.95),rgba(2,8,18,0.98))]",
+    accent: "from-cyan-300 via-sky-500 to-teal-300",
+    badge:
+      "border-cyan-300/18 bg-cyan-300/10 text-cyan-700 dark:border-cyan-300/16 dark:bg-cyan-300/12 dark:text-cyan-50",
+    media:
+      "border-cyan-200/80 bg-[linear-gradient(180deg,rgba(255,255,255,0.98),rgba(236,254,255,0.92))] dark:border-cyan-300/14 dark:bg-[linear-gradient(180deg,rgba(7,20,38,0.95),rgba(4,11,21,0.98))]",
+    soft:
+      "border-cyan-200/70 bg-cyan-50/80 text-cyan-700 dark:border-cyan-300/12 dark:bg-cyan-300/10 dark:text-cyan-50",
   },
   amber: {
-    card:
-      "border-amber-200/80 bg-[linear-gradient(180deg,rgba(255,255,255,0.96),rgba(255,251,235,0.92))] before:bg-[radial-gradient(circle_at_top_left,rgba(251,191,36,0.14),transparent_38%)] dark:border-amber-300/16 dark:bg-[linear-gradient(180deg,rgba(18,20,34,0.92),rgba(7,9,18,0.94))] dark:before:bg-[radial-gradient(circle_at_top_left,rgba(251,191,36,0.18),transparent_38%)]",
-    chip: "border-amber-300/18 bg-amber-300/10 text-amber-700 dark:text-amber-50",
-    metric: "text-amber-700 dark:text-amber-100",
-    surface:
-      "border-amber-200/80 bg-[linear-gradient(180deg,rgba(255,255,255,0.96),rgba(255,251,235,0.92))] dark:border-amber-300/16 dark:bg-[linear-gradient(180deg,rgba(28,18,10,0.94),rgba(20,10,4,0.98))]",
+    accent: "from-amber-300 via-orange-400 to-yellow-300",
+    badge:
+      "border-amber-300/18 bg-amber-300/10 text-amber-700 dark:border-amber-300/16 dark:bg-amber-300/12 dark:text-amber-50",
+    media:
+      "border-amber-200/80 bg-[linear-gradient(180deg,rgba(255,255,255,0.98),rgba(255,247,237,0.92))] dark:border-amber-300/14 dark:bg-[linear-gradient(180deg,rgba(33,20,8,0.95),rgba(20,12,4,0.98))]",
+    soft:
+      "border-amber-200/70 bg-amber-50/80 text-amber-700 dark:border-amber-300/12 dark:bg-amber-300/10 dark:text-amber-50",
   },
   emerald: {
-    card:
-      "border-emerald-200/80 bg-[linear-gradient(180deg,rgba(255,255,255,0.96),rgba(236,253,245,0.92))] before:bg-[radial-gradient(circle_at_top_left,rgba(74,222,128,0.16),transparent_38%)] dark:border-emerald-300/16 dark:bg-[linear-gradient(180deg,rgba(10,20,40,0.92),rgba(3,10,18,0.94))] dark:before:bg-[radial-gradient(circle_at_top_left,rgba(74,222,128,0.18),transparent_38%)]",
-    chip: "border-emerald-300/18 bg-emerald-300/10 text-emerald-700 dark:text-emerald-50",
-    metric: "text-emerald-700 dark:text-emerald-100",
-    surface:
-      "border-emerald-200/80 bg-[linear-gradient(180deg,rgba(255,255,255,0.96),rgba(236,253,245,0.92))] dark:border-emerald-300/16 dark:bg-[linear-gradient(180deg,rgba(7,22,17,0.94),rgba(4,12,9,0.98))]",
+    accent: "from-emerald-300 via-teal-400 to-cyan-300",
+    badge:
+      "border-emerald-300/18 bg-emerald-300/10 text-emerald-700 dark:border-emerald-300/16 dark:bg-emerald-300/12 dark:text-emerald-50",
+    media:
+      "border-emerald-200/80 bg-[linear-gradient(180deg,rgba(255,255,255,0.98),rgba(236,253,245,0.92))] dark:border-emerald-300/14 dark:bg-[linear-gradient(180deg,rgba(7,24,17,0.95),rgba(4,13,9,0.98))]",
+    soft:
+      "border-emerald-200/70 bg-emerald-50/80 text-emerald-700 dark:border-emerald-300/12 dark:bg-emerald-300/10 dark:text-emerald-50",
   },
   violet: {
-    card:
-      "border-violet-200/80 bg-[linear-gradient(180deg,rgba(255,255,255,0.96),rgba(245,243,255,0.92))] before:bg-[radial-gradient(circle_at_top_left,rgba(167,139,250,0.16),transparent_38%)] dark:border-violet-300/16 dark:bg-[linear-gradient(180deg,rgba(14,18,36,0.92),rgba(6,8,20,0.94))] dark:before:bg-[radial-gradient(circle_at_top_left,rgba(167,139,250,0.2),transparent_38%)]",
-    chip: "border-violet-300/18 bg-violet-300/10 text-violet-700 dark:text-violet-50",
-    metric: "text-violet-700 dark:text-violet-100",
-    surface:
-      "border-violet-200/80 bg-[linear-gradient(180deg,rgba(255,255,255,0.96),rgba(245,243,255,0.92))] dark:border-violet-300/16 dark:bg-[linear-gradient(180deg,rgba(20,12,34,0.94),rgba(10,6,20,0.98))]",
+    accent: "from-violet-300 via-fuchsia-400 to-sky-300",
+    badge:
+      "border-violet-300/18 bg-violet-300/10 text-violet-700 dark:border-violet-300/16 dark:bg-violet-300/12 dark:text-violet-50",
+    media:
+      "border-violet-200/80 bg-[linear-gradient(180deg,rgba(255,255,255,0.98),rgba(245,243,255,0.92))] dark:border-violet-300/14 dark:bg-[linear-gradient(180deg,rgba(20,12,34,0.95),rgba(10,6,20,0.98))]",
+    soft:
+      "border-violet-200/70 bg-violet-50/80 text-violet-700 dark:border-violet-300/12 dark:bg-violet-300/10 dark:text-violet-50",
   },
   rose: {
-    card:
-      "border-rose-200/80 bg-[linear-gradient(180deg,rgba(255,255,255,0.96),rgba(255,241,242,0.92))] before:bg-[radial-gradient(circle_at_top_left,rgba(251,113,133,0.14),transparent_38%)] dark:border-rose-300/16 dark:bg-[linear-gradient(180deg,rgba(18,18,34,0.92),rgba(6,8,18,0.94))] dark:before:bg-[radial-gradient(circle_at_top_left,rgba(251,113,133,0.18),transparent_38%)]",
-    chip: "border-rose-300/18 bg-rose-300/10 text-rose-700 dark:text-rose-50",
-    metric: "text-rose-700 dark:text-rose-100",
-    surface:
-      "border-rose-200/80 bg-[linear-gradient(180deg,rgba(255,255,255,0.96),rgba(255,241,242,0.92))] dark:border-rose-300/16 dark:bg-[linear-gradient(180deg,rgba(32,12,22,0.94),rgba(18,6,12,0.98))]",
+    accent: "from-rose-300 via-orange-300 to-amber-200",
+    badge:
+      "border-rose-300/18 bg-rose-300/10 text-rose-700 dark:border-rose-300/16 dark:bg-rose-300/12 dark:text-rose-50",
+    media:
+      "border-rose-200/80 bg-[linear-gradient(180deg,rgba(255,255,255,0.98),rgba(255,241,242,0.92))] dark:border-rose-300/14 dark:bg-[linear-gradient(180deg,rgba(32,12,22,0.95),rgba(18,6,12,0.98))]",
+    soft:
+      "border-rose-200/70 bg-rose-50/80 text-rose-700 dark:border-rose-300/12 dark:bg-rose-300/10 dark:text-rose-50",
   },
 } as const;
 
 const roleChipClasses = {
-  CREATOR: "border-cyan-300/18 bg-cyan-300/10 text-cyan-700 dark:text-cyan-50",
-  BRAND: "border-amber-300/18 bg-amber-300/10 text-amber-700 dark:text-amber-50",
-  AGENCY: "border-violet-300/18 bg-violet-300/10 text-violet-700 dark:text-violet-50",
+  CREATOR:
+    "border-cyan-300/18 bg-cyan-300/10 text-cyan-700 dark:border-cyan-300/16 dark:bg-cyan-300/12 dark:text-cyan-50",
+  BRAND:
+    "border-amber-300/18 bg-amber-300/10 text-amber-700 dark:border-amber-300/16 dark:bg-amber-300/12 dark:text-amber-50",
+  AGENCY:
+    "border-violet-300/18 bg-violet-300/10 text-violet-700 dark:border-violet-300/16 dark:bg-violet-300/12 dark:text-violet-50",
 } as const;
 
 const roleIcons = {
@@ -118,6 +140,15 @@ function formatCount(value: number) {
   }
 
   return `${value}`;
+}
+
+function getInitials(name: string) {
+  return name
+    .split(" ")
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((part) => part[0]?.toUpperCase())
+    .join("");
 }
 
 function currentActorName(user: CurrentUser) {
@@ -212,6 +243,65 @@ function currentActorRoleLabel(role: SystemRole) {
   return "Creator";
 }
 
+function createCommentPreviewText(body: string, expanded: boolean) {
+  const maxLength = 215;
+
+  if (expanded || body.length <= maxLength) {
+    return {
+      text: body,
+      truncated: false,
+    };
+  }
+
+  return {
+    text: `${body.slice(0, maxLength).trimEnd()}...`,
+    truncated: true,
+  };
+}
+
+function getPostScore(post: DiscoverPost) {
+  return (
+    post.engagement.backs +
+    post.engagement.comments * 2 +
+    post.engagement.echoes * 2 +
+    post.engagement.shares * 3 +
+    post.engagement.signals * 2
+  );
+}
+
+function buildSpotlights(posts: DiscoverPost[], role: SpotlightRole, limit = 3) {
+  const map = new Map<string, SpotlightItem & { score: number }>();
+
+  for (const post of posts) {
+    if (post.role !== role) {
+      continue;
+    }
+
+    const score = getPostScore(post);
+    const existing = map.get(post.actorHandle);
+
+    if (!existing || score > existing.score) {
+      map.set(post.actorHandle, {
+        handle: post.actorHandle,
+        name: post.actorName,
+        tagline: post.actorTagline,
+        role,
+        metricLabel: "Signal score",
+        metricValue: formatCount(score),
+        score,
+      });
+    }
+  }
+
+  return [...map.values()]
+    .sort((left, right) => right.score - left.score)
+    .slice(0, limit);
+}
+
+function getOpportunitySpotlight(posts: DiscoverPost[]) {
+  return posts.find((post) => post.modes.includes("OPPORTUNITIES")) ?? posts[0] ?? null;
+}
+
 function DiscoverStatePage({
   eyebrow,
   title,
@@ -244,29 +334,26 @@ function DiscoverStatePage({
             <div className="flex flex-wrap gap-3">{actions}</div>
           </section>
 
-          <section className="grid gap-4 rounded-[2.3rem] border border-slate-200/70 dark:border-white/10 bg-white/80 dark:bg-white/[0.04] p-5 shadow-[0_40px_120px_rgba(2,6,23,0.35)] backdrop-blur-2xl sm:grid-cols-2">
+          <section className="grid gap-4 rounded-[2.3rem] border border-slate-200/70 bg-white/80 p-5 shadow-[0_40px_120px_rgba(2,6,23,0.35)] backdrop-blur-2xl dark:border-white/10 dark:bg-white/[0.04] sm:grid-cols-2">
             {[
               {
-                label: "Creators",
-                title: "UGC, proof drops, joining notes, milestones, and research can all live here.",
+                label: "Feed-first",
+                title: "Posts sit in the center so proof and conversations read like a real network.",
               },
               {
-                label: "Brands",
-                title: "Public briefs, branch openings, launches, and campaign learnings belong here too.",
+                label: "Profile rail",
+                title: "Your profile stays visible on the left so connection context is always nearby.",
               },
               {
-                label: "Agencies",
-                title: "Roster changes, case structures, reports, and regional moves should stay visible.",
+                label: "Right insights",
+                title: "Top creators, brands, and opportunity signals stay scannable on the side.",
               },
               {
-                label: "Signals",
-                title: "Back, comment, echo, share, and role-aware fit signals keep the feed useful.",
+                label: "Tierloom actions",
+                title: "Back, comment, echo, share, and proof stay native to the product.",
               },
             ].map((item) => (
-              <article
-                key={item.label}
-                className="rounded-[1.7rem] app-deep-card p-5"
-              >
+              <article key={item.label} className="rounded-[1.7rem] app-deep-card p-5">
                 <p className="text-[0.72rem] font-semibold uppercase tracking-[0.22em] text-cyan-700/80 dark:text-cyan-100/80">
                   {item.label}
                 </p>
@@ -303,13 +390,13 @@ function DiscoverDock({
   ] as const;
 
   return (
-    <header className="sticky top-4 z-30">
+    <header className="sticky top-3 z-40 mb-6">
       <div className="rounded-[2rem] app-chrome px-4 py-3 sm:px-5">
         <div className="flex flex-col gap-4 xl:flex-row xl:items-center xl:justify-between">
-          <div className="flex items-center gap-4">
+          <div className="flex flex-wrap items-center gap-4">
             <Link href="/" className="flex items-center gap-3">
               <div className="flex size-11 items-center justify-center rounded-[1.25rem] bg-gradient-to-br from-cyan-300 via-blue-500 to-teal-300 text-sm font-bold text-slate-950 shadow-[0_14px_32px_rgba(34,211,238,0.28)]">
-                F
+                T
               </div>
               <div>
                 <p className="font-heading text-xl font-semibold tracking-tight text-slate-950 dark:text-white">
@@ -335,14 +422,14 @@ function DiscoverDock({
           </div>
 
           <div className="flex flex-1 flex-col gap-3 lg:flex-row lg:items-center lg:justify-end">
-            <label className="app-search group flex h-11 min-w-0 flex-1 items-center gap-3 rounded-full px-4 transition lg:max-w-md">
+            <label className="app-search group flex h-11 min-w-0 flex-1 items-center gap-3 rounded-full px-4 transition lg:max-w-lg">
               <Search className="app-search-icon size-4" />
               <input
                 className="app-search-input"
                 type="search"
                 value={query}
                 onChange={(event) => onQueryChange(event.target.value)}
-                placeholder="Search posts, creators, brands, agencies, research, openings…"
+                placeholder="Search posts, creators, brands, agencies, research, openings..."
               />
             </label>
 
@@ -389,84 +476,390 @@ function DiscoverDock({
   );
 }
 
-function FeedActionButton({
-  label,
-  count,
-  icon,
-  active = false,
-  onClick,
+function RailCard({
+  title,
+  eyebrow,
+  children,
 }: {
-  label: string;
-  count: number;
-  icon: ReactNode;
-  active?: boolean;
-  onClick: () => void;
+  title: string;
+  eyebrow: string;
+  children: ReactNode;
 }) {
   return (
-    <button
-      type="button"
-      onClick={onClick}
-      className={cn(
-        "inline-flex items-center gap-2 rounded-full border px-3 py-2 text-sm transition",
-        active
-          ? "border-cyan-300/20 bg-cyan-300/10 text-cyan-700 dark:text-cyan-50"
-          : "border-slate-200/70 dark:border-white/10 bg-white/80 dark:bg-white/[0.04] text-slate-600 dark:text-slate-300 hover:bg-white/[0.08] hover:text-slate-950 dark:hover:text-white",
-      )}
-    >
-      {icon}
-      <span>{label}</span>
-      <span className="text-xs text-slate-500 dark:text-slate-400">{formatCount(count)}</span>
-    </button>
+    <section className="rounded-[1.8rem] app-panel p-5">
+      <div className="space-y-1.5">
+        <p className="text-[0.72rem] font-semibold uppercase tracking-[0.22em] text-slate-500 dark:text-slate-400">
+          {eyebrow}
+        </p>
+        <h2 className="font-heading text-[1.65rem] font-semibold tracking-[-0.04em] text-slate-950 dark:text-white">
+          {title}
+        </h2>
+      </div>
+      <div className="mt-5">{children}</div>
+    </section>
+  );
+}
+
+function ProfileRail({
+  user,
+  experience,
+  postCount,
+  savedCount,
+  connectionCount,
+}: {
+  user: CurrentUser;
+  experience: DiscoverExperience;
+  postCount: number;
+  savedCount: number;
+  connectionCount: number;
+}) {
+  const tone = toneStyles[currentActorTone(user.systemRole)];
+  const name = currentActorName(user);
+  const location = currentActorLocation(user);
+  const roleLabel = currentActorRoleLabel(user.systemRole);
+
+  return (
+    <div className="space-y-5 xl:sticky xl:top-24">
+      <section className="overflow-hidden rounded-[1.9rem] app-panel">
+        <div className={cn("h-28 bg-gradient-to-r", tone.accent)} />
+        <div className="px-5 pb-5">
+          <div className="-mt-10 flex items-end justify-between gap-4">
+            <div
+              className={cn(
+                "flex size-20 items-center justify-center rounded-[1.6rem] border-4 border-white bg-gradient-to-br text-xl font-semibold text-slate-950 shadow-[0_18px_45px_rgba(15,23,42,0.16)] dark:border-slate-950",
+                tone.accent,
+              )}
+            >
+              {getInitials(name)}
+            </div>
+            <span
+              className={cn(
+                "rounded-full border px-3 py-1 text-xs font-semibold uppercase tracking-[0.14em]",
+                roleChipClasses[user.systemRole],
+              )}
+            >
+              {roleLabel}
+            </span>
+          </div>
+
+          <div className="mt-4 space-y-2">
+            <div>
+              <h2 className="font-heading text-[1.8rem] font-semibold tracking-[-0.04em] text-slate-950 dark:text-white">
+                {name}
+              </h2>
+              <p className="text-sm text-slate-500 dark:text-slate-400">@{user.username}</p>
+            </div>
+            <p className="text-sm leading-6 text-slate-600 dark:text-slate-300">
+              {currentActorTagline(user)}
+            </p>
+            <div className="flex items-center gap-2 text-sm text-slate-500 dark:text-slate-400">
+              <MapPin className="size-4" />
+              <span>{location}</span>
+            </div>
+          </div>
+
+          <div className="mt-5 grid grid-cols-3 gap-3">
+            {[
+              { label: "Feed posts", value: formatCount(postCount) },
+              { label: "Saved proof", value: formatCount(savedCount) },
+              { label: "Connections", value: formatCount(connectionCount) },
+            ].map((item) => (
+              <div
+                key={item.label}
+                className="rounded-[1.2rem] border border-slate-200/70 bg-white/84 p-3 text-center dark:border-white/10 dark:bg-white/[0.04]"
+              >
+                <p className="text-[0.68rem] font-semibold uppercase tracking-[0.16em] text-slate-500 dark:text-slate-400">
+                  {item.label}
+                </p>
+                <p className="mt-2 text-lg font-semibold text-slate-950 dark:text-white">
+                  {item.value}
+                </p>
+              </div>
+            ))}
+          </div>
+
+          <div className="mt-5 flex gap-2">
+            <Button asChild className="flex-1 rounded-full bg-white text-slate-950 hover:bg-cyan-50">
+              <Link href="/profile">View profile</Link>
+            </Button>
+            <Button
+              asChild
+              variant="ghost"
+              className="flex-1 rounded-full border border-slate-200/70 bg-white/80 text-slate-950 hover:bg-white dark:border-white/10 dark:bg-white/[0.04] dark:text-white dark:hover:bg-white/[0.08]"
+            >
+              <Link href={getProductHomeHref()}>Open Pulse</Link>
+            </Button>
+          </div>
+        </div>
+      </section>
+
+      <RailCard title="Your lane" eyebrow="Profile context">
+        <div className="space-y-3">
+          {experience.stats.map((stat) => {
+            const Icon = stat.icon;
+
+            return (
+              <div
+                key={stat.label}
+                className="rounded-[1.3rem] border border-slate-200/70 bg-white/84 p-4 dark:border-white/10 dark:bg-white/[0.04]"
+              >
+                <div className="flex items-start gap-3">
+                  <div className={cn("rounded-full border p-2", tone.soft)}>
+                    <Icon className="size-4" />
+                  </div>
+                  <div className="min-w-0">
+                    <p className="text-sm font-semibold text-slate-950 dark:text-white">
+                      {stat.label}
+                    </p>
+                    <p className="mt-1 text-sm text-slate-600 dark:text-slate-300">
+                      {stat.value}
+                    </p>
+                    <p className="mt-1 text-xs leading-5 text-slate-500 dark:text-slate-400">
+                      {stat.detail}
+                    </p>
+                  </div>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      </RailCard>
+    </div>
+  );
+}
+
+function FeedComposer({
+  user,
+  experience,
+  activeTemplate,
+  activeTemplateId,
+  composerTitle,
+  composerBody,
+  onTemplateChange,
+  onTitleChange,
+  onBodyChange,
+  onCreatePost,
+  onResetDraft,
+}: {
+  user: CurrentUser;
+  experience: DiscoverExperience;
+  activeTemplate: DiscoverTemplate | undefined;
+  activeTemplateId: string;
+  composerTitle: string;
+  composerBody: string;
+  onTemplateChange: (template: DiscoverTemplate) => void;
+  onTitleChange: (value: string) => void;
+  onBodyChange: (value: string) => void;
+  onCreatePost: () => void;
+  onResetDraft: () => void;
+}) {
+  const tone = toneStyles[currentActorTone(user.systemRole)];
+
+  return (
+    <section className="rounded-[1.9rem] app-panel p-5">
+      <div className="flex items-start gap-4">
+        <div
+          className={cn(
+            "flex size-14 shrink-0 items-center justify-center rounded-[1.3rem] bg-gradient-to-br text-base font-semibold text-slate-950",
+            tone.accent,
+          )}
+        >
+          {getInitials(currentActorName(user))}
+        </div>
+
+        <div className="min-w-0 flex-1 space-y-2">
+          <div className="flex flex-wrap items-center gap-2">
+            <p className="font-heading text-[1.55rem] font-semibold tracking-[-0.04em] text-slate-950 dark:text-white">
+              Share a market signal
+            </p>
+            <span
+              className={cn(
+                "rounded-full border px-3 py-1 text-xs font-semibold uppercase tracking-[0.14em]",
+                roleChipClasses[user.systemRole],
+              )}
+            >
+              {currentActorRoleLabel(user.systemRole)}
+            </span>
+          </div>
+          <p className="text-sm leading-6 text-slate-600 dark:text-slate-300">
+            {experience.composerDescription}
+          </p>
+        </div>
+      </div>
+
+      <div className="mt-5 flex gap-2 overflow-x-auto pb-1">
+        {experience.templates.map((template) => (
+          <button
+            key={template.id}
+            type="button"
+            onClick={() => onTemplateChange(template)}
+            className={cn(
+              "shrink-0 rounded-full border px-4 py-2.5 text-sm transition",
+              activeTemplateId === template.id
+                ? "border-cyan-300/30 bg-cyan-300/12 text-cyan-700 shadow-[0_14px_28px_rgba(34,211,238,0.08)] dark:text-cyan-50"
+                : "border-slate-200/70 bg-white/84 text-slate-600 hover:bg-white hover:text-slate-950 dark:border-white/10 dark:bg-white/[0.04] dark:text-slate-300 dark:hover:bg-white/[0.08] dark:hover:text-white",
+            )}
+          >
+            {template.label}
+          </button>
+        ))}
+      </div>
+
+      <div className="mt-4 grid gap-4">
+        <input
+          value={composerTitle}
+          onChange={(event) => onTitleChange(event.target.value)}
+          className="h-12 w-full rounded-[1.2rem] border border-slate-200/70 bg-slate-100/90 px-4 text-sm text-slate-950 outline-none transition placeholder:text-slate-500 focus:border-cyan-300/30 dark:border-white/10 dark:bg-slate-950/32 dark:text-white"
+          placeholder={activeTemplate?.seedTitle ?? "Write a post title"}
+        />
+        <textarea
+          value={composerBody}
+          onChange={(event) => onBodyChange(event.target.value)}
+          className="min-h-[132px] w-full rounded-[1.2rem] border border-slate-200/70 bg-slate-100/90 px-4 py-4 text-sm leading-7 text-slate-950 outline-none transition placeholder:text-slate-500 focus:border-cyan-300/30 dark:border-white/10 dark:bg-slate-950/32 dark:text-white"
+          placeholder={activeTemplate?.seedBody ?? "Write your discovery post"}
+        />
+      </div>
+
+      {activeTemplate ? (
+        <div className="mt-4 space-y-3">
+          <div className="flex flex-wrap gap-2">
+            {activeTemplate.tags.map((tag) => (
+              <span
+                key={`${activeTemplate.id}-${tag}`}
+                className="rounded-full border border-slate-200/70 bg-white/84 px-3 py-1.5 text-xs font-medium text-slate-700 dark:border-white/10 dark:bg-white/[0.04] dark:text-slate-200"
+              >
+                {tag}
+              </span>
+            ))}
+          </div>
+          <p className="text-sm leading-6 text-slate-500 dark:text-slate-400">
+            {activeTemplate.description}
+          </p>
+        </div>
+      ) : null}
+
+      <div className="mt-5 flex flex-wrap gap-3">
+        <Button
+          type="button"
+          className="rounded-full bg-white text-slate-950 hover:bg-cyan-50"
+          onClick={onCreatePost}
+        >
+          Post to Discover
+          <ArrowRight className="size-4" />
+        </Button>
+        <Button
+          type="button"
+          variant="ghost"
+          className="rounded-full border border-slate-200/70 bg-white/80 text-slate-950 hover:bg-white dark:border-white/10 dark:bg-white/[0.04] dark:text-white dark:hover:bg-white/[0.08]"
+          onClick={onResetDraft}
+        >
+          Reset draft
+        </Button>
+      </div>
+    </section>
+  );
+}
+
+function FeedFilterBar({
+  activeMode,
+  activeRoleFilter,
+  onModeChange,
+  onRoleFilterChange,
+}: {
+  activeMode: DiscoverMode;
+  activeRoleFilter: DiscoverRoleFilter;
+  onModeChange: (mode: DiscoverMode) => void;
+  onRoleFilterChange: (filter: DiscoverRoleFilter) => void;
+}) {
+  return (
+    <section className="rounded-[1.9rem] app-panel p-5">
+      <div className="space-y-1.5">
+        <p className="text-[0.72rem] font-semibold uppercase tracking-[0.22em] text-slate-500 dark:text-slate-400">
+          Discovery controls
+        </p>
+        <h2 className="font-heading text-[1.55rem] font-semibold tracking-[-0.04em] text-slate-950 dark:text-white">
+          Feed modes
+        </h2>
+      </div>
+
+      <div className="mt-4 flex gap-2 overflow-x-auto pb-1">
+        {discoverModes.map((mode) => (
+          <button
+            key={mode.value}
+            type="button"
+            onClick={() => onModeChange(mode.value)}
+            className={cn(
+              "shrink-0 rounded-full border px-4 py-2.5 text-sm transition",
+              activeMode === mode.value
+                ? "border-cyan-300/30 bg-cyan-300/12 text-cyan-700 dark:text-cyan-50"
+                : "border-slate-200/70 bg-white/84 text-slate-600 hover:bg-white hover:text-slate-950 dark:border-white/10 dark:bg-white/[0.04] dark:text-slate-300 dark:hover:bg-white/[0.08] dark:hover:text-white",
+            )}
+          >
+            {mode.label}
+          </button>
+        ))}
+      </div>
+
+      <div className="mt-3 flex gap-2 overflow-x-auto pb-1">
+        {discoverRoleFilters.map((filter) => (
+          <button
+            key={filter.value}
+            type="button"
+            onClick={() => onRoleFilterChange(filter.value)}
+            className={cn(
+              "shrink-0 rounded-full border px-4 py-2.5 text-sm transition",
+              activeRoleFilter === filter.value
+                ? "border-amber-300/30 bg-amber-300/12 text-amber-700 dark:text-amber-50"
+                : "border-slate-200/70 bg-white/84 text-slate-600 hover:bg-white hover:text-slate-950 dark:border-white/10 dark:bg-white/[0.04] dark:text-slate-300 dark:hover:bg-white/[0.08] dark:hover:text-white",
+            )}
+          >
+            {filter.label}
+          </button>
+        ))}
+      </div>
+    </section>
   );
 }
 
 function PostMediaSurface({ post }: { post: DiscoverPost }) {
-  const tone = toneClasses[post.tone];
+  const tone = toneStyles[post.tone];
 
   if (post.mediaKind === "video") {
     return (
-      <div
-        className={cn(
-          "relative overflow-hidden rounded-[1.7rem] border p-4 shadow-[0_20px_60px_rgba(2,6,23,0.22)]",
-          tone.surface,
-        )}
-      >
-        <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_left,rgba(255,255,255,0.08),transparent_40%)]" />
-        <div className="relative space-y-4">
-          <div className="flex items-center justify-between gap-3">
-            <div className="flex items-center gap-3">
-              <div className="flex size-12 items-center justify-center rounded-[1rem] border border-slate-200/70 dark:border-white/12 bg-white/84 dark:bg-white/[0.05] text-slate-950 dark:text-white">
-                <Play className="ml-0.5 size-5" />
-              </div>
-              <div>
-                <p className="text-sm font-semibold text-slate-950 dark:text-white">{post.mediaTitle}</p>
-                <p className="text-xs text-slate-500 dark:text-slate-400">{post.mediaMeta}</p>
-              </div>
+      <div className={cn("overflow-hidden rounded-[1.55rem] border p-4", tone.media)}>
+        <div className="relative overflow-hidden rounded-[1.25rem] bg-slate-950">
+          <div className={cn("aspect-[16/9] bg-gradient-to-br opacity-90", tone.accent)} />
+          <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_left,rgba(255,255,255,0.2),transparent_38%)]" />
+          <div className="absolute inset-0 flex items-center justify-center">
+            <div className="flex size-16 items-center justify-center rounded-full bg-white/90 text-slate-950 shadow-[0_20px_50px_rgba(15,23,42,0.35)]">
+              <Play className="ml-1 size-6" />
             </div>
-            <div className="rounded-full border border-slate-200/70 dark:border-white/10 bg-white/84 dark:bg-white/[0.05] px-3 py-1 text-xs text-slate-600 dark:text-slate-300">
+          </div>
+          <div className="absolute inset-x-0 bottom-0 flex items-center justify-between gap-3 border-t border-white/10 bg-slate-950/70 px-4 py-3 text-white backdrop-blur">
+            <div>
+              <p className="text-sm font-semibold">{post.mediaTitle}</p>
+              <p className="text-xs text-white/70">{post.mediaMeta}</p>
+            </div>
+            <div className="rounded-full border border-white/12 bg-white/10 px-3 py-1 text-xs">
               {post.mediaMetric}
             </div>
           </div>
-          <div className="grid gap-2">
-            {post.highlights.map((item, index) => (
-              <div key={item} className="flex items-center gap-3">
-                <div className="h-2 flex-1 rounded-full bg-white/88 dark:bg-white/[0.06]">
-                  <div
-                    className={cn(
-                      "h-2 rounded-full bg-gradient-to-r",
-                      post.tone === "amber"
-                        ? "from-amber-300 via-orange-300 to-cyan-300"
-                        : post.tone === "violet"
-                          ? "from-violet-300 via-fuchsia-300 to-cyan-300"
-                          : "from-cyan-300 via-blue-400 to-teal-300",
-                    )}
-                    style={{ width: `${88 - index * 14}%` }}
-                  />
-                </div>
-                <span className="w-40 text-xs text-slate-600 dark:text-slate-300">{item}</span>
-              </div>
-            ))}
-          </div>
+        </div>
+
+        <div className="mt-4 grid gap-2 sm:grid-cols-3">
+          {post.highlights.map((highlight, index) => (
+            <div
+              key={highlight}
+              className="rounded-[1.1rem] border border-white/60 bg-white/70 p-3 dark:border-white/8 dark:bg-white/[0.04]"
+            >
+              <p className="text-[0.68rem] font-semibold uppercase tracking-[0.16em] text-slate-500 dark:text-slate-400">
+                Cue {index + 1}
+              </p>
+              <p className="mt-2 text-sm leading-6 text-slate-700 dark:text-slate-200">
+                {highlight}
+              </p>
+            </div>
+          ))}
         </div>
       </div>
     );
@@ -474,39 +867,71 @@ function PostMediaSurface({ post }: { post: DiscoverPost }) {
 
   if (post.mediaKind === "document") {
     return (
-      <div
-        className={cn(
-          "relative overflow-hidden rounded-[1.7rem] border p-4 shadow-[0_20px_60px_rgba(2,6,23,0.22)]",
-          tone.surface,
-        )}
-      >
-        <div className="relative grid gap-4 md:grid-cols-[0.82fr_1.18fr] md:items-center">
-          <div className="relative mx-auto h-36 w-full max-w-[12rem]">
-            <div className="absolute inset-x-5 top-3 h-full rounded-[1.2rem] border border-slate-200/70 dark:border-white/10 bg-white/80 dark:bg-white/[0.04]" />
-            <div className="absolute inset-x-3 top-1 h-full rounded-[1.2rem] border border-slate-200/70 dark:border-white/10 bg-white/88 dark:bg-white/[0.06]" />
-            <div className="absolute inset-0 rounded-[1.2rem] border border-slate-200/70 dark:border-white/12 bg-white/[0.1] p-4">
-              <div className="flex items-center gap-2 text-slate-950 dark:text-white">
-                <FileStack className="size-4" />
-                <span className="text-sm font-semibold">{post.mediaTitle}</span>
+      <div className={cn("overflow-hidden rounded-[1.55rem] border p-4", tone.media)}>
+        <div className="grid gap-4 lg:grid-cols-[0.9fr_1.1fr] lg:items-center">
+          <div className="relative mx-auto w-full max-w-[15rem]">
+            <div className="absolute inset-x-6 top-4 h-44 rounded-[1.2rem] border border-slate-200/70 bg-white/70 dark:border-white/10 dark:bg-white/[0.04]" />
+            <div className="absolute inset-x-3 top-2 h-44 rounded-[1.2rem] border border-slate-200/70 bg-white/82 dark:border-white/10 dark:bg-white/[0.05]" />
+            <div className="relative h-44 rounded-[1.4rem] border border-slate-200/70 bg-white/96 p-4 shadow-[0_18px_40px_rgba(15,23,42,0.1)] dark:border-white/12 dark:bg-slate-950/60">
+              <div className="flex items-center justify-between gap-3">
+                <div className="flex items-center gap-2 text-slate-950 dark:text-white">
+                  <FileStack className="size-4" />
+                  <span className="text-sm font-semibold">PDF carousel</span>
+                </div>
+                <span className="rounded-full border border-slate-200/70 bg-slate-100/90 px-2.5 py-1 text-[0.68rem] text-slate-600 dark:border-white/10 dark:bg-white/[0.04] dark:text-slate-300">
+                  {post.highlights.length + 1} pages
+                </span>
               </div>
+
               <div className="mt-4 space-y-2">
-                {post.highlights.map((item) => (
+                {post.highlights.slice(0, 3).map((item, index) => (
                   <div
                     key={item}
-                    className="rounded-full bg-white/[0.08] px-3 py-2 text-xs text-slate-700 dark:text-slate-200"
+                    className="flex items-center gap-3 rounded-full border border-slate-200/70 bg-slate-100/80 px-3 py-2 dark:border-white/10 dark:bg-white/[0.04]"
                   >
-                    {item}
+                    <span className="flex size-6 items-center justify-center rounded-full bg-slate-900 text-[0.68rem] font-semibold text-white dark:bg-white dark:text-slate-950">
+                      {index + 1}
+                    </span>
+                    <span className="truncate text-xs text-slate-700 dark:text-slate-200">
+                      {item}
+                    </span>
                   </div>
                 ))}
+              </div>
+
+              <div className="mt-4 flex items-center justify-between">
+                <div className="flex gap-1.5">
+                  {Array.from({ length: Math.min(post.highlights.length + 1, 5) }).map(
+                    (_, index) => (
+                      <span
+                        key={`${post.id}-dot-${index}`}
+                        className={cn(
+                          "size-1.5 rounded-full",
+                          index === 0 ? "bg-slate-900 dark:bg-white" : "bg-slate-300 dark:bg-white/30",
+                        )}
+                      />
+                    ),
+                  )}
+                </div>
+                <span className="text-xs text-slate-500 dark:text-slate-400">
+                  Swipeable preview
+                </span>
               </div>
             </div>
           </div>
 
-          <div>
-            <p className="text-sm font-semibold text-slate-950 dark:text-white">{post.mediaMeta}</p>
-            <p className="mt-2 text-sm leading-6 text-slate-600 dark:text-slate-300">
-              {post.mediaMetric}
+          <div className="space-y-3">
+            <p className="text-sm font-semibold text-slate-950 dark:text-white">
+              {post.mediaTitle}
             </p>
+            <p className="text-sm leading-6 text-slate-600 dark:text-slate-300">
+              {post.mediaMeta}
+            </p>
+            <div className="rounded-[1.2rem] border border-slate-200/70 bg-white/70 p-4 dark:border-white/10 dark:bg-white/[0.04]">
+              <p className="text-sm leading-6 text-slate-700 dark:text-slate-200">
+                {post.mediaMetric}
+              </p>
+            </div>
           </div>
         </div>
       </div>
@@ -515,45 +940,32 @@ function PostMediaSurface({ post }: { post: DiscoverPost }) {
 
   if (post.mediaKind === "research") {
     return (
-      <div
-        className={cn(
-          "relative overflow-hidden rounded-[1.7rem] border p-4 shadow-[0_20px_60px_rgba(2,6,23,0.22)]",
-          tone.surface,
-        )}
-      >
-        <div className="relative space-y-4">
-          <div className="flex items-center justify-between gap-3">
-            <div>
-              <p className="text-sm font-semibold text-slate-950 dark:text-white">{post.mediaTitle}</p>
-              <p className="text-xs text-slate-500 dark:text-slate-400">{post.mediaMeta}</p>
-            </div>
-            <div className="rounded-full border border-slate-200/70 dark:border-white/10 bg-white/84 dark:bg-white/[0.05] px-3 py-1 text-xs text-slate-600 dark:text-slate-300">
-              {post.mediaMetric}
-            </div>
+      <div className={cn("overflow-hidden rounded-[1.55rem] border p-4", tone.media)}>
+        <div className="flex items-center justify-between gap-3">
+          <div>
+            <p className="text-sm font-semibold text-slate-950 dark:text-white">{post.mediaTitle}</p>
+            <p className="text-xs text-slate-500 dark:text-slate-400">{post.mediaMeta}</p>
           </div>
-          <div className="grid grid-cols-3 gap-3">
-            {post.highlights.map((item, index) => (
-              <div
-                key={item}
-                className="rounded-[1.2rem] border border-slate-200/70 dark:border-white/10 bg-white/84 dark:bg-white/[0.05] p-3"
-              >
-                <div className="flex h-20 items-end gap-2">
-                  <div
-                    className={cn(
-                      "w-full rounded-t-xl bg-gradient-to-t",
-                      post.tone === "rose"
-                        ? "from-rose-400 to-orange-300"
-                        : post.tone === "emerald"
-                          ? "from-emerald-400 to-cyan-300"
-                          : "from-cyan-400 to-blue-300",
-                    )}
-                    style={{ height: `${52 + index * 12}%` }}
-                  />
-                </div>
-                <p className="mt-3 text-xs leading-5 text-slate-700 dark:text-slate-200">{item}</p>
+          <div className="rounded-full border border-slate-200/70 bg-white/80 px-3 py-1 text-xs text-slate-600 dark:border-white/10 dark:bg-white/[0.04] dark:text-slate-300">
+            {post.mediaMetric}
+          </div>
+        </div>
+
+        <div className="mt-4 grid gap-3 sm:grid-cols-3">
+          {post.highlights.map((item, index) => (
+            <div
+              key={item}
+              className="rounded-[1.2rem] border border-slate-200/70 bg-white/82 p-4 dark:border-white/10 dark:bg-white/[0.04]"
+            >
+              <div className="flex h-24 items-end gap-2">
+                <div
+                  className={cn("w-full rounded-t-[0.9rem] bg-gradient-to-t", tone.accent)}
+                  style={{ height: `${52 + index * 14}%` }}
+                />
               </div>
-            ))}
-          </div>
+              <p className="mt-3 text-sm leading-6 text-slate-700 dark:text-slate-200">{item}</p>
+            </div>
+          ))}
         </div>
       </div>
     );
@@ -561,35 +973,35 @@ function PostMediaSurface({ post }: { post: DiscoverPost }) {
 
   if (post.mediaKind === "announcement") {
     return (
-      <div
-        className={cn(
-          "relative overflow-hidden rounded-[1.7rem] border p-4 shadow-[0_20px_60px_rgba(2,6,23,0.22)]",
-          tone.surface,
-        )}
-      >
-        <div className="absolute inset-0 bg-[radial-gradient(circle_at_20%_20%,rgba(255,255,255,0.08),transparent_40%)]" />
-        <div className="relative grid gap-4 md:grid-cols-[0.85fr_1.15fr] md:items-center">
-          <div className="rounded-[1.5rem] border border-slate-200/70 dark:border-white/10 bg-white/84 dark:bg-white/[0.05] p-4">
-            <div className="flex items-center gap-2 text-slate-950 dark:text-white">
-              <MapPin className="size-4" />
-              <span className="text-sm font-semibold">{post.mediaTitle}</span>
+      <div className={cn("overflow-hidden rounded-[1.55rem] border p-4", tone.media)}>
+        <div className={cn("rounded-[1.35rem] bg-gradient-to-br p-5 text-slate-950", tone.accent)}>
+          <div className="flex items-start justify-between gap-4">
+            <div>
+              <p className="text-[0.72rem] font-semibold uppercase tracking-[0.18em] text-slate-900/70">
+                Opportunity spotlight
+              </p>
+              <p className="mt-2 font-heading text-[1.7rem] font-semibold leading-tight tracking-[-0.04em]">
+                {post.mediaTitle}
+              </p>
             </div>
-            <div className="mt-4 grid gap-2">
-              {post.highlights.map((item) => (
-                <div
-                  key={item}
-                  className="rounded-full border border-slate-200/70 dark:border-white/10 bg-white/80 dark:bg-white/[0.04] px-3 py-2 text-xs text-slate-700 dark:text-slate-200"
-                >
-                  {item}
-                </div>
-              ))}
+            <div className="rounded-full border border-slate-950/10 bg-white/50 px-3 py-1 text-xs">
+              {post.mediaMeta}
             </div>
           </div>
-          <div>
-            <p className="text-sm font-semibold text-slate-950 dark:text-white">{post.mediaMeta}</p>
-            <p className="mt-2 text-sm leading-6 text-slate-600 dark:text-slate-300">
-              {post.mediaMetric}
-            </p>
+
+          <div className="mt-5 flex flex-wrap gap-2">
+            {post.highlights.map((highlight) => (
+              <span
+                key={highlight}
+                className="rounded-full border border-slate-950/10 bg-white/55 px-3 py-1.5 text-xs"
+              >
+                {highlight}
+              </span>
+            ))}
+          </div>
+
+          <div className="mt-5 rounded-[1.1rem] border border-slate-950/10 bg-white/45 px-4 py-3 text-sm leading-6 text-slate-900/85">
+            {post.mediaMetric}
           </div>
         </div>
       </div>
@@ -597,27 +1009,40 @@ function PostMediaSurface({ post }: { post: DiscoverPost }) {
   }
 
   return (
-    <div
-      className={cn(
-        "relative overflow-hidden rounded-[1.7rem] border p-4 shadow-[0_20px_60px_rgba(2,6,23,0.22)]",
-        tone.surface,
-      )}
-    >
-      <div className="relative space-y-4">
-        <div className="flex items-center justify-between gap-3">
-          <div>
-            <p className="text-sm font-semibold text-slate-950 dark:text-white">{post.mediaTitle}</p>
-            <p className="text-xs text-slate-500 dark:text-slate-400">{post.mediaMeta}</p>
+    <div className={cn("overflow-hidden rounded-[1.55rem] border p-4", tone.media)}>
+      <div className="grid gap-3 sm:grid-cols-[1.15fr_0.85fr]">
+        <div className={cn("min-h-[16rem] rounded-[1.35rem] bg-gradient-to-br p-4", tone.accent)}>
+          <div className="flex items-center justify-between gap-3">
+            <div className="rounded-full border border-slate-950/10 bg-white/55 p-2 text-slate-900">
+              <ImageIcon className="size-4" />
+            </div>
+            <div className="rounded-full border border-slate-950/10 bg-white/55 px-3 py-1 text-xs text-slate-900">
+              {post.mediaMeta}
+            </div>
           </div>
-          <div className="rounded-full border border-slate-200/70 dark:border-white/10 bg-white/84 dark:bg-white/[0.05] px-3 py-1 text-xs text-slate-600 dark:text-slate-300">
-            {post.mediaMetric}
+
+          <div className="mt-6 grid h-[calc(100%-4rem)] grid-cols-2 gap-3">
+            <div className="rounded-[1.2rem] bg-white/75" />
+            <div className="rounded-[1.2rem] bg-white/45" />
+            <div className="rounded-[1.2rem] bg-white/55" />
+            <div className="rounded-[1.2rem] bg-white/85 px-3 py-3 text-sm font-medium text-slate-900">
+              {post.mediaTitle}
+            </div>
           </div>
         </div>
-        <div className="grid gap-3 sm:grid-cols-3">
+
+        <div className="space-y-3">
+          <div className="rounded-[1.2rem] border border-slate-200/70 bg-white/82 p-4 dark:border-white/10 dark:bg-white/[0.04]">
+            <p className="text-sm font-semibold text-slate-950 dark:text-white">{post.mediaTitle}</p>
+            <p className="mt-2 text-sm leading-6 text-slate-600 dark:text-slate-300">
+              {post.mediaMetric}
+            </p>
+          </div>
+
           {post.highlights.map((item) => (
             <div
               key={item}
-              className="rounded-[1.2rem] border border-slate-200/70 dark:border-white/10 bg-white/84 dark:bg-white/[0.05] p-4 text-sm leading-6 text-slate-700 dark:text-slate-200"
+              className="rounded-[1.2rem] border border-slate-200/70 bg-white/82 p-4 text-sm leading-6 text-slate-700 dark:border-white/10 dark:bg-white/[0.04] dark:text-slate-200"
             >
               {item}
             </div>
@@ -628,206 +1053,463 @@ function PostMediaSurface({ post }: { post: DiscoverPost }) {
   );
 }
 
+function FeedActionButton({
+  label,
+  icon,
+  count,
+  active = false,
+  onClick,
+}: {
+  label: string;
+  icon: ReactNode;
+  count: number;
+  active?: boolean;
+  onClick: () => void;
+}) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      className={cn(
+        "inline-flex min-h-11 items-center justify-center gap-2 rounded-xl px-3 py-2 text-sm font-medium transition",
+        active
+          ? "bg-cyan-300/12 text-cyan-700 dark:bg-cyan-300/12 dark:text-cyan-50"
+          : "text-slate-600 hover:bg-slate-100/90 hover:text-slate-950 dark:text-slate-300 dark:hover:bg-white/[0.06] dark:hover:text-white",
+      )}
+    >
+      {icon}
+      <span>{label}</span>
+      <span className="text-xs text-slate-500 dark:text-slate-400">{formatCount(count)}</span>
+    </button>
+  );
+}
+
+function CommentPreview({
+  comment,
+  collapsed = false,
+}: {
+  comment: DiscoverComment;
+  collapsed?: boolean;
+}) {
+  return (
+    <div className="rounded-[1.2rem] border border-slate-200/70 bg-slate-100/90 p-4 dark:border-white/10 dark:bg-slate-950/30">
+      <div className="flex flex-wrap items-center gap-2">
+        <p className="text-sm font-semibold text-slate-950 dark:text-white">{comment.authorName}</p>
+        <span className="rounded-full border border-slate-200/70 bg-white/80 px-2.5 py-1 text-[0.68rem] uppercase tracking-[0.14em] text-slate-500 dark:border-white/10 dark:bg-white/[0.04] dark:text-slate-400">
+          {comment.authorRoleLabel}
+        </span>
+        <span className="text-xs text-slate-500 dark:text-slate-400">{comment.timestampLabel}</span>
+      </div>
+      <p className="mt-2 text-sm leading-6 text-slate-600 dark:text-slate-300">
+        {comment.body}
+      </p>
+      {collapsed ? (
+        <p className="mt-2 text-xs font-medium text-slate-500 dark:text-slate-400">
+          First comment visible
+        </p>
+      ) : null}
+    </div>
+  );
+}
+
 function DiscoverPostCard({
   post,
-  onToggleSave,
+  isFollowing,
+  onToggleFollow,
   onToggleBack,
   onToggleComments,
   onToggleEcho,
   onShare,
-  onToggleSignal,
+  onToggleProof,
   onCommentDraftChange,
   onCommentSubmit,
 }: {
   post: DiscoverPost;
-  onToggleSave: () => void;
+  isFollowing: boolean;
+  onToggleFollow: () => void;
   onToggleBack: () => void;
   onToggleComments: () => void;
   onToggleEcho: () => void;
   onShare: () => void;
-  onToggleSignal: () => void;
+  onToggleProof: () => void;
   onCommentDraftChange: (value: string) => void;
   onCommentSubmit: () => void;
 }) {
-  const tone = toneClasses[post.tone];
+  const [bodyExpanded, setBodyExpanded] = useState(false);
+  const tone = toneStyles[post.tone];
   const RoleIcon = roleIcons[post.role];
+  const preview = createCommentPreviewText(post.body, bodyExpanded);
+  const showMore = post.body.length > 215;
+  const visibleComments = post.viewerState.commentsOpen ? post.comments : post.comments.slice(0, 1);
 
   return (
-    <article
-      className={cn(
-        "group relative overflow-hidden rounded-[2rem] border p-5 shadow-[0_24px_70px_rgba(2,6,23,0.2)] transition-transform duration-300 hover:-translate-y-1",
-        "before:absolute before:inset-0 before:opacity-90",
-        tone.card,
-      )}
-    >
-      <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(255,255,255,0.02),transparent_40%)]" />
-      <div className="relative space-y-5">
-        <div className="flex items-start justify-between gap-4">
-          <div className="flex items-start gap-4">
-            <div className="flex size-12 items-center justify-center rounded-[1rem] border border-slate-200/70 dark:border-white/10 bg-white/84 dark:bg-white/[0.05] text-slate-950 dark:text-white shadow-[0_18px_32px_rgba(2,6,23,0.18)]">
-              <RoleIcon className="size-5" />
-            </div>
+    <article className="overflow-hidden rounded-[1.9rem] app-panel p-5">
+      <div className="flex items-start gap-4">
+        <div
+          className={cn(
+            "flex size-14 shrink-0 items-center justify-center rounded-[1.35rem] bg-gradient-to-br text-base font-semibold text-slate-950 shadow-[0_14px_32px_rgba(15,23,42,0.14)]",
+            tone.accent,
+          )}
+        >
+          {getInitials(post.actorName)}
+        </div>
 
-            <div className="space-y-2">
+        <div className="min-w-0 flex-1">
+          <div className="flex items-start justify-between gap-3">
+            <div className="min-w-0">
               <div className="flex flex-wrap items-center gap-2">
+                <p className="truncate text-base font-semibold text-slate-950 dark:text-white">
+                  {post.actorName}
+                </p>
+                <RoleIcon className="size-4 text-slate-500 dark:text-slate-400" />
                 <span
                   className={cn(
-                    "rounded-full border px-3 py-1 text-xs font-semibold uppercase tracking-[0.16em]",
+                    "rounded-full border px-2.5 py-1 text-[0.68rem] font-semibold uppercase tracking-[0.14em]",
                     roleChipClasses[post.role],
                   )}
                 >
                   {post.actorRoleLabel}
                 </span>
-                <span
-                  className={cn(
-                    "rounded-full border px-3 py-1 text-xs font-semibold uppercase tracking-[0.16em]",
-                    tone.chip,
-                  )}
-                >
-                  {post.typeLabel}
-                </span>
-                <span className="rounded-full border border-slate-200/70 dark:border-white/10 bg-white/84 dark:bg-white/[0.05] px-3 py-1 text-xs text-slate-600 dark:text-slate-300">
-                  {post.timestampLabel}
-                </span>
               </div>
-
-              <div>
-                <p className="font-heading text-2xl font-semibold tracking-[-0.04em] text-slate-950 dark:text-white">
-                  {post.actorName}
-                </p>
-                <p className="text-sm text-cyan-700 dark:text-cyan-100">{post.actorHandle}</p>
-                <p className="mt-1 text-sm text-slate-600 dark:text-slate-300">{post.actorTagline}</p>
+              <p className="mt-1 text-sm text-slate-600 dark:text-slate-300">
+                {post.actorTagline}
+              </p>
+              <div className="mt-1 flex flex-wrap items-center gap-2 text-xs text-slate-500 dark:text-slate-400">
+                <span>{post.actorHandle}</span>
+                <span>•</span>
+                <span>{post.location}</span>
+                <span>•</span>
+                <span>{post.timestampLabel}</span>
               </div>
             </div>
-          </div>
 
-          <button
-            type="button"
-            onClick={onToggleSave}
-            className={cn(
-              "flex size-11 shrink-0 items-center justify-center rounded-[1rem] border transition",
-              post.viewerState.saved
-                ? "border-cyan-300/22 bg-cyan-300/10 text-cyan-700 dark:text-cyan-50"
-                : "border-slate-200/70 dark:border-white/10 bg-white/80 dark:bg-white/[0.04] text-slate-600 dark:text-slate-300 hover:bg-white/[0.08] hover:text-slate-950 dark:hover:text-white",
-            )}
-          >
-            <Bookmark
-              className={cn("size-4", post.viewerState.saved ? "fill-current" : "")}
-            />
-          </button>
+            <Button
+              type="button"
+              size="sm"
+              variant="ghost"
+              className={cn(
+                "rounded-full border",
+                isFollowing
+                  ? "border-cyan-300/30 bg-cyan-300/12 text-cyan-700 dark:text-cyan-50"
+                  : "border-slate-200/70 bg-white/84 text-slate-950 hover:bg-white dark:border-white/10 dark:bg-white/[0.04] dark:text-white dark:hover:bg-white/[0.08]",
+              )}
+              onClick={onToggleFollow}
+            >
+              {isFollowing ? <Check className="size-4" /> : <Plus className="size-4" />}
+              {isFollowing ? "Following" : "Follow"}
+            </Button>
+          </div>
+        </div>
+      </div>
+
+      <div className="mt-4 space-y-3">
+        <div className="flex flex-wrap items-center gap-2 text-xs uppercase tracking-[0.16em] text-slate-500 dark:text-slate-400">
+          <span className={cn("rounded-full border px-3 py-1", tone.badge)}>{post.typeLabel}</span>
+          <span>{post.formatLabel}</span>
         </div>
 
         <div className="space-y-3">
-          <div className="flex flex-wrap items-center gap-2 text-xs uppercase tracking-[0.18em] text-slate-500 dark:text-slate-400">
-            <span>{post.formatLabel}</span>
-            <span className="text-slate-600">•</span>
-            <span>{post.location}</span>
-          </div>
-
-          <h3 className="font-heading text-[2rem] font-semibold leading-[1.03] tracking-[-0.05em] text-slate-950 dark:text-white sm:text-[2.3rem]">
+          <h3 className="text-[1.1rem] font-semibold leading-7 text-slate-950 dark:text-white">
             {post.title}
           </h3>
-
-          <p className="text-sm leading-7 text-slate-600 dark:text-slate-300">{post.body}</p>
-        </div>
-
-        <PostMediaSurface post={post} />
-
-        <div className="flex flex-wrap gap-2">
-          {post.tags.map((item) => (
-            <span
-              key={`${post.id}-${item}`}
-              className="rounded-full border border-slate-200/70 dark:border-white/10 bg-white/84 dark:bg-white/[0.05] px-3 py-1.5 text-xs font-medium text-slate-700 dark:text-slate-200"
-            >
-              {item}
-            </span>
-          ))}
-        </div>
-
-        <div className="flex flex-wrap gap-2">
-          <FeedActionButton
-            label="Back"
-            count={post.engagement.backs}
-            icon={<Sparkles className="size-4" />}
-            active={post.viewerState.backed}
-            onClick={onToggleBack}
-          />
-          <FeedActionButton
-            label="Comment"
-            count={post.engagement.comments}
-            icon={<MessageSquareMore className="size-4" />}
-            active={post.viewerState.commentsOpen}
-            onClick={onToggleComments}
-          />
-          <FeedActionButton
-            label="Echo"
-            count={post.engagement.echoes}
-            icon={<Repeat2 className="size-4" />}
-            active={post.viewerState.echoed}
-            onClick={onToggleEcho}
-          />
-          <FeedActionButton
-            label="Share"
-            count={post.engagement.shares}
-            icon={<Send className="size-4" />}
-            onClick={onShare}
-          />
-          <FeedActionButton
-            label={post.signalActionLabel}
-            count={post.engagement.signals}
-            icon={<Target className="size-4" />}
-            active={post.viewerState.signaled}
-            onClick={onToggleSignal}
-          />
-        </div>
-
-        {post.viewerState.commentsOpen ? (
-          <div className="space-y-4 rounded-[1.7rem] border border-slate-200/70 dark:border-white/10 bg-slate-100/90 dark:bg-slate-950/28 p-4">
-            <div className="space-y-3">
-              {post.comments.map((comment: DiscoverComment) => (
-                <div
-                  key={comment.id}
-                  className="rounded-[1.2rem] border border-slate-200/70 dark:border-white/10 bg-white/80 dark:bg-white/[0.04] p-4"
-                >
-                  <div className="flex flex-wrap items-center gap-2">
-                    <p className="text-sm font-semibold text-slate-950 dark:text-white">
-                      {comment.authorName}
-                    </p>
-                    <span className="rounded-full border border-slate-200/70 dark:border-white/10 bg-white/80 dark:bg-white/[0.04] px-2.5 py-1 text-[0.68rem] uppercase tracking-[0.14em] text-slate-500 dark:text-slate-400">
-                      {comment.authorRoleLabel}
-                    </span>
-                    <span className="text-xs text-slate-500">
-                      {comment.timestampLabel}
-                    </span>
-                  </div>
-                  <p className="mt-2 text-sm leading-6 text-slate-600 dark:text-slate-300">
-                    {comment.body}
-                  </p>
-                </div>
-              ))}
-            </div>
-
-            <div className="rounded-[1.4rem] border border-slate-200/70 dark:border-white/10 bg-white/80 dark:bg-white/[0.04] p-3">
-              <textarea
-                value={post.commentDraft}
-                onChange={(event) => onCommentDraftChange(event.target.value)}
-                className="min-h-[88px] w-full resize-none bg-transparent px-2 py-2 text-sm text-slate-950 dark:text-white placeholder:text-slate-500 focus:outline-none"
-                placeholder="Add perspective, feedback, or a warm response..."
-              />
-              <div className="flex justify-end">
-                <Button
-                  type="button"
-                  className="rounded-full bg-white text-slate-950 hover:bg-cyan-50"
-                  onClick={onCommentSubmit}
-                >
-                  Comment
-                </Button>
-              </div>
-            </div>
+          <div className="text-sm leading-7 text-slate-600 dark:text-slate-300">
+            <p>{preview.text}</p>
+            {showMore ? (
+              <button
+                type="button"
+                onClick={() => setBodyExpanded((current) => !current)}
+                className="mt-1 inline-flex font-medium text-slate-950 underline underline-offset-4 dark:text-white"
+              >
+                {preview.truncated ? "...more" : "show less"}
+              </button>
+            ) : null}
           </div>
+        </div>
+      </div>
+
+      <div className="mt-4">
+        <PostMediaSurface post={post} />
+      </div>
+
+      <div className="mt-4 flex flex-wrap gap-2">
+        {post.tags.slice(0, 5).map((tag) => (
+          <span
+            key={`${post.id}-${tag}`}
+            className="rounded-full border border-slate-200/70 bg-white/82 px-3 py-1.5 text-xs font-medium text-slate-700 dark:border-white/10 dark:bg-white/[0.04] dark:text-slate-200"
+          >
+            {tag}
+          </span>
+        ))}
+        <span className={cn("rounded-full border px-3 py-1.5 text-xs font-medium", tone.soft)}>
+          Proof cue: {post.signalActionLabel}
+        </span>
+      </div>
+
+      <div className="mt-4 flex items-center justify-between gap-3 text-xs text-slate-500 dark:text-slate-400">
+        <div className="flex flex-wrap items-center gap-3">
+          <span>{formatCount(post.engagement.backs)} backs</span>
+          <span>{formatCount(post.engagement.echoes)} echoes</span>
+          <span>{formatCount(post.engagement.shares)} shares</span>
+        </div>
+        {post.comments.length ? (
+          <button
+            type="button"
+            onClick={onToggleComments}
+            className="font-medium text-slate-600 hover:text-slate-950 dark:text-slate-300 dark:hover:text-white"
+          >
+            {post.viewerState.commentsOpen
+              ? "Hide discussion"
+              : `View ${formatCount(post.engagement.comments)} comments`}
+          </button>
         ) : null}
       </div>
+
+      <div className="mt-3 grid gap-2 border-y border-slate-200/70 py-2 dark:border-white/10 sm:grid-cols-5">
+        <FeedActionButton
+          label="Back"
+          count={post.engagement.backs}
+          icon={<Sparkles className="size-4" />}
+          active={post.viewerState.backed}
+          onClick={onToggleBack}
+        />
+        <FeedActionButton
+          label="Comment"
+          count={post.engagement.comments}
+          icon={<MessageSquareMore className="size-4" />}
+          active={post.viewerState.commentsOpen}
+          onClick={onToggleComments}
+        />
+        <FeedActionButton
+          label="Echo"
+          count={post.engagement.echoes}
+          icon={<Repeat2 className="size-4" />}
+          active={post.viewerState.echoed}
+          onClick={onToggleEcho}
+        />
+        <FeedActionButton
+          label="Share"
+          count={post.engagement.shares}
+          icon={<Send className="size-4" />}
+          onClick={onShare}
+        />
+        <FeedActionButton
+          label="Proof"
+          count={post.engagement.signals}
+          icon={<Target className="size-4" />}
+          active={post.viewerState.signaled}
+          onClick={onToggleProof}
+        />
+      </div>
+
+      {visibleComments.length ? (
+        <div className="mt-4 space-y-3">
+          {visibleComments.map((comment, index) => (
+            <CommentPreview
+              key={comment.id}
+              comment={comment}
+              collapsed={!post.viewerState.commentsOpen && index === 0}
+            />
+          ))}
+        </div>
+      ) : null}
+
+      {post.viewerState.commentsOpen ? (
+        <div className="mt-4 rounded-[1.4rem] border border-slate-200/70 bg-white/80 p-3 dark:border-white/10 dark:bg-white/[0.04]">
+          <textarea
+            value={post.commentDraft}
+            onChange={(event) => onCommentDraftChange(event.target.value)}
+            className="min-h-[88px] w-full resize-none bg-transparent px-2 py-2 text-sm text-slate-950 placeholder:text-slate-500 focus:outline-none dark:text-white"
+            placeholder="Add perspective, feedback, or a warm response..."
+          />
+          <div className="flex justify-end">
+            <Button
+              type="button"
+              className="rounded-full bg-white text-slate-950 hover:bg-cyan-50"
+              onClick={onCommentSubmit}
+            >
+              Comment
+            </Button>
+          </div>
+        </div>
+      ) : null}
     </article>
+  );
+}
+
+function SpotlightList({
+  title,
+  eyebrow,
+  items,
+}: {
+  title: string;
+  eyebrow: string;
+  items: SpotlightItem[];
+}) {
+  return (
+    <RailCard title={title} eyebrow={eyebrow}>
+      <div className="space-y-3">
+        {items.length ? (
+          items.map((item) => {
+            const RoleIcon = roleIcons[item.role];
+
+            return (
+              <div
+                key={item.handle}
+                className="rounded-[1.3rem] border border-slate-200/70 bg-white/84 p-4 dark:border-white/10 dark:bg-white/[0.04]"
+              >
+                <div className="flex items-start gap-3">
+                  <div
+                    className={cn(
+                      "flex size-11 shrink-0 items-center justify-center rounded-[1rem] bg-gradient-to-br text-sm font-semibold text-slate-950",
+                      toneStyles[currentActorTone(item.role)].accent,
+                    )}
+                  >
+                    {getInitials(item.name)}
+                  </div>
+                  <div className="min-w-0 flex-1">
+                    <div className="flex items-center gap-2">
+                      <p className="truncate text-sm font-semibold text-slate-950 dark:text-white">
+                        {item.name}
+                      </p>
+                      <RoleIcon className="size-4 text-slate-500 dark:text-slate-400" />
+                    </div>
+                    <p className="mt-1 text-xs leading-5 text-slate-500 dark:text-slate-400">
+                      {item.tagline}
+                    </p>
+                    <div className="mt-2 flex items-center justify-between gap-3 text-xs">
+                      <span className="text-slate-500 dark:text-slate-400">{item.handle}</span>
+                      <span className="font-medium text-slate-700 dark:text-slate-200">
+                        {item.metricLabel}: {item.metricValue}
+                      </span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            );
+          })
+        ) : (
+          <div className="rounded-[1.3rem] border border-dashed border-slate-200/70 bg-slate-100/90 p-4 text-sm leading-6 text-slate-600 dark:border-white/10 dark:bg-slate-950/30 dark:text-slate-300">
+            No profiles surfaced in this lane yet.
+          </div>
+        )}
+      </div>
+    </RailCard>
+  );
+}
+
+function InsightRail({
+  experience,
+  posts,
+  savedPosts,
+}: {
+  experience: DiscoverExperience;
+  posts: DiscoverPost[];
+  savedPosts: DiscoverPost[];
+}) {
+  const creatorSpotlights = buildSpotlights(posts, "CREATOR");
+  const brandSpotlights = buildSpotlights(posts, "BRAND");
+  const opportunity = getOpportunitySpotlight(posts);
+
+  return (
+    <div className="space-y-5 xl:sticky xl:top-24">
+      <RailCard title="Live insights" eyebrow="Right rail">
+        <div className="space-y-3">
+          {experience.stats.map((stat) => {
+            const Icon = stat.icon;
+
+            return (
+              <div
+                key={stat.label}
+                className="rounded-[1.3rem] border border-slate-200/70 bg-white/84 p-4 dark:border-white/10 dark:bg-white/[0.04]"
+              >
+                <div className="flex items-start gap-3">
+                  <div className="rounded-full border border-slate-200/70 bg-slate-100/90 p-2 dark:border-white/10 dark:bg-white/[0.04]">
+                    <Icon className="size-4 text-slate-700 dark:text-slate-200" />
+                  </div>
+                  <div>
+                    <p className="text-sm font-semibold text-slate-950 dark:text-white">
+                      {stat.label}
+                    </p>
+                    <p className="mt-1 text-sm text-slate-600 dark:text-slate-300">
+                      {stat.value}
+                    </p>
+                    <p className="mt-1 text-xs leading-5 text-slate-500 dark:text-slate-400">
+                      {stat.detail}
+                    </p>
+                  </div>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      </RailCard>
+
+      <SpotlightList title="Top creators" eyebrow="People to watch" items={creatorSpotlights} />
+      <SpotlightList title="Top brands" eyebrow="Brands in motion" items={brandSpotlights} />
+
+      <RailCard title="Promoted signal" eyebrow="Opportunity spotlight">
+        {opportunity ? (
+          <div
+            className={cn(
+              "rounded-[1.4rem] border p-4",
+              toneStyles[opportunity.tone].media,
+            )}
+          >
+            <div className="flex items-center gap-2 text-xs uppercase tracking-[0.16em] text-slate-500 dark:text-slate-400">
+              <TrendingUp className="size-4" />
+              <span>{opportunity.typeLabel}</span>
+            </div>
+            <p className="mt-3 font-heading text-[1.6rem] font-semibold tracking-[-0.04em] text-slate-950 dark:text-white">
+              {opportunity.title}
+            </p>
+            <p className="mt-3 text-sm leading-6 text-slate-600 dark:text-slate-300">
+              {opportunity.mediaMetric}
+            </p>
+            <div className="mt-4 flex flex-wrap gap-2">
+              {opportunity.highlights.map((highlight) => (
+                <span
+                  key={highlight}
+                  className="rounded-full border border-slate-200/70 bg-white/84 px-3 py-1.5 text-xs text-slate-700 dark:border-white/10 dark:bg-white/[0.04] dark:text-slate-200"
+                >
+                  {highlight}
+                </span>
+              ))}
+            </div>
+          </div>
+        ) : (
+          <div className="rounded-[1.3rem] border border-dashed border-slate-200/70 bg-slate-100/90 p-4 text-sm leading-6 text-slate-600 dark:border-white/10 dark:bg-slate-950/30 dark:text-slate-300">
+            New opportunities will appear here once posts are flowing.
+          </div>
+        )}
+      </RailCard>
+
+      <RailCard title="Saved proof" eyebrow="Private board">
+        <div className="space-y-3">
+          {savedPosts.length ? (
+            savedPosts.slice(0, 4).map((post) => (
+              <div
+                key={post.id}
+                className="rounded-[1.3rem] border border-slate-200/70 bg-white/84 p-4 dark:border-white/10 dark:bg-white/[0.04]"
+              >
+                <p className="text-sm font-semibold text-slate-950 dark:text-white">
+                  {post.actorName}
+                </p>
+                <p className="mt-1 text-xs uppercase tracking-[0.14em] text-slate-500 dark:text-slate-400">
+                  {post.typeLabel}
+                </p>
+                <p className="mt-2 text-sm leading-6 text-slate-600 dark:text-slate-300">
+                  {post.title}
+                </p>
+              </div>
+            ))
+          ) : (
+            <div className="rounded-[1.3rem] border border-dashed border-slate-200/70 bg-slate-100/90 p-4 text-sm leading-6 text-slate-600 dark:border-white/10 dark:bg-slate-950/30 dark:text-slate-300">
+              Save posts here while comparing proof, openings, launches, research, and roster movement.
+            </div>
+          )}
+        </div>
+      </RailCard>
+    </div>
   );
 }
 
@@ -855,13 +1537,15 @@ function DiscoverReadyPage({
   const [composerBody, setComposerBody] = useState(
     experience.templates[0]?.seedBody ?? "",
   );
+  const [followedActors, setFollowedActors] = useState<string[]>([]);
 
   const activeTemplate =
     experience.templates.find((template) => template.id === activeTemplateId) ??
     experience.templates[0];
+
   const visiblePosts = posts.filter((post) => {
     if (activeMode === "SAVED") {
-      if (!post.viewerState.saved) {
+      if (!post.viewerState.signaled) {
         return false;
       }
     } else if (!post.modes.includes(activeMode)) {
@@ -898,11 +1582,21 @@ function DiscoverReadyPage({
 
     return haystack.includes(deferredQuery);
   });
-  const savedPosts = posts.filter((post) => post.viewerState.saved);
+
+  const savedPosts = posts.filter((post) => post.viewerState.signaled);
+  const connectionCount = new Set(posts.map((post) => post.actorHandle)).size;
 
   function updatePost(postId: string, updater: (post: DiscoverPost) => DiscoverPost) {
     setPosts((current) =>
       current.map((post) => (post.id === postId ? updater(post) : post)),
+    );
+  }
+
+  function toggleFollow(actorHandle: string) {
+    setFollowedActors((current) =>
+      current.includes(actorHandle)
+        ? current.filter((handle) => handle !== actorHandle)
+        : [...current, actorHandle],
     );
   }
 
@@ -1013,567 +1707,208 @@ function DiscoverReadyPage({
           }}
         />
 
-        <section className="grid gap-6 py-8 xl:grid-cols-[1.05fr_0.95fr] xl:items-start">
-          <div className="space-y-6">
-            <div className="inline-flex rounded-full border border-cyan-300/18 bg-cyan-300/10 px-4 py-2 text-sm text-cyan-700 dark:text-cyan-50 shadow-[0_14px_28px_rgba(34,211,238,0.08)]">
-              {experience.kicker}
-            </div>
+        <section className="grid gap-6 xl:grid-cols-[18rem_minmax(0,1fr)_20rem] xl:items-start">
+          <aside className="order-2 xl:order-1">
+            <ProfileRail
+              user={user}
+              experience={experience}
+              postCount={posts.length}
+              savedCount={savedPosts.length}
+              connectionCount={connectionCount}
+            />
+          </aside>
+
+          <section className="order-1 space-y-5 xl:order-2">
+            <section className="rounded-[1.9rem] app-panel p-5">
+              <div className="flex flex-wrap items-start justify-between gap-4">
+                <div className="space-y-2">
+                  <p className="text-[0.72rem] font-semibold uppercase tracking-[0.22em] text-cyan-700/80 dark:text-cyan-100/80">
+                    {experience.kicker}
+                  </p>
+                  <h1 className="font-heading max-w-3xl text-[2.5rem] font-semibold leading-none tracking-[-0.055em] text-slate-950 dark:text-white sm:text-[3rem]">
+                    LinkedIn-style discovery, still native to Tierloom.
+                  </h1>
+                  <p className="max-w-3xl text-sm leading-7 text-slate-600 dark:text-slate-300">
+                    {experience.description}
+                  </p>
+                </div>
+                <div className="rounded-[1.3rem] border border-slate-200/70 bg-white/84 px-4 py-3 text-sm text-slate-600 dark:border-white/10 dark:bg-white/[0.04] dark:text-slate-300">
+                  Posts in the middle, profile on the left, insights on the right.
+                </div>
+              </div>
+            </section>
+
+            <FeedComposer
+              user={user}
+              experience={experience}
+              activeTemplate={activeTemplate}
+              activeTemplateId={activeTemplateId}
+              composerTitle={composerTitle}
+              composerBody={composerBody}
+              onTemplateChange={handleTemplateChange}
+              onTitleChange={setComposerTitle}
+              onBodyChange={setComposerBody}
+              onCreatePost={handleCreatePost}
+              onResetDraft={() => {
+                if (!activeTemplate) {
+                  return;
+                }
+
+                setComposerTitle(activeTemplate.seedTitle);
+                setComposerBody(activeTemplate.seedBody);
+              }}
+            />
+
+            <FeedFilterBar
+              activeMode={activeMode}
+              activeRoleFilter={activeRoleFilter}
+              onModeChange={(mode) =>
+                startTransition(() => {
+                  setActiveMode(mode);
+                })
+              }
+              onRoleFilterChange={(filter) =>
+                startTransition(() => {
+                  setActiveRoleFilter(filter);
+                })
+              }
+            />
 
             <div className="space-y-5">
-              <h1 className="font-heading max-w-4xl text-5xl font-semibold tracking-[-0.06em] text-slate-950 dark:text-white sm:text-6xl xl:text-7xl">
-                {experience.title}
-              </h1>
-              <p className="max-w-3xl text-lg leading-8 text-slate-600 dark:text-slate-300">
-                {experience.description}
-              </p>
-            </div>
+              {visiblePosts.length ? (
+                visiblePosts.map((post) => (
+                  <DiscoverPostCard
+                    key={post.id}
+                    post={post}
+                    isFollowing={followedActors.includes(post.actorHandle)}
+                    onToggleFollow={() => toggleFollow(post.actorHandle)}
+                    onToggleBack={() =>
+                      updatePost(post.id, (current) => {
+                        const nextBacked = !current.viewerState.backed;
 
-            <div className="grid gap-4 lg:grid-cols-3">
-              {experience.stats.map((stat) => {
-                const Icon = stat.icon;
+                        return {
+                          ...current,
+                          engagement: {
+                            ...current.engagement,
+                            backs: current.engagement.backs + (nextBacked ? 1 : -1),
+                          },
+                          viewerState: {
+                            ...current.viewerState,
+                            backed: nextBacked,
+                          },
+                        };
+                      })
+                    }
+                    onToggleComments={() =>
+                      updatePost(post.id, (current) => ({
+                        ...current,
+                        viewerState: {
+                          ...current.viewerState,
+                          commentsOpen: !current.viewerState.commentsOpen,
+                        },
+                      }))
+                    }
+                    onToggleEcho={() =>
+                      updatePost(post.id, (current) => {
+                        const nextEchoed = !current.viewerState.echoed;
 
-                return (
-                  <article
-                    key={stat.label}
-                    className="rounded-[1.8rem] border border-slate-200/70 dark:border-white/10 bg-white/80 dark:bg-white/[0.04] p-5 shadow-[0_22px_60px_rgba(2,6,23,0.22)] backdrop-blur-xl"
-                  >
-                    <div className="inline-flex rounded-full border border-cyan-300/18 bg-cyan-300/10 p-2 text-cyan-700 dark:text-cyan-50">
-                      <Icon className="size-4" />
-                    </div>
-                    <p className="mt-4 text-[0.72rem] font-semibold uppercase tracking-[0.22em] text-cyan-700/80 dark:text-cyan-100/80">
-                      {stat.label}
-                    </p>
-                    <p className="font-heading mt-3 text-2xl font-semibold tracking-[-0.04em] text-slate-950 dark:text-white">
-                      {stat.value}
-                    </p>
-                    <p className="mt-2 text-sm leading-6 text-slate-600 dark:text-slate-300">
-                      {stat.detail}
-                    </p>
-                  </article>
-                );
-              })}
-            </div>
-          </div>
+                        return {
+                          ...current,
+                          engagement: {
+                            ...current.engagement,
+                            echoes: current.engagement.echoes + (nextEchoed ? 1 : -1),
+                          },
+                          viewerState: {
+                            ...current.viewerState,
+                            echoed: nextEchoed,
+                          },
+                        };
+                      })
+                    }
+                    onShare={() =>
+                      updatePost(post.id, (current) => ({
+                        ...current,
+                        engagement: {
+                          ...current.engagement,
+                          shares: current.engagement.shares + 1,
+                        },
+                      }))
+                    }
+                    onToggleProof={() =>
+                      updatePost(post.id, (current) => {
+                        const nextSignaled = !current.viewerState.signaled;
 
-          <aside className="relative overflow-hidden rounded-[2.3rem] border border-slate-200/70 dark:border-white/10 bg-white/80 dark:bg-white/[0.04] p-6 shadow-[0_32px_100px_rgba(2,6,23,0.28)] backdrop-blur-2xl">
-            <div
-              className={cn(
-                "absolute inset-x-0 top-0 h-44 bg-gradient-to-br opacity-85",
-                experience.roleAccent,
-              )}
-            />
-            <div className="relative space-y-6">
-              <div className="flex items-start justify-between gap-4">
-                <div>
+                        return {
+                          ...current,
+                          engagement: {
+                            ...current.engagement,
+                            signals: current.engagement.signals + (nextSignaled ? 1 : -1),
+                          },
+                          viewerState: {
+                            ...current.viewerState,
+                            signaled: nextSignaled,
+                            saved: nextSignaled,
+                          },
+                        };
+                      })
+                    }
+                    onCommentDraftChange={(value) =>
+                      updatePost(post.id, (current) => ({
+                        ...current,
+                        commentDraft: value,
+                      }))
+                    }
+                    onCommentSubmit={() =>
+                      updatePost(post.id, (current) => {
+                        const draft = current.commentDraft.trim();
+
+                        if (!draft) {
+                          return current;
+                        }
+
+                        const nextComment: DiscoverComment = {
+                          id:
+                            typeof crypto !== "undefined" && "randomUUID" in crypto
+                              ? crypto.randomUUID()
+                              : `${current.id}-${current.comments.length + 1}`,
+                          authorName: currentActorName(user),
+                          authorRoleLabel: currentActorRoleLabel(user.systemRole),
+                          body: draft,
+                          timestampLabel: "Just now",
+                        };
+
+                        return {
+                          ...current,
+                          comments: [nextComment, ...current.comments],
+                          commentDraft: "",
+                          engagement: {
+                            ...current.engagement,
+                            comments: current.engagement.comments + 1,
+                          },
+                        };
+                      })
+                    }
+                  />
+                ))
+              ) : (
+                <div className="rounded-[1.9rem] app-panel p-8 text-center">
                   <p className="text-[0.72rem] font-semibold uppercase tracking-[0.22em] text-cyan-700/80 dark:text-cyan-100/80">
-                    Feed model
+                    No match
                   </p>
-                  <h2 className="font-heading mt-3 text-3xl font-semibold tracking-[-0.04em] text-slate-950 dark:text-white">
-                    {experience.boardTitle}
-                  </h2>
+                  <h3 className="font-heading mt-3 text-3xl font-semibold tracking-[-0.04em] text-slate-950 dark:text-white">
+                    Broaden the query or switch the feed mode.
+                  </h3>
+                  <p className="mt-3 text-sm leading-7 text-slate-600 dark:text-slate-300">
+                    This feed filters by both role and post type, so one smaller query or a different mode usually opens it back up.
+                  </p>
                 </div>
-                <div className="flex size-13 items-center justify-center rounded-[1.25rem] border border-cyan-300/18 bg-cyan-300/10 text-cyan-700 dark:text-cyan-50">
-                  <Compass className="size-5" />
-                </div>
-              </div>
-
-              <p className="text-sm leading-7 text-slate-600 dark:text-slate-300">
-                {experience.boardDescription}
-              </p>
-
-              <div className="grid gap-3">
-                {experience.guides.slice(0, 2).map((guide) => (
-                  <div
-                    key={guide.role}
-                    className="rounded-[1.6rem] border border-slate-200/70 dark:border-white/10 bg-slate-100/90 dark:bg-slate-950/32 p-4"
-                  >
-                    <div className="flex items-center justify-between gap-3">
-                      <p className="text-[0.72rem] font-semibold uppercase tracking-[0.22em] text-cyan-700/80 dark:text-cyan-100/80">
-                        {guide.role.toLowerCase()} lane
-                      </p>
-                      <span
-                        className={cn(
-                          "rounded-full border px-3 py-1 text-xs",
-                          roleChipClasses[guide.role],
-                        )}
-                      >
-                        {guide.role}
-                      </span>
-                    </div>
-                    <p className="font-heading mt-2 text-2xl font-semibold tracking-[-0.04em] text-slate-950 dark:text-white">
-                      {guide.title}
-                    </p>
-                    <p className="mt-2 text-sm leading-6 text-slate-600 dark:text-slate-300">
-                      {guide.description}
-                    </p>
-                  </div>
-                ))}
-              </div>
+              )}
             </div>
+          </section>
+
+          <aside className="order-3 xl:order-3">
+            <InsightRail experience={experience} posts={visiblePosts} savedPosts={savedPosts} />
           </aside>
-        </section>
-
-        <section className="grid gap-6 pb-6 xl:grid-cols-[1.08fr_0.92fr] xl:items-start">
-          <section className="rounded-[2.2rem] border border-slate-200/70 dark:border-white/10 bg-white/80 dark:bg-white/[0.04] p-5 shadow-[0_26px_80px_rgba(2,6,23,0.22)] backdrop-blur-2xl">
-            <div className="flex flex-col gap-5 lg:flex-row lg:items-start lg:justify-between">
-              <div className="space-y-3">
-                <p className="text-[0.72rem] font-semibold uppercase tracking-[0.22em] text-cyan-700/80 dark:text-cyan-100/80">
-                  {experience.composerTitle}
-                </p>
-                <h2 className="font-heading text-3xl font-semibold tracking-[-0.05em] text-slate-950 dark:text-white">
-                  Post into Discover
-                </h2>
-                <p className="max-w-2xl text-sm leading-7 text-slate-600 dark:text-slate-300">
-                  {experience.composerDescription}
-                </p>
-              </div>
-              <div className="rounded-full border border-amber-300/18 bg-amber-300/10 px-4 py-2 text-xs font-medium text-amber-700 dark:text-amber-50">
-                Local prototype only. No API writes yet.
-              </div>
-            </div>
-
-            <div className="mt-5 flex flex-wrap gap-2">
-              {experience.templates.map((template) => (
-                <button
-                  key={template.id}
-                  type="button"
-                  onClick={() => handleTemplateChange(template)}
-                  className={cn(
-                    "rounded-full border px-4 py-2.5 text-sm transition",
-                    activeTemplate?.id === template.id
-                      ? "border-cyan-300/30 bg-cyan-300/12 text-cyan-700 dark:text-cyan-50 shadow-[0_14px_28px_rgba(34,211,238,0.08)]"
-                      : "border-slate-200/70 dark:border-white/10 bg-white/80 dark:bg-white/[0.04] text-slate-600 dark:text-slate-300 hover:bg-white/[0.08] hover:text-slate-950 dark:hover:text-white",
-                  )}
-                >
-                  {template.label}
-                </button>
-              ))}
-            </div>
-
-            <div className="mt-5 grid gap-4">
-              <input
-                value={composerTitle}
-                onChange={(event) => setComposerTitle(event.target.value)}
-                className="h-12 w-full rounded-[1.2rem] border border-slate-200/70 dark:border-white/10 bg-slate-100/90 dark:bg-slate-950/32 px-4 text-sm text-slate-950 dark:text-white outline-none transition placeholder:text-slate-500 focus:border-cyan-300/30"
-                placeholder={activeTemplate?.seedTitle ?? "Write a post title"}
-              />
-              <textarea
-                value={composerBody}
-                onChange={(event) => setComposerBody(event.target.value)}
-                className="min-h-[150px] w-full rounded-[1.2rem] border border-slate-200/70 dark:border-white/10 bg-slate-100/90 dark:bg-slate-950/32 px-4 py-4 text-sm leading-7 text-slate-950 dark:text-white outline-none transition placeholder:text-slate-500 focus:border-cyan-300/30"
-                placeholder={activeTemplate?.seedBody ?? "Write your discovery post"}
-              />
-            </div>
-
-            {activeTemplate ? (
-              <div className="mt-5 space-y-3">
-                <div className="flex flex-wrap gap-2">
-                  {activeTemplate.tags.map((tag) => (
-                    <span
-                      key={`${activeTemplate.id}-${tag}`}
-                      className="rounded-full border border-slate-200/70 dark:border-white/10 bg-white/84 dark:bg-white/[0.05] px-3 py-1.5 text-xs font-medium text-slate-700 dark:text-slate-200"
-                    >
-                      {tag}
-                    </span>
-                  ))}
-                </div>
-                <p className="text-sm leading-6 text-slate-500 dark:text-slate-400">
-                  {activeTemplate.description}
-                </p>
-              </div>
-            ) : null}
-
-            <div className="mt-5 flex flex-wrap gap-3">
-              <Button
-                type="button"
-                className="rounded-full bg-white text-slate-950 hover:bg-cyan-50"
-                onClick={handleCreatePost}
-              >
-                Post to Discover
-                <ArrowRight className="size-4" />
-              </Button>
-              <Button
-                type="button"
-                variant="ghost"
-                className="rounded-full border border-slate-200/70 dark:border-white/10 bg-white/80 dark:bg-white/[0.04] text-slate-950 dark:text-white hover:bg-white/[0.08] hover:text-slate-950 dark:hover:text-white"
-                onClick={() => {
-                  if (!activeTemplate) {
-                    return;
-                  }
-
-                  setComposerTitle(activeTemplate.seedTitle);
-                  setComposerBody(activeTemplate.seedBody);
-                }}
-              >
-                Reset draft
-              </Button>
-            </div>
-          </section>
-
-          <section className="rounded-[2.2rem] border border-slate-200/70 dark:border-white/10 bg-white/80 dark:bg-white/[0.04] p-5 shadow-[0_26px_80px_rgba(2,6,23,0.22)] backdrop-blur-2xl">
-            <div className="space-y-3">
-              <p className="text-[0.72rem] font-semibold uppercase tracking-[0.22em] text-cyan-700/80 dark:text-cyan-100/80">
-                Research-backed posting lanes
-              </p>
-              <h2 className="font-heading text-3xl font-semibold tracking-[-0.05em] text-slate-950 dark:text-white">
-                What each role can post here
-              </h2>
-            </div>
-
-            <div className="mt-5 space-y-4">
-              {experience.guides.map((guide) => (
-                <div
-                  key={guide.role}
-                  className="rounded-[1.6rem] border border-slate-200/70 dark:border-white/10 bg-slate-100/90 dark:bg-slate-950/30 p-4"
-                >
-                  <div className="flex items-center justify-between gap-3">
-                    <p className="font-heading text-2xl font-semibold tracking-[-0.04em] text-slate-950 dark:text-white">
-                      {guide.role === "CREATOR"
-                        ? "Creators"
-                        : guide.role === "BRAND"
-                          ? "Brands"
-                          : "Agencies"}
-                    </p>
-                    <span
-                      className={cn(
-                        "rounded-full border px-3 py-1 text-xs",
-                        roleChipClasses[guide.role],
-                      )}
-                    >
-                      {guide.role}
-                    </span>
-                  </div>
-                  <p className="mt-2 text-sm leading-6 text-slate-600 dark:text-slate-300">
-                    {guide.description}
-                  </p>
-                  <div className="mt-4 flex flex-wrap gap-2">
-                    {guide.postTypes.map((item) => (
-                      <span
-                        key={`${guide.role}-${item}`}
-                        className="rounded-full border border-slate-200/70 dark:border-white/10 bg-white/80 dark:bg-white/[0.04] px-3 py-1.5 text-xs text-slate-700 dark:text-slate-200"
-                      >
-                        {item}
-                      </span>
-                    ))}
-                  </div>
-                </div>
-              ))}
-            </div>
-          </section>
-        </section>
-
-        <section className="py-2">
-          <div className="flex flex-col gap-4 xl:flex-row xl:items-end xl:justify-between">
-            <div className="space-y-2">
-              <p className="text-[0.72rem] font-semibold uppercase tracking-[0.22em] text-slate-500 dark:text-slate-400">
-                Feed filters
-              </p>
-              <h2 className="font-heading text-4xl font-semibold tracking-[-0.05em] text-slate-950 dark:text-white">
-                Discovery modes
-              </h2>
-              <p className="max-w-2xl text-sm leading-7 text-slate-600 dark:text-slate-300">
-                Switch between content modes and role filters to see how this feed can become a real creator-brand-agency market instead of a static list.
-              </p>
-            </div>
-          </div>
-
-          <div className="mt-5 flex flex-col gap-3">
-            <div className="flex flex-wrap gap-2">
-              {discoverModes.map((mode) => (
-                <button
-                  key={mode.value}
-                  type="button"
-                  onClick={() =>
-                    startTransition(() => {
-                      setActiveMode(mode.value);
-                    })
-                  }
-                  className={cn(
-                    "rounded-full border px-4 py-2.5 text-sm transition",
-                    activeMode === mode.value
-                      ? "border-cyan-300/30 bg-cyan-300/12 text-cyan-700 dark:text-cyan-50 shadow-[0_14px_28px_rgba(34,211,238,0.08)]"
-                      : "border-slate-200/70 dark:border-white/10 bg-white/80 dark:bg-white/[0.04] text-slate-600 dark:text-slate-300 hover:bg-white/[0.08] hover:text-slate-950 dark:hover:text-white",
-                  )}
-                >
-                  {mode.label}
-                </button>
-              ))}
-            </div>
-
-            <div className="flex flex-wrap gap-2">
-              {discoverRoleFilters.map((filter) => (
-                <button
-                  key={filter.value}
-                  type="button"
-                  onClick={() =>
-                    startTransition(() => {
-                      setActiveRoleFilter(filter.value);
-                    })
-                  }
-                  className={cn(
-                    "rounded-full border px-4 py-2.5 text-sm transition",
-                    activeRoleFilter === filter.value
-                      ? "border-amber-300/30 bg-amber-300/12 text-amber-700 dark:text-amber-50 shadow-[0_14px_28px_rgba(251,191,36,0.08)]"
-                      : "border-slate-200/70 dark:border-white/10 bg-white/80 dark:bg-white/[0.04] text-slate-600 dark:text-slate-300 hover:bg-white/[0.08] hover:text-slate-950 dark:hover:text-white",
-                  )}
-                >
-                  {filter.label}
-                </button>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        <section className="grid gap-6 pt-6 xl:grid-cols-[minmax(0,1fr)_24rem] xl:items-start">
-          <div className="space-y-6">
-            {visiblePosts.length ? (
-              visiblePosts.map((post) => (
-                <DiscoverPostCard
-                  key={post.id}
-                  post={post}
-                  onToggleSave={() =>
-                    updatePost(post.id, (current) => ({
-                      ...current,
-                      viewerState: {
-                        ...current.viewerState,
-                        saved: !current.viewerState.saved,
-                      },
-                    }))
-                  }
-                  onToggleBack={() =>
-                    updatePost(post.id, (current) => {
-                      const nextBacked = !current.viewerState.backed;
-
-                      return {
-                        ...current,
-                        engagement: {
-                          ...current.engagement,
-                          backs:
-                            current.engagement.backs + (nextBacked ? 1 : -1),
-                        },
-                        viewerState: {
-                          ...current.viewerState,
-                          backed: nextBacked,
-                        },
-                      };
-                    })
-                  }
-                  onToggleComments={() =>
-                    updatePost(post.id, (current) => ({
-                      ...current,
-                      viewerState: {
-                        ...current.viewerState,
-                        commentsOpen: !current.viewerState.commentsOpen,
-                      },
-                    }))
-                  }
-                  onToggleEcho={() =>
-                    updatePost(post.id, (current) => {
-                      const nextEchoed = !current.viewerState.echoed;
-
-                      return {
-                        ...current,
-                        engagement: {
-                          ...current.engagement,
-                          echoes:
-                            current.engagement.echoes + (nextEchoed ? 1 : -1),
-                        },
-                        viewerState: {
-                          ...current.viewerState,
-                          echoed: nextEchoed,
-                        },
-                      };
-                    })
-                  }
-                  onShare={() =>
-                    updatePost(post.id, (current) => ({
-                      ...current,
-                      engagement: {
-                        ...current.engagement,
-                        shares: current.engagement.shares + 1,
-                      },
-                    }))
-                  }
-                  onToggleSignal={() =>
-                    updatePost(post.id, (current) => {
-                      const nextSignaled = !current.viewerState.signaled;
-
-                      return {
-                        ...current,
-                        engagement: {
-                          ...current.engagement,
-                          signals:
-                            current.engagement.signals + (nextSignaled ? 1 : -1),
-                        },
-                        viewerState: {
-                          ...current.viewerState,
-                          signaled: nextSignaled,
-                        },
-                      };
-                    })
-                  }
-                  onCommentDraftChange={(value) =>
-                    updatePost(post.id, (current) => ({
-                      ...current,
-                      commentDraft: value,
-                    }))
-                  }
-                  onCommentSubmit={() =>
-                    updatePost(post.id, (current) => {
-                      const draft = current.commentDraft.trim();
-
-                      if (!draft) {
-                        return current;
-                      }
-
-                      const nextComment: DiscoverComment = {
-                        id:
-                          typeof crypto !== "undefined" && "randomUUID" in crypto
-                            ? crypto.randomUUID()
-                            : `${current.id}-${current.comments.length + 1}`,
-                        authorName: currentActorName(user),
-                        authorRoleLabel: currentActorRoleLabel(user.systemRole),
-                        body: draft,
-                        timestampLabel: "Just now",
-                      };
-
-                      return {
-                        ...current,
-                        comments: [nextComment, ...current.comments],
-                        commentDraft: "",
-                        engagement: {
-                          ...current.engagement,
-                          comments: current.engagement.comments + 1,
-                        },
-                      };
-                    })
-                  }
-                />
-              ))
-            ) : (
-              <div className="rounded-[2rem] border border-slate-200/70 dark:border-white/10 bg-white/80 dark:bg-white/[0.04] p-8 text-center shadow-[0_30px_90px_rgba(2,6,23,0.2)] backdrop-blur-2xl">
-                <p className="text-[0.72rem] font-semibold uppercase tracking-[0.22em] text-cyan-700/80 dark:text-cyan-100/80">
-                  No match
-                </p>
-                <h3 className="font-heading mt-3 text-3xl font-semibold tracking-[-0.04em] text-slate-950 dark:text-white">
-                  Broaden the query or switch the feed mode.
-                </h3>
-                <p className="mt-3 text-sm leading-7 text-slate-600 dark:text-slate-300">
-                  This feed filters by both role and post type, so one smaller query or a different mode usually opens it back up.
-                </p>
-              </div>
-            )}
-          </div>
-
-          <div className="space-y-6 xl:sticky xl:top-28">
-            <section className="rounded-[2.2rem] border border-slate-200/70 dark:border-white/10 bg-white/80 dark:bg-white/[0.04] p-5 shadow-[0_26px_80px_rgba(2,6,23,0.22)] backdrop-blur-2xl">
-              <div className="space-y-3">
-                <p className="text-[0.72rem] font-semibold uppercase tracking-[0.22em] text-cyan-700/80 dark:text-cyan-100/80">
-                  Saved board
-                </p>
-                <h2 className="font-heading text-3xl font-semibold tracking-[-0.05em] text-slate-950 dark:text-white">
-                  {savedPosts.length
-                    ? `${savedPosts.length} posts saved locally`
-                    : "Nothing saved yet"}
-                </h2>
-              </div>
-
-              <div className="mt-5 space-y-3">
-                {savedPosts.length ? (
-                  savedPosts.map((post) => (
-                    <div
-                      key={post.id}
-                      className="rounded-[1.5rem] border border-slate-200/70 dark:border-white/10 bg-slate-100/90 dark:bg-slate-950/30 p-4"
-                    >
-                      <div className="flex items-start justify-between gap-3">
-                        <div>
-                          <p className="font-heading text-2xl font-semibold tracking-[-0.04em] text-slate-950 dark:text-white">
-                            {post.actorName}
-                          </p>
-                          <p className="mt-1 text-sm text-cyan-700 dark:text-cyan-100">
-                            {post.typeLabel}
-                          </p>
-                        </div>
-                        <button
-                          type="button"
-                          onClick={() =>
-                            updatePost(post.id, (current) => ({
-                              ...current,
-                              viewerState: {
-                                ...current.viewerState,
-                                saved: false,
-                              },
-                            }))
-                          }
-                          className="rounded-full border border-slate-200/70 dark:border-white/10 bg-white/84 dark:bg-white/[0.05] px-3 py-1 text-xs text-slate-600 dark:text-slate-300 transition hover:bg-white/[0.1] hover:text-slate-950 dark:hover:text-white"
-                        >
-                          Remove
-                        </button>
-                      </div>
-                      <p className="mt-3 text-sm leading-6 text-slate-600 dark:text-slate-300">
-                        {post.title}
-                      </p>
-                    </div>
-                  ))
-                ) : (
-                  <div className="rounded-[1.5rem] border border-dashed border-slate-200/70 dark:border-white/12 bg-slate-950/24 p-5 text-sm leading-7 text-slate-600 dark:text-slate-300">
-                    Save posts here while comparing proof, openings, launches, research, and roster movement. This is the bridge between discovery and later workflow surfaces.
-                  </div>
-                )}
-              </div>
-            </section>
-
-            <section className="rounded-[2.2rem] border border-slate-200/70 dark:border-white/10 bg-white/80 dark:bg-white/[0.04] p-5 shadow-[0_26px_80px_rgba(2,6,23,0.22)] backdrop-blur-2xl">
-              <div className="space-y-3">
-                <p className="text-[0.72rem] font-semibold uppercase tracking-[0.22em] text-cyan-700/80 dark:text-cyan-100/80">
-                  Interaction system
-                </p>
-                <h2 className="font-heading text-3xl font-semibold tracking-[-0.05em] text-slate-950 dark:text-white">
-                  Unique, but still intuitive
-                </h2>
-              </div>
-
-              <div className="mt-5 space-y-3">
-                {experience.interactionHints.map((hint) => (
-                  <div
-                    key={hint.label}
-                    className="rounded-[1.4rem] border border-slate-200/70 dark:border-white/10 bg-slate-100/90 dark:bg-slate-950/30 p-4"
-                  >
-                    <p className="text-sm font-semibold text-slate-950 dark:text-white">{hint.label}</p>
-                    <p className="mt-2 text-sm leading-6 text-slate-600 dark:text-slate-300">
-                      {hint.description}
-                    </p>
-                  </div>
-                ))}
-              </div>
-            </section>
-
-            <section className="rounded-[2.2rem] border border-slate-200/70 dark:border-white/10 bg-white/80 dark:bg-white/[0.04] p-5 shadow-[0_26px_80px_rgba(2,6,23,0.22)] backdrop-blur-2xl">
-              <div className="space-y-3">
-                <p className="text-[0.72rem] font-semibold uppercase tracking-[0.22em] text-cyan-700/80 dark:text-cyan-100/80">
-                  Why this feed works
-                </p>
-                <h2 className="font-heading text-3xl font-semibold tracking-[-0.05em] text-slate-950 dark:text-white">
-                  Discovery should reward movement, not just profiles
-                </h2>
-              </div>
-
-              <div className="mt-5 space-y-3">
-                {[
-                  "Creators attract better-fit brands when they post proof, not only polish.",
-                  "Brands look more trustworthy when they publish real briefs, learnings, and human team context.",
-                  "Agencies become legible when they post how they package talent, not just that they represent talent.",
-                ].map((item) => (
-                  <div
-                    key={item}
-                    className="rounded-[1.4rem] border border-slate-200/70 dark:border-white/10 bg-slate-100/90 dark:bg-slate-950/30 p-4"
-                  >
-                    <p className="text-sm leading-6 text-slate-600 dark:text-slate-300">{item}</p>
-                  </div>
-                ))}
-              </div>
-            </section>
-          </div>
         </section>
       </div>
     </main>
@@ -1646,7 +1981,7 @@ export function DiscoverPage() {
     return (
       <DiscoverStatePage
         eyebrow="Discovery network"
-        title="Opening Discover…"
+        title="Opening Discover..."
         description="We are checking the session and loading the role-aware discovery feed."
         actions={null}
       />
@@ -1657,7 +1992,7 @@ export function DiscoverPage() {
     return (
       <DiscoverStatePage
         eyebrow="Discovery network"
-        title="Routing you into onboarding…"
+        title="Routing you into onboarding..."
         description="Discover opens after the role profile is ready, so we are taking you to the correct setup flow first."
         actions={null}
       />
@@ -1678,7 +2013,7 @@ export function DiscoverPage() {
             <Button
               asChild
               variant="ghost"
-              className="rounded-full border border-slate-200/70 dark:border-white/10 bg-white/80 dark:bg-white/[0.04] text-slate-950 dark:text-white hover:bg-white/[0.08] hover:text-slate-950 dark:hover:text-white"
+              className="rounded-full border border-slate-200/70 bg-white/80 text-slate-950 hover:bg-white dark:border-white/10 dark:bg-white/[0.04] dark:text-white dark:hover:bg-white/[0.08]"
             >
               <Link href="/register">Create account</Link>
             </Button>
@@ -1705,7 +2040,7 @@ export function DiscoverPage() {
             <Button
               asChild
               variant="ghost"
-              className="rounded-full border border-slate-200/70 dark:border-white/10 bg-white/80 dark:bg-white/[0.04] text-slate-950 dark:text-white hover:bg-white/[0.08] hover:text-slate-950 dark:hover:text-white"
+              className="rounded-full border border-slate-200/70 bg-white/80 text-slate-950 hover:bg-white dark:border-white/10 dark:bg-white/[0.04] dark:text-white dark:hover:bg-white/[0.08]"
             >
               <Link href={getProductHomeHref()}>Go to Pulse</Link>
             </Button>
