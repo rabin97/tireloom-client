@@ -1,143 +1,512 @@
 "use client";
 
-import { MapPin, Globe, CheckCircle2, Navigation, MessageSquare, Bookmark, Share, BarChart3, Star, Zap } from "lucide-react";
+import {
+  Camera,
+  CheckCircle2,
+  Globe,
+  ImageIcon,
+  MapPin,
+  MessageSquare,
+  Pencil,
+  Plus,
+  Share,
+  Bookmark,
+  X,
+  Zap,
+  Save,
+} from "lucide-react";
+import { useState } from "react";
+
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
+import { VerifiedBadge } from "@/features/profile-new/components/verified-badge";
+import { TierBadge } from "@/features/profile-new/components/tier-badge";
+import type { HeroSectionData } from "@/features/profile-new/types";
 
-export function HeroIdentityCanvas() {
+const inputCls =
+  "w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-cyan-400 focus:outline-none focus:ring-2 focus:ring-cyan-400/20 dark:bg-slate-900 dark:border-slate-700 dark:text-white dark:placeholder:text-slate-500";
+const labelCls =
+  "block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1.5";
+
+type HeroIdentityCanvasProps = {
+  data: HeroSectionData;
+  isOwner: boolean;
+  onSave: (data: HeroSectionData) => void;
+};
+
+function getInitials(headline: string) {
+  const words = headline.trim().split(" ");
+  return words
+    .slice(0, 2)
+    .map((w) => w[0]?.toUpperCase() ?? "")
+    .join("");
+}
+
+export function HeroIdentityCanvas({ data, isOwner, onSave }: HeroIdentityCanvasProps) {
+  const [isEditing, setIsEditing] = useState(false);
+  const [editingCover, setEditingCover] = useState(false);
+  const [editingAvatar, setEditingAvatar] = useState(false);
+  const [draft, setDraft] = useState<HeroSectionData>(data);
+  const [newChip, setNewChip] = useState("");
+  const [newLanguage, setNewLanguage] = useState("");
+
+  function openEdit() {
+    setDraft({ ...data });
+    setIsEditing(true);
+  }
+
+  function cancelEdit() {
+    setDraft({ ...data });
+    setIsEditing(false);
+    setEditingCover(false);
+    setEditingAvatar(false);
+  }
+
+  function handleSave() {
+    onSave(draft);
+    setIsEditing(false);
+    setEditingCover(false);
+    setEditingAvatar(false);
+  }
+
+  function addChip() {
+    const val = newChip.trim();
+    if (!val || draft.trustChips.includes(val)) return;
+    setDraft((d) => ({ ...d, trustChips: [...d.trustChips, val] }));
+    setNewChip("");
+  }
+
+  function removeChip(chip: string) {
+    setDraft((d) => ({ ...d, trustChips: d.trustChips.filter((c) => c !== chip) }));
+  }
+
+  function addLanguage() {
+    const val = newLanguage.trim();
+    if (!val || draft.languages.includes(val)) return;
+    setDraft((d) => ({ ...d, languages: [...d.languages, val] }));
+    setNewLanguage("");
+  }
+
+  function removeLanguage(lang: string) {
+    setDraft((d) => ({ ...d, languages: d.languages.filter((l) => l !== lang) }));
+  }
+
+  const displayData = isEditing ? draft : data;
+
   return (
     <section className="app-deep-card overflow-hidden rounded-[2.5rem]">
       {/* Cover Image */}
-      <div className="group relative h-48 sm:h-64 md:h-72 w-full bg-slate-900 overflow-hidden">
-        <div className="absolute inset-0 bg-gradient-to-t from-slate-900/60 to-transparent z-10" />
-        <img 
-          src="https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?q=80&w=2564&auto=format&fit=crop" 
-          alt="Creator Cover"
+      <div className="group relative h-48 w-full overflow-hidden bg-slate-900 sm:h-64 md:h-72">
+        <div className="absolute inset-0 z-10 bg-gradient-to-t from-slate-900/60 to-transparent" />
+        <img
+          src={displayData.coverUrl || "https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?q=80&w=2564&auto=format&fit=crop"}
+          alt="Profile cover"
           className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
         />
-        {/* Owner Affordance Mock */}
-        <Button size="sm" variant="secondary" className="absolute top-4 right-4 z-20 backdrop-blur-md bg-white/20 text-white border-white/10 hover:bg-white/30 hidden md:flex">
-          Edit Cover
-        </Button>
+
+        {/* Cover URL edit input */}
+        {isOwner && editingCover && (
+          <div className="absolute inset-x-4 bottom-4 z-20 flex gap-2">
+            <input
+              className="flex-1 rounded-xl border border-white/30 bg-slate-900/80 px-3 py-2 text-sm text-white placeholder:text-slate-400 backdrop-blur focus:border-cyan-400 focus:outline-none"
+              placeholder="Paste image URL…"
+              value={draft.coverUrl}
+              onChange={(e) => setDraft((d) => ({ ...d, coverUrl: e.target.value }))}
+              onKeyDown={(e) => e.key === "Enter" && setEditingCover(false)}
+            />
+            <button
+              onClick={() => setEditingCover(false)}
+              className="rounded-xl border border-white/20 bg-slate-900/70 p-2 text-white backdrop-blur hover:bg-slate-800/80"
+            >
+              <X className="size-4" />
+            </button>
+          </div>
+        )}
+
+        {isOwner && !editingCover && (
+          <Button
+            size="sm"
+            variant="secondary"
+            onClick={() => {
+              setIsEditing(true);
+              setEditingCover(true);
+              setDraft({ ...data });
+            }}
+            className="absolute right-4 top-4 z-20 hidden border-white/10 bg-white/20 text-white backdrop-blur-md hover:bg-white/30 md:flex"
+          >
+            <ImageIcon className="mr-1.5 size-3.5" />
+            Edit Cover
+          </Button>
+        )}
       </div>
 
       <div className="relative px-6 pb-8 pt-0 sm:px-8">
         {/* Avatar Overlay */}
-        <div className="relative -mt-16 sm:-mt-20 z-20 flex justify-between items-end mb-4">
+        <div className="relative -mt-16 z-20 mb-4 flex items-end justify-between sm:-mt-20">
           <div className="relative inline-block">
-            <Avatar className="h-32 w-32 sm:h-40 sm:w-40 rounded-full border-4 border-white shadow-xl bg-white dark:border-slate-900">
-              <AvatarImage src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?q=80&w=200&auto=format&fit=crop" alt="Creator Avatar" />
-              <AvatarFallback className="text-4xl text-slate-300">CR</AvatarFallback>
+            <Avatar className="h-32 w-32 rounded-full border-4 border-white bg-white shadow-xl dark:border-slate-900 sm:h-40 sm:w-40">
+              <AvatarImage
+                src={displayData.avatarUrl || ""}
+                alt="Profile avatar"
+              />
+              <AvatarFallback className="bg-gradient-to-br from-cyan-400 to-blue-600 text-3xl font-bold text-white sm:text-4xl">
+                {getInitials(displayData.headline)}
+              </AvatarFallback>
             </Avatar>
-            <div className="absolute bottom-2 right-2 bg-cyan-500 rounded-full p-1 border-2 border-white shadow-sm">
-              <CheckCircle2 className="h-5 w-5 text-white" />
-            </div>
+
+            {displayData.isVerified && (
+              <div className="absolute bottom-2 right-2">
+                <VerifiedBadge size={26} />
+              </div>
+            )}
+
+            {isOwner && (
+              <button
+                onClick={() => {
+                  setIsEditing(true);
+                  setEditingAvatar(true);
+                  setDraft({ ...data });
+                }}
+                className="absolute inset-0 flex items-center justify-center rounded-full bg-slate-900/0 opacity-0 transition hover:bg-slate-900/40 hover:opacity-100"
+                aria-label="Edit avatar"
+              >
+                <Camera className="size-7 text-white drop-shadow" />
+              </button>
+            )}
           </div>
-          
-          {/* Action Cluster (Desktop) */}
-          <div className="hidden sm:flex items-center gap-3">
-            <Button variant="outline" className="rounded-full shadow-sm">
-              <Share className="mr-2 h-4 w-4" /> Share
-            </Button>
-            <Button variant="outline" className="rounded-full shadow-sm">
-              <Bookmark className="mr-2 h-4 w-4" /> Save
-            </Button>
-            <Button className="rounded-full bg-cyan-600 hover:bg-cyan-700 text-white shadow-md">
-              <MessageSquare className="mr-2 h-4 w-4" /> Message
-            </Button>
+
+          {/* Right: tier badge + actions */}
+          <div className="flex flex-col items-end gap-3">
+            <TierBadge tier={displayData.tier} size={36} showLabel />
+            <div className="hidden items-center gap-2 sm:flex">
+              <Button variant="outline" size="sm" className="rounded-full shadow-sm">
+                <Share className="mr-1.5 size-3.5" /> Share
+              </Button>
+              <Button variant="outline" size="sm" className="rounded-full shadow-sm">
+                <Bookmark className="mr-1.5 size-3.5" /> Save
+              </Button>
+              <Button
+                size="sm"
+                className="rounded-full bg-cyan-600 text-white shadow-md hover:bg-cyan-700"
+              >
+                <MessageSquare className="mr-1.5 size-3.5" /> Message
+              </Button>
+            </div>
           </div>
         </div>
 
-        {/* Identity Block */}
-        <div className="space-y-4">
-          <div>
-            <h1 className="font-heading text-3xl sm:text-4xl font-bold text-slate-900 dark:text-white flex items-center gap-3">
-              Elena Rodriguez
-              <Badge variant="secondary" className="text-xs bg-amber-100 text-amber-800 border-amber-200 hover:bg-amber-100">Top Tier</Badge>
-            </h1>
-            <p className="mt-1 text-lg sm:text-xl font-medium text-slate-700 dark:text-slate-200">
-              Tech educator and product storyteller helping SaaS brands turn complex ideas into trust-building content
-            </p>
-            <p className="mt-2 text-sm text-slate-500 dark:text-slate-400 font-medium">
-              Education-first creator with YouTube and LinkedIn gravity
-            </p>
+        {/* Avatar URL edit */}
+        {isOwner && isEditing && editingAvatar && (
+          <div className="mb-4 flex gap-2">
+            <input
+              className={inputCls}
+              placeholder="Paste avatar image URL…"
+              value={draft.avatarUrl}
+              onChange={(e) => setDraft((d) => ({ ...d, avatarUrl: e.target.value }))}
+            />
+            <button
+              onClick={() => setEditingAvatar(false)}
+              className="shrink-0 rounded-xl border border-slate-200 bg-white p-2 text-slate-500 hover:bg-slate-50"
+            >
+              <X className="size-4" />
+            </button>
           </div>
+        )}
 
-          <div className="flex flex-wrap items-center gap-3 text-sm text-slate-600 dark:text-slate-300">
-            <div className="flex items-center gap-1">
-              <MapPin className="h-4 w-4 text-slate-400" /> San Francisco, CA
-            </div>
-            <span className="text-slate-300">•</span>
-            <div className="flex items-center gap-1">
-              <Globe className="h-4 w-4 text-slate-400" /> English, Spanish
-            </div>
-            <span className="text-slate-300">•</span>
-            <div className="flex items-center gap-1 text-cyan-600 font-medium">
-              <div className="h-2 w-2 rounded-full bg-cyan-500 animate-pulse"></div> Available Q3
-            </div>
-          </div>
+        {/* Edit mode form */}
+        {isOwner && isEditing ? (
+          <div className="space-y-5">
+            <div className="rounded-2xl border border-cyan-200/60 bg-cyan-50/50 p-5 dark:border-cyan-900/30 dark:bg-cyan-950/20">
+              <p className="mb-4 text-xs font-semibold uppercase tracking-wider text-cyan-700 dark:text-cyan-400">
+                Editing identity
+              </p>
+              <div className="space-y-4">
+                <div>
+                  <label className={labelCls}>Headline</label>
+                  <input
+                    className={inputCls}
+                    placeholder="Your professional headline…"
+                    value={draft.headline}
+                    onChange={(e) => setDraft((d) => ({ ...d, headline: e.target.value }))}
+                  />
+                </div>
+                <div>
+                  <label className={labelCls}>Tagline</label>
+                  <input
+                    className={inputCls}
+                    placeholder="A short, punchy description…"
+                    value={draft.tagline}
+                    onChange={(e) => setDraft((d) => ({ ...d, tagline: e.target.value }))}
+                  />
+                </div>
+                <div>
+                  <label className={labelCls}>Bio</label>
+                  <textarea
+                    className={cn(inputCls, "min-h-24 resize-y")}
+                    placeholder="Tell brands and agencies who you are…"
+                    value={draft.bio}
+                    onChange={(e) => setDraft((d) => ({ ...d, bio: e.target.value }))}
+                  />
+                </div>
+                <div className="grid gap-4 sm:grid-cols-2">
+                  <div>
+                    <label className={labelCls}>Location</label>
+                    <input
+                      className={inputCls}
+                      placeholder="City, Country"
+                      value={draft.location}
+                      onChange={(e) => setDraft((d) => ({ ...d, location: e.target.value }))}
+                    />
+                  </div>
+                  <div>
+                    <label className={labelCls}>Availability</label>
+                    <select
+                      className={inputCls}
+                      value={draft.availability}
+                      onChange={(e) =>
+                        setDraft((d) => ({
+                          ...d,
+                          availability: e.target.value as HeroSectionData["availability"],
+                        }))
+                      }
+                    >
+                      <option value="open">Open for work</option>
+                      <option value="selective">Selective</option>
+                      <option value="unavailable">Unavailable</option>
+                    </select>
+                  </div>
+                </div>
+                <div>
+                  <label className={labelCls}>Availability Note</label>
+                  <input
+                    className={inputCls}
+                    placeholder="e.g. Available Q3 & Q4…"
+                    value={draft.availabilityNote}
+                    onChange={(e) => setDraft((d) => ({ ...d, availabilityNote: e.target.value }))}
+                  />
+                </div>
 
-          {/* Trust Chips */}
-          <div className="flex flex-wrap items-center gap-2 pt-2">
-            <Badge variant="outline" className="rounded-full bg-slate-50 border-slate-200 text-slate-600">
-              <CheckCircle2 className="mr-1.5 h-3 w-3 text-emerald-500" /> Media kit ready
-            </Badge>
-            <Badge variant="outline" className="rounded-full bg-slate-50 border-slate-200 text-slate-600">
-              <Zap className="mr-1.5 h-3 w-3 text-amber-500" /> Fast responder
-            </Badge>
-            <Badge variant="outline" className="rounded-full bg-slate-50 border-slate-200 text-slate-600">
-              Repeat brand collaborations
-            </Badge>
-          </div>
+                {/* Languages */}
+                <div>
+                  <label className={labelCls}>Languages</label>
+                  <div className="mb-2 flex flex-wrap gap-2">
+                    {draft.languages.map((lang) => (
+                      <span
+                        key={lang}
+                        className="inline-flex items-center gap-1 rounded-full border border-slate-200 bg-white px-3 py-1 text-xs font-medium text-slate-700"
+                      >
+                        {lang}
+                        <button onClick={() => removeLanguage(lang)} className="text-slate-400 hover:text-rose-500">
+                          <X className="size-3" />
+                        </button>
+                      </span>
+                    ))}
+                  </div>
+                  <div className="flex gap-2">
+                    <input
+                      className={inputCls}
+                      placeholder="Add a language…"
+                      value={newLanguage}
+                      onChange={(e) => setNewLanguage(e.target.value)}
+                      onKeyDown={(e) => e.key === "Enter" && (e.preventDefault(), addLanguage())}
+                    />
+                    <button
+                      type="button"
+                      onClick={addLanguage}
+                      className="shrink-0 rounded-xl border border-slate-200 bg-white p-2 text-slate-500 hover:bg-slate-50"
+                    >
+                      <Plus className="size-4" />
+                    </button>
+                  </div>
+                </div>
 
-          {/* Action Cluster (Mobile) */}
-          <div className="flex sm:hidden overflow-x-auto items-center gap-2 pt-4 pb-2">
-            <Button className="rounded-full bg-cyan-600 hover:bg-cyan-700 text-white shadow-md flex-shrink-0">
-              <MessageSquare className="mr-2 h-4 w-4" /> Message
-            </Button>
-            <Button variant="outline" className="rounded-full shadow-sm flex-shrink-0">
-              <Bookmark className="mr-2 h-4 w-4" /> Save
-            </Button>
-            <Button variant="outline" className="rounded-full shadow-sm flex-shrink-0">
-              <Navigation className="mr-2 h-4 w-4" /> Media Kit
-            </Button>
+                {/* Trust chips */}
+                <div>
+                  <label className={labelCls}>Trust signals</label>
+                  <div className="mb-2 flex flex-wrap gap-2">
+                    {draft.trustChips.map((chip) => (
+                      <span
+                        key={chip}
+                        className="inline-flex items-center gap-1 rounded-full border border-slate-200 bg-white px-3 py-1 text-xs font-medium text-slate-700"
+                      >
+                        {chip}
+                        <button onClick={() => removeChip(chip)} className="text-slate-400 hover:text-rose-500">
+                          <X className="size-3" />
+                        </button>
+                      </span>
+                    ))}
+                  </div>
+                  <div className="flex gap-2">
+                    <input
+                      className={inputCls}
+                      placeholder="e.g. Media kit ready…"
+                      value={newChip}
+                      onChange={(e) => setNewChip(e.target.value)}
+                      onKeyDown={(e) => e.key === "Enter" && (e.preventDefault(), addChip())}
+                    />
+                    <button
+                      type="button"
+                      onClick={addChip}
+                      className="shrink-0 rounded-xl border border-slate-200 bg-white p-2 text-slate-500 hover:bg-slate-50"
+                    >
+                      <Plus className="size-4" />
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div className="flex gap-3">
+              <Button
+                onClick={handleSave}
+                className="rounded-full bg-slate-900 text-white hover:bg-slate-800"
+              >
+                <Save className="mr-1.5 size-4" />
+                Save changes
+              </Button>
+              <Button
+                variant="outline"
+                onClick={cancelEdit}
+                className="rounded-full"
+              >
+                Cancel
+              </Button>
+            </div>
           </div>
-        </div>
+        ) : (
+          /* View mode */
+          <div className="space-y-4">
+            <div className="flex items-start justify-between gap-3">
+              <div className="space-y-1">
+                <h1 className="font-heading flex items-center gap-2 text-3xl font-bold text-slate-900 dark:text-white sm:text-4xl">
+                  {displayData.headline.split(" ").slice(0, 3).join(" ")}
+                  {displayData.isVerified && <VerifiedBadge size={28} />}
+                </h1>
+                <p className="text-lg font-medium text-slate-700 dark:text-slate-200 sm:text-xl">
+                  {displayData.headline}
+                </p>
+                <p className="mt-1 text-sm font-medium text-slate-500 dark:text-slate-400">
+                  {displayData.tagline}
+                </p>
+              </div>
+              {isOwner && (
+                <button
+                  onClick={openEdit}
+                  className="shrink-0 rounded-full border border-slate-200 bg-white p-2 text-slate-400 shadow-sm transition hover:border-cyan-300 hover:text-cyan-600"
+                  aria-label="Edit profile"
+                >
+                  <Pencil className="size-4" />
+                </button>
+              )}
+            </div>
+
+            <div className="flex flex-wrap items-center gap-3 text-sm text-slate-600 dark:text-slate-300">
+              {displayData.location && (
+                <div className="flex items-center gap-1">
+                  <MapPin className="size-4 text-slate-400" />
+                  {displayData.location}
+                </div>
+              )}
+              {displayData.location && displayData.languages.length > 0 && (
+                <span className="text-slate-300">•</span>
+              )}
+              {displayData.languages.length > 0 && (
+                <div className="flex items-center gap-1">
+                  <Globe className="size-4 text-slate-400" />
+                  {displayData.languages.join(", ")}
+                </div>
+              )}
+              {displayData.availability !== "unavailable" && (
+                <>
+                  <span className="text-slate-300">•</span>
+                  <div
+                    className={cn(
+                      "flex items-center gap-1 font-medium",
+                      displayData.availability === "open"
+                        ? "text-cyan-600"
+                        : "text-amber-600",
+                    )}
+                  >
+                    <span
+                      className={cn(
+                        "size-2 rounded-full",
+                        displayData.availability === "open"
+                          ? "animate-pulse bg-cyan-500"
+                          : "bg-amber-500",
+                      )}
+                    />
+                    {displayData.availabilityNote || "Available"}
+                  </div>
+                </>
+              )}
+            </div>
+
+            {/* Trust chips */}
+            <div className="flex flex-wrap items-center gap-2 pt-1">
+              {displayData.trustChips.map((chip) => (
+                <Badge
+                  key={chip}
+                  variant="outline"
+                  className="rounded-full border-slate-200 bg-slate-50 text-slate-600"
+                >
+                  {chip === "Media kit ready" && <CheckCircle2 className="mr-1.5 size-3 text-emerald-500" />}
+                  {chip === "Fast responder" && <Zap className="mr-1.5 size-3 text-amber-500" />}
+                  {chip}
+                </Badge>
+              ))}
+            </div>
+
+            {/* Mobile actions */}
+            <div className="flex items-center gap-2 overflow-x-auto pb-2 pt-2 sm:hidden">
+              <Button
+                size="sm"
+                className="shrink-0 rounded-full bg-cyan-600 text-white shadow-md hover:bg-cyan-700"
+              >
+                <MessageSquare className="mr-1.5 size-3.5" /> Message
+              </Button>
+              <Button variant="outline" size="sm" className="shrink-0 rounded-full shadow-sm">
+                <Bookmark className="mr-1.5 size-3.5" /> Save
+              </Button>
+            </div>
+
+            {/* Bio */}
+            {displayData.bio && (
+              <p className="max-w-2xl text-sm leading-relaxed text-slate-600 dark:text-slate-300">
+                {displayData.bio}
+              </p>
+            )}
+          </div>
+        )}
       </div>
 
-      {/* Hero Metrics Strip */}
-      <div className="border-t border-slate-100 bg-slate-50/50 dark:bg-slate-900/50 px-6 py-5 sm:px-8">
-        <div className="grid grid-cols-2 gap-4 sm:grid-cols-4 divide-x divide-slate-200/60 dark:divide-slate-800">
-          <div className="px-2 first:pl-0 sm:px-4">
-            <div className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-slate-500">
-              <Globe className="h-3.5 w-3.5" /> Reach
+      {/* Metrics strip */}
+      <div className="border-t border-slate-100 bg-slate-50/50 px-6 py-5 dark:bg-slate-900/50 sm:px-8">
+        <div className="grid grid-cols-2 gap-4 divide-x divide-slate-200/60 dark:divide-slate-800 sm:grid-cols-4">
+          {[
+            { icon: Globe, label: "Reach", value: "1.2M", sub: "Verified followers" },
+            { icon: null, label: "Engagement", value: "4.8%", sub: "Average cross-platform" },
+            { icon: null, label: "Rating", value: "4.9/5", sub: "From 24 past deals" },
+            { icon: CheckCircle2, label: "Completed", value: "42", sub: "Campaigns on Tierloom" },
+          ].map((stat) => (
+            <div key={stat.label} className="px-2 first:pl-0 sm:px-4">
+              <div className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-slate-500">
+                {stat.icon && <stat.icon className="size-3.5" />}
+                {stat.label}
+              </div>
+              <div className="mt-1 text-2xl font-bold tracking-tight text-slate-900 dark:text-white">
+                {stat.value}
+              </div>
+              <div className="mt-1 text-xs text-slate-400">{stat.sub}</div>
             </div>
-            <div className="mt-1 text-2xl font-bold tracking-tight text-slate-900 dark:text-white">1.2M</div>
-            <div className="mt-1 text-xs text-slate-400">Verified followers</div>
-          </div>
-          <div className="px-2 sm:px-4">
-            <div className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-slate-500">
-              <BarChart3 className="h-3.5 w-3.5" /> Engagement
-            </div>
-            <div className="mt-1 text-2xl font-bold tracking-tight text-slate-900 dark:text-white">4.8%</div>
-            <div className="mt-1 text-xs text-slate-400">Average cross-platform</div>
-          </div>
-          <div className="px-2 sm:px-4">
-            <div className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-slate-500">
-              <Star className="h-3.5 w-3.5" /> Rating
-            </div>
-            <div className="mt-1 text-2xl font-bold tracking-tight text-slate-900 dark:text-white">4.9/5</div>
-            <div className="mt-1 text-xs text-slate-400">From 24 past deals</div>
-          </div>
-          <div className="px-2 sm:px-4">
-            <div className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-slate-500">
-              <CheckCircle2 className="h-3.5 w-3.5" /> Completed
-            </div>
-            <div className="mt-1 text-2xl font-bold tracking-tight text-slate-900 dark:text-white">42</div>
-            <div className="mt-1 text-xs text-slate-400">Campaigns on Tierloom</div>
-          </div>
+          ))}
         </div>
+        {isOwner && (
+          <p className="mt-4 text-[11px] text-slate-400">
+            Reach, engagement and campaign stats are pulled from connected social accounts and completed deals on Tierloom.
+          </p>
+        )}
       </div>
     </section>
   );

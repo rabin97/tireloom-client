@@ -1,7 +1,18 @@
 "use client";
 
-import { CheckCircle2, PlaySquare, MessageSquare, Briefcase, Camera, RefreshCw } from "lucide-react";
+import {
+  Briefcase,
+  Camera,
+  CheckCircle2,
+  Info,
+  Link2,
+  MessageSquare,
+  PlaySquare,
+  RefreshCw,
+} from "lucide-react";
+
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 
 const SOCIAL_PROFILES = [
   {
@@ -13,7 +24,7 @@ const SOCIAL_PROFILES = [
     verified: true,
     lastSync: "2 hours ago",
     active: true,
-    color: "text-red-500"
+    color: "text-red-500",
   },
   {
     platform: "LinkedIn",
@@ -24,7 +35,7 @@ const SOCIAL_PROFILES = [
     verified: true,
     lastSync: "1 day ago",
     active: true,
-    color: "text-blue-600"
+    color: "text-blue-600",
   },
   {
     platform: "Twitter / X",
@@ -35,7 +46,7 @@ const SOCIAL_PROFILES = [
     verified: true,
     lastSync: "3 days ago",
     active: false,
-    color: "text-slate-900 dark:text-slate-100"
+    color: "text-slate-900 dark:text-slate-100",
   },
   {
     platform: "Instagram",
@@ -46,53 +57,88 @@ const SOCIAL_PROFILES = [
     verified: false,
     lastSync: "Not synced",
     active: false,
-    color: "text-pink-600"
-  }
+    color: "text-pink-600",
+  },
 ];
 
-export function SocialVerification() {
+type SocialVerificationProps = {
+  isOwner: boolean;
+};
+
+export function SocialVerification({ isOwner }: SocialVerificationProps) {
   return (
     <section>
       <div className="mb-6 px-1">
         <h2 className="font-heading text-2xl font-bold text-slate-900 dark:text-white">
           Verified Networks
         </h2>
-        <p className="text-sm text-slate-500 mt-1">Platform presence connected via direct OAuth sync.</p>
+        <p className="mt-1 text-sm text-slate-500">
+          Platform presence connected via direct OAuth sync.
+        </p>
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      {/* Owner instruction notice */}
+      {isOwner && (
+        <div className="mb-6 flex items-start gap-3 rounded-2xl border border-cyan-200/60 bg-cyan-50/60 p-4 dark:border-cyan-900/30 dark:bg-cyan-950/20">
+          <Info className="mt-0.5 size-5 shrink-0 text-cyan-600 dark:text-cyan-400" />
+          <div className="space-y-2">
+            <p className="text-sm font-semibold text-cyan-800 dark:text-cyan-300">
+              Connect your social accounts to verify your reach
+            </p>
+            <p className="text-sm text-cyan-700/80 dark:text-cyan-400/80">
+              Social account connections are done via OAuth — Tierloom never stores your passwords.
+              Once connected, follower counts, engagement rates, and sync status update automatically.
+              This data is also used to power the Audience Insight section.
+            </p>
+            <Button
+              size="sm"
+              variant="outline"
+              className="mt-1 rounded-full border-cyan-300 bg-white text-cyan-700 hover:bg-cyan-50"
+              onClick={() => alert("Social account connections will be available in the next release.")}
+            >
+              <Link2 className="mr-1.5 size-3.5" />
+              Connect accounts
+            </Button>
+          </div>
+        </div>
+      )}
+
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {SOCIAL_PROFILES.map((profile) => {
           const Icon = profile.icon;
           const isActive = profile.active;
-          
+
           return (
-            <div 
+            <div
               key={profile.platform}
-              className={`rounded-2xl p-5 border transition-all ${
-                isActive 
-                  ? 'app-panel border-slate-200/60 shadow-sm' 
-                  : 'bg-slate-50 border-slate-100 opacity-80 dark:bg-slate-900/40 dark:border-slate-800'
+              className={`rounded-2xl border p-5 transition-all ${
+                isActive
+                  ? "app-panel border-slate-200/60 shadow-sm"
+                  : "border-slate-100 bg-slate-50 opacity-80 dark:border-slate-800 dark:bg-slate-900/40"
               }`}
             >
-              <div className="flex items-center justify-between mb-4">
-                <div className="flex items-center gap-2">
-                  <div className={`p-2 rounded-xl bg-white shadow-sm border border-slate-100 ${profile.color}`}>
-                    <Icon className="h-5 w-5" />
-                  </div>
+              <div className="mb-4 flex items-center justify-between">
+                <div
+                  className={`rounded-xl border border-slate-100 bg-white p-2 shadow-sm ${profile.color}`}
+                >
+                  <Icon className="size-5" />
                 </div>
                 {profile.verified ? (
-                   <Badge variant="outline" className="border-emerald-200 bg-emerald-50 text-emerald-700 font-medium px-2 py-0.5 rounded flex items-center gap-1 text-[10px]">
-                     <CheckCircle2 className="h-3 w-3" /> API Verified
-                   </Badge>
+                  <Badge
+                    variant="outline"
+                    className="flex items-center gap-1 rounded border-emerald-200 bg-emerald-50 px-2 py-0.5 text-[10px] font-medium text-emerald-700"
+                  >
+                    <CheckCircle2 className="size-3" /> API Verified
+                  </Badge>
                 ) : (
-                   <span className="text-[10px] text-slate-400 font-medium px-2 py-0.5 border border-slate-200 rounded">
-                     Unverified
-                   </span>
+                  <span className="rounded border border-slate-200 px-2 py-0.5 text-[10px] font-medium text-slate-400">
+                    Unverified
+                  </span>
                 )}
               </div>
 
               <div>
-                <h3 className="font-bold text-slate-900 dark:text-white text-lg">
+                <h3 className="text-lg font-bold text-slate-900 dark:text-white">
                   {profile.followers}
                 </h3>
                 <p className="text-sm font-medium text-slate-600 dark:text-slate-300">
@@ -101,18 +147,33 @@ export function SocialVerification() {
               </div>
 
               {isActive && (
-                <div className="mt-4 pt-4 border-t border-slate-100 dark:border-slate-800 flex items-center flex-wrap gap-x-4 gap-y-2">
+                <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-slate-100 pt-4 dark:border-slate-800">
                   <div>
-                    <p className="text-[10px] uppercase font-bold tracking-wider text-slate-400">Avg Eng.</p>
-                    <p className="text-sm font-semibold text-slate-800 dark:text-slate-200">{profile.engagement}</p>
+                    <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                      Avg Eng.
+                    </p>
+                    <p className="text-sm font-semibold text-slate-800 dark:text-slate-200">
+                      {profile.engagement}
+                    </p>
                   </div>
                   <div>
-                    <p className="text-[10px] uppercase font-bold tracking-wider text-slate-400 line-clamp-1">Last Sync</p>
-                    <p className="text-[11px] font-medium text-slate-500 mt-0.5 flex items-center gap-1">
-                      <RefreshCw className="h-3 w-3" /> {profile.lastSync}
+                    <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                      Last Sync
+                    </p>
+                    <p className="mt-0.5 flex items-center gap-1 text-[11px] font-medium text-slate-500">
+                      <RefreshCw className="size-3" /> {profile.lastSync}
                     </p>
                   </div>
                 </div>
+              )}
+
+              {isOwner && !profile.verified && (
+                <button
+                  onClick={() => alert("OAuth connection coming in next release.")}
+                  className="mt-3 w-full rounded-xl border border-slate-200 bg-white py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-50 hover:text-slate-900"
+                >
+                  Connect {profile.platform}
+                </button>
               )}
             </div>
           );

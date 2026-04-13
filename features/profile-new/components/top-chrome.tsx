@@ -1,9 +1,14 @@
 "use client";
 
-import { Ghost, Search, Layout } from "lucide-react";
+import { Layout, Search } from "lucide-react";
+import Link from "next/link";
 import { Button } from "@/components/ui/button";
 
-export function TopChrome() {
+type TopChromeProps = {
+  isOwner?: boolean;
+};
+
+export function TopChrome({ isOwner }: TopChromeProps) {
   return (
     <header className="app-chrome flex items-center justify-between rounded-full px-5 py-3 transition-colors glass-panel border border-slate-200/50">
       <div className="flex items-center gap-4">
@@ -47,12 +52,20 @@ export function TopChrome() {
             className="app-search-input bg-transparent text-sm placeholder:text-slate-400 focus:outline-none"
           />
         </div>
-        <Button variant="outline" size="sm" className="hidden sm:flex rounded-full border-slate-200/60 shadow-sm hover:bg-slate-50">
-          Sign In
-        </Button>
-        <Button size="sm" className="rounded-full bg-slate-900 text-white shadow hover:bg-slate-800">
-          Get Started
-        </Button>
+        {isOwner ? (
+          <Button asChild size="sm" className="rounded-full bg-slate-900 text-white shadow hover:bg-slate-800">
+            <Link href="/profile">Edit in Studio</Link>
+          </Button>
+        ) : (
+          <>
+            <Button variant="outline" size="sm" className="hidden rounded-full border-slate-200/60 shadow-sm hover:bg-slate-50 sm:flex">
+              Sign In
+            </Button>
+            <Button size="sm" className="rounded-full bg-slate-900 text-white shadow hover:bg-slate-800">
+              Get Started
+            </Button>
+          </>
+        )}
       </div>
     </header>
   );

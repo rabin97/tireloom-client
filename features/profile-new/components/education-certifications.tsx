@@ -1,46 +1,235 @@
 "use client";
 
-import { Award, GraduationCap } from "lucide-react";
+import { Award, ExternalLink, GraduationCap, Pencil, Plus, Save, X } from "lucide-react";
+import { useState } from "react";
 
-export function EducationCertifications() {
+import { Button } from "@/components/ui/button";
+import { genId } from "@/features/profile-new/storage";
+import type { CredentialEntry } from "@/features/profile-new/types";
+import { cn } from "@/lib/utils";
+
+const inputCls =
+  "w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-cyan-400 focus:outline-none focus:ring-2 focus:ring-cyan-400/20 dark:bg-slate-900 dark:border-slate-700 dark:text-white dark:placeholder:text-slate-500";
+const labelCls =
+  "block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1.5";
+
+type EducationCertificationsProps = {
+  entries: CredentialEntry[];
+  isOwner: boolean;
+  onSave: (entries: CredentialEntry[]) => void;
+};
+
+const emptyEntry: Omit<CredentialEntry, "id"> = {
+  type: "education",
+  title: "",
+  institution: "",
+  date: "",
+  credentialUrl: "",
+};
+
+function CredentialForm({
+  initial,
+  onConfirm,
+  onCancel,
+}: {
+  initial: Omit<CredentialEntry, "id">;
+  onConfirm: (data: Omit<CredentialEntry, "id">) => void;
+  onCancel: () => void;
+}) {
+  const [form, setForm] = useState(initial);
+
+  return (
+    <div className="space-y-3 rounded-2xl border border-cyan-200/60 bg-cyan-50/40 p-5 dark:border-cyan-900/30 dark:bg-cyan-950/20">
+      <div>
+        <label className={labelCls}>Type</label>
+        <div className="flex gap-3">
+          {(["education", "certification"] as const).map((t) => (
+            <button
+              key={t}
+              type="button"
+              onClick={() => setForm((f) => ({ ...f, type: t }))}
+              className={cn(
+                "flex-1 rounded-xl border px-3 py-2 text-sm font-medium transition",
+                form.type === t
+                  ? "border-slate-900 bg-slate-900 text-white"
+                  : "border-slate-200 bg-white text-slate-700 hover:bg-slate-50",
+              )}
+            >
+              {t === "education" ? "Education" : "Certification"}
+            </button>
+          ))}
+        </div>
+      </div>
+      <div>
+        <label className={labelCls}>Title / Degree</label>
+        <input
+          className={inputCls}
+          placeholder="e.g. B.S. Computer Science / Advanced Marketing"
+          value={form.title}
+          onChange={(e) => setForm((f) => ({ ...f, title: e.target.value }))}
+        />
+      </div>
+      <div>
+        <label className={labelCls}>{form.type === "education" ? "Institution" : "Issued by"}</label>
+        <input
+          className={inputCls}
+          placeholder={form.type === "education" ? "e.g. Stanford University" : "e.g. Reforge / Google"}
+          value={form.institution}
+          onChange={(e) => setForm((f) => ({ ...f, institution: e.target.value }))}
+        />
+      </div>
+      <div>
+        <label className={labelCls}>{form.type === "education" ? "Graduation year" : "Issue date"}</label>
+        <input
+          className={inputCls}
+          placeholder={form.type === "education" ? "e.g. Class of 2020" : "e.g. Issued Nov 2023"}
+          value={form.date}
+          onChange={(e) => setForm((f) => ({ ...f, date: e.target.value }))}
+        />
+      </div>
+      {form.type === "certification" && (
+        <div>
+          <label className={labelCls}>Credential URL (optional)</label>
+          <input
+            className={inputCls}
+            placeholder="https://…"
+            value={form.credentialUrl}
+            onChange={(e) => setForm((f) => ({ ...f, credentialUrl: e.target.value }))}
+          />
+        </div>
+      )}
+      <div className="flex gap-2 pt-1">
+        <Button
+          size="sm"
+          onClick={() => onConfirm(form)}
+          disabled={!form.title.trim() || !form.institution.trim()}
+          className="rounded-full bg-slate-900 text-white hover:bg-slate-800"
+        >
+          <Save className="mr-1 size-3.5" /> Save
+        </Button>
+        <Button size="sm" variant="outline" onClick={onCancel} className="rounded-full">
+          Cancel
+        </Button>
+      </div>
+    </div>
+  );
+}
+
+export function EducationCertifications({ entries, isOwner, onSave }: EducationCertificationsProps) {
+  const [adding, setAdding] = useState(false);
+  const [editingId, setEditingId] = useState<string | null>(null);
+
+  function addEntry(data: Omit<CredentialEntry, "id">) {
+    onSave([...entries, { id: genId(), ...data }]);
+    setAdding(false);
+  }
+
+  function updateEntry(id: string, data: Omit<CredentialEntry, "id">) {
+    onSave(entries.map((e) => (e.id === id ? { id, ...data } : e)));
+    setEditingId(null);
+  }
+
+  function removeEntry(id: string) {
+    onSave(entries.filter((e) => e.id !== id));
+  }
+
   return (
     <section>
-      <div className="mb-6 px-1">
+      <div className="mb-6 flex items-center justify-between px-1">
         <h2 className="font-heading text-2xl font-bold text-slate-900 dark:text-white">
           Credentials
         </h2>
+        {isOwner && (
+          <button
+            onClick={() => setAdding(true)}
+            className="flex items-center gap-1.5 rounded-full border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 shadow-sm hover:border-cyan-300 hover:text-cyan-700"
+          >
+            <Plus className="size-3.5" /> Add credential
+          </button>
+        )}
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-        {/* Education */}
-        <div className="app-deep-card rounded-[1.8rem] p-6 border border-slate-200/60 dark:border-slate-800 flex gap-4 items-start">
-          <div className="p-3 bg-slate-100 rounded-2xl flex-shrink-0 text-slate-600">
-            <GraduationCap className="h-6 w-6" />
-          </div>
-          <div>
-            <h3 className="font-bold text-slate-900 dark:text-white">
-              B.S. Media Studies & Communication
-            </h3>
-            <p className="text-sm font-semibold text-slate-700 mt-1">Stanford University</p>
-            <p className="text-xs text-slate-500 mt-2">Class of 2018</p>
-          </div>
+      {adding && (
+        <div className="mb-6">
+          <CredentialForm
+            initial={emptyEntry}
+            onConfirm={addEntry}
+            onCancel={() => setAdding(false)}
+          />
         </div>
+      )}
 
-        {/* Certification */}
-        <div className="app-deep-card rounded-[1.8rem] p-6 border border-slate-200/60 dark:border-slate-800 flex gap-4 items-start">
-          <div className="p-3 bg-slate-100 rounded-2xl flex-shrink-0 text-slate-600">
-            <Award className="h-6 w-6" />
-          </div>
-          <div>
-            <h3 className="font-bold text-slate-900 dark:text-white">
-              Advanced Product Marketing
-            </h3>
-            <p className="text-sm font-semibold text-slate-700 mt-1">Reforge</p>
-            <p className="text-xs text-slate-500 mt-2 flex items-center gap-2">
-              Issued Nov 2023 <span className="underline cursor-pointer text-cyan-600 hover:text-cyan-700">View credential</span>
-            </p>
-          </div>
+      {entries.length === 0 && !adding && isOwner && (
+        <div className="mb-4 rounded-2xl border border-dashed border-slate-200 bg-slate-50/60 p-8 text-center dark:border-slate-800 dark:bg-slate-900/20">
+          <GraduationCap className="mx-auto mb-3 size-8 text-slate-300" />
+          <p className="text-sm font-semibold text-slate-700 dark:text-slate-300">No credentials yet</p>
+          <p className="mt-1 text-xs text-slate-500">Add degrees, certifications, and courses that back your expertise.</p>
+          <button
+            onClick={() => setAdding(true)}
+            className="mt-4 inline-flex items-center gap-1.5 rounded-full bg-slate-900 px-4 py-2 text-xs font-semibold text-white hover:bg-slate-800"
+          >
+            <Plus className="size-3.5" /> Add your first credential
+          </button>
         </div>
+      )}
+
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+        {entries.map((entry) => (
+          <div key={entry.id}>
+            {editingId === entry.id ? (
+              <CredentialForm
+                initial={{ type: entry.type, title: entry.title, institution: entry.institution, date: entry.date, credentialUrl: entry.credentialUrl }}
+                onConfirm={(data) => updateEntry(entry.id, data)}
+                onCancel={() => setEditingId(null)}
+              />
+            ) : (
+              <div className="group app-deep-card relative flex items-start gap-4 rounded-[1.8rem] border border-slate-200/60 p-6 dark:border-slate-800">
+                <div className="shrink-0 rounded-2xl bg-slate-100 p-3 text-slate-600 dark:bg-slate-800">
+                  {entry.type === "education" ? (
+                    <GraduationCap className="size-6" />
+                  ) : (
+                    <Award className="size-6" />
+                  )}
+                </div>
+                <div className="flex-1 min-w-0">
+                  <h3 className="font-bold text-slate-900 dark:text-white">{entry.title}</h3>
+                  <p className="mt-1 text-sm font-semibold text-slate-700 dark:text-slate-300">
+                    {entry.institution}
+                  </p>
+                  <div className="mt-2 flex items-center gap-3 text-xs text-slate-500">
+                    <span>{entry.date}</span>
+                    {entry.credentialUrl && (
+                      <a
+                        href={entry.credentialUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="flex items-center gap-1 text-cyan-600 underline hover:text-cyan-700"
+                      >
+                        View credential <ExternalLink className="size-3" />
+                      </a>
+                    )}
+                  </div>
+                </div>
+                {isOwner && (
+                  <div className="flex shrink-0 gap-1.5 opacity-0 transition group-hover:opacity-100">
+                    <button
+                      onClick={() => setEditingId(entry.id)}
+                      className="rounded-full border border-slate-200 bg-white p-1.5 text-slate-400 hover:border-cyan-300 hover:text-cyan-600"
+                    >
+                      <Pencil className="size-3.5" />
+                    </button>
+                    <button
+                      onClick={() => removeEntry(entry.id)}
+                      className="rounded-full border border-slate-200 bg-white p-1.5 text-slate-400 hover:border-rose-300 hover:text-rose-500"
+                    >
+                      <X className="size-3.5" />
+                    </button>
+                  </div>
+                )}
+              </div>
+            )}
+          </div>
+        ))}
       </div>
     </section>
   );
