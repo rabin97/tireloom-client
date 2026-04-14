@@ -1468,10 +1468,10 @@ function CreatorProfileStudioWorkspace({
                     title: "Pulse home",
                     href: getProductHomeHref(),
                   },
-                  {
-                    title: "Campaigns",
-                    href: "/campaigns",
-                  },
+                  // {
+                  //   title: "Campaigns",
+                  //   href: "/campaigns",
+                  // },
                 ].map((item) => (
                   <Button
                     key={item.href}

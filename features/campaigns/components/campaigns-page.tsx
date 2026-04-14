@@ -257,6 +257,89 @@ function CampaignDock({
   );
 }
 
+function getChipClasses(chip: string): string {
+  const lower = chip.toLowerCase();
+
+  if (lower.includes("review") || lower.includes("in review")) {
+    return "border-blue-200/60 dark:border-blue-300/20 bg-blue-50/80 dark:bg-blue-950/30 text-blue-700 dark:text-blue-200";
+  }
+  if (lower.includes("invite") || lower.includes("invited")) {
+    return "border-cyan-200/60 dark:border-cyan-300/20 bg-cyan-50/80 dark:bg-cyan-950/30 text-cyan-700 dark:text-cyan-200";
+  }
+  if (lower.includes("live") || lower.includes("completed")) {
+    return "border-emerald-200/60 dark:border-emerald-300/20 bg-emerald-50/80 dark:bg-emerald-950/30 text-emerald-700 dark:text-emerald-200";
+  }
+  if (lower.includes("blocked")) {
+    return "border-rose-200/60 dark:border-rose-300/20 bg-rose-50/80 dark:bg-rose-950/30 text-rose-700 dark:text-rose-200";
+  }
+  if (["instagram", "youtube", "tiktok", "linkedin"].some((p) => lower.includes(p))) {
+    return "border-slate-300/60 dark:border-white/20 bg-white/88 dark:bg-white/[0.06] text-slate-700 dark:text-slate-200";
+  }
+
+  return "border-slate-200/70 dark:border-white/10 bg-white/88 dark:bg-white/[0.06] text-slate-700 dark:text-slate-200";
+}
+
+function CampaignPrimarySignal({ card }: { card: CampaignCard }) {
+  const { modes, metricValue, tone } = card;
+
+  if (metricValue.includes("%") && modes.includes("MATCHES")) {
+    const pct = parseInt(metricValue) || 0;
+    return (
+      <div className="flex items-center gap-3">
+        <span className="text-xs text-slate-500 dark:text-slate-400">Fit</span>
+        <div className="h-1.5 flex-1 rounded-full bg-slate-200/60 dark:bg-white/10">
+          <div
+            className="h-full rounded-full bg-cyan-400 dark:bg-cyan-300"
+            style={{ width: `${pct}%` }}
+          />
+        </div>
+        <span className="text-xs font-semibold text-cyan-700 dark:text-cyan-200">
+          {metricValue}
+        </span>
+      </div>
+    );
+  }
+
+  if (modes.includes("REPORTS") && !modes.includes("ACTIVE")) {
+    return (
+      <div className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200/60 dark:border-emerald-300/20 bg-emerald-50/80 dark:bg-emerald-950/30 px-3 py-1.5 text-xs font-medium text-emerald-700 dark:text-emerald-200">
+        {metricValue}
+      </div>
+    );
+  }
+
+  if (modes.includes("ACTIVE")) {
+    if (tone === "rose") {
+      return (
+        <div className="rounded-[0.9rem] border border-rose-200/60 dark:border-rose-300/20 bg-rose-50/80 dark:bg-rose-950/30 px-3 py-2 text-xs font-semibold text-rose-700 dark:text-rose-200">
+          ⚡ {metricValue}
+        </div>
+      );
+    }
+    if (tone === "emerald") {
+      return (
+        <div className="rounded-[0.9rem] border border-emerald-200/60 dark:border-emerald-300/20 bg-emerald-50/80 dark:bg-emerald-950/30 px-3 py-2 text-xs font-semibold text-emerald-700 dark:text-emerald-200">
+          ✓ {metricValue}
+        </div>
+      );
+    }
+    if (tone === "violet") {
+      return (
+        <div className="rounded-[0.9rem] border border-violet-200/60 dark:border-violet-300/20 bg-violet-50/80 dark:bg-violet-950/30 px-3 py-2 text-xs font-semibold text-violet-700 dark:text-violet-200">
+          ◷ {metricValue}
+        </div>
+      );
+    }
+    return (
+      <div className="rounded-[0.9rem] border border-slate-200/60 dark:border-slate-300/20 bg-slate-50/80 dark:bg-slate-950/30 px-3 py-2 text-xs font-semibold text-slate-600 dark:text-slate-300">
+        ● {metricValue}
+      </div>
+    );
+  }
+
+  return null;
+}
+
 function CampaignCardView({ card }: { card: CampaignCard }) {
   const tone = toneClasses[card.tone];
 
@@ -275,7 +358,7 @@ function CampaignCardView({ card }: { card: CampaignCard }) {
             <p className="text-xs font-semibold uppercase tracking-[0.2em] text-slate-500 dark:text-slate-400">
               {card.partner}
             </p>
-            <h3 className="font-heading text-[1.9rem] font-semibold leading-[1.04] tracking-[-0.04em] text-slate-950 dark:text-white">
+            <h3 className="font-heading text-[1.55rem] font-semibold leading-[1.08] tracking-[-0.035em] text-slate-950 dark:text-white">
               {card.title}
             </h3>
           </div>
@@ -285,6 +368,8 @@ function CampaignCardView({ card }: { card: CampaignCard }) {
         </div>
 
         <p className="text-sm leading-7 text-slate-600 dark:text-slate-300">{card.summary}</p>
+
+        <CampaignPrimarySignal card={card} />
 
         <div className="rounded-[1.3rem] border border-slate-200/70 dark:border-white/10 bg-white/80 dark:bg-white/[0.04] px-4 py-3">
           <p className="text-xs font-semibold uppercase tracking-[0.18em] text-slate-500 dark:text-slate-400">
@@ -299,7 +384,7 @@ function CampaignCardView({ card }: { card: CampaignCard }) {
           {card.chips.map((chip) => (
             <span
               key={chip}
-              className="rounded-full border border-slate-200/70 dark:border-white/10 bg-white/88 dark:bg-white/[0.06] px-3 py-1.5 text-xs font-medium text-slate-700 dark:text-slate-200"
+              className={cn("rounded-full border px-3 py-1.5 text-xs font-medium", getChipClasses(chip))}
             >
               {chip}
             </span>
@@ -576,7 +661,7 @@ export function CampaignsPage() {
                           <Icon className="size-4" />
                         </div>
                         <div>
-                          <p className="font-heading text-2xl font-semibold tracking-[-0.04em] text-slate-950 dark:text-white">
+                          <p className="font-heading text-xl font-semibold tracking-[-0.04em] text-slate-950 dark:text-white">
                             {action.label}
                           </p>
                           <p className="mt-2 text-sm leading-6 text-slate-600 dark:text-slate-300">

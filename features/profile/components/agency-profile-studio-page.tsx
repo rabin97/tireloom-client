@@ -550,13 +550,13 @@ function AgencyProfileStudioWorkspace({
 
             <div className="flex flex-wrap items-center gap-3">
               <ModeToggle />
-              <Button
+              {/* <Button
                 asChild
                 variant="ghost"
                 className="rounded-full border border-slate-200/70 dark:border-white/10 bg-white/80 dark:bg-white/[0.04] text-slate-950 dark:text-white hover:bg-white/[0.08] hover:text-slate-950 dark:hover:text-white"
               >
                 <Link href="/campaigns">Open campaigns</Link>
-              </Button>
+              </Button> */}
               <Button
                 asChild
                 variant="ghost"
@@ -925,13 +925,13 @@ function AgencyProfileStudioWorkspace({
                     : "Save agency profile"}
                   <ArrowRight className="size-4" />
                 </Button>
-                <Button
+                {/* <Button
                   asChild
                   variant="ghost"
                   className="rounded-full border border-slate-200/70 dark:border-white/10 bg-white/80 dark:bg-white/[0.04] text-slate-950 dark:text-white hover:bg-white/[0.08] hover:text-slate-950 dark:hover:text-white"
                 >
                   <Link href="/campaigns">Review campaigns</Link>
-                </Button>
+                </Button> */}
               </div>
             </form>
           </div>

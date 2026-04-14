@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
-import { CreatorProfileGateway } from "@/features/profile-new/components/creator-profile-gateway";
+import { ProfileNewGateway } from "@/features/profile-new/components/profile-new-gateway";
 
 export const metadata: Metadata = {
-  title: "Creator Profile | Tierloom",
-  description: "Identity, proof, and readiness for a Tierloom Creator.",
+  title: "Profile | Tierloom",
+  description: "Identity, proof, and readiness for Tierloom creators, brands, and agencies.",
 };
 
 export default function ProfileNewRoute() {
-  return <CreatorProfileGateway />;
+  return <ProfileNewGateway />;
 }

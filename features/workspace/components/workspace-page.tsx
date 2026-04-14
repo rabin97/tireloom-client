@@ -659,7 +659,7 @@ export function WorkspacePage({ slug }: { slug: string }) {
               </div>
 
               <div className="flex flex-wrap gap-3">
-                <Button
+                {/* <Button
                   asChild
                   className="rounded-full bg-white text-slate-950 hover:bg-cyan-50"
                 >
@@ -667,7 +667,7 @@ export function WorkspacePage({ slug }: { slug: string }) {
                     Open campaigns
                     <ArrowRight className="size-4" />
                   </Link>
-                </Button>
+                </Button> */}
                 <Button
                   asChild
                   variant="ghost"
@@ -982,7 +982,7 @@ export function WorkspacePage({ slug }: { slug: string }) {
                     <Compass className="size-4" />
                   </Link>
                 </Button>
-                <Button
+                {/* <Button
                   asChild
                   variant="ghost"
                   className="rounded-full border border-slate-200/70 dark:border-white/10 bg-white/80 dark:bg-white/[0.04] text-slate-950 dark:text-white hover:bg-white/[0.08] hover:text-slate-950 dark:hover:text-white"
@@ -991,7 +991,7 @@ export function WorkspacePage({ slug }: { slug: string }) {
                     Open campaigns
                     <ArrowRight className="size-4" />
                   </Link>
-                </Button>
+                </Button> */}
               </div>
             </div>
           </div>

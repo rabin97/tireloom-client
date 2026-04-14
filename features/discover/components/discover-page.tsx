@@ -414,7 +414,7 @@ function DiscoverDock({
   const navItems = [
     { label: "Pulse", href: getProductHomeHref(), active: false },
     { label: "Discover", href: "/discover", active: true },
-    { label: "Campaigns", href: "/campaigns", active: false },
+    // { label: "Campaigns", href: "/campaigns", active: false },
     { label: "Profile", href: "/profile", active: false },
   ] as const;
 

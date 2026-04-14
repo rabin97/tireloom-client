@@ -1,19 +1,23 @@
 import {
   BadgeCheck,
+  Building2,
   Camera,
   CircleDollarSign,
   Compass,
+  Globe2,
   Languages,
   Layers3,
   LucideIcon,
   MapPin,
   Mic,
   PenSquare,
+  Users2,
   Video,
+  Wallet,
 } from "lucide-react";
 
 import { formatEnumLabel } from "@/features/auth/utils";
-import type { CurrentUser } from "@/features/auth/types";
+import type { BrandProfile, CurrentUser } from "@/features/auth/types";
 
 type Tone = "cyan" | "amber" | "emerald" | "violet" | "rose";
 
@@ -417,5 +421,427 @@ export function mapCurrentUserToPublicCreatorProfile(
         tone: "violet",
       },
     ],
+  };
+}
+
+// ─── Brand public profile ────────────────────────────────────────────────────
+
+export type BrandCollabRecord = {
+  year: string;
+  title: string;
+  outcome: "Repeat collab" | "Performance lift" | "Brand launch" | "UGC campaign";
+  body: string;
+  chips: string[];
+};
+
+export type SocialChannel = {
+  platform: string;
+  url: string;
+  contentLabel: string;
+};
+
+export type TargetingSignal = {
+  eyebrow: string;
+  heading: string;
+  chips: string[];
+};
+
+export type CreatorReadinessRow = {
+  label: string;
+  value: string;
+  isSet: boolean;
+};
+
+export type PublicBrandProfile = {
+  workspaceSlug: string;
+  companyName: string;
+  tagline: string;
+  description: string;
+  websiteUrl: string;
+  industry: string[];
+  companySize: string;
+  foundedYear: string;
+  headquarters: string;
+  operatingIn: string[];
+  socialChannels: SocialChannel[];
+  avgCampaignBudget: string;
+  currency: string;
+  preferredPaymentMethod: string;
+  targetNiches: string[];
+  targetAudienceCountries: string[];
+  preferredPlatforms: string[];
+  preferredCreatorTiers: string[];
+  profileStateLabel: string;
+  trustChips: string[];
+  metrics: ProfileMetric[];
+  collabRecords: BrandCollabRecord[];
+  targetingSignals: TargetingSignal[];
+  creatorReadiness: CreatorReadinessRow[];
+};
+
+const brandNameSets = [
+  "Kora Studio",
+  "Vivid Labs",
+  "Ember Co.",
+  "Axis Brand",
+  "Nova Commerce",
+  "Drift Market",
+] as const;
+
+const brandTaglineSets = [
+  "Building products people talk about.",
+  "Creator-first. Always.",
+  "Campaigns with cultural reach.",
+  "Where brand meets community.",
+  "Growth through trusted voices.",
+  "Purposeful brand partnerships.",
+] as const;
+
+const brandDescriptionSets = [
+  "A D2C brand operating at the intersection of lifestyle and commerce. We run creator programs with a brief-light, trust-heavy approach — the right creator fit matters more to us than reach numbers alone.",
+  "A SaaS-backed commerce platform expanding into Tier 2 markets. Our creator partnerships are built around education-led content and long-term trust over viral spikes.",
+  "A consumer goods brand with a creator-program track record across fashion, beauty, and lifestyle niches. We pay on time, brief clearly, and give creative latitude.",
+  "An agency-backed brand running multi-platform campaigns. We prefer micro and mid-tier creators with niche depth over mass-reach creators with low engagement.",
+  "A fintech challenger brand targeting young professionals. Our creator programs blend financial education with authentic storytelling on YouTube and Instagram.",
+  "A wellness brand with an audience-first philosophy. Campaigns are co-created, not dictated — briefs are short, feedback is fast, and repeat partnerships are common.",
+] as const;
+
+const brandIndustrySets = [
+  ["Fashion", "Lifestyle"],
+  ["SaaS", "Business"],
+  ["Food", "Health"],
+  ["Tech", "Startup"],
+  ["Finance", "Education"],
+  ["Beauty", "Wellness"],
+] as const;
+
+const brandHQSets = [
+  "Bangalore, India",
+  "Mumbai, India",
+  "Delhi, India",
+  "Singapore",
+  "Dubai, UAE",
+  "London, UK",
+] as const;
+
+const mockCollabSets: BrandCollabRecord[][] = [
+  [
+    {
+      year: "2024",
+      title: "Festive launch with 12 micro-creators",
+      outcome: "Repeat collab",
+      body: "Ran a 3-week Instagram + YouTube campaign across fashion and lifestyle niches. All deliverables cleared ahead of deadline. 4 of 12 creators re-engaged for Q1.",
+      chips: ["Instagram", "YouTube", "Fashion", "Lifestyle", "Micro-tier"],
+    },
+    {
+      year: "2023",
+      title: "Product awareness — D2C expansion",
+      outcome: "Performance lift",
+      body: "UGC-first campaign targeting Tier 2 cities. Brief was tight and payment processed within 7 days of content approval.",
+      chips: ["Reels", "UGC", "D2C", "Regional", "Nano-tier"],
+    },
+    {
+      year: "2023",
+      title: "Brand storytelling series",
+      outcome: "Brand launch",
+      body: "Long-form YouTube series with 3 macro creators exploring the brand's founding story. High-trust format. Creators given full creative latitude.",
+      chips: ["YouTube", "Long-form", "Brand story", "Macro-tier"],
+    },
+  ],
+  [
+    {
+      year: "2024",
+      title: "SaaS onboarding explainer campaign",
+      outcome: "Performance lift",
+      body: "Partnered with 8 B2B creators on LinkedIn and YouTube to produce explainer content. Conversion rate on trial signups improved 34% during the campaign window.",
+      chips: ["LinkedIn", "YouTube", "B2B", "Education", "Mid-tier"],
+    },
+    {
+      year: "2024",
+      title: "Community launch — Discord + Substack",
+      outcome: "Brand launch",
+      body: "Sourced 5 thought-leadership creators to help launch the brand community. Creators co-wrote the launch manifesto. Organic reach exceeded paid estimates.",
+      chips: ["Substack", "LinkedIn", "Thought leadership", "Micro-tier"],
+    },
+    {
+      year: "2023",
+      title: "Repeat UGC sprint — Q4",
+      outcome: "Repeat collab",
+      body: "Third consecutive quarter working with the same creator cohort. Brief turnaround now down to 2 days. Payment processed same-week as delivery.",
+      chips: ["Instagram", "Reels", "UGC", "Nano-tier", "Repeat"],
+    },
+  ],
+] as const;
+
+function formatBudget(amount: number, currency: string) {
+  try {
+    return new Intl.NumberFormat("en-IN", {
+      style: "currency",
+      currency,
+      maximumFractionDigits: 0,
+    }).format(amount);
+  } catch {
+    return `${currency} ${amount.toLocaleString()}`;
+  }
+}
+
+function extractDomain(url: string) {
+  try {
+    return new URL(url).hostname.replace(/^www\./, "");
+  } catch {
+    return url;
+  }
+}
+
+export function generateFallbackPublicBrandProfile(
+  rawSlug: string,
+): PublicBrandProfile {
+  const slug = rawSlug.toLowerCase();
+  const hash = hashString(slug);
+
+  const industryArr = [...pickFromSet(brandIndustrySets, hash)];
+  const companyName = pickFromSet(brandNameSets, hash);
+  const tagline = pickFromSet(brandTaglineSets, hash, 1);
+  const description = pickFromSet(brandDescriptionSets, hash, 2);
+  const hq = pickFromSet(brandHQSets, hash, 3);
+  const collabSet = mockCollabSets[hash % mockCollabSets.length];
+
+  const avgBudget = 50000 + (hash % 10) * 25000;
+  const currency = "INR";
+  const budgetFormatted = formatBudget(avgBudget, currency);
+
+  const niches = industryArr.slice(0, 2);
+  const platforms = ["Instagram", "YouTube"];
+  const tiers = hash % 2 === 0 ? ["Micro", "Mid-tier"] : ["Nano", "Micro"];
+
+  const socialChannels: SocialChannel[] = [
+    {
+      platform: "Instagram",
+      url: `https://instagram.com/${slug}`,
+      contentLabel: "Reels · Stories · UGC",
+    },
+    {
+      platform: "YouTube",
+      url: `https://youtube.com/@${slug}`,
+      contentLabel: "Long-form · Reviews · Collabs",
+    },
+  ];
+
+  if (hash % 3 === 0) {
+    socialChannels.push({
+      platform: "LinkedIn",
+      url: `https://linkedin.com/company/${slug}`,
+      contentLabel: "B2B · Thought leadership",
+    });
+  }
+
+  const targetingSignals: TargetingSignal[] = [
+    {
+      eyebrow: "Content niches",
+      heading: "Topics they invest in",
+      chips: niches.length ? niches : ["Not specified"],
+    },
+    {
+      eyebrow: "Creator tier",
+      heading: "Who they work with",
+      chips: tiers.length ? tiers : ["Not specified"],
+    },
+    {
+      eyebrow: "Platforms",
+      heading: "Where they run campaigns",
+      chips: platforms.length ? platforms : ["Not specified"],
+    },
+    {
+      eyebrow: "Audience markets",
+      heading: "Regions they target",
+      chips: ["India", "Southeast Asia"],
+    },
+  ];
+
+  const creatorReadiness: CreatorReadinessRow[] = [
+    { label: `Budget disclosed — ${budgetFormatted} avg per campaign`, value: budgetFormatted, isSet: true },
+    { label: "Payment method — Bank Transfer", value: "Bank Transfer", isSet: true },
+    { label: `Website — ${extractDomain(`https://${slug}.com`)}`, value: `${slug}.com`, isSet: true },
+    { label: `Headquarters — ${hq}`, value: hq, isSet: true },
+    { label: `${collabSet.length} campaigns documented`, value: String(collabSet.length), isSet: true },
+    { label: "Full profile", value: "Full profile", isSet: true },
+  ];
+
+  return {
+    workspaceSlug: slug,
+    companyName,
+    tagline,
+    description,
+    websiteUrl: `https://${slug}.com`,
+    industry: industryArr,
+    companySize: hash % 2 === 0 ? "11–50 employees" : "51–200 employees",
+    foundedYear: String(2015 + (hash % 8)),
+    headquarters: hq,
+    operatingIn: ["India", "Southeast Asia", hash % 2 === 0 ? "Middle East" : "UK"],
+    socialChannels,
+    avgCampaignBudget: budgetFormatted,
+    currency,
+    preferredPaymentMethod: "Bank Transfer",
+    targetNiches: niches,
+    targetAudienceCountries: ["India", "Southeast Asia"],
+    preferredPlatforms: platforms,
+    preferredCreatorTiers: tiers,
+    profileStateLabel: "Active partner",
+    trustChips: [
+      industryArr[0],
+      `Est. ${String(2015 + (hash % 8))}`,
+      hash % 2 === 0 ? "11–50 employees" : "51–200 employees",
+      "Pays via Bank Transfer",
+    ],
+    metrics: [
+      {
+        label: "Founded",
+        value: String(2015 + (hash % 8)),
+        detail: "Company age signals stability and campaign history depth.",
+        icon: Building2,
+        tone: "amber",
+      },
+      {
+        label: "Team size",
+        value: hash % 2 === 0 ? "11–50" : "51–200",
+        detail: "Team size gives creators a sense of brand maturity and decision speed.",
+        icon: Users2,
+        tone: "cyan",
+      },
+      {
+        label: "Headquarters",
+        value: hq,
+        detail: "Geographic base helps creators assess market and audience alignment.",
+        icon: MapPin,
+        tone: "emerald",
+      },
+      {
+        label: "Operating in",
+        value: `${3} markets`,
+        detail: "Operating regions shape audience relevance for creator matching.",
+        icon: Globe2,
+        tone: "violet",
+      },
+    ],
+    collabRecords: collabSet,
+    targetingSignals,
+    creatorReadiness,
+  };
+}
+
+export function mapCurrentUserToPublicBrandProfile(
+  user: CurrentUser,
+): PublicBrandProfile | null {
+  if (user.systemRole !== "BRAND" || !user.brandProfile) {
+    return null;
+  }
+
+  const profile: BrandProfile = user.brandProfile;
+  const workspace = user.ownedWorkspaces.find((w) => w.brandProfileId) ?? user.ownedWorkspaces[0];
+  const slug = workspace?.slug ?? user.username;
+  const base = generateFallbackPublicBrandProfile(slug);
+
+  const industryLabels = profile.industry.map(formatEnumLabel);
+  const avgBudget = profile.avgCampaignBudget
+    ? formatBudget(profile.avgCampaignBudget, profile.currency ?? "INR")
+    : base.avgCampaignBudget;
+
+  const socialChannels: SocialChannel[] = [];
+  if (profile.instagramUrl) socialChannels.push({ platform: "Instagram", url: profile.instagramUrl, contentLabel: "Reels · Stories · UGC" });
+  if (profile.youtubeUrl) socialChannels.push({ platform: "YouTube", url: profile.youtubeUrl, contentLabel: "Long-form · Reviews · Collabs" });
+  if (profile.twitterUrl) socialChannels.push({ platform: "Twitter / X", url: profile.twitterUrl, contentLabel: "Announcements · Engagement" });
+  if (profile.linkedinUrl) socialChannels.push({ platform: "LinkedIn", url: profile.linkedinUrl, contentLabel: "B2B · Thought leadership" });
+  if (profile.facebookUrl) socialChannels.push({ platform: "Facebook", url: profile.facebookUrl, contentLabel: "Community · Events · Ads" });
+
+  const targetNiches = profile.targetNiches.length
+    ? profile.targetNiches.map(formatEnumLabel)
+    : base.targetNiches;
+  const preferredPlatforms = profile.preferredPlatforms.length
+    ? profile.preferredPlatforms.map(formatEnumLabel)
+    : base.preferredPlatforms;
+  const preferredCreatorTiers = profile.preferredCreatorTiers.length
+    ? profile.preferredCreatorTiers.map(formatEnumLabel)
+    : base.preferredCreatorTiers;
+
+  const targetingSignals: TargetingSignal[] = [
+    { eyebrow: "Content niches", heading: "Topics they invest in", chips: targetNiches.length ? targetNiches : ["Not specified"] },
+    { eyebrow: "Creator tier", heading: "Who they work with", chips: preferredCreatorTiers.length ? preferredCreatorTiers : ["Not specified"] },
+    { eyebrow: "Platforms", heading: "Where they run campaigns", chips: preferredPlatforms.length ? preferredPlatforms : ["Not specified"] },
+    { eyebrow: "Audience markets", heading: "Regions they target", chips: profile.targetAudienceCountries.length ? profile.targetAudienceCountries : ["Not specified"] },
+  ];
+
+  const hq = profile.headquarters ?? profile.country ?? base.headquarters;
+  const websiteDomain = profile.websiteUrl ? extractDomain(profile.websiteUrl) : base.workspaceSlug + ".com";
+
+  const creatorReadiness: CreatorReadinessRow[] = [
+    { label: `Budget disclosed — ${avgBudget} avg per campaign`, value: avgBudget, isSet: Boolean(profile.avgCampaignBudget) },
+    { label: `Payment method — ${profile.preferredPaymentMethod ? formatEnumLabel(profile.preferredPaymentMethod) : "Not set"}`, value: profile.preferredPaymentMethod ? formatEnumLabel(profile.preferredPaymentMethod) : "Not set", isSet: Boolean(profile.preferredPaymentMethod) },
+    { label: `Website — ${websiteDomain}`, value: websiteDomain, isSet: Boolean(profile.websiteUrl) },
+    { label: `Headquarters — ${hq}`, value: hq, isSet: Boolean(hq) },
+    { label: `${base.collabRecords.length} campaigns documented`, value: String(base.collabRecords.length), isSet: true },
+    { label: profile.companyName && profile.description ? "Full profile" : "Partial profile", value: profile.companyName && profile.description ? "Full profile" : "Partial profile", isSet: Boolean(profile.companyName && profile.description) },
+  ];
+
+  const trustChips = [
+    industryLabels[0] ?? base.trustChips[0],
+    profile.foundedYear ? `Est. ${profile.foundedYear}` : base.trustChips[1],
+    profile.companySize ?? base.trustChips[2],
+    profile.preferredPaymentMethod ? `Pays via ${formatEnumLabel(profile.preferredPaymentMethod)}` : base.trustChips[3],
+  ].filter(Boolean) as string[];
+
+  return {
+    ...base,
+    workspaceSlug: slug,
+    companyName: profile.companyName,
+    tagline: profile.tagline ?? base.tagline,
+    description: profile.description ?? base.description,
+    websiteUrl: profile.websiteUrl ?? base.websiteUrl,
+    industry: industryLabels.length ? industryLabels : base.industry,
+    companySize: profile.companySize ?? base.companySize,
+    foundedYear: profile.foundedYear ? String(profile.foundedYear) : base.foundedYear,
+    headquarters: hq,
+    operatingIn: profile.operatingIn.length ? profile.operatingIn : base.operatingIn,
+    socialChannels: socialChannels.length ? socialChannels : base.socialChannels,
+    avgCampaignBudget: avgBudget,
+    currency: profile.currency ?? base.currency,
+    preferredPaymentMethod: profile.preferredPaymentMethod ? formatEnumLabel(profile.preferredPaymentMethod) : base.preferredPaymentMethod,
+    targetNiches,
+    targetAudienceCountries: profile.targetAudienceCountries.length ? profile.targetAudienceCountries : base.targetAudienceCountries,
+    preferredPlatforms,
+    preferredCreatorTiers,
+    profileStateLabel: "Active partner",
+    trustChips,
+    metrics: [
+      {
+        label: "Founded",
+        value: profile.foundedYear ? String(profile.foundedYear) : base.metrics[0].value,
+        detail: "Company age signals stability and campaign history depth.",
+        icon: Building2,
+        tone: "amber",
+      },
+      {
+        label: "Team size",
+        value: profile.companySize ?? base.metrics[1].value,
+        detail: "Team size gives creators a sense of brand maturity and decision speed.",
+        icon: Users2,
+        tone: "cyan",
+      },
+      {
+        label: "Headquarters",
+        value: hq,
+        detail: "Geographic base helps creators assess market and audience alignment.",
+        icon: MapPin,
+        tone: "emerald",
+      },
+      {
+        label: "Operating in",
+        value: `${(profile.operatingIn.length || base.operatingIn.length)} markets`,
+        detail: "Operating regions shape audience relevance for creator matching.",
+        icon: Globe2,
+        tone: "violet",
+      },
+    ],
+    targetingSignals,
+    creatorReadiness,
   };
 }

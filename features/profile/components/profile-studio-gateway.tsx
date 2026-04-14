@@ -171,7 +171,7 @@ export function ProfileStudioGateway() {
             variant="ghost"
             className="rounded-full border border-slate-200/70 dark:border-white/10 bg-white/80 dark:bg-white/[0.04] text-slate-950 dark:text-white hover:bg-white/[0.08] hover:text-slate-950 dark:hover:text-white"
           >
-            <Link href="/campaigns">Open campaigns</Link>
+            <Link href="#">Open campaigns</Link>
           </Button>
         </>
       }
