@@ -311,7 +311,7 @@ function buildCreatorPosts(targetNiches: string[]): DiscoverPost[] {
         "Posting the strongest 28-second version, the opening lines that underperformed, and the one transition that kept the comments feeling native instead of ad-like. If a brand wants creator-native product education, this is the lane I want to keep building in public.",
       mediaKind: "video",
       mediaTitle: "Vertical UGC cut",
-      mediaMeta: "28s • 3 hook versions • voice + screen demo",
+      mediaMeta: "https://www.pexels.com/download/video/37014696/",
       mediaMetric: "Saved 1.8x more than the first draft",
       highlights: [
         "Hook one won watch-through",

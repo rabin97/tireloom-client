@@ -1,37 +1,61 @@
 "use client";
 
+import { useEditor, EditorContent } from "@tiptap/react";
+import StarterKit from "@tiptap/starter-kit";
 import {
+  AlignLeft,
   ArrowRight,
   Bell,
   Building2,
-  Check,
   FileStack,
+  Heart,
   Image as ImageIcon,
   LogOut,
   MapPin,
+  Megaphone,
   MessageSquareMore,
   Play,
   Plus,
   Repeat2,
   Search,
   Send,
+  Share2,
   Sparkles,
   Target,
-  TrendingUp,
+  Upload,
   UsersRound,
+  Video,
+  X,
 } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
   startTransition,
-  useDeferredValue,
   useEffect,
+  useDeferredValue,
+  useRef,
   useState,
   type ReactNode,
 } from "react";
 
 import { ModeToggle } from "@/components/mode-toggle";
 import { Button } from "@/components/ui/button";
+import {
+  Carousel,
+  CarouselContent,
+  CarouselItem,
+  CarouselNext,
+  CarouselPrevious,
+} from "@/components/ui/carousel";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
 import { ApiError, fetchCurrentUser } from "@/features/auth/api";
 import { clearAuthSession, getAuthSession } from "@/features/auth/storage";
 import type { AuthSession, CurrentUser, SystemRole } from "@/features/auth/types";
@@ -42,14 +66,8 @@ import {
 } from "@/features/auth/utils";
 import {
   buildDiscoverExperience,
-  discoverModes,
-  discoverRoleFilters,
   type DiscoverComment,
-  type DiscoverExperience,
-  type DiscoverMode,
   type DiscoverPost,
-  type DiscoverRoleFilter,
-  type DiscoverTemplate,
 } from "@/features/discover/data";
 import { cn } from "@/lib/utils";
 
@@ -133,6 +151,16 @@ const roleIcons = {
   BRAND: Building2,
   AGENCY: UsersRound,
 } as const;
+
+const composerCategories = [
+  { id: "brand_collab", label: "Brand Collab", icon: Sparkles },
+  { id: "announcement", label: "Announcement", icon: Megaphone },
+  { id: "ugc_video", label: "UGC Video", icon: Video },
+  { id: "collab_recap", label: "Collab Recap", icon: FileStack },
+  { id: "milestone", label: "Milestone", icon: Target },
+] as const;
+
+type ComposerCategoryId = (typeof composerCategories)[number]["id"];
 
 function formatCount(value: number) {
   if (value >= 1000) {
@@ -476,57 +504,29 @@ function DiscoverDock({
   );
 }
 
-function RailCard({
-  title,
-  eyebrow,
-  children,
-}: {
-  title: string;
-  eyebrow: string;
-  children: ReactNode;
-}) {
-  return (
-    <section className="rounded-[1.8rem] app-panel p-5">
-      <div className="space-y-1.5">
-        <p className="text-[0.72rem] font-semibold uppercase tracking-[0.22em] text-slate-500 dark:text-slate-400">
-          {eyebrow}
-        </p>
-        <h2 className="font-heading text-[1.65rem] font-semibold tracking-[-0.04em] text-slate-950 dark:text-white">
-          {title}
-        </h2>
-      </div>
-      <div className="mt-5">{children}</div>
-    </section>
-  );
-}
 
 function ProfileRail({
   user,
-  experience,
-  postCount,
-  savedCount,
-  connectionCount,
+  circleCount,
 }: {
   user: CurrentUser;
-  experience: DiscoverExperience;
-  postCount: number;
-  savedCount: number;
-  connectionCount: number;
+  circleCount: number;
 }) {
   const tone = toneStyles[currentActorTone(user.systemRole)];
   const name = currentActorName(user);
   const location = currentActorLocation(user);
   const roleLabel = currentActorRoleLabel(user.systemRole);
+  const bio = currentActorTagline(user);
 
   return (
-    <div className="space-y-5 xl:sticky xl:top-24">
-      <section className="overflow-hidden rounded-[1.9rem] app-panel">
-        <div className={cn("h-28 bg-gradient-to-r", tone.accent)} />
+    <div className="sticky top-6">
+      <section className="overflow-hidden rounded-3xl app-panel">
+        <div className={cn("h-24 bg-gradient-to-r", tone.accent)} />
         <div className="px-5 pb-5">
-          <div className="-mt-10 flex items-end justify-between gap-4">
+          <div className="-mt-9 flex items-end justify-between gap-4">
             <div
               className={cn(
-                "flex size-20 items-center justify-center rounded-[1.6rem] border-4 border-white bg-gradient-to-br text-xl font-semibold text-slate-950 shadow-[0_18px_45px_rgba(15,23,42,0.16)] dark:border-slate-950",
+                "flex size-[4.5rem] items-center justify-center rounded-full border-4 border-white bg-gradient-to-br text-xl font-semibold text-slate-950 shadow-[0_14px_36px_rgba(15,23,42,0.14)] dark:border-slate-950",
                 tone.accent,
               )}
             >
@@ -542,48 +542,40 @@ function ProfileRail({
             </span>
           </div>
 
-          <div className="mt-4 space-y-2">
+          <div className="mt-4 space-y-1.5">
             <div>
-              <h2 className="font-heading text-[1.8rem] font-semibold tracking-[-0.04em] text-slate-950 dark:text-white">
+              <h2 className="font-heading text-[1.6rem] font-semibold tracking-[-0.04em] text-slate-950 dark:text-white">
                 {name}
               </h2>
               <p className="text-sm text-slate-500 dark:text-slate-400">@{user.username}</p>
             </div>
-            <p className="text-sm leading-6 text-slate-600 dark:text-slate-300">
-              {currentActorTagline(user)}
+            <p className="line-clamp-2 text-sm leading-6 text-slate-600 dark:text-slate-300">
+              {bio}
             </p>
-            <div className="flex items-center gap-2 text-sm text-slate-500 dark:text-slate-400">
-              <MapPin className="size-4" />
+            <div className="flex items-center gap-1.5 text-xs text-slate-500 dark:text-slate-400">
+              <MapPin className="size-3.5" />
               <span>{location}</span>
             </div>
           </div>
 
-          <div className="mt-5 grid grid-cols-3 gap-3">
-            {[
-              { label: "Feed posts", value: formatCount(postCount) },
-              { label: "Saved proof", value: formatCount(savedCount) },
-              { label: "Connections", value: formatCount(connectionCount) },
-            ].map((item) => (
-              <div
-                key={item.label}
-                className="rounded-[1.2rem] border border-slate-200/70 bg-white/84 p-3 text-center dark:border-white/10 dark:bg-white/[0.04]"
-              >
-                <p className="text-[0.68rem] font-semibold uppercase tracking-[0.16em] text-slate-500 dark:text-slate-400">
-                  {item.label}
-                </p>
-                <p className="mt-2 text-lg font-semibold text-slate-950 dark:text-white">
-                  {item.value}
-                </p>
-              </div>
-            ))}
+          <div className="mt-4">
+            <div className="rounded-xl border border-slate-200/70 bg-white/84 p-2.5 text-center dark:border-white/10 dark:bg-white/[0.04]">
+              <p className="text-[0.62rem] font-semibold uppercase tracking-[0.14em] text-slate-500 dark:text-slate-400">
+                Circle
+              </p>
+              <p className="mt-1.5 text-base font-semibold text-slate-950 dark:text-white">
+                {formatCount(circleCount)}
+              </p>
+            </div>
           </div>
 
-          <div className="mt-5 flex gap-2">
-            <Button asChild className="flex-1 rounded-full bg-white text-slate-950 hover:bg-cyan-50">
+          <div className="mt-4 flex gap-2">
+            <Button asChild size="sm" className="flex-1 rounded-full bg-white text-slate-950 hover:bg-cyan-50">
               <Link href="/profile">View profile</Link>
             </Button>
             <Button
               asChild
+              size="sm"
               variant="ghost"
               className="flex-1 rounded-full border border-slate-200/70 bg-white/80 text-slate-950 hover:bg-white dark:border-white/10 dark:bg-white/[0.04] dark:text-white dark:hover:bg-white/[0.08]"
             >
@@ -592,234 +584,341 @@ function ProfileRail({
           </div>
         </div>
       </section>
-
-      <RailCard title="Your lane" eyebrow="Profile context">
-        <div className="space-y-3">
-          {experience.stats.map((stat) => {
-            const Icon = stat.icon;
-
-            return (
-              <div
-                key={stat.label}
-                className="rounded-[1.3rem] border border-slate-200/70 bg-white/84 p-4 dark:border-white/10 dark:bg-white/[0.04]"
-              >
-                <div className="flex items-start gap-3">
-                  <div className={cn("rounded-full border p-2", tone.soft)}>
-                    <Icon className="size-4" />
-                  </div>
-                  <div className="min-w-0">
-                    <p className="text-sm font-semibold text-slate-950 dark:text-white">
-                      {stat.label}
-                    </p>
-                    <p className="mt-1 text-sm text-slate-600 dark:text-slate-300">
-                      {stat.value}
-                    </p>
-                    <p className="mt-1 text-xs leading-5 text-slate-500 dark:text-slate-400">
-                      {stat.detail}
-                    </p>
-                  </div>
-                </div>
-              </div>
-            );
-          })}
-        </div>
-      </RailCard>
     </div>
   );
 }
 
-function FeedComposer({
+type ComposerMediaType = "image" | "video" | "pdf" | null;
+
+function PostComposerTrigger({
   user,
-  experience,
-  activeTemplate,
-  activeTemplateId,
+  open,
+  onOpenChange,
   composerTitle,
   composerBody,
-  onTemplateChange,
+  composerMediaType,
   onTitleChange,
   onBodyChange,
+  onMediaTypeChange,
   onCreatePost,
   onResetDraft,
 }: {
   user: CurrentUser;
-  experience: DiscoverExperience;
-  activeTemplate: DiscoverTemplate | undefined;
-  activeTemplateId: string;
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
   composerTitle: string;
   composerBody: string;
-  onTemplateChange: (template: DiscoverTemplate) => void;
+  composerMediaType: ComposerMediaType;
   onTitleChange: (value: string) => void;
   onBodyChange: (value: string) => void;
+  onMediaTypeChange: (type: ComposerMediaType) => void;
   onCreatePost: () => void;
   onResetDraft: () => void;
 }) {
   const tone = toneStyles[currentActorTone(user.systemRole)];
+  const name = currentActorName(user);
+  const [activeCategoryId, setActiveCategoryId] = useState<ComposerCategoryId>("brand_collab");
+  const [mediaUpload, setMediaUpload] = useState<{
+    type: ComposerMediaType;
+    file: File;
+    preview: string | null;
+  } | null>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
+
+  // Only treat the upload as active when the type still matches
+  const activeMediaUpload = mediaUpload?.type === composerMediaType ? mediaUpload : null;
+
+  const editor = useEditor({
+    extensions: [StarterKit],
+    content: composerBody,
+    immediatelyRender: false,
+    editorProps: {
+      attributes: {
+        class:
+          "min-h-[140px] w-full px-2 py-2 text-sm leading-7 text-slate-950 dark:text-white placeholder:text-slate-400 focus:outline-none",
+      },
+    },
+    onUpdate: ({ editor }) => {
+      onBodyChange(editor.getText());
+    },
+  });
+
+  useEffect(() => {
+    if (editor && composerBody !== editor.getText()) {
+      editor.commands.setContent(composerBody);
+    }
+  }, [composerBody, editor]);
 
   return (
-    <section className="rounded-[1.9rem] app-panel p-5">
-      <div className="flex items-start gap-4">
-        <div
-          className={cn(
-            "flex size-14 shrink-0 items-center justify-center rounded-[1.3rem] bg-gradient-to-br text-base font-semibold text-slate-950",
-            tone.accent,
-          )}
-        >
-          {getInitials(currentActorName(user))}
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      {/* LinkedIn-style compact trigger card */}
+      <section className="rounded-3xl app-panel p-4">
+        <div className="flex items-center gap-3">
+          <div
+            className={cn(
+              "flex size-10 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br text-sm font-semibold text-slate-950",
+              tone.accent,
+            )}
+          >
+            {getInitials(name)}
+          </div>
+          <DialogTrigger asChild>
+            <button
+              type="button"
+              className="flex-1 h-11 rounded-2xl border border-slate-200/70 bg-slate-100/90 px-4 text-left text-sm text-slate-400 transition hover:border-slate-300/80 hover:bg-white/80 dark:border-white/10 dark:bg-white/[0.04] dark:text-slate-500 dark:hover:bg-white/[0.07]"
+            >
+              What&apos;s on your mind?
+            </button>
+          </DialogTrigger>
+          <DialogTrigger asChild>
+            <Button
+              type="button"
+              size="sm"
+              className="hidden shrink-0 rounded-full bg-white text-slate-950 hover:bg-cyan-50 sm:flex"
+            >
+              <Plus className="size-4" />
+              Post
+            </Button>
+          </DialogTrigger>
         </div>
 
-        <div className="min-w-0 flex-1 space-y-2">
-          <div className="flex flex-wrap items-center gap-2">
-            <p className="font-heading text-[1.55rem] font-semibold tracking-[-0.04em] text-slate-950 dark:text-white">
-              Share a market signal
-            </p>
-            <span
+        <div className="mt-3 flex gap-2 overflow-x-auto border-t border-slate-200/60 pt-3 pb-0.5 dark:border-white/10">
+          {[
+            { label: "Photo", icon: ImageIcon },
+            { label: "Video", icon: Video },
+            { label: "Document", icon: FileStack },
+            { label: "Announcement", icon: Megaphone },
+            { label: "UGC", icon: Sparkles },
+          ].map((action) => {
+            const Icon = action.icon;
+            return (
+              <DialogTrigger key={action.label} asChild>
+                <button
+                  type="button"
+                  className="flex shrink-0 items-center gap-1.5 rounded-full border border-slate-200/70 bg-white/80 px-3 py-1.5 text-xs font-medium text-slate-600 transition hover:bg-white hover:text-slate-950 dark:border-white/10 dark:bg-white/[0.04] dark:text-slate-300 dark:hover:bg-white/[0.08] dark:hover:text-white"
+                >
+                  <Icon className="size-3.5" />
+                  {action.label}
+                </button>
+              </DialogTrigger>
+            );
+          })}
+        </div>
+      </section>
+
+      {/* Post creation modal */}
+      <DialogContent className="max-w-2xl gap-0 p-0 dark:border-white/10 dark:bg-slate-950">
+        <DialogHeader className="border-b border-slate-200/60 px-6 pt-5 pb-4 dark:border-white/10">
+          <div className="flex items-center gap-3">
+            <div
               className={cn(
-                "rounded-full border px-3 py-1 text-xs font-semibold uppercase tracking-[0.14em]",
-                roleChipClasses[user.systemRole],
+                "flex size-11 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br text-sm font-semibold text-slate-950",
+                tone.accent,
               )}
             >
-              {currentActorRoleLabel(user.systemRole)}
-            </span>
+              {getInitials(name)}
+            </div>
+            <div>
+              <DialogTitle className="text-base">{name}</DialogTitle>
+              <DialogDescription className="mt-0.5 text-xs">
+                @{user.username} · {currentActorRoleLabel(user.systemRole)}
+              </DialogDescription>
+            </div>
           </div>
-          <p className="text-sm leading-6 text-slate-600 dark:text-slate-300">
-            {experience.composerDescription}
-          </p>
-        </div>
-      </div>
+        </DialogHeader>
 
-      <div className="mt-5 flex gap-2 overflow-x-auto pb-1">
-        {experience.templates.map((template) => (
-          <button
-            key={template.id}
-            type="button"
-            onClick={() => onTemplateChange(template)}
-            className={cn(
-              "shrink-0 rounded-full border px-4 py-2.5 text-sm transition",
-              activeTemplateId === template.id
-                ? "border-cyan-300/30 bg-cyan-300/12 text-cyan-700 shadow-[0_14px_28px_rgba(34,211,238,0.08)] dark:text-cyan-50"
-                : "border-slate-200/70 bg-white/84 text-slate-600 hover:bg-white hover:text-slate-950 dark:border-white/10 dark:bg-white/[0.04] dark:text-slate-300 dark:hover:bg-white/[0.08] dark:hover:text-white",
+        <div className="space-y-4 px-6 py-5">
+          {/* Post category pills */}
+          <div className="space-y-2">
+            <p className="text-[0.68rem] font-semibold uppercase tracking-[0.2em] text-slate-500 dark:text-slate-400">
+              Post type
+            </p>
+            <div className="flex flex-wrap gap-2">
+              {composerCategories.map((category) => {
+                const Icon = category.icon;
+                const isActive = activeCategoryId === category.id;
+                return (
+                  <button
+                    key={category.id}
+                    type="button"
+                    onClick={() => setActiveCategoryId(category.id)}
+                    className={cn(
+                      "flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-medium transition",
+                      isActive
+                        ? "border-cyan-300/30 bg-cyan-300/12 text-cyan-700 dark:text-cyan-100"
+                        : "border-slate-200/70 bg-white/84 text-slate-600 hover:bg-white hover:text-slate-950 dark:border-white/10 dark:bg-white/[0.04] dark:text-slate-300 dark:hover:bg-white/[0.08] dark:hover:text-white",
+                    )}
+                  >
+                    <Icon className="size-3.5" />
+                    {category.label}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* Title */}
+          <input
+            value={composerTitle}
+            onChange={(event) => onTitleChange(event.target.value)}
+            className="h-11 w-full rounded-xl border border-slate-200/70 bg-slate-100/90 px-4 text-sm text-slate-950 outline-none transition placeholder:text-slate-400 focus:border-cyan-300/40 focus:bg-white dark:border-white/10 dark:bg-white/[0.04] dark:text-white dark:focus:border-cyan-400/30 dark:focus:bg-white/[0.07]"
+            placeholder="Headline (optional)"
+          />
+
+          {/* Body — Tiptap rich text editor */}
+          <div className="rounded-xl border border-slate-200/70 bg-slate-100/90 px-4 py-3 transition focus-within:border-cyan-300/40 focus-within:bg-white dark:border-white/10 dark:bg-white/[0.04] dark:focus-within:border-cyan-400/30 dark:focus-within:bg-white/[0.07]">
+            <EditorContent editor={editor} />
+          </div>
+
+          {/* Content type selector */}
+          <div className="space-y-3">
+            <p className="text-[0.68rem] font-semibold uppercase tracking-[0.2em] text-slate-500 dark:text-slate-400">
+              Attach media
+            </p>
+            <div className="flex flex-wrap gap-2">
+              {(
+                [
+                  { type: null as ComposerMediaType, label: "Text only", icon: AlignLeft },
+                  { type: "image" as ComposerMediaType, label: "Image", icon: ImageIcon },
+                  { type: "video" as ComposerMediaType, label: "Video", icon: Video },
+                  { type: "pdf" as ComposerMediaType, label: "PDF", icon: FileStack },
+                ]
+              ).map(({ type, label, icon: Icon }) => (
+                <button
+                  key={label}
+                  type="button"
+                  onClick={() => onMediaTypeChange(type)}
+                  className={cn(
+                    "flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-medium transition",
+                    composerMediaType === type
+                      ? "border-cyan-300/30 bg-cyan-300/12 text-cyan-700 dark:border-cyan-400/30 dark:bg-cyan-400/10 dark:text-cyan-100"
+                      : "border-slate-200/70 bg-white/84 text-slate-600 hover:bg-white hover:text-slate-950 dark:border-white/10 dark:bg-white/[0.04] dark:text-slate-300 dark:hover:bg-white/[0.08] dark:hover:text-white",
+                  )}
+                >
+                  <Icon className="size-3.5" />
+                  {label}
+                </button>
+              ))}
+            </div>
+
+            {/* File upload area */}
+            {composerMediaType !== null && (
+              <div>
+                <input
+                  ref={fileInputRef}
+                  type="file"
+                  className="sr-only"
+                  accept={
+                    composerMediaType === "image"
+                      ? "image/*"
+                      : composerMediaType === "video"
+                        ? "video/*"
+                        : "application/pdf"
+                  }
+                  onChange={(e) => {
+                    const file = e.target.files?.[0];
+                    if (file) {
+                      setMediaUpload({
+                        type: composerMediaType,
+                        file,
+                        preview:
+                          composerMediaType === "image"
+                            ? URL.createObjectURL(file)
+                            : null,
+                      });
+                    }
+                    e.target.value = "";
+                  }}
+                />
+
+                {activeMediaUpload ? (
+                  <div className="flex items-center gap-3 rounded-xl border border-slate-200/70 bg-slate-100/90 p-3 dark:border-white/10 dark:bg-white/4">
+                    {composerMediaType === "image" && activeMediaUpload.preview ? (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img
+                        src={activeMediaUpload.preview}
+                        alt="Preview"
+                        className="size-14 shrink-0 rounded-lg object-cover"
+                      />
+                    ) : (
+                      <div className="flex size-14 shrink-0 items-center justify-center rounded-lg bg-slate-200/70 dark:bg-white/10">
+                        {composerMediaType === "video" ? (
+                          <Video className="size-6 text-slate-500 dark:text-slate-400" />
+                        ) : (
+                          <FileStack className="size-6 text-slate-500 dark:text-slate-400" />
+                        )}
+                      </div>
+                    )}
+                    <div className="min-w-0 flex-1">
+                      <p className="truncate text-sm font-medium text-slate-950 dark:text-white">
+                        {activeMediaUpload.file.name}
+                      </p>
+                      <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
+                        {(activeMediaUpload.file.size / 1024 / 1024).toFixed(2)} MB
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => setMediaUpload(null)}
+                      className="shrink-0 rounded-full p-1 text-slate-400 transition hover:bg-slate-200/70 hover:text-slate-950 dark:hover:bg-white/10 dark:hover:text-white"
+                    >
+                      <X className="size-4" />
+                    </button>
+                  </div>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => fileInputRef.current?.click()}
+                    className="flex w-full flex-col items-center gap-2 rounded-xl border border-dashed border-slate-300/80 bg-slate-50/80 px-4 py-6 text-center transition hover:border-cyan-300/60 hover:bg-cyan-50/40 dark:border-white/10 dark:bg-white/[0.02] dark:hover:border-cyan-400/30 dark:hover:bg-cyan-400/[0.04]"
+                  >
+                    <Upload className="size-5 text-slate-400 dark:text-slate-500" />
+                    <span className="text-sm font-medium text-slate-600 dark:text-slate-300">
+                      {composerMediaType === "image"
+                        ? "Upload an image"
+                        : composerMediaType === "video"
+                          ? "Upload a video"
+                          : "Upload a PDF"}
+                    </span>
+                    <span className="text-xs text-slate-400 dark:text-slate-500">
+                      {composerMediaType === "image"
+                        ? "PNG, JPG, GIF, WebP"
+                        : composerMediaType === "video"
+                          ? "MP4, MOV, WebM"
+                          : "PDF files only"}
+                    </span>
+                  </button>
+                )}
+              </div>
             )}
-          >
-            {template.label}
-          </button>
-        ))}
-      </div>
-
-      <div className="mt-4 grid gap-4">
-        <input
-          value={composerTitle}
-          onChange={(event) => onTitleChange(event.target.value)}
-          className="h-12 w-full rounded-[1.2rem] border border-slate-200/70 bg-slate-100/90 px-4 text-sm text-slate-950 outline-none transition placeholder:text-slate-500 focus:border-cyan-300/30 dark:border-white/10 dark:bg-slate-950/32 dark:text-white"
-          placeholder={activeTemplate?.seedTitle ?? "Write a post title"}
-        />
-        <textarea
-          value={composerBody}
-          onChange={(event) => onBodyChange(event.target.value)}
-          className="min-h-[132px] w-full rounded-[1.2rem] border border-slate-200/70 bg-slate-100/90 px-4 py-4 text-sm leading-7 text-slate-950 outline-none transition placeholder:text-slate-500 focus:border-cyan-300/30 dark:border-white/10 dark:bg-slate-950/32 dark:text-white"
-          placeholder={activeTemplate?.seedBody ?? "Write your discovery post"}
-        />
-      </div>
-
-      {activeTemplate ? (
-        <div className="mt-4 space-y-3">
-          <div className="flex flex-wrap gap-2">
-            {activeTemplate.tags.map((tag) => (
-              <span
-                key={`${activeTemplate.id}-${tag}`}
-                className="rounded-full border border-slate-200/70 bg-white/84 px-3 py-1.5 text-xs font-medium text-slate-700 dark:border-white/10 dark:bg-white/[0.04] dark:text-slate-200"
-              >
-                {tag}
-              </span>
-            ))}
           </div>
-          <p className="text-sm leading-6 text-slate-500 dark:text-slate-400">
-            {activeTemplate.description}
-          </p>
         </div>
-      ) : null}
 
-      <div className="mt-5 flex flex-wrap gap-3">
-        <Button
-          type="button"
-          className="rounded-full bg-white text-slate-950 hover:bg-cyan-50"
-          onClick={onCreatePost}
-        >
-          Post to Discover
-          <ArrowRight className="size-4" />
-        </Button>
-        <Button
-          type="button"
-          variant="ghost"
-          className="rounded-full border border-slate-200/70 bg-white/80 text-slate-950 hover:bg-white dark:border-white/10 dark:bg-white/[0.04] dark:text-white dark:hover:bg-white/[0.08]"
-          onClick={onResetDraft}
-        >
-          Reset draft
-        </Button>
-      </div>
-    </section>
+        <DialogFooter className="border-t border-slate-200/60 px-6 pb-5 pt-4 dark:border-white/10">
+          <Button
+            type="button"
+            variant="ghost"
+            className="rounded-full border border-slate-200/70 text-slate-600 hover:bg-slate-100 dark:border-white/10 dark:text-slate-300 dark:hover:bg-white/[0.06]"
+            onClick={onResetDraft}
+          >
+            Reset
+          </Button>
+          <Button
+            type="button"
+            className="rounded-full bg-slate-950 text-white hover:bg-slate-800 dark:bg-white dark:text-slate-950 dark:hover:bg-slate-100"
+            onClick={() => {
+              onCreatePost();
+              onOpenChange(false);
+            }}
+          >
+            Post to Discover
+            <ArrowRight className="size-4" />
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
   );
 }
 
-function FeedFilterBar({
-  activeMode,
-  activeRoleFilter,
-  onModeChange,
-  onRoleFilterChange,
-}: {
-  activeMode: DiscoverMode;
-  activeRoleFilter: DiscoverRoleFilter;
-  onModeChange: (mode: DiscoverMode) => void;
-  onRoleFilterChange: (filter: DiscoverRoleFilter) => void;
-}) {
-  return (
-    <section className="rounded-[1.9rem] app-panel p-5">
-      <div className="space-y-1.5">
-        <p className="text-[0.72rem] font-semibold uppercase tracking-[0.22em] text-slate-500 dark:text-slate-400">
-          Discovery controls
-        </p>
-        <h2 className="font-heading text-[1.55rem] font-semibold tracking-[-0.04em] text-slate-950 dark:text-white">
-          Feed modes
-        </h2>
-      </div>
-
-      <div className="mt-4 flex gap-2 overflow-x-auto pb-1">
-        {discoverModes.map((mode) => (
-          <button
-            key={mode.value}
-            type="button"
-            onClick={() => onModeChange(mode.value)}
-            className={cn(
-              "shrink-0 rounded-full border px-4 py-2.5 text-sm transition",
-              activeMode === mode.value
-                ? "border-cyan-300/30 bg-cyan-300/12 text-cyan-700 dark:text-cyan-50"
-                : "border-slate-200/70 bg-white/84 text-slate-600 hover:bg-white hover:text-slate-950 dark:border-white/10 dark:bg-white/[0.04] dark:text-slate-300 dark:hover:bg-white/[0.08] dark:hover:text-white",
-            )}
-          >
-            {mode.label}
-          </button>
-        ))}
-      </div>
-
-      <div className="mt-3 flex gap-2 overflow-x-auto pb-1">
-        {discoverRoleFilters.map((filter) => (
-          <button
-            key={filter.value}
-            type="button"
-            onClick={() => onRoleFilterChange(filter.value)}
-            className={cn(
-              "shrink-0 rounded-full border px-4 py-2.5 text-sm transition",
-              activeRoleFilter === filter.value
-                ? "border-amber-300/30 bg-amber-300/12 text-amber-700 dark:text-amber-50"
-                : "border-slate-200/70 bg-white/84 text-slate-600 hover:bg-white hover:text-slate-950 dark:border-white/10 dark:bg-white/[0.04] dark:text-slate-300 dark:hover:bg-white/[0.08] dark:hover:text-white",
-            )}
-          >
-            {filter.label}
-          </button>
-        ))}
-      </div>
-    </section>
-  );
-}
 
 function PostMediaSurface({ post }: { post: DiscoverPost }) {
   const tone = toneStyles[post.tone];
@@ -1086,11 +1185,12 @@ function FeedActionButton({
 
 function CommentPreview({
   comment,
-  collapsed = false,
 }: {
   comment: DiscoverComment;
-  collapsed?: boolean;
 }) {
+  const [expanded, setExpanded] = useState(false);
+  const preview = createCommentPreviewText(comment.body, expanded);
+
   return (
     <div className="rounded-[1.2rem] border border-slate-200/70 bg-slate-100/90 p-4 dark:border-white/10 dark:bg-slate-950/30">
       <div className="flex flex-wrap items-center gap-2">
@@ -1101,12 +1201,16 @@ function CommentPreview({
         <span className="text-xs text-slate-500 dark:text-slate-400">{comment.timestampLabel}</span>
       </div>
       <p className="mt-2 text-sm leading-6 text-slate-600 dark:text-slate-300">
-        {comment.body}
+        {preview.text}
       </p>
-      {collapsed ? (
-        <p className="mt-2 text-xs font-medium text-slate-500 dark:text-slate-400">
-          First comment visible
-        </p>
+      {!expanded && preview.truncated ? (
+        <button
+          type="button"
+          onClick={() => setExpanded(true)}
+          className="mt-1 text-xs font-medium text-slate-950 underline underline-offset-4 dark:text-white"
+        >
+          ...more
+        </button>
       ) : null}
     </div>
   );
@@ -1138,12 +1242,11 @@ function DiscoverPostCard({
   const [bodyExpanded, setBodyExpanded] = useState(false);
   const tone = toneStyles[post.tone];
   const RoleIcon = roleIcons[post.role];
-  const preview = createCommentPreviewText(post.body, bodyExpanded);
-  const showMore = post.body.length > 215;
+  const bodyPreview = createCommentPreviewText(post.body, bodyExpanded);
   const visibleComments = post.viewerState.commentsOpen ? post.comments : post.comments.slice(0, 1);
 
   return (
-    <article className="overflow-hidden rounded-[1.9rem] app-panel p-5">
+    <article className="overflow-hidden rounded-3xl app-panel p-5">
       <div className="flex items-start gap-4">
         <div
           className={cn(
@@ -1187,16 +1290,11 @@ function DiscoverPostCard({
               type="button"
               size="sm"
               variant="ghost"
-              className={cn(
-                "rounded-full border",
-                isFollowing
-                  ? "border-cyan-300/30 bg-cyan-300/12 text-cyan-700 dark:text-cyan-50"
-                  : "border-slate-200/70 bg-white/84 text-slate-950 hover:bg-white dark:border-white/10 dark:bg-white/[0.04] dark:text-white dark:hover:bg-white/[0.08]",
-              )}
+              className="rounded-full border border-slate-200/70 bg-white/84 text-slate-950 hover:bg-white dark:border-white/10 dark:bg-white/[0.04] dark:text-white dark:hover:bg-white/[0.08]"
               onClick={onToggleFollow}
             >
-              {isFollowing ? <Check className="size-4" /> : <Plus className="size-4" />}
-              {isFollowing ? "Following" : "Follow"}
+              <Plus className="size-4" />
+              Collab
             </Button>
           </div>
         </div>
@@ -1213,14 +1311,14 @@ function DiscoverPostCard({
             {post.title}
           </h3>
           <div className="text-sm leading-7 text-slate-600 dark:text-slate-300">
-            <p>{preview.text}</p>
-            {showMore ? (
+            <p>{bodyPreview.text}</p>
+            {!bodyExpanded && bodyPreview.truncated ? (
               <button
                 type="button"
-                onClick={() => setBodyExpanded((current) => !current)}
+                onClick={() => setBodyExpanded(true)}
                 className="mt-1 inline-flex font-medium text-slate-950 underline underline-offset-4 dark:text-white"
               >
-                {preview.truncated ? "...more" : "show less"}
+                ...more
               </button>
             ) : null}
           </div>
@@ -1245,24 +1343,17 @@ function DiscoverPostCard({
         </span>
       </div>
 
-      <div className="mt-4 flex items-center justify-between gap-3 text-xs text-slate-500 dark:text-slate-400">
-        <div className="flex flex-wrap items-center gap-3">
-          <span>{formatCount(post.engagement.backs)} backs</span>
-          <span>{formatCount(post.engagement.echoes)} echoes</span>
-          <span>{formatCount(post.engagement.shares)} shares</span>
-        </div>
-        {post.comments.length ? (
+      {post.comments.length ? (
+        <div className="mt-4">
           <button
             type="button"
             onClick={onToggleComments}
-            className="font-medium text-slate-600 hover:text-slate-950 dark:text-slate-300 dark:hover:text-white"
+            className="text-sm font-medium text-slate-600 hover:text-slate-950 dark:text-slate-300 dark:hover:text-white"
           >
-            {post.viewerState.commentsOpen
-              ? "Hide discussion"
-              : `View ${formatCount(post.engagement.comments)} comments`}
+            View {formatCount(post.engagement.comments)} comments
           </button>
-        ) : null}
-      </div>
+        </div>
+      ) : null}
 
       <div className="mt-3 grid gap-2 border-y border-slate-200/70 py-2 dark:border-white/10 sm:grid-cols-5">
         <FeedActionButton
@@ -1303,11 +1394,10 @@ function DiscoverPostCard({
 
       {visibleComments.length ? (
         <div className="mt-4 space-y-3">
-          {visibleComments.map((comment, index) => (
+          {visibleComments.map((comment) => (
             <CommentPreview
               key={comment.id}
               comment={comment}
-              collapsed={!post.viewerState.commentsOpen && index === 0}
             />
           ))}
         </div>
@@ -1336,179 +1426,126 @@ function DiscoverPostCard({
   );
 }
 
-function SpotlightList({
-  title,
-  eyebrow,
-  items,
-}: {
-  title: string;
-  eyebrow: string;
-  items: SpotlightItem[];
-}) {
-  return (
-    <RailCard title={title} eyebrow={eyebrow}>
-      <div className="space-y-3">
-        {items.length ? (
-          items.map((item) => {
-            const RoleIcon = roleIcons[item.role];
-
-            return (
-              <div
-                key={item.handle}
-                className="rounded-[1.3rem] border border-slate-200/70 bg-white/84 p-4 dark:border-white/10 dark:bg-white/[0.04]"
-              >
-                <div className="flex items-start gap-3">
-                  <div
-                    className={cn(
-                      "flex size-11 shrink-0 items-center justify-center rounded-[1rem] bg-gradient-to-br text-sm font-semibold text-slate-950",
-                      toneStyles[currentActorTone(item.role)].accent,
-                    )}
-                  >
-                    {getInitials(item.name)}
-                  </div>
-                  <div className="min-w-0 flex-1">
-                    <div className="flex items-center gap-2">
-                      <p className="truncate text-sm font-semibold text-slate-950 dark:text-white">
-                        {item.name}
-                      </p>
-                      <RoleIcon className="size-4 text-slate-500 dark:text-slate-400" />
-                    </div>
-                    <p className="mt-1 text-xs leading-5 text-slate-500 dark:text-slate-400">
-                      {item.tagline}
-                    </p>
-                    <div className="mt-2 flex items-center justify-between gap-3 text-xs">
-                      <span className="text-slate-500 dark:text-slate-400">{item.handle}</span>
-                      <span className="font-medium text-slate-700 dark:text-slate-200">
-                        {item.metricLabel}: {item.metricValue}
-                      </span>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            );
-          })
-        ) : (
-          <div className="rounded-[1.3rem] border border-dashed border-slate-200/70 bg-slate-100/90 p-4 text-sm leading-6 text-slate-600 dark:border-white/10 dark:bg-slate-950/30 dark:text-slate-300">
-            No profiles surfaced in this lane yet.
-          </div>
-        )}
-      </div>
-    </RailCard>
-  );
-}
 
 function InsightRail({
-  experience,
   posts,
-  savedPosts,
 }: {
-  experience: DiscoverExperience;
   posts: DiscoverPost[];
-  savedPosts: DiscoverPost[];
 }) {
-  const creatorSpotlights = buildSpotlights(posts, "CREATOR");
-  const brandSpotlights = buildSpotlights(posts, "BRAND");
-  const opportunity = getOpportunitySpotlight(posts);
+  const trendingPosts = [...posts]
+    .sort((a, b) => getPostScore(b) - getPostScore(a))
+    .slice(0, 5);
+
+  const trendingCreators = buildSpotlights(posts, "CREATOR", 6);
 
   return (
-    <div className="space-y-5 xl:sticky xl:top-24">
-      <RailCard title="Live insights" eyebrow="Right rail">
-        <div className="space-y-3">
-          {experience.stats.map((stat) => {
-            const Icon = stat.icon;
-
-            return (
-              <div
-                key={stat.label}
-                className="rounded-[1.3rem] border border-slate-200/70 bg-white/84 p-4 dark:border-white/10 dark:bg-white/[0.04]"
-              >
-                <div className="flex items-start gap-3">
-                  <div className="rounded-full border border-slate-200/70 bg-slate-100/90 p-2 dark:border-white/10 dark:bg-white/[0.04]">
-                    <Icon className="size-4 text-slate-700 dark:text-slate-200" />
-                  </div>
-                  <div>
-                    <p className="text-sm font-semibold text-slate-950 dark:text-white">
-                      {stat.label}
-                    </p>
-                    <p className="mt-1 text-sm text-slate-600 dark:text-slate-300">
-                      {stat.value}
-                    </p>
-                    <p className="mt-1 text-xs leading-5 text-slate-500 dark:text-slate-400">
-                      {stat.detail}
-                    </p>
-                  </div>
-                </div>
-              </div>
-            );
-          })}
+    <div className="sticky top-6 space-y-5">
+      {/* Trending posts */}
+      <section className="rounded-3xl app-panel p-5">
+        <div className="space-y-1.5">
+          <p className="text-[0.72rem] font-semibold uppercase tracking-[0.22em] text-slate-500 dark:text-slate-400">
+            What&apos;s hot
+          </p>
+          <h2 className="font-heading text-[1.45rem] font-semibold tracking-[-0.04em] text-slate-950 dark:text-white">
+            Trending posts
+          </h2>
         </div>
-      </RailCard>
-
-      <SpotlightList title="Top creators" eyebrow="People to watch" items={creatorSpotlights} />
-      <SpotlightList title="Top brands" eyebrow="Brands in motion" items={brandSpotlights} />
-
-      <RailCard title="Promoted signal" eyebrow="Opportunity spotlight">
-        {opportunity ? (
-          <div
-            className={cn(
-              "rounded-[1.4rem] border p-4",
-              toneStyles[opportunity.tone].media,
-            )}
-          >
-            <div className="flex items-center gap-2 text-xs uppercase tracking-[0.16em] text-slate-500 dark:text-slate-400">
-              <TrendingUp className="size-4" />
-              <span>{opportunity.typeLabel}</span>
-            </div>
-            <p className="mt-3 font-heading text-[1.6rem] font-semibold tracking-[-0.04em] text-slate-950 dark:text-white">
-              {opportunity.title}
-            </p>
-            <p className="mt-3 text-sm leading-6 text-slate-600 dark:text-slate-300">
-              {opportunity.mediaMetric}
-            </p>
-            <div className="mt-4 flex flex-wrap gap-2">
-              {opportunity.highlights.map((highlight) => (
-                <span
-                  key={highlight}
-                  className="rounded-full border border-slate-200/70 bg-white/84 px-3 py-1.5 text-xs text-slate-700 dark:border-white/10 dark:bg-white/[0.04] dark:text-slate-200"
-                >
-                  {highlight}
+        <div className="mt-4 space-y-3">
+          {trendingPosts.map((post) => (
+            <div
+              key={post.id}
+              className="rounded-[1.2rem] border border-slate-200/70 bg-white/84 p-3.5 dark:border-white/10 dark:bg-white/[0.04]"
+            >
+              <p className="line-clamp-2 text-sm font-medium leading-5 text-slate-950 dark:text-white">
+                {post.title}
+              </p>
+              <div className="mt-2 flex items-center gap-3 text-xs text-slate-500 dark:text-slate-400">
+                <span className="flex items-center gap-1">
+                  <Heart className="size-3" />
+                  {formatCount(post.engagement.backs)}
                 </span>
-              ))}
-            </div>
-          </div>
-        ) : (
-          <div className="rounded-[1.3rem] border border-dashed border-slate-200/70 bg-slate-100/90 p-4 text-sm leading-6 text-slate-600 dark:border-white/10 dark:bg-slate-950/30 dark:text-slate-300">
-            New opportunities will appear here once posts are flowing.
-          </div>
-        )}
-      </RailCard>
-
-      <RailCard title="Saved proof" eyebrow="Private board">
-        <div className="space-y-3">
-          {savedPosts.length ? (
-            savedPosts.slice(0, 4).map((post) => (
-              <div
-                key={post.id}
-                className="rounded-[1.3rem] border border-slate-200/70 bg-white/84 p-4 dark:border-white/10 dark:bg-white/[0.04]"
-              >
-                <p className="text-sm font-semibold text-slate-950 dark:text-white">
-                  {post.actorName}
-                </p>
-                <p className="mt-1 text-xs uppercase tracking-[0.14em] text-slate-500 dark:text-slate-400">
-                  {post.typeLabel}
-                </p>
-                <p className="mt-2 text-sm leading-6 text-slate-600 dark:text-slate-300">
-                  {post.title}
-                </p>
+                <span className="flex items-center gap-1">
+                  <MessageSquareMore className="size-3" />
+                  {formatCount(post.engagement.comments)}
+                </span>
+                <span className="flex items-center gap-1">
+                  <Share2 className="size-3" />
+                  {formatCount(post.engagement.shares)}
+                </span>
               </div>
-            ))
-          ) : (
-            <div className="rounded-[1.3rem] border border-dashed border-slate-200/70 bg-slate-100/90 p-4 text-sm leading-6 text-slate-600 dark:border-white/10 dark:bg-slate-950/30 dark:text-slate-300">
-              Save posts here while comparing proof, openings, launches, research, and roster movement.
             </div>
-          )}
+          ))}
         </div>
-      </RailCard>
+      </section>
+
+      {/* Trending creators carousel */}
+      <section className="rounded-3xl app-panel p-5">
+        <div className="space-y-1.5">
+          <p className="text-[0.72rem] font-semibold uppercase tracking-[0.22em] text-slate-500 dark:text-slate-400">
+            People to follow
+          </p>
+          <h2 className="font-heading text-[1.45rem] font-semibold tracking-[-0.04em] text-slate-950 dark:text-white">
+            Trending creators
+          </h2>
+        </div>
+        <div className="mt-4">
+          <Carousel opts={{ align: "start", loop: true }}>
+            <CarouselContent className="-ml-3">
+              {trendingCreators.map((creator) => {
+                const tone = toneStyles[currentActorTone(creator.role)];
+                const circleCount = Math.round(creator.score * 4 + 48);
+                return (
+                  <CarouselItem key={creator.handle} className="pl-3 basis-[88%]">
+                    <div className="rounded-[1.3rem] border border-slate-200/70 bg-white/84 p-4 dark:border-white/10 dark:bg-white/[0.04]">
+                      <div className="flex items-center gap-3">
+                        <div
+                          className={cn(
+                            "flex size-11 shrink-0 items-center justify-center rounded-full bg-gradient-to-br text-sm font-semibold text-slate-950",
+                            tone.accent,
+                          )}
+                        >
+                          {getInitials(creator.name)}
+                        </div>
+                        <div className="min-w-0">
+                          <div className="flex items-center gap-1.5">
+                            <p className="truncate text-sm font-semibold text-slate-950 dark:text-white">
+                              {creator.name}
+                            </p>
+                            <span
+                              className={cn(
+                                "shrink-0 rounded-full border px-2 py-0.5 text-[0.6rem] font-semibold uppercase tracking-[0.12em]",
+                                roleChipClasses[creator.role],
+                              )}
+                            >
+                              Creator
+                            </span>
+                          </div>
+                          <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
+                            {creator.handle}
+                          </p>
+                        </div>
+                      </div>
+                      <p className="mt-3 line-clamp-2 text-xs leading-5 text-slate-600 dark:text-slate-300">
+                        {creator.tagline}
+                      </p>
+                      <div className="mt-2 flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
+                        <span>{formatCount(circleCount)} in circle</span>
+                        <span className={cn("rounded-full border px-2.5 py-0.5 text-[0.65rem] font-medium", tone.soft)}>
+                          {creator.metricLabel}: {creator.metricValue}
+                        </span>
+                      </div>
+                    </div>
+                  </CarouselItem>
+                );
+              })}
+            </CarouselContent>
+            <div className="mt-3 flex justify-center gap-2">
+              <CarouselPrevious className="static translate-y-0" />
+              <CarouselNext className="static translate-y-0" />
+            </div>
+          </Carousel>
+        </div>
+      </section>
     </div>
   );
 }
@@ -1523,39 +1560,15 @@ function DiscoverReadyPage({
   const router = useRouter();
   const experience = buildDiscoverExperience(user);
   const [posts, setPosts] = useState<DiscoverPost[]>(() => experience.posts);
-  const [activeMode, setActiveMode] = useState<DiscoverMode>("ALL");
-  const [activeRoleFilter, setActiveRoleFilter] =
-    useState<DiscoverRoleFilter>("ALL_ROLES");
   const [query, setQuery] = useState("");
   const deferredQuery = useDeferredValue(query.trim().toLowerCase());
-  const [activeTemplateId, setActiveTemplateId] = useState(
-    experience.templates[0]?.id ?? "",
-  );
-  const [composerTitle, setComposerTitle] = useState(
-    experience.templates[0]?.seedTitle ?? "",
-  );
-  const [composerBody, setComposerBody] = useState(
-    experience.templates[0]?.seedBody ?? "",
-  );
+  const [composerTitle, setComposerTitle] = useState("");
+  const [composerBody, setComposerBody] = useState("");
+  const [composerMediaType, setComposerMediaType] = useState<ComposerMediaType>(null);
   const [followedActors, setFollowedActors] = useState<string[]>([]);
-
-  const activeTemplate =
-    experience.templates.find((template) => template.id === activeTemplateId) ??
-    experience.templates[0];
+  const [composerOpen, setComposerOpen] = useState(false);
 
   const visiblePosts = posts.filter((post) => {
-    if (activeMode === "SAVED") {
-      if (!post.viewerState.signaled) {
-        return false;
-      }
-    } else if (!post.modes.includes(activeMode)) {
-      return false;
-    }
-
-    if (activeRoleFilter !== "ALL_ROLES" && post.role !== activeRoleFilter) {
-      return false;
-    }
-
     if (!deferredQuery) {
       return true;
     }
@@ -1583,8 +1596,7 @@ function DiscoverReadyPage({
     return haystack.includes(deferredQuery);
   });
 
-  const savedPosts = posts.filter((post) => post.viewerState.signaled);
-  const connectionCount = new Set(posts.map((post) => post.actorHandle)).size;
+  const circleCount = new Set(posts.map((post) => post.actorHandle)).size + 24;
 
   function updatePost(postId: string, updater: (post: DiscoverPost) => DiscoverPost) {
     setPosts((current) =>
@@ -1600,14 +1612,6 @@ function DiscoverReadyPage({
     );
   }
 
-  function handleTemplateChange(template: DiscoverTemplate) {
-    startTransition(() => {
-      setActiveTemplateId(template.id);
-      setComposerTitle(template.seedTitle);
-      setComposerBody(template.seedBody);
-    });
-  }
-
   function handleCreatePost() {
     const title = composerTitle.trim();
     const body = composerBody.trim();
@@ -1616,11 +1620,12 @@ function DiscoverReadyPage({
       return;
     }
 
-    const nextTemplate = activeTemplate ?? experience.templates[0];
-
-    if (!nextTemplate) {
-      return;
-    }
+    const mediaKind =
+      composerMediaType === "video"
+        ? "video"
+        : composerMediaType === "pdf"
+          ? "document"
+          : "photo";
 
     const createdPost: DiscoverPost = {
       id:
@@ -1635,30 +1640,17 @@ function DiscoverReadyPage({
       location: currentActorLocation(user),
       timestampLabel: "Just now",
       tone: currentActorTone(user.systemRole),
-      formatLabel: nextTemplate.formatLabel,
-      typeLabel: nextTemplate.label,
-      title: title || nextTemplate.seedTitle,
-      body: body || nextTemplate.seedBody,
-      mediaKind:
-        nextTemplate.modes.includes("VIDEO")
-          ? "video"
-          : nextTemplate.modes.includes("RESEARCH")
-            ? "research"
-            : nextTemplate.modes.includes("OPPORTUNITIES")
-              ? "announcement"
-              : "photo",
-      mediaTitle:
-        nextTemplate.label === "UGC video"
-          ? "New creator cut"
-          : nextTemplate.label === "Trend report"
-            ? "Fresh market note"
-            : `${nextTemplate.label} card`,
-      mediaMeta: `${nextTemplate.formatLabel} • local prototype post`,
-      mediaMetric:
-        "Client-side discovery prototype. Engagement lives locally until APIs are wired.",
-      highlights: nextTemplate.tags.slice(0, 3),
-      tags: nextTemplate.tags,
-      signalActionLabel: nextTemplate.signalActionLabel,
+      formatLabel: "Post",
+      typeLabel: "Post",
+      title,
+      body,
+      mediaKind,
+      mediaTitle: title || "New post",
+      mediaMeta: "Just now",
+      mediaMetric: "",
+      highlights: [],
+      tags: [],
+      signalActionLabel: "Signal",
       engagement: {
         backs: 0,
         comments: 0,
@@ -1668,7 +1660,7 @@ function DiscoverReadyPage({
       },
       comments: [],
       commentDraft: "",
-      modes: nextTemplate.modes,
+      modes: [],
       viewerState: {
         backed: false,
         echoed: false,
@@ -1680,9 +1672,9 @@ function DiscoverReadyPage({
 
     startTransition(() => {
       setPosts((current) => [createdPost, ...current]);
-      setComposerTitle(nextTemplate.seedTitle);
-      setComposerBody(nextTemplate.seedBody);
-      setActiveMode("ALL");
+      setComposerTitle("");
+      setComposerBody("");
+      setComposerMediaType(null);
     });
   }
 
@@ -1707,71 +1699,31 @@ function DiscoverReadyPage({
           }}
         />
 
-        <section className="grid gap-6 xl:grid-cols-[18rem_minmax(0,1fr)_20rem] xl:items-start">
+        <section className="grid gap-5 xl:grid-cols-[17rem_minmax(0,1fr)_20rem] xl:items-start">
           <aside className="order-2 xl:order-1">
             <ProfileRail
               user={user}
-              experience={experience}
-              postCount={posts.length}
-              savedCount={savedPosts.length}
-              connectionCount={connectionCount}
+              circleCount={circleCount}
             />
           </aside>
 
-          <section className="order-1 space-y-5 xl:order-2">
-            <section className="rounded-[1.9rem] app-panel p-5">
-              <div className="flex flex-wrap items-start justify-between gap-4">
-                <div className="space-y-2">
-                  <p className="text-[0.72rem] font-semibold uppercase tracking-[0.22em] text-cyan-700/80 dark:text-cyan-100/80">
-                    {experience.kicker}
-                  </p>
-                  <h1 className="font-heading max-w-3xl text-[2.5rem] font-semibold leading-none tracking-[-0.055em] text-slate-950 dark:text-white sm:text-[3rem]">
-                    LinkedIn-style discovery, still native to Tierloom.
-                  </h1>
-                  <p className="max-w-3xl text-sm leading-7 text-slate-600 dark:text-slate-300">
-                    {experience.description}
-                  </p>
-                </div>
-                <div className="rounded-[1.3rem] border border-slate-200/70 bg-white/84 px-4 py-3 text-sm text-slate-600 dark:border-white/10 dark:bg-white/[0.04] dark:text-slate-300">
-                  Posts in the middle, profile on the left, insights on the right.
-                </div>
-              </div>
-            </section>
-
-            <FeedComposer
+          <section className="order-1 space-y-4 xl:order-2">
+            <PostComposerTrigger
               user={user}
-              experience={experience}
-              activeTemplate={activeTemplate}
-              activeTemplateId={activeTemplateId}
+              open={composerOpen}
+              onOpenChange={setComposerOpen}
               composerTitle={composerTitle}
               composerBody={composerBody}
-              onTemplateChange={handleTemplateChange}
+              composerMediaType={composerMediaType}
               onTitleChange={setComposerTitle}
               onBodyChange={setComposerBody}
+              onMediaTypeChange={setComposerMediaType}
               onCreatePost={handleCreatePost}
               onResetDraft={() => {
-                if (!activeTemplate) {
-                  return;
-                }
-
-                setComposerTitle(activeTemplate.seedTitle);
-                setComposerBody(activeTemplate.seedBody);
+                setComposerTitle("");
+                setComposerBody("");
+                setComposerMediaType(null);
               }}
-            />
-
-            <FeedFilterBar
-              activeMode={activeMode}
-              activeRoleFilter={activeRoleFilter}
-              onModeChange={(mode) =>
-                startTransition(() => {
-                  setActiveMode(mode);
-                })
-              }
-              onRoleFilterChange={(filter) =>
-                startTransition(() => {
-                  setActiveRoleFilter(filter);
-                })
-              }
             />
 
             <div className="space-y-5">
@@ -1891,7 +1843,7 @@ function DiscoverReadyPage({
                   />
                 ))
               ) : (
-                <div className="rounded-[1.9rem] app-panel p-8 text-center">
+                <div className="rounded-3xl app-panel p-8 text-center">
                   <p className="text-[0.72rem] font-semibold uppercase tracking-[0.22em] text-cyan-700/80 dark:text-cyan-100/80">
                     No match
                   </p>
@@ -1899,7 +1851,7 @@ function DiscoverReadyPage({
                     Broaden the query or switch the feed mode.
                   </h3>
                   <p className="mt-3 text-sm leading-7 text-slate-600 dark:text-slate-300">
-                    This feed filters by both role and post type, so one smaller query or a different mode usually opens it back up.
+                    Try a different mode or remove the role filter to open the feed back up.
                   </p>
                 </div>
               )}
@@ -1907,7 +1859,7 @@ function DiscoverReadyPage({
           </section>
 
           <aside className="order-3 xl:order-3">
-            <InsightRail experience={experience} posts={visiblePosts} savedPosts={savedPosts} />
+            <InsightRail posts={visiblePosts} />
           </aside>
         </section>
       </div>
