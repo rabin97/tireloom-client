@@ -362,7 +362,7 @@ function buildCreatorPosts(targetNiches: string[]): DiscoverPost[] {
         "Instead of dumping vanity metrics, I’m sharing what the client cared about after the campaign: product clarity in comments, saves from buying-intent users, and the exact revision request that made the final cut sharper. This is the kind of post I wish more creators made after a collab.",
       mediaKind: "document",
       mediaTitle: "Post-campaign deck",
-      mediaMeta: "4 slides • recap, learnings, outcomes",
+      mediaMeta: "/multi-page.pdf",
       mediaMetric: "Repeat brief requested for next month",
       highlights: [
         "Comments carried buyer intent",
@@ -413,7 +413,7 @@ function buildCreatorPosts(targetNiches: string[]): DiscoverPost[] {
         "Text-only opinion posts are still doing work when the creator owns a sharp angle. Adding a screenshot or metric helps, but the real lift came from posts that sounded like a person with taste, not a carousel generated from generic advice.",
       mediaKind: "research",
       mediaTitle: "Micro research board",
-      mediaMeta: "40 posts reviewed • save patterns highlighted",
+      mediaMeta: "/test.jpg",
       mediaMetric: "Opinion + proof outperformed generic tips",
       highlights: [
         "POV beats generic listicles",
@@ -464,7 +464,7 @@ function buildCreatorPosts(targetNiches: string[]): DiscoverPost[] {
         "I still make creator work, but I’m also stepping closer to the operator side so I can understand how brands actually make shortlist and budget decisions. I’ll keep posting the useful stuff publicly instead of letting it disappear into private notes.",
       mediaKind: "announcement",
       mediaTitle: "Role milestone",
-      mediaMeta: "Advisory circle • creator + operator bridge",
+      mediaMeta: "/test.jpg",
       mediaMetric: "Cross-side credibility increasing",
       highlights: [
         "Creator insight meets brand logic",
@@ -508,7 +508,7 @@ function buildCreatorPosts(targetNiches: string[]): DiscoverPost[] {
         "The milestone matters, but the more useful part is the list underneath it: clearer revision windows, stronger delivery notes, fewer vague approvals, and saying no to campaigns that don’t fit the public story. Milestones should turn into signal, not just celebration.",
       mediaKind: "photo",
       mediaTitle: "Milestone note",
-      mediaMeta: "100 briefs • 7 lessons captured",
+      mediaMeta: "https://images.pexels.com/photos/36597363/pexels-photo-36597363.jpeg",
       mediaMetric: "Process clarity > vanity celebration",
       highlights: [
         "Milestone turned into framework",
@@ -560,7 +560,7 @@ function buildBrandPosts(targetNiches: string[]): DiscoverPost[] {
         "We want creators who can explain product value without flattening their voice. Posting the brief in public because it gives people a better feel for our taste: educational framing, on-camera clarity, and genuine comment section follow-through matter more than inflated vanity metrics.",
       mediaKind: "announcement",
       mediaTitle: "Launch callout",
-      mediaMeta: "6 creator seats • June brief • paid pilot",
+      mediaMeta: "/test.jpg",
       mediaMetric: "Applications open this week",
       highlights: [
         "Educational tone preferred",
@@ -611,7 +611,7 @@ function buildBrandPosts(targetNiches: string[]): DiscoverPost[] {
         "We want the opening to feel like a lived-in brand moment rather than a PR blast. If you are local and your storytelling leans observational, people-first, or retail atmosphere, this is the kind of collaboration we want to experiment with more.",
       mediaKind: "announcement",
       mediaTitle: "Branch opening plan",
-      mediaMeta: "Chennai • store opening • local creator invites",
+      mediaMeta: "/test.jpg",
       mediaMetric: "Local storytelling shortlist forming",
       highlights: [
         "Local creators prioritized",
@@ -706,7 +706,7 @@ function buildBrandPosts(targetNiches: string[]): DiscoverPost[] {
         "We are sharing this because creator relationships work better when the people behind the inbox are visible. Priya will be shaping briefs, shortlists, and creator feedback loops with us, and we want the public feed to reflect the humans behind the brand account too.",
       mediaKind: "photo",
       mediaTitle: "Team introduction",
-      mediaMeta: "Partnerships lead • public face for creator relations",
+      mediaMeta: "/test.jpg",
       mediaMetric: "A clearer human point of contact",
       highlights: [
         "Humanizes the brand account",
@@ -758,7 +758,7 @@ function buildAgencyPosts(targetNiches: string[]): DiscoverPost[] {
         "We are posting roster movement publicly because it helps brands understand how we think about pods: complementary proof styles, different camera energies, and shared reliability. Discovery should show how an agency packages talent, not just that it has access to people.",
       mediaKind: "announcement",
       mediaTitle: "Pod update",
-      mediaMeta: "2 creator additions • Mumbai pod • finance lane",
+      mediaMeta: "/test.jpg",
       mediaMetric: "Pitch-ready lineup expanding",
       highlights: [
         "Complementary proof styles",
@@ -846,7 +846,7 @@ function buildAgencyPosts(targetNiches: string[]): DiscoverPost[] {
         "There is too much hidden knowledge around creator pricing, production effort, and revision drag. This report is not perfect, but it is public enough to help creators, brands, and operators stop pretending the market is legible when it usually is not.",
       mediaKind: "research",
       mediaTitle: "Q2 rate map",
-      mediaMeta: "Rates, formats, revision load, speed bands",
+      mediaMeta: "/test.jpg",
       mediaMetric: "Pricing transparency improves fit",
       highlights: [
         "Revision load changes pricing fast",
@@ -897,7 +897,7 @@ function buildAgencyPosts(targetNiches: string[]): DiscoverPost[] {
         "Posting this here because discovery should not only be a talent market. It should also surface where agencies are opening new ground, what kinds of creators they want close, and how local market expansion changes the shape of future briefs.",
       mediaKind: "announcement",
       mediaTitle: "Dubai desk opening",
-      mediaMeta: "New desk • bilingual creator and operator opportunities",
+      mediaMeta: "/test.jpg",
       mediaMetric: "Regional creator network forming",
       highlights: [
         "Expansion creates new briefs",
