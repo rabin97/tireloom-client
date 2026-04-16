@@ -5,19 +5,16 @@ import StarterKit from "@tiptap/starter-kit";
 import {
   AlignLeft,
   ArrowRight,
-  Bell,
   Building2,
   FileStack,
   Heart,
   Image as ImageIcon,
-  LogOut,
   MapPin,
   Megaphone,
   MessageSquareMore,
   Play,
   Plus,
   Repeat2,
-  Search,
   Send,
   Share2,
   Sparkles,
@@ -39,7 +36,7 @@ import {
   type ReactNode,
 } from "react";
 
-import { ModeToggle } from "@/components/mode-toggle";
+import { AppNav } from "@/components/app-nav";
 import { Button } from "@/components/ui/button";
 import {
   Carousel,
@@ -398,112 +395,6 @@ function DiscoverStatePage({
   );
 }
 
-function DiscoverDock({
-  identity,
-  roleLabel,
-  query,
-  onQueryChange,
-  onSignOut,
-}: {
-  identity: string;
-  roleLabel: string;
-  query: string;
-  onQueryChange: (value: string) => void;
-  onSignOut: () => void;
-}) {
-  const navItems = [
-    { label: "Pulse", href: getProductHomeHref(), active: false },
-    { label: "Discover", href: "/discover", active: true },
-    // { label: "Campaigns", href: "/campaigns", active: false },
-    { label: "Profile", href: "/profile", active: false },
-  ] as const;
-
-  return (
-    <header className="sticky top-3 z-40 mb-6">
-      <div className="rounded-[2rem] app-chrome px-4 py-3 sm:px-5">
-        <div className="flex flex-col gap-4 xl:flex-row xl:items-center xl:justify-between">
-          <div className="flex flex-wrap items-center gap-4">
-            <Link href="/" className="flex items-center gap-3">
-              <div className="flex size-11 items-center justify-center rounded-[1.25rem] bg-gradient-to-br from-cyan-300 via-blue-500 to-teal-300 text-sm font-bold text-slate-950 shadow-[0_14px_32px_rgba(34,211,238,0.28)]">
-                T
-              </div>
-              <div>
-                <p className="font-heading text-xl font-semibold tracking-tight text-slate-950 dark:text-white">
-                  Tierloom
-                </p>
-                <p className="text-xs tracking-[0.08em] text-slate-500 dark:text-slate-400">
-                  discovery network
-                </p>
-              </div>
-            </Link>
-
-            <nav className="app-nav-track hidden items-center gap-1 rounded-full p-1 lg:flex">
-              {navItems.map((item) => (
-                <Link
-                  key={item.href}
-                  href={item.href}
-                  className={cn("app-nav-item", item.active && "app-nav-item-active")}
-                >
-                  {item.label}
-                </Link>
-              ))}
-            </nav>
-          </div>
-
-          <div className="flex flex-1 flex-col gap-3 lg:flex-row lg:items-center lg:justify-end">
-            <label className="app-search group flex h-11 min-w-0 flex-1 items-center gap-3 rounded-full px-4 transition lg:max-w-lg">
-              <Search className="app-search-icon size-4" />
-              <input
-                className="app-search-input"
-                type="search"
-                value={query}
-                onChange={(event) => onQueryChange(event.target.value)}
-                placeholder="Search posts, creators, brands, agencies, research, openings..."
-              />
-            </label>
-
-            <div className="flex items-center justify-between gap-3 sm:justify-end">
-              <div className="app-identity-chip rounded-full px-4 py-2.5 text-right">
-                <p className="text-sm font-medium text-slate-950 dark:text-white">{identity}</p>
-                <p className="text-xs tracking-[0.08em] text-slate-500 dark:text-slate-400">
-                  {roleLabel}
-                </p>
-              </div>
-
-              <div className="flex items-center gap-2">
-                <ModeToggle />
-                <Button
-                  size="icon"
-                  variant="ghost"
-                  aria-label="Open inbox"
-                  className="app-icon-button rounded-full"
-                >
-                  <MessageSquareMore className="size-4" />
-                </Button>
-                <Button
-                  size="icon"
-                  variant="ghost"
-                  aria-label="Open notifications"
-                  className="app-icon-button rounded-full"
-                >
-                  <Bell className="size-4" />
-                </Button>
-                <Button
-                  size="sm"
-                  className="rounded-full bg-white text-slate-950 hover:bg-cyan-50"
-                  onClick={onSignOut}
-                >
-                  <LogOut className="size-4" />
-                  Sign out
-                </Button>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </header>
-  );
-}
 
 
 function ProfileRail({
@@ -520,14 +411,14 @@ function ProfileRail({
   const bio = currentActorTagline(user);
 
   return (
-    <div className="sticky top-6">
-      <section className="overflow-hidden rounded-3xl app-panel">
-        <div className={cn("h-24 bg-gradient-to-r", tone.accent)} />
-        <div className="px-5 pb-5">
-          <div className="-mt-9 flex items-end justify-between gap-4">
+    <div className="sticky top-20">
+      <section className="overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-sm dark:border-white/[0.08] dark:bg-[#0f1a2e]">
+        <div className={cn("h-20 bg-gradient-to-r", tone.accent)} />
+        <div className="px-4 pb-4">
+          <div className="-mt-8 flex items-end justify-between gap-3">
             <div
               className={cn(
-                "flex size-[4.5rem] items-center justify-center rounded-full border-4 border-white bg-gradient-to-br text-xl font-semibold text-slate-950 shadow-[0_14px_36px_rgba(15,23,42,0.14)] dark:border-slate-950",
+                "flex size-16 items-center justify-center rounded-full border-[3px] border-white bg-gradient-to-br text-lg font-semibold text-slate-950 shadow-md dark:border-[#0f1a2e]",
                 tone.accent,
               )}
             >
@@ -535,7 +426,7 @@ function ProfileRail({
             </div>
             <span
               className={cn(
-                "rounded-full border px-3 py-1 text-xs font-semibold uppercase tracking-[0.14em]",
+                "rounded-full border px-2.5 py-0.5 text-[0.65rem] font-semibold uppercase tracking-[0.12em]",
                 roleChipClasses[user.systemRole],
               )}
             >
@@ -543,42 +434,45 @@ function ProfileRail({
             </span>
           </div>
 
-          <div className="mt-4 space-y-1.5">
+          <div className="mt-3 space-y-1">
             <div>
-              <h2 className="font-heading text-[1.6rem] font-semibold tracking-[-0.04em] text-slate-950 dark:text-white">
-                {name}
-              </h2>
-              <p className="text-sm text-slate-500 dark:text-slate-400">@{user.username}</p>
+              <h2 className="text-base font-semibold text-slate-950 dark:text-white">{name}</h2>
+              <p className="text-xs text-slate-500 dark:text-slate-400">@{user.username}</p>
             </div>
-            <p className="line-clamp-2 text-sm leading-6 text-slate-600 dark:text-slate-300">
+            <p className="line-clamp-2 text-xs leading-5 text-slate-600 dark:text-slate-300">
               {bio}
             </p>
             <div className="flex items-center gap-1.5 text-xs text-slate-500 dark:text-slate-400">
-              <MapPin className="size-3.5" />
+              <MapPin className="size-3" />
               <span>{location}</span>
             </div>
           </div>
 
-          <div className="mt-4">
-            <div className="rounded-xl border border-slate-200/70 bg-white/84 p-2.5 text-center dark:border-white/10 dark:bg-white/[0.04]">
-              <p className="text-[0.62rem] font-semibold uppercase tracking-[0.14em] text-slate-500 dark:text-slate-400">
-                Circle
-              </p>
-              <p className="mt-1.5 text-base font-semibold text-slate-950 dark:text-white">
+          <div className="mt-3 grid grid-cols-2 divide-x divide-slate-200/70 rounded-lg border border-slate-200/70 bg-slate-50/60 dark:divide-white/[0.07] dark:border-white/[0.07] dark:bg-white/[0.03]">
+            <div className="px-3 py-2 text-center">
+              <p className="text-[0.7rem] text-slate-500 dark:text-slate-400">Circle</p>
+              <p className="mt-0.5 text-sm font-semibold text-cyan-700 dark:text-cyan-400">
                 {formatCount(circleCount)}
               </p>
             </div>
+            <div className="px-3 py-2 text-center">
+              <p className="text-[0.7rem] text-slate-500 dark:text-slate-400">Profile views</p>
+              <p className="mt-0.5 text-sm font-semibold text-slate-950 dark:text-white">—</p>
+            </div>
           </div>
 
-          <div className="mt-4 flex gap-2">
-            <Button asChild size="sm" className="flex-1 rounded-full bg-white text-slate-950 hover:bg-cyan-50">
+          <div className="mt-3 flex gap-2">
+            <Button
+              asChild
+              size="sm"
+              className="flex-1 rounded-md border border-slate-200 bg-white text-slate-950 shadow-none hover:bg-slate-50 dark:border-white/10 dark:bg-white/[0.04] dark:text-white dark:hover:bg-white/[0.08]"
+            >
               <Link href="/profile">View profile</Link>
             </Button>
             <Button
               asChild
               size="sm"
-              variant="ghost"
-              className="flex-1 rounded-full border border-slate-200/70 bg-white/80 text-slate-950 hover:bg-white dark:border-white/10 dark:bg-white/[0.04] dark:text-white dark:hover:bg-white/[0.08]"
+              className="flex-1 rounded-md bg-cyan-600 text-white hover:bg-cyan-700 dark:bg-cyan-500 dark:hover:bg-cyan-600"
             >
               <Link href={getProductHomeHref()}>Open Pulse</Link>
             </Button>
@@ -652,12 +546,12 @@ function PostComposerTrigger({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      {/* LinkedIn-style compact trigger card */}
-      <section className="rounded-3xl app-panel p-4">
+      {/* Post composer trigger card */}
+      <section className="rounded-2xl border border-slate-200/80 bg-white p-4 shadow-sm dark:border-white/[0.08] dark:bg-[#0f1a2e]">
         <div className="flex items-center gap-3">
           <div
             className={cn(
-              "flex size-10 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br text-sm font-semibold text-slate-950",
+              "flex size-10 shrink-0 items-center justify-center rounded-full bg-gradient-to-br text-sm font-semibold text-slate-950",
               tone.accent,
             )}
           >
@@ -666,16 +560,16 @@ function PostComposerTrigger({
           <DialogTrigger asChild>
             <button
               type="button"
-              className="flex-1 h-11 rounded-2xl border border-slate-200/70 bg-slate-100/90 px-4 text-left text-sm text-slate-400 transition hover:border-slate-300/80 hover:bg-white/80 dark:border-white/10 dark:bg-white/[0.04] dark:text-slate-500 dark:hover:bg-white/[0.07]"
+              className="flex-1 h-10 rounded-full border border-slate-200 bg-slate-50 px-4 text-left text-sm text-slate-400 transition hover:border-slate-300 hover:bg-white dark:border-white/[0.09] dark:bg-white/[0.04] dark:text-slate-500 dark:hover:bg-white/[0.07]"
             >
-              What&apos;s on your mind?
+              Start a post…
             </button>
           </DialogTrigger>
           <DialogTrigger asChild>
             <Button
               type="button"
               size="sm"
-              className="hidden shrink-0 rounded-full bg-white text-slate-950 hover:bg-cyan-50 sm:flex"
+              className="hidden shrink-0 rounded-full bg-cyan-600 text-white hover:bg-cyan-700 dark:bg-cyan-500 dark:hover:bg-cyan-600 sm:flex"
             >
               <Plus className="size-4" />
               Post
@@ -683,7 +577,7 @@ function PostComposerTrigger({
           </DialogTrigger>
         </div>
 
-        <div className="mt-3 flex gap-2 overflow-x-auto border-t border-slate-200/60 pt-3 pb-0.5 dark:border-white/10">
+        <div className="mt-3 flex gap-2 overflow-x-auto border-t border-slate-200/70 pt-3 pb-0.5 dark:border-white/[0.07]">
           {[
             { label: "Photo", icon: ImageIcon },
             { label: "Video", icon: Video },
@@ -1252,7 +1146,7 @@ function DiscoverPostCard({
   const visibleComments = post.viewerState.commentsOpen ? post.comments : post.comments.slice(0, 1);
 
   return (
-    <article className="overflow-hidden rounded-3xl app-panel p-5">
+    <article className="overflow-hidden rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm dark:border-white/[0.08] dark:bg-[#0f1a2e]">
       <div className="flex items-start gap-4">
         <div
           className={cn(
@@ -1445,39 +1339,42 @@ function InsightRail({
   const trendingCreators = buildSpotlights(posts, "CREATOR", 6);
 
   return (
-    <div className="sticky top-6 space-y-5">
+    <div className="sticky top-20 space-y-4">
       {/* Trending posts */}
-      <section className="rounded-3xl app-panel p-5">
-        <div className="space-y-1.5">
-          <p className="text-[0.72rem] font-semibold uppercase tracking-[0.22em] text-slate-500 dark:text-slate-400">
-            What&apos;s hot
-          </p>
-          <h2 className="font-heading text-[1.45rem] font-semibold tracking-[-0.04em] text-slate-950 dark:text-white">
-            Trending posts
-          </h2>
+      <section className="rounded-2xl border border-slate-200/80 bg-white p-4 shadow-sm dark:border-white/[0.08] dark:bg-[#0f1a2e]">
+        <div className="flex items-center justify-between">
+          <h2 className="text-sm font-semibold text-slate-950 dark:text-white">Trending now</h2>
+          <span className="text-[0.68rem] font-medium text-cyan-600 dark:text-cyan-400">See all</span>
         </div>
-        <div className="mt-4 space-y-3">
-          {trendingPosts.map((post) => (
+        <div className="mt-3 space-y-2">
+          {trendingPosts.map((post, index) => (
             <div
               key={post.id}
-              className="rounded-[1.2rem] border border-slate-200/70 bg-white/84 p-3.5 dark:border-white/10 dark:bg-white/[0.04]"
+              className="group rounded-lg p-2.5 transition hover:bg-slate-50 dark:hover:bg-white/[0.03]"
             >
-              <p className="line-clamp-2 text-sm font-medium leading-5 text-slate-950 dark:text-white">
-                {post.title}
-              </p>
-              <div className="mt-2 flex items-center gap-3 text-xs text-slate-500 dark:text-slate-400">
-                <span className="flex items-center gap-1">
-                  <Heart className="size-3" />
-                  {formatCount(post.engagement.backs)}
+              <div className="flex items-start gap-2.5">
+                <span className="mt-0.5 min-w-[1.1rem] text-[0.68rem] font-semibold text-slate-400 dark:text-slate-500">
+                  {index + 1}
                 </span>
-                <span className="flex items-center gap-1">
-                  <MessageSquareMore className="size-3" />
-                  {formatCount(post.engagement.comments)}
-                </span>
-                <span className="flex items-center gap-1">
-                  <Share2 className="size-3" />
-                  {formatCount(post.engagement.shares)}
-                </span>
+                <div className="min-w-0">
+                  <p className="line-clamp-2 text-[0.8rem] font-medium leading-5 text-slate-800 dark:text-slate-200">
+                    {post.title}
+                  </p>
+                  <div className="mt-1.5 flex items-center gap-3 text-[0.68rem] text-slate-400 dark:text-slate-500">
+                    <span className="flex items-center gap-1">
+                      <Heart className="size-2.5" />
+                      {formatCount(post.engagement.backs)}
+                    </span>
+                    <span className="flex items-center gap-1">
+                      <MessageSquareMore className="size-2.5" />
+                      {formatCount(post.engagement.comments)}
+                    </span>
+                    <span className="flex items-center gap-1">
+                      <Share2 className="size-2.5" />
+                      {formatCount(post.engagement.shares)}
+                    </span>
+                  </div>
+                </div>
               </div>
             </div>
           ))}
@@ -1485,14 +1382,10 @@ function InsightRail({
       </section>
 
       {/* Trending creators carousel */}
-      <section className="rounded-3xl app-panel p-5">
-        <div className="space-y-1.5">
-          <p className="text-[0.72rem] font-semibold uppercase tracking-[0.22em] text-slate-500 dark:text-slate-400">
-            People to follow
-          </p>
-          <h2 className="font-heading text-[1.45rem] font-semibold tracking-[-0.04em] text-slate-950 dark:text-white">
-            Trending creators
-          </h2>
+      <section className="rounded-2xl border border-slate-200/80 bg-white p-4 shadow-sm dark:border-white/[0.08] dark:bg-[#0f1a2e]">
+        <div className="flex items-center justify-between">
+          <h2 className="text-sm font-semibold text-slate-950 dark:text-white">People to follow</h2>
+          <span className="text-[0.68rem] font-medium text-cyan-600 dark:text-cyan-400">See all</span>
         </div>
         <div className="mt-4">
           <Carousel opts={{ align: "start", loop: true }}>
@@ -1501,45 +1394,32 @@ function InsightRail({
                 const tone = toneStyles[currentActorTone(creator.role)];
                 const circleCount = Math.round(creator.score * 4 + 48);
                 return (
-                  <CarouselItem key={creator.handle} className="pl-3 basis-[88%]">
-                    <div className="rounded-[1.3rem] border border-slate-200/70 bg-white/84 p-4 dark:border-white/10 dark:bg-white/[0.04]">
+                  <CarouselItem key={creator.handle} className="pl-3 basis-[90%]">
+                    <div className="rounded-xl border border-slate-200/80 bg-slate-50/60 p-3.5 dark:border-white/[0.07] dark:bg-white/[0.03]">
                       <div className="flex items-center gap-3">
                         <div
                           className={cn(
-                            "flex size-11 shrink-0 items-center justify-center rounded-full bg-gradient-to-br text-sm font-semibold text-slate-950",
+                            "flex size-10 shrink-0 items-center justify-center rounded-full bg-gradient-to-br text-sm font-semibold text-slate-950",
                             tone.accent,
                           )}
                         >
                           {getInitials(creator.name)}
                         </div>
-                        <div className="min-w-0">
-                          <div className="flex items-center gap-1.5">
-                            <p className="truncate text-sm font-semibold text-slate-950 dark:text-white">
-                              {creator.name}
-                            </p>
-                            <span
-                              className={cn(
-                                "shrink-0 rounded-full border px-2 py-0.5 text-[0.6rem] font-semibold uppercase tracking-[0.12em]",
-                                roleChipClasses[creator.role],
-                              )}
-                            >
-                              Creator
-                            </span>
-                          </div>
-                          <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
+                        <div className="min-w-0 flex-1">
+                          <p className="truncate text-[0.82rem] font-semibold text-slate-950 dark:text-white">
+                            {creator.name}
+                          </p>
+                          <p className="text-[0.7rem] text-slate-500 dark:text-slate-400">
                             {creator.handle}
                           </p>
                         </div>
+                        <Button size="sm" className="h-7 shrink-0 rounded-full bg-cyan-600 px-3 text-[0.72rem] text-white hover:bg-cyan-700 dark:bg-cyan-500 dark:hover:bg-cyan-600">
+                          Follow
+                        </Button>
                       </div>
-                      <p className="mt-3 line-clamp-2 text-xs leading-5 text-slate-600 dark:text-slate-300">
+                      <p className="mt-2 line-clamp-2 text-[0.72rem] leading-4 text-slate-500 dark:text-slate-400">
                         {creator.tagline}
                       </p>
-                      <div className="mt-2 flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
-                        <span>{formatCount(circleCount)} in circle</span>
-                        <span className={cn("rounded-full border px-2.5 py-0.5 text-[0.65rem] font-medium", tone.soft)}>
-                          {creator.metricLabel}: {creator.metricValue}
-                        </span>
-                      </div>
                     </div>
                   </CarouselItem>
                 );
@@ -1691,20 +1571,21 @@ function DiscoverReadyPage({
       <div className="absolute left-[-10rem] top-20 size-96 rounded-full bg-cyan-400/12 blur-3xl" />
       <div className="absolute bottom-[-8rem] right-[-4rem] size-[26rem] rounded-full bg-violet-400/12 blur-3xl" />
 
-      <div className="relative mx-auto w-full max-w-[1600px] px-4 pb-14 pt-4 sm:px-6 lg:px-8">
-        <DiscoverDock
-          identity={`@${session.user.username}`}
-          roleLabel={experience.roleLabel}
-          query={query}
-          onQueryChange={setQuery}
-          onSignOut={() => {
-            clearAuthSession();
-            startTransition(() => {
-              router.push("/login");
-            });
-          }}
-        />
+      <AppNav
+        activePage="discover"
+        identity={`@${session.user.username}`}
+        roleLabel={experience.roleLabel}
+        query={query}
+        onQueryChange={setQuery}
+        onSignOut={() => {
+          clearAuthSession();
+          startTransition(() => {
+            router.push("/login");
+          });
+        }}
+      />
 
+      <div className="relative mx-auto w-full max-w-[1600px] px-4 pb-14 pt-6 sm:px-6 lg:px-8">
         <section className="grid gap-5 xl:grid-cols-[17rem_minmax(0,1fr)_20rem] xl:items-start">
           <aside className="order-2 xl:order-1">
             <ProfileRail

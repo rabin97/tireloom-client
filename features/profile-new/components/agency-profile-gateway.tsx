@@ -1,8 +1,10 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { startTransition, useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
 
-import { getAuthSession } from "@/features/auth/storage";
+import { AppNav } from "@/components/app-nav";
+import { clearAuthSession, getAuthSession } from "@/features/auth/storage";
 import type { AuthSession } from "@/features/auth/types";
 import {
   loadAgencyProfileData,
@@ -14,13 +16,13 @@ import { AgencyContextRail } from "./agency-context-rail";
 import { ClientShowcase } from "./client-showcase";
 import { HeroAgencyCanvas } from "./hero-agency-canvas";
 import { ServiceOfferings } from "./service-offerings";
-import { TopChrome } from "./top-chrome";
 
 type GatewayState =
   | { status: "loading" }
   | { status: "ready"; session: AuthSession | null; data: AgencyProfileData };
 
 export function AgencyProfileGateway() {
+  const router = useRouter();
   const [state, setState] = useState<GatewayState>({ status: "loading" });
 
   useEffect(() => {
@@ -55,11 +57,15 @@ export function AgencyProfileGateway() {
       <div className="app-shell-overlay pointer-events-none" />
       <div className="app-shell-grid pointer-events-none" />
 
-      <div className="sticky top-0 z-50 px-4 py-3 sm:px-6 lg:px-8">
-        <div className="mx-auto max-w-7xl">
-          <TopChrome isOwner={isOwner} role="AGENCY" />
-        </div>
-      </div>
+      <AppNav
+        activePage="profile"
+        identity={session ? `@${session.user.username}` : undefined}
+        roleLabel={session ? "Agency" : undefined}
+        onSignOut={() => {
+          clearAuthSession();
+          startTransition(() => router.push("/login"));
+        }}
+      />
 
       <main className="relative mx-auto mt-6 max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
@@ -84,7 +90,7 @@ export function AgencyProfileGateway() {
 
           {/* Context rail */}
           <div className="flex flex-col gap-6 lg:col-span-4">
-            <div className="sticky top-28 flex flex-col gap-6">
+            <div className="sticky top-20 flex flex-col gap-6">
               <AgencyContextRail
                 data={data.context}
                 agencyName={data.hero.agencyName}

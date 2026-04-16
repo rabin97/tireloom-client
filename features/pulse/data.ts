@@ -82,6 +82,34 @@ type PulseComposerAction = {
   icon: LucideIcon;
 };
 
+export type PulseTrendingItem = {
+  id: string;
+  label: string;
+  category: string;
+  tone: "cyan" | "emerald" | "amber" | "violet" | "rose";
+  signal: string;
+  hot: boolean;
+  icon: LucideIcon;
+};
+
+export type PulseGrowthTask = {
+  id: string;
+  title: string;
+  description: string;
+  cta: string;
+  progress: number; // 0–100; 100 = completed
+  icon: LucideIcon;
+};
+
+export type PulseSuggestion = {
+  id: string;
+  name: string;
+  role: SystemRole;
+  tagline: string;
+  tone: "cyan" | "emerald" | "amber" | "violet" | "rose";
+  mutualCount: number;
+};
+
 export type PulseExperience = {
   title: string;
   description: string;
@@ -97,6 +125,9 @@ export type PulseExperience = {
   composerDescription: string;
   composerActions: PulseComposerAction[];
   cards: PulseCard[];
+  trending: PulseTrendingItem[];
+  growthTasks: PulseGrowthTask[];
+  suggestions: PulseSuggestion[];
 };
 
 function getRoleDisplay(role: SystemRole) {
@@ -264,6 +295,24 @@ function buildCreatorExperience(user: CurrentUser): PulseExperience {
         modes: ["FOR_YOU", "OPPORTUNITIES", "PULSE"],
       },
     ],
+    trending: [
+      { id: "t-c-1", label: "Short-form proof videos", category: "Content format", tone: "cyan", signal: "63 creators publishing", hot: true, icon: TrendingUp },
+      { id: "t-c-2", label: "Media kit benchmarks", category: "Proof layer", tone: "emerald", signal: "Engagement up 38%", hot: true, icon: LayoutGrid },
+      { id: "t-c-3", label: "Brand brief season", category: "Opportunities", tone: "amber", signal: "12 new briefs this week", hot: false, icon: BriefcaseBusiness },
+      { id: "t-c-4", label: "Creator tier visibility", category: "Discovery", tone: "violet", signal: "Shortlist rates rising", hot: true, icon: Radar },
+      { id: "t-c-5", label: "UGC × editorial blend", category: "Creative style", tone: "rose", signal: "Top format this quarter", hot: false, icon: Sparkles },
+    ],
+    growthTasks: [
+      { id: "g-c-1", title: "Complete your media kit", description: "Buyers inspect the kit before every shortlist decision.", cta: "Finish media kit", progress: 65, icon: FileCheck2 },
+      { id: "g-c-2", title: "Collect your first brand review", description: "One verified review lifts profile trust significantly.", cta: "Request a review", progress: 0, icon: Star },
+      { id: "g-c-3", title: "Add 3 portfolio samples", description: "Proof samples turn interest into shortlist placement.", cta: "Upload samples", progress: 33, icon: LayoutGrid },
+      { id: "g-c-4", title: "Verify a social platform", description: "Verified accounts get priority in brand discovery.", cta: "Already done", progress: 100, icon: BadgeCheck },
+    ],
+    suggestions: [
+      { id: "s-c-1", name: "Luma Skin Co.", role: "BRAND", tagline: "Beauty brand pairing product education with creator-native UGC", tone: "amber", mutualCount: 2 },
+      { id: "s-c-2", name: "Signal Deck Studio", role: "AGENCY", tagline: "Creator pods, launch strategy, and multi-market campaign ops", tone: "violet", mutualCount: 1 },
+      { id: "s-c-3", name: "Aisha Rao", role: "CREATOR", tagline: "Lifestyle-tech creator building proof-first content on Instagram", tone: "rose", mutualCount: 4 },
+    ],
   };
 }
 
@@ -378,6 +427,24 @@ function buildBrandExperience(user: CurrentUser): PulseExperience {
         modes: ["FOR_YOU", "FOLLOWING"],
       },
     ],
+    trending: [
+      { id: "t-b-1", label: "UGC outperforming produced", category: "ROI signals", tone: "amber", signal: "2.3× higher engagement", hot: true, icon: TrendingUp },
+      { id: "t-b-2", label: "Creator review density", category: "Trust signals", tone: "emerald", signal: "Proof-rich creators converting faster", hot: true, icon: ShieldCheck },
+      { id: "t-b-3", label: "Micro-creator campaigns", category: "Campaign strategy", tone: "cyan", signal: "Lower cost, higher fit rate", hot: true, icon: Radar },
+      { id: "t-b-4", label: "Niche audience targeting", category: "Reach", tone: "violet", signal: "Depth over breadth trending", hot: false, icon: Compass },
+      { id: "t-b-5", label: "Long-form partnerships", category: "Deals", tone: "rose", signal: "Renewal rates up 21%", hot: false, icon: HeartHandshake },
+    ],
+    growthTasks: [
+      { id: "g-b-1", title: "Post your first campaign brief", description: "Briefs attract quality creator interest faster than cold outreach.", cta: "Post a brief", progress: 0, icon: BriefcaseBusiness },
+      { id: "g-b-2", title: "Build a creator shortlist", description: "Shortlisting signals serious intent and accelerates deals.", cta: "Browse creators", progress: 40, icon: UserRoundCheck },
+      { id: "g-b-3", title: "Complete your brand story", description: "Creators read your brand profile before every collaboration.", cta: "Edit brand profile", progress: 70, icon: Star },
+      { id: "g-b-4", title: "Set collaboration preferences", description: "Preferences help route the right creators to your briefs.", cta: "Already done", progress: 100, icon: ShieldCheck },
+    ],
+    suggestions: [
+      { id: "s-b-1", name: "Aryan Shah", role: "CREATOR", tagline: "Finance-first creator building trust in the SaaS and fintech space", tone: "cyan", mutualCount: 3 },
+      { id: "s-b-2", name: "Common Orbit", role: "AGENCY", tagline: "Agency teams packaging creators into client-ready lineups", tone: "violet", mutualCount: 2 },
+      { id: "s-b-3", name: "Mira Patel", role: "CREATOR", tagline: "Health and wellness creator with proven brand partnership track record", tone: "rose", mutualCount: 5 },
+    ],
   };
 }
 
@@ -491,6 +558,24 @@ function buildAgencyExperience(user: CurrentUser): PulseExperience {
         icon: Compass,
         modes: ["FOR_YOU", "FOLLOWING"],
       },
+    ],
+    trending: [
+      { id: "t-a-1", label: "Roster quality over size", category: "Agency positioning", tone: "violet", signal: "Clients prefer curated pods", hot: true, icon: Waves },
+      { id: "t-a-2", label: "Creator pod bundles", category: "Packaging", tone: "cyan", signal: "3× faster brief matching", hot: true, icon: HeartHandshake },
+      { id: "t-a-3", label: "Performance retainers", category: "Revenue model", tone: "amber", signal: "Growing demand from brands", hot: true, icon: TrendingUp },
+      { id: "t-a-4", label: "Vertical specialization", category: "Strategy", tone: "emerald", signal: "Niche agencies closing faster", hot: false, icon: Radar },
+      { id: "t-a-5", label: "Agency proof publishing", category: "Trust layer", tone: "rose", signal: "Proof blocks build brand trust", hot: false, icon: ShieldCheck },
+    ],
+    growthTasks: [
+      { id: "g-a-1", title: "Add 3 creators to your roster", description: "A visible roster proves your talent pool to incoming brands.", cta: "Add creators", progress: 33, icon: Waves },
+      { id: "g-a-2", title: "Complete your agency profile", description: "Full profiles get 4× more brand contact requests.", cta: "Complete profile", progress: 80, icon: BadgeCheck },
+      { id: "g-a-3", title: "Post your first client brief", description: "Briefs build momentum on both sides of the marketplace.", cta: "Post a brief", progress: 0, icon: BriefcaseBusiness },
+      { id: "g-a-4", title: "Publish a service package", description: "Packages turn casual interest into structured conversations.", cta: "Already done", progress: 100, icon: Sparkles },
+    ],
+    suggestions: [
+      { id: "s-a-1", name: "Tara Builds", role: "CREATOR", tagline: "Product-builder creator bridging SaaS and content strategy", tone: "cyan", mutualCount: 6 },
+      { id: "s-a-2", name: "Northlane Labs", role: "BRAND", tagline: "Fintech brand building trust-first creator programs", tone: "amber", mutualCount: 2 },
+      { id: "s-a-3", name: "Dev Mint", role: "CREATOR", tagline: "Developer-to-creator with a track record in technical education content", tone: "emerald", mutualCount: 3 },
     ],
   };
 }
