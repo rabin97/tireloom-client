@@ -1,10 +1,8 @@
 "use client";
 
-import { startTransition, useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
+import { useEffect, useState } from "react";
 
-import { AppNav } from "@/components/app-nav";
-import { clearAuthSession, getAuthSession } from "@/features/auth/storage";
+import { getAuthSession } from "@/features/auth/storage";
 import type { AuthSession } from "@/features/auth/types";
 import {
   loadProfileNewData,
@@ -27,7 +25,6 @@ type GatewayState =
   | { status: "ready"; session: AuthSession | null; data: ProfileNewData };
 
 export function CreatorProfileGateway() {
-  const router = useRouter();
   const [state, setState] = useState<GatewayState>({ status: "loading" });
 
   useEffect(() => {
@@ -61,16 +58,6 @@ export function CreatorProfileGateway() {
     <div className="app-shell min-h-screen pb-20 text-slate-900">
       <div className="app-shell-overlay pointer-events-none" />
       <div className="app-shell-grid pointer-events-none" />
-
-      <AppNav
-        activePage="profile"
-        identity={session ? `@${session.user.username}` : undefined}
-        roleLabel={session ? "Creator" : undefined}
-        onSignOut={() => {
-          clearAuthSession();
-          startTransition(() => router.push("/login"));
-        }}
-      />
 
       <main className="relative mx-auto mt-6 max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">

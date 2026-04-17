@@ -8,43 +8,44 @@ import {
   LogOut,
   Megaphone,
   MessageSquareMore,
-  Search,
   User,
 } from "lucide-react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 
 import { ModeToggle } from "@/components/mode-toggle";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
-export type ActivePage = "pulse" | "discover" | "campaigns" | "workspace" | "profile";
-
 type AppNavProps = {
-  activePage: ActivePage;
   identity?: string;
   roleLabel?: string;
-  query?: string;
-  onQueryChange?: (value: string) => void;
   onSignOut?: () => void;
   workspaceHref?: string;
 };
 
 export function AppNav({
-  activePage,
   identity,
   roleLabel,
-  query = "",
-  onQueryChange,
   onSignOut,
   workspaceHref = "/workspace",
 }: AppNavProps) {
+  const pathname = usePathname();
+
   const navItems = [
-    { id: "pulse" as const, label: "Pulse", href: "/pulse", icon: Home },
-    { id: "discover" as const, label: "Discover", href: "/discover", icon: Compass },
-    { id: "campaigns" as const, label: "Campaigns", href: "/campaigns", icon: Megaphone },
-    { id: "workspace" as const, label: "Workspace", href: workspaceHref, icon: Briefcase },
-    { id: "profile" as const, label: "Profile", href: "/profile-new", icon: User },
+    { id: "pulse", label: "Pulse", href: "/pulse", icon: Home },
+    { id: "discover", label: "Discover", href: "/discover", icon: Compass },
+    { id: "campaigns", label: "Campaigns", href: "/campaigns", icon: Megaphone },
+    { id: "workspace", label: "Workspace", href: workspaceHref, icon: Briefcase },
+    { id: "profile", label: "Profile", href: "/profile-new", icon: User },
   ];
+
+  function isActive(href: string) {
+    if (href === workspaceHref || href.startsWith("/workspace")) {
+      return pathname.startsWith("/workspace");
+    }
+    return pathname.startsWith(href);
+  }
 
   return (
     <header className="sticky top-0 z-50 border-b border-slate-200 bg-white/[0.97] backdrop-blur-md dark:border-white/[0.07] dark:bg-[#0a1220]/[0.97]">
@@ -59,25 +60,11 @@ export function AppNav({
           </span>
         </Link>
 
-        {/* Search — only rendered when handler is provided */}
-        {onQueryChange && (
-          <label className="flex h-9 w-full max-w-[200px] items-center gap-2 rounded-md border border-slate-200 bg-slate-100/80 px-3 transition focus-within:border-slate-300 focus-within:bg-white dark:border-white/[0.09] dark:bg-white/[0.05] dark:focus-within:border-white/20 dark:focus-within:bg-white/[0.08]">
-            <Search className="size-3.5 shrink-0 text-slate-400 dark:text-slate-500" />
-            <input
-              className="w-full bg-transparent text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none dark:text-white dark:placeholder:text-slate-500"
-              type="search"
-              value={query}
-              onChange={(e) => onQueryChange(e.target.value)}
-              placeholder="Search..."
-            />
-          </label>
-        )}
-
         {/* Center nav */}
         <nav className="mx-auto hidden items-stretch lg:flex">
           {navItems.map((item) => {
             const Icon = item.icon;
-            const active = item.id === activePage;
+            const active = isActive(item.href);
             return (
               <Link
                 key={item.id}

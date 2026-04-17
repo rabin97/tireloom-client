@@ -6,7 +6,7 @@ import { useEffect, useMemo, useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 
 import { Button } from "@/components/ui/button";
-import { ApiError, onboardCreator } from "@/features/auth/api";
+import { useOnboardCreatorMutation } from "@/redux/features/auth/authApi";
 import {
   AuthInput,
   AuthSelect,
@@ -77,13 +77,7 @@ const tagSuggestions = [
   "travel",
 ];
 
-export function CreatorOnboardingForm({
-  token,
-  user,
-}: {
-  token: string;
-  user: CurrentUser;
-}) {
+export function CreatorOnboardingForm({ user }: { user: CurrentUser }) {
   const defaults = useMemo(
     () => buildCreatorDefaults(user.creatorProfile) as CreatorOnboardingValues,
     [user.creatorProfile],
@@ -93,6 +87,8 @@ export function CreatorOnboardingForm({
     resolver: zodResolver(creatorOnboardingSchema as never),
     defaultValues: defaults,
   });
+
+  const [onboardCreator] = useOnboardCreatorMutation();
 
   const [currentStep, setCurrentStep] = useState(0);
   const [submissionError, setSubmissionError] = useState<string | null>(null);
@@ -118,25 +114,17 @@ export function CreatorOnboardingForm({
     setSubmissionError(null);
 
     try {
-      const profile = await onboardCreator(token, toCreatorPayload(values));
+      const profile = await onboardCreator(toCreatorPayload(values)).unwrap();
       setCompletion(profile as { profileSlug?: string | null });
     } catch (error) {
-      if (error instanceof ApiError) {
-        setSubmissionError(error.message);
+      const err = error as { data?: { message?: string; errors?: Record<string, string> } };
+      setSubmissionError(err.data?.message ?? "We could not save your creator profile.");
 
-        Object.entries(error.fieldErrors ?? {}).forEach(([field, message]) => {
-          if (field in values) {
-            form.setError(field as keyof CreatorOnboardingValues, {
-              type: "server",
-              message,
-            });
-          }
-        });
-
-        return;
-      }
-
-      setSubmissionError("We could not save your creator profile.");
+      Object.entries(err.data?.errors ?? {}).forEach(([field, message]) => {
+        if (field in values) {
+          form.setError(field as keyof CreatorOnboardingValues, { type: "server", message });
+        }
+      });
     }
   }
 

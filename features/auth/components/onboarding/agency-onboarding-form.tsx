@@ -6,7 +6,7 @@ import { useEffect, useMemo, useState } from "react";
 import { Controller, useForm, useWatch } from "react-hook-form";
 
 import { Button } from "@/components/ui/button";
-import { ApiError, onboardAgency } from "@/features/auth/api";
+import { useOnboardAgencyMutation } from "@/redux/features/auth/authApi";
 import {
   AuthInput,
   AuthTextarea,
@@ -55,13 +55,7 @@ const serviceSuggestions = [
   "Negotiation Support",
 ];
 
-export function AgencyOnboardingForm({
-  token,
-  user,
-}: {
-  token: string;
-  user: CurrentUser;
-}) {
+export function AgencyOnboardingForm({ user }: { user: CurrentUser }) {
   const workspace = getOwnedWorkspace(user, "AGENCY");
   const defaults = useMemo(
     () =>
@@ -76,6 +70,8 @@ export function AgencyOnboardingForm({
     resolver: zodResolver(agencyOnboardingSchema as never),
     defaultValues: defaults,
   });
+
+  const [onboardAgency] = useOnboardAgencyMutation();
 
   const [currentStep, setCurrentStep] = useState(0);
   const [submissionError, setSubmissionError] = useState<string | null>(null);
@@ -113,25 +109,17 @@ export function AgencyOnboardingForm({
     setSubmissionError(null);
 
     try {
-      const profile = await onboardAgency(token, toAgencyPayload(values));
+      const profile = await onboardAgency(toAgencyPayload(values)).unwrap();
       setCompletion(profile);
     } catch (error) {
-      if (error instanceof ApiError) {
-        setSubmissionError(error.message);
+      const err = error as { data?: { message?: string; errors?: Record<string, string> } };
+      setSubmissionError(err.data?.message ?? "We could not save your agency profile.");
 
-        Object.entries(error.fieldErrors ?? {}).forEach(([field, message]) => {
-          if (field in values) {
-            form.setError(field as keyof AgencyOnboardingValues, {
-              type: "server",
-              message,
-            });
-          }
-        });
-
-        return;
-      }
-
-      setSubmissionError("We could not save your agency profile.");
+      Object.entries(err.data?.errors ?? {}).forEach(([field, message]) => {
+        if (field in values) {
+          form.setError(field as keyof AgencyOnboardingValues, { type: "server", message });
+        }
+      });
     }
   }
 

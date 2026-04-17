@@ -6,7 +6,7 @@ import { useEffect, useMemo, useState } from "react";
 import { Controller, useForm, useWatch } from "react-hook-form";
 
 import { Button } from "@/components/ui/button";
-import { ApiError, onboardBrand } from "@/features/auth/api";
+import { useOnboardBrandMutation } from "@/redux/features/auth/authApi";
 import {
   AuthInput,
   AuthSelect,
@@ -59,13 +59,7 @@ const brandStepFields: Array<Array<keyof BrandOnboardingValues>> = [
 
 const countrySuggestions = ["India", "United States", "United Kingdom", "UAE", "Singapore"];
 
-export function BrandOnboardingForm({
-  token,
-  user,
-}: {
-  token: string;
-  user: CurrentUser;
-}) {
+export function BrandOnboardingForm({ user }: { user: CurrentUser }) {
   const workspace = getOwnedWorkspace(user, "BRAND");
   const defaults = useMemo(
     () =>
@@ -80,6 +74,8 @@ export function BrandOnboardingForm({
     resolver: zodResolver(brandOnboardingSchema as never),
     defaultValues: defaults,
   });
+
+  const [onboardBrand] = useOnboardBrandMutation();
 
   const [currentStep, setCurrentStep] = useState(0);
   const [submissionError, setSubmissionError] = useState<string | null>(null);
@@ -117,25 +113,17 @@ export function BrandOnboardingForm({
     setSubmissionError(null);
 
     try {
-      const profile = await onboardBrand(token, toBrandPayload(values));
+      const profile = await onboardBrand(toBrandPayload(values)).unwrap();
       setCompletion(profile);
     } catch (error) {
-      if (error instanceof ApiError) {
-        setSubmissionError(error.message);
+      const err = error as { data?: { message?: string; errors?: Record<string, string> } };
+      setSubmissionError(err.data?.message ?? "We could not save your brand profile.");
 
-        Object.entries(error.fieldErrors ?? {}).forEach(([field, message]) => {
-          if (field in values) {
-            form.setError(field as keyof BrandOnboardingValues, {
-              type: "server",
-              message,
-            });
-          }
-        });
-
-        return;
-      }
-
-      setSubmissionError("We could not save your brand profile.");
+      Object.entries(err.data?.errors ?? {}).forEach(([field, message]) => {
+        if (field in values) {
+          form.setError(field as keyof BrandOnboardingValues, { type: "server", message });
+        }
+      });
     }
   }
 

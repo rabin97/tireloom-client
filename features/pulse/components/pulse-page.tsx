@@ -21,13 +21,11 @@ import {
   type ReactNode,
 } from "react";
 
-import { AppNav } from "@/components/app-nav";
 import { Button } from "@/components/ui/button";
 import { ApiError, fetchCurrentUser } from "@/features/auth/api";
 import { clearAuthSession, getAuthSession } from "@/features/auth/storage";
 import {
   getOnboardingHref,
-  getWorkspaceHref,
   hasCompletedOnboarding,
 } from "@/features/auth/utils";
 import {
@@ -324,7 +322,7 @@ function TrendingStrip({ items }: { items: PulseTrendingItem[] }) {
         </div>
         <div>
           <p className="text-[0.72rem] font-semibold uppercase tracking-[0.22em] text-slate-500 dark:text-slate-400">
-            What's moving
+            What&apos;s moving
           </p>
           <h2 className="font-heading text-2xl font-semibold tracking-[-0.04em] text-slate-950 dark:text-white">
             Trending in your space
@@ -736,21 +734,6 @@ export function PulsePage() {
       <div className="app-shell-grid" />
       <div className="absolute left-[-10rem] top-24 size-96 rounded-full bg-cyan-400/10 blur-3xl" />
       <div className="absolute bottom-[-8rem] right-[-6rem] size-[28rem] rounded-full bg-violet-400/10 blur-3xl" />
-
-      <AppNav
-        activePage="pulse"
-        identity={experience.identityLabel}
-        roleLabel={experience.supportLabel}
-        workspaceHref={getWorkspaceHref(state.user)}
-        query={query}
-        onQueryChange={setQuery}
-        onSignOut={() => {
-          clearAuthSession();
-          startTransition(() => {
-            router.push("/login");
-          });
-        }}
-      />
 
       <div className="relative mx-auto w-full max-w-[1600px] px-4 pb-12 pt-4 sm:px-6 lg:px-8">
 

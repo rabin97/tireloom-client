@@ -93,10 +93,7 @@ export function registerUser(payload: {
   });
 }
 
-export function signIn(payload: {
-  email: string;
-  password: string;
-}) {
+export function signIn(payload: { email: string; password: string }) {
   return request<AuthSession>("/auth/sign-in", {
     method: "POST",
     body: JSON.stringify(payload),
@@ -130,7 +127,10 @@ export function onboardBrand(token: string, payload: Record<string, unknown>) {
   });
 }
 
-export function onboardAgency(token: string, payload: Record<string, unknown>) {
+export function onboardAgency(
+  token: string,
+  payload: Record<string, unknown>,
+) {
   return request<OrganizationOnboardingResult>("/user/onboard/agency", {
     method: "PUT",
     token,

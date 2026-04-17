@@ -7,7 +7,6 @@ import { startTransition, useState } from "react";
 import { useForm, useWatch } from "react-hook-form";
 
 import { Button } from "@/components/ui/button";
-import { ApiError, registerUser, signIn } from "@/features/auth/api";
 import {
   AuthInput,
   Field,
@@ -21,6 +20,10 @@ import {
 } from "@/features/auth/schemas";
 import { setAuthSession } from "@/features/auth/storage";
 import { getOnboardingHref } from "@/features/auth/utils";
+import { CreateSession } from "@/lib/session";
+import { useRegisterMutation, useSignInMutation } from "@/redux/features/auth/authApi";
+import { setTokens } from "@/redux/features/auth/authSlice";
+import { useAppDispatch } from "@/redux/hooks";
 
 const registerRoleCopy: Record<
   RegisterFormValues["role"],
@@ -64,7 +67,11 @@ const registerRoleCopy: Record<
 
 export function RegisterForm() {
   const router = useRouter();
+  const dispatch = useAppDispatch();
   const [submissionError, setSubmissionError] = useState<string | null>(null);
+
+  const [register] = useRegisterMutation();
+  const [signIn] = useSignInMutation();
 
   const form = useForm<RegisterFormValues>({
     resolver: zodResolver(registerSchema as never),
@@ -90,7 +97,7 @@ export function RegisterForm() {
     setSubmissionError(null);
 
     try {
-      await registerUser({
+      await register({
         firstName: values.firstName,
         lastName: values.lastName,
         email: values.email,
@@ -98,26 +105,23 @@ export function RegisterForm() {
         password: values.password,
         systemRole: values.role,
         acceptTermsAndConditions: true,
-      });
+      }).unwrap();
     } catch (error) {
-      if (error instanceof ApiError) {
-        setSubmissionError(error.message);
+      const err = error as { data?: { message?: string; errors?: Record<string, string> } };
+      const message = err.data?.message ?? "We could not create your account right now.";
 
-        Object.entries(error.fieldErrors ?? {}).forEach(([field, message]) => {
-          const nextField = field === "systemRole" ? "role" : field;
+      setSubmissionError(message);
 
-          if (nextField in values || nextField === "acceptTermsAndConditions") {
-            form.setError(nextField as keyof RegisterFormValues, {
-              type: "server",
-              message,
-            });
-          }
-        });
+      Object.entries(err.data?.errors ?? {}).forEach(([field, msg]) => {
+        const nextField = field === "systemRole" ? "role" : field;
+        if (nextField in values || nextField === "acceptTermsAndConditions") {
+          form.setError(nextField as keyof RegisterFormValues, {
+            type: "server",
+            message: msg,
+          });
+        }
+      });
 
-        return;
-      }
-
-      setSubmissionError("We could not create your account right now.");
       return;
     }
 
@@ -125,21 +129,21 @@ export function RegisterForm() {
       const session = await signIn({
         email: values.email,
         password: values.password,
-      });
+      }).unwrap();
 
+      dispatch(setTokens({ accessToken: session.accessToken, refreshToken: session.refreshToken }));
       setAuthSession(session);
+
+      await CreateSession({
+        user: session.user,
+        accessToken: session.accessToken,
+        refreshToken: session.refreshToken,
+      });
 
       startTransition(() => {
         router.push(getOnboardingHref(values.role));
       });
-    } catch (error) {
-      if (error instanceof ApiError) {
-        startTransition(() => {
-          router.push(`/login?email=${encodeURIComponent(values.email)}`);
-        });
-        return;
-      }
-
+    } catch {
       startTransition(() => {
         router.push(`/login?email=${encodeURIComponent(values.email)}`);
       });

@@ -30,13 +30,11 @@ import { useRouter } from "next/navigation";
 import {
   startTransition,
   useEffect,
-  useDeferredValue,
   useRef,
   useState,
   type ReactNode,
 } from "react";
 
-import { AppNav } from "@/components/app-nav";
 import { Button } from "@/components/ui/button";
 import {
   Carousel,
@@ -1437,50 +1435,19 @@ function InsightRail({
 }
 
 function DiscoverReadyPage({
-  session,
   user,
 }: {
-  session: AuthSession;
   user: CurrentUser;
 }) {
-  const router = useRouter();
   const experience = buildDiscoverExperience(user);
   const [posts, setPosts] = useState<DiscoverPost[]>(() => experience.posts);
-  const [query, setQuery] = useState("");
-  const deferredQuery = useDeferredValue(query.trim().toLowerCase());
   const [composerTitle, setComposerTitle] = useState("");
   const [composerBody, setComposerBody] = useState("");
   const [composerMediaType, setComposerMediaType] = useState<ComposerMediaType>(null);
   const [followedActors, setFollowedActors] = useState<string[]>([]);
   const [composerOpen, setComposerOpen] = useState(false);
 
-  const visiblePosts = posts.filter((post) => {
-    if (!deferredQuery) {
-      return true;
-    }
-
-    const haystack = [
-      post.actorName,
-      post.actorHandle,
-      post.actorTagline,
-      post.title,
-      post.body,
-      post.typeLabel,
-      post.formatLabel,
-      post.location,
-      post.mediaTitle,
-      post.mediaMeta,
-      post.mediaMetric,
-      post.signalActionLabel,
-      ...post.tags,
-      ...post.highlights,
-      ...post.comments.map((comment) => comment.body),
-    ]
-      .join(" ")
-      .toLowerCase();
-
-    return haystack.includes(deferredQuery);
-  });
+  const visiblePosts = posts;
 
   const circleCount = new Set(posts.map((post) => post.actorHandle)).size + 24;
 
@@ -1570,20 +1537,6 @@ function DiscoverReadyPage({
       <div className="app-shell-grid" />
       <div className="absolute left-[-10rem] top-20 size-96 rounded-full bg-cyan-400/12 blur-3xl" />
       <div className="absolute bottom-[-8rem] right-[-4rem] size-[26rem] rounded-full bg-violet-400/12 blur-3xl" />
-
-      <AppNav
-        activePage="discover"
-        identity={`@${session.user.username}`}
-        roleLabel={experience.roleLabel}
-        query={query}
-        onQueryChange={setQuery}
-        onSignOut={() => {
-          clearAuthSession();
-          startTransition(() => {
-            router.push("/login");
-          });
-        }}
-      />
 
       <div className="relative mx-auto w-full max-w-[1600px] px-4 pb-14 pt-6 sm:px-6 lg:px-8">
         <section className="grid gap-5 xl:grid-cols-[17rem_minmax(0,1fr)_20rem] xl:items-start">
@@ -1892,7 +1845,6 @@ export function DiscoverPage() {
   return (
     <DiscoverReadyPage
       key={state.user.id}
-      session={state.session}
       user={state.user}
     />
   );

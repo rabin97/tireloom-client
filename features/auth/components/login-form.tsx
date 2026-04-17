@@ -15,7 +15,6 @@ import { useEffect, useState, useTransition } from "react";
 import { useForm } from "react-hook-form";
 
 import { Button } from "@/components/ui/button";
-import { ApiError, fetchCurrentUser, signIn } from "@/features/auth/api";
 import {
   AuthInput,
   Field,
@@ -24,6 +23,13 @@ import {
 import { type LoginFormValues, loginSchema } from "@/features/auth/schemas";
 import { setAuthSession } from "@/features/auth/storage";
 import { resolvePostSignInHref } from "@/features/auth/utils";
+import { CreateSession } from "@/lib/session";
+import {
+  useSignInMutation,
+  useLazyGetCurrentUserQuery,
+} from "@/redux/features/auth/authApi";
+import { setTokens } from "@/redux/features/auth/authSlice";
+import { useAppDispatch } from "@/redux/hooks";
 
 export function LoginForm({
   initialEmail = "",
@@ -33,10 +39,14 @@ export function LoginForm({
   showResumeNotice?: boolean;
 }) {
   const router = useRouter();
+  const dispatch = useAppDispatch();
   const [submissionError, setSubmissionError] = useState<string | null>(null);
   const [showPassword, setShowPassword] = useState(false);
   const [statusMessage, setStatusMessage] = useState("");
   const [isRouting, startRouteTransition] = useTransition();
+
+  const [signIn] = useSignInMutation();
+  const [fetchCurrentUser] = useLazyGetCurrentUserQuery();
 
   const form = useForm<LoginFormValues>({
     resolver: zodResolver(loginSchema as never),
@@ -61,10 +71,18 @@ export function LoginForm({
       const session = await signIn({
         email: values.email,
         password: values.password,
+      }).unwrap();
+
+      dispatch(setTokens({ accessToken: session.accessToken, refreshToken: session.refreshToken }));
+      setAuthSession(session);
+
+      await CreateSession({
+        user: session.user,
+        accessToken: session.accessToken,
+        refreshToken: session.refreshToken,
       });
 
-      setAuthSession(session);
-      const user = await fetchCurrentUser(session.accessToken);
+      const user = await fetchCurrentUser().unwrap();
       const nextHref = resolvePostSignInHref(user);
 
       router.prefetch(nextHref);
@@ -74,24 +92,20 @@ export function LoginForm({
         router.replace(nextHref);
       });
     } catch (error) {
-      if (error instanceof ApiError) {
-        setSubmissionError(error.message);
-        setStatusMessage("Sign-in failed. Review the message and try again.");
+      const err = error as { status?: number; data?: { message?: string; errors?: Record<string, string> } };
+      const message = err.data?.message ?? "We could not sign you in right now.";
 
-        Object.entries(error.fieldErrors ?? {}).forEach(([field, message]) => {
-          if (field in values) {
-            form.setError(field as keyof LoginFormValues, {
-              type: "server",
-              message,
-            });
-          }
-        });
+      setSubmissionError(message);
+      setStatusMessage("Sign-in failed. Review the message and try again.");
 
-        return;
-      }
-
-      setStatusMessage("Sign-in failed. Please try again.");
-      setSubmissionError("We could not sign you in right now.");
+      Object.entries(err.data?.errors ?? {}).forEach(([field, msg]) => {
+        if (field in values) {
+          form.setError(field as keyof LoginFormValues, {
+            type: "server",
+            message: msg,
+          });
+        }
+      });
     }
   }
 
@@ -129,7 +143,7 @@ export function LoginForm({
           </div>
         </div>
 
-       
+
       </div>
 
       {showResumeNotice ? (
