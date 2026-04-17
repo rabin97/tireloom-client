@@ -26,6 +26,10 @@ import {
   onboardBrand,
 } from "@/features/auth/api";
 import {
+  resolveCurrentUserSession,
+  signOutEverywhere,
+} from "@/features/auth/client-session";
+import {
   AuthInput,
   AuthSelect,
   AuthTextarea,
@@ -47,10 +51,6 @@ import {
   brandOnboardingSchema,
   type BrandOnboardingValues,
 } from "@/features/auth/schemas";
-import {
-  clearAuthSession,
-  getAuthSession,
-} from "@/features/auth/storage";
 import type { AuthSession, CurrentUser } from "@/features/auth/types";
 import {
   buildBrandDefaults,
@@ -612,10 +612,10 @@ function BrandProfileStudioWorkspace({
               <Button
                 size="sm"
                 className="rounded-full bg-white text-slate-950 hover:bg-amber-50"
-                onClick={() => {
-                  clearAuthSession();
+                onClick={async () => {
+                  await signOutEverywhere();
                   startTransition(() => {
-                    router.push("/login");
+                    router.replace("/login");
                   });
                 }}
               >
@@ -1273,17 +1273,17 @@ export function BrandProfileStudioPage() {
     let active = true;
 
     async function bootstrap() {
-      const session = getAuthSession();
-
-      if (!session) {
-        if (active) {
-          setState({ status: "unauthenticated" });
-        }
-        return;
-      }
-
       try {
-        const user = await fetchCurrentUser(session.accessToken);
+        const resolved = await resolveCurrentUserSession();
+
+        if (!resolved) {
+          startTransition(() => {
+            router.replace("/login");
+          });
+          return;
+        }
+
+        const { session, user } = resolved;
 
         if (user.systemRole !== "BRAND") {
           if (active) {
@@ -1307,15 +1307,6 @@ export function BrandProfileStudioPage() {
           setState({ status: "ready", session, user });
         }
       } catch (error) {
-        if (error instanceof ApiError && error.statusCode === 401) {
-          clearAuthSession();
-
-          if (active) {
-            setState({ status: "unauthenticated" });
-          }
-          return;
-        }
-
         if (active) {
           setState({
             status: "error",

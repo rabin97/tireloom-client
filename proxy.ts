@@ -2,9 +2,22 @@ import { jwtVerify } from 'jose';
 import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
 
-const publicRoutes = ['/', '/login', '/register', '/sign-in', '/sign-up', '/verify'];
+const guestOnlyRoutes = ['/login', '/register'] as const;
+const protectedRoutes = [
+  '/pulse',
+  '/discover',
+  '/campaigns',
+  '/profile',
+  '/profile-new',
+  '/workspace',
+  '/onboarding',
+] as const;
 
 let _publicKey: CryptoKey | null = null;
+
+function matchesRoute(pathname: string, route: string) {
+  return pathname === route || pathname.startsWith(`${route}/`);
+}
 
 async function getPublicKey(): Promise<CryptoKey | null> {
   if (_publicKey) return _publicKey;
@@ -26,8 +39,11 @@ async function getPublicKey(): Promise<CryptoKey | null> {
 
 export async function proxy(req: NextRequest) {
   const { pathname } = req.nextUrl;
-  const isPublicRoute = publicRoutes.some(
-    (route) => pathname === route || pathname.startsWith(`${route}/`)
+  const isGuestOnlyRoute = guestOnlyRoutes.some((route) =>
+    matchesRoute(pathname, route)
+  );
+  const isProtectedRoute = protectedRoutes.some((route) =>
+    matchesRoute(pathname, route)
   );
 
   const sessionCookie = req.cookies.get('session')?.value;
@@ -45,11 +61,11 @@ export async function proxy(req: NextRequest) {
     }
   }
 
-  if (isAuthenticated && isPublicRoute) {
-    return NextResponse.redirect(new URL('/discover', req.url));
+  if (isAuthenticated && isGuestOnlyRoute) {
+    return NextResponse.redirect(new URL('/pulse', req.url));
   }
 
-  if (!isAuthenticated && !isPublicRoute) {
+  if (!isAuthenticated && isProtectedRoute) {
     return NextResponse.redirect(new URL('/login', req.url));
   }
 
@@ -58,6 +74,6 @@ export async function proxy(req: NextRequest) {
 
 export const config = {
   matcher: [
-    '/((?!api|_next/static|_next/image|favicon.ico).*)',
+    '/((?!api|_next/static|_next/image|favicon.ico|robots.txt|sitemap.xml).*)',
   ],
 };

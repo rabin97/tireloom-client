@@ -1,12 +1,13 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState, type ReactNode } from "react";
+import { useRouter } from "next/navigation";
+import { startTransition, useEffect, useState, type ReactNode } from "react";
 
 import { Button } from "@/components/ui/button";
+import { resolveAuthSession } from "@/features/auth/client-session";
 import { getProductHomeHref } from "@/features/auth/utils";
 import type { SystemRole } from "@/features/auth/types";
-import { getAuthSession } from "@/features/auth/storage";
 import { AgencyProfileStudioPage } from "@/features/profile/components/agency-profile-studio-page";
 import { BrandProfileStudioPage } from "@/features/profile/components/brand-profile-studio-page";
 import { CreatorProfileStudioPage } from "@/features/profile/components/creator-profile-studio-page";
@@ -85,18 +86,19 @@ function ProfileStudioAccessState({
 }
 
 export function ProfileStudioGateway() {
+  const router = useRouter();
   const [state, setState] = useState<GatewayState>({ status: "loading" });
 
   useEffect(() => {
     let active = true;
 
     async function bootstrap() {
-      const session = getAuthSession();
+      const session = await resolveAuthSession();
 
       if (!session) {
-        if (active) {
-          setState({ status: "unauthenticated" });
-        }
+        startTransition(() => {
+          router.replace("/login");
+        });
         return;
       }
 
@@ -110,7 +112,7 @@ export function ProfileStudioGateway() {
     return () => {
       active = false;
     };
-  }, []);
+  }, [router]);
 
   if (state.status === "loading") {
     return (

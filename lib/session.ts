@@ -118,6 +118,10 @@ async function tryRefreshSession(): Promise<SessionPayload | null> {
   }
 }
 
+export async function refreshSessionSafe(): Promise<SessionPayload | null> {
+  return tryRefreshSession();
+}
+
 export async function DeleteSession() {
   (await cookies()).delete('session');
   redirect('/login');

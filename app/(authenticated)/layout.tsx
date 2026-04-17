@@ -1,11 +1,15 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 
 import { AppNav } from "@/components/app-nav";
-import { clearAuthSession, getAuthSession } from "@/features/auth/storage";
-import { deleteSessionSafe } from "@/lib/session";
+import {
+  resolveAuthSession,
+  signOutEverywhere,
+} from "@/features/auth/client-session";
+import { getAuthSession } from "@/features/auth/storage";
+import type { AuthSession } from "@/features/auth/types";
 import { clearTokens } from "@/redux/features/auth/authSlice";
 import { useAppDispatch } from "@/redux/hooks";
 
@@ -18,13 +22,31 @@ const roleLabelMap: Record<string, string> = {
 export default function AuthenticatedLayout({ children }: { children: ReactNode }) {
   const router = useRouter();
   const dispatch = useAppDispatch();
-  const session = getAuthSession();
+  const [session, setSession] = useState<AuthSession | null>(() => getAuthSession());
+
+  useEffect(() => {
+    let active = true;
+
+    async function syncSession() {
+      const nextSession = await resolveAuthSession();
+
+      if (active) {
+        setSession(nextSession);
+      }
+    }
+
+    void syncSession();
+
+    return () => {
+      active = false;
+    };
+  }, []);
 
   async function handleSignOut() {
-    clearAuthSession();
     dispatch(clearTokens());
-    await deleteSessionSafe();
-    router.push("/login");
+    await signOutEverywhere();
+    setSession(null);
+    router.replace("/login");
   }
 
   return (

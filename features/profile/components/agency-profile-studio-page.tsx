@@ -32,6 +32,10 @@ import {
   onboardAgency,
 } from "@/features/auth/api";
 import {
+  resolveCurrentUserSession,
+  signOutEverywhere,
+} from "@/features/auth/client-session";
+import {
   AuthInput,
   AuthTextarea,
   ChipMultiSelect,
@@ -45,10 +49,6 @@ import {
   agencyOnboardingSchema,
   type AgencyOnboardingValues,
 } from "@/features/auth/schemas";
-import {
-  clearAuthSession,
-  getAuthSession,
-} from "@/features/auth/storage";
 import type { AuthSession, CurrentUser } from "@/features/auth/types";
 import {
   buildAgencyDefaults,
@@ -567,10 +567,10 @@ function AgencyProfileStudioWorkspace({
               <Button
                 size="sm"
                 className="rounded-full bg-white text-slate-950 hover:bg-violet-50"
-                onClick={() => {
-                  clearAuthSession();
+                onClick={async () => {
+                  await signOutEverywhere();
                   startTransition(() => {
-                    router.push("/login");
+                    router.replace("/login");
                   });
                 }}
               >
@@ -1053,17 +1053,17 @@ export function AgencyProfileStudioPage() {
     let active = true;
 
     async function bootstrap() {
-      const session = getAuthSession();
-
-      if (!session) {
-        if (active) {
-          setState({ status: "unauthenticated" });
-        }
-        return;
-      }
-
       try {
-        const user = await fetchCurrentUser(session.accessToken);
+        const resolved = await resolveCurrentUserSession();
+
+        if (!resolved) {
+          startTransition(() => {
+            router.replace("/login");
+          });
+          return;
+        }
+
+        const { session, user } = resolved;
 
         if (user.systemRole !== "AGENCY") {
           if (active) {
@@ -1087,15 +1087,6 @@ export function AgencyProfileStudioPage() {
           setState({ status: "ready", session, user });
         }
       } catch (error) {
-        if (error instanceof ApiError && error.statusCode === 401) {
-          clearAuthSession();
-
-          if (active) {
-            setState({ status: "unauthenticated" });
-          }
-          return;
-        }
-
         if (active) {
           setState({
             status: "error",

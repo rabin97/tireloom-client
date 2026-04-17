@@ -22,8 +22,8 @@ import {
 } from "react";
 
 import { Button } from "@/components/ui/button";
-import { ApiError, fetchCurrentUser } from "@/features/auth/api";
-import { clearAuthSession, getAuthSession } from "@/features/auth/storage";
+import { ApiError } from "@/features/auth/api";
+import { resolveCurrentUserSession } from "@/features/auth/client-session";
 import {
   getOnboardingHref,
   hasCompletedOnboarding,
@@ -577,17 +577,17 @@ export function PulsePage() {
     let active = true;
 
     async function bootstrap() {
-      const session = getAuthSession();
-
-      if (!session) {
-        if (active) {
-          setState({ status: "unauthenticated" });
-        }
-        return;
-      }
-
       try {
-        const user = await fetchCurrentUser(session.accessToken);
+        const resolved = await resolveCurrentUserSession();
+
+        if (!resolved) {
+          startTransition(() => {
+            router.replace("/login");
+          });
+          return;
+        }
+
+        const { session, user } = resolved;
 
         if (!hasCompletedOnboarding(user, user.systemRole)) {
           if (active) {
@@ -604,14 +604,6 @@ export function PulsePage() {
           setState({ status: "ready", session, user });
         }
       } catch (error) {
-        if (error instanceof ApiError && error.statusCode === 401) {
-          clearAuthSession();
-          if (active) {
-            setState({ status: "unauthenticated" });
-          }
-          return;
-        }
-
         if (active) {
           setState({
             status: "error",
