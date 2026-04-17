@@ -656,22 +656,25 @@ export function PulsePage() {
         description="The product home is authenticated because it is role-aware and session-aware. Once you sign in, it can personalize the stream around creator proof, brand operations, or agency momentum."
         actions={
           <>
-            <Button asChild className="rounded-full bg-white text-slate-950 hover:bg-cyan-50">
-              <Link href="/login">Sign in</Link>
+            <Button
+              className="rounded-full bg-white text-slate-950 hover:bg-cyan-50"
+              onClick={() => router.push("/login")}
+            >
+              Sign in
             </Button>
             <Button
-              asChild
               variant="outline"
               className="rounded-full border-slate-200/70 dark:border-white/12 bg-white/80 dark:bg-white/[0.04] text-slate-950 dark:text-white hover:bg-white/[0.08] hover:text-slate-950 dark:hover:text-white"
+              onClick={() => router.push("/register")}
             >
-              <Link href="/register">Create account</Link>
+              Create account
             </Button>
             <Button
-              asChild
               variant="ghost"
               className="rounded-full text-slate-600 dark:text-slate-300 hover:bg-white/[0.06] hover:text-slate-950 dark:hover:text-white"
+              onClick={() => router.push("/")}
             >
-              <Link href="/">Back to public site</Link>
+              Back to public site
             </Button>
           </>
         }

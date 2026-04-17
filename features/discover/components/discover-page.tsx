@@ -1799,15 +1799,18 @@ export function DiscoverPage() {
         description="This page uses role context to open a mixed feed of creator proof, brand movement, agency updates, research, and collaboration opportunities."
         actions={
           <>
-            <Button asChild className="rounded-full bg-white text-slate-950 hover:bg-cyan-50">
-              <Link href="/login">Sign in</Link>
+            <Button
+              className="rounded-full bg-white text-slate-950 hover:bg-cyan-50"
+              onClick={() => router.push("/login")}
+            >
+              Sign in
             </Button>
             <Button
-              asChild
               variant="ghost"
               className="rounded-full border border-slate-200/70 bg-white/80 text-slate-950 hover:bg-white dark:border-white/10 dark:bg-white/[0.04] dark:text-white dark:hover:bg-white/[0.08]"
+              onClick={() => router.push("/register")}
             >
-              <Link href="/register">Create account</Link>
+              Create account
             </Button>
           </>
         }

@@ -490,15 +490,18 @@ export function CampaignsPage() {
         description="This page depends on role context and live profile/workspace data, so it only opens with an authenticated session."
         actions={
           <>
-            <Button asChild className="rounded-full bg-white text-slate-950 hover:bg-cyan-50">
-              <Link href="/login">Sign in</Link>
+            <Button
+              className="rounded-full bg-white text-slate-950 hover:bg-cyan-50"
+              onClick={() => router.push("/login")}
+            >
+              Sign in
             </Button>
             <Button
-              asChild
               variant="ghost"
               className="rounded-full border border-slate-200/70 dark:border-white/10 bg-white/80 dark:bg-white/[0.04] text-slate-950 dark:text-white hover:bg-white/[0.08] hover:text-slate-950 dark:hover:text-white"
+              onClick={() => router.push("/register")}
             >
-              <Link href="/register">Create account</Link>
+              Create account
             </Button>
           </>
         }

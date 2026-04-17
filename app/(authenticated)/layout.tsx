@@ -1,10 +1,13 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { startTransition, type ReactNode } from "react";
+import { type ReactNode } from "react";
 
 import { AppNav } from "@/components/app-nav";
 import { clearAuthSession, getAuthSession } from "@/features/auth/storage";
+import { deleteSessionSafe } from "@/lib/session";
+import { clearTokens } from "@/redux/features/auth/authSlice";
+import { useAppDispatch } from "@/redux/hooks";
 
 const roleLabelMap: Record<string, string> = {
   CREATOR: "Creator",
@@ -14,22 +17,25 @@ const roleLabelMap: Record<string, string> = {
 
 export default function AuthenticatedLayout({ children }: { children: ReactNode }) {
   const router = useRouter();
+  const dispatch = useAppDispatch();
   const session = getAuthSession();
 
-  function handleSignOut() {
+  async function handleSignOut() {
     clearAuthSession();
-    startTransition(() => {
-      router.push("/login");
-    });
+    dispatch(clearTokens());
+    await deleteSessionSafe();
+    router.push("/login");
   }
 
   return (
     <>
-      <AppNav
-        identity={session ? `@${session.user.username}` : undefined}
-        roleLabel={session ? roleLabelMap[session.user.systemRole] : undefined}
-        onSignOut={handleSignOut}
-      />
+      {session && (
+        <AppNav
+          identity={`@${session.user.username}`}
+          roleLabel={roleLabelMap[session.user.systemRole]}
+          onSignOut={handleSignOut}
+        />
+      )}
       {children}
     </>
   );
