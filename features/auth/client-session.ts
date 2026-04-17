@@ -1,5 +1,4 @@
 import { ApiError, fetchCurrentUser } from "@/features/auth/api";
-import { clearAuthSession, setAuthSession } from "@/features/auth/storage";
 import type { AuthSession, CurrentUser } from "@/features/auth/types";
 import {
   deleteSessionSafe,
@@ -7,32 +6,18 @@ import {
   refreshSessionSafe,
 } from "@/lib/session";
 
-async function clearServerAndBrowserSession() {
-  clearAuthSession();
-  await deleteSessionSafe();
-}
-
 export async function resolveAuthSession(): Promise<AuthSession | null> {
-  const session = (await getSessionSafe()) as AuthSession | null;
-
-  if (!session) {
-    clearAuthSession();
-    return null;
-  }
-
-  setAuthSession(session);
-  return session;
+  return (await getSessionSafe()) as AuthSession | null;
 }
 
 export async function refreshAuthSession(): Promise<AuthSession | null> {
   const session = (await refreshSessionSafe()) as AuthSession | null;
 
   if (!session) {
-    await clearServerAndBrowserSession();
+    await deleteSessionSafe();
     return null;
   }
 
-  setAuthSession(session);
   return session;
 }
 
@@ -75,5 +60,5 @@ export async function resolveCurrentUserSession(): Promise<{
 }
 
 export async function signOutEverywhere() {
-  await clearServerAndBrowserSession();
+  await deleteSessionSafe();
 }

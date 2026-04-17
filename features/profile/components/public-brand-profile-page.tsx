@@ -18,7 +18,7 @@ import { startTransition, useEffect, useMemo, useState, type ReactNode } from "r
 import { Button } from "@/components/ui/button";
 import { ModeToggle } from "@/components/mode-toggle";
 import { ApiError, fetchCurrentUser } from "@/features/auth/api";
-import { getAuthSession } from "@/features/auth/storage";
+import { resolveAuthSession } from "@/features/auth/client-session";
 import {
   generateFallbackPublicBrandProfile,
   mapCurrentUserToPublicBrandProfile,
@@ -85,7 +85,7 @@ export function PublicBrandProfilePage({ slug }: { slug: string }) {
     let active = true;
 
     async function enrichFromCurrentSession() {
-      const session = getAuthSession();
+      const session = await resolveAuthSession();
 
       if (!session) {
         return;

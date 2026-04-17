@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 
-import { getAuthSession } from "@/features/auth/storage";
+import { resolveAuthSession } from "@/features/auth/client-session";
 import type { AuthSession } from "@/features/auth/types";
 import {
   loadBrandProfileData,
@@ -24,10 +24,11 @@ export function BrandProfileGateway() {
   const [state, setState] = useState<GatewayState>({ status: "loading" });
 
   useEffect(() => {
-    const session = getAuthSession();
-    const userId = session?.user?.id ?? "guest";
-    const data = loadBrandProfileData(userId);
-    setState({ status: "ready", session, data });
+    resolveAuthSession().then(session => {
+      const userId = session?.user?.id ?? "guest";
+      const data = loadBrandProfileData(userId);
+      setState({ status: "ready", session, data });
+    });
   }, []);
 
   if (state.status === "loading") {

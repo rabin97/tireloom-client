@@ -15,7 +15,7 @@ import { startTransition, useEffect, useMemo, useState, type ReactNode } from "r
 
 import { Button } from "@/components/ui/button";
 import { ApiError, fetchCurrentUser } from "@/features/auth/api";
-import { getAuthSession } from "@/features/auth/storage";
+import { resolveAuthSession } from "@/features/auth/client-session";
 import {
   generateFallbackPublicCreatorProfile,
   mapCurrentUserToPublicCreatorProfile,
@@ -60,7 +60,7 @@ export function PublicCreatorProfilePage({
     let active = true;
 
     async function enrichFromCurrentSession() {
-      const session = getAuthSession();
+      const session = await resolveAuthSession();
 
       if (!session || session.user.username !== username) {
         return;

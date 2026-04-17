@@ -8,7 +8,6 @@ import {
   resolveAuthSession,
   signOutEverywhere,
 } from "@/features/auth/client-session";
-import { getAuthSession } from "@/features/auth/storage";
 import type { AuthSession } from "@/features/auth/types";
 import { clearTokens } from "@/redux/features/auth/authSlice";
 import { useAppDispatch } from "@/redux/hooks";
@@ -22,7 +21,7 @@ const roleLabelMap: Record<string, string> = {
 export default function AuthenticatedLayout({ children }: { children: ReactNode }) {
   const router = useRouter();
   const dispatch = useAppDispatch();
-  const [session, setSession] = useState<AuthSession | null>(() => getAuthSession());
+  const [session, setSession] = useState<AuthSession | null>(null);
 
   useEffect(() => {
     let active = true;

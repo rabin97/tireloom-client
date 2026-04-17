@@ -21,7 +21,6 @@ import {
   FormNotice,
 } from "@/features/auth/components/auth-form-primitives";
 import { type LoginFormValues, loginSchema } from "@/features/auth/schemas";
-import { setAuthSession } from "@/features/auth/storage";
 import { resolvePostSignInHref } from "@/features/auth/utils";
 import { CreateSession } from "@/lib/session";
 import {
@@ -74,7 +73,6 @@ export function LoginForm({
       }).unwrap();
 
       dispatch(setTokens({ accessToken: session.accessToken, refreshToken: session.refreshToken }));
-      setAuthSession(session);
 
       await CreateSession({
         user: session.user,

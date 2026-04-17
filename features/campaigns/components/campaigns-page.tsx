@@ -21,7 +21,8 @@ import {
 
 import { Button } from "@/components/ui/button";
 import { ApiError, fetchCurrentUser } from "@/features/auth/api";
-import { clearAuthSession, getAuthSession } from "@/features/auth/storage";
+import { resolveAuthSession } from "@/features/auth/client-session";
+import { deleteSessionSafe } from "@/lib/session";
 import {
   getOnboardingHref,
   getProductHomeHref,
@@ -406,7 +407,7 @@ export function CampaignsPage() {
     let active = true;
 
     async function bootstrap() {
-      const session = getAuthSession();
+      const session = await resolveAuthSession();
 
       if (!session) {
         if (active) {
@@ -434,7 +435,7 @@ export function CampaignsPage() {
         }
       } catch (error) {
         if (error instanceof ApiError && error.statusCode === 401) {
-          clearAuthSession();
+          await deleteSessionSafe();
           if (active) {
             setState({ status: "unauthenticated" });
           }
@@ -574,8 +575,8 @@ export function CampaignsPage() {
           workspaceHref={getWorkspaceHref(state.user)}
           query={query}
           onQueryChange={setQuery}
-          onSignOut={() => {
-            clearAuthSession();
+          onSignOut={async () => {
+            await deleteSessionSafe();
             startTransition(() => {
               router.push("/login");
             });

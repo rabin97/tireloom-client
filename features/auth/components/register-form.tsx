@@ -18,7 +18,6 @@ import {
   type RegisterFormValues,
   registerSchema,
 } from "@/features/auth/schemas";
-import { setAuthSession } from "@/features/auth/storage";
 import { getOnboardingHref } from "@/features/auth/utils";
 import { CreateSession } from "@/lib/session";
 import { useRegisterMutation, useSignInMutation } from "@/redux/features/auth/authApi";
@@ -132,7 +131,6 @@ export function RegisterForm() {
       }).unwrap();
 
       dispatch(setTokens({ accessToken: session.accessToken, refreshToken: session.refreshToken }));
-      setAuthSession(session);
 
       await CreateSession({
         user: session.user,
