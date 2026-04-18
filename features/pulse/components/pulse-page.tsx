@@ -2,24 +2,21 @@
 
 import {
   ArrowRight,
+  BadgeCheck,
+  BriefcaseBusiness,
   CheckCircle2,
-  ChevronRight,
-  Compass,
-  Flame,
+  Link2,
+  MessageSquare,
+  MoreHorizontal,
   Plus,
   Sparkles,
+  Star,
   TrendingUp,
   UserPlus,
 } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import {
-  startTransition,
-  useDeferredValue,
-  useEffect,
-  useState,
-  type ReactNode,
-} from "react";
+import { startTransition, useEffect, useState, type ReactNode } from "react";
 
 import { Button } from "@/components/ui/button";
 import { ApiError } from "@/features/auth/api";
@@ -30,12 +27,8 @@ import {
 } from "@/features/auth/utils";
 import {
   buildPulseExperience,
-  pulseModes,
-  type PulseCard,
+  type PulseExperience,
   type PulseGrowthTask,
-  type PulseMode,
-  type PulseSuggestion,
-  type PulseTrendingItem,
 } from "@/features/pulse/data";
 import type { AuthSession, CurrentUser } from "@/features/auth/types";
 import { cn } from "@/lib/utils";
@@ -47,75 +40,6 @@ type PulseState =
   | { status: "error"; message: string }
   | { status: "ready"; session: AuthSession; user: CurrentUser };
 
-const toneClasses = {
-  cyan: {
-    panel:
-      "border-cyan-200/80 bg-[linear-gradient(180deg,rgba(255,255,255,0.96),rgba(236,254,255,0.92))] before:bg-[radial-gradient(circle_at_top_left,rgba(34,211,238,0.16),transparent_36%)] dark:border-cyan-300/18 dark:bg-[linear-gradient(180deg,rgba(10,20,40,0.9),rgba(4,9,20,0.92))] dark:before:bg-[radial-gradient(circle_at_top_left,rgba(34,211,238,0.22),transparent_36%)]",
-    icon: "bg-cyan-100 text-cyan-700 ring-cyan-200/40 dark:bg-cyan-300/14 dark:text-cyan-100 dark:ring-cyan-200/12",
-    metric: "text-cyan-700 dark:text-cyan-100",
-  },
-  emerald: {
-    panel:
-      "border-emerald-200/80 bg-[linear-gradient(180deg,rgba(255,255,255,0.96),rgba(236,253,245,0.92))] before:bg-[radial-gradient(circle_at_top_left,rgba(74,222,128,0.16),transparent_36%)] dark:border-emerald-300/18 dark:bg-[linear-gradient(180deg,rgba(10,20,40,0.9),rgba(3,10,18,0.92))] dark:before:bg-[radial-gradient(circle_at_top_left,rgba(74,222,128,0.18),transparent_36%)]",
-    icon: "bg-emerald-100 text-emerald-700 ring-emerald-200/40 dark:bg-emerald-300/12 dark:text-emerald-700 dark:text-emerald-100 dark:ring-emerald-200/12",
-    metric: "text-emerald-700 dark:text-emerald-100",
-  },
-  amber: {
-    panel:
-      "border-amber-200/80 bg-[linear-gradient(180deg,rgba(255,255,255,0.96),rgba(255,251,235,0.92))] before:bg-[radial-gradient(circle_at_top_left,rgba(251,191,36,0.16),transparent_36%)] dark:border-amber-300/18 dark:bg-[linear-gradient(180deg,rgba(18,20,34,0.9),rgba(7,9,18,0.94))] dark:before:bg-[radial-gradient(circle_at_top_left,rgba(251,191,36,0.2),transparent_36%)]",
-    icon: "bg-amber-100 text-amber-700 ring-amber-200/40 dark:bg-amber-300/12 dark:text-amber-100 dark:ring-amber-200/12",
-    metric: "text-amber-700 dark:text-amber-100",
-  },
-  violet: {
-    panel:
-      "border-violet-200/80 bg-[linear-gradient(180deg,rgba(255,255,255,0.96),rgba(245,243,255,0.92))] before:bg-[radial-gradient(circle_at_top_left,rgba(167,139,250,0.16),transparent_36%)] dark:border-violet-300/18 dark:bg-[linear-gradient(180deg,rgba(14,18,36,0.9),rgba(6,8,20,0.94))] dark:before:bg-[radial-gradient(circle_at_top_left,rgba(167,139,250,0.2),transparent_36%)]",
-    icon: "bg-violet-100 text-violet-700 ring-violet-200/40 dark:bg-violet-300/12 dark:text-violet-100 dark:ring-violet-200/12",
-    metric: "text-violet-700 dark:text-violet-100",
-  },
-  rose: {
-    panel:
-      "border-rose-200/80 bg-[linear-gradient(180deg,rgba(255,255,255,0.96),rgba(255,241,242,0.92))] before:bg-[radial-gradient(circle_at_top_left,rgba(251,113,133,0.14),transparent_36%)] dark:border-rose-300/18 dark:bg-[linear-gradient(180deg,rgba(18,18,34,0.9),rgba(6,8,18,0.94))] dark:before:bg-[radial-gradient(circle_at_top_left,rgba(251,113,133,0.18),transparent_36%)]",
-    icon: "bg-rose-100 text-rose-700 ring-rose-200/40 dark:bg-rose-300/12 dark:text-rose-100 dark:ring-rose-200/12",
-    metric: "text-rose-700 dark:text-rose-100",
-  },
-} as const;
-
-const spanClasses: Record<PulseCard["span"], string> = {
-  hero: "md:col-span-8 xl:col-span-6 md:min-h-[21rem]",
-  wide: "md:col-span-8 xl:col-span-5 md:min-h-[16rem]",
-  standard: "md:col-span-6 xl:col-span-4 md:min-h-[16rem]",
-  tall: "md:col-span-4 xl:col-span-3 md:min-h-[21rem]",
-  compact: "md:col-span-4 xl:col-span-3 md:min-h-[14rem]",
-};
-
-const toneAccentGradients = {
-  cyan: "from-cyan-300 via-sky-400 to-teal-300",
-  emerald: "from-emerald-300 via-teal-400 to-cyan-300",
-  amber: "from-amber-300 via-orange-400 to-yellow-300",
-  violet: "from-violet-300 via-fuchsia-400 to-sky-300",
-  rose: "from-rose-300 via-pink-400 to-orange-300",
-} as const;
-
-const toneBandGradients = {
-  cyan: "from-cyan-400 to-sky-500",
-  emerald: "from-emerald-400 to-teal-500",
-  amber: "from-amber-400 to-orange-500",
-  violet: "from-violet-400 to-fuchsia-500",
-  rose: "from-rose-400 to-pink-500",
-} as const;
-
-const roleTone = {
-  CREATOR: "cyan",
-  BRAND: "amber",
-  AGENCY: "violet",
-} as const;
-
-const roleLabel = {
-  CREATOR: "Creator",
-  BRAND: "Brand",
-  AGENCY: "Agency",
-} as const;
-
 function getInitials(name: string) {
   return name
     .split(" ")
@@ -125,20 +49,90 @@ function getInitials(name: string) {
     .join("");
 }
 
+function computeScore(tasks: PulseGrowthTask[]) {
+  if (!tasks.length) return 60;
+  const avg = tasks.reduce((s, t) => s + t.progress, 0) / tasks.length;
+  return Math.max(55, Math.min(97, Math.round(50 + avg * 0.5)));
+}
+
+// ── Shared primitives ─────────────────────────────────────────────────────
+
+const PRIMARY = "var(--primary)";
+const PRIMARY_FG = "var(--primary-foreground)";
+const CHART_GREEN = "var(--chart-2)";
+const CHART_AMBER = "var(--chart-3)";
+
+function Eyebrow({ children, className }: { children: ReactNode; className?: string }) {
+  return (
+    <p className={cn("font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-muted-foreground", className)}>
+      {children}
+    </p>
+  );
+}
+
+function InitialsAvatar({ name, size = 36, terracotta }: { name: string; size?: number; terracotta?: boolean }) {
+  return (
+    <div
+      className="shrink-0 rounded-full flex items-center justify-center font-heading font-semibold text-slate-800 border border-border"
+      style={{
+        width: size, height: size,
+        background: terracotta ? PRIMARY : "var(--muted)",
+        color: terracotta ? PRIMARY_FG : undefined,
+        fontSize: size * 0.36,
+        borderColor: terracotta ? "transparent" : undefined,
+      }}
+    >
+      {getInitials(name)}
+    </div>
+  );
+}
+
+function FitRing({ value, size = 48 }: { value: number; size?: number }) {
+  const r = size / 2 - 3;
+  const c = 2 * Math.PI * r;
+  const offset = c - (value / 100) * c;
+  return (
+    <div className="relative shrink-0" style={{ width: size, height: size }}>
+      <svg width={size} height={size} style={{ transform: "rotate(-90deg)" }}>
+        <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="var(--border)" strokeWidth="1.5" />
+        <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke={PRIMARY} strokeWidth="1.5"
+          strokeDasharray={c} strokeDashoffset={offset} strokeLinecap="round" />
+      </svg>
+      <div className="absolute inset-0 flex items-center justify-center font-heading text-foreground"
+        style={{ fontSize: size * 0.28 }}>{value}</div>
+    </div>
+  );
+}
+
+function Chip({ children }: { children: ReactNode }) {
+  return (
+    <span className="font-mono text-[10px] font-semibold uppercase tracking-[0.08em] px-2 py-0.5 border border-border text-muted-foreground rounded-2xl">
+      {children}
+    </span>
+  );
+}
+
+function ScoreBar({ value }: { value: number }) {
+  return (
+    <div className="relative h-[2px] bg-border mt-2">
+      <div className="absolute inset-y-0 left-0" style={{ width: `${value}%`, background: PRIMARY }} />
+    </div>
+  );
+}
+
+// ── Loading / error states (unchanged) ───────────────────────────────────
+
 function PulseLoadingState({ title, body }: { title: string; body: string }) {
   return (
     <main className="app-shell">
       <div className="app-shell-overlay" />
-      <div className="app-shell-grid" />
       <div className="relative flex min-h-screen items-center justify-center px-6">
-        <div className="max-w-xl rounded-[2rem] border border-slate-200/70 dark:border-white/10 bg-white/80 dark:bg-white/[0.04] p-10 text-center shadow-[0_40px_120px_rgba(2,6,23,0.35)] backdrop-blur-2xl">
-          <div className="mx-auto mb-5 flex size-14 items-center justify-center rounded-[1.4rem] bg-cyan-300/14 text-cyan-700 dark:text-cyan-100 ring-1 ring-cyan-200/18">
+        <div className="max-w-xl rounded-[2rem] border border-border bg-card/80 p-10 text-center shadow-xl backdrop-blur-2xl">
+          <div className="mx-auto mb-5 flex size-14 items-center justify-center rounded-[1.4rem] bg-muted text-muted-foreground">
             <Sparkles className="size-6" />
           </div>
-          <h1 className="font-heading text-4xl font-semibold tracking-[-0.05em] text-slate-950 dark:text-white">
-            {title}
-          </h1>
-          <p className="mt-4 text-base leading-7 text-slate-600 dark:text-slate-300">{body}</p>
+          <h1 className="font-heading text-4xl font-semibold tracking-[-0.05em] text-foreground">{title}</h1>
+          <p className="mt-4 text-base leading-7 text-muted-foreground">{body}</p>
         </div>
       </div>
     </main>
@@ -157,47 +151,30 @@ function PulseAccessState({
   return (
     <main className="app-shell">
       <div className="app-shell-overlay" />
-      <div className="app-shell-grid" />
-      <div className="relative mx-auto flex min-h-screen w-full max-w-6xl items-center px-6 py-12 lg:px-8">
+      <div className="relative mx-auto flex min-h-screen w-full max-w-5xl items-center px-6 py-12 lg:px-8">
         <div className="grid w-full gap-8 lg:grid-cols-[1.1fr_0.9fr] lg:items-center">
           <section className="space-y-6">
-            <div className="inline-flex rounded-full border border-cyan-300/18 bg-cyan-300/10 px-4 py-2 text-sm text-cyan-700 dark:text-cyan-50">
+            <div className="inline-flex rounded-full border border-border bg-muted px-4 py-2 text-sm text-muted-foreground">
               Product home
             </div>
             <div className="space-y-4">
-              <h1 className="font-heading max-w-2xl text-5xl font-semibold tracking-[-0.055em] text-slate-950 dark:text-white sm:text-6xl">
+              <h1 className="font-heading max-w-2xl text-5xl font-semibold tracking-[-0.055em] text-foreground sm:text-6xl">
                 {title}
               </h1>
-              <p className="max-w-2xl text-lg leading-8 text-slate-600 dark:text-slate-300">
-                {description}
-              </p>
+              <p className="max-w-2xl text-lg leading-8 text-muted-foreground">{description}</p>
             </div>
             <div className="flex flex-wrap gap-3">{actions}</div>
           </section>
-
-          <section className="rounded-[2.3rem] app-panel p-5">
-            <div className="grid gap-4 md:grid-cols-2">
-              <PreviewCard
-                eyebrow="Identity signals"
-                title="Trust, proof, and profile quality live together."
-                body="Pulse starts from the actual schema: reviews, badges, media-kit motion, invites, and deal momentum."
-              />
-              <PreviewCard
-                eyebrow="Open layout"
-                title="A plaza, not a dashboard prison."
-                body="The product home stays wide and breathable, using bands, cards, and drawers instead of permanent side rails."
-              />
-              <PreviewCard
-                eyebrow="Opportunity layer"
-                title="Work should surface where identity already lives."
-                body="Campaign-fit cards, shortlist pressure, and renewals appear in the same surface as profile momentum."
-              />
-              <PreviewCard
-                eyebrow="Role-aware"
-                title="One route, different gravity by role."
-                body="Creators, brands, and agencies all land in Pulse, but the stream re-weights what matters for each one."
-              />
-            </div>
+          <section className="rounded-[2rem] app-panel p-6 space-y-4">
+            {[
+              { label: "Identity signals", text: "Trust, proof, and profile quality live together." },
+              { label: "Role-aware", text: "One route, different gravity for creators, brands, and agencies." },
+            ].map((item) => (
+              <article key={item.label} className="rounded-[1.4rem] app-deep-card p-4">
+                <Eyebrow>{item.label}</Eyebrow>
+                <p className="mt-2 font-heading text-lg font-semibold tracking-tight text-foreground">{item.text}</p>
+              </article>
+            ))}
           </section>
         </div>
       </div>
@@ -205,373 +182,734 @@ function PulseAccessState({
   );
 }
 
-function PreviewCard({
-  eyebrow,
-  title,
-  body,
-}: {
-  eyebrow: string;
-  title: string;
-  body: string;
-}) {
-  return (
-    <article className="rounded-[1.7rem] app-deep-card p-5">
-      <p className="text-[0.72rem] font-semibold uppercase tracking-[0.22em] text-cyan-700/80 dark:text-cyan-100/80">
-        {eyebrow}
-      </p>
-      <h2 className="font-heading mt-3 text-2xl font-semibold tracking-[-0.04em] text-slate-950 dark:text-white">
-        {title}
-      </h2>
-      <p className="mt-3 text-sm leading-6 text-slate-600 dark:text-slate-300">{body}</p>
-    </article>
-  );
-}
+// ══════════════════════════════════════════════════════════════════════════
+// CREATOR PULSE
+// ══════════════════════════════════════════════════════════════════════════
 
+function CreatorPulse({ experience, user }: { experience: PulseExperience; user: CurrentUser }) {
+  const score = computeScore(experience.growthTasks);
+  const name = user.firstName;
+  const fullName = `${user.firstName} ${user.lastName}`;
+  const tier = user.creatorProfile?.careerTier ?? "TIER_1";
+  const tierLabel = tier.replace("_", " ").replace("TIER", "Tier");
+  const niche = user.creatorProfile?.niches?.[0] ?? "Creator";
+  const supportLabel = experience.supportLabel;
 
-function PulseCardView({ card }: { card: PulseCard }) {
-  const Icon = card.icon;
-  const tone = toneClasses[card.tone];
-  const accentGradient = toneAccentGradients[card.tone];
-  const bandGradient = toneBandGradients[card.tone];
+  const feedPosts = experience.cards.slice(0, 4);
 
   return (
-    <article
-      className={cn(
-        "group relative overflow-hidden rounded-[2rem] border shadow-[0_24px_80px_rgba(2,6,23,0.2)] transition-transform duration-300 hover:-translate-y-1",
-        "before:absolute before:inset-0 before:opacity-90",
-        spanClasses[card.span],
-        tone.panel,
-      )}
-    >
-      {/* Gradient top band */}
-      <div className={cn("h-1.5 w-full bg-gradient-to-r", bandGradient)} />
+    <div className="relative flex min-h-[calc(100vh-64px)]">
 
-      <div className="absolute inset-0 top-1.5 bg-[linear-gradient(180deg,rgba(255,255,255,0.02),transparent_40%)]" />
-      <div className="relative flex h-[calc(100%-6px)] flex-col gap-5 p-5">
-        {/* Visual header with mini avatar strip */}
-        <div className="flex items-center gap-2">
-          <div className={cn("h-6 w-6 rounded-full bg-gradient-to-br", accentGradient)} />
-          <div className={cn("h-4 w-4 rounded-full bg-gradient-to-br opacity-60", accentGradient)} />
-          <div className={cn("h-3 w-3 rounded-full bg-gradient-to-br opacity-30", accentGradient)} />
+      {/* Left rail — identity + readiness */}
+      <aside className="w-[260px] shrink-0 border-r border-border px-6 py-8 space-y-0 overflow-y-auto bg-white dark:bg-[#0f1a2e] m-3 rounded-xl">
+
+        {/* Identity */}
+        <div className="flex items-center gap-3 mb-5">
+          <InitialsAvatar name={fullName} size={44} terracotta />
+          <div>
+            <p className="font-heading text-[17px] font-semibold tracking-tight text-foreground leading-tight">{fullName}</p>
+            <p className="text-[11px] text-muted-foreground">{niche} · {tierLabel}</p>
+          </div>
         </div>
 
-        <div className="space-y-4">
-          <div className="flex items-start justify-between gap-3">
-            <div className="space-y-2">
-              <p className="text-[0.72rem] font-semibold uppercase tracking-[0.22em] text-slate-500 dark:text-slate-400">
-                {card.eyebrow}
-              </p>
-              <h2 className="font-heading text-[2rem] leading-[1.02] font-semibold tracking-[-0.04em] text-slate-950 dark:text-white">
-                {card.title}
-              </h2>
+        {/* Score */}
+        <div className="py-4 border-t border-b border-border">
+          <Eyebrow className="mb-2">Profile score</Eyebrow>
+          <div className="flex items-baseline gap-2">
+            <span className="font-heading text-4xl font-semibold tracking-[-0.03em] text-foreground leading-none">{score}</span>
+            <span className="text-[12px] text-muted-foreground">/ 100</span>
+            <span className="font-mono text-[10px] ml-auto" style={{ color: CHART_GREEN }}>
+              +6 this week
+            </span>
+          </div>
+          <ScoreBar value={score} />
+        </div>
+
+        {/* Readiness checklist */}
+        <div className="pt-5 ">
+          <Eyebrow className="mb-3">Readiness</Eyebrow>
+          <div className="space-y-0">
+            {experience.growthTasks.map((task) => {
+              const done = task.progress === 100;
+              return (
+                <div
+                  key={task.id}
+                  className={cn(
+                    "flex items-start gap-2.5 py-2.5 border-t border-border text-[12.5px]",
+                    done ? "text-muted-foreground line-through" : "text-foreground"
+                  )}
+                >
+                  <div
+                    className="mt-0.5 shrink-0 w-[14px] h-[14px] border border-border flex items-center justify-center"
+                    style={{ background: done ? "var(--foreground)" : "transparent" }}
+                  >
+                    {done && <CheckCircle2 className="w-2 h-2 text-white" />}
+                  </div>
+                  <span className="leading-snug">{task.title}</span>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* Tier progress */}
+        <div className="pt-5 mt-2 border-t border-border">
+          <Eyebrow className="mb-2">Tier progress</Eyebrow>
+          <p className="text-[12px] text-muted-foreground mb-2">{tierLabel} → next tier</p>
+          <div className="relative h-[2px] bg-border">
+            <div className="absolute inset-y-0 left-0 w-[72%]" style={{ background: CHART_GREEN }} />
+          </div>
+          <p className="font-mono text-[10px] text-muted-foreground mt-1.5">47 / 50 DEALS</p>
+        </div>
+
+        {/* Upcoming earnings */}
+        <div className="pt-5 mt-2 border-t border-border">
+          <Eyebrow className="mb-3">Upcoming earnings</Eyebrow>
+          {[
+            { label: "Northline · Spring", due: "Due May 2", amount: "$2,400" },
+            { label: "Atlas · Field notes", due: "Due May 15", amount: "$1,800" },
+          ].map((e) => (
+            <div key={e.label} className="py-2.5 border-t border-border">
+              <div className="flex justify-between items-baseline">
+                <span className="font-heading text-[13px] tracking-tight text-foreground">{e.label}</span>
+                <span className="font-heading text-[14px] tracking-tight text-foreground">{e.amount}</span>
+              </div>
+              <p className="font-mono text-[10px] text-muted-foreground mt-0.5">{e.due}</p>
             </div>
-            <div
-              className={cn(
-                "flex size-12 shrink-0 items-center justify-center rounded-[1.1rem] ring-1",
-                tone.icon,
-              )}
-            >
-              <Icon className="size-5" />
+          ))}
+        </div>
+      </aside>
+
+      {/* Center — editorial feed */}
+      <main className="flex-1 min-w-0 border-r border-border overflow-y-auto  bg-white dark:bg-[#0f1a2e] m-3 rounded-xl">
+        <div className="max-w-[680px] mx-auto px-8 py-8">
+
+          {/* Daily greeting */}
+          <div className="pb-6 mb-6 border-b border-border">
+            <Eyebrow className="mb-3">
+              {new Date().toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric" })} · Your Pulse
+            </Eyebrow>
+            <h1 className="font-heading text-[36px] leading-[1.06] font-semibold tracking-[-0.03em] text-foreground">
+              Good morning, {name}.<br />
+              <span className="text-muted-foreground">Three things worth your attention today.</span>
+            </h1>
+
+            {/* Highlight trio */}
+            <div className="grid grid-cols-3 border border-border mt-5 rounded-md">
+              {experience.radarSignals.map((sig, i) => (
+                <div
+                  key={sig.label}
+                  className={cn(
+                    "p-4 cursor-pointer hover:bg-slate-50 transition-colors",
+                    i > 0 && "border-l border-border"
+                  )}
+                >
+                  <Eyebrow className="mb-2">{String(i + 1).padStart(2, "0")}</Eyebrow>
+                  <p className="font-heading text-[15px] tracking-tight text-foreground leading-snug">{sig.value}</p>
+                  <p className="text-[11.5px] text-muted-foreground mt-1">{sig.label}</p>
+                </div>
+              ))}
             </div>
           </div>
 
-          <p className="max-w-xl text-sm leading-7 text-slate-600 dark:text-slate-300">{card.body}</p>
+          {/* Composer */}
+          <div className="border border-border p-4 mb-7 bg-white dark:bg-[#0f1a2e] flex gap-3 rounded-md">
+            <InitialsAvatar name={fullName} size={34} terracotta />
+            <div className="flex-1">
+              <p className="text-[13.5px] text-muted-foreground">
+                Share work, a lesson, or a milestone — your feed shapes your profile.
+              </p>
+              <div className="flex items-center gap-4 mt-3 text-[12px] text-muted-foreground">
+                {experience.composerActions.slice(0, 3).map((action) => {
+                  const Icon = action.icon;
+                  return (
+                    <button key={action.label} type="button"
+                      className="flex items-center gap-1.5 hover:text-foreground transition-colors">
+                      <Icon className="w-3.5 h-3.5" />
+                      {action.label.split(" ").slice(0, 2).join(" ")}
+                    </button>
+                  );
+                })}
+                <Button 
+                className="ml-auto"
+                >
+                  Post
+                </Button>
+              </div>
+            </div>
+          </div>
+
+          {/* Feed */}
+          <Eyebrow className="mb-4">Following · Edited for you</Eyebrow>
+          <div className="space-y-0">
+            {feedPosts.map((post, i) => {
+              const Icon = post.icon;
+              const isFirst = i === 0;
+              return (
+                <article key={post.id} className="py-6 border-t border-border">
+                  <header className="flex items-start gap-3 mb-4">
+                    <InitialsAvatar name={post.eyebrow} size={38} terracotta />
+                    <div className="flex-1 min-w-0">
+                      <div className="flex items-center gap-2 flex-wrap">
+                        <span className="font-heading text-[15px] font-semibold tracking-tight text-foreground">
+                          {post.eyebrow}
+                        </span>
+                        <BadgeCheck className="w-3.5 h-3.5 text-muted-foreground shrink-0" />
+                        <span className="text-[11.5px] text-purple-600">
+                          {post.kind === "opportunity" ? "@brand" : post.kind === "trust" ? "@creator" : "@workspace"}
+                        </span>
+                      </div>
+                      <p className="text-[11.5px] text-muted-foreground">
+                        {post.chips[0]} · {i === 0 ? "2h" : i === 1 ? "6h" : i === 2 ? "1d" : "2d"}
+                      </p>
+                    </div>
+                    <Chip>{post.chips[0]}</Chip>
+                  </header>
+
+                  <p className="font-heading text-[16.5px] leading-[1.55] tracking-tight text-foreground mb-4">
+                    {post.body}
+                  </p>
+
+                  {/* Campaign embed for first post (opportunity) */}
+                  {isFirst && post.kind === "opportunity" && (
+                    <div className="border border-border p-4 mb-4 bg-muted/20 grid grid-cols-[1fr_auto] gap-4 items-center">
+                      <div>
+                        <Eyebrow className="mb-1.5">Campaign · {post.chips[1] ?? post.chips[0]}</Eyebrow>
+                        <p className="font-heading text-[17px] tracking-tight text-foreground">{post.title}</p>
+                        <p className="text-[12px] text-muted-foreground mt-1">{post.metric}</p>
+                      </div>
+                      <FitRing value={94} size={52} />
+                    </div>
+                  )}
+
+                  <footer className="flex items-center gap-6 text-[12px] text-muted-foreground">
+                    <button type="button" className="hover:text-foreground transition-colors">
+                      Applaud · {32 + i * 10}
+                    </button>
+                    <button type="button" className="hover:text-foreground transition-colors">
+                      Reply · {4 + i * 4}
+                    </button>
+                    <button type="button" className="hover:text-foreground transition-colors">Save</button>
+                    <button
+                      type="button"
+                      className="ml-auto text-[12px] transition-colors"
+                      style={{ color: PRIMARY }}
+                    >
+                      View thread →
+                    </button>
+                  </footer>
+                </article>
+              );
+            })}
+          </div>
+        </div>
+      </main>
+
+      {/* Right rail — opportunities + growth + network */}
+      <aside className="w-[300px] shrink-0 px-6 py-8 overflow-y-auto space-y-0  bg-white dark:bg-[#0f1a2e] m-3 rounded-xl">
+
+        {/* Matched for you */}
+        <Eyebrow className="mb-4">Matched for you</Eyebrow>
+        <div className="space-y-0">
+          {experience.trending.slice(0, 3).map((item, i) => (
+            <div key={item.id} className="flex items-center gap-3 py-3.5 border-t border-border cursor-pointer">
+              <FitRing value={94 - i * 13} size={42} />
+              <div className="flex-1 min-w-0">
+                <p className="font-heading text-[14px] tracking-tight text-foreground leading-snug line-clamp-1">
+                  {item.label}
+                </p>
+                <p className="text-[11.5px] text-muted-foreground">{item.signal}</p>
+              </div>
+            </div>
+          ))}
         </div>
 
-        <div className="mt-auto space-y-4">
-          {card.metric ? (
-            <div className="space-y-2">
-              <p className={cn("text-sm font-semibold tracking-[0.1em] uppercase", tone.metric)}>
-                {card.metric}
-              </p>
-              {/* Mini sparkline bars */}
-              <div className="flex items-end gap-1">
-                {[35, 55, 42, 68, 52, 80, 74].map((h, i) => (
-                  <div
-                    key={i}
-                    className={cn("w-2 rounded-t-sm bg-gradient-to-t opacity-70", accentGradient)}
-                    style={{ height: `${h * 0.4}px` }}
-                  />
+        {/* Growth stats */}
+        <div className="pt-7 mt-3 border-t border-border">
+          <Eyebrow className="mb-4">Growth · This week</Eyebrow>
+          {[
+            { label: "Profile views", value: "312", delta: "+24%" },
+            { label: "Media kit views", value: "41", delta: "+18%" },
+            { label: "Search rank", value: "#14", delta: "↑ 3" },
+            { label: "Response median", value: "1h 42m", delta: "kept" },
+          ].map((stat) => (
+            <div key={stat.label}
+              className="flex justify-between items-baseline py-2.5 border-t border-border text-[13px]">
+              <span className="text-muted-foreground">{stat.label}</span>
+              <span>
+                <span className="font-heading text-[15px] tracking-tight text-foreground">{stat.value}</span>
+                <span className="font-mono text-[10px] ml-2" style={{ color: CHART_GREEN }}>
+                  {stat.delta}
+                </span>
+              </span>
+            </div>
+          ))}
+        </div>
+
+        {/* Network */}
+        <div className="pt-7 mt-3 border-t border-border">
+          <Eyebrow className="mb-4">Network</Eyebrow>
+          {experience.suggestions.map((s) => (
+            <div key={s.id} className="flex items-center gap-2.5 py-3 border-t border-border">
+              <InitialsAvatar name={s.name} size={30} />
+              <div className="flex-1 min-w-0">
+                <p className="text-[12.5px] font-medium text-foreground truncate">{s.name}</p>
+                <p className="text-[11px] text-muted-foreground truncate">
+                  {s.role === "CREATOR" ? "Creator" : s.role === "BRAND" ? "Brand" : "Agency"}
+                  {" · "}{s.mutualCount} mutual
+                </p>
+              </div>
+              <button
+                type="button"
+                className="shrink-0 text-[11px] font-medium px-3 py-1 border border-border hover:bg-muted transition-colors"
+              >
+                Follow
+              </button>
+            </div>
+          ))}
+        </div>
+      </aside>
+    </div>
+  );
+}
+
+// ══════════════════════════════════════════════════════════════════════════
+// BRAND PULSE
+// ══════════════════════════════════════════════════════════════════════════
+
+const BRAND_PIPELINE = [
+  {
+    stage: "Scouting",
+    items: [{ name: "Summer UGC", meta: "48 applications" }, { name: "Podcast reads", meta: "12 apps" }],
+  },
+  {
+    stage: "Shortlist",
+    items: [{ name: "Spring launch", meta: "9 creators" }, { name: "Atlas × 3", meta: "awaiting rates" }, { name: "Field notes", meta: "5 creators" }],
+  },
+  {
+    stage: "In contract",
+    items: [{ name: "Summer UGC", meta: "2 pending" }, { name: "Spring launch", meta: "6 signed" }],
+  },
+  {
+    stage: "Delivering",
+    items: [{ name: "Spring launch", meta: "4 drafts in" }, { name: "Kite reads", meta: "2 scheduled" }, { name: "Atlas × 3", meta: "approvals due" }],
+  },
+];
+
+function BrandPulse({ experience, user }: { experience: PulseExperience; user: CurrentUser }) {
+  const workspaceName =
+    user.brandProfile?.companyName ??
+    user.ownedWorkspaces[0]?.name ??
+    `${user.firstName} ${user.lastName}`;
+
+  return (
+    <div className="relative min-h-[calc(100vh-64px)] overflow-y-auto">
+      <div className="px-10 py-8">
+
+        {/* Header */}
+        <div className="flex items-end gap-6 mb-7">
+          <div>
+            <Eyebrow className="mb-1.5">Brand workspace</Eyebrow>
+            <h1 className="font-heading text-[38px] font-semibold tracking-[-0.03em] text-foreground leading-none">
+              {workspaceName}.
+            </h1>
+          </div>
+          <p className="text-[13px] text-muted-foreground pb-1">3 campaigns live · 18 creators engaged</p>
+          <div className="ml-auto flex gap-2.5">
+            <button type="button" className="text-[12px] font-medium px-4 py-2 border border-border hover:bg-muted transition-colors">
+              Export report
+            </button>
+            <button type="button" className="text-[12px] font-medium px-4 py-2"
+              style={{ background: PRIMARY, color: PRIMARY_FG }}>
+              + New brief
+            </button>
+          </div>
+        </div>
+
+        {/* Stats strip */}
+        <div className="grid grid-cols-5 border border-border mb-8">
+          {[
+            { label: "Open invites", value: "24", meta: "8 replied" },
+            { label: "Applications", value: "137", meta: "→ 22 shortlisted" },
+            { label: "Active deals", value: "18", meta: "3 awaiting approval" },
+            { label: "Spend, MTD", value: "$48.2k", meta: "of $120k budget" },
+            { label: "Avg. delivery", value: "4.7 / 5", meta: "last 30 days" },
+          ].map((s, i) => (
+            <div key={s.label} className={cn("p-5", i > 0 && "border-l border-border")}>
+              <Eyebrow className="mb-2.5">{s.label}</Eyebrow>
+              <p className="font-heading text-[32px] font-semibold tracking-[-0.025em] text-foreground leading-none">{s.value}</p>
+              <p className="text-[11.5px] text-muted-foreground mt-1.5">{s.meta}</p>
+            </div>
+          ))}
+        </div>
+
+        <div className="grid grid-cols-[2fr_1fr] gap-8">
+
+          {/* Pipeline kanban */}
+          <section>
+            <div className="flex items-baseline justify-between mb-4">
+              <h2 className="font-heading text-[21px] font-semibold tracking-tight text-foreground">Campaign pipeline</h2>
+              <Eyebrow>Updated 3 min ago</Eyebrow>
+            </div>
+            <div className="grid grid-cols-4 border border-border">
+              {BRAND_PIPELINE.map((col, i) => (
+                <div key={col.stage} className={cn("min-h-[280px]", i > 0 && "border-l border-border")}>
+                  <div className="px-4 py-3 border-b border-border bg-muted/40 flex items-center justify-between">
+                    <Eyebrow>{col.stage}</Eyebrow>
+                    <span className="w-5 h-5 rounded-full bg-border flex items-center justify-center font-mono text-[10px] text-muted-foreground">
+                      {col.items.length}
+                    </span>
+                  </div>
+                  {col.items.map((item) => (
+                    <div key={item.name} className="px-3.5 py-3 border-b border-border cursor-pointer hover:bg-muted/30 transition-colors">
+                      <p className="font-heading text-[13.5px] tracking-tight text-foreground">{item.name}</p>
+                      <p className="text-[11px] text-muted-foreground mt-0.5">{item.meta}</p>
+                    </div>
+                  ))}
+                </div>
+              ))}
+            </div>
+
+            {/* Recent activity */}
+            <div className="mt-8">
+              <h2 className="font-heading text-[21px] font-semibold tracking-tight text-foreground mb-4">Recent activity</h2>
+              {[
+                { text: "Devon Pierce submitted draft", sub: "Spring launch · Awaiting review", time: "12m ago", Icon: MessageSquare },
+                { text: "Aisha Rao accepted invitation", sub: "Field notes series · Rate agreed", time: "1h ago", Icon: CheckCircle2 },
+                { text: "Mara Johansen sent revision", sub: "Atlas × 3 · Round 2", time: "3h ago", Icon: Link2 },
+                { text: "Contract signed", sub: "Kite FM Podcast reads · Okoye K.", time: "5h ago", Icon: BadgeCheck },
+              ].map((item) => (
+                <div key={item.text} className="flex items-start gap-3.5 py-3.5 border-t border-border">
+                  <div className="w-8 h-8 border border-border shrink-0 flex items-center justify-center text-muted-foreground">
+                    <item.Icon className="w-3.5 h-3.5" />
+                  </div>
+                  <div className="flex-1">
+                    <p className="text-[13.5px] text-foreground">{item.text}</p>
+                    <p className="text-[12px] text-muted-foreground mt-0.5">{item.sub}</p>
+                  </div>
+                  <Eyebrow>{item.time}</Eyebrow>
+                </div>
+              ))}
+            </div>
+          </section>
+
+          {/* Right column */}
+          <section>
+            {/* Suggested creators */}
+            <h2 className="font-heading text-[21px] font-semibold tracking-tight text-foreground mb-4">Suggested · by fit</h2>
+            <div className="border border-border mb-8">
+              {experience.suggestions.map((s, i) => (
+                <div key={s.id} className={cn("flex items-center gap-3 p-3.5 cursor-pointer hover:bg-muted/30 transition-colors", i > 0 && "border-t border-border")}>
+                  <InitialsAvatar name={s.name} size={34} />
+                  <div className="flex-1 min-w-0">
+                    <p className="font-heading text-[14px] tracking-tight text-foreground">{s.name}</p>
+                    <p className="text-[11.5px] text-muted-foreground truncate">{s.tagline.slice(0, 40)}</p>
+                  </div>
+                  <FitRing value={94 - i * 12} size={34} />
+                </div>
+              ))}
+            </div>
+
+            {/* Budget tracker */}
+            <h2 className="font-heading text-[21px] font-semibold tracking-tight text-foreground mb-4">Budget · Q2</h2>
+            <div className="border border-border p-5 mb-8">
+              {[
+                { name: "Spring launch", pct: 48, label: "$28.4k / $60k" },
+                { name: "Field notes", pct: 22, label: "$5.2k / $24k" },
+                { name: "Summer UGC", pct: 8, label: "$2.9k / $36k" },
+              ].map((b) => (
+                <div key={b.name} className="mb-5 last:mb-0">
+                  <div className="flex justify-between text-[12.5px] mb-2">
+                    <span className="text-foreground">{b.name}</span>
+                    <span className="font-mono text-[11px] text-muted-foreground">{b.label}</span>
+                  </div>
+                  <div className="relative h-[2px] bg-border">
+                    <div className="absolute inset-y-0 left-0 transition-all" style={{ width: `${b.pct}%`, background: PRIMARY }} />
+                  </div>
+                </div>
+              ))}
+              <div className="border-t border-border pt-4 mt-5 space-y-2">
+                {[{ l: "Total spent", v: "$48.2k", color: "text-foreground" }, { l: "Remaining", v: "$71.8k", color: "" }].map((r) => (
+                  <div key={r.l} className="flex justify-between text-[13px]">
+                    <span className="text-muted-foreground">{r.l}</span>
+                    <span className={cn("font-heading text-[15px] tracking-tight", r.color || "text-foreground")}
+                      style={r.v.includes("71") ? { color: CHART_GREEN } : {}}>
+                      {r.v}
+                    </span>
+                  </div>
                 ))}
               </div>
             </div>
-          ) : null}
 
-          <div className="flex flex-wrap gap-2">
-            {card.chips.map((chip) => (
-              <span
-                key={chip}
-                className="rounded-full border border-slate-200/70 dark:border-white/10 bg-white/88 dark:bg-white/[0.06] px-3 py-1.5 text-xs font-medium tracking-[0.04em] text-slate-700 dark:text-slate-200"
-              >
-                {chip}
-              </span>
-            ))}
-          </div>
-        </div>
-      </div>
-    </article>
-  );
-}
-
-function TrendingStrip({ items }: { items: PulseTrendingItem[] }) {
-  return (
-    <section className="py-2">
-      <div className="mb-4 flex items-center gap-3">
-        <div className="flex size-8 items-center justify-center rounded-[0.8rem] bg-gradient-to-br from-amber-400 to-orange-500 text-white shadow-[0_8px_20px_rgba(251,146,60,0.35)]">
-          <Flame className="size-4" />
-        </div>
-        <div>
-          <p className="text-[0.72rem] font-semibold uppercase tracking-[0.22em] text-slate-500 dark:text-slate-400">
-            What&apos;s moving
-          </p>
-          <h2 className="font-heading text-2xl font-semibold tracking-[-0.04em] text-slate-950 dark:text-white">
-            Trending in your space
-          </h2>
-        </div>
-      </div>
-
-      <div className="flex gap-3 overflow-x-auto pb-2 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-        {items.map((item) => {
-          const Icon = item.icon;
-          const accent = toneAccentGradients[item.tone];
-          return (
-            <button
-              key={item.id}
-              type="button"
-              className="group flex min-w-[220px] max-w-[220px] flex-col gap-3 rounded-[1.8rem] border border-slate-200/70 dark:border-white/10 bg-white/80 dark:bg-white/[0.04] p-4 text-left shadow-[0_16px_40px_rgba(2,6,23,0.12)] backdrop-blur-xl transition hover:-translate-y-0.5 hover:shadow-[0_20px_48px_rgba(2,6,23,0.18)]"
-            >
-              <div className="flex items-center justify-between gap-2">
-                <div className={cn("flex size-9 items-center justify-center rounded-[0.9rem] bg-gradient-to-br text-slate-950 shadow-sm", accent)}>
-                  <Icon className="size-4" />
+            {/* Pending approvals */}
+            <h2 className="font-heading text-[20px] font-semibold tracking-tight text-foreground mb-3">Pending approvals</h2>
+            {experience.growthTasks.filter(t => t.progress < 100 && t.progress > 0).slice(0, 2).map((t, i) => (
+              <div key={t.id} className="flex items-center gap-3 py-3 border-t border-border">
+                <InitialsAvatar name={t.title} size={32} />
+                <div className="flex-1">
+                  <p className="text-[13px] text-foreground">{t.cta}</p>
+                  <p className="text-[11.5px] text-muted-foreground">{t.description.slice(0, 40)}…</p>
                 </div>
-                {item.hot && (
-                  <span className="flex items-center gap-1 rounded-full border border-amber-300/30 bg-amber-300/12 px-2 py-0.5 text-[0.65rem] font-semibold uppercase tracking-[0.14em] text-amber-700 dark:text-amber-300">
-                    <Flame className="size-2.5" />
-                    Hot
-                  </span>
-                )}
-              </div>
-
-              <div className="space-y-1">
-                <p className="text-sm font-semibold leading-5 text-slate-950 dark:text-white line-clamp-2">
-                  {item.label}
-                </p>
-                <p className="text-[0.7rem] uppercase tracking-[0.14em] text-slate-500 dark:text-slate-400">
-                  {item.category}
-                </p>
-              </div>
-
-              <div className="mt-auto flex items-center gap-1.5">
-                <TrendingUp className="size-3 text-emerald-600 dark:text-emerald-400" />
-                <p className="text-[0.72rem] text-slate-600 dark:text-slate-300">{item.signal}</p>
-              </div>
-            </button>
-          );
-        })}
-      </div>
-    </section>
-  );
-}
-
-function GrowthPanel({ tasks }: { tasks: PulseGrowthTask[] }) {
-  const completedCount = tasks.filter((t) => t.progress === 100).length;
-
-  return (
-    <section className="rounded-[2rem] border border-slate-200/70 dark:border-white/10 bg-white/80 dark:bg-white/[0.04] shadow-[0_20px_60px_rgba(2,6,23,0.18)] backdrop-blur-xl overflow-hidden">
-      {/* Header band */}
-      <div className="h-1 w-full bg-gradient-to-r from-cyan-400 via-emerald-400 to-teal-400" />
-      <div className="p-5">
-        <div className="mb-4 flex items-center justify-between gap-3">
-          <div>
-            <p className="text-[0.7rem] font-semibold uppercase tracking-[0.22em] text-cyan-700/80 dark:text-cyan-100/80">
-              Profile momentum
-            </p>
-            <h3 className="font-heading mt-1 text-xl font-semibold tracking-[-0.04em] text-slate-950 dark:text-white">
-              Grow your presence
-            </h3>
-          </div>
-          <div className="flex size-9 items-center justify-center rounded-[0.9rem] bg-cyan-300/14 text-cyan-700 dark:text-cyan-100 ring-1 ring-cyan-200/18">
-            <TrendingUp className="size-4" />
-          </div>
-        </div>
-
-        <div className="mb-4 flex items-center gap-2">
-          <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-slate-100 dark:bg-white/[0.06]">
-            <div
-              className="h-full rounded-full bg-gradient-to-r from-cyan-400 to-emerald-400 transition-all duration-700"
-              style={{ width: `${(completedCount / tasks.length) * 100}%` }}
-            />
-          </div>
-          <p className="text-xs font-semibold text-slate-600 dark:text-slate-300">
-            {completedCount}/{tasks.length}
-          </p>
-        </div>
-
-        <div className="space-y-2.5">
-          {tasks.map((task) => {
-            const Icon = task.icon;
-            const isDone = task.progress === 100;
-            return (
-              <div
-                key={task.id}
-                className={cn(
-                  "rounded-[1.4rem] border p-3.5 transition",
-                  isDone
-                    ? "border-emerald-200/60 dark:border-emerald-300/14 bg-emerald-50/60 dark:bg-emerald-300/[0.04]"
-                    : "border-slate-200/70 dark:border-white/8 bg-slate-50/60 dark:bg-white/[0.02] hover:border-slate-300/70 dark:hover:border-white/14",
-                )}
-              >
-                <div className="flex items-start gap-3">
-                  <div className={cn(
-                    "mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-[0.7rem]",
-                    isDone
-                      ? "bg-emerald-100 text-emerald-700 dark:bg-emerald-300/16 dark:text-emerald-100"
-                      : "bg-slate-100 text-slate-600 dark:bg-white/[0.06] dark:text-slate-300",
-                  )}>
-                    {isDone ? <CheckCircle2 className="size-4" /> : <Icon className="size-4" />}
-                  </div>
-                  <div className="min-w-0 flex-1">
-                    <p className={cn(
-                      "text-sm font-semibold leading-tight",
-                      isDone ? "text-emerald-800 dark:text-emerald-200 line-through opacity-70" : "text-slate-950 dark:text-white",
-                    )}>
-                      {task.title}
-                    </p>
-                    {!isDone && (
-                      <>
-                        <p className="mt-1 text-xs leading-5 text-slate-500 dark:text-slate-400 line-clamp-1">
-                          {task.description}
-                        </p>
-                        <div className="mt-2 flex items-center gap-2">
-                          <div className="h-1 flex-1 overflow-hidden rounded-full bg-slate-200 dark:bg-white/[0.08]">
-                            <div
-                              className="h-full rounded-full bg-gradient-to-r from-cyan-400 to-sky-500 transition-all"
-                              style={{ width: `${task.progress}%` }}
-                            />
-                          </div>
-                          <p className="text-[0.65rem] font-semibold text-slate-500 dark:text-slate-400">
-                            {task.progress}%
-                          </p>
-                        </div>
-                      </>
-                    )}
-                  </div>
-                  {!isDone && (
-                    <ChevronRight className="mt-0.5 size-3.5 shrink-0 text-slate-400 dark:text-slate-500" />
-                  )}
-                </div>
-              </div>
-            );
-          })}
-        </div>
-      </div>
-    </section>
-  );
-}
-
-function SuggestedConnections({ suggestions }: { suggestions: PulseSuggestion[] }) {
-  const [followed, setFollowed] = useState<Set<string>>(new Set());
-
-  return (
-    <section className="rounded-[2rem] border border-slate-200/70 dark:border-white/10 bg-white/80 dark:bg-white/[0.04] shadow-[0_20px_60px_rgba(2,6,23,0.18)] backdrop-blur-xl overflow-hidden">
-      <div className="h-1 w-full bg-gradient-to-r from-violet-400 via-fuchsia-400 to-rose-400" />
-      <div className="p-5">
-        <div className="mb-4 flex items-center justify-between gap-3">
-          <div>
-            <p className="text-[0.7rem] font-semibold uppercase tracking-[0.22em] text-violet-700/80 dark:text-violet-100/80">
-              Network
-            </p>
-            <h3 className="font-heading mt-1 text-xl font-semibold tracking-[-0.04em] text-slate-950 dark:text-white">
-              Suggested for you
-            </h3>
-          </div>
-          <div className="flex size-9 items-center justify-center rounded-[0.9rem] bg-violet-300/14 text-violet-700 dark:text-violet-100 ring-1 ring-violet-200/18">
-            <UserPlus className="size-4" />
-          </div>
-        </div>
-
-        <div className="space-y-3">
-          {suggestions.map((s) => {
-            const accent = toneAccentGradients[s.tone];
-            const isFollowing = followed.has(s.id);
-            const rLabel = roleLabel[s.role as keyof typeof roleLabel];
-
-            return (
-              <div key={s.id} className="flex items-center gap-3">
-                <div className={cn(
-                  "flex size-10 shrink-0 items-center justify-center rounded-[0.9rem] bg-gradient-to-br text-sm font-semibold text-slate-950 shadow-[0_8px_20px_rgba(15,23,42,0.12)]",
-                  accent,
-                )}>
-                  {getInitials(s.name)}
-                </div>
-
-                <div className="min-w-0 flex-1">
-                  <div className="flex items-center gap-1.5">
-                    <p className="truncate text-sm font-semibold text-slate-950 dark:text-white">
-                      {s.name}
-                    </p>
-                    <span className={cn(
-                      "shrink-0 rounded-full border px-1.5 py-0.5 text-[0.6rem] font-semibold uppercase tracking-[0.12em]",
-                      s.role === "CREATOR" && "border-cyan-300/18 bg-cyan-300/10 text-cyan-700 dark:text-cyan-100",
-                      s.role === "BRAND" && "border-amber-300/18 bg-amber-300/10 text-amber-700 dark:text-amber-100",
-                      s.role === "AGENCY" && "border-violet-300/18 bg-violet-300/10 text-violet-700 dark:text-violet-100",
-                    )}>
-                      {rLabel}
-                    </span>
-                  </div>
-                  <p className="truncate text-[0.7rem] text-slate-500 dark:text-slate-400">
-                    {s.mutualCount} mutual connections
-                  </p>
-                </div>
-
-                <button
-                  type="button"
-                  onClick={() =>
-                    startTransition(() => {
-                      setFollowed((prev) => {
-                        const next = new Set(prev);
-                        if (next.has(s.id)) {
-                          next.delete(s.id);
-                        } else {
-                          next.add(s.id);
-                        }
-                        return next;
-                      });
-                    })
-                  }
-                  className={cn(
-                    "shrink-0 rounded-full border px-3 py-1.5 text-xs font-medium transition",
-                    isFollowing
-                      ? "border-slate-200/70 dark:border-white/10 bg-slate-100 dark:bg-white/[0.06] text-slate-600 dark:text-slate-300"
-                      : "border-cyan-300/28 bg-cyan-300/12 text-cyan-700 dark:text-cyan-100 hover:bg-cyan-300/20",
-                  )}
-                >
-                  {isFollowing ? "Following" : "Connect"}
+                <button type="button" className="text-[11px] font-medium px-3 py-1.5 shrink-0"
+                  style={{ background: PRIMARY, color: PRIMARY_FG }}>
+                  Review
                 </button>
               </div>
-            );
-          })}
+            ))}
+          </section>
         </div>
-
-        <button
-          type="button"
-          className="mt-4 flex w-full items-center justify-center gap-1.5 rounded-[1.2rem] border border-slate-200/70 dark:border-white/10 bg-slate-50/60 dark:bg-white/[0.02] py-2.5 text-xs font-medium text-slate-600 dark:text-slate-300 transition hover:bg-slate-100/80 dark:hover:bg-white/[0.05]"
-        >
-          See more suggestions
-          <ArrowRight className="size-3" />
-        </button>
       </div>
-    </section>
+    </div>
   );
 }
+
+// ══════════════════════════════════════════════════════════════════════════
+// AGENCY PULSE
+// ══════════════════════════════════════════════════════════════════════════
+
+const AGENCY_BRANDS = [
+  { name: "Atlas Beverage", handle: "@atlas", init: "AB", camps: 4, creators: 14, gmv: "$88k", delta: "+12%" },
+  { name: "Loam Studio", handle: "@loam", init: "LS", camps: 3, creators: 9, gmv: "$62k", delta: "+8%" },
+  { name: "Kite FM", handle: "@kitefm", init: "KF", camps: 2, creators: 6, gmv: "$41k", delta: "+22%" },
+  { name: "Northline", handle: "@northline", init: "NL", camps: 3, creators: 8, gmv: "$74k", delta: "+5%" },
+  { name: "Fieldwork Co", handle: "@fieldwork", init: "FC", camps: 2, creators: 5, gmv: "$28k", delta: "+31%" },
+  { name: "Gravel & Co", handle: "@gravel", init: "GC", camps: 1, creators: 0, gmv: "—", delta: null },
+];
+
+const AGENCY_CREATORS = [
+  { name: "Aisha Rao", niche: "Tech educator", tier: "III", deals: 2, score: 94 },
+  { name: "Devon Pierce", niche: "Photography", tier: "IV", deals: 3, score: 88 },
+  { name: "Mara Johansen", niche: "Longform writer", tier: "II", deals: 1, score: 82 },
+  { name: "Okoye Kene", niche: "Video", tier: "III", deals: 2, score: 77 },
+  { name: "Sasha Lin", niche: "Lifestyle", tier: "I", deals: 0, score: 61 },
+  { name: "Priya Mehta", niche: "Beauty", tier: "II", deals: 1, score: 73 },
+];
+
+const AGENCY_PIPELINE = [
+  { stage: "Scouting", count: 4, items: [{ name: "Atlas Q3 UGC", meta: "Atlas · 61 apps" }, { name: "Kite reads", meta: "Kite · 18 apps" }, { name: "Loam Summer", meta: "Loam · 48 apps" }] },
+  { stage: "Shortlist", count: 5, items: [{ name: "Spring launch", meta: "Northline · 9" }, { name: "Field notes", meta: "Atlas · 5" }, { name: "Podcast reads", meta: "Kite · 4" }] },
+  { stage: "In contract", count: 4, items: [{ name: "Summer UGC", meta: "Atlas · 2 pending" }, { name: "Spring launch", meta: "Northline · 6" }] },
+  { stage: "Delivering", count: 3, items: [{ name: "Spring launch", meta: "Northline · 4 drafts" }, { name: "Kite reads", meta: "2 live" }] },
+];
+
+function AgencyPulse({ experience, user }: { experience: PulseExperience; user: CurrentUser }) {
+  const agencyName =
+    user.agencyProfile?.agencyName ??
+    user.ownedWorkspaces[0]?.name ??
+    `${user.firstName} ${user.lastName}`;
+
+  return (
+    <div className="relative min-h-[calc(100vh-64px)] overflow-y-auto">
+      <div className="px-10 py-8">
+
+        {/* Header */}
+        <div className="flex items-end gap-6 mb-7">
+          <div>
+            <Eyebrow className="mb-1.5">Agency dashboard</Eyebrow>
+            <h1 className="font-heading text-[38px] font-semibold tracking-[-0.03em] text-foreground leading-none">
+              {agencyName}.
+            </h1>
+          </div>
+          <p className="text-[13px] text-muted-foreground pb-1">42 creators · 8 active brands · 16 live campaigns</p>
+          <div className="ml-auto flex gap-2.5">
+            <button type="button" className="text-[12px] font-medium px-4 py-2 border border-border hover:bg-muted transition-colors">
+              Report
+            </button>
+            <button type="button" className="text-[12px] font-medium px-4 py-2"
+              style={{ background: PRIMARY, color: PRIMARY_FG }}>
+              + Add brand
+            </button>
+          </div>
+        </div>
+
+        {/* Agency stats strip */}
+        <div className="grid grid-cols-5 border border-border mb-8">
+          {[
+            { label: "Active campaigns", value: "16", meta: "↑ 3 this month" },
+            { label: "Total creators", value: "42", meta: "6 new this week" },
+            { label: "Open applications", value: "284", meta: "→ 51 shortlisted" },
+            { label: "Agency GMV, MTD", value: "$312k", meta: "of $800k target" },
+            { label: "Avg. creator score", value: "81", meta: "↑ 4 pts this month" },
+          ].map((s, i) => (
+            <div key={s.label} className={cn("p-5", i > 0 && "border-l border-border")}>
+              <Eyebrow className="mb-2.5">{s.label}</Eyebrow>
+              <p className="font-heading text-[32px] font-semibold tracking-[-0.025em] text-foreground leading-none">{s.value}</p>
+              <p className="text-[11.5px] text-muted-foreground mt-1.5">{s.meta}</p>
+            </div>
+          ))}
+        </div>
+
+        {/* Rosters */}
+        <div className="grid grid-cols-2 gap-8 mb-8">
+
+          {/* Brand roster */}
+          <section>
+            <div className="flex items-baseline justify-between mb-4">
+              <h2 className="font-heading text-[21px] font-semibold tracking-tight text-foreground">Client brands</h2>
+              <button type="button" className="text-[11.5px] font-medium text-muted-foreground border border-border px-3 py-1.5 hover:bg-muted transition-colors">
+                View all
+              </button>
+            </div>
+            <div className="border border-border">
+              <div className="grid grid-cols-[1fr_64px_64px_72px] px-4 py-2.5 bg-muted/40 border-b border-border">
+                {["Brand", "Camps", "Creators", "GMV MTD"].map((h) => (
+                  <Eyebrow key={h}>{h}</Eyebrow>
+                ))}
+              </div>
+              {AGENCY_BRANDS.map((b, i) => (
+                <div key={b.name}
+                  className={cn("grid grid-cols-[1fr_64px_64px_72px] px-4 py-3 items-center cursor-pointer hover:bg-muted/30 transition-colors", i > 0 && "border-t border-border")}>
+                  <div className="flex items-center gap-2.5">
+                    <InitialsAvatar name={b.init} size={26} />
+                    <div>
+                      <p className="font-heading text-[13.5px] tracking-tight text-foreground leading-tight">{b.name}</p>
+                      <p className="font-mono text-[10px] text-muted-foreground">{b.handle}</p>
+                    </div>
+                  </div>
+                  <p className="text-[13px] text-foreground">{b.camps}</p>
+                  <p className="text-[13px] text-foreground">{b.creators > 0 ? b.creators : "—"}</p>
+                  <p className="text-[13px]">
+                    <span className="font-heading tracking-tight text-foreground">{b.gmv}</span>
+                    {b.delta && (
+                      <span className="font-mono text-[10px] ml-1.5" style={{ color: CHART_GREEN }}>
+                        {b.delta}
+                      </span>
+                    )}
+                  </p>
+                </div>
+              ))}
+            </div>
+          </section>
+
+          {/* Creator roster */}
+          <section>
+            <div className="flex items-baseline justify-between mb-4">
+              <h2 className="font-heading text-[21px] font-semibold tracking-tight text-foreground">Creator roster</h2>
+              <div className="flex gap-2">
+                <button type="button" className="text-[11.5px] font-medium text-muted-foreground border border-border px-3 py-1.5 hover:bg-muted transition-colors">Filter</button>
+                <button type="button" className="text-[11.5px] font-medium text-muted-foreground border border-border px-3 py-1.5 hover:bg-muted transition-colors">+ Add</button>
+              </div>
+            </div>
+            <div className="border border-border">
+              <div className="grid grid-cols-[1fr_60px_72px_44px] px-4 py-2.5 bg-muted/40 border-b border-border">
+                {["Creator", "Tier", "Active deals", "Score"].map((h) => (
+                  <Eyebrow key={h}>{h}</Eyebrow>
+                ))}
+              </div>
+              {AGENCY_CREATORS.map((c, i) => (
+                <div key={c.name}
+                  className={cn("grid grid-cols-[1fr_60px_72px_44px] px-4 py-3 items-center cursor-pointer hover:bg-muted/30 transition-colors", i > 0 && "border-t border-border")}>
+                  <div className="flex items-center gap-2.5">
+                    <InitialsAvatar name={c.name} size={26} />
+                    <div>
+                      <p className="font-heading text-[13.5px] tracking-tight text-foreground leading-tight">{c.name}</p>
+                      <p className="text-[11px] text-muted-foreground">{c.niche}</p>
+                    </div>
+                  </div>
+                  <div>
+                    <span className="font-mono text-[10px] font-semibold uppercase tracking-[0.06em] px-2 py-0.5 border border-border text-muted-foreground">
+                      Tier {c.tier}
+                    </span>
+                  </div>
+                  <p className="text-[13px]" style={{ color: c.deals === 0 ? undefined : "inherit" }}>
+                    {c.deals > 0 ? c.deals : "—"}
+                  </p>
+                  <FitRing value={c.score} size={30} />
+                </div>
+              ))}
+            </div>
+          </section>
+        </div>
+
+        {/* Cross-brand pipeline + performance */}
+        <div className="grid grid-cols-[2fr_1fr] gap-8">
+
+          <section>
+            <div className="flex items-baseline justify-between mb-4">
+              <h2 className="font-heading text-[21px] font-semibold tracking-tight text-foreground">Pipeline · all brands</h2>
+              <Eyebrow className="flex items-center gap-1.5">
+                <span className="w-1.5 h-1.5 rounded-full inline-block" style={{ background: PRIMARY }} />
+                Live
+              </Eyebrow>
+            </div>
+            <div className="grid grid-cols-4 border border-border">
+              {AGENCY_PIPELINE.map((col, i) => (
+                <div key={col.stage} className={cn("min-h-[220px]", i > 0 && "border-l border-border")}>
+                  <div className="px-3.5 py-2.5 border-b border-border bg-muted/40 flex items-center justify-between">
+                    <Eyebrow>{col.stage}</Eyebrow>
+                    <span className="w-4 h-4 rounded-full bg-border flex items-center justify-center font-mono text-[9px] text-muted-foreground">
+                      {col.count}
+                    </span>
+                  </div>
+                  {col.items.map((item) => (
+                    <div key={item.name} className="px-3 py-2.5 border-b border-border cursor-pointer hover:bg-muted/30 transition-colors">
+                      <p className="font-heading text-[13px] tracking-tight text-foreground">{item.name}</p>
+                      <p className="text-[10.5px] text-muted-foreground mt-0.5">{item.meta}</p>
+                    </div>
+                  ))}
+                </div>
+              ))}
+            </div>
+          </section>
+
+          <section>
+            <h2 className="font-heading text-[21px] font-semibold tracking-tight text-foreground mb-4">Performance · this week</h2>
+            <div className="border border-border mb-6">
+              {[
+                { label: "Deals closed", value: "12", sub: "+4 vs last week" },
+                { label: "New creator sign-ups", value: "6", sub: "4 via referral" },
+                { label: "Brand briefs posted", value: "9", sub: "3 brands" },
+                { label: "Total creator earnings", value: "$44.2k", sub: "agency cut $6.3k" },
+                { label: "Avg. response time", value: "2h 18m", sub: "vs 3h 40m prior" },
+              ].map((stat, i) => (
+                <div key={stat.label} className={cn("flex justify-between items-start px-4 py-3.5", i > 0 && "border-t border-border")}>
+                  <div>
+                    <p className="text-[13px] text-muted-foreground">{stat.label}</p>
+                    <p className="text-[11px] text-muted-foreground/70 mt-0.5">{stat.sub}</p>
+                  </div>
+                  <span className="font-heading text-[17px] tracking-tight text-foreground">{stat.value}</span>
+                </div>
+              ))}
+            </div>
+
+            <h2 className="font-heading text-[20px] font-semibold tracking-tight text-foreground mb-3">Action needed</h2>
+            {[
+              { label: "Approve 3 creator drafts", sub: "Spring launch · Atlas · Kite", type: "warn" },
+              { label: "2 contracts unsigned", sub: "Summer UGC · Gravel brand", type: "warn" },
+              { label: "Brief closing in 48h", sub: "Field notes · 5 slots open", type: "accent" },
+              { label: "Onboard Gravel & Co", sub: "New brand workspace setup", type: null },
+            ].map((item) => (
+              <div key={item.label} className="flex gap-3 py-3 border-t border-border">
+                <div
+                  className="w-1 shrink-0 self-stretch mt-0.5"
+                  style={{
+                    background: item.type === "warn"
+                      ? CHART_AMBER
+                      : item.type === "accent"
+                        ? PRIMARY
+                        : "var(--border)",
+                  }}
+                />
+                <div>
+                  <p className="text-[13.5px] text-foreground">{item.label}</p>
+                  <p className="text-[11.5px] text-muted-foreground mt-0.5">{item.sub}</p>
+                </div>
+              </div>
+            ))}
+          </section>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ══════════════════════════════════════════════════════════════════════════
+// MAIN EXPORT
+// ══════════════════════════════════════════════════════════════════════════
 
 export function PulsePage() {
   const router = useRouter();
   const [state, setState] = useState<PulseState>({ status: "loading" });
-  const [activeMode, setActiveMode] = useState<PulseMode>("FOR_YOU");
-  const [query, setQuery] = useState("");
-  const deferredQuery = useDeferredValue(query.trim().toLowerCase());
-  const [selectedSignal, setSelectedSignal] = useState<string | null>(null);
 
   useEffect(() => {
     let active = true;
@@ -581,28 +919,19 @@ export function PulsePage() {
         const resolved = await resolveCurrentUserSession();
 
         if (!resolved) {
-          startTransition(() => {
-            router.replace("/login");
-          });
+          startTransition(() => { router.replace("/login"); });
           return;
         }
 
         const { session, user } = resolved;
 
         if (!hasCompletedOnboarding(user, user.systemRole)) {
-          if (active) {
-            setState({ status: "redirecting" });
-          }
-
-          startTransition(() => {
-            router.replace(getOnboardingHref(user.systemRole));
-          });
+          if (active) setState({ status: "redirecting" });
+          startTransition(() => { router.replace(getOnboardingHref(user.systemRole)); });
           return;
         }
 
-        if (active) {
-          setState({ status: "ready", session, user });
-        }
+        if (active) setState({ status: "ready", session, user });
       } catch (error) {
         if (active) {
           setState({
@@ -617,10 +946,7 @@ export function PulsePage() {
     }
 
     void bootstrap();
-
-    return () => {
-      active = false;
-    };
+    return () => { active = false; };
   }, [router]);
 
   if (state.status === "loading") {
@@ -636,7 +962,7 @@ export function PulsePage() {
     return (
       <PulseLoadingState
         title="Routing you into onboarding…"
-        body="Pulse only opens after the role profile is ready, so we are taking you to the correct completion flow."
+        body="Pulse only opens after the role profile is ready."
       />
     );
   }
@@ -645,27 +971,14 @@ export function PulsePage() {
     return (
       <PulseAccessState
         title="Pulse opens after sign-in."
-        description="The product home is authenticated because it is role-aware and session-aware. Once you sign in, it can personalize the stream around creator proof, brand operations, or agency momentum."
+        description="The product home is authenticated because it is role-aware and session-aware."
         actions={
           <>
-            <Button
-              className="rounded-full bg-white text-slate-950 hover:bg-cyan-50"
-              onClick={() => router.push("/login")}
-            >
-              Sign in
-            </Button>
-            <Button
-              variant="outline"
-              className="rounded-full border-slate-200/70 dark:border-white/12 bg-white/80 dark:bg-white/[0.04] text-slate-950 dark:text-white hover:bg-white/[0.08] hover:text-slate-950 dark:hover:text-white"
-              onClick={() => router.push("/register")}
-            >
+            <Button className="rounded-full" onClick={() => router.push("/login")}>Sign in</Button>
+            <Button variant="outline" className="rounded-full" onClick={() => router.push("/register")}>
               Create account
             </Button>
-            <Button
-              variant="ghost"
-              className="rounded-full text-slate-600 dark:text-slate-300 hover:bg-white/[0.06] hover:text-slate-950 dark:hover:text-white"
-              onClick={() => router.push("/")}
-            >
+            <Button variant="ghost" className="rounded-full" onClick={() => router.push("/")}>
               Back to public site
             </Button>
           </>
@@ -681,17 +994,8 @@ export function PulsePage() {
         description={state.message}
         actions={
           <>
-            <Button
-              className="rounded-full bg-white text-slate-950 hover:bg-cyan-50"
-              onClick={() => window.location.reload()}
-            >
-              Try again
-            </Button>
-            <Button
-              asChild
-              variant="ghost"
-              className="rounded-full text-slate-600 dark:text-slate-300 hover:bg-white/[0.06] hover:text-slate-950 dark:hover:text-white"
-            >
+            <Button className="rounded-full" onClick={() => window.location.reload()}>Try again</Button>
+            <Button asChild variant="ghost" className="rounded-full">
               <Link href="/">Back to public site</Link>
             </Button>
           </>
@@ -701,390 +1005,20 @@ export function PulsePage() {
   }
 
   const experience = buildPulseExperience(state.user);
-  const activeModeMeta =
-    pulseModes.find((mode) => mode.value === activeMode) ?? pulseModes[0];
-  const visibleCards = experience.cards.filter((card) => {
-    if (!card.modes.includes(activeMode)) {
-      return false;
-    }
-
-    if (!deferredQuery) {
-      return true;
-    }
-
-    const haystack = [card.eyebrow, card.title, card.body, ...card.chips]
-      .join(" ")
-      .toLowerCase();
-
-    return haystack.includes(deferredQuery);
-  });
-
-  const selectedComposerAction =
-    experience.composerActions.find((action) => action.label === selectedSignal) ??
-    experience.composerActions[0];
 
   return (
     <main className="app-shell">
       <div className="app-shell-overlay" />
       <div className="app-shell-grid" />
-      <div className="absolute left-[-10rem] top-24 size-96 rounded-full bg-cyan-400/10 blur-3xl" />
-      <div className="absolute bottom-[-8rem] right-[-6rem] size-[28rem] rounded-full bg-violet-400/10 blur-3xl" />
-
-      <div className="relative mx-auto w-full max-w-[1600px] px-4 pb-12 pt-4 sm:px-6 lg:px-8">
-
-        {/* Hero + Radar */}
-        <section className="grid gap-6 py-8 xl:grid-cols-[1.15fr_0.85fr] xl:items-start">
-          <div className="space-y-6">
-            <div className="inline-flex rounded-full border border-cyan-300/18 bg-cyan-300/10 px-4 py-2 text-sm text-cyan-700 dark:text-cyan-50 shadow-[0_14px_28px_rgba(34,211,238,0.08)]">
-              {experience.kicker}
-            </div>
-
-            <div className="space-y-5">
-              <h1 className="font-heading max-w-4xl text-5xl font-semibold tracking-[-0.06em] text-slate-950 dark:text-white sm:text-6xl xl:text-7xl">
-                {experience.title}
-              </h1>
-              <p className="max-w-3xl text-lg leading-8 text-slate-600 dark:text-slate-300">
-                {experience.description}
-              </p>
-            </div>
-
-            <div className="grid gap-4 lg:grid-cols-3">
-              {experience.stats.map((stat, i) => {
-                const gradients = [
-                  "from-cyan-400/20 via-sky-400/10 to-transparent",
-                  "from-emerald-400/18 via-teal-400/10 to-transparent",
-                  "from-violet-400/18 via-fuchsia-400/10 to-transparent",
-                ];
-                const bands = ["from-cyan-400 to-sky-500", "from-emerald-400 to-teal-500", "from-violet-400 to-fuchsia-500"];
-                return (
-                  <article
-                    key={stat.label}
-                    className="relative overflow-hidden rounded-[1.8rem] border border-slate-200/70 dark:border-white/10 bg-white/80 dark:bg-white/[0.04] p-5 shadow-[0_22px_60px_rgba(2,6,23,0.22)] backdrop-blur-xl"
-                  >
-                    <div className={cn("absolute inset-x-0 top-0 h-28 bg-gradient-to-b", gradients[i])} />
-                    <div className={cn("mb-4 h-1 w-10 rounded-full bg-gradient-to-r", bands[i])} />
-                    <p className="relative text-[0.72rem] font-semibold uppercase tracking-[0.22em] text-cyan-700/80 dark:text-cyan-100/80">
-                      {stat.label}
-                    </p>
-                    <p className="relative font-heading mt-3 text-xl font-semibold tracking-[-0.04em] text-slate-950 dark:text-white">
-                      {stat.value}
-                    </p>
-                  </article>
-                );
-              })}
-            </div>
-          </div>
-
-          <aside className="relative overflow-hidden rounded-[2.2rem] border border-slate-200/70 dark:border-white/10 bg-white/80 dark:bg-white/[0.04] shadow-[0_32px_100px_rgba(2,6,23,0.28)] backdrop-blur-2xl">
-            {/* Role-accent gradient header */}
-            <div className={cn("h-40 w-full bg-gradient-to-br", experience.roleAccent)}>
-              <div className="flex h-full items-end px-6 pb-4">
-                <div className="flex items-center gap-3">
-                  <div className={cn("flex size-14 items-center justify-center rounded-[1.4rem] bg-gradient-to-br text-xl font-bold text-slate-950 shadow-[0_14px_32px_rgba(15,23,42,0.18)]", experience.roleAccent)}>
-                    {getInitials(experience.identityLabel)}
-                  </div>
-                  <div>
-                    <p className="text-sm font-semibold text-slate-950">{experience.identityLabel}</p>
-                    <p className="text-xs text-slate-700/80">{experience.supportLabel}</p>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            <div className="p-6 space-y-5">
-              <div className="flex items-center justify-between gap-3">
-                <div>
-                  <p className="text-[0.72rem] font-semibold uppercase tracking-[0.22em] text-cyan-700/80 dark:text-cyan-100/80">
-                    Network radar
-                  </p>
-                  <h2 className="font-heading mt-2 text-2xl font-semibold tracking-[-0.04em] text-slate-950 dark:text-white">
-                    {experience.radarTitle}
-                  </h2>
-                </div>
-                <div className="flex size-10 items-center justify-center rounded-[1rem] border border-slate-200/70 dark:border-white/10 bg-slate-100/90 dark:bg-slate-950/30 text-cyan-700 dark:text-cyan-100">
-                  <Compass className="size-4" />
-                </div>
-              </div>
-
-              <p className="text-sm leading-7 text-slate-600 dark:text-slate-300">
-                {experience.radarSummary}
-              </p>
-
-              <div className="grid gap-2.5">
-                {experience.radarSignals.map((signal, i) => {
-                  const barWidths = [72, 56, 88];
-                  return (
-                    <div
-                      key={signal.label}
-                      className="rounded-[1.4rem] border border-slate-200/70 dark:border-white/10 bg-slate-100/90 dark:bg-slate-950/32 px-4 py-3.5"
-                    >
-                      <div className="flex items-center justify-between gap-2 mb-2">
-                        <p className="text-[0.68rem] font-semibold uppercase tracking-[0.2em] text-slate-500 dark:text-slate-400">
-                          {signal.label}
-                        </p>
-                        <div className="h-1 w-16 overflow-hidden rounded-full bg-slate-200 dark:bg-white/[0.08]">
-                          <div
-                            className="h-full rounded-full bg-gradient-to-r from-cyan-400 to-emerald-400"
-                            style={{ width: `${barWidths[i] ?? 60}%` }}
-                          />
-                        </div>
-                      </div>
-                      <p className="text-sm leading-5 text-slate-950 dark:text-white">{signal.value}</p>
-                    </div>
-                  );
-                })}
-              </div>
-            </div>
-          </aside>
-        </section>
-
-        {/* Trending Strip */}
-        <TrendingStrip items={experience.trending} />
-
-        {/* Signal Studio */}
-        <section
-          id="signal-studio"
-          className="mt-6 rounded-[2.4rem] border border-slate-200/70 dark:border-white/10 bg-white/80 dark:bg-white/[0.04] p-5 shadow-[0_32px_100px_rgba(2,6,23,0.25)] backdrop-blur-2xl sm:p-6 overflow-hidden"
-        >
-          <div className="h-1 w-full bg-gradient-to-r from-cyan-400 via-sky-400 to-violet-400 -mx-5 sm:-mx-6 mb-6" style={{ width: "calc(100% + 2.5rem)" }} />
-          <div className="grid gap-6 xl:grid-cols-[1.05fr_0.95fr] xl:items-start">
-            <div className="space-y-5">
-              <div className="space-y-2">
-                <p className="text-[0.72rem] font-semibold uppercase tracking-[0.22em] text-cyan-700/80 dark:text-cyan-100/80">
-                  Signal studio
-                </p>
-                <h2 className="font-heading text-3xl font-semibold tracking-[-0.05em] text-slate-950 dark:text-white">
-                  {experience.composerTitle}
-                </h2>
-                <p className="max-w-3xl text-sm leading-7 text-slate-600 dark:text-slate-300">
-                  {experience.composerDescription}
-                </p>
-              </div>
-
-              <div className="grid gap-3 md:grid-cols-2">
-                {experience.composerActions.map((action) => {
-                  const Icon = action.icon;
-                  const isActive = selectedComposerAction?.label === action.label;
-
-                  return (
-                    <button
-                      key={action.label}
-                      type="button"
-                      onClick={() =>
-                        startTransition(() => {
-                          setSelectedSignal(action.label);
-                        })
-                      }
-                      className={cn(
-                        "rounded-[1.6rem] border px-4 py-4 text-left transition",
-                        isActive
-                          ? "border-cyan-300/28 bg-cyan-300/10 shadow-[0_20px_48px_rgba(34,211,238,0.08)]"
-                          : "border-slate-200/70 dark:border-white/10 bg-slate-100/90 dark:bg-slate-950/28 hover:border-white/18 hover:bg-white/[0.05]",
-                      )}
-                    >
-                      <div className="flex items-start gap-3">
-                        <div
-                          className={cn(
-                            "mt-0.5 flex size-10 items-center justify-center rounded-[1rem] ring-1",
-                            isActive
-                              ? "bg-cyan-300/12 text-cyan-700 dark:text-cyan-100 ring-cyan-200/18"
-                              : "bg-white/88 dark:bg-white/[0.06] text-slate-700 dark:text-slate-200 ring-white/8",
-                          )}
-                        >
-                          <Icon className="size-4" />
-                        </div>
-                        <div>
-                          <p className="font-heading text-lg font-semibold tracking-[-0.03em] text-slate-950 dark:text-white">
-                            {action.label}
-                          </p>
-                          <p className="mt-1.5 text-sm leading-6 text-slate-600 dark:text-slate-300">
-                            {action.hint}
-                          </p>
-                        </div>
-                      </div>
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-
-            <div className="rounded-[2rem] border border-slate-200/70 dark:border-white/10 bg-slate-950/36 p-5">
-              <p className="text-[0.72rem] font-semibold uppercase tracking-[0.22em] text-cyan-700/80 dark:text-cyan-100/80">
-                Selected format
-              </p>
-              <h3 className="font-heading mt-3 text-2xl font-semibold tracking-[-0.04em] text-slate-950 dark:text-white">
-                {selectedComposerAction?.label}
-              </h3>
-              <p className="mt-3 text-sm leading-7 text-slate-600 dark:text-slate-300">
-                {selectedComposerAction?.hint}
-              </p>
-
-              <div className="mt-5 grid grid-cols-3 gap-2">
-                {[45, 65, 55, 78, 62, 88].map((h, i) => (
-                  <div key={i} className="flex h-16 items-end gap-1">
-                    <div
-                      className="flex-1 rounded-t-[0.6rem] bg-gradient-to-t from-cyan-500/80 to-cyan-300/40"
-                      style={{ height: `${h}%` }}
-                    />
-                    <div
-                      className="flex-1 rounded-t-[0.6rem] bg-gradient-to-t from-sky-500/60 to-sky-300/30"
-                      style={{ height: `${h * 0.7}%` }}
-                    />
-                  </div>
-                ))}
-              </div>
-
-              <div className="mt-5 flex flex-wrap gap-3">
-                <Button
-                  type="button"
-                  className="rounded-full bg-white text-slate-950 hover:bg-cyan-50"
-                  onClick={() =>
-                    startTransition(() => {
-                      setQuery("");
-                      setActiveMode("PULSE");
-                    })
-                  }
-                >
-                  <Plus className="size-4" />
-                  Focus Pulse mode
-                </Button>
-                <Button
-                  type="button"
-                  variant="ghost"
-                  className="rounded-full border border-slate-200/70 dark:border-white/10 bg-white/80 dark:bg-white/[0.04] text-slate-950 dark:text-white hover:bg-white/[0.08] hover:text-slate-950 dark:hover:text-white"
-                  onClick={() =>
-                    startTransition(() => {
-                      setSelectedSignal(experience.composerActions[0]?.label ?? null);
-                    })
-                  }
-                >
-                  <Compass className="size-4" />
-                  Reset studio
-                </Button>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        {/* Stream + Sidebar */}
-        <section className="mt-8 grid gap-6 xl:grid-cols-[1fr_316px] xl:items-start">
-          {/* Main stream */}
-          <div className="space-y-6">
-            <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-              <div className="space-y-1.5">
-                <p className="text-[0.72rem] font-semibold uppercase tracking-[0.22em] text-slate-500 dark:text-slate-400">
-                  Stream mode
-                </p>
-                <h2 className="font-heading text-3xl font-semibold tracking-[-0.05em] text-slate-950 dark:text-white">
-                  {activeModeMeta.label}
-                </h2>
-                <p className="max-w-2xl text-sm leading-6 text-slate-600 dark:text-slate-300">
-                  {activeModeMeta.description}
-                </p>
-              </div>
-
-              <div className="flex flex-wrap gap-2">
-                {pulseModes.map((mode) => (
-                  <button
-                    key={mode.value}
-                    type="button"
-                    onClick={() =>
-                      startTransition(() => {
-                        setActiveMode(mode.value);
-                      })
-                    }
-                    className={cn(
-                      "rounded-full border px-3.5 py-2 text-sm transition",
-                      activeMode === mode.value
-                        ? "border-cyan-300/30 bg-cyan-300/12 text-cyan-700 dark:text-cyan-50 shadow-[0_14px_28px_rgba(34,211,238,0.08)]"
-                        : "border-slate-200/70 dark:border-white/10 bg-white/80 dark:bg-white/[0.04] text-slate-600 dark:text-slate-300 hover:bg-white/[0.08] hover:text-slate-950 dark:hover:text-white",
-                    )}
-                  >
-                    {mode.label}
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            <div className="grid gap-5 md:grid-cols-12">
-              {visibleCards.length ? (
-                visibleCards.map((card) => <PulseCardView key={card.id} card={card} />)
-              ) : (
-                <div className="md:col-span-12">
-                  <div className="rounded-[2rem] border border-slate-200/70 dark:border-white/10 bg-white/80 dark:bg-white/[0.04] p-8 text-center shadow-[0_30px_90px_rgba(2,6,23,0.2)] backdrop-blur-2xl">
-                    <p className="text-[0.72rem] font-semibold uppercase tracking-[0.22em] text-cyan-700/80 dark:text-cyan-100/80">
-                      No exact match
-                    </p>
-                    <h2 className="font-heading mt-3 text-2xl font-semibold tracking-[-0.04em] text-slate-950 dark:text-white">
-                      Try a broader search or switch the stream mode.
-                    </h2>
-                  </div>
-                </div>
-              )}
-            </div>
-          </div>
-
-          {/* Sidebar: Growth + Suggestions */}
-          <aside className="hidden xl:flex xl:flex-col xl:gap-4">
-            <GrowthPanel tasks={experience.growthTasks} />
-            <SuggestedConnections suggestions={experience.suggestions} />
-          </aside>
-        </section>
-
-        {/* What’s next*/}
-        <section className="mt-8 pt-8 border-t border-slate-200/70 dark:border-white/10">
-          <div className="rounded-[2.3rem] border border-slate-200/70 dark:border-white/10 bg-white/80 dark:bg-white/[0.04] p-6 shadow-[0_30px_90px_rgba(2,6,23,0.22)] backdrop-blur-2xl overflow-hidden">
-            <div className="h-1 w-full bg-gradient-to-r from-slate-300 via-slate-400 to-slate-300 dark:from-white/20 dark:via-white/30 dark:to-white/20 -mx-6 mb-6" style={{ width: "calc(100% + 3rem)" }} />
-            <div className="grid gap-6 xl:grid-cols-[0.92fr_1.08fr] xl:items-center">
-              <div className="space-y-3">
-                <p className="text-[0.72rem] font-semibold uppercase tracking-[0.22em] text-cyan-700/80 dark:text-cyan-100/80">
-                  What comes next
-                </p>
-                <h2 className="font-heading text-3xl font-semibold tracking-[-0.05em] text-slate-950 dark:text-white">
-                  Pulse is the first product square. The rest of the network grows around it.
-                </h2>
-                <p className="max-w-2xl text-sm leading-7 text-slate-600 dark:text-slate-300">
-                  Discover, Campaigns, Inbox, and public identity surfaces all send motion back into Pulse — making it the command surface it is designed to be.
-                </p>
-              </div>
-
-              <div className="grid gap-3 sm:grid-cols-3">
-                {[
-                  { name: "Discover", desc: "Public feed where proof and conversations live.", gradient: "from-cyan-400 to-sky-500" },
-                  { name: "Campaigns", desc: "Invite flows, deal rooms, and milestone tracking.", gradient: "from-amber-400 to-orange-500" },
-                  { name: "Inbox", desc: "Contextual conversations tied to deals and teams.", gradient: "from-violet-400 to-fuchsia-500" },
-                ].map((item) => (
-                  <div
-                    key={item.name}
-                    className="relative overflow-hidden rounded-[1.6rem] border border-slate-200/70 dark:border-white/10 bg-slate-100/90 dark:bg-slate-950/30 p-4"
-                  >
-                    <div className={cn("mb-3 h-1 w-8 rounded-full bg-gradient-to-r", item.gradient)} />
-                    <p className="font-heading text-xl font-semibold tracking-[-0.04em] text-slate-950 dark:text-white">
-                      {item.name}
-                    </p>
-                    <p className="mt-1.5 text-xs leading-5 text-slate-600 dark:text-slate-300">
-                      {item.desc}
-                    </p>
-                  </div>
-                ))}
-              </div>
-            </div>
-
-            <div className="mt-6 flex flex-wrap gap-3">
-              <Button
-                asChild
-                variant="ghost"
-                className="rounded-full border border-slate-200/70 dark:border-white/10 bg-white/84 dark:bg-white/[0.05] text-slate-950 dark:text-white hover:bg-white/[0.1] hover:text-slate-950 dark:hover:text-white"
-              >
-                <Link href="/discover">
-                  Go to Discover
-                  <ArrowRight className="size-4" />
-                </Link>
-              </Button>
-            </div>
-          </div>
-        </section>
-      </div>
+      {state.user.systemRole === "CREATOR" && (
+        <CreatorPulse experience={experience} user={state.user} />
+      )}
+      {state.user.systemRole === "BRAND" && (
+        <BrandPulse experience={experience} user={state.user} />
+      )}
+      {state.user.systemRole === "AGENCY" && (
+        <AgencyPulse experience={experience} user={state.user} />
+      )}
     </main>
   );
 }

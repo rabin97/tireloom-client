@@ -410,7 +410,7 @@ function ProfileRail({
 
   return (
     <div className="sticky top-20">
-      <section className="overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-sm dark:border-white/[0.08] dark:bg-[#0f1a2e]">
+      <section className="overflow-hidden rounded-sm border border-slate-200/80 bg-white shadow-sm dark:border-white/[0.08] dark:bg-[#0f1a2e]">
         <div className={cn("h-20 bg-gradient-to-r", tone.accent)} />
         <div className="px-4 pb-4">
           <div className="-mt-8 flex items-end justify-between gap-3">
@@ -545,7 +545,7 @@ function PostComposerTrigger({
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       {/* Post composer trigger card */}
-      <section className="rounded-2xl border border-slate-200/80 bg-white p-4 shadow-sm dark:border-white/[0.08] dark:bg-[#0f1a2e]">
+      <section className="rounded-sm border border-slate-200/80 bg-white p-4 shadow-sm dark:border-white/[0.08] dark:bg-[#0f1a2e]">
         <div className="flex items-center gap-3">
           <div
             className={cn(
@@ -1144,7 +1144,7 @@ function DiscoverPostCard({
   const visibleComments = post.viewerState.commentsOpen ? post.comments : post.comments.slice(0, 1);
 
   return (
-    <article className="overflow-hidden rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm dark:border-white/[0.08] dark:bg-[#0f1a2e]">
+    <article className="overflow-hidden rounded-sm border border-slate-200/80 bg-white p-5 shadow-sm dark:border-white/[0.08] dark:bg-[#0f1a2e]">
       <div className="flex items-start gap-4">
         <div
           className={cn(
@@ -1339,7 +1339,7 @@ function InsightRail({
   return (
     <div className="sticky top-20 space-y-4">
       {/* Trending posts */}
-      <section className="rounded-2xl border border-slate-200/80 bg-white p-4 shadow-sm dark:border-white/[0.08] dark:bg-[#0f1a2e]">
+      <section className="rounded-sm border border-slate-200/80 bg-white p-4 shadow-sm dark:border-white/[0.08] dark:bg-[#0f1a2e]">
         <div className="flex items-center justify-between">
           <h2 className="text-sm font-semibold text-slate-950 dark:text-white">Trending now</h2>
           <span className="text-[0.68rem] font-medium text-cyan-600 dark:text-cyan-400">See all</span>
@@ -1380,7 +1380,7 @@ function InsightRail({
       </section>
 
       {/* Trending creators carousel */}
-      <section className="rounded-2xl border border-slate-200/80 bg-white p-4 shadow-sm dark:border-white/[0.08] dark:bg-[#0f1a2e]">
+      <section className="rounded-sm border border-slate-200/80 bg-white p-4 shadow-sm dark:border-white/[0.08] dark:bg-[#0f1a2e]">
         <div className="flex items-center justify-between">
           <h2 className="text-sm font-semibold text-slate-950 dark:text-white">People to follow</h2>
           <span className="text-[0.68rem] font-medium text-cyan-600 dark:text-cyan-400">See all</span>
