@@ -51,7 +51,7 @@ export async function resolveCurrentUserSession(): Promise<{
     return { session, user };
   } catch (error) {
     if (error instanceof ApiError && error.statusCode === 401) {
-      await clearServerAndBrowserSession();
+      await deleteSessionSafe();
       return null;
     }
 

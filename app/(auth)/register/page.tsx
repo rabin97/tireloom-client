@@ -1,7 +1,11 @@
+import { redirect } from "next/navigation";
+import { getSessionSafe } from "@/lib/session";
 import { AuthShell } from "@/features/auth/components/auth-shell";
 import { RegisterForm } from "@/features/auth/components/register-form";
 
-export default function RegisterPage() {
+export default async function RegisterPage() {
+  const session = await getSessionSafe();
+  if (session) redirect("/pulse");
   return (
     <AuthShell
       eyebrow="Registration"
