@@ -11,7 +11,6 @@ import {
   ShieldCheck,
   Volume2,
   VolumeX,
-  type LucideIcon,
 } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -36,7 +35,6 @@ import { useAppDispatch } from "@/redux/hooks";
 import { getOnboardingHref, hasCompletedOnboarding } from "@/features/auth/utils";
 import {
   buildInboxExperience,
-  buildInboxMetrics,
   formatConversationTime,
   formatMessageTime,
   type InboxConversation,
@@ -163,7 +161,7 @@ function StatePage({
     <main className="app-shell">
       <div className="app-shell-overlay" />
       <div className="app-shell-grid" />
-      <div className="relative mx-auto flex min-h-[calc(100vh-56px)] w-full max-w-6xl items-center px-6 py-12 lg:px-8">
+      <div className="relative mx-auto flex min-h-[calc(100dvh-56px)] w-full max-w-6xl items-center px-6 py-12 lg:px-8">
         <div className="grid w-full gap-8 lg:grid-cols-[1.05fr_0.95fr] lg:items-center">
           <section className="space-y-6">
             <div className="inline-flex rounded-full border border-cyan-300/18 bg-cyan-300/10 px-4 py-2 text-sm text-cyan-700 dark:text-cyan-50">
@@ -215,36 +213,6 @@ function StatePage({
   );
 }
 
-function MetricCard({
-  icon: Icon,
-  label,
-  value,
-  detail,
-  tone,
-}: {
-  icon: LucideIcon;
-  label: string;
-  value: string;
-  detail: string;
-  tone: keyof typeof toneStyles;
-}) {
-  return (
-    <article className={cn("rounded-[1.6rem] border p-4 shadow-[0_18px_48px_rgba(15,23,42,0.08)]", toneStyles[tone].card)}>
-      <div className="flex items-center justify-between gap-3">
-        <span className={cn("inline-flex size-10 items-center justify-center rounded-2xl ring-1", toneStyles[tone].icon)}>
-          <Icon className="size-4" />
-        </span>
-        <span className="text-[0.72rem] font-semibold uppercase tracking-[0.18em] text-slate-500 dark:text-slate-400">
-          {label}
-        </span>
-      </div>
-      <p className="mt-4 font-heading text-4xl font-semibold tracking-[-0.05em] text-slate-950 dark:text-white">
-        {value}
-      </p>
-      <p className="mt-2 text-sm leading-6 text-slate-600 dark:text-slate-300">{detail}</p>
-    </article>
-  );
-}
 
 function RoleChip({
   label,
@@ -355,64 +323,65 @@ function ConversationCard({
   onSelect: () => void;
 }) {
   const tone = conversation.participant.tone;
+  const primaryInsight =
+    conversation.sharedSignals[0] ??
+    conversation.contextBadges[0] ??
+    conversation.participant.responseLabel;
 
   return (
     <button
       type="button"
       onClick={onSelect}
       className={cn(
-        "w-full rounded-[1.75rem] border p-4 text-left transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-500/40",
+        "w-full rounded-[1.35rem] border p-3 text-left transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-500/40",
         active
-          ? "border-slate-900 bg-white shadow-[0_24px_60px_rgba(15,23,42,0.12)] dark:border-white dark:bg-white/[0.06]"
+          ? "border-slate-900 bg-white shadow-[0_16px_40px_rgba(15,23,42,0.10)] dark:border-white dark:bg-white/[0.06]"
           : "border-slate-200/70 bg-white/72 hover:border-slate-300 hover:bg-white dark:border-white/10 dark:bg-white/[0.03] dark:hover:bg-white/[0.05]",
       )}
     >
-      <div className="flex items-start gap-3">
+      <div className="flex items-start gap-2.5">
         <ParticipantAvatar
           name={conversation.participant.name}
           role={conversation.participant.role}
           tone={tone}
-          size="default"
+          size="sm"
         />
 
         <div className="min-w-0 flex-1">
-          <div className="flex items-start justify-between gap-3">
-            <div className="min-w-0">
-              <div className="flex items-center gap-2">
-                <p className="truncate text-sm font-semibold text-slate-950 dark:text-white">
-                  {conversation.participant.name}
-                </p>
-                {conversation.unreadCount > 0 ? (
-                  <span className="inline-flex min-w-5 items-center justify-center rounded-full bg-slate-950 px-1.5 py-0.5 text-[0.68rem] font-semibold text-white dark:bg-white dark:text-slate-950">
-                    {conversation.unreadCount}
-                  </span>
-                ) : null}
-              </div>
-              <div className="mt-1 flex flex-wrap items-center gap-2">
-                <RoleChip label={conversation.participant.roleLabel} tone={tone} />
-                <ThreadChip label={conversation.stageLabel} tone={conversation.stageTone} />
-                {conversation.isMuted ? <ThreadChip label="Muted" tone="rose" /> : null}
-              </div>
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex min-w-0 items-center gap-1.5">
+              <p className="truncate text-sm font-semibold text-slate-950 dark:text-white">
+                {conversation.participant.name}
+              </p>
+              {conversation.unreadCount > 0 ? (
+                <span className="inline-flex min-w-4 shrink-0 items-center justify-center rounded-full bg-slate-950 px-1 py-0.5 text-[0.6rem] font-semibold text-white dark:bg-white dark:text-slate-950">
+                  {conversation.unreadCount}
+                </span>
+              ) : null}
             </div>
-
-            <span className="shrink-0 text-[0.72rem] font-medium text-slate-400 dark:text-slate-500">
+            <span className="shrink-0 text-[0.68rem] font-medium text-slate-400 dark:text-slate-500">
               {formatConversationTime(conversation.lastActivityAt)}
             </span>
           </div>
 
-          <p className="mt-2 line-clamp-2 text-sm leading-6 text-slate-600 dark:text-slate-300">
+          <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-[0.72rem] leading-4 text-slate-500 dark:text-slate-400">
+            <span className="truncate font-medium text-slate-600 dark:text-slate-300">
+              {conversation.participant.handle}
+            </span>
+            <span>{conversation.participant.roleLabel}</span>
+            <span>{conversation.participant.responseLabel}</span>
+          </div>
+
+          <p className="mt-1.5 line-clamp-2 text-[0.79rem] leading-5 text-slate-600 dark:text-slate-300">
             {conversation.preview}
           </p>
 
-          <div className="mt-3 flex flex-wrap gap-2">
-            {conversation.contextBadges.slice(0, 3).map((badge) => (
-              <span
-                key={badge}
-                className="inline-flex rounded-full border border-slate-200/70 bg-slate-50/80 px-2.5 py-1 text-[0.72rem] text-slate-500 dark:border-white/10 dark:bg-white/[0.03] dark:text-slate-400"
-              >
-                {badge}
-              </span>
-            ))}
+          <div className="mt-2 flex flex-wrap items-center gap-1.5">
+            <ThreadChip label={conversation.stageLabel} tone={conversation.stageTone} />
+            <span className="inline-flex max-w-full rounded-full border border-slate-200/70 bg-slate-50/85 px-2.5 py-1 text-[0.68rem] font-medium text-slate-600 dark:border-white/10 dark:bg-white/[0.04] dark:text-slate-300">
+              <span className="truncate">{primaryInsight}</span>
+            </span>
+            {conversation.isMuted ? <ThreadChip label="Muted" tone="rose" /> : null}
           </div>
         </div>
       </div>
@@ -460,10 +429,8 @@ function matchQuery(conversation: InboxConversation, query: string) {
 }
 
 function InboxRoom({
-  user,
   experience,
 }: {
-  user: CurrentUser;
   experience: InboxExperience;
 }) {
   const [conversations, setConversations] = useState<InboxConversation[]>(experience.conversations);
@@ -495,7 +462,6 @@ function InboxRoom({
       orderedConversations[0] ??
       null;
 
-  const metrics = buildInboxMetrics(user.systemRole, conversations);
   const activeConversationId = activeConversation?.id;
   const activeMessageCount = activeConversation?.messages.length ?? 0;
 
@@ -612,162 +578,112 @@ function InboxRoom({
   }
 
   return (
-    <main className="app-shell">
+    <main
+      className="app-shell"
+      style={{ minHeight: 0, height: "calc(100dvh - 56px)", background: "transparent" }}
+    >
       <div className="app-shell-overlay" />
       <div className="app-shell-grid" />
 
-      <div className="relative px-4 pb-10 pt-6 sm:px-6 lg:px-8">
-        <div className="mx-auto flex w-full max-w-[1600px] flex-col gap-6">
-          <section className="grid gap-6 xl:grid-cols-[minmax(0,1.25fr)_360px]">
-            <div className="rounded-[2.4rem] app-panel p-6 sm:p-7">
-              <div className="flex flex-col gap-6">
-                <div className="space-y-4">
-                  <div className="inline-flex rounded-full border border-cyan-300/18 bg-cyan-300/10 px-4 py-2 text-sm text-cyan-700 dark:text-cyan-50">
-                    {experience.kicker}
-                  </div>
-                  <div className="space-y-3">
-                    <h1 className="max-w-4xl font-heading text-4xl font-semibold tracking-[-0.055em] text-slate-950 dark:text-white sm:text-5xl">
-                      {experience.title}
-                    </h1>
-                    <p className="max-w-3xl text-base leading-8 text-slate-600 dark:text-slate-300 sm:text-lg">
-                      {experience.description}
+      <div className="relative flex h-full flex-col overflow-hidden bg-white/95 p-2.5 dark:bg-slate-950/95 sm:p-4 lg:p-5">
+        <div className="mx-auto flex min-h-0 w-full  flex-1 overflow-hidden lg:justify-center">
+          <section className="grid min-h-0 min-w-0 flex-1 gap-3 overflow-hidden sm:gap-4 lg:grid-cols-[minmax(280px,320px)_minmax(0,760px)] lg:justify-center">
+
+            {/* Left sidebar */}
+            <aside
+              className={cn(
+                "flex min-h-0 min-w-0 flex-col overflow-hidden rounded-[2rem] app-panel",
+                showThreadOnMobile ? "hidden" : "flex",
+                "lg:flex",
+              )}
+            >
+              {/* Fixed header: title + search + filters */}
+              <div className="shrink-0 space-y-3 px-4 pt-4 sm:px-5 sm:pt-5">
+                <div className="flex items-center justify-between gap-3">
+                  <div>
+                    <p className="text-[0.7rem] font-semibold uppercase tracking-[0.22em] text-slate-500 dark:text-slate-400">
+                      {experience.roleLabel}
                     </p>
+                    <p className="font-heading text-xl font-semibold tracking-[-0.04em] text-slate-950 dark:text-white">
+                      Inbox
+                    </p>
+                  </div>
+                  <div className="rounded-full border border-slate-200/70 bg-white/80 px-3 py-1 text-[0.7rem] text-slate-500 dark:border-white/10 dark:bg-white/[0.04] dark:text-slate-400">
+                    {orderedConversations.filter((conversation) => !conversation.isArchived).length} active
                   </div>
                 </div>
 
-                <div className="grid gap-4 md:grid-cols-3">
-                  {metrics.map((metric) => (
-                    <MetricCard
-                      key={metric.label}
-                      icon={metric.icon}
-                      label={metric.label}
-                      value={metric.value}
-                      detail={metric.detail}
-                      tone={metric.tone}
-                    />
+                <label className="app-search flex h-10 items-center gap-3 rounded-full px-4 transition">
+                  <Search className="app-search-icon size-4 shrink-0" />
+                  <input
+                    className="app-search-input"
+                    type="search"
+                    value={query}
+                    onChange={(event) => setQuery(event.target.value)}
+                    placeholder="Search people, brands…"
+                  />
+                </label>
+
+                <div className="flex gap-2 overflow-x-auto pb-2 pr-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+                  {filters.map((filter) => (
+                    <button
+                      key={filter.id}
+                      type="button"
+                      onClick={() => setActiveFilter(filter.id)}
+                      className={cn(
+                        "shrink-0 rounded-full border px-3 py-1.5 text-[0.82rem] transition",
+                        activeFilter === filter.id
+                          ? "border-slate-950 bg-slate-950 text-white dark:border-white dark:bg-white dark:text-slate-950"
+                          : "border-slate-200/70 bg-white/76 text-slate-600 hover:border-slate-300 hover:text-slate-950 dark:border-white/10 dark:bg-white/[0.04] dark:text-slate-300 dark:hover:text-white",
+                      )}
+                    >
+                      {filter.label}
+                    </button>
                   ))}
                 </div>
               </div>
-            </div>
 
-            <aside className="rounded-[2.4rem] app-panel p-6 sm:p-7">
-              <div className="space-y-4">
-                <div className="inline-flex rounded-full border border-slate-200/70 bg-white/80 px-4 py-2 text-sm text-slate-600 dark:border-white/10 dark:bg-white/[0.04] dark:text-slate-300">
-                  Messaging rule
+              {/* Scrollable conversation list – scrollbar hidden */}
+              <div className="min-h-0 flex-1 overflow-y-auto px-4 pb-4 pt-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:px-5 sm:pb-5">
+                <div className="space-y-2">
+                  {filteredConversations.length ? (
+                    filteredConversations.map((conversation) => (
+                      <ConversationCard
+                        key={conversation.id}
+                        conversation={conversation}
+                        active={conversation.id === activeConversation?.id}
+                        onSelect={() => openConversation(conversation.id)}
+                      />
+                    ))
+                  ) : (
+                    <div className="rounded-[1.8rem] border border-dashed border-slate-300/80 bg-white/60 px-5 py-10 text-center dark:border-white/15 dark:bg-white/[0.03]">
+                      <p className="font-heading text-xl font-semibold tracking-[-0.04em] text-slate-950 dark:text-white">
+                        {experience.emptyStateTitle}
+                      </p>
+                      <p className="mt-2 text-sm leading-6 text-slate-600 dark:text-slate-300">
+                        {experience.emptyStateBody}
+                      </p>
+                    </div>
+                  )}
                 </div>
-                <h2 className="font-heading text-3xl font-semibold tracking-[-0.045em] text-slate-950 dark:text-white">
-                  One room, one counterpart.
-                </h2>
-                <p className="text-sm leading-7 text-slate-600 dark:text-slate-300 sm:text-base">
-                  This inbox is intentionally direct-only. Creators, brands, and agencies can message
-                  each other one-to-one, with identity and deal context visible beside the thread.
-                </p>
-              </div>
-
-              <div className="mt-6 grid gap-3">
-                {[
-                  "Keep the relationship layer clean and accountable.",
-                  "Preserve trust context while timing, proof, and approvals move.",
-                  "Make every reply feel like product work, not generic chat.",
-                ].map((item) => (
-                  <div
-                    key={item}
-                    className="rounded-[1.5rem] border border-slate-200/70 bg-white/76 p-4 text-sm leading-6 text-slate-600 shadow-[0_18px_44px_rgba(15,23,42,0.08)] dark:border-white/10 dark:bg-white/[0.04] dark:text-slate-300"
-                  >
-                    {item}
-                  </div>
-                ))}
-              </div>
-            </aside>
-          </section>
-
-          <section className="grid gap-6 xl:grid-cols-[360px_minmax(0,1fr)_320px]">
-            <aside
-              className={cn(
-                "rounded-[2.2rem] app-panel p-5 xl:block",
-                showThreadOnMobile ? "hidden" : "block",
-              )}
-            >
-              <div className="flex items-start justify-between gap-3">
-                <div>
-                  <p className="text-[0.72rem] font-semibold uppercase tracking-[0.22em] text-slate-500 dark:text-slate-400">
-                    {experience.roleLabel}
-                  </p>
-                  <p className="mt-1 font-heading text-2xl font-semibold tracking-[-0.04em] text-slate-950 dark:text-white">
-                    Inbox
-                  </p>
-                </div>
-                <div className="rounded-full border border-slate-200/70 bg-white/80 px-3 py-1.5 text-[0.72rem] text-slate-500 dark:border-white/10 dark:bg-white/[0.04] dark:text-slate-400">
-                  {orderedConversations.filter((conversation) => !conversation.isArchived).length} active
-                </div>
-              </div>
-
-              <label className="app-search mt-5 flex h-11 items-center gap-3 rounded-full px-4 transition">
-                <Search className="app-search-icon size-4" />
-                <input
-                  className="app-search-input"
-                  type="search"
-                  value={query}
-                  onChange={(event) => setQuery(event.target.value)}
-                  placeholder="Search people, brands, agencies…"
-                />
-              </label>
-
-              <div className="mt-4 flex gap-2 overflow-x-auto pb-1">
-                {filters.map((filter) => (
-                  <button
-                    key={filter.id}
-                    type="button"
-                    onClick={() => setActiveFilter(filter.id)}
-                    className={cn(
-                      "shrink-0 rounded-full border px-3 py-2 text-sm transition",
-                      activeFilter === filter.id
-                        ? "border-slate-950 bg-slate-950 text-white dark:border-white dark:bg-white dark:text-slate-950"
-                        : "border-slate-200/70 bg-white/76 text-slate-600 hover:border-slate-300 hover:text-slate-950 dark:border-white/10 dark:bg-white/[0.04] dark:text-slate-300 dark:hover:text-white",
-                    )}
-                  >
-                    {filter.label}
-                  </button>
-                ))}
-              </div>
-
-              <div className="mt-5 space-y-3">
-                {filteredConversations.length ? (
-                  filteredConversations.map((conversation) => (
-                    <ConversationCard
-                      key={conversation.id}
-                      conversation={conversation}
-                      active={conversation.id === activeConversation?.id}
-                      onSelect={() => openConversation(conversation.id)}
-                    />
-                  ))
-                ) : (
-                  <div className="rounded-[1.8rem] border border-dashed border-slate-300/80 bg-white/60 px-5 py-10 text-center dark:border-white/15 dark:bg-white/[0.03]">
-                    <p className="font-heading text-2xl font-semibold tracking-[-0.04em] text-slate-950 dark:text-white">
-                      {experience.emptyStateTitle}
-                    </p>
-                    <p className="mt-3 text-sm leading-7 text-slate-600 dark:text-slate-300">
-                      {experience.emptyStateBody}
-                    </p>
-                  </div>
-                )}
               </div>
             </aside>
 
+            {/* Chat section – fixed height, messages scroll internally */}
             <section
               className={cn(
-                "flex min-h-[720px] flex-col rounded-[2.2rem] app-panel",
-                !showThreadOnMobile ? "hidden xl:flex" : "flex",
+                "flex min-h-0 min-w-0 flex-col overflow-hidden rounded-[2rem] app-panel",
+                !showThreadOnMobile ? "hidden lg:flex" : "flex",
               )}
             >
               {activeConversation ? (
                 <>
-                  <header className="border-b border-slate-200/70 px-4 py-4 dark:border-white/10 sm:px-6">
-                    <div className="flex flex-wrap items-center gap-3">
+                  <header className="shrink-0 border-b border-slate-200/70 px-4 py-4 dark:border-white/10 sm:px-6">
+                    <div className="flex flex-wrap items-start gap-3">
                       <Button
                         size="icon-sm"
                         variant="ghost"
-                        className="rounded-full xl:hidden"
+                        className="rounded-full lg:hidden"
                         onClick={() => setShowThreadOnMobile(false)}
                       >
                         <ChevronLeft className="size-4" />
@@ -791,7 +707,7 @@ function InboxRoom({
                         </div>
                       </div>
 
-                      <div className="ml-auto flex flex-wrap items-center justify-end gap-2">
+                      <div className="flex w-full flex-wrap items-center gap-2 sm:ml-auto sm:w-auto sm:justify-end">
                         <ThreadChip
                           label={activeConversation.stageLabel}
                           tone={activeConversation.stageTone}
@@ -805,7 +721,7 @@ function InboxRoom({
                       </div>
                     </div>
 
-                    <div className="mt-4 flex flex-wrap items-center gap-2">
+                    <div className="mt-3 flex flex-wrap items-center gap-2">
                       <RoleChip
                         label={activeConversation.participant.roleLabel}
                         tone={activeConversation.participant.tone}
@@ -818,7 +734,7 @@ function InboxRoom({
                           {badge}
                         </span>
                       ))}
-                      <div className="ml-auto flex flex-wrap gap-2">
+                      <div className="flex w-full flex-wrap gap-2 sm:ml-auto sm:w-auto sm:justify-end">
                         <Button
                           type="button"
                           variant="ghost"
@@ -847,7 +763,8 @@ function InboxRoom({
                     </div>
                   </header>
 
-                  <div className="flex-1 overflow-y-auto px-4 py-6 sm:px-6">
+                  {/* Messages – only this area scrolls */}
+                  <div className="min-h-0 flex-1 overflow-y-auto px-4 py-6 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:px-6">
                     <div className="mx-auto max-w-3xl space-y-4">
                       <div className="flex justify-center">
                         <div className="rounded-full border border-slate-200/70 bg-white/80 px-4 py-2 text-[0.72rem] text-slate-500 dark:border-white/10 dark:bg-white/[0.04] dark:text-slate-400">
@@ -867,8 +784,8 @@ function InboxRoom({
                     </div>
                   </div>
 
-                  <footer className="border-t border-slate-200/70 px-4 py-4 dark:border-white/10 sm:px-6">
-                    <div className="mb-3 flex gap-2 overflow-x-auto pb-1">
+                  <footer className="shrink-0 border-t border-slate-200/70 px-4 py-4 dark:border-white/10 sm:px-6">
+                    <div className="mb-3 flex gap-2 overflow-x-auto pb-1 pr-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
                       {activeConversation.quickReplies.map((reply) => (
                         <button
                           key={reply}
@@ -887,7 +804,7 @@ function InboxRoom({
                     <div className="rounded-[1.8rem] border border-slate-200/70 bg-white/88 p-3 shadow-[0_16px_44px_rgba(15,23,42,0.08)] dark:border-white/10 dark:bg-white/[0.04]">
                       <textarea
                         ref={composerRef}
-                        className="min-h-28 w-full resize-none bg-transparent text-sm leading-6 text-slate-900 placeholder:text-slate-400 focus:outline-none dark:text-white dark:placeholder:text-slate-500"
+                        className="min-h-24 w-full resize-none bg-transparent text-sm leading-6 text-slate-900 placeholder:text-slate-400 focus:outline-none dark:text-white dark:placeholder:text-slate-500"
                         value={draft}
                         onChange={(event) => setDraft(event.target.value)}
                         onKeyDown={handleComposerKeyDown}
@@ -896,7 +813,7 @@ function InboxRoom({
 
                       <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
                         <p className="text-[0.75rem] text-slate-500 dark:text-slate-400">
-                          Enter to send, Shift + Enter for a new line.
+                          Enter to send · Shift+Enter for new line
                         </p>
                         <Button
                           type="button"
@@ -925,103 +842,6 @@ function InboxRoom({
               )}
             </section>
 
-            <aside className="space-y-4">
-              {activeConversation ? (
-                <>
-                  <div className="rounded-[2.2rem] app-panel p-5">
-                    <div className="flex items-start gap-3">
-                      <ParticipantAvatar
-                        name={activeConversation.participant.name}
-                        role={activeConversation.participant.role}
-                        tone={activeConversation.participant.tone}
-                        size="lg"
-                      />
-                      <div className="min-w-0">
-                        <p className="text-lg font-semibold text-slate-950 dark:text-white">
-                          {activeConversation.participant.name}
-                        </p>
-                        <p className="mt-1 text-sm leading-6 text-slate-600 dark:text-slate-300">
-                          {activeConversation.participant.tagline}
-                        </p>
-                      </div>
-                    </div>
-
-                    <div className="mt-5 rounded-[1.7rem] border border-slate-200/70 bg-white/80 p-4 dark:border-white/10 dark:bg-white/[0.04]">
-                      <p className="text-[0.72rem] font-semibold uppercase tracking-[0.2em] text-slate-500 dark:text-slate-400">
-                        Relationship pulse
-                      </p>
-                      <p className="mt-3 text-sm leading-7 text-slate-600 dark:text-slate-300">
-                        {activeConversation.participant.trustNote}
-                      </p>
-                    </div>
-
-                    <div className="mt-4 flex flex-wrap gap-2">
-                      {activeConversation.sharedSignals.map((signal) => (
-                        <span
-                          key={signal}
-                          className="inline-flex rounded-full border border-slate-200/70 bg-white/76 px-2.5 py-1 text-[0.72rem] text-slate-500 dark:border-white/10 dark:bg-white/[0.04] dark:text-slate-400"
-                        >
-                          {signal}
-                        </span>
-                      ))}
-                    </div>
-                  </div>
-
-                  <div className="rounded-[2.2rem] app-panel p-5">
-                    <p className="text-[0.72rem] font-semibold uppercase tracking-[0.22em] text-slate-500 dark:text-slate-400">
-                      Context rail
-                    </p>
-                    <div className="mt-4 space-y-3">
-                      {activeConversation.contextCards.map((card) => {
-                        const Icon = card.icon;
-
-                        return (
-                          <article
-                            key={card.id}
-                            className={cn(
-                              "rounded-[1.6rem] border p-4 shadow-[0_16px_40px_rgba(15,23,42,0.08)]",
-                              toneStyles[card.tone].card,
-                            )}
-                          >
-                            <div className="flex items-start gap-3">
-                              <span
-                                className={cn(
-                                  "inline-flex size-10 shrink-0 items-center justify-center rounded-2xl ring-1",
-                                  toneStyles[card.tone].icon,
-                                )}
-                              >
-                                <Icon className="size-4" />
-                              </span>
-                              <div className="min-w-0">
-                                <p className="text-[0.72rem] font-semibold uppercase tracking-[0.18em] text-slate-500 dark:text-slate-400">
-                                  {card.label}
-                                </p>
-                                <p className="mt-2 font-heading text-xl font-semibold tracking-[-0.03em] text-slate-950 dark:text-white">
-                                  {card.title}
-                                </p>
-                                <p className="mt-2 text-sm leading-7 text-slate-600 dark:text-slate-300">
-                                  {card.body}
-                                </p>
-                              </div>
-                            </div>
-                          </article>
-                        );
-                      })}
-                    </div>
-                  </div>
-                </>
-              ) : (
-                <div className="rounded-[2.2rem] app-panel p-6">
-                  <p className="font-heading text-2xl font-semibold tracking-[-0.04em] text-slate-950 dark:text-white">
-                    Pick a thread to see relationship context.
-                  </p>
-                  <p className="mt-3 text-sm leading-7 text-slate-600 dark:text-slate-300">
-                    The right rail is where trust, proof, and deal notes stay visible while the
-                    conversation moves.
-                  </p>
-                </div>
-              )}
-            </aside>
           </section>
         </div>
       </div>
@@ -1174,5 +994,5 @@ export function InboxPage() {
     );
   }
 
-  return <InboxRoom user={state.user} experience={buildInboxExperience(state.user)} />;
+  return <InboxRoom experience={buildInboxExperience(state.user)} />;
 }
