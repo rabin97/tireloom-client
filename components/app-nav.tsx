@@ -36,6 +36,7 @@ export function AppNav({
     { id: "pulse", label: "Pulse", href: "/pulse", icon: Home },
     { id: "discover", label: "Discover", href: "/discover", icon: Compass },
     { id: "campaigns", label: "Campaigns", href: "/campaigns", icon: Megaphone },
+    { id: "inbox", label: "Inbox", href: "/inbox", icon: MessageSquareMore },
     { id: "workspace", label: "Workspace", href: workspaceHref, icon: Briefcase },
     { id: "profile", label: "Profile", href: "/profile-new", icon: User },
   ];
@@ -106,12 +107,19 @@ export function AppNav({
           <ModeToggle />
 
           <Button
+            asChild
             size="icon"
             variant="ghost"
             aria-label="Messages"
-            className="size-9 text-slate-500 hover:bg-slate-100 hover:text-slate-800 dark:text-slate-400 dark:hover:bg-white/[0.06] dark:hover:text-white"
+            className={cn(
+              "size-9 lg:hidden text-slate-500 hover:bg-slate-100 hover:text-slate-800 dark:text-slate-400 dark:hover:bg-white/[0.06] dark:hover:text-white",
+              pathname.startsWith("/inbox") &&
+                "bg-slate-100 text-slate-800 dark:bg-white/[0.06] dark:text-white",
+            )}
           >
-            <MessageSquareMore className="size-[1.15rem]" />
+            <Link href="/inbox">
+              <MessageSquareMore className="size-[1.15rem]" />
+            </Link>
           </Button>
 
           <Button

@@ -183,6 +183,7 @@ function WorkspaceDock({
   const navItems = [
     { label: "Pulse", href: getProductHomeHref(), active: false },
     { label: "Campaigns", href: "/campaigns", active: false },
+    { label: "Inbox", href: "/inbox", active: false },
     { label: "Workspace", href: workspaceHref, active: true },
     { label: "Profile", href: "/profile", active: false },
   ] as const;
@@ -242,12 +243,15 @@ function WorkspaceDock({
               <div className="flex items-center gap-2">
                 <ModeToggle />
                 <Button
+                  asChild
                   size="icon"
                   variant="ghost"
                   aria-label="Open inbox"
                   className="app-icon-button rounded-full"
                 >
-                  <MessageSquareMore className="size-4" />
+                  <Link href="/inbox">
+                    <MessageSquareMore className="size-4" />
+                  </Link>
                 </Button>
                 <Button
                   size="icon"

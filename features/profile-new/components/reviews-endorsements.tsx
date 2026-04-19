@@ -129,7 +129,7 @@ export function ReviewsEndorsements({ skills, isOwner, onSave }: ReviewsEndorsem
               <div className="relative">
                 <MessageSquareQuote className="absolute -left-2 -top-1 -z-10 size-8 -scale-x-100 text-slate-100 dark:text-slate-800" />
                 <p className="relative z-10 mb-6 text-base font-medium leading-relaxed text-slate-800 dark:text-slate-200">
-                  "{review.quote}"
+                  &ldquo;{review.quote}&rdquo;
                 </p>
               </div>
 
