@@ -153,6 +153,15 @@ export function PublicCreatorProfilePage({
               </Button>
               <Button
                 asChild
+                variant="ghost"
+                className="rounded-full border border-slate-200/70 dark:border-white/10 bg-white/80 dark:bg-white/[0.04] text-slate-950 dark:text-white hover:bg-white/[0.08] hover:text-slate-950 dark:hover:text-white"
+              >
+                <Link href={`/u/${displayedProfile.username}/media-kit`}>
+                  View media kit
+                </Link>
+              </Button>
+              <Button
+                asChild
                 className="rounded-full bg-white text-slate-950 hover:bg-cyan-50"
               >
                 <Link href="/register">Create identity</Link>

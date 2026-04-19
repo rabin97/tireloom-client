@@ -2,9 +2,9 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
 import { USERNAME_REGEX } from "@/features/auth/constants";
-import { PublicCreatorProfilePage } from "@/features/profile/components/public-creator-profile-page";
+import { PublicCreatorMediaKitPage } from "@/features/profile/components/public-creator-media-kit-page";
 
-type CreatorPublicProfilePageProps = {
+type CreatorMediaKitRouteProps = {
   params: Promise<{
     username: string;
   }>;
@@ -20,19 +20,19 @@ function formatDisplayName(username: string) {
 
 export async function generateMetadata({
   params,
-}: CreatorPublicProfilePageProps): Promise<Metadata> {
+}: CreatorMediaKitRouteProps): Promise<Metadata> {
   const { username } = await params;
 
   return {
-    title: `${formatDisplayName(username)} | Creator Identity | Tierloom`,
+    title: `${formatDisplayName(username)} Media Kit | Tierloom`,
     description:
-      "Public creator identity page for trust signals, proof blocks, niches, formats, and collaboration readiness on Tierloom.",
+      "Public-facing creator media kit with audience context, proof of work, rate card framing, and collaboration signals on Tierloom.",
   };
 }
 
-export default async function CreatorPublicProfilePage({
+export default async function CreatorMediaKitRoute({
   params,
-}: CreatorPublicProfilePageProps) {
+}: CreatorMediaKitRouteProps) {
   const { username } = await params;
   const normalizedUsername = username.toLowerCase();
 
@@ -40,5 +40,5 @@ export default async function CreatorPublicProfilePage({
     notFound();
   }
 
-  return <PublicCreatorProfilePage username={normalizedUsername} />;
+  return <PublicCreatorMediaKitPage username={normalizedUsername} />;
 }

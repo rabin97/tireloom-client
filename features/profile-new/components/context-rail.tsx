@@ -1,6 +1,7 @@
 "use client";
 
 import { ArrowUpRight, Briefcase, Calendar, Clock, GraduationCap, Pencil, PlaySquare, Plus, Save, Target, X, Zap } from "lucide-react";
+import Link from "next/link";
 import { useState } from "react";
 
 import { Badge } from "@/components/ui/badge";
@@ -15,6 +16,7 @@ const labelCls =
 type ContextRailProps = {
   data: ContextSectionData;
   isOwner: boolean;
+  username?: string;
   onSave: (data: ContextSectionData) => void;
 };
 
@@ -77,7 +79,7 @@ function TagEditor({
   );
 }
 
-export function ContextRail({ data, isOwner, onSave }: ContextRailProps) {
+export function ContextRail({ data, isOwner, username, onSave }: ContextRailProps) {
   const [isEditing, setIsEditing] = useState(false);
   const [draft, setDraft] = useState<ContextSectionData>(data);
 
@@ -333,8 +335,13 @@ export function ContextRail({ data, isOwner, onSave }: ContextRailProps) {
           <p className="mb-5 mt-1 text-sm text-slate-600 dark:text-slate-300">
             Full platform analytics, past campaign metrics, and detailed pricing formats.
           </p>
-          <Button className="w-full justify-between rounded-xl border border-slate-200 bg-white text-slate-900 shadow-sm hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-white">
-            Open media kit <ArrowUpRight className="size-4" />
+          <Button
+            asChild
+            className="w-full justify-between rounded-xl border border-slate-200 bg-white text-slate-900 shadow-sm hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-white"
+          >
+            <Link href={username ? `/u/${username}/media-kit` : "/register"}>
+              Open media kit <ArrowUpRight className="size-4" />
+            </Link>
           </Button>
           <p className="mt-3 text-center text-[10px] font-bold uppercase tracking-wider text-slate-400">
             Updated 2 days ago

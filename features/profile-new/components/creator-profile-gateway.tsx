@@ -104,6 +104,7 @@ export function CreatorProfileGateway() {
               <ContextRail
                 data={data.context}
                 isOwner={isOwner}
+                username={session?.user.username}
                 onSave={(context) => handleSave({ context })}
               />
             </div>
