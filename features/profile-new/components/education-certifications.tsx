@@ -136,9 +136,14 @@ export function EducationCertifications({ entries, isOwner, onSave }: EducationC
   return (
     <section>
       <div className="mb-6 flex items-center justify-between px-1">
-        <h2 className="font-heading text-2xl font-bold text-slate-900 dark:text-white">
-          Credentials
-        </h2>
+        <div>
+          <h2 className="font-heading text-2xl font-bold text-slate-900 dark:text-white">
+            Credentials
+          </h2>
+          <p className="mt-1 text-sm text-slate-500">
+            Degrees, certifications, and courses that back up your expertise — helpful signals for brands evaluating category fit.
+          </p>
+        </div>
         {isOwner && (
           <button
             onClick={() => setAdding(true)}

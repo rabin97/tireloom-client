@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowUpRight, Briefcase, Calendar, Clock, GraduationCap, Pencil, PlaySquare, Plus, Save, Target, X, Zap } from "lucide-react";
+import { ArrowUpRight, GraduationCap, Pencil, PlaySquare, Plus, Save, Target, X } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 
@@ -143,33 +143,53 @@ export function ContextRail({ data, isOwner, username, onSave }: ContextRailProp
                 onChange={(e) => setDraft((d) => ({ ...d, workStyle: e.target.value }))}
               />
             </div>
+            <div className="flex gap-2 pt-1">
+              <Button
+                size="sm"
+                onClick={handleSave}
+                className="rounded-full bg-slate-900 text-white hover:bg-slate-800"
+              >
+                <Save className="mr-1 size-3.5" /> Save
+              </Button>
+              <Button size="sm" variant="outline" onClick={cancelEdit} className="rounded-full">
+                Cancel
+              </Button>
+            </div>
           </div>
+        ) : d.niches.length === 0 && d.formats.length === 0 && !d.workStyle ? (
+          <p className="text-sm leading-relaxed text-slate-500 dark:text-slate-400">
+            A quick-glance summary of your niches, content formats, and how you collaborate — the signal brands skim first to decide if you are a fit.
+          </p>
         ) : (
           <div className="space-y-4">
-            <div>
-              <span className="mb-2 block text-xs font-semibold uppercase tracking-wider text-slate-500">
-                Niches
-              </span>
-              <div className="flex flex-wrap gap-1.5">
-                {d.niches.map((n) => (
-                  <Badge key={n} variant="secondary" className="bg-slate-100 font-medium text-slate-700">
-                    {n}
-                  </Badge>
-                ))}
+            {d.niches.length > 0 && (
+              <div>
+                <span className="mb-2 block text-xs font-semibold uppercase tracking-wider text-slate-500">
+                  Niches
+                </span>
+                <div className="flex flex-wrap gap-1.5">
+                  {d.niches.map((n) => (
+                    <Badge key={n} variant="secondary" className="bg-slate-100 font-medium text-slate-700">
+                      {n}
+                    </Badge>
+                  ))}
+                </div>
               </div>
-            </div>
-            <div>
-              <span className="mb-2 block text-xs font-semibold uppercase tracking-wider text-slate-500">
-                Formats
-              </span>
-              <div className="flex flex-wrap gap-1.5">
-                {d.formats.map((f) => (
-                  <Badge key={f} variant="outline" className="border-slate-200 text-slate-600">
-                    {f}
-                  </Badge>
-                ))}
+            )}
+            {d.formats.length > 0 && (
+              <div>
+                <span className="mb-2 block text-xs font-semibold uppercase tracking-wider text-slate-500">
+                  Formats
+                </span>
+                <div className="flex flex-wrap gap-1.5">
+                  {d.formats.map((f) => (
+                    <Badge key={f} variant="outline" className="border-slate-200 text-slate-600">
+                      {f}
+                    </Badge>
+                  ))}
+                </div>
               </div>
-            </div>
+            )}
             {d.workStyle && (
               <div>
                 <span className="mb-1 block text-xs font-semibold uppercase tracking-wider text-slate-500">
@@ -178,146 +198,6 @@ export function ContextRail({ data, isOwner, username, onSave }: ContextRailProp
                 <p className="text-sm text-slate-600 dark:text-slate-300">{d.workStyle}</p>
               </div>
             )}
-          </div>
-        )}
-      </section>
-
-      {/* Availability & Commercial */}
-      <section className="app-deep-card rounded-[1.8rem] border border-slate-200/60 p-6 shadow-sm dark:border-slate-800">
-        <div className="mb-4 flex items-center justify-between">
-          <h3 className="font-heading flex items-center gap-2 text-lg font-semibold text-slate-900 dark:text-white">
-            <Clock className="size-5 text-amber-500" />
-            Availability & Context
-          </h3>
-          {isOwner && !isEditing && (
-            <button
-              onClick={openEdit}
-              className="rounded-full border border-slate-200 bg-white p-1.5 text-slate-400 shadow-sm transition hover:border-cyan-300 hover:text-cyan-600"
-              aria-label="Edit availability"
-            >
-              <Pencil className="size-3.5" />
-            </button>
-          )}
-        </div>
-
-        {isEditing ? (
-          <div className="space-y-3">
-            <div>
-              <label className={labelCls}>Preferred duration</label>
-              <input
-                className={inputCls}
-                placeholder="e.g. 3–6 month ambassadorships"
-                value={draft.preferredDuration}
-                onChange={(e) => setDraft((d) => ({ ...d, preferredDuration: e.target.value }))}
-              />
-            </div>
-            <div>
-              <label className={labelCls}>Exclusivity</label>
-              <input
-                className={inputCls}
-                placeholder="e.g. Category lock-outs available"
-                value={draft.exclusivity}
-                onChange={(e) => setDraft((d) => ({ ...d, exclusivity: e.target.value }))}
-              />
-            </div>
-            <div className="grid grid-cols-2 gap-3">
-              <div>
-                <label className={labelCls}>Min rate</label>
-                <input
-                  className={inputCls}
-                  placeholder="5000"
-                  value={draft.rateMin}
-                  onChange={(e) => setDraft((d) => ({ ...d, rateMin: e.target.value }))}
-                />
-              </div>
-              <div>
-                <label className={labelCls}>Max rate</label>
-                <input
-                  className={inputCls}
-                  placeholder="25000"
-                  value={draft.rateMax}
-                  onChange={(e) => setDraft((d) => ({ ...d, rateMax: e.target.value }))}
-                />
-              </div>
-            </div>
-            <div>
-              <label className={labelCls}>Currency</label>
-              <select
-                className={inputCls}
-                value={draft.currency}
-                onChange={(e) => setDraft((d) => ({ ...d, currency: e.target.value }))}
-              >
-                {["USD", "INR", "GBP", "EUR", "AED", "SGD", "AUD"].map((c) => (
-                  <option key={c} value={c}>{c}</option>
-                ))}
-              </select>
-            </div>
-          </div>
-        ) : (
-          <ul className="space-y-3">
-            <li className="flex items-start gap-3">
-              <div className="mt-0.5 flex items-center justify-center rounded-full bg-slate-100 p-1.5">
-                <Calendar className="size-3.5 text-slate-500" />
-              </div>
-              <div>
-                <p className="text-sm font-medium text-slate-900 dark:text-white">
-                  {d.preferredDuration || "Flexible engagement length"}
-                </p>
-              </div>
-            </li>
-            <li className="flex items-start gap-3">
-              <div className="mt-0.5 flex items-center justify-center rounded-full bg-slate-100 p-1.5">
-                <Briefcase className="size-3.5 text-slate-500" />
-              </div>
-              <div>
-                <p className="text-sm font-medium text-slate-900 dark:text-white">
-                  Long-term preferred
-                </p>
-                <p className="mt-0.5 text-xs text-slate-500">
-                  {d.preferredDuration}
-                </p>
-              </div>
-            </li>
-            <li className="flex items-start gap-3">
-              <div className="mt-0.5 flex items-center justify-center rounded-full bg-slate-100 p-1.5">
-                <Zap className="size-3.5 text-slate-500" />
-              </div>
-              <div>
-                <p className="text-sm font-medium text-slate-900 dark:text-white">
-                  {d.exclusivity || "Exclusivity optional"}
-                </p>
-              </div>
-            </li>
-            {(d.rateMin || d.rateMax) && (
-              <li className="mt-4 rounded-xl border border-slate-100 bg-slate-50 p-3 dark:border-slate-800 dark:bg-slate-900/30">
-                <p className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">
-                  Rate range
-                </p>
-                <p className="mt-1 text-sm font-bold text-slate-800 dark:text-white">
-                  {d.rateMin && d.rateMax
-                    ? `${d.currency} ${Number(d.rateMin).toLocaleString()} – ${Number(d.rateMax).toLocaleString()}`
-                    : d.rateMin
-                      ? `From ${d.currency} ${Number(d.rateMin).toLocaleString()}`
-                      : `Up to ${d.currency} ${Number(d.rateMax).toLocaleString()}`}
-                  <span className="ml-1 text-xs font-normal text-slate-400">/ project</span>
-                </p>
-              </li>
-            )}
-          </ul>
-        )}
-
-        {isEditing && (
-          <div className="mt-4 flex gap-2">
-            <Button
-              size="sm"
-              onClick={handleSave}
-              className="rounded-full bg-slate-900 text-white hover:bg-slate-800"
-            >
-              <Save className="mr-1 size-3.5" /> Save
-            </Button>
-            <Button size="sm" variant="outline" onClick={cancelEdit} className="rounded-full">
-              Cancel
-            </Button>
           </div>
         )}
       </section>
@@ -350,13 +230,13 @@ export function ContextRail({ data, isOwner, username, onSave }: ContextRailProp
       </section>
 
       {/* Context note (visitor-facing) */}
-      {!isOwner && (
+      {!isOwner && data.niches.length > 0 && (
         <section className="rounded-[1.8rem] border border-slate-100 bg-slate-50 p-5 text-center dark:border-slate-800/60 dark:bg-slate-900/30">
           <GraduationCap className="mx-auto mb-2 size-6 text-slate-400" />
           <p className="text-xs font-medium text-slate-500">
             You share{" "}
             <span className="font-semibold text-slate-900 dark:text-white">
-              {data.niches.slice(0, 2).join(" & ") || "2 niches"}
+              {data.niches.slice(0, 2).join(" & ")}
             </span>{" "}
             with this creator and may overlap in target audiences.
           </p>

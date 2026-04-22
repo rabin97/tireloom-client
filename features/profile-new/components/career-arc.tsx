@@ -109,7 +109,7 @@ export function CareerArc({ entries, isOwner, onSave }: CareerArcProps) {
             Career Arc
           </h2>
           <p className="mt-1 text-sm text-slate-500">
-            Professional timeline and brand relationships.
+            Your professional timeline — past roles, brand ambassadorships, and the relationships that shaped how you create today.
           </p>
         </div>
         {isOwner && (

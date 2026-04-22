@@ -143,7 +143,9 @@ export function FeaturedProofRack({ items, isOwner, onSave }: FeaturedProofRackP
           <h2 className="font-heading text-2xl font-bold text-slate-900 dark:text-white">
             Proven Work Highlights
           </h2>
-          <p className="mt-1 text-sm text-slate-500">Why past collaborations succeeded.</p>
+          <p className="mt-1 text-sm text-slate-500">
+            Curated proof cases from past campaigns — the brand, the outcome, and why the work mattered. Add your strongest collaborations here to show buyers what you actually deliver.
+          </p>
         </div>
         <div className="flex items-center gap-2">
           {items.length > 2 && (

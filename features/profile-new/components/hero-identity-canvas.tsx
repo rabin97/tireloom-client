@@ -15,7 +15,7 @@ import {
   Zap,
   Save,
 } from "lucide-react";
-import { useState } from "react";
+import { useRef, useState, type ChangeEvent } from "react";
 
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
@@ -46,11 +46,11 @@ function getInitials(headline: string) {
 
 export function HeroIdentityCanvas({ data, isOwner, onSave }: HeroIdentityCanvasProps) {
   const [isEditing, setIsEditing] = useState(false);
-  const [editingCover, setEditingCover] = useState(false);
-  const [editingAvatar, setEditingAvatar] = useState(false);
   const [draft, setDraft] = useState<HeroSectionData>(data);
   const [newChip, setNewChip] = useState("");
   const [newLanguage, setNewLanguage] = useState("");
+  const coverFileRef = useRef<HTMLInputElement>(null);
+  const avatarFileRef = useRef<HTMLInputElement>(null);
 
   function openEdit() {
     setDraft({ ...data });
@@ -60,15 +60,27 @@ export function HeroIdentityCanvas({ data, isOwner, onSave }: HeroIdentityCanvas
   function cancelEdit() {
     setDraft({ ...data });
     setIsEditing(false);
-    setEditingCover(false);
-    setEditingAvatar(false);
   }
 
   function handleSave() {
     onSave(draft);
     setIsEditing(false);
-    setEditingCover(false);
-    setEditingAvatar(false);
+  }
+
+  function handleImageUpload(
+    event: ChangeEvent<HTMLInputElement>,
+    field: "coverUrl" | "avatarUrl",
+  ) {
+    const file = event.target.files?.[0];
+    event.target.value = "";
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      const result = reader.result;
+      if (typeof result !== "string") return;
+      onSave({ ...data, [field]: result });
+    };
+    reader.readAsDataURL(file);
   }
 
   function addChip() {
@@ -106,39 +118,25 @@ export function HeroIdentityCanvas({ data, isOwner, onSave }: HeroIdentityCanvas
           className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
         />
 
-        {/* Cover URL edit input */}
-        {isOwner && editingCover && (
-          <div className="absolute inset-x-4 bottom-4 z-20 flex gap-2">
+        {isOwner && (
+          <>
             <input
-              className="flex-1 rounded-xl border border-white/30 bg-slate-900/80 px-3 py-2 text-sm text-white placeholder:text-slate-400 backdrop-blur focus:border-cyan-400 focus:outline-none"
-              placeholder="Paste image URL…"
-              value={draft.coverUrl}
-              onChange={(e) => setDraft((d) => ({ ...d, coverUrl: e.target.value }))}
-              onKeyDown={(e) => e.key === "Enter" && setEditingCover(false)}
+              ref={coverFileRef}
+              type="file"
+              accept="image/*"
+              className="hidden"
+              onChange={(event) => handleImageUpload(event, "coverUrl")}
             />
-            <button
-              onClick={() => setEditingCover(false)}
-              className="rounded-xl border border-white/20 bg-slate-900/70 p-2 text-white backdrop-blur hover:bg-slate-800/80"
+            <Button
+              size="sm"
+              variant="secondary"
+              onClick={() => coverFileRef.current?.click()}
+              className="absolute right-4 top-4 z-20 hidden border-white/10 bg-white/20 text-white backdrop-blur-md hover:bg-white/30 md:flex"
             >
-              <X className="size-4" />
-            </button>
-          </div>
-        )}
-
-        {isOwner && !editingCover && (
-          <Button
-            size="sm"
-            variant="secondary"
-            onClick={() => {
-              setIsEditing(true);
-              setEditingCover(true);
-              setDraft({ ...data });
-            }}
-            className="absolute right-4 top-4 z-20 hidden border-white/10 bg-white/20 text-white backdrop-blur-md hover:bg-white/30 md:flex"
-          >
-            <ImageIcon className="mr-1.5 size-3.5" />
-            Edit Cover
-          </Button>
+              <ImageIcon className="mr-1.5 size-3.5" />
+              Edit Cover
+            </Button>
+          </>
         )}
       </div>
 
@@ -163,17 +161,22 @@ export function HeroIdentityCanvas({ data, isOwner, onSave }: HeroIdentityCanvas
             )}
 
             {isOwner && (
-              <button
-                onClick={() => {
-                  setIsEditing(true);
-                  setEditingAvatar(true);
-                  setDraft({ ...data });
-                }}
-                className="absolute inset-0 flex items-center justify-center rounded-full bg-slate-900/0 opacity-0 transition hover:bg-slate-900/40 hover:opacity-100"
-                aria-label="Edit avatar"
-              >
-                <Camera className="size-7 text-white drop-shadow" />
-              </button>
+              <>
+                <input
+                  ref={avatarFileRef}
+                  type="file"
+                  accept="image/*"
+                  className="hidden"
+                  onChange={(event) => handleImageUpload(event, "avatarUrl")}
+                />
+                <button
+                  onClick={() => avatarFileRef.current?.click()}
+                  className="absolute inset-0 flex items-center justify-center rounded-full bg-slate-900/0 opacity-0 transition hover:bg-slate-900/40 hover:opacity-100"
+                  aria-label="Edit avatar"
+                >
+                  <Camera className="size-7 text-white drop-shadow" />
+                </button>
+              </>
             )}
           </div>
 
@@ -196,24 +199,6 @@ export function HeroIdentityCanvas({ data, isOwner, onSave }: HeroIdentityCanvas
             </div>
           </div>
         </div>
-
-        {/* Avatar URL edit */}
-        {isOwner && isEditing && editingAvatar && (
-          <div className="mb-4 flex gap-2">
-            <input
-              className={inputCls}
-              placeholder="Paste avatar image URL…"
-              value={draft.avatarUrl}
-              onChange={(e) => setDraft((d) => ({ ...d, avatarUrl: e.target.value }))}
-            />
-            <button
-              onClick={() => setEditingAvatar(false)}
-              className="shrink-0 rounded-xl border border-slate-200 bg-white p-2 text-slate-500 hover:bg-slate-50"
-            >
-              <X className="size-4" />
-            </button>
-          </div>
-        )}
 
         {/* Edit mode form */}
         {isOwner && isEditing ? (

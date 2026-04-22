@@ -10,14 +10,12 @@ import {
 } from "@/features/profile-new/storage";
 import type { ProfileNewData } from "@/features/profile-new/types";
 
-import { AudienceIntelligence } from "./audience-intelligence";
 import { CareerArc } from "./career-arc";
 import { ContextRail } from "./context-rail";
 import { EducationCertifications } from "./education-certifications";
 import { FeaturedProofRack } from "./featured-proof-rack";
 import { HeroIdentityCanvas } from "./hero-identity-canvas";
 import { PortfolioGallery } from "./portfolio-gallery";
-import { ReviewsEndorsements } from "./reviews-endorsements";
 import { SocialVerification } from "./social-verification";
 
 type GatewayState =
@@ -75,16 +73,10 @@ export function CreatorProfileGateway() {
               onSave={(proofItems) => handleSave({ proofItems })}
             />
             <SocialVerification isOwner={isOwner} />
-            <AudienceIntelligence isOwner={isOwner} />
             <PortfolioGallery
               items={data.portfolioItems}
               isOwner={isOwner}
               onSave={(portfolioItems) => handleSave({ portfolioItems })}
-            />
-            <ReviewsEndorsements
-              skills={data.skills}
-              isOwner={isOwner}
-              onSave={(skills) => handleSave({ skills })}
             />
             <CareerArc
               entries={data.careerEntries}
