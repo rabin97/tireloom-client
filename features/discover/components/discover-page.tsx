@@ -36,6 +36,7 @@ import {
 } from "react";
 
 import { Button } from "@/components/ui/button";
+import { CommentsSection } from "./comments-section";
 import {
   Carousel,
   CarouselContent,
@@ -1117,31 +1118,31 @@ function CommentPreview({
 function DiscoverPostCard({
   post,
   isFollowing,
+  currentUserId,
   onToggleFollow,
   onToggleBack,
   onToggleComments,
   onToggleEcho,
   onShare,
   onToggleProof,
-  onCommentDraftChange,
-  onCommentSubmit,
 }: {
   post: DiscoverPost;
   isFollowing: boolean;
+  currentUserId: string | null;
   onToggleFollow: () => void;
   onToggleBack: () => void;
   onToggleComments: () => void;
   onToggleEcho: () => void;
   onShare: () => void;
   onToggleProof: () => void;
-  onCommentDraftChange: (value: string) => void;
-  onCommentSubmit: () => void;
 }) {
   const [bodyExpanded, setBodyExpanded] = useState(false);
   const tone = toneStyles[post.tone];
   const RoleIcon = roleIcons[post.role];
   const bodyPreview = createCommentPreviewText(post.body, bodyExpanded);
-  const visibleComments = post.viewerState.commentsOpen ? post.comments : post.comments.slice(0, 1);
+  // When the section is closed, show a single teaser row from the legacy mock list.
+  // When open, the real <CommentsSection /> takes over — it owns composer + threads.
+  const teaserComment = post.viewerState.commentsOpen ? null : post.comments[0] ?? null;
 
   return (
     <article className="overflow-hidden rounded-sm border border-slate-200/80 bg-white p-5 shadow-sm dark:border-white/[0.08] dark:bg-[#0f1a2e]">
@@ -1290,34 +1291,15 @@ function DiscoverPostCard({
         />
       </div>
 
-      {visibleComments.length ? (
-        <div className="mt-4 space-y-3">
-          {visibleComments.map((comment) => (
-            <CommentPreview
-              key={comment.id}
-              comment={comment}
-            />
-          ))}
+      {teaserComment ? (
+        <div className="mt-4">
+          <CommentPreview comment={teaserComment} />
         </div>
       ) : null}
 
       {post.viewerState.commentsOpen ? (
-        <div className="mt-4 rounded-[1.4rem] border border-slate-200/70 bg-white/80 p-3 dark:border-white/10 dark:bg-white/[0.04]">
-          <textarea
-            value={post.commentDraft}
-            onChange={(event) => onCommentDraftChange(event.target.value)}
-            className="min-h-[88px] w-full resize-none bg-transparent px-2 py-2 text-sm text-slate-950 placeholder:text-slate-500 focus:outline-none dark:text-white"
-            placeholder="Add perspective, feedback, or a warm response..."
-          />
-          <div className="flex justify-end">
-            <Button
-              type="button"
-              className="rounded-full bg-white text-slate-950 hover:bg-cyan-50"
-              onClick={onCommentSubmit}
-            >
-              Comment
-            </Button>
-          </div>
+        <div className="mt-4 rounded-[1.4rem] border border-slate-200/70 bg-white/80 p-4 dark:border-white/10 dark:bg-white/[0.04]">
+          <CommentsSection postId={post.id} currentUserId={currentUserId} />
         </div>
       ) : null}
     </article>
@@ -1573,6 +1555,7 @@ function DiscoverReadyPage({
                     key={post.id}
                     post={post}
                     isFollowing={followedActors.includes(post.actorHandle)}
+                    currentUserId={user.id}
                     onToggleFollow={() => toggleFollow(post.actorHandle)}
                     onToggleBack={() =>
                       updatePost(post.id, (current) => {
@@ -1640,42 +1623,6 @@ function DiscoverReadyPage({
                             ...current.viewerState,
                             signaled: nextSignaled,
                             saved: nextSignaled,
-                          },
-                        };
-                      })
-                    }
-                    onCommentDraftChange={(value) =>
-                      updatePost(post.id, (current) => ({
-                        ...current,
-                        commentDraft: value,
-                      }))
-                    }
-                    onCommentSubmit={() =>
-                      updatePost(post.id, (current) => {
-                        const draft = current.commentDraft.trim();
-
-                        if (!draft) {
-                          return current;
-                        }
-
-                        const nextComment: DiscoverComment = {
-                          id:
-                            typeof crypto !== "undefined" && "randomUUID" in crypto
-                              ? crypto.randomUUID()
-                              : `${current.id}-${current.comments.length + 1}`,
-                          authorName: currentActorName(user),
-                          authorRoleLabel: currentActorRoleLabel(user.systemRole),
-                          body: draft,
-                          timestampLabel: "Just now",
-                        };
-
-                        return {
-                          ...current,
-                          comments: [nextComment, ...current.comments],
-                          commentDraft: "",
-                          engagement: {
-                            ...current.engagement,
-                            comments: current.engagement.comments + 1,
                           },
                         };
                       })
