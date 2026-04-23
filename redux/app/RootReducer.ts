@@ -1,6 +1,7 @@
 import { combineReducers } from '@reduxjs/toolkit';
 import { AuthApi, UserApi } from '../features/auth/authApi';
 import { DiscoverCommentsApi } from '../features/discover/commentsApi';
+import { SocialApi } from '../features/social/socialApi';
 import authReducer from '../features/auth/authSlice';
 
 const rootReducer = combineReducers({
@@ -8,6 +9,7 @@ const rootReducer = combineReducers({
   [AuthApi.reducerPath]: AuthApi.reducer,
   [UserApi.reducerPath]: UserApi.reducer,
   [DiscoverCommentsApi.reducerPath]: DiscoverCommentsApi.reducer,
+  [SocialApi.reducerPath]: SocialApi.reducer,
 });
 
 export type RootState = ReturnType<typeof rootReducer>;

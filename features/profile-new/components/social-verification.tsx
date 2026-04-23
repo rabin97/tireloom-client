@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import {
   Briefcase,
   Camera,
@@ -10,12 +11,17 @@ import {
 } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
+import {
+  useBeginConnectMutation,
+  useGetConnectionsQuery,
+} from "@/redux/features/social/socialApi";
 
 const SOCIAL_PROFILES = [
   {
     platform: "YouTube",
     icon: PlaySquare,
     color: "text-red-500",
+    slug: "youtube" as const,
   },
   {
     platform: "LinkedIn",
@@ -39,6 +45,29 @@ type SocialVerificationProps = {
 };
 
 export function SocialVerification({ isOwner }: SocialVerificationProps) {
+  const { data: connections = [] } = useGetConnectionsQuery(undefined, {
+    skip: !isOwner,
+  });
+  const [beginConnect, { isLoading: isConnecting }] = useBeginConnectMutation();
+  const [connectError, setConnectError] = useState<string | null>(null);
+
+  const youtubeConnection = connections.find(
+    (connection) => connection.platform === "YOUTUBE",
+  );
+
+  async function handleYouTubeConnect() {
+    setConnectError(null);
+
+    try {
+      const result = await beginConnect("youtube").unwrap();
+      window.location.assign(result.url);
+    } catch {
+      setConnectError(
+        "We could not start the YouTube OAuth flow. Please try again from the connections page.",
+      );
+    }
+  }
+
   return (
     <section>
       <div className="mb-6 px-1">
@@ -67,11 +96,17 @@ export function SocialVerification({ isOwner }: SocialVerificationProps) {
               size="sm"
               variant="outline"
               className="mt-1 rounded-full border-cyan-300 bg-white text-cyan-700 hover:bg-cyan-50"
-              onClick={() => alert("Social account connections will be available in the next release.")}
+              onClick={handleYouTubeConnect}
+              disabled={isConnecting}
             >
               <Link2 className="mr-1.5 size-3.5" />
-              Connect accounts
+              {isConnecting ? "Opening YouTube OAuth…" : "Connect YouTube"}
             </Button>
+            {connectError ? (
+              <p className="text-xs font-medium text-rose-600 dark:text-rose-300">
+                {connectError}
+              </p>
+            ) : null}
           </div>
         </div>
       )}
@@ -91,9 +126,15 @@ export function SocialVerification({ isOwner }: SocialVerificationProps) {
                 >
                   <Icon className="size-5" />
                 </div>
-                <span className="rounded border border-slate-200 px-2 py-0.5 text-[10px] font-medium text-slate-400">
-                  Not connected
-                </span>
+                {profile.slug === "youtube" && youtubeConnection ? (
+                  <span className="rounded border border-emerald-200 bg-emerald-50 px-2 py-0.5 text-[10px] font-medium text-emerald-700">
+                    Connected
+                  </span>
+                ) : (
+                  <span className="rounded border border-slate-200 px-2 py-0.5 text-[10px] font-medium text-slate-400">
+                    Not connected
+                  </span>
+                )}
               </div>
 
               <div>
@@ -101,16 +142,29 @@ export function SocialVerification({ isOwner }: SocialVerificationProps) {
                   {profile.platform}
                 </h3>
                 <p className="mt-1 text-xs text-slate-500">
-                  Connect to sync followers and engagement.
+                  {profile.slug === "youtube" && youtubeConnection
+                    ? `Connected as @${youtubeConnection.handle}.`
+                    : "Connect to sync followers and engagement."}
                 </p>
               </div>
 
               {isOwner && (
                 <button
-                  onClick={() => alert("OAuth connection coming in next release.")}
+                  onClick={
+                    profile.slug === "youtube"
+                      ? handleYouTubeConnect
+                      : () => undefined
+                  }
+                  disabled={profile.slug !== "youtube" || isConnecting}
                   className="mt-4 w-full rounded-xl border border-slate-200 bg-white py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-50 hover:text-slate-900"
                 >
-                  Connect {profile.platform}
+                  {profile.slug === "youtube"
+                    ? isConnecting
+                      ? "Opening YouTube OAuth…"
+                      : youtubeConnection
+                        ? "Reconnect YouTube"
+                        : "Connect YouTube"
+                    : `Connect ${profile.platform} soon`}
                 </button>
               )}
             </div>
