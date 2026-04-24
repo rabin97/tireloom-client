@@ -1,8 +1,9 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
 import {
-  Briefcase,
+  ArrowRight,
   Camera,
   Info,
   Link2,
@@ -14,29 +15,33 @@ import { Button } from "@/components/ui/button";
 import {
   useBeginConnectMutation,
   useGetConnectionsQuery,
+  type SocialPlatformSlug,
 } from "@/redux/features/social/socialApi";
 
 const SOCIAL_PROFILES = [
   {
+    platformKey: "YOUTUBE",
     platform: "YouTube",
     icon: PlaySquare,
     color: "text-red-500",
     slug: "youtube" as const,
+    description: "Verify channel ownership, subscribers, and recent video engagement.",
   },
   {
-    platform: "LinkedIn",
-    icon: Briefcase,
-    color: "text-blue-600",
-  },
-  {
-    platform: "Twitter / X",
-    icon: MessageSquare,
-    color: "text-slate-900 dark:text-slate-100",
-  },
-  {
+    platformKey: "INSTAGRAM",
     platform: "Instagram",
     icon: Camera,
     color: "text-pink-600",
+    slug: "instagram" as const,
+    description: "Connect your Instagram account to sync audience and post-level signals.",
+  },
+  {
+    platformKey: "FACEBOOK",
+    platform: "Facebook",
+    icon: MessageSquare,
+    color: "text-blue-600",
+    slug: "facebook" as const,
+    description: "Link your Facebook account so Tierloom can verify account trust signals.",
   },
 ];
 
@@ -49,22 +54,21 @@ export function SocialVerification({ isOwner }: SocialVerificationProps) {
     skip: !isOwner,
   });
   const [beginConnect, { isLoading: isConnecting }] = useBeginConnectMutation();
+  const [activePlatform, setActivePlatform] = useState<SocialPlatformSlug | null>(null);
   const [connectError, setConnectError] = useState<string | null>(null);
 
-  const youtubeConnection = connections.find(
-    (connection) => connection.platform === "YOUTUBE",
-  );
-
-  async function handleYouTubeConnect() {
+  async function handleConnect(platform: SocialPlatformSlug, platformLabel: string) {
     setConnectError(null);
+    setActivePlatform(platform);
 
     try {
-      const result = await beginConnect("youtube").unwrap();
+      const result = await beginConnect(platform).unwrap();
       window.location.assign(result.url);
     } catch {
       setConnectError(
-        "We could not start the YouTube OAuth flow. Please try again from the connections page.",
+        `We could not start the ${platformLabel} OAuth flow. Please try again from the connections page.`,
       );
+      setActivePlatform(null);
     }
   }
 
@@ -92,16 +96,42 @@ export function SocialVerification({ isOwner }: SocialVerificationProps) {
               Once connected, follower counts, engagement rates, and sync status update automatically.
               This data is also used to power the Audience Insight section.
             </p>
-            <Button
-              size="sm"
-              variant="outline"
-              className="mt-1 rounded-full border-cyan-300 bg-white text-cyan-700 hover:bg-cyan-50"
-              onClick={handleYouTubeConnect}
-              disabled={isConnecting}
-            >
-              <Link2 className="mr-1.5 size-3.5" />
-              {isConnecting ? "Opening YouTube OAuth…" : "Connect YouTube"}
-            </Button>
+            <div className="mt-1 flex flex-wrap gap-2">
+              {SOCIAL_PROFILES.map((profile) => {
+                const connection = connections.find(
+                  (item) => item.platform === profile.platformKey,
+                );
+
+                return (
+                  <Button
+                    key={profile.platform}
+                    size="sm"
+                    variant="outline"
+                    className="rounded-full border-cyan-300 bg-white text-cyan-700 hover:bg-cyan-50"
+                    onClick={() => handleConnect(profile.slug, profile.platform)}
+                    disabled={isConnecting}
+                  >
+                    <Link2 className="mr-1.5 size-3.5" />
+                    {activePlatform === profile.slug && isConnecting
+                      ? `Opening ${profile.platform} OAuth…`
+                      : connection
+                        ? `Reconnect ${profile.platform}`
+                        : `Connect ${profile.platform}`}
+                  </Button>
+                );
+              })}
+              <Button
+                asChild
+                size="sm"
+                variant="outline"
+                className="rounded-full border-cyan-300 bg-white text-cyan-700 hover:bg-cyan-50"
+              >
+                <Link href="/profile/connections">
+                  Open connections workspace
+                  <ArrowRight className="size-3.5" />
+                </Link>
+              </Button>
+            </div>
             {connectError ? (
               <p className="text-xs font-medium text-rose-600 dark:text-rose-300">
                 {connectError}
@@ -111,9 +141,12 @@ export function SocialVerification({ isOwner }: SocialVerificationProps) {
         </div>
       )}
 
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {SOCIAL_PROFILES.map((profile) => {
           const Icon = profile.icon;
+          const connection = connections.find(
+            (item) => item.platform === profile.platformKey,
+          );
 
           return (
             <div
@@ -126,7 +159,7 @@ export function SocialVerification({ isOwner }: SocialVerificationProps) {
                 >
                   <Icon className="size-5" />
                 </div>
-                {profile.slug === "youtube" && youtubeConnection ? (
+                {connection ? (
                   <span className="rounded border border-emerald-200 bg-emerald-50 px-2 py-0.5 text-[10px] font-medium text-emerald-700">
                     Connected
                   </span>
@@ -142,30 +175,25 @@ export function SocialVerification({ isOwner }: SocialVerificationProps) {
                   {profile.platform}
                 </h3>
                 <p className="mt-1 text-xs text-slate-500">
-                  {profile.slug === "youtube" && youtubeConnection
-                    ? `Connected as @${youtubeConnection.handle}.`
-                    : "Connect to sync followers and engagement."}
+                  {connection
+                    ? `Connected as @${connection.handle}. Manage sync status from the connections workspace.`
+                    : profile.description}
                 </p>
               </div>
 
               {isOwner && (
-                <button
-                  onClick={
-                    profile.slug === "youtube"
-                      ? handleYouTubeConnect
-                      : () => undefined
-                  }
-                  disabled={profile.slug !== "youtube" || isConnecting}
-                  className="mt-4 w-full rounded-xl border border-slate-200 bg-white py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-50 hover:text-slate-900"
+                <Button
+                  variant="outline"
+                  className="mt-4 w-full rounded-xl border-slate-200 bg-white text-xs font-semibold text-slate-600 hover:bg-slate-50 hover:text-slate-900"
+                  onClick={() => handleConnect(profile.slug, profile.platform)}
+                  disabled={isConnecting}
                 >
-                  {profile.slug === "youtube"
-                    ? isConnecting
-                      ? "Opening YouTube OAuth…"
-                      : youtubeConnection
-                        ? "Reconnect YouTube"
-                        : "Connect YouTube"
-                    : `Connect ${profile.platform} soon`}
-                </button>
+                  {activePlatform === profile.slug && isConnecting
+                    ? `Opening ${profile.platform} OAuth…`
+                    : connection
+                      ? `Reconnect ${profile.platform}`
+                      : `Connect ${profile.platform}`}
+                </Button>
               )}
             </div>
           );

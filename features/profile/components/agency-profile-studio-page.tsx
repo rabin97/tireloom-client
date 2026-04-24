@@ -518,7 +518,7 @@ function AgencyProfileStudioWorkspace({
       <div className="absolute left-[-10rem] top-20 size-96 rounded-full bg-violet-400/14 blur-3xl" />
       <div className="absolute bottom-[-8rem] right-[-4rem] size-[26rem] rounded-full bg-cyan-400/10 blur-3xl" />
 
-      <div className="relative mx-auto w-full max-w-[1600px] px-4 pb-14 pt-4 sm:px-6 lg:px-8">
+      <div className="relative mx-auto w-full max-w-[1280px] px-4 pb-14 pt-4 sm:px-6 lg:px-8">
         <header className="rounded-[2rem] app-chrome px-4 py-3 sm:px-5">
           <div className="flex flex-col gap-4 xl:flex-row xl:items-center xl:justify-between">
             <div className="flex items-center gap-4">

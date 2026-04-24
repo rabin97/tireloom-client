@@ -112,7 +112,7 @@ Two ambient blobs — amber-toned for brands:
 ### Max Width & Padding
 
 ```
-max-width: 1600px
+max-width: 1280px
 padding: 1rem 1rem 3.5rem (pt-4 pb-14 px-4, sm:px-6, lg:px-8)
 ```
 

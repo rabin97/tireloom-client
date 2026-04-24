@@ -344,7 +344,7 @@ export function PublicCreatorMediaKitPage({
       <div className="absolute left-[-8rem] top-16 size-80 rounded-full bg-cyan-400/10 blur-3xl" />
       <div className="absolute bottom-[-10rem] right-[-5rem] size-[28rem] rounded-full bg-amber-300/10 blur-3xl" />
 
-      <div className="relative mx-auto w-full max-w-[1600px] px-4 pb-16 pt-4 sm:px-6 lg:px-8">
+      <div className="relative mx-auto w-full max-w-[1280px] px-4 pb-16 pt-4 sm:px-6 lg:px-8">
         <header className="app-chrome rounded-[2rem] px-4 py-3 sm:px-5">
           <div className="flex flex-col gap-4 xl:flex-row xl:items-center xl:justify-between">
             <div className="flex flex-col gap-4 lg:flex-row lg:items-center">

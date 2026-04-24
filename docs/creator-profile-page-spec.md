@@ -163,7 +163,7 @@ Instead, it should use an open asymmetric layout that still preserves hierarchy.
 
 Recommended desktop shell:
 
-- max width around 1440px to 1600px
+- max width around 1440px to 1280px
 - generous outer padding
 - sticky top chrome
 - primary content arranged in a 12-column grid

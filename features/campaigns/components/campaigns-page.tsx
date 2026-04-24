@@ -572,7 +572,7 @@ export function CampaignsPage() {
       <div className="absolute left-[-10rem] top-20 size-96 rounded-full bg-cyan-400/12 blur-3xl" />
       <div className="absolute bottom-[-8rem] right-[-4rem] size-[26rem] rounded-full bg-violet-400/12 blur-3xl" />
 
-      <div className="relative mx-auto w-full max-w-[1600px] px-4 pb-14 pt-4 sm:px-6 lg:px-8">
+      <div className="relative mx-auto w-full max-w-[1280px] px-4 pb-14 pt-4 sm:px-6 lg:px-8">
         <CampaignDock
           identity={state.user.username.startsWith("@") ? state.user.username : `@${state.user.username}`}
           roleLabel={experience.roleLabel}

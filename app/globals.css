@@ -158,6 +158,18 @@
     font-family: "Iowan Old Style", "Palatino Linotype", "Book Antiqua", serif;
   }
 
+  .discover-react-player,
+  .discover-react-player > div,
+  .discover-react-player video,
+  .discover-react-player iframe {
+    width: 100% !important;
+    height: 100% !important;
+  }
+
+  .discover-react-player video {
+    object-fit: cover;
+  }
+
   .glass-panel {
     background: linear-gradient(180deg, rgba(255, 255, 255, 0.82), rgba(255, 255, 255, 0.62));
     backdrop-filter: blur(24px);

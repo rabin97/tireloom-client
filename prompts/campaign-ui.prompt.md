@@ -96,7 +96,7 @@ Add two ambient blobs in the shell (existing pattern):
 ### Max Width & Padding
 
 ```
-max-width: 1600px
+max-width: 1280px
 padding: 0 2rem 3.5rem
 ```
 

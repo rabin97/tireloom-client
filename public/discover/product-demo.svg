@@ -1,0 +1,32 @@
+<svg width="1600" height="900" viewBox="0 0 1600 900" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <rect width="1600" height="900" rx="44" fill="url(#bg)"/>
+  <rect x="72" y="72" width="1456" height="756" rx="36" fill="#06111D" stroke="rgba(255,255,255,0.16)"/>
+  <rect x="124" y="126" width="840" height="648" rx="28" fill="url(#panel)"/>
+  <rect x="1010" y="126" width="466" height="194" rx="28" fill="rgba(255,255,255,0.08)"/>
+  <rect x="1010" y="346" width="466" height="194" rx="28" fill="rgba(255,255,255,0.08)"/>
+  <rect x="1010" y="566" width="466" height="208" rx="28" fill="rgba(255,255,255,0.08)"/>
+  <circle cx="544" cy="450" r="74" fill="rgba(255,255,255,0.18)"/>
+  <path d="M578 450L514 490V410L578 450Z" fill="white"/>
+  <rect x="164" y="176" width="216" height="38" rx="19" fill="rgba(255,255,255,0.18)"/>
+  <rect x="164" y="666" width="288" height="24" rx="12" fill="rgba(255,255,255,0.88)"/>
+  <rect x="164" y="706" width="516" height="18" rx="9" fill="rgba(255,255,255,0.42)"/>
+  <text x="164" y="202" fill="white" font-family="Avenir Next, Arial, sans-serif" font-size="24" font-weight="700">PRODUCT DEMO</text>
+  <text x="1046" y="182" fill="white" font-family="Avenir Next, Arial, sans-serif" font-size="26" font-weight="700">Qualified comments</text>
+  <text x="1046" y="230" fill="#A7F3D0" font-family="Avenir Next, Arial, sans-serif" font-size="52" font-weight="700">+31%</text>
+  <text x="1046" y="402" fill="white" font-family="Avenir Next, Arial, sans-serif" font-size="26" font-weight="700">Average watch time</text>
+  <text x="1046" y="450" fill="#BFDBFE" font-family="Avenir Next, Arial, sans-serif" font-size="52" font-weight="700">36s</text>
+  <text x="1046" y="622" fill="white" font-family="Avenir Next, Arial, sans-serif" font-size="26" font-weight="700">Cross-use creative</text>
+  <text x="1046" y="670" fill="#FDE68A" font-family="Avenir Next, Arial, sans-serif" font-size="52" font-weight="700">Organic + Paid</text>
+  <defs>
+    <linearGradient id="bg" x1="120" y1="60" x2="1490" y2="840" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#34D399"/>
+      <stop offset="0.58" stop-color="#0F766E"/>
+      <stop offset="1" stop-color="#0F172A"/>
+    </linearGradient>
+    <linearGradient id="panel" x1="164" y1="166" x2="840" y2="740" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#ECFDF5"/>
+      <stop offset="0.52" stop-color="#86EFAC"/>
+      <stop offset="1" stop-color="#14532D"/>
+    </linearGradient>
+  </defs>
+</svg>

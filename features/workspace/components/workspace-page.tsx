@@ -537,7 +537,7 @@ export function WorkspacePage({ slug }: { slug: string }) {
       <div className="absolute left-[-10rem] top-24 size-96 rounded-full bg-cyan-400/10 blur-3xl" />
       <div className="absolute bottom-[-8rem] right-[-6rem] size-[28rem] rounded-full bg-violet-400/10 blur-3xl" />
 
-      <div className="relative mx-auto w-full max-w-[1600px] px-4 pb-12 pt-4 sm:px-6 lg:px-8">
+      <div className="relative mx-auto w-full max-w-[1280px] px-4 pb-12 pt-4 sm:px-6 lg:px-8">
         <WorkspaceDock
           workspaceName={workspace.name}
           roleLabel={experience.roleLabel}

@@ -24,9 +24,9 @@ import {
   Video,
   X,
 } from "lucide-react";
-import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import ReactPlayer from "react-player";
 import {
   startTransition,
   useEffect,
@@ -38,6 +38,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { CommentsSection } from "./comments-section";
 import {
+  type CarouselApi,
   Carousel,
   CarouselContent,
   CarouselItem,
@@ -62,10 +63,13 @@ import {
   hasCompletedOnboarding,
 } from "@/features/auth/utils";
 import {
-  buildDiscoverExperience,
   type DiscoverComment,
   type DiscoverPost,
 } from "@/features/discover/data";
+import {
+  fetchDiscoverFeed,
+  type DiscoverFeedSource,
+} from "@/features/discover/feed";
 import { cn } from "@/lib/utils";
 
 type DiscoverState =
@@ -73,7 +77,14 @@ type DiscoverState =
   | { status: "redirecting" }
   | { status: "unauthenticated" }
   | { status: "error"; message: string }
-  | { status: "ready"; session: AuthSession; user: CurrentUser };
+  | {
+      status: "ready";
+      session: AuthSession;
+      user: CurrentUser;
+      posts: DiscoverPost[];
+      feedSource: DiscoverFeedSource;
+      feedMessage: string;
+    };
 
 type SpotlightRole = Extract<SystemRole, "CREATOR" | "BRAND" | "AGENCY">;
 
@@ -321,10 +332,6 @@ function buildSpotlights(posts: DiscoverPost[], role: SpotlightRole, limit = 3) 
   return [...map.values()]
     .sort((left, right) => right.score - left.score)
     .slice(0, limit);
-}
-
-function getOpportunitySpotlight(posts: DiscoverPost[]) {
-  return posts.find((post) => post.modes.includes("OPPORTUNITIES")) ?? posts[0] ?? null;
 }
 
 function DiscoverStatePage({
@@ -814,40 +821,348 @@ function PostComposerTrigger({
 }
 
 
+function looksLikeVideoUrl(value?: string) {
+  if (!value) {
+    return false;
+  }
+
+  return /\.(mp4|mov|webm|ogg)(\?.*)?$/i.test(value);
+}
+
+function looksLikeMediaSource(value?: string) {
+  if (!value) {
+    return false;
+  }
+
+  return /^(https?:\/\/|\/|blob:|data:)/i.test(value);
+}
+
+function resolvePhotoSource(post: DiscoverPost) {
+  return post.previewImageUrl || post.mediaUrl || post.mediaMeta;
+}
+
+function resolveVideoSource(post: DiscoverPost) {
+  if (post.mediaUrl && looksLikeMediaSource(post.mediaUrl)) {
+    return post.mediaUrl;
+  }
+
+  if (looksLikeMediaSource(post.mediaMeta) || looksLikeVideoUrl(post.mediaMeta)) {
+    return post.mediaMeta;
+  }
+
+  return undefined;
+}
+
+function resolveDocumentSource(post: DiscoverPost) {
+  if (post.mediaUrl && looksLikeMediaSource(post.mediaUrl)) {
+    return post.mediaUrl;
+  }
+
+  if (post.mediaMeta && looksLikeMediaSource(post.mediaMeta)) {
+    return post.mediaMeta;
+  }
+
+  return undefined;
+}
+
+function resolveAspectRatioClass(post: DiscoverPost) {
+  if (post.mediaAspectRatio === "9/16") {
+    return "aspect-[9/16]";
+  }
+
+  if (post.mediaAspectRatio === "4/5") {
+    return "aspect-[4/5]";
+  }
+
+  if (post.mediaAspectRatio === "1/1") {
+    return "aspect-square";
+  }
+
+  return "aspect-[16/9]";
+}
+
+function PostMetricGrid({ post }: { post: DiscoverPost }) {
+  const metrics =
+    post.metrics?.length
+      ? post.metrics
+      : post.highlights.slice(0, 3).map((item, index) => ({
+          label: post.mediaKind === "video" ? `Cue ${index + 1}` : `Proof ${index + 1}`,
+          value: item,
+        }));
+
+  if (!metrics.length) {
+    return null;
+  }
+
+  return (
+    <div className="grid gap-2 sm:grid-cols-3">
+      {metrics.map((metric) => (
+        <div
+          key={`${metric.label}-${metric.value}`}
+          className="rounded-[1.15rem] border border-white/60 bg-white/76 p-3 dark:border-white/10 dark:bg-white/[0.05]"
+        >
+          <p className="text-[0.65rem] font-semibold uppercase tracking-[0.16em] text-slate-500 dark:text-slate-400">
+            {metric.label}
+          </p>
+          <p className="mt-2 text-sm leading-5 text-slate-700 dark:text-slate-200">
+            {metric.value}
+          </p>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+function PostMediaPanel({
+  post,
+  tone,
+}: {
+  post: DiscoverPost;
+  tone: (typeof toneStyles)[keyof typeof toneStyles];
+}) {
+  return (
+    <div className="space-y-3">
+      <div className="rounded-[1.25rem] border border-slate-200/70 bg-white/88 p-4 dark:border-white/10 dark:bg-white/[0.05]">
+        <div className="flex flex-wrap items-center gap-2">
+          <span className={cn("rounded-full border px-3 py-1 text-[0.68rem] font-semibold uppercase tracking-[0.14em]", tone.badge)}>
+            {post.formatLabel}
+          </span>
+          {post.durationLabel ? (
+            <span className="rounded-full border border-slate-200/70 bg-slate-50 px-3 py-1 text-[0.68rem] font-semibold uppercase tracking-[0.14em] text-slate-600 dark:border-white/10 dark:bg-white/[0.04] dark:text-slate-300">
+              {post.durationLabel}
+            </span>
+          ) : null}
+        </div>
+        <p className="mt-3 text-base font-semibold text-slate-950 dark:text-white">
+          {post.mediaTitle}
+        </p>
+        {post.mediaMetric ? (
+          <p className="mt-2 text-sm leading-6 text-slate-600 dark:text-slate-300">
+            {post.mediaMetric}
+          </p>
+        ) : null}
+      </div>
+
+      {post.highlights.length ? (
+        <div className="rounded-[1.25rem] border border-slate-200/70 bg-white/82 p-4 dark:border-white/10 dark:bg-white/[0.04]">
+          <p className="text-[0.68rem] font-semibold uppercase tracking-[0.16em] text-slate-500 dark:text-slate-400">
+            Why it works
+          </p>
+          <div className="mt-3 space-y-2">
+            {post.highlights.slice(0, 3).map((item) => (
+              <div
+                key={item}
+                className="rounded-[1rem] border border-slate-200/70 bg-slate-50/90 px-3 py-2 text-sm leading-5 text-slate-700 dark:border-white/10 dark:bg-slate-950/40 dark:text-slate-200"
+              >
+                {item}
+              </div>
+            ))}
+          </div>
+        </div>
+      ) : null}
+    </div>
+  );
+}
+
+function PdfPageCarousel({
+  documentUrl,
+  post,
+}: {
+  documentUrl: string;
+  post: DiscoverPost;
+}) {
+  const [api, setApi] = useState<CarouselApi>();
+  const [currentPage, setCurrentPage] = useState(1);
+  const pageCount = Math.max(
+    post.documentPageCount ?? (documentUrl.includes("multi-page.pdf") ? 4 : 1),
+    1,
+  );
+
+  useEffect(() => {
+    if (!api) {
+      return;
+    }
+
+    const syncCurrentPage = () => {
+      setCurrentPage(api.selectedScrollSnap() + 1);
+    };
+
+    syncCurrentPage();
+    api.on("select", syncCurrentPage);
+    api.on("reInit", syncCurrentPage);
+
+    return () => {
+      api.off("select", syncCurrentPage);
+      api.off("reInit", syncCurrentPage);
+    };
+  }, [api]);
+
+  return (
+    <Carousel
+      setApi={setApi}
+      opts={{ align: "start", loop: false }}
+      className="rounded-[1.25rem] border border-slate-200/70 bg-white p-3 dark:border-white/10 dark:bg-slate-950"
+    >
+      <div className="mb-3 flex items-center justify-between gap-3 px-1">
+        <div className="flex items-center gap-2">
+          <div className="rounded-full border border-slate-200/70 bg-slate-50 p-2 text-slate-600 dark:border-white/10 dark:bg-white/[0.04] dark:text-slate-300">
+            <FileStack className="size-4" />
+          </div>
+          <div>
+            <p className="text-sm font-semibold text-slate-950 dark:text-white">
+              {post.mediaTitle}
+            </p>
+            <p className="text-xs text-slate-500 dark:text-slate-400">
+              Page {currentPage} of {pageCount}
+            </p>
+          </div>
+        </div>
+        <div className="flex items-center gap-2">
+          <CarouselPrevious
+            className="static translate-y-0"
+            variant="outline"
+            size="icon-sm"
+          />
+          <CarouselNext
+            className="static translate-y-0"
+            variant="outline"
+            size="icon-sm"
+          />
+        </div>
+      </div>
+
+      <CarouselContent className="-ml-0">
+        {Array.from({ length: pageCount }, (_, index) => {
+          const page = index + 1;
+          const pageUrl = `${documentUrl}#page=${page}&toolbar=0&navpanes=0&scrollbar=0&view=FitH`;
+
+          return (
+            <CarouselItem key={page} className="pl-0">
+              <div className="overflow-hidden rounded-[1rem] border border-slate-200/70 bg-white dark:border-white/10 dark:bg-slate-950">
+                <iframe
+                  src={pageUrl}
+                  className="h-[28rem] w-full"
+                  title={`${post.mediaTitle} page ${page}`}
+                  loading="lazy"
+                />
+              </div>
+            </CarouselItem>
+          );
+        })}
+      </CarouselContent>
+    </Carousel>
+  );
+}
+
 function PostMediaSurface({ post }: { post: DiscoverPost }) {
   const tone = toneStyles[post.tone];
+  const photoSource = resolvePhotoSource(post);
+  const videoSource = resolveVideoSource(post);
+  const documentSource = resolveDocumentSource(post);
+  const aspectRatioClass = resolveAspectRatioClass(post);
+  const canPlayVideo = Boolean(
+    videoSource &&
+      typeof ReactPlayer.canPlay === "function" &&
+      ReactPlayer.canPlay(videoSource),
+  );
 
   if (post.mediaKind === "video") {
     return (
-      <div className={cn("overflow-hidden rounded-[1.55rem] border p-4", tone.media)}>
-        <div className="relative overflow-hidden rounded-[1.25rem] bg-slate-950">
-          <video
-            src={post.mediaMeta}
-            controls
-            className="aspect-[16/9] w-full object-cover"
-          />
-          <div className="flex items-center justify-between gap-3 border-t border-white/10 bg-slate-950/70 px-4 py-3 text-white">
-            <p className="text-sm font-semibold">{post.mediaTitle}</p>
-            <div className="rounded-full border border-white/12 bg-white/10 px-3 py-1 text-xs">
-              {post.mediaMetric}
+      <div className={cn("overflow-hidden rounded-[1.7rem] border p-4", tone.media)}>
+        <div className="grid gap-4 lg:grid-cols-[minmax(0,1.25fr)_18rem]">
+          <div className="space-y-3">
+            <div className="overflow-hidden rounded-[1.35rem] border border-white/10 bg-slate-950">
+              {videoSource ? (
+                <div className={cn("relative overflow-hidden bg-slate-950", aspectRatioClass)}>
+                  <ReactPlayer
+                    src={"/discover/_This_is_Why_Bangalore_Traffic_Can_t_Be_Fixed_BangaloreTraffic_trafficwoes_trafficjam_720P.mp4"}
+                    controls
+                    width="100%"
+                    height="100%"
+                    playsInline
+                    light={false}
+                    className="discover-react-player absolute inset-0"
+                  />
+                </div>
+              ) : videoSource ? (
+                <div className={cn("relative overflow-hidden bg-slate-950", aspectRatioClass)}>
+                  {photoSource ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img
+                      src={photoSource}
+                      alt={post.mediaTitle}
+                      className="h-full w-full object-cover"
+                      loading="lazy"
+                    />
+                  ) : (
+                    <div className={cn("h-full w-full bg-gradient-to-br", tone.accent)} />
+                  )}
+                  <div className="absolute inset-0 bg-gradient-to-t from-slate-950/90 via-slate-950/35 to-transparent" />
+                  <div className="absolute inset-x-0 bottom-0 p-4 text-white">
+                    <p className="text-sm font-semibold">ReactPlayer is wired, but this preview source is not directly playable.</p>
+                    <p className="mt-1 text-xs text-white/72">
+                      Pinterest pin pages often fail here. Direct S3 or MP4 URLs will play normally.
+                    </p>
+                    <a
+                      href={videoSource}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="mt-3 inline-flex rounded-full border border-white/14 bg-white/10 px-3 py-1.5 text-xs font-medium text-white"
+                    >
+                      Open source URL
+                    </a>
+                  </div>
+                </div>
+              ) : (
+                <div className={cn("relative overflow-hidden bg-slate-950", aspectRatioClass)}>
+                  {photoSource ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img
+                      src={photoSource}
+                      alt={post.mediaTitle}
+                      className="h-full w-full object-cover"
+                      loading="lazy"
+                    />
+                  ) : (
+                    <div className={cn("h-full w-full bg-gradient-to-br", tone.accent)} />
+                  )}
+                  <div className="absolute inset-0 bg-gradient-to-t from-slate-950/85 via-slate-950/20 to-transparent" />
+                  <div className="absolute left-4 top-4 flex flex-wrap gap-2">
+                    <span className="rounded-full border border-white/14 bg-white/10 px-3 py-1 text-[0.68rem] font-semibold uppercase tracking-[0.14em] text-white">
+                      {post.typeLabel}
+                    </span>
+                    {post.durationLabel ? (
+                      <span className="rounded-full border border-white/14 bg-white/10 px-3 py-1 text-[0.68rem] font-semibold uppercase tracking-[0.14em] text-white">
+                        {post.durationLabel}
+                      </span>
+                    ) : null}
+                  </div>
+                  <div className="absolute inset-0 flex items-center justify-center">
+                    <div className="flex size-16 items-center justify-center rounded-full border border-white/16 bg-white/12 text-white backdrop-blur">
+                      <Play className="ml-1 size-6" />
+                    </div>
+                  </div>
+                  <div className="absolute bottom-0 left-0 right-0 p-4 text-white">
+                    <div className="flex items-center justify-between gap-3">
+                      <div>
+                        <p className="text-sm font-semibold">{post.mediaTitle}</p>
+                        <p className="mt-1 text-xs text-white/72">{post.mediaMeta}</p>
+                      </div>
+                      {post.mediaMetric ? (
+                        <div className="rounded-full border border-white/14 bg-white/10 px-3 py-1 text-xs">
+                          {post.mediaMetric}
+                        </div>
+                      ) : null}
+                    </div>
+                  </div>
+                </div>
+              )}
             </div>
-          </div>
-        </div>
 
-        <div className="mt-4 grid gap-2 sm:grid-cols-3">
-          {post.highlights.map((highlight, index) => (
-            <div
-              key={highlight}
-              className="rounded-[1.1rem] border border-white/60 bg-white/70 p-3 dark:border-white/8 dark:bg-white/[0.04]"
-            >
-              <p className="text-[0.68rem] font-semibold uppercase tracking-[0.16em] text-slate-500 dark:text-slate-400">
-                Cue {index + 1}
-              </p>
-              <p className="mt-2 text-sm leading-6 text-slate-700 dark:text-slate-200">
-                {highlight}
-              </p>
-            </div>
-          ))}
+            <PostMetricGrid post={post} />
+          </div>
+
+          <PostMediaPanel post={post} tone={tone} />
         </div>
       </div>
     );
@@ -855,80 +1170,49 @@ function PostMediaSurface({ post }: { post: DiscoverPost }) {
 
   if (post.mediaKind === "document") {
     return (
-      <div className={cn("overflow-hidden rounded-[1.55rem] border p-4", tone.media)}>
+      <div className={cn("overflow-hidden rounded-[1.7rem] border p-4", tone.media)}>
         <div className="grid gap-4 lg:grid-cols-[1.1fr_0.9fr] lg:items-start">
-          <div className="overflow-hidden rounded-[1.25rem] border border-slate-200/70 bg-white dark:border-white/10 dark:bg-slate-950">
-            <div className="flex items-center gap-2 border-b border-slate-200/70 px-3 py-2 dark:border-white/10">
-              <FileStack className="size-4 text-slate-500 dark:text-slate-400" />
-              <span className="text-xs font-medium text-slate-600 dark:text-slate-300">
-                {post.mediaTitle}
-              </span>
+          {documentSource ? (
+            <PdfPageCarousel documentUrl={documentSource} post={post} />
+          ) : (
+            <div className="rounded-[1.25rem] border border-dashed border-slate-200/70 bg-white/82 p-6 text-sm leading-6 text-slate-500 dark:border-white/10 dark:bg-white/[0.04] dark:text-slate-400">
+              Add a PDF URL to preview document pages in the carousel.
             </div>
-            <iframe
-              src={post.mediaMeta}
-              className="h-72 w-full"
-              title={post.mediaTitle}
-            />
-          </div>
+          )}
 
-          <div className="space-y-3">
-            <p className="text-sm font-semibold text-slate-950 dark:text-white">
-              {post.mediaTitle}
-            </p>
-            <div className="rounded-[1.2rem] border border-slate-200/70 bg-white/70 p-4 dark:border-white/10 dark:bg-white/[0.04]">
-              <p className="text-sm leading-6 text-slate-700 dark:text-slate-200">
-                {post.mediaMetric}
-              </p>
-            </div>
-            <div className="space-y-2">
-              {post.highlights.map((item, index) => (
-                <div
-                  key={item}
-                  className="flex items-center gap-3 rounded-full border border-slate-200/70 bg-white/80 px-3 py-2 dark:border-white/10 dark:bg-white/[0.04]"
-                >
-                  <span className="flex size-5 items-center justify-center rounded-full bg-slate-900 text-[0.65rem] font-semibold text-white dark:bg-white dark:text-slate-950">
-                    {index + 1}
-                  </span>
-                  <span className="truncate text-xs text-slate-700 dark:text-slate-200">
-                    {item}
-                  </span>
-                </div>
-              ))}
-            </div>
-          </div>
+          <PostMediaPanel post={post} tone={tone} />
         </div>
       </div>
     );
   }
 
-  if (post.mediaKind === "research") {
+  if (post.mediaKind === "research" || post.mediaKind === "text") {
     return (
-      <div className={cn("overflow-hidden rounded-[1.55rem] border p-4", tone.media)}>
-        <div className="flex items-center justify-between gap-3">
-          <div>
-            <p className="text-sm font-semibold text-slate-950 dark:text-white">{post.mediaTitle}</p>
-            <p className="text-xs text-slate-500 dark:text-slate-400">{post.mediaMeta}</p>
-          </div>
-          <div className="rounded-full border border-slate-200/70 bg-white/80 px-3 py-1 text-xs text-slate-600 dark:border-white/10 dark:bg-white/[0.04] dark:text-slate-300">
-            {post.mediaMetric}
-          </div>
-        </div>
-
-        <div className="mt-4 grid gap-3 sm:grid-cols-3">
-          {post.highlights.map((item, index) => (
-            <div
-              key={item}
-              className="rounded-[1.2rem] border border-slate-200/70 bg-white/82 p-4 dark:border-white/10 dark:bg-white/[0.04]"
-            >
-              <div className="flex h-24 items-end gap-2">
-                <div
-                  className={cn("w-full rounded-t-[0.9rem] bg-gradient-to-t", tone.accent)}
-                  style={{ height: `${52 + index * 14}%` }}
-                />
+      <div className={cn("overflow-hidden rounded-[1.7rem] border p-4", tone.media)}>
+        <div className="grid gap-4 lg:grid-cols-[minmax(0,1.2fr)_18rem]">
+          <div className="rounded-[1.35rem] border border-slate-200/70 bg-white/86 p-5 dark:border-white/10 dark:bg-white/[0.05]">
+            <div className="flex items-center justify-between gap-3">
+              <div className="rounded-full border border-slate-200/70 bg-white/80 p-2 text-slate-700 dark:border-white/10 dark:bg-white/[0.04] dark:text-slate-200">
+                <AlignLeft className="size-4" />
               </div>
-              <p className="mt-3 text-sm leading-6 text-slate-700 dark:text-slate-200">{item}</p>
+              {post.mediaMeta ? (
+                <span className="rounded-full border border-slate-200/70 bg-slate-50 px-3 py-1 text-[0.68rem] font-semibold uppercase tracking-[0.14em] text-slate-600 dark:border-white/10 dark:bg-white/[0.04] dark:text-slate-300">
+                  {post.mediaMeta}
+                </span>
+              ) : null}
             </div>
-          ))}
+            <p className="mt-6 font-heading text-[1.6rem] font-semibold leading-tight tracking-[-0.04em] text-slate-950 dark:text-white">
+              {post.mediaTitle}
+            </p>
+            <p className="mt-4 text-base leading-7 text-slate-600 dark:text-slate-300">
+              {post.mediaMetric || post.body}
+            </p>
+            <div className="mt-6">
+              <PostMetricGrid post={post} />
+            </div>
+          </div>
+
+          <PostMediaPanel post={post} tone={tone} />
         </div>
       </div>
     );
@@ -936,7 +1220,7 @@ function PostMediaSurface({ post }: { post: DiscoverPost }) {
 
   if (post.mediaKind === "announcement") {
     return (
-      <div className={cn("overflow-hidden rounded-[1.55rem] border p-4", tone.media)}>
+      <div className={cn("overflow-hidden rounded-[1.7rem] border p-4", tone.media)}>
         <div className={cn("rounded-[1.35rem] bg-gradient-to-br p-5 text-slate-950", tone.accent)}>
           <div className="flex items-start justify-between gap-4">
             <div>
@@ -973,43 +1257,35 @@ function PostMediaSurface({ post }: { post: DiscoverPost }) {
 
   if (post.mediaKind === "photo") {
     return (
-      <div className={cn("overflow-hidden rounded-[1.55rem] border p-4", tone.media)}>
-        <div className="grid gap-4 sm:grid-cols-[1.15fr_0.85fr] sm:items-start">
-          <div className="relative h-72 overflow-hidden rounded-[1.25rem]">
-            <Image
-              src={post.mediaMeta}
-              alt={post.mediaTitle}
-              fill
-              className="object-cover"
-            />
-          </div>
-
+      <div className={cn("overflow-hidden rounded-[1.7rem] border p-4", tone.media)}>
+        <div className="grid gap-4 lg:grid-cols-[minmax(0,1.2fr)_18rem] lg:items-start">
           <div className="space-y-3">
-            <div className="rounded-[1.2rem] border border-slate-200/70 bg-white/82 p-4 dark:border-white/10 dark:bg-white/[0.04]">
-              <p className="text-sm font-semibold text-slate-950 dark:text-white">{post.mediaTitle}</p>
-              <p className="mt-2 text-sm leading-6 text-slate-600 dark:text-slate-300">
-                {post.mediaMetric}
-              </p>
+            <div className="overflow-hidden rounded-[1.35rem] border border-slate-200/70 bg-white/70 dark:border-white/10 dark:bg-slate-950">
+              {photoSource ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img
+                  src={photoSource}
+                  alt={post.mediaTitle}
+                  className={cn("w-full object-cover", aspectRatioClass)}
+                  loading="lazy"
+                />
+              ) : (
+                <div className={cn("w-full bg-gradient-to-br", tone.accent, aspectRatioClass)} />
+              )}
             </div>
-
-            {post.highlights.map((item) => (
-              <div
-                key={item}
-                className="rounded-[1.2rem] border border-slate-200/70 bg-white/82 p-4 text-sm leading-6 text-slate-700 dark:border-white/10 dark:bg-white/[0.04] dark:text-slate-200"
-              >
-                {item}
-              </div>
-            ))}
+            <PostMetricGrid post={post} />
           </div>
+
+          <PostMediaPanel post={post} tone={tone} />
         </div>
       </div>
     );
   }
 
   return (
-    <div className={cn("overflow-hidden rounded-[1.55rem] border p-4", tone.media)}>
-      <div className="grid gap-3 sm:grid-cols-[1.15fr_0.85fr]">
-        <div className={cn("min-h-[16rem] rounded-[1.35rem] bg-gradient-to-br p-4", tone.accent)}>
+    <div className={cn("overflow-hidden rounded-[1.7rem] border p-4", tone.media)}>
+      <div className="grid gap-4 lg:grid-cols-[minmax(0,1.2fr)_18rem]">
+        <div className={cn("min-h-[18rem] rounded-[1.35rem] bg-gradient-to-br p-4", tone.accent)}>
           <div className="flex items-center justify-between gap-3">
             <div className="rounded-full border border-slate-950/10 bg-white/55 p-2 text-slate-900">
               <ImageIcon className="size-4" />
@@ -1029,23 +1305,7 @@ function PostMediaSurface({ post }: { post: DiscoverPost }) {
           </div>
         </div>
 
-        <div className="space-y-3">
-          <div className="rounded-[1.2rem] border border-slate-200/70 bg-white/82 p-4 dark:border-white/10 dark:bg-white/[0.04]">
-            <p className="text-sm font-semibold text-slate-950 dark:text-white">{post.mediaTitle}</p>
-            <p className="mt-2 text-sm leading-6 text-slate-600 dark:text-slate-300">
-              {post.mediaMetric}
-            </p>
-          </div>
-
-          {post.highlights.map((item) => (
-            <div
-              key={item}
-              className="rounded-[1.2rem] border border-slate-200/70 bg-white/82 p-4 text-sm leading-6 text-slate-700 dark:border-white/10 dark:bg-white/[0.04] dark:text-slate-200"
-            >
-              {item}
-            </div>
-          ))}
-        </div>
+        <PostMediaPanel post={post} tone={tone} />
       </div>
     </div>
   );
@@ -1115,6 +1375,31 @@ function CommentPreview({
   );
 }
 
+function LocalCommentsPanel({ post }: { post: DiscoverPost }) {
+  return (
+    <div className="space-y-3">
+      <div className="rounded-[1.2rem] border border-slate-200/70 bg-slate-50/90 p-4 dark:border-white/10 dark:bg-slate-950/40">
+        <p className="text-[0.68rem] font-semibold uppercase tracking-[0.16em] text-slate-500 dark:text-slate-400">
+          {post.dataSource === "local" ? "Draft discussion" : "Starter discussion"}
+        </p>
+        <p className="mt-2 text-sm leading-6 text-slate-600 dark:text-slate-300">
+          {post.dataSource === "local"
+            ? "This post exists only in the frontend for now, so comments stay local until the server starts returning saved posts."
+            : "These are frontend starter comments so the discovery UI has shape before the live feed begins returning posts."}
+        </p>
+      </div>
+
+      {post.comments.length ? (
+        post.comments.map((comment) => <CommentPreview key={comment.id} comment={comment} />)
+      ) : (
+        <div className="rounded-[1.2rem] border border-dashed border-slate-200/70 bg-white/70 p-4 text-sm text-slate-500 dark:border-white/10 dark:bg-white/[0.03] dark:text-slate-400">
+          No comments yet.
+        </div>
+      )}
+    </div>
+  );
+}
+
 function DiscoverPostCard({
   post,
   isFollowing,
@@ -1140,12 +1425,11 @@ function DiscoverPostCard({
   const tone = toneStyles[post.tone];
   const RoleIcon = roleIcons[post.role];
   const bodyPreview = createCommentPreviewText(post.body, bodyExpanded);
-  // When the section is closed, show a single teaser row from the legacy mock list.
-  // When open, the real <CommentsSection /> takes over — it owns composer + threads.
   const teaserComment = post.viewerState.commentsOpen ? null : post.comments[0] ?? null;
+  const usesServerComments = post.dataSource === "server";
 
   return (
-    <article className="overflow-hidden rounded-sm border border-slate-200/80 bg-white p-5 shadow-sm dark:border-white/[0.08] dark:bg-[#0f1a2e]">
+    <article className="overflow-hidden rounded-[1.8rem] border border-slate-200/80 bg-white p-5 shadow-[0_16px_40px_rgba(15,23,42,0.08)] dark:border-white/[0.08] dark:bg-[#0f1a2e]">
       <div className="flex items-start gap-4">
         <div
           className={cn(
@@ -1193,20 +1477,25 @@ function DiscoverPostCard({
               onClick={onToggleFollow}
             >
               <Plus className="size-4" />
-              Collab
+              {isFollowing ? "Following" : "Follow"}
             </Button>
           </div>
         </div>
       </div>
 
-      <div className="mt-4 space-y-3">
+      <div className="mt-5 space-y-3">
         <div className="flex flex-wrap items-center gap-2 text-xs uppercase tracking-[0.16em] text-slate-500 dark:text-slate-400">
           <span className={cn("rounded-full border px-3 py-1", tone.badge)}>{post.typeLabel}</span>
           <span>{post.formatLabel}</span>
+          {post.dataSource === "server" ? (
+            <span className="rounded-full border border-emerald-200/80 bg-emerald-50 px-3 py-1 text-emerald-700 dark:border-emerald-400/20 dark:bg-emerald-400/10 dark:text-emerald-100">
+              Live
+            </span>
+          ) : null}
         </div>
 
         <div className="space-y-3">
-          <h3 className="text-[1.1rem] font-semibold leading-7 text-slate-950 dark:text-white">
+          <h3 className="text-[1.22rem] font-semibold leading-8 text-slate-950 dark:text-white">
             {post.title}
           </h3>
           <div className="text-sm leading-7 text-slate-600 dark:text-slate-300">
@@ -1228,17 +1517,17 @@ function DiscoverPostCard({
         <PostMediaSurface post={post} />
       </div>
 
-      <div className="mt-4 flex flex-wrap gap-2">
+      <div className="mt-5 flex flex-wrap gap-2">
         {post.tags.slice(0, 5).map((tag) => (
           <span
             key={`${post.id}-${tag}`}
-            className="rounded-full border border-slate-200/70 bg-white/82 px-3 py-1.5 text-xs font-medium text-slate-700 dark:border-white/10 dark:bg-white/[0.04] dark:text-slate-200"
+            className="rounded-full border border-slate-200/70 bg-slate-50 px-3 py-1.5 text-xs font-medium text-slate-700 dark:border-white/10 dark:bg-white/[0.04] dark:text-slate-200"
           >
             {tag}
           </span>
         ))}
         <span className={cn("rounded-full border px-3 py-1.5 text-xs font-medium", tone.soft)}>
-          Proof cue: {post.signalActionLabel}
+          Next action: {post.signalActionLabel}
         </span>
       </div>
 
@@ -1299,7 +1588,11 @@ function DiscoverPostCard({
 
       {post.viewerState.commentsOpen ? (
         <div className="mt-4 rounded-[1.4rem] border border-slate-200/70 bg-white/80 p-4 dark:border-white/10 dark:bg-white/[0.04]">
-          <CommentsSection postId={post.id} currentUserId={currentUserId} />
+          {usesServerComments ? (
+            <CommentsSection postId={post.id} currentUserId={currentUserId} />
+          ) : (
+            <LocalCommentsPanel post={post} />
+          )}
         </div>
       ) : null}
     </article>
@@ -1372,7 +1665,6 @@ function InsightRail({
             <CarouselContent className="-ml-3">
               {trendingCreators.map((creator) => {
                 const tone = toneStyles[currentActorTone(creator.role)];
-                const circleCount = Math.round(creator.score * 4 + 48);
                 return (
                   <CarouselItem key={creator.handle} className="pl-3 basis-[90%]">
                     <div className="rounded-xl border border-slate-200/80 bg-slate-50/60 p-3.5 dark:border-white/[0.07] dark:bg-white/[0.03]">
@@ -1418,11 +1710,16 @@ function InsightRail({
 
 function DiscoverReadyPage({
   user,
+  initialPosts,
+  feedSource,
+  feedMessage,
 }: {
   user: CurrentUser;
+  initialPosts: DiscoverPost[];
+  feedSource: DiscoverFeedSource;
+  feedMessage: string;
 }) {
-  const experience = buildDiscoverExperience(user);
-  const [posts, setPosts] = useState<DiscoverPost[]>(() => experience.posts);
+  const [posts, setPosts] = useState<DiscoverPost[]>(() => initialPosts);
   const [composerTitle, setComposerTitle] = useState("");
   const [composerBody, setComposerBody] = useState("");
   const [composerMediaType, setComposerMediaType] = useState<ComposerMediaType>(null);
@@ -1430,6 +1727,24 @@ function DiscoverReadyPage({
   const [composerOpen, setComposerOpen] = useState(false);
 
   const visiblePosts = posts;
+  const contentMix = [
+    {
+      label: "Video",
+      value: posts.filter((post) => post.mediaKind === "video").length,
+    },
+    {
+      label: "Images",
+      value: posts.filter((post) => post.mediaKind === "photo").length,
+    },
+    {
+      label: "Text",
+      value: posts.filter((post) => post.mediaKind === "text" || post.mediaKind === "research").length,
+    },
+    {
+      label: "Live posts",
+      value: posts.filter((post) => post.dataSource === "server").length,
+    },
+  ];
 
   const circleCount = new Set(posts.map((post) => post.actorHandle)).size + 24;
 
@@ -1467,6 +1782,7 @@ function DiscoverReadyPage({
         typeof crypto !== "undefined" && "randomUUID" in crypto
           ? crypto.randomUUID()
           : `discover-${Date.now()}`,
+      dataSource: "local",
       role: user.systemRole,
       actorName: currentActorName(user),
       actorHandle: `@${user.username}`,
@@ -1483,6 +1799,16 @@ function DiscoverReadyPage({
       mediaTitle: title || "New post",
       mediaMeta: "Just now",
       mediaMetric: "",
+      mediaUrl: mediaKind === "document" ? "/multi-page.pdf" : undefined,
+      previewImageUrl:
+        mediaKind === "video"
+          ? "/discover/ugc-reel.svg"
+          : mediaKind === "photo"
+            ? "/discover/design-board.svg"
+            : undefined,
+      durationLabel: mediaKind === "video" ? "Draft" : undefined,
+      mediaAspectRatio: mediaKind === "video" ? "9/16" : mediaKind === "photo" ? "4/5" : undefined,
+      documentPageCount: mediaKind === "document" ? 4 : undefined,
       highlights: [],
       tags: [],
       signalActionLabel: "Signal",
@@ -1520,7 +1846,7 @@ function DiscoverReadyPage({
       <div className="absolute left-[-10rem] top-20 size-96 rounded-full bg-cyan-400/12 blur-3xl" />
       <div className="absolute bottom-[-8rem] right-[-4rem] size-[26rem] rounded-full bg-violet-400/12 blur-3xl" />
 
-      <div className="relative mx-auto w-full max-w-[1600px] px-4 pb-14 pt-6 sm:px-6 lg:px-8">
+      <div className="relative mx-auto w-full max-w-[1280px] px-4 pb-14 pt-6 sm:px-6 lg:px-8">
         <section className="grid gap-5 xl:grid-cols-[17rem_minmax(0,1fr)_20rem] xl:items-start">
           <aside className="order-2 xl:order-1">
             <ProfileRail
@@ -1547,6 +1873,48 @@ function DiscoverReadyPage({
                 setComposerMediaType(null);
               }}
             />
+
+            <section className="rounded-[1.8rem] border border-slate-200/80 bg-white p-4 shadow-sm dark:border-white/[0.08] dark:bg-[#0f1a2e]">
+              <div className="flex flex-col gap-4 md:flex-row md:items-start md:justify-between">
+                <div>
+                  <p className="text-[0.68rem] font-semibold uppercase tracking-[0.18em] text-cyan-700 dark:text-cyan-300">
+                    Creator-first discovery
+                  </p>
+                  <h2 className="mt-2 font-heading text-[1.8rem] font-semibold tracking-[-0.04em] text-slate-950 dark:text-white">
+                    Content leads the card, so brands and teams can judge the work fast.
+                  </h2>
+                  <p className="mt-2 max-w-2xl text-sm leading-7 text-slate-600 dark:text-slate-300">
+                    {feedMessage}
+                  </p>
+                </div>
+                <div
+                  className={cn(
+                    "inline-flex rounded-full border px-3 py-1.5 text-xs font-semibold uppercase tracking-[0.14em]",
+                    feedSource === "server"
+                      ? "border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-400/20 dark:bg-emerald-400/10 dark:text-emerald-100"
+                      : "border-amber-200 bg-amber-50 text-amber-700 dark:border-amber-400/20 dark:bg-amber-400/10 dark:text-amber-100",
+                  )}
+                >
+                  {feedSource === "server" ? "Server live" : "Starter feed"}
+                </div>
+              </div>
+
+              <div className="mt-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+                {contentMix.map((item) => (
+                  <div
+                    key={item.label}
+                    className="rounded-[1.15rem] border border-slate-200/70 bg-slate-50/80 px-4 py-3 dark:border-white/10 dark:bg-white/[0.04]"
+                  >
+                    <p className="text-[0.68rem] font-semibold uppercase tracking-[0.16em] text-slate-500 dark:text-slate-400">
+                      {item.label}
+                    </p>
+                    <p className="mt-2 text-2xl font-semibold text-slate-950 dark:text-white">
+                      {item.value}
+                    </p>
+                  </div>
+                ))}
+              </div>
+            </section>
 
             <div className="space-y-5">
               {visiblePosts.length ? (
@@ -1666,6 +2034,10 @@ export function DiscoverPage() {
         const resolved = await resolveCurrentUserSession();
 
         if (!resolved) {
+          if (active) {
+            setState({ status: "unauthenticated" });
+          }
+
           startTransition(() => {
             router.replace("/login");
           });
@@ -1685,8 +2057,17 @@ export function DiscoverPage() {
           return;
         }
 
+        const feed = await fetchDiscoverFeed(session.accessToken, user);
+
         if (active) {
-          setState({ status: "ready", session, user });
+          setState({
+            status: "ready",
+            session,
+            user,
+            posts: feed.posts,
+            feedSource: feed.source,
+            feedMessage: feed.message,
+          });
         }
       } catch (error) {
         if (active) {
@@ -1713,7 +2094,7 @@ export function DiscoverPage() {
       <DiscoverStatePage
         eyebrow="Discovery network"
         title="Opening Discover..."
-        description="We are checking the session and loading the role-aware discovery feed."
+        description="We are checking the session and loading the creator-first discovery feed."
         actions={null}
       />
     );
@@ -1735,7 +2116,7 @@ export function DiscoverPage() {
       <DiscoverStatePage
         eyebrow="Discovery network"
         title="Discover opens after sign-in."
-        description="This page uses role context to open a mixed feed of creator proof, brand movement, agency updates, research, and collaboration opportunities."
+        description="This page opens a creator-first feed with video, image, and text proof that brands and collaborators can scan quickly."
         actions={
           <>
             <Button
@@ -1788,6 +2169,9 @@ export function DiscoverPage() {
     <DiscoverReadyPage
       key={state.user.id}
       user={state.user}
+      initialPosts={state.posts}
+      feedSource={state.feedSource}
+      feedMessage={state.feedMessage}
     />
   );
 }

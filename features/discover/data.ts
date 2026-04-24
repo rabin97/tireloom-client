@@ -68,7 +68,18 @@ export type DiscoverMode = (typeof discoverModes)[number]["value"];
 export type DiscoverRoleFilter = (typeof discoverRoleFilters)[number]["value"];
 
 type Tone = "cyan" | "amber" | "emerald" | "violet" | "rose";
-type MediaKind = "video" | "document" | "announcement" | "research" | "photo";
+type MediaKind =
+  | "video"
+  | "document"
+  | "announcement"
+  | "research"
+  | "photo"
+  | "text";
+
+export type DiscoverPostMetric = {
+  label: string;
+  value: string;
+};
 
 export type DiscoverStat = {
   label: string;
@@ -113,6 +124,7 @@ export type DiscoverComment = {
 export type DiscoverPost = {
   id: string;
   role: SystemRole;
+  dataSource?: "server" | "fallback" | "local";
   actorName: string;
   actorHandle: string;
   actorTagline: string;
@@ -128,6 +140,12 @@ export type DiscoverPost = {
   mediaTitle: string;
   mediaMeta: string;
   mediaMetric: string;
+  mediaUrl?: string;
+  previewImageUrl?: string;
+  durationLabel?: string;
+  mediaAspectRatio?: string;
+  documentPageCount?: number;
+  metrics?: DiscoverPostMetric[];
   highlights: string[];
   tags: string[];
   signalActionLabel: string;
@@ -272,6 +290,7 @@ function createPost(
 ): DiscoverPost {
   return {
     ...post,
+    dataSource: post.dataSource ?? "fallback",
     commentDraft: "",
     viewerState: {
       backed: false,
@@ -311,7 +330,7 @@ function buildCreatorPosts(targetNiches: string[]): DiscoverPost[] {
         "Posting the strongest 28-second version, the opening lines that underperformed, and the one transition that kept the comments feeling native instead of ad-like. If a brand wants creator-native product education, this is the lane I want to keep building in public.",
       mediaKind: "video",
       mediaTitle: "Vertical UGC cut",
-      mediaMeta: "https://www.pexels.com/download/video/37014696/",
+      mediaMeta: "https://pixabay.com/videos/download/x-347325_medium.mp4",
       mediaMetric: "Saved 1.8x more than the first draft",
       highlights: [
         "Hook one won watch-through",
