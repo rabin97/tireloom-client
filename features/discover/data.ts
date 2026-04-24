@@ -145,6 +145,10 @@ export type DiscoverPost = {
   durationLabel?: string;
   mediaAspectRatio?: string;
   documentPageCount?: number;
+  mediaImages?: string[];
+  tierLabel?: string;
+  connectionLabel?: string;
+  verified?: boolean;
   metrics?: DiscoverPostMetric[];
   highlights: string[];
   tags: string[];
@@ -291,6 +295,9 @@ function createPost(
   return {
     ...post,
     dataSource: post.dataSource ?? "fallback",
+    tierLabel: post.tierLabel ?? "Tier 2",
+    connectionLabel: post.connectionLabel ?? "2nd",
+    verified: post.verified ?? true,
     commentDraft: "",
     viewerState: {
       backed: false,
@@ -331,6 +338,9 @@ function buildCreatorPosts(targetNiches: string[]): DiscoverPost[] {
       mediaKind: "video",
       mediaTitle: "Vertical UGC cut",
       mediaMeta: "https://pixabay.com/videos/download/x-347325_medium.mp4",
+      mediaUrl: "/discover/_This_is_Why_Bangalore_Traffic_Can_t_Be_Fixed_BangaloreTraffic_trafficwoes_trafficjam_720P.mp4",
+      mediaAspectRatio: "9/16",
+      durationLabel: "0:28",
       mediaMetric: "Saved 1.8x more than the first draft",
       highlights: [
         "Hook one won watch-through",
@@ -382,6 +392,8 @@ function buildCreatorPosts(targetNiches: string[]): DiscoverPost[] {
       mediaKind: "document",
       mediaTitle: "Post-campaign deck",
       mediaMeta: "/multi-page.pdf",
+      mediaUrl: "/multi-page.pdf",
+      documentPageCount: 4,
       mediaMetric: "Repeat brief requested for next month",
       highlights: [
         "Comments carried buyer intent",
@@ -528,6 +540,12 @@ function buildCreatorPosts(targetNiches: string[]): DiscoverPost[] {
       mediaKind: "photo",
       mediaTitle: "Milestone note",
       mediaMeta: "https://images.pexels.com/photos/36597363/pexels-photo-36597363.jpeg",
+      mediaImages: [
+        "https://images.pexels.com/photos/36597363/pexels-photo-36597363.jpeg",
+        "https://images.pexels.com/photos/3184418/pexels-photo-3184418.jpeg",
+        "https://images.pexels.com/photos/3184465/pexels-photo-3184465.jpeg",
+      ],
+      mediaAspectRatio: "4/5",
       mediaMetric: "Process clarity > vanity celebration",
       highlights: [
         "Milestone turned into framework",
