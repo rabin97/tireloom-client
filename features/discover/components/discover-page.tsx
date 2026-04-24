@@ -18,6 +18,7 @@ import {
   Repeat2,
   Send,
   Share2,
+  Smile,
   Sparkles,
   Target,
   ThumbsUp,
@@ -1106,14 +1107,15 @@ function PostMediaSurface({ post }: { post: DiscoverPost }) {
 function FeedActionButton({
   label,
   icon,
-  count,
   active = false,
+  activeColor,
   onClick,
 }: {
   label: string;
   icon: ReactNode;
-  count: number;
   active?: boolean;
+  /** Tailwind color classes applied to icon + label when active. */
+  activeColor?: string;
   onClick: () => void;
 }) {
   return (
@@ -1121,73 +1123,418 @@ function FeedActionButton({
       type="button"
       onClick={onClick}
       className={cn(
-        "inline-flex min-h-11 items-center justify-center gap-2 rounded-xl px-3 py-2 text-sm font-medium transition",
-        active
-          ? "bg-cyan-300/12 text-cyan-700 dark:bg-cyan-300/12 dark:text-cyan-50"
-          : "text-slate-600 hover:bg-slate-100/90 hover:text-slate-950 dark:text-slate-300 dark:hover:bg-white/[0.06] dark:hover:text-white",
+        "group inline-flex min-h-11 flex-col items-center justify-center gap-0.5 px-2 py-1.5 text-[0.78rem] font-semibold transition-all duration-150 motion-safe:active:scale-95",
+        active && activeColor
+          ? activeColor
+          : "text-slate-600 hover:text-slate-950 dark:text-slate-300 dark:hover:text-white",
       )}
     >
-      {icon}
+      <span
+        className={cn(
+          "inline-flex transition-transform duration-200 motion-safe:group-hover:scale-110 motion-safe:group-active:scale-90",
+          active && "motion-safe:animate-[pop_0.25s_ease-out]",
+        )}
+      >
+        {icon}
+      </span>
       <span>{label}</span>
-      <span className="text-xs text-slate-500 dark:text-slate-400">{formatCount(count)}</span>
     </button>
   );
 }
 
-function CommentPreview({
-  comment,
+type InlineCommentItem = DiscoverComment & {
+  liked: boolean;
+  likeCount: number;
+  replies: InlineCommentItem[];
+};
+
+function buildInlineCommentItems(comments: DiscoverComment[]): InlineCommentItem[] {
+  return comments.map((comment, index) => ({
+    ...comment,
+    liked: false,
+    likeCount: Math.max(0, comments.length - index - 1),
+    replies: [],
+  }));
+}
+
+function createLocalInlineComment(
+  authorName: string,
+  authorRoleLabel: string,
+  body: string,
+): InlineCommentItem {
+  return {
+    id:
+      typeof crypto !== "undefined" && "randomUUID" in crypto
+        ? crypto.randomUUID()
+        : `inline-comment-${Date.now()}`,
+    authorName,
+    authorRoleLabel,
+    body,
+    timestampLabel: "Just now",
+    liked: false,
+    likeCount: 0,
+    replies: [],
+  };
+}
+
+function InlineCommentArea({
+  post,
+  currentUser,
+  currentUserId,
+  usesServerComments,
+  expanded,
+  onExpand,
+  onAdjustCommentCount,
+  serverReplyTargetId,
+  autoFocusServerComposer,
+  onServerComposerFocusHandled,
+  onServerReplyConsumed,
+  onOpenServerComments,
 }: {
-  comment: DiscoverComment;
+  post: DiscoverPost;
+  currentUser: CurrentUser;
+  currentUserId: string | null;
+  usesServerComments: boolean;
+  expanded: boolean;
+  onExpand: () => void;
+  onAdjustCommentCount: (delta: number) => void;
+  serverReplyTargetId: string | null;
+  autoFocusServerComposer: boolean;
+  onServerComposerFocusHandled: () => void;
+  onServerReplyConsumed: () => void;
+  onOpenServerComments: (options?: {
+    focusComposer?: boolean;
+    replyToCommentId?: string | null;
+  }) => void;
 }) {
-  const [expanded, setExpanded] = useState(false);
-  const preview = createCommentPreviewText(comment.body, expanded);
+  const meName = currentActorName(currentUser);
+  const meRoleLabel = currentActorRoleLabel(currentUser.systemRole);
+  const [draft, setDraft] = useState("");
+  const [inlineComments, setInlineComments] = useState<InlineCommentItem[]>(() =>
+    buildInlineCommentItems(post.comments),
+  );
+  const visiblePreviewCount = 2;
+
+  const visibleComments = expanded
+    ? inlineComments
+    : inlineComments.slice(0, visiblePreviewCount);
+  const hasMore = inlineComments.length > visiblePreviewCount;
+
+  if (expanded && usesServerComments) {
+    return (
+      <div className="border-t border-slate-200/70 bg-white px-5 py-4 dark:border-white/10 dark:bg-[#0f1a2e]">
+        <CommentsSection
+          postId={post.id}
+          currentUserId={currentUserId}
+          currentUserName={meName}
+          autoFocusComposer={autoFocusServerComposer}
+          initialReplyTargetId={serverReplyTargetId}
+          onComposerAutoFocusHandled={onServerComposerFocusHandled}
+          onReplyTargetConsumed={onServerReplyConsumed}
+          onCommentCreated={() => onAdjustCommentCount(1)}
+        />
+      </div>
+    );
+  }
+
+  const handleLocalCommentSubmit = () => {
+    const trimmed = draft.trim();
+    if (!trimmed) {
+      return;
+    }
+
+    setInlineComments((current) => [
+      createLocalInlineComment(meName, meRoleLabel, trimmed),
+      ...current,
+    ]);
+    setDraft("");
+    onAdjustCommentCount(1);
+  };
 
   return (
-    <div className="rounded-[1.2rem] border border-slate-200/70 bg-slate-100/90 p-4 dark:border-white/10 dark:bg-slate-950/30">
-      <div className="flex flex-wrap items-center gap-2">
-        <p className="text-sm font-semibold text-slate-950 dark:text-white">{comment.authorName}</p>
-        <span className="rounded-full border border-slate-200/70 bg-white/80 px-2.5 py-1 text-[0.68rem] uppercase tracking-[0.14em] text-slate-500 dark:border-white/10 dark:bg-white/[0.04] dark:text-slate-400">
-          {comment.authorRoleLabel}
-        </span>
-        <span className="text-xs text-slate-500 dark:text-slate-400">{comment.timestampLabel}</span>
+    <div className="border-t border-slate-200/70 bg-white px-4 py-3 font-sans text-[0.9rem] text-slate-700 dark:border-white/10 dark:bg-[#0f1a2e] dark:text-slate-200">
+      <div className="flex items-start gap-2.5">
+        <div
+          className="flex size-9 shrink-0 items-center justify-center rounded-full border border-slate-200 bg-slate-100 text-[0.76rem] font-semibold text-slate-700 dark:border-white/10 dark:bg-white/[0.06] dark:text-white"
+        >
+          {getInitials(meName)}
+        </div>
+
+        {usesServerComments ? (
+          <div className="min-w-0 flex-1 border border-slate-300/90 bg-white shadow-[inset_0_1px_0_rgba(255,255,255,0.8)] dark:border-white/15 dark:bg-transparent rounded-2xl">
+            <button
+              type="button"
+              onClick={() => onOpenServerComments({ focusComposer: true })}
+              className="min-h-12 w-full px-3.5 py-2.5 text-left text-[0.9rem] text-slate-400 transition hover:text-slate-500 dark:text-slate-400 dark:hover:text-slate-300"
+            >
+              Add a comment…
+            </button>
+            <div className="flex items-center justify-between gap-3 border-t border-slate-200/70 px-3.5 py-2 dark:border-white/10">
+              <div
+                aria-hidden="true"
+                className="flex items-center gap-2.5 text-slate-400 dark:text-slate-500"
+              >
+                <Smile className="size-[1.05rem]" />
+                <ImageIcon className="size-[1.05rem]" />
+              </div>
+              <Button
+                type="button"
+                size="sm"
+                className="h-8 min-w-[6.75rem] rounded-full bg-[#0a66c2] px-4 text-sm font-semibold text-white hover:bg-[#004182]"
+                onClick={() => onOpenServerComments({ focusComposer: true })}
+              >
+                Comment
+              </Button>
+            </div>
+          </div>
+        ) : (
+          <div className="min-w-0 flex-1 border border-slate-300/90 bg-white shadow-[inset_0_1px_0_rgba(255,255,255,0.8)] dark:border-white/15 dark:bg-transparent rounded-2xl">
+            <div className="px-3.5 py-2.5">
+              <textarea
+                value={draft}
+                onChange={(event) => setDraft(event.target.value)}
+                placeholder="Add a comment…"
+                rows={2}
+                maxLength={2000}
+                className="min-h-12 w-full resize-none bg-transparent text-[0.9rem] leading-6 text-slate-900 placeholder:text-slate-400 focus:outline-none dark:text-white"
+              />
+            </div>
+            <div className="flex items-center justify-between gap-3 border-t border-slate-200/70 px-3.5 py-2 dark:border-white/10">
+              <div
+                aria-hidden="true"
+                className="flex items-center gap-2.5 text-slate-400 dark:text-slate-500"
+              >
+                <Smile className="size-[1.05rem]" />
+                <ImageIcon className="size-[1.05rem]" />
+              </div>
+              <Button
+                type="button"
+                size="sm"
+                disabled={!draft.trim()}
+                className="h-8 min-w-[6.75rem] rounded-full bg-[#0a66c2] px-4 text-sm font-semibold text-white hover:bg-[#004182] disabled:bg-[#0a66c2]/12 disabled:text-[#0a66c2]/45 dark:disabled:bg-[#0a66c2]/20 dark:disabled:text-[#8ec5ff]"
+                onClick={handleLocalCommentSubmit}
+              >
+                Comment
+              </Button>
+            </div>
+          </div>
+        )}
       </div>
-      <p className="mt-2 text-sm leading-6 text-slate-600 dark:text-slate-300">
-        {preview.text}
-      </p>
-      {!expanded && preview.truncated ? (
+
+      {visibleComments.length ? (
+        <ul className="mt-3.5 space-y-3.5">
+          {visibleComments.map((comment) => (
+            <li key={comment.id}>
+              <InlineCommentRow
+                comment={comment}
+                currentUserName={meName}
+                currentUserRoleLabel={meRoleLabel}
+                usesServerComments={usesServerComments}
+                onAdjustCommentCount={onAdjustCommentCount}
+                onRequestServerReply={(commentId) =>
+                  onOpenServerComments({ replyToCommentId: commentId })
+                }
+              />
+            </li>
+          ))}
+        </ul>
+      ) : null}
+
+      {hasMore && !expanded ? (
         <button
           type="button"
-          onClick={() => setExpanded(true)}
-          className="mt-1 text-xs font-medium text-slate-950 underline underline-offset-4 dark:text-white"
+          onClick={onExpand}
+          className="mt-2.5 inline-flex items-center gap-1 text-[0.78rem] font-semibold text-slate-600 transition hover:text-slate-900 dark:text-slate-300 dark:hover:text-white"
         >
-          ...more
+          View all comments
         </button>
       ) : null}
     </div>
   );
 }
 
-function LocalCommentsPanel({ post }: { post: DiscoverPost }) {
-  return (
-    <div className="space-y-3">
-      <div className="rounded-[1.2rem] border border-slate-200/70 bg-slate-50/90 p-4 dark:border-white/10 dark:bg-slate-950/40">
-        <p className="text-[0.68rem] font-semibold uppercase tracking-[0.16em] text-slate-500 dark:text-slate-400">
-          {post.dataSource === "local" ? "Draft discussion" : "Starter discussion"}
-        </p>
-        <p className="mt-2 text-sm leading-6 text-slate-600 dark:text-slate-300">
-          {post.dataSource === "local"
-            ? "This post exists only in the frontend for now, so comments stay local until the server starts returning saved posts."
-            : "These are frontend starter comments so the discovery UI has shape before the live feed begins returning posts."}
-        </p>
-      </div>
+function InlineCommentRow({
+  comment,
+  currentUserName,
+  currentUserRoleLabel,
+  usesServerComments,
+  onAdjustCommentCount,
+  onRequestServerReply,
+}: {
+  comment: InlineCommentItem;
+  currentUserName: string;
+  currentUserRoleLabel: string;
+  usesServerComments: boolean;
+  onAdjustCommentCount: (delta: number) => void;
+  onRequestServerReply: (commentId: string) => void;
+}) {
+  const [expanded, setExpanded] = useState(false);
+  const [liked, setLiked] = useState(comment.liked);
+  const [likeCount, setLikeCount] = useState(comment.likeCount);
+  const [replyOpen, setReplyOpen] = useState(false);
+  const [replyDraft, setReplyDraft] = useState("");
+  const [replies, setReplies] = useState<InlineCommentItem[]>(comment.replies);
+  const preview = createCommentPreviewText(comment.body, expanded);
 
-      {post.comments.length ? (
-        post.comments.map((comment) => <CommentPreview key={comment.id} comment={comment} />)
-      ) : (
-        <div className="rounded-[1.2rem] border border-dashed border-slate-200/70 bg-white/70 p-4 text-sm text-slate-500 dark:border-white/10 dark:bg-white/[0.03] dark:text-slate-400">
-          No comments yet.
+  const handleLocalReply = () => {
+    const trimmed = replyDraft.trim();
+    if (!trimmed) {
+      return;
+    }
+
+    setReplies((current) => [
+      ...current,
+      createLocalInlineComment(currentUserName, currentUserRoleLabel, trimmed),
+    ]);
+    setReplyDraft("");
+    setReplyOpen(false);
+    onAdjustCommentCount(1);
+  };
+
+  return (
+    <div className="flex items-start gap-2.5">
+      <div
+        className="flex size-9 shrink-0 items-center justify-center rounded-full border border-slate-200 bg-slate-100 text-[0.76rem] font-semibold text-slate-700 dark:border-white/10 dark:bg-white/[0.06] dark:text-white"
+      >
+        {getInitials(comment.authorName)}
+      </div>
+      <div className="min-w-0 flex-1">
+        <div className="flex items-start justify-between gap-2.5">
+          <div className="min-w-0">
+            <div className="flex flex-wrap items-center gap-2">
+              <p className="truncate text-[0.89rem] font-semibold text-slate-950 dark:text-white">
+                {comment.authorName}
+              </p>
+              {comment.authorRoleLabel ? (
+                <span className="bg-slate-100 px-1.5 py-0.5 text-[0.66rem] font-medium text-slate-600 dark:bg-white/[0.08] dark:text-slate-300">
+                  {comment.authorRoleLabel}
+                </span>
+              ) : null}
+            </div>
+          </div>
+          <span className="shrink-0 pt-0.5 text-[0.74rem] text-slate-500 dark:text-slate-400">
+            {comment.timestampLabel}
+          </span>
         </div>
-      )}
+        <p className="mt-1 whitespace-pre-wrap text-[0.9rem] leading-[1.55] text-slate-800 dark:text-slate-100">
+          {preview.text}
+        </p>
+        {!expanded && preview.truncated ? (
+          <button
+            type="button"
+            onClick={() => setExpanded(true)}
+            className="mt-0.5 text-[0.76rem] font-medium text-slate-600 underline underline-offset-2 dark:text-slate-300"
+          >
+            …more
+          </button>
+        ) : null}
+
+        <div className="mt-1.5 flex items-center gap-2.5 text-[0.78rem] font-semibold text-slate-600 dark:text-slate-300">
+          {usesServerComments ? (
+            <button
+              type="button"
+              onClick={() => onRequestServerReply(comment.id)}
+              className="transition hover:text-slate-900 motion-safe:active:scale-95 dark:hover:text-white"
+            >
+              Reply
+            </button>
+          ) : (
+            <>
+              <button
+                type="button"
+                onClick={() => {
+                  setLiked((current) => {
+                    const next = !current;
+                    setLikeCount((count) => Math.max(0, count + (next ? 1 : -1)));
+                    return next;
+                  });
+                }}
+                className={cn(
+                  "transition motion-safe:active:scale-95",
+                  liked
+                    ? "text-sky-600 dark:text-sky-400"
+                    : "hover:text-slate-900 dark:hover:text-white",
+                )}
+              >
+                Like
+              </button>
+              {likeCount ? (
+                <span className="text-[0.76rem] font-medium text-slate-400 dark:text-slate-500">
+                  {formatCount(likeCount)}
+                </span>
+              ) : null}
+              <span aria-hidden className="text-slate-300 dark:text-slate-600">
+                |
+              </span>
+              <button
+                type="button"
+                onClick={() => setReplyOpen((current) => !current)}
+                className="transition hover:text-slate-900 motion-safe:active:scale-95 dark:hover:text-white"
+              >
+                Reply
+              </button>
+            </>
+          )}
+        </div>
+
+        {!usesServerComments && replyOpen ? (
+          <div className="mt-2.5 flex items-start gap-2.5">
+            <div className="flex size-8 shrink-0 items-center justify-center rounded-full border border-slate-200 bg-slate-100 text-[0.7rem] font-semibold text-slate-700 dark:border-white/10 dark:bg-white/[0.06] dark:text-white">
+              {getInitials(currentUserName)}
+            </div>
+            <div className="min-w-0 flex-1 border border-slate-300/90 bg-white shadow-[inset_0_1px_0_rgba(255,255,255,0.8)] dark:border-white/15 dark:bg-transparent rounded-2xl">
+              <div className="px-3 py-2.5">
+                <textarea
+                  value={replyDraft}
+                  onChange={(event) => setReplyDraft(event.target.value)}
+                  placeholder={`Reply to ${comment.authorName}…`}
+                  rows={2}
+                  maxLength={2000}
+                  className="min-h-11 w-full resize-none bg-transparent text-[0.88rem] leading-6 text-slate-900 placeholder:text-slate-400 focus:outline-none dark:text-white"
+                />
+              </div>
+              <div className="flex items-center justify-end gap-2 border-t border-slate-200/70 px-3 py-2 dark:border-white/10">
+                <div className="flex items-center gap-2">
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="ghost"
+                    className="h-8 rounded-full px-3"
+                    onClick={() => setReplyOpen(false)}
+                  >
+                    Cancel
+                  </Button>
+                  <Button
+                    type="button"
+                    size="sm"
+                    disabled={!replyDraft.trim()}
+                    className="h-8 min-w-[6.25rem] rounded-full bg-[#0a66c2] px-4 text-sm font-semibold text-white hover:bg-[#004182] disabled:bg-[#0a66c2]/12 disabled:text-[#0a66c2]/45 dark:disabled:bg-[#0a66c2]/20 dark:disabled:text-[#8ec5ff]"
+                    onClick={handleLocalReply}
+                  >
+                    Reply
+                  </Button>
+                </div>
+              </div>
+            </div>
+          </div>
+        ) : null}
+
+        {replies.length ? (
+          <div className="mt-3 ml-3 space-y-3 border-l border-slate-200/70 pl-4 dark:border-white/10">
+            {replies.map((reply) => (
+              <InlineCommentRow
+                key={reply.id}
+                comment={reply}
+                currentUserName={currentUserName}
+                currentUserRoleLabel={currentUserRoleLabel}
+                usesServerComments={false}
+                onAdjustCommentCount={onAdjustCommentCount}
+                onRequestServerReply={onRequestServerReply}
+              />
+            ))}
+          </div>
+        ) : null}
+      </div>
     </div>
   );
 }
@@ -1195,35 +1542,70 @@ function LocalCommentsPanel({ post }: { post: DiscoverPost }) {
 function DiscoverPostCard({
   post,
   isFollowing,
+  currentUser,
   currentUserId,
   onToggleFollow,
   onToggleBack,
-  onToggleComments,
+  onOpenComments,
   onToggleEcho,
   onShare,
+  onAdjustCommentCount,
 }: {
   post: DiscoverPost;
   isFollowing: boolean;
+  currentUser: CurrentUser;
   currentUserId: string | null;
   onToggleFollow: () => void;
   onToggleBack: () => void;
-  onToggleComments: () => void;
+  onOpenComments: () => void;
   onToggleEcho: () => void;
   onShare: () => void;
+  onAdjustCommentCount: (delta: number) => void;
   onToggleProof: () => void;
 }) {
   const [bodyExpanded, setBodyExpanded] = useState(false);
+  const [serverReplyTargetId, setServerReplyTargetId] = useState<string | null>(null);
+  const [autoFocusServerComposer, setAutoFocusServerComposer] = useState(false);
   const tone = toneStyles[post.tone];
   const RoleIcon = roleIcons[post.role];
-  const teaserComment = post.viewerState.commentsOpen ? null : post.comments[0] ?? null;
   const usesServerComments = post.dataSource === "server";
+
+  const handleCommentClick = () => {
+    onOpenComments();
+
+    if (usesServerComments) {
+      setServerReplyTargetId(null);
+      setAutoFocusServerComposer(true);
+    }
+  };
+
+  const handleOpenServerComments = ({
+    focusComposer = false,
+    replyToCommentId = null,
+  }: {
+    focusComposer?: boolean;
+    replyToCommentId?: string | null;
+  } = {}) => {
+    onOpenComments();
+
+    if (replyToCommentId) {
+      setServerReplyTargetId(replyToCommentId);
+      setAutoFocusServerComposer(false);
+      return;
+    }
+
+    if (focusComposer) {
+      setServerReplyTargetId(null);
+      setAutoFocusServerComposer(true);
+    }
+  };
 
   const mediaKindLabel = post.formatLabel;
   const nicheTag = post.tags[0];
   const secondaryTags = post.tags.slice(1, 4);
 
   return (
-    <article className="overflow-hidden rounded-xl border border-slate-200/80 bg-white font-sans text-slate-900 shadow-[0_16px_40px_rgba(15,23,42,0.06)] dark:border-white/[0.08] dark:bg-[#0f1a2e] dark:text-slate-100">
+    <article className="overflow-hidden rounded-sm border border-slate-200/80 bg-white font-sans text-slate-900 shadow-[0_16px_40px_rgba(15,23,42,0.06)] dark:border-white/[0.08] dark:bg-[#0f1a2e] dark:text-slate-100">
       <div className="flex items-start gap-3 px-5 pt-5">
         <div
           className={cn(
@@ -1342,7 +1724,7 @@ function DiscoverPostCard({
           {post.engagement.comments ? (
             <button
               type="button"
-              onClick={onToggleComments}
+              onClick={onOpenComments}
               className="cursor-pointer hover:text-slate-900 dark:hover:text-white"
             >
               {formatCount(post.engagement.comments)} comments
@@ -1354,53 +1736,47 @@ function DiscoverPostCard({
         </div>
       </div>
 
-      <div className="mt-2 grid grid-cols-4 gap-1 border-t border-slate-200/70 px-2 py-1 dark:border-white/10">
+      <div className="mt-1 grid grid-cols-4 gap-0.5 border-t border-slate-200/70 px-1 py-0.5 dark:border-white/10">
         <FeedActionButton
           label="Like"
-          count={post.engagement.backs}
-          icon={<ThumbsUp className="size-4" />}
+          icon={<ThumbsUp className={cn("size-4", post.viewerState.backed && "fill-current")} />}
           active={post.viewerState.backed}
+          activeColor="text-sky-600 dark:text-sky-400"
           onClick={onToggleBack}
         />
         <FeedActionButton
           label="Comment"
-          count={post.engagement.comments}
           icon={<MessageSquareMore className="size-4" />}
-          active={post.viewerState.commentsOpen}
-          onClick={onToggleComments}
+          onClick={handleCommentClick}
         />
         <FeedActionButton
           label="Repost"
-          count={post.engagement.echoes}
           icon={<Repeat2 className="size-4" />}
           active={post.viewerState.echoed}
+          activeColor="text-emerald-600 dark:text-emerald-400"
           onClick={onToggleEcho}
         />
         <FeedActionButton
           label="Send"
-          count={post.engagement.shares}
           icon={<Send className="size-4" />}
           onClick={onShare}
         />
       </div>
 
-      {teaserComment ? (
-        <div className="border-t border-slate-200/70 px-5 py-3 dark:border-white/10">
-          <CommentPreview comment={teaserComment} />
-        </div>
-      ) : null}
-
-      {post.viewerState.commentsOpen ? (
-        <div className="border-t border-slate-200/70 bg-slate-50/50 px-5 py-4 font-sans text-[0.9rem] text-slate-700 dark:border-white/10 dark:bg-white/[0.02] dark:text-slate-200">
-          {usesServerComments ? (
-            <CommentsSection postId={post.id} currentUserId={currentUserId} />
-          ) : (
-            <LocalCommentsPanel post={post} />
-          )}
-        </div>
-      ) : null}
-
-      {!teaserComment && !post.viewerState.commentsOpen ? <div className="pb-3" /> : null}
+      <InlineCommentArea
+        post={post}
+        currentUser={currentUser}
+        currentUserId={currentUserId}
+        usesServerComments={usesServerComments}
+        expanded={post.viewerState.commentsOpen}
+        onExpand={onOpenComments}
+        onAdjustCommentCount={onAdjustCommentCount}
+        serverReplyTargetId={serverReplyTargetId}
+        autoFocusServerComposer={autoFocusServerComposer}
+        onServerComposerFocusHandled={() => setAutoFocusServerComposer(false)}
+        onServerReplyConsumed={() => setServerReplyTargetId(null)}
+        onOpenServerComments={handleOpenServerComments}
+      />
     </article>
   );
 }
@@ -1517,13 +1893,9 @@ function InsightRail({
 function DiscoverReadyPage({
   user,
   initialPosts,
-  feedSource,
-  feedMessage,
 }: {
   user: CurrentUser;
   initialPosts: DiscoverPost[];
-  feedSource: DiscoverFeedSource;
-  feedMessage: string;
 }) {
   const [posts, setPosts] = useState<DiscoverPost[]>(() => initialPosts);
   const [composerTitle, setComposerTitle] = useState("");
@@ -1533,25 +1905,6 @@ function DiscoverReadyPage({
   const [composerOpen, setComposerOpen] = useState(false);
 
   const visiblePosts = posts;
-  const contentMix = [
-    {
-      label: "Video",
-      value: posts.filter((post) => post.mediaKind === "video").length,
-    },
-    {
-      label: "Images",
-      value: posts.filter((post) => post.mediaKind === "photo").length,
-    },
-    {
-      label: "Text",
-      value: posts.filter((post) => post.mediaKind === "text" || post.mediaKind === "research").length,
-    },
-    {
-      label: "Live posts",
-      value: posts.filter((post) => post.dataSource === "server").length,
-    },
-  ];
-
   const circleCount = new Set(posts.map((post) => post.actorHandle)).size + 24;
 
   function updatePost(postId: string, updater: (post: DiscoverPost) => DiscoverPost) {
@@ -1689,6 +2042,7 @@ function DiscoverReadyPage({
                     key={post.id}
                     post={post}
                     isFollowing={followedActors.includes(post.actorHandle)}
+                    currentUser={user}
                     currentUserId={user.id}
                     onToggleFollow={() => toggleFollow(post.actorHandle)}
                     onToggleBack={() =>
@@ -1708,14 +2062,18 @@ function DiscoverReadyPage({
                         };
                       })
                     }
-                    onToggleComments={() =>
-                      updatePost(post.id, (current) => ({
-                        ...current,
-                        viewerState: {
-                          ...current.viewerState,
-                          commentsOpen: !current.viewerState.commentsOpen,
-                        },
-                      }))
+                    onOpenComments={() =>
+                      updatePost(post.id, (current) =>
+                        current.viewerState.commentsOpen
+                          ? current
+                          : {
+                              ...current,
+                              viewerState: {
+                                ...current.viewerState,
+                                commentsOpen: true,
+                              },
+                            },
+                      )
                     }
                     onToggleEcho={() =>
                       updatePost(post.id, (current) => {
@@ -1740,6 +2098,15 @@ function DiscoverReadyPage({
                         engagement: {
                           ...current.engagement,
                           shares: current.engagement.shares + 1,
+                        },
+                      }))
+                    }
+                    onAdjustCommentCount={(delta) =>
+                      updatePost(post.id, (current) => ({
+                        ...current,
+                        engagement: {
+                          ...current.engagement,
+                          comments: Math.max(0, current.engagement.comments + delta),
                         },
                       }))
                     }
@@ -1936,8 +2303,6 @@ export function DiscoverPage() {
       key={state.user.id}
       user={state.user}
       initialPosts={state.posts}
-      feedSource={state.feedSource}
-      feedMessage={state.feedMessage}
     />
   );
 }
