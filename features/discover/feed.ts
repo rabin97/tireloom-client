@@ -1,20 +1,15 @@
 import { formatDistanceToNowStrict } from "date-fns";
 
 import { API_BASE_URL } from "@/features/auth/constants";
-import type { CurrentUser, SystemRole } from "@/features/auth/types";
-import { formatEnumLabel } from "@/features/auth/utils";
+import type { SystemRole } from "@/features/auth/types";
 import type {
   DiscoverComment,
   DiscoverMode,
   DiscoverPost,
 } from "@/features/discover/data";
-import { generateFallbackPublicCreatorProfile } from "@/features/profile/data";
-
-export type DiscoverFeedSource = "server" | "fallback";
 
 export type DiscoverFeedResult = {
   posts: DiscoverPost[];
-  source: DiscoverFeedSource;
   message: string;
 };
 
@@ -33,11 +28,46 @@ function asString(value: unknown) {
 }
 
 function asNumber(value: unknown) {
-  return typeof value === "number" && Number.isFinite(value) ? value : undefined;
+  if (typeof value === "number" && Number.isFinite(value)) {
+    return value;
+  }
+
+  if (typeof value === "string" && value.trim()) {
+    const parsed = Number(value);
+    return Number.isFinite(parsed) ? parsed : undefined;
+  }
+
+  return undefined;
+}
+
+function asBoolean(value: unknown) {
+  if (typeof value === "boolean") {
+    return value;
+  }
+
+  if (typeof value === "string") {
+    const normalized = value.trim().toLowerCase();
+
+    if (normalized === "true") {
+      return true;
+    }
+
+    if (normalized === "false") {
+      return false;
+    }
+  }
+
+  return undefined;
 }
 
 function asArray(value: unknown) {
   return Array.isArray(value) ? value : [];
+}
+
+function asStringArray(value: unknown) {
+  return asArray(value)
+    .map((item) => asString(item))
+    .filter((item): item is string => Boolean(item));
 }
 
 function buildTimestampLabel(value?: string) {
@@ -55,14 +85,16 @@ function buildTimestampLabel(value?: string) {
 }
 
 function resolveRole(value: unknown): SystemRole {
-  if (value === "BRAND" || value === "AGENCY" || value === "CREATOR") {
-    return value;
+  const normalized = asString(value)?.toUpperCase();
+
+  if (normalized === "BRAND" || normalized === "AGENCY" || normalized === "CREATOR") {
+    return normalized;
   }
 
   return "CREATOR";
 }
 
-function resolveTone(role: SystemRole): DiscoverPost["tone"] {
+function resolveToneForRole(role: SystemRole): DiscoverPost["tone"] {
   if (role === "BRAND") {
     return "amber";
   }
@@ -72,6 +104,22 @@ function resolveTone(role: SystemRole): DiscoverPost["tone"] {
   }
 
   return "cyan";
+}
+
+function resolveTone(value: unknown, role: SystemRole): DiscoverPost["tone"] {
+  const normalized = asString(value)?.toLowerCase();
+
+  if (
+    normalized === "cyan" ||
+    normalized === "amber" ||
+    normalized === "emerald" ||
+    normalized === "violet" ||
+    normalized === "rose"
+  ) {
+    return normalized;
+  }
+
+  return resolveToneForRole(role);
 }
 
 function resolveRoleLabel(role: SystemRole) {
@@ -153,6 +201,38 @@ function resolveModes(mediaKind: DiscoverPost["mediaKind"]): DiscoverMode[] {
   return ["ALL", "MOMENTUM"];
 }
 
+function resolveMode(value: unknown): DiscoverMode | null {
+  const normalized = asString(value)?.toUpperCase();
+
+  if (
+    normalized === "ALL" ||
+    normalized === "VIDEO" ||
+    normalized === "OPPORTUNITIES" ||
+    normalized === "RESEARCH" ||
+    normalized === "MOMENTUM" ||
+    normalized === "SAVED"
+  ) {
+    return normalized;
+  }
+
+  return null;
+}
+
+function resolvePostModes(
+  input: Record<string, unknown>,
+  mediaKind: DiscoverPost["mediaKind"],
+): DiscoverMode[] {
+  const rawModes = asArray(input.modes)
+    .map((mode) => resolveMode(mode))
+    .filter((mode): mode is DiscoverMode => Boolean(mode));
+
+  if (!rawModes.length) {
+    return resolveModes(mediaKind);
+  }
+
+  return rawModes.includes("ALL") ? rawModes : ["ALL", ...rawModes];
+}
+
 function resolveVisualSource(
   input: Record<string, unknown>,
   mediaKind: DiscoverPost["mediaKind"],
@@ -195,22 +275,56 @@ function resolveVisualSource(
 
 function resolveEngagement(input: Record<string, unknown>) {
   const engagement = isRecord(input.engagement) ? input.engagement : null;
+  const count = (...values: unknown[]) => {
+    for (const value of values) {
+      const parsed = asNumber(value);
+
+      if (typeof parsed === "number") {
+        return Math.max(0, Math.trunc(parsed));
+      }
+    }
+
+    return 0;
+  };
 
   return {
-    backs:
-      asNumber(engagement?.backs) ??
-      asNumber(engagement?.likes) ??
-      asNumber(input.backCount) ??
-      asNumber(input.likeCount) ??
-      0,
-    comments:
-      asNumber(engagement?.comments) ?? asNumber(input.commentCount) ?? asNumber(input.comments) ?? 0,
-    echoes:
-      asNumber(engagement?.echoes) ?? asNumber(input.echoCount) ?? asNumber(input.repostCount) ?? 0,
-    shares:
-      asNumber(engagement?.shares) ?? asNumber(input.shareCount) ?? 0,
-    signals:
-      asNumber(engagement?.signals) ?? asNumber(input.saveCount) ?? asNumber(input.signalCount) ?? 0,
+    backs: count(engagement?.backs, engagement?.likes, input.backCount, input.likeCount),
+    comments: count(engagement?.comments, input.commentCount, input.comments),
+    echoes: count(engagement?.echoes, input.echoCount, input.repostCount),
+    shares: count(engagement?.shares, input.shareCount),
+    signals: count(engagement?.signals, input.saveCount, input.signalCount),
+  };
+}
+
+function resolveViewerState(input: Record<string, unknown>): DiscoverPost["viewerState"] {
+  const viewerState = isRecord(input.viewerState) ? input.viewerState : null;
+  const viewer = isRecord(input.viewer) ? input.viewer : null;
+
+  return {
+    backed:
+      asBoolean(viewerState?.backed) ??
+      asBoolean(viewer?.backed) ??
+      asBoolean(input.viewerHasBacked) ??
+      asBoolean(input.liked) ??
+      false,
+    echoed:
+      asBoolean(viewerState?.echoed) ??
+      asBoolean(viewer?.echoed) ??
+      asBoolean(input.viewerHasEchoed) ??
+      asBoolean(input.reposted) ??
+      false,
+    signaled:
+      asBoolean(viewerState?.signaled) ??
+      asBoolean(viewer?.signaled) ??
+      asBoolean(input.viewerHasSignaled) ??
+      false,
+    saved:
+      asBoolean(viewerState?.saved) ??
+      asBoolean(viewer?.saved) ??
+      asBoolean(input.viewerHasSaved) ??
+      asBoolean(input.saved) ??
+      false,
+    commentsOpen: false,
   };
 }
 
@@ -266,339 +380,61 @@ function createPostId(prefix: string, index: number) {
   return `${prefix}-${index + 1}`;
 }
 
-function createComment(
-  id: string,
-  authorName: string,
-  authorRoleLabel: string,
-  body: string,
-  timestampLabel: string,
-): DiscoverComment {
-  return {
-    id,
-    authorName,
-    authorRoleLabel,
-    body,
-    timestampLabel,
-  };
-}
-
-function buildFallbackCreatorPosts(user: CurrentUser): DiscoverPost[] {
-  const niches =
-    user.systemRole === "CREATOR"
-      ? user.creatorProfile?.niches.map(formatEnumLabel)
-      : user.systemRole === "BRAND"
-        ? user.brandProfile?.targetNiches.map(formatEnumLabel)
-        : user.agencyProfile?.specializations.map(formatEnumLabel);
-  const leadNiche = niches?.[0] ?? "Lifestyle";
-  const supportNiche = niches?.[1] ?? "Tech";
-  const creators = [
-    generateFallbackPublicCreatorProfile("rhea.ugc"),
-    generateFallbackPublicCreatorProfile("arjun.explains"),
-    generateFallbackPublicCreatorProfile("maya.frames"),
-    generateFallbackPublicCreatorProfile("kabir.notes"),
-  ];
-
-  return [
-    {
-      id: "fallback-ugc-reel",
-      dataSource: "fallback",
-      role: "CREATOR",
-      actorName: creators[0].displayName,
-      actorHandle: `@${creators[0].username}`,
-      actorTagline: creators[0].tagline,
-      actorRoleLabel: `${creators[0].primaryPlatform}-first creator`,
-      location: creators[0].location,
-      timestampLabel: "18m ago",
-      tone: "cyan",
-      formatLabel: "UGC reel",
-      typeLabel: "Creator proof",
-      title: `Three ${leadNiche.toLowerCase()} hooks from one UGC brief that pushed hold rate above 42%`,
-      body:
-        "Sharing the strongest opening, the softer voiceover version, and the frame-by-frame pacing note that kept the product mention feeling native. This is the kind of UGC breakdown I want brands to see before they brief me.",
-      mediaKind: "video",
-      mediaTitle: "UGC hook breakdown",
-      mediaMeta: "Instagram Reels",
-      mediaUrl: "https://pin.it/4xCBEtFGb",
-      mediaMetric: "42% average hold rate in the first three seconds",
-      previewImageUrl: "/discover/ugc-reel.svg",
-      durationLabel: "0:28",
-      mediaAspectRatio: "9/16",
-      metrics: [
-        { label: "Retention", value: "42%" },
-        { label: "Saves", value: "1.9x" },
-        { label: "CTR", value: "3.4%" },
-      ],
-      highlights: [
-        "Hook lands before second two",
-        "Product demo enters without breaking the story",
-        "CTA stays inside the creator voice",
-      ],
-      tags: [leadNiche, "UGC", "Retention testing", "Paid collab"],
-      signalActionLabel: "Save creator",
-      engagement: {
-        backs: 182,
-        comments: 24,
-        echoes: 11,
-        shares: 17,
-        signals: 39,
-      },
-      comments: [
-        createComment(
-          "fallback-ugc-reel-comment-1",
-          "Northlane Labs",
-          "Brand team",
-          "This is the exact level of transparency that makes a creator easier to shortlist quickly.",
-          "12m ago",
-        ),
-        createComment(
-          "fallback-ugc-reel-comment-2",
-          "Signal Deck Studio",
-          "Agency team",
-          "The pacing note is strong. This would fit nicely inside a performance-first pod.",
-          "8m ago",
-        ),
-      ],
-      commentDraft: "",
-      modes: ["ALL", "VIDEO", "MOMENTUM"],
-      viewerState: {
-        backed: false,
-        echoed: false,
-        signaled: false,
-        saved: false,
-        commentsOpen: false,
-      },
-    },
-    {
-      id: "fallback-demo-video",
-      dataSource: "fallback",
-      role: "CREATOR",
-      actorName: creators[1].displayName,
-      actorHandle: `@${creators[1].username}`,
-      actorTagline: creators[1].tagline,
-      actorRoleLabel: `${creators[1].primaryPlatform}-first creator`,
-      location: creators[1].location,
-      timestampLabel: "47m ago",
-      tone: "emerald",
-      formatLabel: "Product video",
-      typeLabel: "Explainer cut",
-      title: `Turned a ${supportNiche.toLowerCase()} feature walkthrough into a 66-second creator-led demo`,
-      body:
-        "Instead of filming like a product ad, I structured this as a before-and-after story. The final cut kept comments focused on use case clarity, which mattered more than raw plays for the client review.",
-      mediaKind: "video",
-      mediaTitle: "Creator-led demo",
-      mediaMeta: "YouTube Shorts x landing page cutdown",
-      mediaUrl: "https://storage.googleapis.com/gtv-videos-bucket/sample/ForBiggerJoyrides.mp4",
-      mediaMetric: "Comment quality improved more than total reach",
-      previewImageUrl: "/discover/product-demo.svg",
-      durationLabel: "1:06",
-      mediaAspectRatio: "16/9",
-      metrics: [
-        { label: "Qualified comments", value: "+31%" },
-        { label: "Watch time", value: "36s avg" },
-        { label: "Revision rounds", value: "2" },
-      ],
-      highlights: [
-        "The problem statement arrives before the screen capture",
-        "Every feature shown answers a user hesitation",
-        "One version now doubles as paid and organic creative",
-      ],
-      tags: [supportNiche, "Explainer", "Creator demo", "Brand video"],
-      signalActionLabel: "Book similar work",
-      engagement: {
-        backs: 149,
-        comments: 19,
-        echoes: 10,
-        shares: 13,
-        signals: 33,
-      },
-      comments: [
-        createComment(
-          "fallback-demo-video-comment-1",
-          "Canvas Works",
-          "Brand team",
-          "Love that this is framed around audience friction instead of feature dumping.",
-          "39m ago",
-        ),
-      ],
-      commentDraft: "",
-      modes: ["ALL", "VIDEO", "MOMENTUM"],
-      viewerState: {
-        backed: false,
-        echoed: false,
-        signaled: false,
-        saved: false,
-        commentsOpen: false,
-      },
-    },
-    {
-      id: "fallback-design-board",
-      dataSource: "fallback",
-      role: "CREATOR",
-      actorName: creators[2].displayName,
-      actorHandle: `@${creators[2].username}`,
-      actorTagline: "Graphic designer building campaign systems that still feel authored",
-      actorRoleLabel: "Graphic designer",
-      location: creators[2].location,
-      timestampLabel: "1h ago",
-      tone: "rose",
-      formatLabel: "Design carousel",
-      typeLabel: "Visual proof",
-      title: "Posted the moodboards, type system, and final campaign frames instead of only the hero shot",
-      body:
-        "Design discovery works better when the process is visible. I wanted brands to see the original references, the typography decisions, and the export-ready frames in one card rather than hiding the thinking behind the final asset.",
-      mediaKind: "photo",
-      mediaTitle: "Campaign design board",
-      mediaMeta: "4 frames • 2 palette routes • final social export",
-      mediaMetric: "A stronger process story than a single polished static",
-      previewImageUrl: "/discover/design-board.svg",
-      mediaAspectRatio: "4/5",
-      metrics: [
-        { label: "Boards", value: "4" },
-        { label: "Palette routes", value: "2" },
-        { label: "Delivery", value: "24h" },
-      ],
-      highlights: [
-        "Moodboard to final frame lives in one view",
-        "Typography system stays readable on mobile",
-        "Static design feels campaign-ready, not portfolio-only",
-      ],
-      tags: ["Graphic design", "Carousel", "Campaign visuals", leadNiche],
-      signalActionLabel: "Save reference",
-      engagement: {
-        backs: 128,
-        comments: 16,
-        echoes: 9,
-        shares: 12,
-        signals: 29,
-      },
-      comments: [
-        createComment(
-          "fallback-design-board-comment-1",
-          "Relay Room",
-          "Agency team",
-          "This process-first layout makes the designer feel much more bookable than a single mockup.",
-          "54m ago",
-        ),
-      ],
-      commentDraft: "",
-      modes: ["ALL", "MOMENTUM"],
-      viewerState: {
-        backed: false,
-        echoed: false,
-        signaled: false,
-        saved: false,
-        commentsOpen: false,
-      },
-    },
-    {
-      id: "fallback-text-note",
-      dataSource: "fallback",
-      role: "CREATOR",
-      actorName: creators[3].displayName,
-      actorHandle: `@${creators[3].username}`,
-      actorTagline: creators[3].tagline,
-      actorRoleLabel: `${creators[3].primaryPlatform}-first creator`,
-      location: creators[3].location,
-      timestampLabel: "2h ago",
-      tone: "violet",
-      formatLabel: "Text insight",
-      typeLabel: "POV post",
-      title: "Creators who post one sharp opinion plus one proof point are still getting the best inbound",
-      body:
-        "I reviewed recent creator discovery posts and the strongest ones did not feel over-produced. They made one arguable point, showed a screenshot or result, and let the comments carry the nuance. Text is still a serious format when the point of view is clear.",
-      mediaKind: "text",
-      mediaTitle: "Short note from this week",
-      mediaMeta: "Audience insight",
-      mediaMetric: "Opinion + proof continues to outperform generic tips",
-      metrics: [
-        { label: "Posts reviewed", value: "38" },
-        { label: "Best format", value: "POV + proof" },
-        { label: "Signal", value: "Save-worthy" },
-      ],
-      highlights: [
-        "One arguable claim beats broad advice",
-        "Screenshots matter more than polished branding",
-        "Comments turn the post into a proof layer",
-      ],
-      tags: ["Text post", "Creator strategy", "Audience insight", supportNiche],
-      signalActionLabel: "Back the angle",
-      engagement: {
-        backs: 216,
-        comments: 31,
-        echoes: 24,
-        shares: 20,
-        signals: 41,
-      },
-      comments: [
-        createComment(
-          "fallback-text-note-comment-1",
-          "Luma Skin Co.",
-          "Brand team",
-          "Agreed. We respond fastest when a creator sounds like a real operator, not a content template.",
-          "94m ago",
-        ),
-      ],
-      commentDraft: "",
-      modes: ["ALL", "RESEARCH"],
-      viewerState: {
-        backed: false,
-        echoed: false,
-        signaled: false,
-        saved: false,
-        commentsOpen: false,
-      },
-    },
-  ];
-}
-
-function normalizeServerPost(input: unknown, index: number): DiscoverPost | null {
+export function normalizeServerPost(input: unknown, index: number): DiscoverPost | null {
   if (!isRecord(input)) {
     return null;
   }
 
   if (asString(input.actorName) && asString(input.title)) {
+    const role = resolveRole(input.role ?? input.authorRole ?? input.systemRole);
+    const mediaKind = resolveMediaKind(input);
+    const media = isRecord(input.media) ? input.media : null;
+    const visual = resolveVisualSource(input, mediaKind);
+
     return {
-      ...input,
       id: asString(input.id) ?? createPostId("server-post", index),
       dataSource: "server",
-      role: resolveRole(input.role),
+      role,
       actorName: asString(input.actorName) ?? "Tierloom creator",
       actorHandle: asString(input.actorHandle) ?? "@tierloom",
       actorTagline: asString(input.actorTagline) ?? "Publishing creator proof in public",
-      actorRoleLabel: asString(input.actorRoleLabel) ?? resolveRoleLabel(resolveRole(input.role)),
+      actorRoleLabel: asString(input.actorRoleLabel) ?? resolveRoleLabel(role),
       location: asString(input.location) ?? "Creator workspace",
-      timestampLabel: asString(input.timestampLabel) ?? "Just now",
-      tone: (asString(input.tone) as DiscoverPost["tone"] | undefined) ?? resolveTone(resolveRole(input.role)),
+      timestampLabel:
+        asString(input.timestampLabel) ??
+        buildTimestampLabel(asString(input.createdAt) ?? asString(input.publishedAt)),
+      tone: resolveTone(input.tone, role),
       formatLabel: asString(input.formatLabel) ?? "Post",
       typeLabel: asString(input.typeLabel) ?? "Creator post",
       title: asString(input.title) ?? "Untitled post",
       body: asString(input.body) ?? "",
-      mediaKind: resolveMediaKind(input),
+      mediaKind,
       mediaTitle: asString(input.mediaTitle) ?? asString(input.title) ?? "Post preview",
       mediaMeta: asString(input.mediaMeta) ?? "",
       mediaMetric: asString(input.mediaMetric) ?? "",
-      mediaUrl: asString(input.mediaUrl),
-      previewImageUrl: asString(input.previewImageUrl),
-      durationLabel: asString(input.durationLabel),
-      mediaAspectRatio: asString(input.mediaAspectRatio),
+      mediaUrl: visual.mediaUrl,
+      previewImageUrl: visual.previewImageUrl,
+      durationLabel: visual.durationLabel,
+      mediaAspectRatio: visual.mediaAspectRatio,
       documentPageCount: asNumber(input.documentPageCount) ?? asNumber(input.pageCount),
+      mediaImages: [
+        ...asStringArray(input.mediaImages),
+        ...asStringArray(media?.images),
+      ].slice(0, 8),
+      tierLabel: asString(input.tierLabel),
+      connectionLabel: asString(input.connectionLabel),
+      verified: asBoolean(input.verified) ?? asBoolean(input.isVerified),
       metrics: normalizeMetrics(input),
-      highlights: asArray(input.highlights).map((item) => asString(item)).filter((item): item is string => Boolean(item)),
-      tags: asArray(input.tags).map((item) => asString(item)).filter((item): item is string => Boolean(item)),
+      highlights: asStringArray(input.highlights).slice(0, 4),
+      tags: asStringArray(input.tags).slice(0, 5),
       signalActionLabel: asString(input.signalActionLabel) ?? "Save proof",
       engagement: resolveEngagement(input),
-      comments: asArray(input.comments)
+      comments: asArray(input.commentsPreview ?? input.comments)
         .map((comment, commentIndex) => normalizeComment(comment, commentIndex))
         .filter((comment): comment is DiscoverComment => Boolean(comment)),
       commentDraft: "",
-      modes: resolveModes(resolveMediaKind(input)),
-      viewerState: {
-        backed: false,
-        echoed: false,
-        signaled: false,
-        saved: false,
-        commentsOpen: false,
-      },
+      modes: resolvePostModes(input, mediaKind),
+      viewerState: resolveViewerState(input),
     };
   }
 
@@ -654,7 +490,7 @@ function normalizeServerPost(input: unknown, index: number): DiscoverPost | null
       resolveRoleLabel(role),
     location: location || "Creator workspace",
     timestampLabel: buildTimestampLabel(asString(input.createdAt) ?? asString(input.publishedAt)),
-    tone: resolveTone(role),
+    tone: resolveTone(input.tone, role),
     formatLabel:
       asString(input.formatLabel) ??
       asString(input.postFormat) ??
@@ -691,15 +527,19 @@ function normalizeServerPost(input: unknown, index: number): DiscoverPost | null
     previewImageUrl: visual.previewImageUrl,
     durationLabel: visual.durationLabel,
     mediaAspectRatio: visual.mediaAspectRatio,
+    mediaImages: [
+      ...asStringArray(input.mediaImages),
+      ...asStringArray(media?.images),
+    ].slice(0, 8),
     documentPageCount:
       asNumber(input.documentPageCount) ??
       asNumber(input.pageCount) ??
       (isRecord(media) ? asNumber(media.pageCount) : undefined),
+    tierLabel: asString(input.tierLabel),
+    connectionLabel: asString(input.connectionLabel),
+    verified: asBoolean(input.verified) ?? asBoolean(input.isVerified),
     metrics: normalizeMetrics(input),
-    highlights: asArray(input.highlights)
-      .map((item) => asString(item))
-      .filter((item): item is string => Boolean(item))
-      .slice(0, 4),
+    highlights: asStringArray(input.highlights).slice(0, 4),
     tags,
     signalActionLabel: asString(input.signalActionLabel) ?? "Save proof",
     engagement: resolveEngagement(input),
@@ -707,14 +547,8 @@ function normalizeServerPost(input: unknown, index: number): DiscoverPost | null
       .map((comment, commentIndex) => normalizeComment(comment, commentIndex))
       .filter((comment): comment is DiscoverComment => Boolean(comment)),
     commentDraft: "",
-    modes: resolveModes(mediaKind),
-    viewerState: {
-      backed: false,
-      echoed: false,
-      signaled: false,
-      saved: false,
-      commentsOpen: false,
-    },
+    modes: resolvePostModes(input, mediaKind),
+    viewerState: resolveViewerState(input),
   };
 }
 
@@ -758,55 +592,34 @@ function extractFeedItems(payload: unknown) {
 
 export async function fetchDiscoverFeed(
   token: string,
-  user: CurrentUser,
 ): Promise<DiscoverFeedResult> {
-  const fallbackPosts = buildFallbackCreatorPosts(user);
+  const response = await fetch(`${API_BASE_URL}/discovery/feed`, {
+    method: "GET",
+    cache: "no-store",
+    headers: {
+      Authorization: `Bearer ${token}`,
+      "Content-Type": "application/json",
+    },
+  });
 
-  try {
-    const response = await fetch(`${API_BASE_URL}/discovery/posts`, {
-      method: "GET",
-      cache: "no-store",
-      headers: {
-        Authorization: `Bearer ${token}`,
-        "Content-Type": "application/json",
-      },
-    });
-
-    if (!response.ok) {
-      return {
-        posts: fallbackPosts,
-        source: "fallback",
-        message:
-          response.status === 404
-            ? "Discovery is connected, but the server has not published feed posts yet."
-            : "Discovery is using starter creator posts until the live feed responds cleanly.",
-      };
+  if (!response.ok) {
+    if (response.status === 404) {
+      throw new Error("Discover feed endpoint is not available on the server yet.");
     }
 
-    const payload = await response.json().catch(() => null);
-    const items = extractFeedItems(payload);
-    const posts = items
-      .map((item, index) => normalizeServerPost(item, index))
-      .filter((post): post is DiscoverPost => Boolean(post));
-
-    if (!posts.length) {
-      return {
-        posts: fallbackPosts,
-        source: "fallback",
-        message: "The server is reachable, but there are no discovery posts yet. Starter creator posts are shown for now.",
-      };
-    }
-
-    return {
-      posts,
-      source: "server",
-      message: "Live discovery feed connected to the server.",
-    };
-  } catch {
-    return {
-      posts: fallbackPosts,
-      source: "fallback",
-      message: "Discovery is showing starter creator posts while the live feed is unavailable.",
-    };
+    throw new Error(`Discover feed request failed with status ${response.status}.`);
   }
+
+  const payload = await response.json().catch(() => null);
+  const items = extractFeedItems(payload);
+  const posts = items
+    .map((item, index) => normalizeServerPost(item, index))
+    .filter((post): post is DiscoverPost => Boolean(post));
+
+  return {
+    posts,
+    message: posts.length
+      ? "Live discovery feed connected."
+      : "No discover posts have been published yet.",
+  };
 }
