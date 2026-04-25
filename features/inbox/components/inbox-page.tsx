@@ -225,7 +225,7 @@ function StatePage({
       <div className="app-shell-overlay" />
       <div className="app-shell-grid" />
       <div className="relative mx-auto flex min-h-[calc(100dvh-56px)] w-full max-w-6xl items-center px-6 py-12 lg:px-8">
-        <div className="grid w-full gap-8 lg:grid-cols-[1.05fr_0.95fr] lg:items-center">
+        <div className="grid w-full max-w-7xl gap-8 lg:grid-cols-[1.05fr_0.95fr] lg:items-center ">
           <section className="space-y-6">
             <div className="inline-flex rounded-full border border-cyan-300/18 bg-cyan-300/10 px-4 py-2 text-sm text-cyan-700 dark:text-cyan-50">
               {eyebrow}
@@ -332,10 +332,10 @@ const ChatItem = memo(function ChatItem({
       type="button"
       onClick={onSelect}
       className={cn(
-        "flex h-[100px] w-full items-start gap-3 rounded-xl border px-3 py-3 text-left transition",
+        "flex h-[100px] w-full items-start gap-3 border-b border-slate-200 px-4 py-3 text-left transition last:border-b-0 dark:border-white/10",
         active
-          ? "border-slate-900 bg-slate-100 dark:border-white dark:bg-white/[0.06]"
-          : "border-slate-200 bg-white hover:bg-slate-50 dark:border-white/10 dark:bg-slate-950 dark:hover:bg-white/[0.03]",
+          ? "bg-slate-100/90 dark:bg-white/[0.06]"
+          : "bg-white hover:bg-slate-50 dark:bg-slate-950 dark:hover:bg-white/[0.03]",
       )}
     >
       <Avatar size="default" className="border border-slate-200 dark:border-white/10">
@@ -417,7 +417,7 @@ function ChatList({
   return (
     <div
       ref={containerRef}
-      className="min-h-0 flex-1 overflow-y-auto"
+      className="min-h-0 flex-1 overflow-y-auto bg-white dark:bg-slate-950"
       onScroll={(event) => setScrollTop(event.currentTarget.scrollTop)}
     >
       <div style={{ height: totalHeight || 0, position: "relative" }}>
@@ -427,7 +427,7 @@ function ChatList({
           return (
             <div
               key={conversation.id}
-              className="absolute inset-x-0 px-3"
+              className="absolute inset-x-0"
               style={{
                 top: rowIndex * CHAT_ROW_HEIGHT,
                 height: CHAT_ROW_HEIGHT,
@@ -486,8 +486,8 @@ function MessageInput({
   }
 
   return (
-    <div className="border-t border-slate-200 p-4 dark:border-white/10">
-      <div className="rounded-xl border border-slate-200 bg-white px-3 py-2 dark:border-white/10 dark:bg-slate-950">
+    <div className="mt-auto border-t border-slate-200 bg-white p-4 dark:border-white/10 dark:bg-slate-950">
+      <div className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 dark:border-white/10 dark:bg-slate-900">
         <textarea
           ref={textareaRef}
           rows={1}
@@ -591,7 +591,7 @@ function ChatWindow({
 
   if (!conversation) {
     return (
-      <section className="flex min-h-[420px] flex-1 items-center justify-center rounded-2xl border border-slate-200 bg-white dark:border-white/10 dark:bg-slate-950">
+      <section className="flex h-full min-h-[420px] flex-1 items-center justify-center bg-white dark:bg-slate-950">
         <div className="max-w-sm px-6 text-center">
           <p className="text-lg font-semibold text-slate-950 dark:text-white">
             Select a conversation
@@ -605,8 +605,8 @@ function ChatWindow({
   }
 
   return (
-    <section className="flex min-h-[420px] min-w-0 flex-1 flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white dark:border-white/10 dark:bg-slate-950">
-      <header className="border-b border-slate-200 p-4 dark:border-white/10">
+    <section className="flex h-full min-h-[420px] min-w-0 flex-1 flex-col overflow-hidden bg-white dark:bg-slate-950">
+      <header className="border-b border-slate-200 bg-white p-4 dark:border-white/10 dark:bg-slate-950">
         <div className="flex items-start gap-3">
           <Button type="button" size="icon-sm" variant="ghost" className="lg:hidden" onClick={onBack}>
             <ChevronLeft className="size-4" />
@@ -638,7 +638,7 @@ function ChatWindow({
         </div>
       </header>
 
-      <div ref={messagesRef} className="min-h-0 flex-1 overflow-y-auto p-4">
+      <div ref={messagesRef} className="min-h-0 flex-1 overflow-y-auto bg-slate-50/70 p-4 dark:bg-slate-950">
         <div className="space-y-4">
           {conversation.messages.map((message) => (
             <MessageBubble key={message.id} message={message} />
@@ -771,17 +771,17 @@ function InboxLayout({ experience }: { experience: InboxExperience }) {
   return (
     <main
       className="app-shell"
-      style={{ minHeight: 0, height: "calc(100dvh - 56px)", background: "transparent" }}
+      style={{ minHeight: 0, height: "calc(100dvh - 40px)", background: "transparent" , overflow: "hidden" }}
     >
       <div className="app-shell-overlay" />
       <div className="app-shell-grid" />
 
       <div className="relative h-full overflow-hidden p-3 sm:p-4">
-        <div className="mx-auto flex h-full max-w-[1600px] min-w-0">
-          <div className="grid min-h-0 min-w-0 flex-1 gap-4 lg:grid-cols-[minmax(280px,0.9fr)_minmax(0,2.1fr)]">
+        <div className="mx-auto flex h-full max-w-7xl min-w-0">
+          <div className="grid min-h-0 min-w-0 flex-1 overflow-hidden rounded-t-sm border border-slate-200 bg-white shadow-[0_18px_48px_rgba(15,23,42,0.08)] dark:border-white/10 dark:bg-slate-950 dark:shadow-[0_24px_64px_rgba(2,6,23,0.28)] lg:grid-cols-[minmax(320px,0.92fr)_minmax(0,2.08fr)]">
             <aside
               className={cn(
-                "min-h-0 min-w-0 overflow-hidden rounded-2xl border border-slate-200 bg-white dark:border-white/10 dark:bg-slate-950",
+                "min-h-0 min-w-0 overflow-hidden bg-white dark:bg-slate-950",
                 showThreadOnMobile ? "hidden lg:flex" : "flex",
                 "flex-col",
               )}
@@ -851,7 +851,12 @@ function InboxLayout({ experience }: { experience: InboxExperience }) {
               )}
             </aside>
 
-            <div className={cn("min-h-0 min-w-0", !showThreadOnMobile ? "hidden lg:block" : "block")}>
+            <div
+              className={cn(
+                "min-h-0 min-w-0 bg-white lg:border-l lg:border-slate-200 dark:bg-slate-950 dark:lg:border-white/10",
+                !showThreadOnMobile ? "hidden lg:block" : "block",
+              )}
+            >
               <ChatWindow
                 conversation={activeConversation}
                 draft={draft}

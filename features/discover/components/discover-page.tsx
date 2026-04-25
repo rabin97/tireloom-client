@@ -2463,10 +2463,10 @@ function DiscoverReadyPage({
     <main className="app-shell">
       <div className="app-shell-overlay" />
       <div className="app-shell-grid" />
-      <div className="absolute left-[-10rem] top-20 size-96 rounded-full bg-cyan-400/12 blur-3xl" />
-      <div className="absolute bottom-[-8rem] right-[-4rem] size-[26rem] rounded-full bg-violet-400/12 blur-3xl" />
+      <div className="absolute -left-40 top-20 size-96 rounded-full bg-cyan-400/12 blur-3xl" />
+      <div className="absolute -bottom-32 -right-16 size-104 rounded-full bg-violet-400/12 blur-3xl" />
 
-      <div className="relative mx-auto w-full max-w-[1280px] px-4 pb-14 pt-6 sm:px-6 lg:px-8">
+      <div className="relative mx-auto w-full max-w-7xl px-4 pb-14 pt-6 sm:px-6 lg:px-8">
         <section className="grid gap-5 md:grid-cols-[16rem_minmax(0,1fr)] lg:grid-cols-[17rem_minmax(0,1fr)_20rem] lg:items-start">
           <aside className="order-2 hidden self-start md:order-1 md:block md:sticky md:top-20">
             <ProfileRail
@@ -2476,7 +2476,7 @@ function DiscoverReadyPage({
           </aside>
 
           <section className="order-1 min-w-0 space-y-2 lg:order-2">
-            <div className="flex items-center gap-3 rounded-sm border border-slate-200/80 bg-white px-3 py-2 shadow-sm dark:border-white/[0.08] dark:bg-[#0f1a2e] lg:hidden">
+            <div className="flex items-center gap-3 rounded-sm border border-slate-200/80 bg-white px-3 py-2 shadow-sm dark:border-white/8 dark:bg-[#0f1a2e] lg:hidden">
               <div
                 className={cn(
                   "flex size-10 shrink-0 items-center justify-center rounded-full bg-gradient-to-br text-sm font-semibold text-slate-950",
