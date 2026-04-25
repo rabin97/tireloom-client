@@ -1152,13 +1152,15 @@ function ImageCarousel({
   if (images.length === 1) {
     return (
       <div className="overflow-hidden rounded-xl border border-slate-200/70 bg-slate-50 dark:border-white/10 dark:bg-slate-950">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
-          src={images[0]}
-          alt={alt}
-          className={cn("w-full object-cover", aspectClass)}
-          loading="lazy"
-        />
+        <div className={cn("relative w-full", aspectClass)}>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src={images[0]}
+            alt={alt}
+            className="absolute inset-0 h-full w-full object-contain"
+            loading="lazy"
+          />
+        </div>
       </div>
     );
   }
@@ -1172,13 +1174,15 @@ function ImageCarousel({
       <CarouselContent className="-ml-0">
         {images.map((src, index) => (
           <CarouselItem key={`${src}-${index}`} className="pl-0">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src={src}
-              alt={`${alt} ${index + 1}`}
-              className={cn("w-full object-cover", aspectClass)}
-              loading="lazy"
-            />
+            <div className={cn("relative w-full", aspectClass)}>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={src}
+                alt={`${alt} ${index + 1}`}
+                className="absolute inset-0 h-full w-full object-contain"
+                loading="lazy"
+              />
+            </div>
           </CarouselItem>
         ))}
       </CarouselContent>
@@ -1715,8 +1719,10 @@ function DiscoverPostCard({
   onToggleProof: () => void;
 }) {
   const [bodyExpanded, setBodyExpanded] = useState(false);
+  const [bodyHasOverflow, setBodyHasOverflow] = useState(false);
   const [serverReplyTargetId, setServerReplyTargetId] = useState<string | null>(null);
   const [autoFocusServerComposer, setAutoFocusServerComposer] = useState(false);
+  const bodyRef = useRef<HTMLParagraphElement | null>(null);
   const role = resolveDiscoverRole(post.role);
   const tone = resolveDiscoverToneStyle(post.tone, role);
   const RoleIcon = roleIcons[role];
@@ -1765,6 +1771,40 @@ function DiscoverPostCard({
   const mediaKindLabel = safeText(post.formatLabel, "Post");
   const nicheTag = tags[0];
   const secondaryTags = tags.slice(1, 4);
+
+  useEffect(() => {
+    const element = bodyRef.current;
+
+    if (!element) {
+      return;
+    }
+
+    const measureOverflow = () => {
+      if (bodyExpanded) {
+        setBodyHasOverflow(false);
+        return;
+      }
+
+      setBodyHasOverflow(element.scrollHeight > element.clientHeight + 1);
+    };
+
+    measureOverflow();
+
+    if (typeof ResizeObserver === "undefined") {
+      window.addEventListener("resize", measureOverflow);
+
+      return () => {
+        window.removeEventListener("resize", measureOverflow);
+      };
+    }
+
+    const resizeObserver = new ResizeObserver(measureOverflow);
+    resizeObserver.observe(element);
+
+    return () => {
+      resizeObserver.disconnect();
+    };
+  }, [body, bodyExpanded]);
 
   return (
     <article className="overflow-hidden rounded-sm border border-slate-200/80 bg-white font-sans text-slate-900 shadow-[0_16px_40px_rgba(15,23,42,0.06)] dark:border-white/[0.08] dark:bg-[#0f1a2e] dark:text-slate-100">
@@ -1832,8 +1872,10 @@ function DiscoverPostCard({
           {title}
         </h3>
         <div className="mt-1.5 text-[0.9rem] leading-6 text-slate-700 dark:text-slate-200">
-          <p className={cn(!bodyExpanded && "line-clamp-2")}>{body}</p>
-          {!bodyExpanded ? (
+          <p ref={bodyRef} className={cn(!bodyExpanded && "line-clamp-2")}>
+            {body}
+          </p>
+          {!bodyExpanded && bodyHasOverflow ? (
             <button
               type="button"
               onClick={() => setBodyExpanded(true)}
