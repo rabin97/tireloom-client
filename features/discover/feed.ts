@@ -8,6 +8,11 @@ import type {
   DiscoverPost,
 } from "@/features/discover/data";
 
+const DISCOVER_MEDIA_BASE_URL = process.env.NEXT_PUBLIC_DISCOVER_MEDIA_BASE_URL?.trim().replace(
+  /\/+$/,
+  "",
+);
+
 export type DiscoverFeedResult = {
   posts: DiscoverPost[];
   message: string;
@@ -68,6 +73,78 @@ function asStringArray(value: unknown) {
   return asArray(value)
     .map((item) => asString(item))
     .filter((item): item is string => Boolean(item));
+}
+
+function stripAwsSignature(value: string) {
+  const trimmed = value.trim();
+
+  if (!trimmed) {
+    return undefined;
+  }
+
+  if (!/^https?:\/\//i.test(trimmed)) {
+    return trimmed.replace(/[?#].*$/, "");
+  }
+
+  try {
+    const url = new URL(trimmed);
+    const searchKeys = [
+      ...url.searchParams.keys(),
+    ].map((key) => key.toLowerCase());
+    const hasAwsSignature = searchKeys.some((key) =>
+      key === "x-amz-algorithm" ||
+      key === "x-amz-signature" ||
+      key === "x-amz-credential" ||
+      key === "x-amz-date" ||
+      key === "x-amz-expires" ||
+      key === "awsaccesskeyid" ||
+      key === "signature" ||
+      key === "expires"
+    );
+
+    if (hasAwsSignature) {
+      url.search = "";
+      url.hash = "";
+    }
+
+    return url.toString();
+  } catch {
+    return trimmed.replace(/[?#].*$/, "");
+  }
+}
+
+function buildPublicMediaUrlFromKey(value: unknown) {
+  const key = asString(value)?.replace(/^\/+/, "");
+
+  if (!key || !DISCOVER_MEDIA_BASE_URL) {
+    return undefined;
+  }
+
+  return `${DISCOVER_MEDIA_BASE_URL}/${key}`;
+}
+
+function resolveDisplayMediaUrl(...values: unknown[]) {
+  for (const value of values) {
+    const direct = stripAwsSignature(asString(value) ?? "");
+
+    if (direct) {
+      return direct;
+    }
+
+    const fromKey = buildPublicMediaUrlFromKey(value);
+
+    if (fromKey) {
+      return fromKey;
+    }
+  }
+
+  return undefined;
+}
+
+function normalizeMediaUrls(values: unknown[]) {
+  return values
+    .map((value) => resolveDisplayMediaUrl(value))
+    .filter((value, index, array): value is string => Boolean(value) && array.indexOf(value) === index);
 }
 
 function buildTimestampLabel(value?: string) {
@@ -238,23 +315,33 @@ function resolveVisualSource(
   mediaKind: DiscoverPost["mediaKind"],
 ) {
   const media = isRecord(input.media) ? input.media : null;
-  const mediaUrl =
-    asString(input.mediaUrl) ??
-    asString(input.videoUrl) ??
-    asString(input.imageUrl) ??
-    asString(input.assetUrl) ??
-    asString(input.url) ??
-    asString(media?.url) ??
-    asString(media?.src);
-  const previewImageUrl =
-    asString(input.previewImageUrl) ??
-    asString(input.posterUrl) ??
-    asString(input.thumbnailUrl) ??
-    asString(input.coverImageUrl) ??
-    asString(media?.previewImageUrl) ??
-    asString(media?.posterUrl) ??
-    asString(media?.thumbnailUrl) ??
-    (mediaKind === "photo" ? mediaUrl : undefined);
+  const mediaUrl = resolveDisplayMediaUrl(
+    input.mediaUrl,
+    input.videoUrl,
+    input.imageUrl,
+    input.assetUrl,
+    input.url,
+    input.mediaKey,
+    media?.url,
+    media?.src,
+    media?.key,
+  );
+  const previewImageUrl = resolveDisplayMediaUrl(
+    input.previewImageUrl,
+    input.posterUrl,
+    input.thumbnailUrl,
+    input.coverImageUrl,
+    input.previewImageKey,
+    input.posterKey,
+    input.thumbnailKey,
+    media?.previewImageUrl,
+    media?.posterUrl,
+    media?.thumbnailUrl,
+    media?.previewImageKey,
+    media?.posterKey,
+    media?.thumbnailKey,
+    mediaKind === "photo" ? mediaUrl : undefined,
+  );
   const durationLabel =
     asString(input.durationLabel) ??
     asString(input.duration) ??
@@ -417,10 +504,15 @@ export function normalizeServerPost(input: unknown, index: number): DiscoverPost
       durationLabel: visual.durationLabel,
       mediaAspectRatio: visual.mediaAspectRatio,
       documentPageCount: asNumber(input.documentPageCount) ?? asNumber(input.pageCount),
-      mediaImages: [
+      mediaImages: normalizeMediaUrls([
         ...asStringArray(input.mediaImages),
+        ...asStringArray(input.mediaImageUrls),
+        ...asStringArray(input.imageUrls),
+        ...asStringArray(input.mediaImageKeys),
         ...asStringArray(media?.images),
-      ].slice(0, 8),
+        ...asStringArray(media?.imageUrls),
+        ...asStringArray(media?.imageKeys),
+      ]).slice(0, 8),
       tierLabel: asString(input.tierLabel),
       connectionLabel: asString(input.connectionLabel),
       verified: asBoolean(input.verified) ?? asBoolean(input.isVerified),
@@ -527,10 +619,15 @@ export function normalizeServerPost(input: unknown, index: number): DiscoverPost
     previewImageUrl: visual.previewImageUrl,
     durationLabel: visual.durationLabel,
     mediaAspectRatio: visual.mediaAspectRatio,
-    mediaImages: [
+    mediaImages: normalizeMediaUrls([
       ...asStringArray(input.mediaImages),
+      ...asStringArray(input.mediaImageUrls),
+      ...asStringArray(input.imageUrls),
+      ...asStringArray(input.mediaImageKeys),
       ...asStringArray(media?.images),
-    ].slice(0, 8),
+      ...asStringArray(media?.imageUrls),
+      ...asStringArray(media?.imageKeys),
+    ]).slice(0, 8),
     documentPageCount:
       asNumber(input.documentPageCount) ??
       asNumber(input.pageCount) ??

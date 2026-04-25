@@ -16,6 +16,7 @@ import {
   MessageSquareMore,
   Plus,
   Repeat2,
+  Search,
   Send,
   Share2,
   Smile,
@@ -33,6 +34,7 @@ import ReactPlayer from "react-player";
 import {
   startTransition,
   useEffect,
+  useMemo,
   useRef,
   useState,
   type ReactNode,
@@ -1404,7 +1406,7 @@ function InlineCommentArea({
   };
 
   return (
-    <div className="border-t border-slate-200/70 bg-white px-4 py-3 font-sans text-[0.9rem] text-slate-700 dark:border-white/10 dark:bg-[#0f1a2e] dark:text-slate-200">
+    <div className="min-w-0 border-t border-slate-200/70 bg-white px-4 py-3 font-sans text-[0.9rem] text-slate-700 dark:border-white/10 dark:bg-[#0f1a2e] dark:text-slate-200">
       <div className="flex items-start gap-2.5">
         <div
           className="flex size-9 shrink-0 items-center justify-center rounded-full border border-slate-200 bg-slate-100 text-[0.76rem] font-semibold text-slate-700 dark:border-white/10 dark:bg-white/[0.06] dark:text-white"
@@ -1421,7 +1423,7 @@ function InlineCommentArea({
             >
               Add a comment…
             </button>
-            <div className="flex items-center justify-between gap-3 border-t border-slate-200/70 px-3.5 py-2 dark:border-white/10">
+            <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-200/70 px-3.5 py-2 dark:border-white/10">
               <div
                 aria-hidden="true"
                 className="flex items-center gap-2.5 text-slate-400 dark:text-slate-500"
@@ -1432,7 +1434,7 @@ function InlineCommentArea({
               <Button
                 type="button"
                 size="sm"
-                className="h-8 min-w-[6.75rem] rounded-full bg-[#0a66c2] px-4 text-sm font-semibold text-white hover:bg-[#004182]"
+                className="h-8 w-full rounded-full bg-[#0a66c2] px-4 text-sm font-semibold text-white hover:bg-[#004182] sm:w-auto sm:min-w-[6.75rem]"
                 onClick={() => onOpenServerComments({ focusComposer: true })}
               >
                 Comment
@@ -1451,7 +1453,7 @@ function InlineCommentArea({
                 className="min-h-12 w-full resize-none bg-transparent text-[0.9rem] leading-6 text-slate-900 placeholder:text-slate-400 focus:outline-none dark:text-white"
               />
             </div>
-            <div className="flex items-center justify-between gap-3 border-t border-slate-200/70 px-3.5 py-2 dark:border-white/10">
+            <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-200/70 px-3.5 py-2 dark:border-white/10">
               <div
                 aria-hidden="true"
                 className="flex items-center gap-2.5 text-slate-400 dark:text-slate-500"
@@ -1463,7 +1465,7 @@ function InlineCommentArea({
                 type="button"
                 size="sm"
                 disabled={!draft.trim()}
-                className="h-8 min-w-[6.75rem] rounded-full bg-[#0a66c2] px-4 text-sm font-semibold text-white hover:bg-[#004182] disabled:bg-[#0a66c2]/12 disabled:text-[#0a66c2]/45 dark:disabled:bg-[#0a66c2]/20 dark:disabled:text-[#8ec5ff]"
+                className="h-8 w-full rounded-full bg-[#0a66c2] px-4 text-sm font-semibold text-white hover:bg-[#004182] disabled:bg-[#0a66c2]/12 disabled:text-[#0a66c2]/45 dark:disabled:bg-[#0a66c2]/20 dark:disabled:text-[#8ec5ff] sm:w-auto sm:min-w-[6.75rem]"
                 onClick={handleLocalCommentSubmit}
               >
                 Comment
@@ -1637,7 +1639,7 @@ function InlineCommentRow({
             <div className="flex size-8 shrink-0 items-center justify-center rounded-full border border-slate-200 bg-slate-100 text-[0.7rem] font-semibold text-slate-700 dark:border-white/10 dark:bg-white/[0.06] dark:text-white">
               {getInitials(currentUserName)}
             </div>
-            <div className="min-w-0 flex-1 border border-slate-300/90 bg-white shadow-[inset_0_1px_0_rgba(255,255,255,0.8)] dark:border-white/15 dark:bg-transparent rounded-2xl">
+            <div className="min-w-0 flex-1 rounded-2xl border border-slate-300/90 bg-white shadow-[inset_0_1px_0_rgba(255,255,255,0.8)] dark:border-white/15 dark:bg-transparent">
               <div className="px-3 py-2.5">
                 <textarea
                   value={replyDraft}
@@ -1648,13 +1650,13 @@ function InlineCommentRow({
                   className="min-h-11 w-full resize-none bg-transparent text-[0.88rem] leading-6 text-slate-900 placeholder:text-slate-400 focus:outline-none dark:text-white"
                 />
               </div>
-              <div className="flex items-center justify-end gap-2 border-t border-slate-200/70 px-3 py-2 dark:border-white/10">
-                <div className="flex items-center gap-2">
+              <div className="flex flex-wrap items-center justify-end gap-2 border-t border-slate-200/70 px-3 py-2 dark:border-white/10">
+                <div className="flex w-full flex-wrap items-center justify-end gap-2 sm:w-auto">
                   <Button
                     type="button"
                     size="sm"
                     variant="ghost"
-                    className="h-8 rounded-full px-3"
+                    className="h-8 flex-1 rounded-full px-3 sm:flex-none"
                     onClick={() => setReplyOpen(false)}
                   >
                     Cancel
@@ -1663,7 +1665,7 @@ function InlineCommentRow({
                     type="button"
                     size="sm"
                     disabled={!replyDraft.trim()}
-                    className="h-8 min-w-[6.25rem] rounded-full bg-[#0a66c2] px-4 text-sm font-semibold text-white hover:bg-[#004182] disabled:bg-[#0a66c2]/12 disabled:text-[#0a66c2]/45 dark:disabled:bg-[#0a66c2]/20 dark:disabled:text-[#8ec5ff]"
+                    className="h-8 flex-1 rounded-full bg-[#0a66c2] px-4 text-sm font-semibold text-white hover:bg-[#004182] disabled:bg-[#0a66c2]/12 disabled:text-[#0a66c2]/45 dark:disabled:bg-[#0a66c2]/20 dark:disabled:text-[#8ec5ff] sm:min-w-[6.25rem] sm:flex-none"
                     onClick={handleLocalReply}
                   >
                     Reply
@@ -1807,7 +1809,7 @@ function DiscoverPostCard({
   }, [body, bodyExpanded]);
 
   return (
-    <article className="overflow-hidden rounded-sm border border-slate-200/80 bg-white font-sans text-slate-900 shadow-[0_16px_40px_rgba(15,23,42,0.06)] dark:border-white/[0.08] dark:bg-[#0f1a2e] dark:text-slate-100">
+    <article className="min-w-0 overflow-hidden rounded-sm border border-slate-200/80 bg-white font-sans text-slate-900 shadow-[0_16px_40px_rgba(15,23,42,0.06)] dark:border-white/[0.08] dark:bg-[#0f1a2e] dark:text-slate-100">
       <div className="flex items-start gap-3 px-5 pt-5">
         <div
           className={cn(
@@ -1819,7 +1821,7 @@ function DiscoverPostCard({
         </div>
 
         <div className="min-w-0 flex-1">
-          <div className="flex items-start justify-between gap-3">
+          <div className="flex flex-wrap items-start justify-between gap-3 sm:flex-nowrap">
             <div className="min-w-0">
               <div className="flex flex-wrap items-center gap-1.5">
                 <p className="truncate text-[0.95rem] font-semibold leading-5 text-slate-950 dark:text-white">
@@ -1857,7 +1859,7 @@ function DiscoverPostCard({
               type="button"
               size="sm"
               variant="ghost"
-              className="cursor-pointer rounded-full px-3 text-sky-600 hover:bg-sky-50 hover:text-sky-700 dark:text-sky-400 dark:hover:bg-sky-400/10"
+              className="cursor-pointer rounded-full px-2.5 text-sky-600 hover:bg-sky-50 hover:text-sky-700 dark:text-sky-400 dark:hover:bg-sky-400/10 sm:px-3"
               onClick={onToggleFollow}
             >
               <Plus className="size-4" />
@@ -1896,35 +1898,35 @@ function DiscoverPostCard({
       ) : null}
 
       <div className="mt-3 flex flex-wrap items-center gap-1.5 px-5">
-        <span className={cn("rounded-full border px-2.5 py-0.5 text-[0.7rem] font-medium", tone.badge)}>
-          {mediaKindLabel}
-        </span>
+          <span className={cn("max-w-full whitespace-normal break-words rounded-full border px-2.5 py-0.5 text-[0.7rem] font-medium", tone.badge)}>
+            {mediaKindLabel}
+          </span>
         {nicheTag ? (
-          <span className={cn("rounded-full border px-2.5 py-0.5 text-[0.7rem] font-medium", tone.soft)}>
+          <span className={cn("max-w-full whitespace-normal break-words rounded-full border px-2.5 py-0.5 text-[0.7rem] font-medium", tone.soft)}>
             {nicheTag}
           </span>
         ) : null}
         {secondaryTags.map((tag) => (
           <span
             key={`${post.id}-${tag}`}
-            className="rounded-full border border-slate-200/70 bg-slate-50 px-2.5 py-0.5 text-[0.7rem] font-medium text-slate-600 dark:border-white/10 dark:bg-white/[0.04] dark:text-slate-300"
+            className="max-w-full whitespace-normal break-words rounded-full border border-slate-200/70 bg-slate-50 px-2.5 py-0.5 text-[0.7rem] font-medium text-slate-600 dark:border-white/10 dark:bg-white/[0.04] dark:text-slate-300"
           >
             {tag}
           </span>
         ))}
-        <span className="rounded-full border border-slate-200/70 bg-white px-2.5 py-0.5 text-[0.7rem] font-medium text-slate-700 dark:border-white/10 dark:bg-white/[0.04] dark:text-slate-200">
+        <span className="max-w-full whitespace-normal break-words rounded-full border border-slate-200/70 bg-white px-2.5 py-0.5 text-[0.7rem] font-medium text-slate-700 dark:border-white/10 dark:bg-white/[0.04] dark:text-slate-200">
           Next action: {signalActionLabel}
         </span>
       </div>
 
-      <div className="mt-3 flex items-center justify-between gap-3 px-5 text-[0.78rem] text-slate-500 dark:text-slate-400">
+      <div className="mt-3 flex flex-wrap items-center justify-between gap-3 px-5 text-[0.78rem] text-slate-500 dark:text-slate-400">
         <div className="flex items-center gap-1.5">
           <span className="inline-flex size-4 items-center justify-center rounded-full bg-sky-500 text-white">
             <ThumbsUp className="size-2.5" />
           </span>
           <span>{formatCount(engagement.backs)}</span>
         </div>
-        <div className="flex items-center gap-3">
+        <div className="flex flex-wrap items-center gap-3">
           {engagement.comments ? (
             <button
               type="button"
@@ -2132,11 +2134,89 @@ function DiscoverReadyPage({
   const [isComposerSubmitting, setIsComposerSubmitting] = useState(false);
   const [followedActors, setFollowedActors] = useState<string[]>([]);
   const [composerOpen, setComposerOpen] = useState(false);
+  const [mobileSearch, setMobileSearch] = useState("");
+  const [isCompactFeed, setIsCompactFeed] = useState(false);
+  const [visibleCount, setVisibleCount] = useState(6);
   const [createPost] = useCreatePostMutation();
   const [createPresignedUpload] = useCreatePresignedUploadMutation();
+  const loadMoreRef = useRef<HTMLDivElement | null>(null);
 
-  const visiblePosts = posts;
+  const filteredPosts = useMemo(() => {
+    const query = mobileSearch.trim().toLowerCase();
+
+    if (!query) {
+      return posts;
+    }
+
+    return posts.filter((post) => {
+      const haystack = [
+        post.actorName,
+        post.actorHandle,
+        post.actorTagline,
+        post.title,
+        post.body,
+        post.formatLabel,
+        ...(post.tags ?? []),
+      ]
+        .filter(Boolean)
+        .join(" ")
+        .toLowerCase();
+
+      return haystack.includes(query);
+    });
+  }, [mobileSearch, posts]);
+
+  const visiblePosts = isCompactFeed ? filteredPosts.slice(0, visibleCount) : filteredPosts;
   const circleCount = new Set(posts.map((post) => post.actorHandle)).size + 24;
+
+  useEffect(() => {
+    if (typeof window === "undefined" || typeof window.matchMedia !== "function") {
+      return;
+    }
+
+    const mediaQuery = window.matchMedia("(max-width: 767px)");
+    const syncCompactFeed = () => {
+      setIsCompactFeed(mediaQuery.matches);
+    };
+
+    syncCompactFeed();
+    mediaQuery.addEventListener("change", syncCompactFeed);
+
+    return () => {
+      mediaQuery.removeEventListener("change", syncCompactFeed);
+    };
+  }, []);
+
+  useEffect(() => {
+    setVisibleCount(6);
+  }, [isCompactFeed, mobileSearch]);
+
+  useEffect(() => {
+    const node = loadMoreRef.current;
+
+    if (!isCompactFeed || !node || typeof IntersectionObserver === "undefined") {
+      return;
+    }
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const [entry] = entries;
+
+        if (!entry?.isIntersecting) {
+          return;
+        }
+
+        setVisibleCount((current) => Math.min(filteredPosts.length, current + 4));
+      },
+      { rootMargin: "240px 0px" },
+    );
+
+    observer.observe(node);
+
+    return () => {
+      observer.disconnect();
+    };
+  }, [filteredPosts.length, isCompactFeed, visibleCount]);
 
   function updatePost(postId: string, updater: (post: DiscoverPost) => DiscoverPost) {
     setPosts((current) =>
@@ -2387,18 +2467,45 @@ function DiscoverReadyPage({
       <div className="absolute bottom-[-8rem] right-[-4rem] size-[26rem] rounded-full bg-violet-400/12 blur-3xl" />
 
       <div className="relative mx-auto w-full max-w-[1280px] px-4 pb-14 pt-6 sm:px-6 lg:px-8">
-        <section className="grid gap-5 xl:grid-cols-[17rem_minmax(0,1fr)_20rem] xl:items-start">
-          <aside className="order-2 xl:order-1 sticky top-20 self-start">
+        <section className="grid gap-5 md:grid-cols-[16rem_minmax(0,1fr)] lg:grid-cols-[17rem_minmax(0,1fr)_20rem] lg:items-start">
+          <aside className="order-2 hidden self-start md:order-1 md:block md:sticky md:top-20">
             <ProfileRail
               user={user}
               circleCount={circleCount}
             />
           </aside>
 
-          <section className="order-1 space-y-2 xl:order-2">
-            <div className="rounded-sm border border-slate-200/80 bg-white px-4 py-3 text-sm text-slate-600 shadow-sm dark:border-white/[0.08] dark:bg-[#0f1a2e] dark:text-slate-300">
-              {feedMessage}
+          <section className="order-1 min-w-0 space-y-2 lg:order-2">
+            <div className="flex items-center gap-3 rounded-sm border border-slate-200/80 bg-white px-3 py-2 shadow-sm dark:border-white/[0.08] dark:bg-[#0f1a2e] lg:hidden">
+              <div
+                className={cn(
+                  "flex size-10 shrink-0 items-center justify-center rounded-full bg-gradient-to-br text-sm font-semibold text-slate-950",
+                  toneStyles[currentActorTone(user.systemRole)].accent,
+                )}
+              >
+                {getInitials(currentActorName(user))}
+              </div>
+              <label className="flex min-w-0 flex-1 items-center gap-2 rounded-full border border-slate-200 bg-slate-50 px-3 py-2 dark:border-white/10 dark:bg-white/[0.04]">
+                <Search className="size-4 shrink-0 text-slate-400 dark:text-slate-500" />
+                <input
+                  value={mobileSearch}
+                  onChange={(event) => setMobileSearch(event.target.value)}
+                  placeholder="Search posts"
+                  className="w-full min-w-0 bg-transparent text-sm text-slate-900 outline-none placeholder:text-slate-400 dark:text-white"
+                />
+              </label>
+              <Button
+                asChild
+                size="icon"
+                variant="ghost"
+                className="size-10 shrink-0 rounded-full border border-slate-200 text-slate-600 hover:bg-slate-100 hover:text-slate-950 dark:border-white/10 dark:text-slate-300 dark:hover:bg-white/[0.08] dark:hover:text-white"
+              >
+                <Link href="/inbox" aria-label="Messages">
+                  <MessageSquareMore className="size-5" />
+                </Link>
+              </Button>
             </div>
+       
             <PostComposerTrigger
               user={user}
               open={composerOpen}
@@ -2421,116 +2528,130 @@ function DiscoverReadyPage({
 
             <div className="space-y-2">
               {visiblePosts.length ? (
-                visiblePosts.map((post) => (
-                  <DiscoverPostCard
-                    key={post.id}
-                    post={post}
-                    isFollowing={followedActors.includes(post.actorHandle)}
-                    currentUser={user}
-                    currentUserId={user.id}
-                    onToggleFollow={() => toggleFollow(post.actorHandle)}
-                    onToggleBack={() =>
-                      updatePost(post.id, (current) => {
-                        const nextBacked = !current.viewerState.backed;
+                <>
+                  {visiblePosts.map((post) => (
+                    <DiscoverPostCard
+                      key={post.id}
+                      post={post}
+                      isFollowing={followedActors.includes(post.actorHandle)}
+                      currentUser={user}
+                      currentUserId={user.id}
+                      onToggleFollow={() => toggleFollow(post.actorHandle)}
+                      onToggleBack={() =>
+                        updatePost(post.id, (current) => {
+                          const nextBacked = !current.viewerState.backed;
 
-                        return {
-                          ...current,
-                          engagement: {
-                            ...current.engagement,
-                            backs: current.engagement.backs + (nextBacked ? 1 : -1),
-                          },
-                          viewerState: {
-                            ...current.viewerState,
-                            backed: nextBacked,
-                          },
-                        };
-                      })
-                    }
-                    onOpenComments={() =>
-                      updatePost(post.id, (current) =>
-                        current.viewerState.commentsOpen
-                          ? current
-                          : {
-                              ...current,
-                              viewerState: {
-                                ...current.viewerState,
-                                commentsOpen: true,
-                              },
+                          return {
+                            ...current,
+                            engagement: {
+                              ...current.engagement,
+                              backs: current.engagement.backs + (nextBacked ? 1 : -1),
                             },
-                      )
-                    }
-                    onToggleEcho={() =>
-                      updatePost(post.id, (current) => {
-                        const nextEchoed = !current.viewerState.echoed;
+                            viewerState: {
+                              ...current.viewerState,
+                              backed: nextBacked,
+                            },
+                          };
+                        })
+                      }
+                      onOpenComments={() =>
+                        updatePost(post.id, (current) =>
+                          current.viewerState.commentsOpen
+                            ? current
+                            : {
+                                ...current,
+                                viewerState: {
+                                  ...current.viewerState,
+                                  commentsOpen: true,
+                                },
+                              },
+                        )
+                      }
+                      onToggleEcho={() =>
+                        updatePost(post.id, (current) => {
+                          const nextEchoed = !current.viewerState.echoed;
 
-                        return {
+                          return {
+                            ...current,
+                            engagement: {
+                              ...current.engagement,
+                              echoes: current.engagement.echoes + (nextEchoed ? 1 : -1),
+                            },
+                            viewerState: {
+                              ...current.viewerState,
+                              echoed: nextEchoed,
+                            },
+                          };
+                        })
+                      }
+                      onShare={() =>
+                        updatePost(post.id, (current) => ({
                           ...current,
                           engagement: {
                             ...current.engagement,
-                            echoes: current.engagement.echoes + (nextEchoed ? 1 : -1),
+                            shares: current.engagement.shares + 1,
                           },
-                          viewerState: {
-                            ...current.viewerState,
-                            echoed: nextEchoed,
-                          },
-                        };
-                      })
-                    }
-                    onShare={() =>
-                      updatePost(post.id, (current) => ({
-                        ...current,
-                        engagement: {
-                          ...current.engagement,
-                          shares: current.engagement.shares + 1,
-                        },
-                      }))
-                    }
-                    onAdjustCommentCount={(delta) =>
-                      updatePost(post.id, (current) => ({
-                        ...current,
-                        engagement: {
-                          ...current.engagement,
-                          comments: Math.max(0, current.engagement.comments + delta),
-                        },
-                      }))
-                    }
-                    onToggleProof={() =>
-                      updatePost(post.id, (current) => {
-                        const nextSignaled = !current.viewerState.signaled;
-
-                        return {
+                        }))
+                      }
+                      onAdjustCommentCount={(delta) =>
+                        updatePost(post.id, (current) => ({
                           ...current,
                           engagement: {
                             ...current.engagement,
-                            signals: current.engagement.signals + (nextSignaled ? 1 : -1),
+                            comments: Math.max(0, current.engagement.comments + delta),
                           },
-                          viewerState: {
-                            ...current.viewerState,
-                            signaled: nextSignaled,
-                            saved: nextSignaled,
-                          },
-                        };
-                      })
-                    }
-                  />
-                ))
+                        }))
+                      }
+                      onToggleProof={() =>
+                        updatePost(post.id, (current) => {
+                          const nextSignaled = !current.viewerState.signaled;
+
+                          return {
+                            ...current,
+                            engagement: {
+                              ...current.engagement,
+                              signals: current.engagement.signals + (nextSignaled ? 1 : -1),
+                            },
+                            viewerState: {
+                              ...current.viewerState,
+                              signaled: nextSignaled,
+                              saved: nextSignaled,
+                            },
+                          };
+                        })
+                      }
+                    />
+                  ))}
+                  {isCompactFeed && visibleCount < filteredPosts.length ? (
+                    <div
+                      ref={loadMoreRef}
+                      className="rounded-sm border border-slate-200/70 bg-white px-4 py-3 text-center text-sm text-slate-500 shadow-sm dark:border-white/10 dark:bg-[#0f1a2e] dark:text-slate-400"
+                    >
+                      Loading more posts...
+                    </div>
+                  ) : null}
+                </>
               ) : (
                 <div className="rounded-3xl app-panel p-8 text-center">
                   <p className="text-[0.72rem] font-semibold uppercase tracking-[0.22em] text-cyan-700/80 dark:text-cyan-100/80">
-                    No posts yet
+                    {mobileSearch.trim() ? "No matches" : "No posts yet"}
                   </p>
                   <h3 className="font-heading mt-3 text-3xl font-semibold tracking-[-0.04em] text-slate-950 dark:text-white">
-                    Publish the first Discover post.
+                    {mobileSearch.trim()
+                      ? "Try a different search in Discover."
+                      : "Publish the first Discover post."}
                   </h3>
                   <p className="mt-3 text-sm leading-7 text-slate-600 dark:text-slate-300">
-                    The page is now fully live-backed. Once someone posts from Discover, it will show up here.
+                    {mobileSearch.trim()
+                      ? "We could not find posts matching that search yet."
+                      : "The page is now fully live-backed. Once someone posts from Discover, it will show up here."}
                   </p>
                 </div>
               )}
             </div>
           </section>
 
-          <aside className="order-3 xl:order-3">
+          <aside className="order-3 hidden lg:block lg:order-3">
             <InsightRail posts={visiblePosts} />
           </aside>
         </section>

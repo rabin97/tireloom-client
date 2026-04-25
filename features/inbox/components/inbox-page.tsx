@@ -2,23 +2,23 @@
 
 import {
   Archive,
-  Bell,
   ChevronLeft,
   LogOut,
   MessageSquareMore,
   Search,
   Send,
-  ShieldCheck,
   Volume2,
   VolumeX,
 } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
+  memo,
   startTransition,
   useDeferredValue,
   useEffect,
   useEffectEvent,
+  useReducer,
   useRef,
   useState,
   type KeyboardEvent,
@@ -30,8 +30,6 @@ import { Button } from "@/components/ui/button";
 import { ApiError } from "@/features/auth/api";
 import { resolveCurrentUserSession, signOutEverywhere } from "@/features/auth/client-session";
 import type { AuthSession, CurrentUser } from "@/features/auth/types";
-import { clearTokens } from "@/redux/features/auth/authSlice";
-import { useAppDispatch } from "@/redux/hooks";
 import { getOnboardingHref, hasCompletedOnboarding } from "@/features/auth/utils";
 import {
   buildInboxExperience,
@@ -41,6 +39,8 @@ import {
   type InboxExperience,
   type InboxMessage,
 } from "@/features/inbox/data";
+import { clearTokens } from "@/redux/features/auth/authSlice";
+import { useAppDispatch } from "@/redux/hooks";
 import { cn } from "@/lib/utils";
 
 type InboxState =
@@ -53,81 +53,26 @@ type InboxState =
 const filters = [
   { id: "ALL", label: "All" },
   { id: "UNREAD", label: "Unread" },
-  { id: "ACTIVE", label: "Deal-linked" },
-  { id: "NEEDS_REPLY", label: "Needs reply" },
   { id: "ARCHIVED", label: "Archived" },
 ] as const;
 
 type InboxFilter = (typeof filters)[number]["id"];
 
-const toneStyles = {
-  cyan: {
-    badge:
-      "border-cyan-300/30 bg-cyan-300/10 text-cyan-700 dark:border-cyan-300/18 dark:bg-cyan-300/12 dark:text-cyan-50",
-    soft:
-      "border-cyan-200/70 bg-cyan-50/80 text-cyan-700 dark:border-cyan-300/14 dark:bg-cyan-300/10 dark:text-cyan-50",
-    bubble:
-      "border-cyan-200/70 bg-cyan-50/80 text-slate-900 dark:border-cyan-300/14 dark:bg-cyan-300/10 dark:text-white",
-    icon:
-      "bg-cyan-50 text-cyan-700 ring-cyan-200/70 dark:bg-cyan-300/12 dark:text-cyan-50 dark:ring-cyan-300/14",
-    card:
-      "border-cyan-200/70 bg-[linear-gradient(180deg,rgba(255,255,255,0.96),rgba(236,254,255,0.92))] dark:border-cyan-300/14 dark:bg-[linear-gradient(180deg,rgba(5,24,33,0.82),rgba(4,15,26,0.9))]",
-  },
-  amber: {
-    badge:
-      "border-amber-300/30 bg-amber-300/10 text-amber-700 dark:border-amber-300/18 dark:bg-amber-300/12 dark:text-amber-50",
-    soft:
-      "border-amber-200/70 bg-amber-50/80 text-amber-700 dark:border-amber-300/14 dark:bg-amber-300/10 dark:text-amber-50",
-    bubble:
-      "border-amber-200/70 bg-amber-50/80 text-slate-900 dark:border-amber-300/14 dark:bg-amber-300/10 dark:text-white",
-    icon:
-      "bg-amber-50 text-amber-700 ring-amber-200/70 dark:bg-amber-300/12 dark:text-amber-50 dark:ring-amber-300/14",
-    card:
-      "border-amber-200/70 bg-[linear-gradient(180deg,rgba(255,255,255,0.96),rgba(255,251,235,0.92))] dark:border-amber-300/14 dark:bg-[linear-gradient(180deg,rgba(34,24,8,0.82),rgba(24,16,6,0.9))]",
-  },
-  emerald: {
-    badge:
-      "border-emerald-300/30 bg-emerald-300/10 text-emerald-700 dark:border-emerald-300/18 dark:bg-emerald-300/12 dark:text-emerald-50",
-    soft:
-      "border-emerald-200/70 bg-emerald-50/80 text-emerald-700 dark:border-emerald-300/14 dark:bg-emerald-300/10 dark:text-emerald-50",
-    bubble:
-      "border-emerald-200/70 bg-emerald-50/80 text-slate-900 dark:border-emerald-300/14 dark:bg-emerald-300/10 dark:text-white",
-    icon:
-      "bg-emerald-50 text-emerald-700 ring-emerald-200/70 dark:bg-emerald-300/12 dark:text-emerald-50 dark:ring-emerald-300/14",
-    card:
-      "border-emerald-200/70 bg-[linear-gradient(180deg,rgba(255,255,255,0.96),rgba(236,253,245,0.92))] dark:border-emerald-300/14 dark:bg-[linear-gradient(180deg,rgba(5,29,20,0.82),rgba(4,18,13,0.9))]",
-  },
-  violet: {
-    badge:
-      "border-violet-300/30 bg-violet-300/10 text-violet-700 dark:border-violet-300/18 dark:bg-violet-300/12 dark:text-violet-50",
-    soft:
-      "border-violet-200/70 bg-violet-50/80 text-violet-700 dark:border-violet-300/14 dark:bg-violet-300/10 dark:text-violet-50",
-    bubble:
-      "border-violet-200/70 bg-violet-50/80 text-slate-900 dark:border-violet-300/14 dark:bg-violet-300/10 dark:text-white",
-    icon:
-      "bg-violet-50 text-violet-700 ring-violet-200/70 dark:bg-violet-300/12 dark:text-violet-50 dark:ring-violet-300/14",
-    card:
-      "border-violet-200/70 bg-[linear-gradient(180deg,rgba(255,255,255,0.96),rgba(245,243,255,0.92))] dark:border-violet-300/14 dark:bg-[linear-gradient(180deg,rgba(23,14,39,0.82),rgba(14,10,28,0.9))]",
-  },
-  rose: {
-    badge:
-      "border-rose-300/30 bg-rose-300/10 text-rose-700 dark:border-rose-300/18 dark:bg-rose-300/12 dark:text-rose-50",
-    soft:
-      "border-rose-200/70 bg-rose-50/80 text-rose-700 dark:border-rose-300/14 dark:bg-rose-300/10 dark:text-rose-50",
-    bubble:
-      "border-rose-200/70 bg-rose-50/80 text-slate-900 dark:border-rose-300/14 dark:bg-rose-300/10 dark:text-white",
-    icon:
-      "bg-rose-50 text-rose-700 ring-rose-200/70 dark:bg-rose-300/12 dark:text-rose-50 dark:ring-rose-300/14",
-    card:
-      "border-rose-200/70 bg-[linear-gradient(180deg,rgba(255,255,255,0.96),rgba(255,241,242,0.92))] dark:border-rose-300/14 dark:bg-[linear-gradient(180deg,rgba(38,14,24,0.82),rgba(24,10,16,0.9))]",
-  },
-} as const;
+type InboxStoreState = {
+  activeConversationId: string;
+  conversations: InboxConversation[];
+};
 
-const roleIcons = {
-  CREATOR: MessageSquareMore,
-  BRAND: ShieldCheck,
-  AGENCY: Bell,
-} as const;
+type InboxAction =
+  | { type: "select"; conversationId: string }
+  | { type: "send"; conversationId: string; message: InboxMessage }
+  | { type: "receive"; conversationId: string; message: InboxMessage }
+  | { type: "toggleMute"; conversationId: string }
+  | { type: "toggleArchive"; conversationId: string };
+
+const CHAT_ROW_HEIGHT = 108;
+const CHAT_OVERSCAN = 5;
+const MESSAGE_INPUT_MAX_LINES = 6;
 
 function getInitials(name: string) {
   return name
@@ -144,6 +89,124 @@ function createMessageId() {
   }
 
   return `message-${Date.now()}-${Math.random().toString(16).slice(2)}`;
+}
+
+function inboxReducer(state: InboxStoreState, action: InboxAction): InboxStoreState {
+  if (action.type === "select") {
+    return {
+      ...state,
+      activeConversationId: action.conversationId,
+      conversations: state.conversations.map((conversation) =>
+        conversation.id === action.conversationId
+          ? { ...conversation, unreadCount: 0 }
+          : conversation,
+      ),
+    };
+  }
+
+  if (action.type === "toggleMute") {
+    return {
+      ...state,
+      conversations: state.conversations.map((conversation) =>
+        conversation.id === action.conversationId
+          ? { ...conversation, isMuted: !conversation.isMuted }
+          : conversation,
+      ),
+    };
+  }
+
+  if (action.type === "toggleArchive") {
+    return {
+      ...state,
+      conversations: state.conversations.map((conversation) =>
+        conversation.id === action.conversationId
+          ? {
+              ...conversation,
+              isArchived: !conversation.isArchived,
+              unreadCount:
+                conversation.id === state.activeConversationId ? 0 : conversation.unreadCount,
+            }
+          : conversation,
+      ),
+    };
+  }
+
+  if (action.type === "send" || action.type === "receive") {
+    const isIncoming = action.type === "receive";
+
+    return {
+      ...state,
+      conversations: state.conversations.map((conversation) => {
+        if (conversation.id !== action.conversationId) {
+          return conversation;
+        }
+
+        return {
+          ...conversation,
+          isArchived: false,
+          lastActivityAt: action.message.sentAt,
+          preview: action.message.body,
+          needsReply: isIncoming,
+          unreadCount:
+            isIncoming && conversation.id !== state.activeConversationId
+              ? conversation.unreadCount + 1
+              : 0,
+          messages: [...conversation.messages, action.message],
+        };
+      }),
+    };
+  }
+
+  return state;
+}
+
+function matchFilter(conversation: InboxConversation, filter: InboxFilter) {
+  if (filter === "UNREAD") {
+    return conversation.unreadCount > 0 && !conversation.isArchived;
+  }
+
+  if (filter === "ARCHIVED") {
+    return conversation.isArchived;
+  }
+
+  return !conversation.isArchived;
+}
+
+function matchQuery(conversation: InboxConversation, query: string) {
+  if (!query) {
+    return true;
+  }
+
+  const haystack = [conversation.participant.name, conversation.participant.handle]
+    .join(" ")
+    .toLowerCase();
+
+  return haystack.includes(query.toLowerCase());
+}
+
+function sortConversations(conversations: InboxConversation[]) {
+  return [...conversations].sort((left, right) => right.lastActivityAt - left.lastActivityAt);
+}
+
+function buildSimulatedIncomingMessage(conversation: InboxConversation, turn: number): InboxMessage {
+  const signal = conversation.sharedSignals[turn % Math.max(1, conversation.sharedSignals.length)];
+  const topic = signal ? signal.toLowerCase() : "the next step";
+  let body = `Quick update on ${topic}. I can share the next detail shortly.`;
+
+  if (conversation.participant.role === "BRAND") {
+    body = `Thanks for the quick turnaround. We are reviewing ${topic} now and should have a tighter answer soon.`;
+  } else if (conversation.participant.role === "AGENCY") {
+    body = `I am lining this up against ${topic} and will send the cleanest next step in a bit.`;
+  } else if (conversation.participant.role === "CREATOR") {
+    body = `Saw this. I am adjusting around ${topic} and will send the update back soon.`;
+  }
+
+  return {
+    id: createMessageId(),
+    sender: "THEM",
+    body,
+    sentAt: Date.now(),
+  };
 }
 
 function StatePage({
@@ -185,16 +248,16 @@ function StatePage({
                 title: "Every message room stays one-to-one so ownership never gets fuzzy.",
               },
               {
-                label: "Trust aware",
-                title: "Profiles, response habits, and active deal context stay visible while you talk.",
+                label: "Fast handoff",
+                title: "The inbox stays readable even when thread count climbs.",
               },
               {
-                label: "Role ready",
-                title: "Creators, brands, and agencies all get the same room shape but different operating gravity.",
+                label: "Context first",
+                title: "Identity, timing, and message history stay visible in one place.",
               },
               {
-                label: "Inbox first",
-                title: "This is where relationship momentum lives between discovery and delivery.",
+                label: "Composer fixed",
+                title: "Single-line input by default, then grows only when it needs to.",
               },
             ].map((item) => (
               <article key={item.label} className="rounded-[1.7rem] app-deep-card p-5">
@@ -213,66 +276,10 @@ function StatePage({
   );
 }
 
-
-function RoleChip({
-  label,
-  tone,
-}: {
-  label: string;
-  tone: keyof typeof toneStyles;
-}) {
-  return (
-    <span className={cn("inline-flex items-center rounded-full border px-2.5 py-1 text-[0.68rem] font-semibold tracking-[0.14em] uppercase", toneStyles[tone].badge)}>
-      {label}
-    </span>
-  );
-}
-
-function ThreadChip({
-  label,
-  tone,
-}: {
-  label: string;
-  tone: keyof typeof toneStyles;
-}) {
-  return (
-    <span className={cn("inline-flex items-center rounded-full border px-2.5 py-1 text-[0.72rem] font-medium", toneStyles[tone].soft)}>
-      {label}
-    </span>
-  );
-}
-
-function ParticipantAvatar({
-  name,
-  tone,
-  role,
-  size = "default",
-}: {
-  name: string;
-  tone: keyof typeof toneStyles;
-  role: keyof typeof roleIcons;
-  size?: "sm" | "default" | "lg";
-}) {
-  const Icon = roleIcons[role];
-
-  return (
-    <Avatar size={size} className={cn("ring-2 ring-white/80 dark:ring-slate-900/80", toneStyles[tone].icon)}>
-      <AvatarFallback className="relative font-semibold text-slate-950 dark:text-white">
-        {getInitials(name)}
-        <span className="absolute -bottom-0.5 -right-0.5 inline-flex size-4 items-center justify-center rounded-full bg-white text-slate-700 shadow-sm dark:bg-slate-950 dark:text-slate-200">
-          <Icon className="size-2.5" />
-        </span>
-      </AvatarFallback>
-    </Avatar>
-  );
-}
-
-function MessageBubble({
+const MessageBubble = memo(function MessageBubble({
   message,
-  tone,
 }: {
   message: InboxMessage;
-  tone: keyof typeof toneStyles;
 }) {
   const mine = message.sender === "ME";
 
@@ -280,28 +287,16 @@ function MessageBubble({
     <div className={cn("flex", mine ? "justify-end" : "justify-start")}>
       <div
         className={cn(
-          "max-w-[85%] rounded-[1.6rem] border px-4 py-3 shadow-[0_16px_40px_rgba(15,23,42,0.08)] sm:max-w-[75%]",
+          "max-w-[85%] rounded-2xl border px-4 py-3 text-sm sm:max-w-[72%]",
           mine
-            ? "border-slate-950 bg-slate-950 text-white dark:border-white dark:bg-white dark:text-slate-950"
-            : toneStyles[tone].bubble,
+            ? "border-slate-900 bg-slate-900 text-white dark:border-white dark:bg-white dark:text-slate-950"
+            : "border-slate-200 bg-white text-slate-900 dark:border-white/10 dark:bg-slate-900 dark:text-slate-100",
         )}
       >
-        {message.artifactLabel ? (
-          <span
-            className={cn(
-              "mb-2 inline-flex rounded-full border px-2.5 py-1 text-[0.68rem] font-medium",
-              mine
-                ? "border-white/20 bg-white/10 text-white/80 dark:border-slate-300/40 dark:bg-slate-200/70 dark:text-slate-700"
-                : toneStyles[tone].soft,
-            )}
-          >
-            {message.artifactLabel}
-          </span>
-        ) : null}
-        <p className="text-sm leading-6">{message.body}</p>
+        <p className="whitespace-pre-wrap leading-6">{message.body}</p>
         <div
           className={cn(
-            "mt-3 flex items-center gap-2 text-[0.7rem]",
+            "mt-2 flex items-center gap-2 text-[0.72rem]",
             mine ? "text-white/70 dark:text-slate-600" : "text-slate-500 dark:text-slate-400",
           )}
         >
@@ -311,9 +306,19 @@ function MessageBubble({
       </div>
     </div>
   );
+});
+
+function ChatAvatar({ conversation }: { conversation: InboxConversation }) {
+  return (
+    <Avatar size="lg" className="border border-slate-200 dark:border-white/10">
+      <AvatarFallback className="font-semibold text-slate-900 dark:text-white">
+        {getInitials(conversation.participant.name)}
+      </AvatarFallback>
+    </Avatar>
+  );
 }
 
-function ConversationCard({
+const ChatItem = memo(function ChatItem({
   conversation,
   active,
   onSelect,
@@ -322,210 +327,419 @@ function ConversationCard({
   active: boolean;
   onSelect: () => void;
 }) {
-  const tone = conversation.participant.tone;
-  const primaryInsight =
-    conversation.sharedSignals[0] ??
-    conversation.contextBadges[0] ??
-    conversation.participant.responseLabel;
-
   return (
     <button
       type="button"
       onClick={onSelect}
       className={cn(
-        "w-full rounded-[1.35rem] border p-3 text-left transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-500/40",
+        "flex h-[100px] w-full items-start gap-3 rounded-xl border px-3 py-3 text-left transition",
         active
-          ? "border-slate-900 bg-white shadow-[0_16px_40px_rgba(15,23,42,0.10)] dark:border-white dark:bg-white/[0.06]"
-          : "border-slate-200/70 bg-white/72 hover:border-slate-300 hover:bg-white dark:border-white/10 dark:bg-white/[0.03] dark:hover:bg-white/[0.05]",
+          ? "border-slate-900 bg-slate-100 dark:border-white dark:bg-white/[0.06]"
+          : "border-slate-200 bg-white hover:bg-slate-50 dark:border-white/10 dark:bg-slate-950 dark:hover:bg-white/[0.03]",
       )}
     >
-      <div className="flex items-start gap-2.5">
-        <ParticipantAvatar
-          name={conversation.participant.name}
-          role={conversation.participant.role}
-          tone={tone}
-          size="sm"
-        />
+      <Avatar size="default" className="border border-slate-200 dark:border-white/10">
+        <AvatarFallback className="font-semibold text-slate-900 dark:text-white">
+          {getInitials(conversation.participant.name)}
+        </AvatarFallback>
+      </Avatar>
 
-        <div className="min-w-0 flex-1">
-          <div className="flex items-center justify-between gap-2">
-            <div className="flex min-w-0 items-center gap-1.5">
-              <p className="truncate text-sm font-semibold text-slate-950 dark:text-white">
-                {conversation.participant.name}
-              </p>
-              {conversation.unreadCount > 0 ? (
-                <span className="inline-flex min-w-4 shrink-0 items-center justify-center rounded-full bg-slate-950 px-1 py-0.5 text-[0.6rem] font-semibold text-white dark:bg-white dark:text-slate-950">
-                  {conversation.unreadCount}
-                </span>
-              ) : null}
-            </div>
-            <span className="shrink-0 text-[0.68rem] font-medium text-slate-400 dark:text-slate-500">
+      <div className="min-w-0 flex-1">
+        <div className="flex items-start justify-between gap-2">
+          <div className="min-w-0">
+            <p className="truncate text-sm font-semibold text-slate-950 dark:text-white">
+              {conversation.participant.name}
+            </p>
+            <p className="truncate text-xs text-slate-500 dark:text-slate-400">
+              {conversation.participant.handle}
+            </p>
+          </div>
+          <div className="flex flex-col items-end gap-1">
+            <span className="text-[0.68rem] text-slate-500 dark:text-slate-400">
               {formatConversationTime(conversation.lastActivityAt)}
             </span>
-          </div>
-
-          <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-[0.72rem] leading-4 text-slate-500 dark:text-slate-400">
-            <span className="truncate font-medium text-slate-600 dark:text-slate-300">
-              {conversation.participant.handle}
-            </span>
-            <span>{conversation.participant.roleLabel}</span>
-            <span>{conversation.participant.responseLabel}</span>
-          </div>
-
-          <p className="mt-1.5 line-clamp-2 text-[0.79rem] leading-5 text-slate-600 dark:text-slate-300">
-            {conversation.preview}
-          </p>
-
-          <div className="mt-2 flex flex-wrap items-center gap-1.5">
-            <ThreadChip label={conversation.stageLabel} tone={conversation.stageTone} />
-            <span className="inline-flex max-w-full rounded-full border border-slate-200/70 bg-slate-50/85 px-2.5 py-1 text-[0.68rem] font-medium text-slate-600 dark:border-white/10 dark:bg-white/[0.04] dark:text-slate-300">
-              <span className="truncate">{primaryInsight}</span>
-            </span>
-            {conversation.isMuted ? <ThreadChip label="Muted" tone="rose" /> : null}
+            {conversation.unreadCount > 0 ? (
+              <span className="inline-flex min-w-5 items-center justify-center rounded-full bg-slate-900 px-1.5 py-0.5 text-[0.65rem] font-semibold text-white dark:bg-white dark:text-slate-950">
+                {conversation.unreadCount}
+              </span>
+            ) : null}
           </div>
         </div>
+
+        <p className="mt-2 line-clamp-2 text-sm leading-5 text-slate-600 dark:text-slate-300">
+          {conversation.preview}
+        </p>
       </div>
     </button>
   );
-}
+});
 
-function matchFilter(conversation: InboxConversation, filter: InboxFilter) {
-  if (filter === "UNREAD") {
-    return conversation.unreadCount > 0 && !conversation.isArchived;
-  }
-
-  if (filter === "ACTIVE") {
-    return conversation.hasActiveDeal && !conversation.isArchived;
-  }
-
-  if (filter === "NEEDS_REPLY") {
-    return conversation.needsReply && !conversation.isArchived;
-  }
-
-  if (filter === "ARCHIVED") {
-    return conversation.isArchived;
-  }
-
-  return !conversation.isArchived;
-}
-
-function matchQuery(conversation: InboxConversation, query: string) {
-  if (!query) {
-    return true;
-  }
-
-  const haystack = [
-    conversation.participant.name,
-    conversation.participant.handle,
-    conversation.participant.tagline,
-    conversation.preview,
-    conversation.stageLabel,
-    ...conversation.contextBadges,
-  ]
-    .join(" ")
-    .toLowerCase();
-
-  return haystack.includes(query.toLowerCase());
-}
-
-function InboxRoom({
-  experience,
+function ChatList({
+  conversations,
+  activeConversationId,
+  onSelectConversation,
 }: {
-  experience: InboxExperience;
+  conversations: InboxConversation[];
+  activeConversationId: string;
+  onSelectConversation: (conversationId: string) => void;
 }) {
-  const [conversations, setConversations] = useState<InboxConversation[]>(experience.conversations);
-  const [activeFilter, setActiveFilter] = useState<InboxFilter>("ALL");
-  const [query, setQuery] = useState("");
-  const [selectedConversationId, setSelectedConversationId] = useState(
-    experience.conversations[0]?.id ?? "",
+  const containerRef = useRef<HTMLDivElement | null>(null);
+  const [viewportHeight, setViewportHeight] = useState(0);
+  const [scrollTop, setScrollTop] = useState(0);
+
+  useEffect(() => {
+    const element = containerRef.current;
+
+    if (!element) {
+      return;
+    }
+
+    const measure = () => setViewportHeight(element.clientHeight);
+    measure();
+
+    const resizeObserver = new ResizeObserver(measure);
+    resizeObserver.observe(element);
+
+    return () => {
+      resizeObserver.disconnect();
+    };
+  }, []);
+
+  const totalHeight = conversations.length * CHAT_ROW_HEIGHT;
+  const visibleCount = Math.max(1, Math.ceil(viewportHeight / CHAT_ROW_HEIGHT));
+  const startIndex = Math.max(0, Math.floor(scrollTop / CHAT_ROW_HEIGHT) - CHAT_OVERSCAN);
+  const endIndex = Math.min(
+    conversations.length,
+    startIndex + visibleCount + CHAT_OVERSCAN * 2,
   );
+  const visibleConversations = conversations.slice(startIndex, endIndex);
+
+  return (
+    <div
+      ref={containerRef}
+      className="min-h-0 flex-1 overflow-y-auto"
+      onScroll={(event) => setScrollTop(event.currentTarget.scrollTop)}
+    >
+      <div style={{ height: totalHeight || 0, position: "relative" }}>
+        {visibleConversations.map((conversation, index) => {
+          const rowIndex = startIndex + index;
+
+          return (
+            <div
+              key={conversation.id}
+              className="absolute inset-x-0 px-3"
+              style={{
+                top: rowIndex * CHAT_ROW_HEIGHT,
+                height: CHAT_ROW_HEIGHT,
+              }}
+            >
+              <ChatItem
+                conversation={conversation}
+                active={conversation.id === activeConversationId}
+                onSelect={() => onSelectConversation(conversation.id)}
+              />
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+function MessageInput({
+  value,
+  onChange,
+  onSend,
+  placeholder,
+}: {
+  value: string;
+  onChange: (value: string) => void;
+  onSend: () => void;
+  placeholder: string;
+}) {
+  const textareaRef = useRef<HTMLTextAreaElement | null>(null);
+
+  const resizeComposer = useEffectEvent(() => {
+    const element = textareaRef.current;
+
+    if (!element) {
+      return;
+    }
+
+    const lineHeight = Number.parseFloat(window.getComputedStyle(element).lineHeight) || 24;
+    const maxHeight = lineHeight * MESSAGE_INPUT_MAX_LINES;
+
+    element.style.height = "0px";
+    element.style.height = `${Math.min(element.scrollHeight, maxHeight)}px`;
+    element.style.overflowY = element.scrollHeight > maxHeight ? "auto" : "hidden";
+  });
+
+  useEffect(() => {
+    resizeComposer();
+  }, [resizeComposer, value]);
+
+  function handleKeyDown(event: KeyboardEvent<HTMLTextAreaElement>) {
+    if (event.key === "Enter" && !event.shiftKey) {
+      event.preventDefault();
+      onSend();
+    }
+  }
+
+  return (
+    <div className="border-t border-slate-200 p-4 dark:border-white/10">
+      <div className="rounded-xl border border-slate-200 bg-white px-3 py-2 dark:border-white/10 dark:bg-slate-950">
+        <textarea
+          ref={textareaRef}
+          rows={1}
+          value={value}
+          onChange={(event) => onChange(event.target.value)}
+          onKeyDown={handleKeyDown}
+          placeholder={placeholder}
+          className="block max-h-[9rem] w-full resize-none bg-transparent text-sm leading-6 text-slate-950 placeholder:text-slate-400 focus:outline-none dark:text-white dark:placeholder:text-slate-500"
+        />
+        <div className="mt-2 flex items-center justify-between gap-3">
+          <p className="text-[0.75rem] text-slate-500 dark:text-slate-400">
+            Enter to send · Shift+Enter for new line
+          </p>
+          <Button type="button" size="sm" onClick={onSend} disabled={!value.trim()}>
+            <Send className="size-4" />
+            Send
+          </Button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function ChatWindow({
+  conversation,
+  draft,
+  onDraftChange,
+  onSend,
+  onBack,
+  onToggleMute,
+  onToggleArchive,
+}: {
+  conversation: InboxConversation | null;
+  draft: string;
+  onDraftChange: (value: string) => void;
+  onSend: () => void;
+  onBack: () => void;
+  onToggleMute: () => void;
+  onToggleArchive: () => void;
+}) {
+  const messagesRef = useRef<HTMLDivElement | null>(null);
+  const wasNearBottomRef = useRef(true);
+  const lastConversationIdRef = useRef<string | null>(null);
+  const lastMessageCountRef = useRef(0);
+
+  const scrollToBottom = useEffectEvent((behavior: ScrollBehavior) => {
+    const element = messagesRef.current;
+
+    if (!element) {
+      return;
+    }
+
+    element.scrollTo({
+      top: element.scrollHeight,
+      behavior,
+    });
+  });
+
+  useEffect(() => {
+    const element = messagesRef.current;
+
+    if (!element) {
+      return;
+    }
+
+    const handleScroll = () => {
+      const distanceFromBottom =
+        element.scrollHeight - element.scrollTop - element.clientHeight;
+      wasNearBottomRef.current = distanceFromBottom < 96;
+    };
+
+    handleScroll();
+    element.addEventListener("scroll", handleScroll);
+
+    return () => {
+      element.removeEventListener("scroll", handleScroll);
+    };
+  }, [conversation?.id]);
+
+  useEffect(() => {
+    if (!conversation) {
+      lastConversationIdRef.current = null;
+      lastMessageCountRef.current = 0;
+      return;
+    }
+
+    const previousConversationId = lastConversationIdRef.current;
+    const previousMessageCount = lastMessageCountRef.current;
+    const messageCount = conversation.messages.length;
+    const conversationChanged = previousConversationId !== conversation.id;
+
+    if (conversationChanged) {
+      scrollToBottom("auto");
+    } else if (messageCount > previousMessageCount && wasNearBottomRef.current) {
+      scrollToBottom("smooth");
+    }
+
+    lastConversationIdRef.current = conversation.id;
+    lastMessageCountRef.current = messageCount;
+  }, [conversation, scrollToBottom]);
+
+  if (!conversation) {
+    return (
+      <section className="flex min-h-[420px] flex-1 items-center justify-center rounded-2xl border border-slate-200 bg-white dark:border-white/10 dark:bg-slate-950">
+        <div className="max-w-sm px-6 text-center">
+          <p className="text-lg font-semibold text-slate-950 dark:text-white">
+            Select a conversation
+          </p>
+          <p className="mt-2 text-sm leading-6 text-slate-600 dark:text-slate-300">
+            Pick a thread from the left to open the active chat view.
+          </p>
+        </div>
+      </section>
+    );
+  }
+
+  return (
+    <section className="flex min-h-[420px] min-w-0 flex-1 flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white dark:border-white/10 dark:bg-slate-950">
+      <header className="border-b border-slate-200 p-4 dark:border-white/10">
+        <div className="flex items-start gap-3">
+          <Button type="button" size="icon-sm" variant="ghost" className="lg:hidden" onClick={onBack}>
+            <ChevronLeft className="size-4" />
+          </Button>
+
+          <ChatAvatar conversation={conversation} />
+
+          <div className="min-w-0 flex-1">
+            <p className="truncate text-base font-semibold text-slate-950 dark:text-white">
+              {conversation.participant.name}
+            </p>
+            <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-slate-500 dark:text-slate-400">
+              <span>{conversation.participant.handle}</span>
+              <span>{conversation.participant.location}</span>
+              <span>{conversation.participant.responseLabel}</span>
+            </div>
+          </div>
+
+          <div className="flex shrink-0 items-center gap-2">
+            <Button type="button" size="sm" variant="outline" onClick={onToggleMute}>
+              {conversation.isMuted ? <Volume2 className="size-4" /> : <VolumeX className="size-4" />}
+              {conversation.isMuted ? "Unmute" : "Mute"}
+            </Button>
+            <Button type="button" size="sm" variant="outline" onClick={onToggleArchive}>
+              <Archive className="size-4" />
+              {conversation.isArchived ? "Restore" : "Archive"}
+            </Button>
+          </div>
+        </div>
+      </header>
+
+      <div ref={messagesRef} className="min-h-0 flex-1 overflow-y-auto p-4">
+        <div className="space-y-4">
+          {conversation.messages.map((message) => (
+            <MessageBubble key={message.id} message={message} />
+          ))}
+        </div>
+      </div>
+
+      <MessageInput
+        value={draft}
+        onChange={onDraftChange}
+        onSend={onSend}
+        placeholder="Write a message"
+      />
+    </section>
+  );
+}
+
+function InboxLayout({ experience }: { experience: InboxExperience }) {
+  const [query, setQuery] = useState("");
+  const [activeFilter, setActiveFilter] = useState<InboxFilter>("ALL");
   const [draft, setDraft] = useState("");
   const [showThreadOnMobile, setShowThreadOnMobile] = useState(false);
   const deferredQuery = useDeferredValue(query.trim());
-  const threadEndRef = useRef<HTMLDivElement | null>(null);
-  const composerRef = useRef<HTMLTextAreaElement | null>(null);
+  const [store, dispatch] = useReducer(inboxReducer, {
+    activeConversationId: experience.conversations[0]?.id ?? "",
+    conversations: experience.conversations,
+  });
+  const realtimeTickRef = useRef(0);
+  const pendingReplyTimeoutsRef = useRef<number[]>([]);
 
-  const orderedConversations = [...conversations].sort(
-    (left, right) => right.lastActivityAt - left.lastActivityAt,
-  );
+  const orderedConversations = sortConversations(store.conversations);
   const filteredConversations = orderedConversations.filter(
     (conversation) =>
       matchFilter(conversation, activeFilter) && matchQuery(conversation, deferredQuery),
   );
-  const isFiltering = activeFilter !== "ALL" || Boolean(deferredQuery);
+  const activeConversation =
+    orderedConversations.find((conversation) => conversation.id === store.activeConversationId) ?? null;
 
-  const activeConversation = isFiltering
-    ? filteredConversations.find((conversation) => conversation.id === selectedConversationId) ??
-      filteredConversations[0] ??
-      null
-    : orderedConversations.find((conversation) => conversation.id === selectedConversationId) ??
-      orderedConversations[0] ??
-      null;
+  useEffect(() => {
+    if (!filteredConversations.length || filteredConversations.some((chat) => chat.id === store.activeConversationId)) {
+      return;
+    }
 
-  const activeConversationId = activeConversation?.id;
-  const activeMessageCount = activeConversation?.messages.length ?? 0;
+    dispatch({ type: "select", conversationId: filteredConversations[0].id });
+  }, [filteredConversations, store.activeConversationId]);
 
-  const scrollThreadToEnd = useEffectEvent(() => {
-    threadEndRef.current?.scrollIntoView({ behavior: "smooth", block: "end" });
+  const scheduleSimulatedReply = useEffectEvent((conversationId: string) => {
+    const timeout = window.setTimeout(() => {
+      const conversation = store.conversations.find((item) => item.id === conversationId);
+
+      if (!conversation || conversation.isArchived) {
+        return;
+      }
+
+      dispatch({
+        type: "receive",
+        conversationId,
+        message: buildSimulatedIncomingMessage(conversation, realtimeTickRef.current++),
+      });
+    }, 1400);
+
+    pendingReplyTimeoutsRef.current.push(timeout);
   });
 
   useEffect(() => {
-    if (!activeConversationId) {
-      return;
-    }
+    const interval = window.setInterval(() => {
+      const candidates = sortConversations(store.conversations).filter(
+        (conversation) => !conversation.isArchived && conversation.id !== store.activeConversationId,
+      );
 
-    scrollThreadToEnd();
-  }, [activeConversationId, activeMessageCount]);
+      if (!candidates.length) {
+        return;
+      }
 
-  function patchConversation(
-    conversationId: string,
-    updater: (conversation: InboxConversation) => InboxConversation,
-  ) {
-    setConversations((current) =>
-      current.map((conversation) =>
-        conversation.id === conversationId ? updater(conversation) : conversation,
-      ),
-    );
-  }
+      const conversation = candidates[realtimeTickRef.current % candidates.length];
+      realtimeTickRef.current += 1;
+
+      dispatch({
+        type: "receive",
+        conversationId: conversation.id,
+        message: buildSimulatedIncomingMessage(conversation, realtimeTickRef.current),
+      });
+    }, 18000);
+
+    return () => {
+      window.clearInterval(interval);
+    };
+  }, [store.activeConversationId, store.conversations]);
+
+  useEffect(() => {
+    return () => {
+      pendingReplyTimeoutsRef.current.forEach((timeout) => window.clearTimeout(timeout));
+    };
+  }, []);
 
   function openConversation(conversationId: string) {
     startTransition(() => {
-      setSelectedConversationId(conversationId);
+      dispatch({ type: "select", conversationId });
       setShowThreadOnMobile(true);
-      setConversations((current) =>
-        current.map((conversation) =>
-          conversation.id === conversationId ? { ...conversation, unreadCount: 0 } : conversation,
-        ),
-      );
+      setDraft("");
     });
-  }
-
-  function toggleArchive() {
-    if (!activeConversation) {
-      return;
-    }
-
-    patchConversation(activeConversation.id, (conversation) => ({
-      ...conversation,
-      isArchived: !conversation.isArchived,
-      unreadCount: conversation.isArchived ? conversation.unreadCount : 0,
-    }));
-  }
-
-  function toggleMute() {
-    if (!activeConversation) {
-      return;
-    }
-
-    patchConversation(activeConversation.id, (conversation) => ({
-      ...conversation,
-      isMuted: !conversation.isMuted,
-    }));
-  }
-
-  function applyQuickReply(value: string) {
-    setDraft(value);
-    composerRef.current?.focus();
   }
 
   function sendMessage() {
@@ -533,48 +747,25 @@ function InboxRoom({
       return;
     }
 
-    const content = draft.trim();
+    const body = draft.trim();
 
-    if (!content) {
+    if (!body) {
       return;
     }
 
-    const sentAt = Date.now();
-    const nextMessage: InboxMessage = {
-      id: createMessageId(),
-      sender: "ME",
-      body: content,
-      sentAt,
-      delivery: "sent",
-    };
-
-    setDraft("");
-
-    startTransition(() => {
-      setConversations((current) =>
-        current.map((conversation) =>
-          conversation.id === activeConversation.id
-            ? {
-                ...conversation,
-                isArchived: false,
-                needsReply: false,
-                unreadCount: 0,
-                preview: content,
-                lastActivityAt: sentAt,
-                messages: [...conversation.messages, nextMessage],
-              }
-            : conversation,
-        ),
-      );
-      setSelectedConversationId(activeConversation.id);
+    dispatch({
+      type: "send",
+      conversationId: activeConversation.id,
+      message: {
+        id: createMessageId(),
+        sender: "ME",
+        body,
+        sentAt: Date.now(),
+        delivery: "sent",
+      },
     });
-  }
-
-  function handleComposerKeyDown(event: KeyboardEvent<HTMLTextAreaElement>) {
-    if (event.key === "Enter" && !event.shiftKey) {
-      event.preventDefault();
-      sendMessage();
-    }
+    setDraft("");
+    scheduleSimulatedReply(activeConversation.id);
   }
 
   return (
@@ -585,56 +776,53 @@ function InboxRoom({
       <div className="app-shell-overlay" />
       <div className="app-shell-grid" />
 
-      <div className="relative flex h-full flex-col overflow-hidden bg-white/95 p-2.5 dark:bg-slate-950/95 sm:p-4 lg:p-5">
-        <div className="mx-auto flex min-h-0 w-full  flex-1 overflow-hidden lg:justify-center">
-          <section className="grid min-h-0 min-w-0 flex-1 gap-3 overflow-hidden sm:gap-4 lg:grid-cols-[minmax(280px,320px)_minmax(0,760px)] lg:justify-center">
-
-            {/* Left sidebar */}
+      <div className="relative h-full overflow-hidden p-3 sm:p-4">
+        <div className="mx-auto flex h-full max-w-[1600px] min-w-0">
+          <div className="grid min-h-0 min-w-0 flex-1 gap-4 lg:grid-cols-[minmax(280px,0.9fr)_minmax(0,2.1fr)]">
             <aside
               className={cn(
-                "flex min-h-0 min-w-0 flex-col overflow-hidden rounded-[2rem] app-panel",
-                showThreadOnMobile ? "hidden" : "flex",
-                "lg:flex",
+                "min-h-0 min-w-0 overflow-hidden rounded-2xl border border-slate-200 bg-white dark:border-white/10 dark:bg-slate-950",
+                showThreadOnMobile ? "hidden lg:flex" : "flex",
+                "flex-col",
               )}
             >
-              {/* Fixed header: title + search + filters */}
-              <div className="shrink-0 space-y-3 px-4 pt-4 sm:px-5 sm:pt-5">
+              <div className="border-b border-slate-200 p-4 dark:border-white/10">
                 <div className="flex items-center justify-between gap-3">
                   <div>
-                    <p className="text-[0.7rem] font-semibold uppercase tracking-[0.22em] text-slate-500 dark:text-slate-400">
+                    <p className="text-xs uppercase tracking-[0.2em] text-slate-500 dark:text-slate-400">
                       {experience.roleLabel}
                     </p>
-                    <p className="font-heading text-xl font-semibold tracking-[-0.04em] text-slate-950 dark:text-white">
+                    <h1 className="mt-1 text-xl font-semibold text-slate-950 dark:text-white">
                       Inbox
-                    </p>
+                    </h1>
                   </div>
-                  <div className="rounded-full border border-slate-200/70 bg-white/80 px-3 py-1 text-[0.7rem] text-slate-500 dark:border-white/10 dark:bg-white/[0.04] dark:text-slate-400">
+                  <span className="rounded-full border border-slate-200 px-3 py-1 text-xs text-slate-500 dark:border-white/10 dark:text-slate-400">
                     {orderedConversations.filter((conversation) => !conversation.isArchived).length} active
-                  </div>
+                  </span>
                 </div>
 
-                <label className="app-search flex h-10 items-center gap-3 rounded-full px-4 transition">
-                  <Search className="app-search-icon size-4 shrink-0" />
+                <label className="mt-4 flex items-center gap-2 rounded-xl border border-slate-200 px-3 py-2 dark:border-white/10">
+                  <Search className="size-4 text-slate-500 dark:text-slate-400" />
                   <input
-                    className="app-search-input"
                     type="search"
                     value={query}
                     onChange={(event) => setQuery(event.target.value)}
-                    placeholder="Search people, brands…"
+                    placeholder="Search by name or username"
+                    className="w-full bg-transparent text-sm text-slate-950 outline-none placeholder:text-slate-400 dark:text-white dark:placeholder:text-slate-500"
                   />
                 </label>
 
-                <div className="flex gap-2 overflow-x-auto pb-2 pr-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+                <div className="mt-3 flex gap-2 overflow-x-auto">
                   {filters.map((filter) => (
                     <button
                       key={filter.id}
                       type="button"
                       onClick={() => setActiveFilter(filter.id)}
                       className={cn(
-                        "shrink-0 rounded-full border px-3 py-1.5 text-[0.82rem] transition",
+                        "rounded-full border px-3 py-1.5 text-sm transition",
                         activeFilter === filter.id
-                          ? "border-slate-950 bg-slate-950 text-white dark:border-white dark:bg-white dark:text-slate-950"
-                          : "border-slate-200/70 bg-white/76 text-slate-600 hover:border-slate-300 hover:text-slate-950 dark:border-white/10 dark:bg-white/[0.04] dark:text-slate-300 dark:hover:text-white",
+                          ? "border-slate-900 bg-slate-900 text-white dark:border-white dark:bg-white dark:text-slate-950"
+                          : "border-slate-200 text-slate-600 dark:border-white/10 dark:text-slate-300",
                       )}
                     >
                       {filter.label}
@@ -643,210 +831,52 @@ function InboxRoom({
                 </div>
               </div>
 
-              {/* Scrollable conversation list – scrollbar hidden */}
-              <div className="min-h-0 flex-1 overflow-y-auto px-4 pb-4 pt-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:px-5 sm:pb-5">
-                <div className="space-y-2">
-                  {filteredConversations.length ? (
-                    filteredConversations.map((conversation) => (
-                      <ConversationCard
-                        key={conversation.id}
-                        conversation={conversation}
-                        active={conversation.id === activeConversation?.id}
-                        onSelect={() => openConversation(conversation.id)}
-                      />
-                    ))
-                  ) : (
-                    <div className="rounded-[1.8rem] border border-dashed border-slate-300/80 bg-white/60 px-5 py-10 text-center dark:border-white/15 dark:bg-white/[0.03]">
-                      <p className="font-heading text-xl font-semibold tracking-[-0.04em] text-slate-950 dark:text-white">
-                        {experience.emptyStateTitle}
-                      </p>
-                      <p className="mt-2 text-sm leading-6 text-slate-600 dark:text-slate-300">
-                        {experience.emptyStateBody}
-                      </p>
-                    </div>
-                  )}
-                </div>
-              </div>
-            </aside>
-
-            {/* Chat section – fixed height, messages scroll internally */}
-            <section
-              className={cn(
-                "flex min-h-0 min-w-0 flex-col overflow-hidden rounded-[2rem] app-panel",
-                !showThreadOnMobile ? "hidden lg:flex" : "flex",
-              )}
-            >
-              {activeConversation ? (
-                <>
-                  <header className="shrink-0 border-b border-slate-200/70 px-4 py-4 dark:border-white/10 sm:px-6">
-                    <div className="flex flex-wrap items-start gap-3">
-                      <Button
-                        size="icon-sm"
-                        variant="ghost"
-                        className="rounded-full lg:hidden"
-                        onClick={() => setShowThreadOnMobile(false)}
-                      >
-                        <ChevronLeft className="size-4" />
-                      </Button>
-
-                      <ParticipantAvatar
-                        name={activeConversation.participant.name}
-                        role={activeConversation.participant.role}
-                        tone={activeConversation.participant.tone}
-                        size="lg"
-                      />
-
-                      <div className="min-w-0">
-                        <p className="truncate text-base font-semibold text-slate-950 dark:text-white">
-                          {activeConversation.participant.name}
-                        </p>
-                        <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[0.78rem] text-slate-500 dark:text-slate-400">
-                          <span>{activeConversation.participant.handle}</span>
-                          <span>{activeConversation.participant.location}</span>
-                          <span>{activeConversation.participant.responseLabel}</span>
-                        </div>
-                      </div>
-
-                      <div className="flex w-full flex-wrap items-center gap-2 sm:ml-auto sm:w-auto sm:justify-end">
-                        <ThreadChip
-                          label={activeConversation.stageLabel}
-                          tone={activeConversation.stageTone}
-                        />
-                        {activeConversation.hasActiveDeal ? (
-                          <ThreadChip label="Deal linked" tone="emerald" />
-                        ) : null}
-                        {activeConversation.isMuted ? (
-                          <ThreadChip label="Muted" tone="rose" />
-                        ) : null}
-                      </div>
-                    </div>
-
-                    <div className="mt-3 flex flex-wrap items-center gap-2">
-                      <RoleChip
-                        label={activeConversation.participant.roleLabel}
-                        tone={activeConversation.participant.tone}
-                      />
-                      {activeConversation.contextBadges.slice(0, 3).map((badge) => (
-                        <span
-                          key={badge}
-                          className="inline-flex rounded-full border border-slate-200/70 bg-white/80 px-2.5 py-1 text-[0.72rem] text-slate-500 dark:border-white/10 dark:bg-white/[0.04] dark:text-slate-400"
-                        >
-                          {badge}
-                        </span>
-                      ))}
-                      <div className="flex w-full flex-wrap gap-2 sm:ml-auto sm:w-auto sm:justify-end">
-                        <Button
-                          type="button"
-                          variant="ghost"
-                          size="sm"
-                          className="rounded-full border border-slate-200/70 bg-white/78 text-slate-700 hover:bg-white dark:border-white/10 dark:bg-white/[0.04] dark:text-slate-300 dark:hover:bg-white/[0.08]"
-                          onClick={toggleMute}
-                        >
-                          {activeConversation.isMuted ? (
-                            <Volume2 className="size-4" />
-                          ) : (
-                            <VolumeX className="size-4" />
-                          )}
-                          {activeConversation.isMuted ? "Unmute" : "Mute"}
-                        </Button>
-                        <Button
-                          type="button"
-                          variant="ghost"
-                          size="sm"
-                          className="rounded-full border border-slate-200/70 bg-white/78 text-slate-700 hover:bg-white dark:border-white/10 dark:bg-white/[0.04] dark:text-slate-300 dark:hover:bg-white/[0.08]"
-                          onClick={toggleArchive}
-                        >
-                          <Archive className="size-4" />
-                          {activeConversation.isArchived ? "Restore" : "Archive"}
-                        </Button>
-                      </div>
-                    </div>
-                  </header>
-
-                  {/* Messages – only this area scrolls */}
-                  <div className="min-h-0 flex-1 overflow-y-auto px-4 py-6 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:px-6">
-                    <div className="mx-auto max-w-3xl space-y-4">
-                      <div className="flex justify-center">
-                        <div className="rounded-full border border-slate-200/70 bg-white/80 px-4 py-2 text-[0.72rem] text-slate-500 dark:border-white/10 dark:bg-white/[0.04] dark:text-slate-400">
-                          One-to-one room with {activeConversation.participant.name}
-                        </div>
-                      </div>
-
-                      {activeConversation.messages.map((message) => (
-                        <MessageBubble
-                          key={message.id}
-                          message={message}
-                          tone={activeConversation.participant.tone}
-                        />
-                      ))}
-
-                      <div ref={threadEndRef} />
-                    </div>
-                  </div>
-
-                  <footer className="shrink-0 border-t border-slate-200/70 px-4 py-4 dark:border-white/10 sm:px-6">
-                    <div className="mb-3 flex gap-2 overflow-x-auto pb-1 pr-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-                      {activeConversation.quickReplies.map((reply) => (
-                        <button
-                          key={reply}
-                          type="button"
-                          onClick={() => applyQuickReply(reply)}
-                          className={cn(
-                            "shrink-0 rounded-full border px-3 py-2 text-sm transition",
-                            toneStyles[activeConversation.participant.tone].soft,
-                          )}
-                        >
-                          {reply}
-                        </button>
-                      ))}
-                    </div>
-
-                    <div className="rounded-[1.8rem] border border-slate-200/70 bg-white/88 p-3 shadow-[0_16px_44px_rgba(15,23,42,0.08)] dark:border-white/10 dark:bg-white/[0.04]">
-                      <textarea
-                        ref={composerRef}
-                        className="min-h-24 w-full resize-none bg-transparent text-sm leading-6 text-slate-900 placeholder:text-slate-400 focus:outline-none dark:text-white dark:placeholder:text-slate-500"
-                        value={draft}
-                        onChange={(event) => setDraft(event.target.value)}
-                        onKeyDown={handleComposerKeyDown}
-                        placeholder={experience.composerHint}
-                      />
-
-                      <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
-                        <p className="text-[0.75rem] text-slate-500 dark:text-slate-400">
-                          Enter to send · Shift+Enter for new line
-                        </p>
-                        <Button
-                          type="button"
-                          className="rounded-full bg-slate-950 text-white hover:bg-slate-800 dark:bg-white dark:text-slate-950 dark:hover:bg-slate-100"
-                          onClick={sendMessage}
-                          disabled={!draft.trim()}
-                        >
-                          <Send className="size-4" />
-                          Send
-                        </Button>
-                      </div>
-                    </div>
-                  </footer>
-                </>
+              {filteredConversations.length ? (
+                <ChatList
+                  conversations={filteredConversations}
+                  activeConversationId={activeConversation?.id ?? ""}
+                  onSelectConversation={openConversation}
+                />
               ) : (
-                <div className="flex flex-1 items-center justify-center px-6 py-20">
-                  <div className="max-w-md text-center">
-                    <p className="font-heading text-3xl font-semibold tracking-[-0.04em] text-slate-950 dark:text-white">
+                <div className="flex flex-1 items-center justify-center p-6 text-center">
+                  <div>
+                    <p className="text-base font-semibold text-slate-950 dark:text-white">
                       {experience.emptyStateTitle}
                     </p>
-                    <p className="mt-4 text-sm leading-7 text-slate-600 dark:text-slate-300">
+                    <p className="mt-2 text-sm leading-6 text-slate-600 dark:text-slate-300">
                       {experience.emptyStateBody}
                     </p>
                   </div>
                 </div>
               )}
-            </section>
+            </aside>
 
-          </section>
+            <div className={cn("min-h-0 min-w-0", !showThreadOnMobile ? "hidden lg:block" : "block")}>
+              <ChatWindow
+                conversation={activeConversation}
+                draft={draft}
+                onDraftChange={setDraft}
+                onSend={sendMessage}
+                onBack={() => setShowThreadOnMobile(false)}
+                onToggleMute={() =>
+                  activeConversation &&
+                  dispatch({ type: "toggleMute", conversationId: activeConversation.id })
+                }
+                onToggleArchive={() =>
+                  activeConversation &&
+                  dispatch({ type: "toggleArchive", conversationId: activeConversation.id })
+                }
+              />
+            </div>
+          </div>
         </div>
       </div>
     </main>
   );
+}
+
+function InboxRoom({ experience }: { experience: InboxExperience }) {
+  return <InboxLayout experience={experience} />;
 }
 
 export function InboxPage() {
@@ -884,8 +914,7 @@ export function InboxPage() {
           return;
         }
 
-        let message =
-          "We couldn't open the inbox right now. Please try again in a moment.";
+        let message = "We couldn't open the inbox right now. Please try again in a moment.";
 
         if (error instanceof ApiError) {
           message = error.message;
@@ -917,10 +946,7 @@ export function InboxPage() {
         title="Opening your relationship room."
         description="Loading your direct threads, trust context, and live deal motion."
         actions={
-          <Button
-            type="button"
-            className="rounded-full bg-slate-950 text-white hover:bg-slate-800 dark:bg-white dark:text-slate-950 dark:hover:bg-slate-100"
-          >
+          <Button type="button">
             <MessageSquareMore className="size-4" />
             Syncing inbox
           </Button>
@@ -936,7 +962,7 @@ export function InboxPage() {
         title="Finishing your account setup before messages unlock."
         description="Tierloom keeps messaging tied to identity and trust, so onboarding needs to complete first."
         actions={
-          <Button asChild className="rounded-full bg-slate-950 text-white hover:bg-slate-800 dark:bg-white dark:text-slate-950 dark:hover:bg-slate-100">
+          <Button asChild>
             <Link href="/pulse">Back to product home</Link>
           </Button>
         }
@@ -952,10 +978,10 @@ export function InboxPage() {
         description="Creators, brands, and agencies can message each other here, but every room stays one-to-one and identity-aware."
         actions={
           <>
-            <Button asChild className="rounded-full bg-slate-950 text-white hover:bg-slate-800 dark:bg-white dark:text-slate-950 dark:hover:bg-slate-100">
+            <Button asChild>
               <Link href="/login">Sign in</Link>
             </Button>
-            <Button asChild variant="outline" className="rounded-full">
+            <Button asChild variant="outline">
               <Link href="/register">Create account</Link>
             </Button>
           </>
@@ -972,19 +998,10 @@ export function InboxPage() {
         description={state.message}
         actions={
           <>
-            <Button
-              type="button"
-              className="rounded-full bg-slate-950 text-white hover:bg-slate-800 dark:bg-white dark:text-slate-950 dark:hover:bg-slate-100"
-              onClick={() => router.refresh()}
-            >
+            <Button type="button" onClick={() => router.refresh()}>
               Try again
             </Button>
-            <Button
-              type="button"
-              variant="outline"
-              className="rounded-full"
-              onClick={handleSignOut}
-            >
+            <Button type="button" variant="outline" onClick={handleSignOut}>
               <LogOut className="size-4" />
               Sign out
             </Button>
