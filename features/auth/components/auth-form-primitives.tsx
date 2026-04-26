@@ -366,6 +366,67 @@ export function TagsInput({
   );
 }
 
+type SegmentedControlProps = {
+  value?: string;
+  onChange: (value: string) => void;
+  options: Array<{ value: string; label: string; description?: string }>;
+};
+
+export function SegmentedControl({ value, onChange, options }: SegmentedControlProps) {
+  return (
+    <div
+      className="grid gap-2.5"
+      style={{ gridTemplateColumns: `repeat(${options.length}, minmax(0, 1fr))` }}
+    >
+      {options.map((option) => {
+        const selected = value === option.value;
+        return (
+          <button
+            key={option.value}
+            type="button"
+            onClick={() => onChange(option.value)}
+            className={cn(
+              "relative flex flex-col gap-1 rounded-[1.25rem] border px-4 py-3.5 text-left transition-all duration-150",
+              selected
+                ? "border-slate-900 bg-slate-950 shadow-[0_8px_24px_rgba(15,23,42,0.22)]"
+                : "border-slate-200/80 bg-white/80 hover:border-slate-300 hover:bg-white",
+            )}
+          >
+            <span
+              className={cn(
+                "text-sm font-semibold",
+                selected ? "text-white" : "text-slate-950",
+              )}
+            >
+              {option.label}
+            </span>
+            {option.description ? (
+              <span
+                className={cn(
+                  "text-xs leading-5",
+                  selected ? "text-white/60" : "text-slate-500",
+                )}
+              >
+                {option.description}
+              </span>
+            ) : null}
+            <span
+              className={cn(
+                "absolute right-3 top-3 flex size-5 items-center justify-center rounded-full border transition-all",
+                selected
+                  ? "border-white/30 bg-white/15 text-white"
+                  : "border-slate-200 bg-white text-transparent",
+              )}
+            >
+              <Check className="size-3" />
+            </span>
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
 type CheckboxCardProps = {
   checked: boolean;
   onCheckedChange: (checked: boolean) => void;

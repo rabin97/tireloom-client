@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 
-// import { CampaignsPage } from "@/features/campaigns/components/campaigns-page";
+import { CampaignsPage } from "@/features/campaigns/components/campaigns-page";
 
 export const metadata: Metadata = {
   title: "Campaigns | Tierloom",
@@ -9,5 +9,5 @@ export const metadata: Metadata = {
 };
 
 export default function CampaignsRoute() {
-  return null;
+  return <CampaignsPage />;
 }
