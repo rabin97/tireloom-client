@@ -24,6 +24,7 @@ import {
   type KeyboardEvent,
   type ReactNode,
 } from "react";
+import type { Socket } from "socket.io-client";
 
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
@@ -33,17 +34,21 @@ import type { AuthSession, CurrentUser } from "@/features/auth/types";
 import { getOnboardingHref, hasCompletedOnboarding } from "@/features/auth/utils";
 import {
   archiveConversation,
+  createOrGetConversation,
   getMessages,
+  listMessageableUsers,
   listConversations,
   markReadHttp,
   muteConversation,
+  sendMessageHttp,
   type ApiConversation,
   type ApiMessage,
+  type ApiMessageableUser,
+  type ApiUser,
 } from "@/features/inbox/api";
 import {
   disconnectInboxSocket,
   emitMarkRead,
-  emitSendMessage,
   emitTypingStop,
   getInboxSocket,
   joinConversation,
@@ -65,7 +70,13 @@ type InboxState =
   | { status: "redirecting" }
   | { status: "unauthenticated" }
   | { status: "error"; message: string }
-  | { status: "ready"; session: AuthSession; user: CurrentUser; conversations: ApiConversation[] };
+  | {
+      status: "ready";
+      session: AuthSession;
+      user: CurrentUser;
+      conversations: ApiConversation[];
+      people: ApiMessageableUser[];
+    };
 
 const filters = [
   { id: "ALL", label: "All" },
@@ -98,6 +109,14 @@ export type InboxConversation = {
   messagesLoaded: boolean;
 };
 
+type InboxDirectoryPerson = {
+  id: string;
+  name: string;
+  handle: string;
+  role: string;
+  tagline: string;
+};
+
 type InboxStoreState = {
   activeConversationId: string;
   conversations: InboxConversation[];
@@ -105,6 +124,8 @@ type InboxStoreState = {
 
 type InboxAction =
   | { type: "select"; conversationId: string }
+  | { type: "upsert_conversation"; conversation: InboxConversation }
+  | { type: "remove_message"; conversationId: string; messageId: string }
   | { type: "send"; conversationId: string; message: InboxMessage }
   | { type: "receive"; conversationId: string; message: InboxMessage }
   | { type: "set_messages"; conversationId: string; messages: InboxMessage[] }
@@ -135,7 +156,7 @@ function createLocalId() {
   return `msg-${Date.now()}-${Math.random().toString(16).slice(2)}`;
 }
 
-function getParticipantName(user: ApiConversation["participants"][number]["user"]): string {
+function getParticipantName(user: ApiUser): string {
   if (user.systemRole === "BRAND") {
     return user.brandProfile?.companyName ?? `${user.firstName} ${user.lastName}`;
   }
@@ -145,34 +166,61 @@ function getParticipantName(user: ApiConversation["participants"][number]["user"
   return `${user.firstName} ${user.lastName}`;
 }
 
+function getParticipantTagline(user: ApiUser): string {
+  if (user.systemRole === "BRAND") {
+    return user.brandProfile?.tagline ?? "Brand team on Tierloom";
+  }
+  if (user.systemRole === "AGENCY") {
+    return user.agencyProfile?.tagline ?? "Agency team on Tierloom";
+  }
+  return user.creatorProfile?.tagline ?? "Creator on Tierloom";
+}
+
+function mapDirectoryUser(user: ApiMessageableUser): InboxDirectoryPerson {
+  return {
+    id: user.id,
+    name: getParticipantName(user),
+    handle: `@${user.username}`,
+    role: user.systemRole,
+    tagline: getParticipantTagline(user),
+  };
+}
+
 function mapApiConversation(
   conv: ApiConversation,
   currentUserId: string,
+  fallbackPerson?: InboxDirectoryPerson,
 ): InboxConversation {
-  const otherParticipant = conv.participants.find((p) => p.userId !== currentUserId);
+  const otherParticipant = conv.participants?.find((p) => p.userId !== currentUserId);
   const otherUser = otherParticipant?.user;
 
-  const name = otherUser ? getParticipantName(otherUser) : "Unknown";
-  const handle = otherUser ? `@${otherUser.username}` : "@unknown";
-  const role = otherUser?.systemRole ?? "CREATOR";
+  const name = otherUser
+    ? getParticipantName(otherUser)
+    : fallbackPerson?.name ?? "Unknown";
+  const handle = otherUser
+    ? `@${otherUser.username}`
+    : fallbackPerson?.handle ?? "@unknown";
+  const role = otherUser?.systemRole ?? fallbackPerson?.role ?? "CREATOR";
 
-  const lastMsg = conv.messages[0];
+  const lastMsg = conv.messages?.[0];
   const preview = lastMsg?.content ?? "";
   const lastActivityAt = conv.lastMessageAt
     ? new Date(conv.lastMessageAt).getTime()
-    : new Date(conv.createdAt).getTime();
+    : conv.createdAt
+      ? new Date(conv.createdAt).getTime()
+      : Date.now();
 
   return {
     id: conv.id,
-    receiverId: otherParticipant?.userId ?? "",
+    receiverId: otherParticipant?.userId ?? fallbackPerson?.id ?? "",
     participantName: name,
     participantHandle: handle,
     participantRole: role,
     preview,
     lastActivityAt,
-    unreadCount: conv.unreadCount,
-    isArchived: conv.isArchived,
-    isMuted: conv.isMuted,
+    unreadCount: conv.unreadCount ?? 0,
+    isArchived: conv.isArchived ?? false,
+    isMuted: conv.isMuted ?? false,
     messages: [],
     messagesLoaded: false,
   };
@@ -202,6 +250,39 @@ function inboxReducer(
         conversations: state.conversations.map((c) =>
           c.id === action.conversationId ? { ...c, unreadCount: 0 } : c,
         ),
+      };
+
+    case "upsert_conversation": {
+      const remaining = state.conversations.filter(
+        (conversation) => conversation.id !== action.conversation.id,
+      );
+
+      return {
+        ...state,
+        conversations: [action.conversation, ...remaining],
+      };
+    }
+
+    case "remove_message":
+      return {
+        ...state,
+        conversations: state.conversations.map((conversation) => {
+          if (conversation.id !== action.conversationId) {
+            return conversation;
+          }
+
+          const nextMessages = conversation.messages.filter(
+            (message) => message.id !== action.messageId,
+          );
+          const lastMessage = nextMessages[nextMessages.length - 1];
+
+          return {
+            ...conversation,
+            messages: nextMessages,
+            preview: lastMessage?.body ?? "",
+            lastActivityAt: lastMessage?.sentAt ?? conversation.lastActivityAt,
+          };
+        }),
       };
 
     case "set_messages":
@@ -236,15 +317,18 @@ function inboxReducer(
         conversations: state.conversations.map((c) => {
           if (c.id !== action.conversationId) return c;
           const isActive = c.id === state.activeConversationId;
+          // Dedup: receiver may get the event from both conv room + personal room
+          const alreadyPresent = c.messages.some((m) => m.id === action.message.id);
           return {
             ...c,
             isArchived: false,
             lastActivityAt: action.message.sentAt,
             preview: action.message.body,
             unreadCount: isActive ? 0 : c.unreadCount + 1,
-            messages: c.messagesLoaded
-              ? [...c.messages, action.message]
-              : c.messages,
+            messages:
+              c.messagesLoaded && !alreadyPresent
+                ? [...c.messages, action.message]
+                : c.messages,
           };
         }),
       };
@@ -287,6 +371,14 @@ function matchQuery(conversation: InboxConversation, query: string) {
   return haystack.includes(query.toLowerCase());
 }
 
+function matchPersonQuery(person: InboxDirectoryPerson, query: string) {
+  if (!query) return true;
+  const haystack = [person.name, person.handle, person.tagline, person.role]
+    .join(" ")
+    .toLowerCase();
+  return haystack.includes(query.toLowerCase());
+}
+
 function sortConversations(conversations: InboxConversation[]) {
   return [...conversations].sort((a, b) => b.lastActivityAt - a.lastActivityAt);
 }
@@ -295,6 +387,12 @@ function getRoleLabel(role: string) {
   if (role === "BRAND") return "Brand inbox";
   if (role === "AGENCY") return "Agency inbox";
   return "Creator inbox";
+}
+
+function getRolePillLabel(role: string) {
+  if (role === "BRAND") return "Brand";
+  if (role === "AGENCY") return "Agency";
+  return "Creator";
 }
 
 // ── State page (loading / error / unauth) ────────────────────────
@@ -448,6 +546,80 @@ const ChatItem = memo(function ChatItem({
         </p>
       </div>
     </button>
+  );
+});
+
+const PeopleList = memo(function PeopleList({
+  people,
+  conversationLookup,
+  loadingPersonId,
+  onSelectPerson,
+}: {
+  people: InboxDirectoryPerson[];
+  conversationLookup: Map<string, InboxConversation>;
+  loadingPersonId: string | null;
+  onSelectPerson: (person: InboxDirectoryPerson) => void;
+}) {
+  if (!people.length) {
+    return null;
+  }
+
+  return (
+    <div className="border-b border-slate-200 px-2 py-3 dark:border-white/10">
+      <div className="mb-2 px-2">
+        <p className="text-[0.7rem] font-semibold uppercase tracking-[0.18em] text-slate-500 dark:text-slate-400">
+          Start a conversation
+        </p>
+      </div>
+
+      <div className="max-h-60 space-y-1 overflow-y-auto">
+        {people.map((person) => {
+          const existingConversation = conversationLookup.get(person.id);
+          const isLoading = loadingPersonId === person.id;
+
+          return (
+            <button
+              key={person.id}
+              type="button"
+              onClick={() => onSelectPerson(person)}
+              disabled={isLoading}
+              className="flex w-full items-center gap-3 rounded-xl px-3 py-2 text-left transition hover:bg-slate-50 disabled:cursor-wait disabled:opacity-70 dark:hover:bg-white/[0.04]"
+            >
+              <Avatar size="default" className="border border-slate-200 dark:border-white/10">
+                <AvatarFallback className="font-semibold text-slate-900 dark:text-white">
+                  {getInitials(person.name)}
+                </AvatarFallback>
+              </Avatar>
+
+              <div className="min-w-0 flex-1">
+                <div className="flex items-center gap-2">
+                  <p className="truncate text-sm font-semibold text-slate-950 dark:text-white">
+                    {person.name}
+                  </p>
+                  <span className="rounded-full border border-slate-200 px-2 py-0.5 text-[0.62rem] uppercase tracking-[0.12em] text-slate-500 dark:border-white/10 dark:text-slate-400">
+                    {getRolePillLabel(person.role)}
+                  </span>
+                </div>
+                <p className="truncate text-xs text-slate-500 dark:text-slate-400">
+                  {person.handle}
+                </p>
+                <p className="truncate text-xs text-slate-600 dark:text-slate-300">
+                  {person.tagline}
+                </p>
+              </div>
+
+              <span className="shrink-0 text-[0.72rem] font-medium text-cyan-700 dark:text-cyan-400">
+                {isLoading
+                  ? "Opening..."
+                  : existingConversation
+                    ? "Open"
+                    : "Message"}
+              </span>
+            </button>
+          );
+        })}
+      </div>
+    </div>
   );
 });
 
@@ -720,15 +892,18 @@ function InboxLayout({
   user,
   session,
   initialConversations,
+  initialPeople,
 }: {
   user: CurrentUser;
   session: AuthSession;
   initialConversations: ApiConversation[];
+  initialPeople: ApiMessageableUser[];
 }) {
   const [query, setQuery] = useState("");
   const [activeFilter, setActiveFilter] = useState<InboxFilter>("ALL");
   const [draft, setDraft] = useState("");
   const [showThreadOnMobile, setShowThreadOnMobile] = useState(false);
+  const [openingPersonId, setOpeningPersonId] = useState<string | null>(null);
   const deferredQuery = useDeferredValue(query.trim());
 
   const [store, dispatch] = useReducer(inboxReducer, {
@@ -741,6 +916,13 @@ function InboxLayout({
   const ordered = sortConversations(store.conversations);
   const filtered = ordered.filter(
     (c) => matchFilter(c, activeFilter) && matchQuery(c, deferredQuery),
+  );
+  const people = initialPeople.map(mapDirectoryUser);
+  const peopleById = new Map(
+    ordered.map((conversation) => [conversation.receiverId, conversation] as const),
+  );
+  const filteredPeople = people.filter((person) =>
+    matchPersonQuery(person, deferredQuery),
   );
   const activeConversation =
     ordered.find((c) => c.id === store.activeConversationId) ?? null;
@@ -757,12 +939,49 @@ function InboxLayout({
   }, [filtered, store.activeConversationId]);
 
   // ── WebSocket setup ───────────────────────────────────────────
-  const socketRef = useRef(getInboxSocket(session.accessToken));
+  const socketRef = useRef<Socket | null>(null);
+
+  // Keep a ref to the latest store so async WS callbacks can read current state
+  const storeRef = useRef(store);
+  useEffect(() => { storeRef.current = store; });
 
   useEffect(() => {
-    const s = socketRef.current;
+    const s = getInboxSocket(session.accessToken);
+    socketRef.current = s;
+    const token = session.accessToken;
 
-    const cleanup = onNewMessage(s, ({ conversationId, message }) => {
+    const handleConnectError = (error: Error) => {
+      console.error("[inbox] socket connect error:", error.message);
+    };
+
+    s.on("connect_error", handleConnectError);
+
+    const cleanup = onNewMessage(s, async ({ conversationId, message }) => {
+      // Skip echo: sender already sees the message via optimistic update
+      if (message.senderId === user.id) return;
+
+      const known = storeRef.current.conversations.find(
+        (c) => c.id === conversationId,
+      );
+
+      if (!known) {
+        // Receiver got a message for a conversation not yet in state (new chat)
+        // Refresh the conversation list and upsert it
+        try {
+          const all = await listConversations(token);
+          const conv = all.find((c) => c.id === conversationId);
+          if (conv) {
+            dispatch({
+              type: "upsert_conversation",
+              conversation: mapApiConversation(conv, user.id),
+            });
+          }
+        } catch {
+          // silently ignore — user can refresh manually
+        }
+        return;
+      }
+
       dispatch({
         type: "receive",
         conversationId,
@@ -772,9 +991,13 @@ function InboxLayout({
 
     return () => {
       cleanup();
+      s.off("connect_error", handleConnectError);
+      if (socketRef.current === s) {
+        socketRef.current = null;
+      }
       disconnectInboxSocket();
     };
-  }, [user.id]);
+  }, [user.id, session.accessToken]);
 
   // ── Load messages when active conversation changes ────────────
   const prevConvIdRef = useRef<string | null>(null);
@@ -797,19 +1020,24 @@ function InboxLayout({
 
       dispatch({ type: "set_messages", conversationId: id, messages: mapped });
 
-      // Join the WS room after messages are loaded
-      await joinConversation(s, id);
+      if (s) {
+        // Join the WS room after messages are loaded
+        await joinConversation(s, id);
 
-      // Mark as read via WS (or HTTP fallback)
-      try {
-        await emitMarkRead(s, id);
-      } catch {
-        await markReadHttp(session.accessToken, id);
+        // Mark as read via WS (or HTTP fallback)
+        try {
+          await emitMarkRead(s, id);
+          return;
+        } catch {
+          // Fall through to HTTP
+        }
       }
+
+      await markReadHttp(session.accessToken, id);
     }
 
     void loadMessages();
-  }, [store.activeConversationId, session.accessToken, user.id]);
+  }, [store.activeConversationId, store.conversations, session.accessToken, user.id]);
 
   // ── Leave previous conversation room on switch ────────────────
   const prevSocketConvRef = useRef<string | null>(null);
@@ -817,6 +1045,11 @@ function InboxLayout({
   useEffect(() => {
     const id = store.activeConversationId;
     const s = socketRef.current;
+
+    if (!s) {
+      prevSocketConvRef.current = id;
+      return;
+    }
 
     if (prevSocketConvRef.current && prevSocketConvRef.current !== id) {
       leaveConversation(s, prevSocketConvRef.current);
@@ -833,6 +1066,41 @@ function InboxLayout({
       setShowThreadOnMobile(true);
       setDraft("");
     });
+  }
+
+  async function openPersonConversation(person: InboxDirectoryPerson) {
+    const existingConversation = store.conversations.find(
+      (conversation) => conversation.receiverId === person.id,
+    );
+
+    if (existingConversation) {
+      openConversation(existingConversation.id);
+      return;
+    }
+
+    setOpeningPersonId(person.id);
+
+    try {
+      const conversation = await createOrGetConversation(
+        session.accessToken,
+        person.id,
+      );
+      const mappedConversation = mapApiConversation(
+        conversation,
+        user.id,
+        person,
+      );
+
+      dispatch({
+        type: "upsert_conversation",
+        conversation: mappedConversation,
+      });
+      openConversation(mappedConversation.id);
+    } catch (error) {
+      console.error("[inbox] create conversation failed:", error);
+    } finally {
+      setOpeningPersonId(null);
+    }
   }
 
   async function sendMessage() {
@@ -852,15 +1120,20 @@ function InboxLayout({
     });
     setDraft("");
 
-    const s = socketRef.current;
-
     try {
-      const result = await emitSendMessage(s, activeConversation.id, body);
-      if (result?.error) {
-        console.error("[inbox] send_message error:", result.error);
-      }
+      await sendMessageHttp(
+        session.accessToken,
+        activeConversation.id,
+        body,
+      );
     } catch (err) {
-      console.error("[inbox] WS send failed:", err);
+      console.error("[inbox] send failed:", err);
+      dispatch({
+        type: "remove_message",
+        conversationId: activeConversation.id,
+        messageId: localId,
+      });
+      setDraft(body);
     }
   }
 
@@ -976,6 +1249,13 @@ function InboxLayout({
                 </div>
               </div>
 
+              <PeopleList
+                people={filteredPeople}
+                conversationLookup={peopleById}
+                loadingPersonId={openingPersonId}
+                onSelectPerson={openPersonConversation}
+              />
+
               {filtered.length ? (
                 <ChatList
                   conversations={filtered}
@@ -1047,7 +1327,10 @@ export function InboxPage() {
           return;
         }
 
-        const conversations = await listConversations(next.session.accessToken);
+        const [conversations, people] = await Promise.all([
+          listConversations(next.session.accessToken),
+          listMessageableUsers(next.session.accessToken),
+        ]);
         if (!active) return;
 
         setState({
@@ -1055,6 +1338,7 @@ export function InboxPage() {
           session: next.session,
           user: next.user,
           conversations,
+          people,
         });
       } catch (error) {
         if (!active) return;
@@ -1155,6 +1439,7 @@ export function InboxPage() {
       user={state.user}
       session={state.session}
       initialConversations={state.conversations}
+      initialPeople={state.people}
     />
   );
 }

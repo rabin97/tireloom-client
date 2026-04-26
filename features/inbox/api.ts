@@ -8,12 +8,15 @@ export type ApiUser = {
   firstName: string;
   lastName: string;
   username: string;
+  createdAt?: string;
   avatarUrl: string | null;
   systemRole: string;
   creatorProfile?: { tagline?: string | null; careerTier?: string | null; city?: string | null; country?: string | null } | null;
   brandProfile?: { companyName?: string | null; tagline?: string | null } | null;
   agencyProfile?: { agencyName?: string | null; tagline?: string | null } | null;
 };
+
+export type ApiMessageableUser = ApiUser;
 
 export type ApiMessageSender = Pick<
   ApiUser,
@@ -108,6 +111,12 @@ export async function listConversations(
   token: string,
 ): Promise<ApiConversation[]> {
   return apiFetch<ApiConversation[]>("/conversations", token);
+}
+
+export async function listMessageableUsers(
+  token: string,
+): Promise<ApiMessageableUser[]> {
+  return apiFetch<ApiMessageableUser[]>("/conversations/people", token);
 }
 
 export async function createOrGetConversation(
