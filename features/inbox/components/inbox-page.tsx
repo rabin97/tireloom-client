@@ -32,23 +32,40 @@ import { resolveCurrentUserSession, signOutEverywhere } from "@/features/auth/cl
 import type { AuthSession, CurrentUser } from "@/features/auth/types";
 import { getOnboardingHref, hasCompletedOnboarding } from "@/features/auth/utils";
 import {
-  buildInboxExperience,
+  archiveConversation,
+  getMessages,
+  listConversations,
+  markReadHttp,
+  muteConversation,
+  type ApiConversation,
+  type ApiMessage,
+} from "@/features/inbox/api";
+import {
+  disconnectInboxSocket,
+  emitMarkRead,
+  emitSendMessage,
+  emitTypingStop,
+  getInboxSocket,
+  joinConversation,
+  leaveConversation,
+  onNewMessage,
+} from "@/features/inbox/ws";
+import {
   formatConversationTime,
   formatMessageTime,
-  type InboxConversation,
-  type InboxExperience,
-  type InboxMessage,
 } from "@/features/inbox/data";
 import { clearTokens } from "@/redux/features/auth/authSlice";
 import { useAppDispatch } from "@/redux/hooks";
 import { cn } from "@/lib/utils";
+
+// ── Types ───────────────────────────────────────────────────────
 
 type InboxState =
   | { status: "loading" }
   | { status: "redirecting" }
   | { status: "unauthenticated" }
   | { status: "error"; message: string }
-  | { status: "ready"; session: AuthSession; user: CurrentUser };
+  | { status: "ready"; session: AuthSession; user: CurrentUser; conversations: ApiConversation[] };
 
 const filters = [
   { id: "ALL", label: "All" },
@@ -57,6 +74,29 @@ const filters = [
 ] as const;
 
 type InboxFilter = (typeof filters)[number]["id"];
+
+export type InboxMessage = {
+  id: string;
+  sender: "ME" | "THEM";
+  body: string;
+  sentAt: number;
+  delivery?: "sent" | "delivered" | "read";
+};
+
+export type InboxConversation = {
+  id: string;
+  receiverId: string;
+  participantName: string;
+  participantHandle: string;
+  participantRole: string;
+  preview: string;
+  lastActivityAt: number;
+  unreadCount: number;
+  isArchived: boolean;
+  isMuted: boolean;
+  messages: InboxMessage[];
+  messagesLoaded: boolean;
+};
 
 type InboxStoreState = {
   activeConversationId: string;
@@ -67,12 +107,17 @@ type InboxAction =
   | { type: "select"; conversationId: string }
   | { type: "send"; conversationId: string; message: InboxMessage }
   | { type: "receive"; conversationId: string; message: InboxMessage }
-  | { type: "toggleMute"; conversationId: string }
-  | { type: "toggleArchive"; conversationId: string };
+  | { type: "set_messages"; conversationId: string; messages: InboxMessage[] }
+  | { type: "set_archived"; conversationId: string; archived: boolean }
+  | { type: "set_muted"; conversationId: string; muted: boolean };
+
+// ── Constants ───────────────────────────────────────────────────
 
 const CHAT_ROW_HEIGHT = 108;
 const CHAT_OVERSCAN = 5;
 const MESSAGE_INPUT_MAX_LINES = 6;
+
+// ── Helpers ─────────────────────────────────────────────────────
 
 function getInitials(name: string) {
   return name
@@ -83,131 +128,176 @@ function getInitials(name: string) {
     .join("");
 }
 
-function createMessageId() {
+function createLocalId() {
   if (typeof crypto !== "undefined" && "randomUUID" in crypto) {
     return crypto.randomUUID();
   }
-
-  return `message-${Date.now()}-${Math.random().toString(16).slice(2)}`;
+  return `msg-${Date.now()}-${Math.random().toString(16).slice(2)}`;
 }
 
-function inboxReducer(state: InboxStoreState, action: InboxAction): InboxStoreState {
-  if (action.type === "select") {
-    return {
-      ...state,
-      activeConversationId: action.conversationId,
-      conversations: state.conversations.map((conversation) =>
-        conversation.id === action.conversationId
-          ? { ...conversation, unreadCount: 0 }
-          : conversation,
-      ),
-    };
+function getParticipantName(user: ApiConversation["participants"][number]["user"]): string {
+  if (user.systemRole === "BRAND") {
+    return user.brandProfile?.companyName ?? `${user.firstName} ${user.lastName}`;
   }
-
-  if (action.type === "toggleMute") {
-    return {
-      ...state,
-      conversations: state.conversations.map((conversation) =>
-        conversation.id === action.conversationId
-          ? { ...conversation, isMuted: !conversation.isMuted }
-          : conversation,
-      ),
-    };
+  if (user.systemRole === "AGENCY") {
+    return user.agencyProfile?.agencyName ?? `${user.firstName} ${user.lastName}`;
   }
-
-  if (action.type === "toggleArchive") {
-    return {
-      ...state,
-      conversations: state.conversations.map((conversation) =>
-        conversation.id === action.conversationId
-          ? {
-              ...conversation,
-              isArchived: !conversation.isArchived,
-              unreadCount:
-                conversation.id === state.activeConversationId ? 0 : conversation.unreadCount,
-            }
-          : conversation,
-      ),
-    };
-  }
-
-  if (action.type === "send" || action.type === "receive") {
-    const isIncoming = action.type === "receive";
-
-    return {
-      ...state,
-      conversations: state.conversations.map((conversation) => {
-        if (conversation.id !== action.conversationId) {
-          return conversation;
-        }
-
-        return {
-          ...conversation,
-          isArchived: false,
-          lastActivityAt: action.message.sentAt,
-          preview: action.message.body,
-          needsReply: isIncoming,
-          unreadCount:
-            isIncoming && conversation.id !== state.activeConversationId
-              ? conversation.unreadCount + 1
-              : 0,
-          messages: [...conversation.messages, action.message],
-        };
-      }),
-    };
-  }
-
-  return state;
+  return `${user.firstName} ${user.lastName}`;
 }
+
+function mapApiConversation(
+  conv: ApiConversation,
+  currentUserId: string,
+): InboxConversation {
+  const otherParticipant = conv.participants.find((p) => p.userId !== currentUserId);
+  const otherUser = otherParticipant?.user;
+
+  const name = otherUser ? getParticipantName(otherUser) : "Unknown";
+  const handle = otherUser ? `@${otherUser.username}` : "@unknown";
+  const role = otherUser?.systemRole ?? "CREATOR";
+
+  const lastMsg = conv.messages[0];
+  const preview = lastMsg?.content ?? "";
+  const lastActivityAt = conv.lastMessageAt
+    ? new Date(conv.lastMessageAt).getTime()
+    : new Date(conv.createdAt).getTime();
+
+  return {
+    id: conv.id,
+    receiverId: otherParticipant?.userId ?? "",
+    participantName: name,
+    participantHandle: handle,
+    participantRole: role,
+    preview,
+    lastActivityAt,
+    unreadCount: conv.unreadCount,
+    isArchived: conv.isArchived,
+    isMuted: conv.isMuted,
+    messages: [],
+    messagesLoaded: false,
+  };
+}
+
+function mapApiMessage(msg: ApiMessage, currentUserId: string): InboxMessage {
+  return {
+    id: msg.id,
+    sender: msg.senderId === currentUserId ? "ME" : "THEM",
+    body: msg.content,
+    sentAt: new Date(msg.createdAt).getTime(),
+    delivery: msg.senderId === currentUserId ? (msg.isRead ? "read" : "sent") : undefined,
+  };
+}
+
+// ── Reducer ─────────────────────────────────────────────────────
+
+function inboxReducer(
+  state: InboxStoreState,
+  action: InboxAction,
+): InboxStoreState {
+  switch (action.type) {
+    case "select":
+      return {
+        ...state,
+        activeConversationId: action.conversationId,
+        conversations: state.conversations.map((c) =>
+          c.id === action.conversationId ? { ...c, unreadCount: 0 } : c,
+        ),
+      };
+
+    case "set_messages":
+      return {
+        ...state,
+        conversations: state.conversations.map((c) =>
+          c.id === action.conversationId
+            ? { ...c, messages: action.messages, messagesLoaded: true }
+            : c,
+        ),
+      };
+
+    case "send": {
+      return {
+        ...state,
+        conversations: state.conversations.map((c) => {
+          if (c.id !== action.conversationId) return c;
+          return {
+            ...c,
+            isArchived: false,
+            lastActivityAt: action.message.sentAt,
+            preview: action.message.body,
+            messages: [...c.messages, action.message],
+          };
+        }),
+      };
+    }
+
+    case "receive": {
+      return {
+        ...state,
+        conversations: state.conversations.map((c) => {
+          if (c.id !== action.conversationId) return c;
+          const isActive = c.id === state.activeConversationId;
+          return {
+            ...c,
+            isArchived: false,
+            lastActivityAt: action.message.sentAt,
+            preview: action.message.body,
+            unreadCount: isActive ? 0 : c.unreadCount + 1,
+            messages: c.messagesLoaded
+              ? [...c.messages, action.message]
+              : c.messages,
+          };
+        }),
+      };
+    }
+
+    case "set_archived":
+      return {
+        ...state,
+        conversations: state.conversations.map((c) =>
+          c.id === action.conversationId ? { ...c, isArchived: action.archived } : c,
+        ),
+      };
+
+    case "set_muted":
+      return {
+        ...state,
+        conversations: state.conversations.map((c) =>
+          c.id === action.conversationId ? { ...c, isMuted: action.muted } : c,
+        ),
+      };
+
+    default:
+      return state;
+  }
+}
+
+// ── Filter / Sort helpers ────────────────────────────────────────
 
 function matchFilter(conversation: InboxConversation, filter: InboxFilter) {
-  if (filter === "UNREAD") {
-    return conversation.unreadCount > 0 && !conversation.isArchived;
-  }
-
-  if (filter === "ARCHIVED") {
-    return conversation.isArchived;
-  }
-
+  if (filter === "UNREAD") return conversation.unreadCount > 0 && !conversation.isArchived;
+  if (filter === "ARCHIVED") return conversation.isArchived;
   return !conversation.isArchived;
 }
 
 function matchQuery(conversation: InboxConversation, query: string) {
-  if (!query) {
-    return true;
-  }
-
-  const haystack = [conversation.participant.name, conversation.participant.handle]
+  if (!query) return true;
+  const haystack = [conversation.participantName, conversation.participantHandle]
     .join(" ")
     .toLowerCase();
-
   return haystack.includes(query.toLowerCase());
 }
 
 function sortConversations(conversations: InboxConversation[]) {
-  return [...conversations].sort((left, right) => right.lastActivityAt - left.lastActivityAt);
+  return [...conversations].sort((a, b) => b.lastActivityAt - a.lastActivityAt);
 }
 
-function buildSimulatedIncomingMessage(conversation: InboxConversation, turn: number): InboxMessage {
-  const signal = conversation.sharedSignals[turn % Math.max(1, conversation.sharedSignals.length)];
-  const topic = signal ? signal.toLowerCase() : "the next step";
-  let body = `Quick update on ${topic}. I can share the next detail shortly.`;
-
-  if (conversation.participant.role === "BRAND") {
-    body = `Thanks for the quick turnaround. We are reviewing ${topic} now and should have a tighter answer soon.`;
-  } else if (conversation.participant.role === "AGENCY") {
-    body = `I am lining this up against ${topic} and will send the cleanest next step in a bit.`;
-  } else if (conversation.participant.role === "CREATOR") {
-    body = `Saw this. I am adjusting around ${topic} and will send the update back soon.`;
-  }
-
-  return {
-    id: createMessageId(),
-    sender: "THEM",
-    body,
-    sentAt: Date.now(),
-  };
+function getRoleLabel(role: string) {
+  if (role === "BRAND") return "Brand inbox";
+  if (role === "AGENCY") return "Agency inbox";
+  return "Creator inbox";
 }
+
+// ── State page (loading / error / unauth) ────────────────────────
 
 function StatePage({
   eyebrow,
@@ -243,22 +333,10 @@ function StatePage({
 
           <section className="grid gap-4 rounded-[2.3rem] border border-slate-200/70 bg-white/80 p-5 shadow-[0_40px_120px_rgba(2,6,23,0.14)] backdrop-blur-2xl dark:border-white/10 dark:bg-white/[0.04] sm:grid-cols-2">
             {[
-              {
-                label: "Direct only",
-                title: "Every message room stays one-to-one so ownership never gets fuzzy.",
-              },
-              {
-                label: "Fast handoff",
-                title: "The inbox stays readable even when thread count climbs.",
-              },
-              {
-                label: "Context first",
-                title: "Identity, timing, and message history stay visible in one place.",
-              },
-              {
-                label: "Composer fixed",
-                title: "Single-line input by default, then grows only when it needs to.",
-              },
+              { label: "Direct only", title: "Every message room stays one-to-one so ownership never gets fuzzy." },
+              { label: "Fast handoff", title: "The inbox stays readable even when thread count climbs." },
+              { label: "Context first", title: "Identity, timing, and message history stay visible in one place." },
+              { label: "Composer fixed", title: "Single-line input by default, then grows only when it needs to." },
             ].map((item) => (
               <article key={item.label} className="rounded-[1.7rem] app-deep-card p-5">
                 <p className="text-[0.72rem] font-semibold uppercase tracking-[0.22em] text-cyan-700/80 dark:text-cyan-100/80">
@@ -276,13 +354,10 @@ function StatePage({
   );
 }
 
-const MessageBubble = memo(function MessageBubble({
-  message,
-}: {
-  message: InboxMessage;
-}) {
-  const mine = message.sender === "ME";
+// ── Message bubble ───────────────────────────────────────────────
 
+const MessageBubble = memo(function MessageBubble({ message }: { message: InboxMessage }) {
+  const mine = message.sender === "ME";
   return (
     <div className={cn("flex", mine ? "justify-end" : "justify-start")}>
       <div
@@ -308,11 +383,13 @@ const MessageBubble = memo(function MessageBubble({
   );
 });
 
-function ChatAvatar({ conversation }: { conversation: InboxConversation }) {
+// ── Chat list ─────────────────────────────────────────���───────────
+
+function ChatAvatar({ name }: { name: string }) {
   return (
     <Avatar size="lg" className="border border-slate-200 dark:border-white/10">
       <AvatarFallback className="font-semibold text-slate-900 dark:text-white">
-        {getInitials(conversation.participant.name)}
+        {getInitials(name)}
       </AvatarFallback>
     </Avatar>
   );
@@ -340,7 +417,7 @@ const ChatItem = memo(function ChatItem({
     >
       <Avatar size="default" className="border border-slate-200 dark:border-white/10">
         <AvatarFallback className="font-semibold text-slate-900 dark:text-white">
-          {getInitials(conversation.participant.name)}
+          {getInitials(conversation.participantName)}
         </AvatarFallback>
       </Avatar>
 
@@ -348,21 +425,21 @@ const ChatItem = memo(function ChatItem({
         <div className="flex items-start justify-between gap-2">
           <div className="min-w-0">
             <p className="truncate text-sm font-semibold text-slate-950 dark:text-white">
-              {conversation.participant.name}
+              {conversation.participantName}
             </p>
             <p className="truncate text-xs text-slate-500 dark:text-slate-400">
-              {conversation.participant.handle}
+              {conversation.participantHandle}
             </p>
           </div>
           <div className="flex flex-col items-end gap-1">
             <span className="text-[0.68rem] text-slate-500 dark:text-slate-400">
               {formatConversationTime(conversation.lastActivityAt)}
             </span>
-            {conversation.unreadCount > 0 ? (
+            {conversation.unreadCount > 0 && (
               <span className="inline-flex min-w-5 items-center justify-center rounded-full bg-slate-900 px-1.5 py-0.5 text-[0.65rem] font-semibold text-white dark:bg-white dark:text-slate-950">
                 {conversation.unreadCount}
               </span>
-            ) : null}
+            )}
           </div>
         </div>
 
@@ -381,62 +458,47 @@ function ChatList({
 }: {
   conversations: InboxConversation[];
   activeConversationId: string;
-  onSelectConversation: (conversationId: string) => void;
+  onSelectConversation: (id: string) => void;
 }) {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const [viewportHeight, setViewportHeight] = useState(0);
   const [scrollTop, setScrollTop] = useState(0);
 
   useEffect(() => {
-    const element = containerRef.current;
-
-    if (!element) {
-      return;
-    }
-
-    const measure = () => setViewportHeight(element.clientHeight);
+    const el = containerRef.current;
+    if (!el) return;
+    const measure = () => setViewportHeight(el.clientHeight);
     measure();
-
-    const resizeObserver = new ResizeObserver(measure);
-    resizeObserver.observe(element);
-
-    return () => {
-      resizeObserver.disconnect();
-    };
+    const ro = new ResizeObserver(measure);
+    ro.observe(el);
+    return () => ro.disconnect();
   }, []);
 
   const totalHeight = conversations.length * CHAT_ROW_HEIGHT;
   const visibleCount = Math.max(1, Math.ceil(viewportHeight / CHAT_ROW_HEIGHT));
   const startIndex = Math.max(0, Math.floor(scrollTop / CHAT_ROW_HEIGHT) - CHAT_OVERSCAN);
-  const endIndex = Math.min(
-    conversations.length,
-    startIndex + visibleCount + CHAT_OVERSCAN * 2,
-  );
-  const visibleConversations = conversations.slice(startIndex, endIndex);
+  const endIndex = Math.min(conversations.length, startIndex + visibleCount + CHAT_OVERSCAN * 2);
+  const visible = conversations.slice(startIndex, endIndex);
 
   return (
     <div
       ref={containerRef}
       className="min-h-0 flex-1 overflow-y-auto bg-white dark:bg-slate-950"
-      onScroll={(event) => setScrollTop(event.currentTarget.scrollTop)}
+      onScroll={(e) => setScrollTop(e.currentTarget.scrollTop)}
     >
       <div style={{ height: totalHeight || 0, position: "relative" }}>
-        {visibleConversations.map((conversation, index) => {
-          const rowIndex = startIndex + index;
-
+        {visible.map((conv, idx) => {
+          const rowIndex = startIndex + idx;
           return (
             <div
-              key={conversation.id}
+              key={conv.id}
               className="absolute inset-x-0"
-              style={{
-                top: rowIndex * CHAT_ROW_HEIGHT,
-                height: CHAT_ROW_HEIGHT,
-              }}
+              style={{ top: rowIndex * CHAT_ROW_HEIGHT, height: CHAT_ROW_HEIGHT }}
             >
               <ChatItem
-                conversation={conversation}
-                active={conversation.id === activeConversationId}
-                onSelect={() => onSelectConversation(conversation.id)}
+                conversation={conv}
+                active={conv.id === activeConversationId}
+                onSelect={() => onSelectConversation(conv.id)}
               />
             </div>
           );
@@ -446,6 +508,8 @@ function ChatList({
   );
 }
 
+// ── Message input ─────────────────────────────────────────────────
+
 function MessageInput({
   value,
   onChange,
@@ -453,25 +517,20 @@ function MessageInput({
   placeholder,
 }: {
   value: string;
-  onChange: (value: string) => void;
+  onChange: (v: string) => void;
   onSend: () => void;
   placeholder: string;
 }) {
   const textareaRef = useRef<HTMLTextAreaElement | null>(null);
 
   const resizeComposer = useEffectEvent(() => {
-    const element = textareaRef.current;
-
-    if (!element) {
-      return;
-    }
-
-    const lineHeight = Number.parseFloat(window.getComputedStyle(element).lineHeight) || 24;
+    const el = textareaRef.current;
+    if (!el) return;
+    const lineHeight = Number.parseFloat(window.getComputedStyle(el).lineHeight) || 24;
     const maxHeight = lineHeight * MESSAGE_INPUT_MAX_LINES;
-
-    element.style.height = "0px";
-    element.style.height = `${Math.min(element.scrollHeight, maxHeight)}px`;
-    element.style.overflowY = element.scrollHeight > maxHeight ? "auto" : "hidden";
+    el.style.height = "0px";
+    el.style.height = `${Math.min(el.scrollHeight, maxHeight)}px`;
+    el.style.overflowY = el.scrollHeight > maxHeight ? "auto" : "hidden";
   });
 
   useEffect(() => {
@@ -492,7 +551,7 @@ function MessageInput({
           ref={textareaRef}
           rows={1}
           value={value}
-          onChange={(event) => onChange(event.target.value)}
+          onChange={(e) => onChange(e.target.value)}
           onKeyDown={handleKeyDown}
           placeholder={placeholder}
           className="block max-h-[9rem] w-full resize-none bg-transparent text-sm leading-6 text-slate-950 placeholder:text-slate-400 focus:outline-none dark:text-white dark:placeholder:text-slate-500"
@@ -511,6 +570,8 @@ function MessageInput({
   );
 }
 
+// ── Chat window ───────────────────────────────────────────────────
+
 function ChatWindow({
   conversation,
   draft,
@@ -522,7 +583,7 @@ function ChatWindow({
 }: {
   conversation: InboxConversation | null;
   draft: string;
-  onDraftChange: (value: string) => void;
+  onDraftChange: (v: string) => void;
   onSend: () => void;
   onBack: () => void;
   onToggleMute: () => void;
@@ -534,37 +595,21 @@ function ChatWindow({
   const lastMessageCountRef = useRef(0);
 
   const scrollToBottom = useEffectEvent((behavior: ScrollBehavior) => {
-    const element = messagesRef.current;
-
-    if (!element) {
-      return;
-    }
-
-    element.scrollTo({
-      top: element.scrollHeight,
-      behavior,
-    });
+    const el = messagesRef.current;
+    if (!el) return;
+    el.scrollTo({ top: el.scrollHeight, behavior });
   });
 
   useEffect(() => {
-    const element = messagesRef.current;
-
-    if (!element) {
-      return;
-    }
-
+    const el = messagesRef.current;
+    if (!el) return;
     const handleScroll = () => {
-      const distanceFromBottom =
-        element.scrollHeight - element.scrollTop - element.clientHeight;
-      wasNearBottomRef.current = distanceFromBottom < 96;
+      const dist = el.scrollHeight - el.scrollTop - el.clientHeight;
+      wasNearBottomRef.current = dist < 96;
     };
-
     handleScroll();
-    element.addEventListener("scroll", handleScroll);
-
-    return () => {
-      element.removeEventListener("scroll", handleScroll);
-    };
+    el.addEventListener("scroll", handleScroll);
+    return () => el.removeEventListener("scroll", handleScroll);
   }, [conversation?.id]);
 
   useEffect(() => {
@@ -573,20 +618,19 @@ function ChatWindow({
       lastMessageCountRef.current = 0;
       return;
     }
+    const prevId = lastConversationIdRef.current;
+    const prevCount = lastMessageCountRef.current;
+    const count = conversation.messages.length;
+    const changed = prevId !== conversation.id;
 
-    const previousConversationId = lastConversationIdRef.current;
-    const previousMessageCount = lastMessageCountRef.current;
-    const messageCount = conversation.messages.length;
-    const conversationChanged = previousConversationId !== conversation.id;
-
-    if (conversationChanged) {
+    if (changed) {
       scrollToBottom("auto");
-    } else if (messageCount > previousMessageCount && wasNearBottomRef.current) {
+    } else if (count > prevCount && wasNearBottomRef.current) {
       scrollToBottom("smooth");
     }
 
     lastConversationIdRef.current = conversation.id;
-    lastMessageCountRef.current = messageCount;
+    lastMessageCountRef.current = count;
   }, [conversation, scrollToBottom]);
 
   if (!conversation) {
@@ -612,16 +656,15 @@ function ChatWindow({
             <ChevronLeft className="size-4" />
           </Button>
 
-          <ChatAvatar conversation={conversation} />
+          <ChatAvatar name={conversation.participantName} />
 
           <div className="min-w-0 flex-1">
             <p className="truncate text-base font-semibold text-slate-950 dark:text-white">
-              {conversation.participant.name}
+              {conversation.participantName}
             </p>
             <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-slate-500 dark:text-slate-400">
-              <span>{conversation.participant.handle}</span>
-              <span>{conversation.participant.location}</span>
-              <span>{conversation.participant.responseLabel}</span>
+              <span>{conversation.participantHandle}</span>
+              <span className="capitalize">{conversation.participantRole.toLowerCase()}</span>
             </div>
           </div>
 
@@ -638,11 +681,26 @@ function ChatWindow({
         </div>
       </header>
 
-      <div ref={messagesRef} className="min-h-0 flex-1 overflow-y-auto bg-slate-50/70 p-4 dark:bg-slate-950">
+      <div
+        ref={messagesRef}
+        className="min-h-0 flex-1 overflow-y-auto bg-slate-50/70 p-4 dark:bg-slate-950"
+      >
         <div className="space-y-4">
-          {conversation.messages.map((message) => (
-            <MessageBubble key={message.id} message={message} />
-          ))}
+          {conversation.messagesLoaded ? (
+            conversation.messages.length === 0 ? (
+              <p className="text-center text-sm text-slate-500 dark:text-slate-400">
+                No messages yet. Say hello!
+              </p>
+            ) : (
+              conversation.messages.map((msg) => (
+                <MessageBubble key={msg.id} message={msg} />
+              ))
+            )
+          ) : (
+            <p className="text-center text-sm text-slate-500 dark:text-slate-400">
+              Loading messages…
+            </p>
+          )}
         </div>
       </div>
 
@@ -656,83 +714,118 @@ function ChatWindow({
   );
 }
 
-function InboxLayout({ experience }: { experience: InboxExperience }) {
+// ── InboxLayout ────────────────────────────────────────────────���──
+
+function InboxLayout({
+  user,
+  session,
+  initialConversations,
+}: {
+  user: CurrentUser;
+  session: AuthSession;
+  initialConversations: ApiConversation[];
+}) {
   const [query, setQuery] = useState("");
   const [activeFilter, setActiveFilter] = useState<InboxFilter>("ALL");
   const [draft, setDraft] = useState("");
   const [showThreadOnMobile, setShowThreadOnMobile] = useState(false);
   const deferredQuery = useDeferredValue(query.trim());
-  const [store, dispatch] = useReducer(inboxReducer, {
-    activeConversationId: experience.conversations[0]?.id ?? "",
-    conversations: experience.conversations,
-  });
-  const realtimeTickRef = useRef(0);
-  const pendingReplyTimeoutsRef = useRef<number[]>([]);
 
-  const orderedConversations = sortConversations(store.conversations);
-  const filteredConversations = orderedConversations.filter(
-    (conversation) =>
-      matchFilter(conversation, activeFilter) && matchQuery(conversation, deferredQuery),
+  const [store, dispatch] = useReducer(inboxReducer, {
+    activeConversationId: initialConversations[0]?.id ?? "",
+    conversations: initialConversations.map((c) =>
+      mapApiConversation(c, user.id),
+    ),
+  });
+
+  const ordered = sortConversations(store.conversations);
+  const filtered = ordered.filter(
+    (c) => matchFilter(c, activeFilter) && matchQuery(c, deferredQuery),
   );
   const activeConversation =
-    orderedConversations.find((conversation) => conversation.id === store.activeConversationId) ?? null;
+    ordered.find((c) => c.id === store.activeConversationId) ?? null;
 
+  // ── Auto-select first visible when filter changes ─────────────
   useEffect(() => {
-    if (!filteredConversations.length || filteredConversations.some((chat) => chat.id === store.activeConversationId)) {
+    if (
+      !filtered.length ||
+      filtered.some((c) => c.id === store.activeConversationId)
+    ) {
       return;
     }
+    dispatch({ type: "select", conversationId: filtered[0].id });
+  }, [filtered, store.activeConversationId]);
 
-    dispatch({ type: "select", conversationId: filteredConversations[0].id });
-  }, [filteredConversations, store.activeConversationId]);
+  // ── WebSocket setup ───────────────────────────────────────────
+  const socketRef = useRef(getInboxSocket(session.accessToken));
 
-  const scheduleSimulatedReply = useEffectEvent((conversationId: string) => {
-    const timeout = window.setTimeout(() => {
-      const conversation = store.conversations.find((item) => item.id === conversationId);
+  useEffect(() => {
+    const s = socketRef.current;
 
-      if (!conversation || conversation.isArchived) {
-        return;
-      }
-
+    const cleanup = onNewMessage(s, ({ conversationId, message }) => {
       dispatch({
         type: "receive",
         conversationId,
-        message: buildSimulatedIncomingMessage(conversation, realtimeTickRef.current++),
+        message: mapApiMessage(message, user.id),
       });
-    }, 1400);
+    });
 
-    pendingReplyTimeoutsRef.current.push(timeout);
-  });
+    return () => {
+      cleanup();
+      disconnectInboxSocket();
+    };
+  }, [user.id]);
+
+  // ── Load messages when active conversation changes ────────────
+  const prevConvIdRef = useRef<string | null>(null);
 
   useEffect(() => {
-    const interval = window.setInterval(() => {
-      const candidates = sortConversations(store.conversations).filter(
-        (conversation) => !conversation.isArchived && conversation.id !== store.activeConversationId,
-      );
+    const id = store.activeConversationId;
+    if (!id || id === prevConvIdRef.current) return;
 
-      if (!candidates.length) {
-        return;
+    prevConvIdRef.current = id;
+    const conv = store.conversations.find((c) => c.id === id);
+    if (!conv || conv.messagesLoaded) return;
+
+    const s = socketRef.current;
+
+    async function loadMessages() {
+      const msgs = await getMessages(session.accessToken, id);
+      const mapped: InboxMessage[] = msgs
+        .reverse()
+        .map((m) => mapApiMessage(m, user.id));
+
+      dispatch({ type: "set_messages", conversationId: id, messages: mapped });
+
+      // Join the WS room after messages are loaded
+      await joinConversation(s, id);
+
+      // Mark as read via WS (or HTTP fallback)
+      try {
+        await emitMarkRead(s, id);
+      } catch {
+        await markReadHttp(session.accessToken, id);
       }
+    }
 
-      const conversation = candidates[realtimeTickRef.current % candidates.length];
-      realtimeTickRef.current += 1;
+    void loadMessages();
+  }, [store.activeConversationId, session.accessToken, user.id]);
 
-      dispatch({
-        type: "receive",
-        conversationId: conversation.id,
-        message: buildSimulatedIncomingMessage(conversation, realtimeTickRef.current),
-      });
-    }, 18000);
-
-    return () => {
-      window.clearInterval(interval);
-    };
-  }, [store.activeConversationId, store.conversations]);
+  // ── Leave previous conversation room on switch ────────────────
+  const prevSocketConvRef = useRef<string | null>(null);
 
   useEffect(() => {
-    return () => {
-      pendingReplyTimeoutsRef.current.forEach((timeout) => window.clearTimeout(timeout));
-    };
-  }, []);
+    const id = store.activeConversationId;
+    const s = socketRef.current;
+
+    if (prevSocketConvRef.current && prevSocketConvRef.current !== id) {
+      leaveConversation(s, prevSocketConvRef.current);
+      emitTypingStop(s, prevSocketConvRef.current);
+    }
+    prevSocketConvRef.current = id;
+  }, [store.activeConversationId]);
+
+  // ── Conversation actions ──────────────────────────────────────
 
   function openConversation(conversationId: string) {
     startTransition(() => {
@@ -742,36 +835,88 @@ function InboxLayout({ experience }: { experience: InboxExperience }) {
     });
   }
 
-  function sendMessage() {
-    if (!activeConversation) {
-      return;
-    }
+  async function sendMessage() {
+    if (!activeConversation) return;
 
     const body = draft.trim();
+    if (!body) return;
 
-    if (!body) {
-      return;
-    }
+    const localId = createLocalId();
+    const now = Date.now();
 
+    // Optimistic update
     dispatch({
       type: "send",
       conversationId: activeConversation.id,
-      message: {
-        id: createMessageId(),
-        sender: "ME",
-        body,
-        sentAt: Date.now(),
-        delivery: "sent",
-      },
+      message: { id: localId, sender: "ME", body, sentAt: now, delivery: "sent" },
     });
     setDraft("");
-    scheduleSimulatedReply(activeConversation.id);
+
+    const s = socketRef.current;
+
+    try {
+      const result = await emitSendMessage(s, activeConversation.id, body);
+      if (result?.error) {
+        console.error("[inbox] send_message error:", result.error);
+      }
+    } catch (err) {
+      console.error("[inbox] WS send failed:", err);
+    }
   }
+
+  async function handleToggleArchive() {
+    if (!activeConversation) return;
+    const next = !activeConversation.isArchived;
+    dispatch({
+      type: "set_archived",
+      conversationId: activeConversation.id,
+      archived: next,
+    });
+    try {
+      await archiveConversation(session.accessToken, activeConversation.id, next);
+    } catch (err) {
+      console.error("[inbox] archive failed:", err);
+      // Roll back
+      dispatch({
+        type: "set_archived",
+        conversationId: activeConversation.id,
+        archived: !next,
+      });
+    }
+  }
+
+  async function handleToggleMute() {
+    if (!activeConversation) return;
+    const next = !activeConversation.isMuted;
+    dispatch({
+      type: "set_muted",
+      conversationId: activeConversation.id,
+      muted: next,
+    });
+    try {
+      await muteConversation(session.accessToken, activeConversation.id, next);
+    } catch (err) {
+      console.error("[inbox] mute failed:", err);
+      dispatch({
+        type: "set_muted",
+        conversationId: activeConversation.id,
+        muted: !next,
+      });
+    }
+  }
+
+  const activeCount = ordered.filter((c) => !c.isArchived).length;
+  const roleLabel = getRoleLabel(user.systemRole);
 
   return (
     <main
       className="app-shell"
-      style={{ minHeight: 0, height: "calc(100dvh - 40px)", background: "transparent" , overflow: "hidden" }}
+      style={{
+        minHeight: 0,
+        height: "calc(100dvh - 40px)",
+        background: "transparent",
+        overflow: "hidden",
+      }}
     >
       <div className="app-shell-overlay" />
       <div className="app-shell-grid" />
@@ -790,14 +935,14 @@ function InboxLayout({ experience }: { experience: InboxExperience }) {
                 <div className="flex items-center justify-between gap-3">
                   <div>
                     <p className="text-xs uppercase tracking-[0.2em] text-slate-500 dark:text-slate-400">
-                      {experience.roleLabel}
+                      {roleLabel}
                     </p>
                     <h1 className="mt-1 text-xl font-semibold text-slate-950 dark:text-white">
                       Inbox
                     </h1>
                   </div>
                   <span className="rounded-full border border-slate-200 px-3 py-1 text-xs text-slate-500 dark:border-white/10 dark:text-slate-400">
-                    {orderedConversations.filter((conversation) => !conversation.isArchived).length} active
+                    {activeCount} active
                   </span>
                 </div>
 
@@ -806,34 +951,34 @@ function InboxLayout({ experience }: { experience: InboxExperience }) {
                   <input
                     type="search"
                     value={query}
-                    onChange={(event) => setQuery(event.target.value)}
+                    onChange={(e) => setQuery(e.target.value)}
                     placeholder="Search by name or username"
                     className="w-full bg-transparent text-sm text-slate-950 outline-none placeholder:text-slate-400 dark:text-white dark:placeholder:text-slate-500"
                   />
                 </label>
 
                 <div className="mt-3 flex gap-2 overflow-x-auto">
-                  {filters.map((filter) => (
+                  {filters.map((f) => (
                     <button
-                      key={filter.id}
+                      key={f.id}
                       type="button"
-                      onClick={() => setActiveFilter(filter.id)}
+                      onClick={() => setActiveFilter(f.id)}
                       className={cn(
                         "rounded-full border px-3 py-1.5 text-sm transition",
-                        activeFilter === filter.id
+                        activeFilter === f.id
                           ? "border-slate-900 bg-slate-900 text-white dark:border-white dark:bg-white dark:text-slate-950"
                           : "border-slate-200 text-slate-600 dark:border-white/10 dark:text-slate-300",
                       )}
                     >
-                      {filter.label}
+                      {f.label}
                     </button>
                   ))}
                 </div>
               </div>
 
-              {filteredConversations.length ? (
+              {filtered.length ? (
                 <ChatList
-                  conversations={filteredConversations}
+                  conversations={filtered}
                   activeConversationId={activeConversation?.id ?? ""}
                   onSelectConversation={openConversation}
                 />
@@ -841,10 +986,10 @@ function InboxLayout({ experience }: { experience: InboxExperience }) {
                 <div className="flex flex-1 items-center justify-center p-6 text-center">
                   <div>
                     <p className="text-base font-semibold text-slate-950 dark:text-white">
-                      {experience.emptyStateTitle}
+                      No conversations found
                     </p>
                     <p className="mt-2 text-sm leading-6 text-slate-600 dark:text-slate-300">
-                      {experience.emptyStateBody}
+                      Try a different filter or search term.
                     </p>
                   </div>
                 </div>
@@ -863,14 +1008,8 @@ function InboxLayout({ experience }: { experience: InboxExperience }) {
                 onDraftChange={setDraft}
                 onSend={sendMessage}
                 onBack={() => setShowThreadOnMobile(false)}
-                onToggleMute={() =>
-                  activeConversation &&
-                  dispatch({ type: "toggleMute", conversationId: activeConversation.id })
-                }
-                onToggleArchive={() =>
-                  activeConversation &&
-                  dispatch({ type: "toggleArchive", conversationId: activeConversation.id })
-                }
+                onToggleMute={handleToggleMute}
+                onToggleArchive={handleToggleArchive}
               />
             </div>
           </div>
@@ -880,9 +1019,7 @@ function InboxLayout({ experience }: { experience: InboxExperience }) {
   );
 }
 
-function InboxRoom({ experience }: { experience: InboxExperience }) {
-  return <InboxLayout experience={experience} />;
-}
+// ── InboxPage (root) ──────────────────────────────────────────────
 
 export function InboxPage() {
   const router = useRouter();
@@ -895,10 +1032,7 @@ export function InboxPage() {
     async function load() {
       try {
         const next = await resolveCurrentUserSession();
-
-        if (!active) {
-          return;
-        }
+        if (!active) return;
 
         if (!next) {
           setState({ status: "unauthenticated" });
@@ -913,29 +1047,29 @@ export function InboxPage() {
           return;
         }
 
-        setState({ status: "ready", session: next.session, user: next.user });
+        const conversations = await listConversations(next.session.accessToken);
+        if (!active) return;
+
+        setState({
+          status: "ready",
+          session: next.session,
+          user: next.user,
+          conversations,
+        });
       } catch (error) {
-        if (!active) {
-          return;
-        }
+        if (!active) return;
 
-        let message = "We couldn't open the inbox right now. Please try again in a moment.";
-
-        if (error instanceof ApiError) {
-          message = error.message;
-        } else if (error instanceof Error) {
-          message = error.message;
-        }
+        let message =
+          "We couldn't open the inbox right now. Please try again in a moment.";
+        if (error instanceof ApiError) message = error.message;
+        else if (error instanceof Error) message = error.message;
 
         setState({ status: "error", message });
       }
     }
 
     void load();
-
-    return () => {
-      active = false;
-    };
+    return () => { active = false; };
   }, [router]);
 
   async function handleSignOut() {
@@ -1016,5 +1150,11 @@ export function InboxPage() {
     );
   }
 
-  return <InboxRoom experience={buildInboxExperience(state.user)} />;
+  return (
+    <InboxLayout
+      user={state.user}
+      session={state.session}
+      initialConversations={state.conversations}
+    />
+  );
 }
