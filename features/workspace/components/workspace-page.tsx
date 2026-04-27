@@ -57,11 +57,11 @@ type WorkspaceState =
   | { status: "unauthenticated" }
   | { status: "creator-blocked" }
   | {
-      status: "wrong-workspace";
-      expectedHref: string;
-      expectedSlug: string;
-      workspaceName: string;
-    }
+    status: "wrong-workspace";
+    expectedHref: string;
+    expectedSlug: string;
+    workspaceName: string;
+  }
   | { status: "error"; message: string }
   | { status: "ready"; session: AuthSession; user: CurrentUser };
 
@@ -366,8 +366,9 @@ function CampaignBoard({
   emptyDescription: string;
 }) {
   return (
-    <section className="space-y-4">
-      <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-end">
+    <section className="flex flex-1 flex-col min-h-0">
+      {/* Filters & Sort Controls */}
+      <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-end pb-6">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
           <div className="flex rounded-full border border-slate-200/70 bg-white/84 p-1 shadow-sm dark:border-white/10 dark:bg-white/[0.04]">
             {(["ALL", "Draft", "Live"] as const).map((value) => (
@@ -409,8 +410,9 @@ function CampaignBoard({
         </div>
       </div>
 
-      {campaigns.length > 0 ? (
-        <div className="max-h-[calc(100vh-260px)] overflow-y-auto pb-12 pr-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+      {/* Scrollable Cards Area - ONLY this part scrolls */}
+      <div className="flex-1 min-h-0 overflow-auto pb-8 pr-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+        {campaigns.length > 0 ? (
           <div className="grid gap-4 xl:grid-cols-2">
             {campaigns.map((campaign) => (
               <WorkspaceCampaignCard
@@ -420,18 +422,18 @@ function CampaignBoard({
               />
             ))}
           </div>
-        </div>
-      ) : (
-        <div className="rounded-[1.6rem] border border-slate-200/70 bg-white/84 py-16 text-center shadow-sm backdrop-blur-xl dark:border-white/10 dark:bg-white/[0.04]">
-          <FileText className="mx-auto size-8 text-slate-400/50" />
-          <p className="mt-4 text-sm font-medium text-slate-900 dark:text-white">
-            {emptyLabel}
-          </p>
-          <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
-            {emptyDescription}
-          </p>
-        </div>
-      )}
+        ) : (
+          <div className="rounded-[1.6rem] border border-slate-200/70 bg-white/84 py-16 text-center shadow-sm backdrop-blur-xl dark:border-white/10 dark:bg-white/[0.04]">
+            <FileText className="mx-auto size-8 text-slate-400/50" />
+            <p className="mt-4 text-sm font-medium text-slate-900 dark:text-white">
+              {emptyLabel}
+            </p>
+            <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
+              {emptyDescription}
+            </p>
+          </div>
+        )}
+      </div>
     </section>
   );
 }
@@ -639,11 +641,13 @@ function WorkspaceReadyView({ user, slug }: { user: CurrentUser; slug: string })
   const [sort, setSort] = useState<CampaignSort>("default");
   const [previewCampaignId, setPreviewCampaignId] = useState<string | null>(null);
   const workspaceId = useMemo(() => resolveWorkspaceId(user), [user]);
+
   const { data: serverCampaigns = [], isLoading: isCampaignsLoading } =
     useListWorkspaceCampaignsQuery(
       { workspaceId: workspaceId ?? "" },
       { skip: !workspaceId },
     );
+
   const [publishCampaign, { isLoading: isPublishingCampaign }] =
     usePublishCampaignMutation();
 
@@ -655,6 +659,7 @@ function WorkspaceReadyView({ user, slug }: { user: CurrentUser; slug: string })
     () => serverCampaigns.map(fromCampaignRecordToWorkspaceCampaign),
     [serverCampaigns],
   );
+
   const brands = useMemo(
     () => buildBrandsFromCampaigns(experience.brands, mappedServerCampaigns),
     [experience.brands, mappedServerCampaigns],
@@ -748,14 +753,16 @@ function WorkspaceReadyView({ user, slug }: { user: CurrentUser; slug: string })
   }
 
   return (
-    <main className="app-shell min-h-screen bg-slate-50/50 dark:bg-transparent">
+    <main className="app-shell  bg-slate-50/50 dark:bg-transparent">
       <div className="app-shell-overlay" />
       <div className="app-shell-grid" />
 
-      <div className="relative mx-auto flex w-full max-w-[1480px] gap-6 px-4 pb-14 pt-6 sm:px-6 lg:px-8">
+      {/* Main Layout - Full height, no outer scroll */}
+      <div className="relative mx-auto flex h-[calc(100vh-6rem)] w-full max-w-[1480px] gap-6 px-4 pt-6 sm:px-6 lg:px-8 overflow-hidden">
+
         {/* Sidebar */}
         <aside className="hidden w-72 shrink-0 xl:block">
-          <div className="sticky top-24 flex flex-col gap-4">
+          <div className="sticky top-24 flex flex-col gap-4 h-[calc(100vh-6rem)] overflow-hidden">
             {/* Section 1: Agency info */}
             <section className="rounded-[1.75rem] border border-slate-200/70 bg-white/84 p-5 shadow-sm backdrop-blur-xl dark:border-white/10 dark:bg-white/[0.04]">
               <div className="flex items-center gap-3">
@@ -779,13 +786,13 @@ function WorkspaceReadyView({ user, slug }: { user: CurrentUser; slug: string })
             </section>
 
             {/* Section 2: Brands */}
-            <section className="max-h-[calc(100vh-260px)] overflow-y-auto rounded-[1.75rem] border border-slate-200/70 bg-white/84 shadow-sm backdrop-blur-xl dark:border-white/10 dark:bg-white/[0.04] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+            <section className="flex-1 overflow-hidden rounded-[1.75rem] border border-slate-200/70 bg-white/84 shadow-sm backdrop-blur-xl dark:border-white/10 dark:bg-white/[0.04]">
               <div className="px-4 pb-2 pt-4">
                 <p className="text-[0.68rem] font-semibold uppercase tracking-[0.16em] text-slate-500">
                   Brands
                 </p>
               </div>
-              <div className="px-3 pb-4">
+              <div className="px-3 pb-4 overflow-auto h-full [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
                 <div className="space-y-2">
                   {brands.map((brand) => {
                     const brandCampaignCount = campaigns.filter(
@@ -845,7 +852,8 @@ function WorkspaceReadyView({ user, slug }: { user: CurrentUser; slug: string })
           </div>
         </aside>
 
-        <div className="min-w-0 flex-1 space-y-6">
+        {/* Main Content Area */}
+        <div className="flex min-w-0 flex-1 flex-col overflow-hidden">
           {/* Mobile header */}
           <section className="xl:hidden rounded-[1.7rem] border border-slate-200/70 bg-white/84 p-4 shadow-sm backdrop-blur-xl dark:border-white/10 dark:bg-white/[0.04]">
             <div className="flex items-center justify-between gap-3">
@@ -885,8 +893,8 @@ function WorkspaceReadyView({ user, slug }: { user: CurrentUser; slug: string })
             )}
           </section>
 
-          {/* Workspace action bar */}
-          <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+          {/* Workspace Action Bar */}
+          <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between py-6">
             <div>
               <h1 className="font-heading text-3xl font-semibold tracking-[-0.04em] text-slate-950 dark:text-white">
                 {campaignSectionTitle}
@@ -918,7 +926,7 @@ function WorkspaceReadyView({ user, slug }: { user: CurrentUser; slug: string })
             </div>
           </div>
 
-          {/* Campaign board */}
+          {/* Campaign Board - Now properly scrollable */}
           <CampaignBoard
             campaigns={visibleCampaigns}
             filter={filter}
