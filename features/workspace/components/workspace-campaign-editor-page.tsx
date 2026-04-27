@@ -1,7 +1,7 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { ArrowLeft, ImagePlus, Lock, Rocket, Sparkles, Users, Globe } from "lucide-react";
+import { ArrowLeft, ImagePlus, Lock, Rocket, Sparkles, Loader2 } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -31,6 +31,7 @@ import {
 } from "@/features/auth/utils";
 import {
   buildWorkspaceCampaignFromForm,
+  clearWorkspaceCampaignDraft,
   mergeWorkspaceCampaigns,
   readStoredWorkspaceCampaigns,
   upsertWorkspaceCampaign,
@@ -47,16 +48,35 @@ import {
   buildWorkspaceExperience,
   type WorkspaceCampaignRecord,
 } from "@/features/workspace/data";
+import {
+  toCreateCampaignPayload,
+  fromCampaignToFormValues,
+} from "@/features/workspace/campaign-api-mappers";
+import {
+  useCreateCampaignMutation,
+  useUpdateCampaignMutation,
+  useGetCampaignQuery,
+  usePublishCampaignMutation,
+} from "@/redux/features/campaigns/campaignApi";
 import { cn } from "@/lib/utils";
+
+// ── Role constants ──────────────────────────────────────────────────────────
+const CAMPAIGN_WRITE_WORKSPACE_ROLES = ["OWNER", "ADMIN", "MANAGER"] as const;
 
 type EditorState =
   | { status: "loading" }
   | { status: "redirecting" }
   | { status: "unauthenticated" }
   | { status: "creator-blocked" }
+  | { status: "insufficient-permissions"; workspaceRole: string }
   | { status: "wrong-workspace"; expectedHref: string; workspaceName: string }
   | { status: "error"; message: string }
   | { status: "ready"; session: AuthSession; user: CurrentUser };
+
+type SubmitFeedback =
+  | { type: "error"; message: string }
+  | { type: "success"; message: string }
+  | null;
 
 function EditorStatePage({
   eyebrow,
@@ -126,7 +146,7 @@ function buildCampaignFormDefaults({
     donts: campaign?.donts ?? ["Avoid featuring competing brands."],
     campaignBudget: campaign?.campaignBudget ?? "",
     matchScore: campaign?.matchScore ?? 80,
-    applicationWindow: campaign?.applicationWindow ?? "Responses open this week",
+    applicationWindow: campaign?.applicationWindow ?? "3 days",
     visibility: campaign?.visibility ?? "Open call",
     tone: campaign?.tone ?? "cyan",
   };
@@ -151,9 +171,25 @@ export function WorkspaceCampaignEditorPage({
 }) {
   const router = useRouter();
   const [state, setState] = useState<EditorState>({ status: "loading" });
-  const [submissionError, setSubmissionError] = useState<string | null>(null);
+  const [submitFeedback, setSubmitFeedback] = useState<SubmitFeedback>(null);
   const [submitMode, setSubmitMode] = useState<"Draft" | "Live">("Draft");
+  const [isDirtyGuardActive, setIsDirtyGuardActive] = useState(false);
 
+  // ── RTK Query mutations ────────────────────────────────────────────────────
+  const [createCampaign, { isLoading: isCreating }] = useCreateCampaignMutation();
+  const [updateCampaign, { isLoading: isUpdating }] = useUpdateCampaignMutation();
+  const [publishCampaign, { isLoading: isPublishing }] = usePublishCampaignMutation();
+
+  // ── Edit mode: fetch campaign from server ──────────────────────────────────
+  const { data: serverCampaign, isLoading: isFetchingCampaign } = useGetCampaignQuery(
+    campaignId ?? "",
+    { skip: !campaignId },
+  );
+
+  const isSubmitting = isCreating || isUpdating || isPublishing;
+  const isEditing = Boolean(campaignId);
+
+  // ── Bootstrap auth + role check ────────────────────────────────────────────
   useEffect(() => {
     let active = true;
 
@@ -191,6 +227,15 @@ export function WorkspaceCampaignEditorPage({
           return;
         }
 
+        // ── Phase 6: workspace-role check ───────────────────────────────────
+        const workspaceRole = resolveWorkspaceRole(resolved.user);
+        if (!CAMPAIGN_WRITE_WORKSPACE_ROLES.includes(workspaceRole as typeof CAMPAIGN_WRITE_WORKSPACE_ROLES[number])) {
+          if (active) {
+            setState({ status: "insufficient-permissions", workspaceRole });
+          }
+          return;
+        }
+
         if (active) {
           setState({ status: "ready", session: resolved.session, user: resolved.user });
         }
@@ -216,9 +261,9 @@ export function WorkspaceCampaignEditorPage({
     [state],
   );
 
-  const existingCampaign = useMemo(() => {
+  // Draft from localStorage (fallback when server data hasn't loaded yet)
+  const localDraftCampaign = useMemo(() => {
     if (!experience || !campaignId) return undefined;
-
     const merged = mergeWorkspaceCampaigns(
       experience.baseCampaigns,
       readStoredWorkspaceCampaigns(slug),
@@ -228,22 +273,85 @@ export function WorkspaceCampaignEditorPage({
 
   const form = useForm<WorkspaceCampaignFormValues>({
     resolver: zodResolver(workspaceCampaignFormSchema as never),
-    defaultValues: buildCampaignFormDefaults({ campaign: existingCampaign, brandId: initialBrandId }),
+    defaultValues: buildCampaignFormDefaults({
+      campaign: localDraftCampaign,
+      brandId: initialBrandId,
+    }),
   });
 
+  // ── Phase 5: pre-populate form from server in edit mode ───────────────────
   useEffect(() => {
-    form.reset(buildCampaignFormDefaults({ campaign: existingCampaign, brandId: initialBrandId }));
-  }, [existingCampaign, form, initialBrandId]);
+    if (serverCampaign && campaignId) {
+      const brandId =
+        initialBrandId ??
+        serverCampaign.brandProfile?.id ??
+        form.getValues("brandId");
+      const formValues = fromCampaignToFormValues(serverCampaign, brandId);
+      form.reset({ ...buildCampaignFormDefaults({}), ...formValues });
+    }
+  }, [serverCampaign, campaignId, initialBrandId, form]);
 
+  // Fall back to local draft reset when no server campaign yet
   useEffect(() => {
-    if (!experience || existingCampaign) return;
+    if (!serverCampaign) {
+      form.reset(
+        buildCampaignFormDefaults({ campaign: localDraftCampaign, brandId: initialBrandId }),
+      );
+    }
+  }, [localDraftCampaign, serverCampaign, form, initialBrandId]);
+
+  // Auto-set brandId when only one brand available
+  useEffect(() => {
+    if (!experience || localDraftCampaign || serverCampaign) return;
     if (!form.getValues("brandId") && experience.brands.length === 1) {
       form.setValue("brandId", experience.brands[0].id, {
         shouldDirty: false,
         shouldValidate: true,
       });
     }
-  }, [existingCampaign, experience, form]);
+  }, [localDraftCampaign, serverCampaign, experience, form]);
+
+  // ── Phase 7: dirty-state beforeunload guard ────────────────────────────────
+  useEffect(() => {
+    const handler = (e: BeforeUnloadEvent) => {
+      if (isDirtyGuardActive && form.formState.isDirty) {
+        e.preventDefault();
+        e.returnValue = "";
+      }
+    };
+    window.addEventListener("beforeunload", handler);
+    return () => window.removeEventListener("beforeunload", handler);
+  }, [isDirtyGuardActive, form.formState.isDirty]);
+
+  // Activate dirty guard after first user interaction
+  useEffect(() => {
+    if (form.formState.isDirty && !isDirtyGuardActive) {
+      setIsDirtyGuardActive(true);
+    }
+  }, [form.formState.isDirty, isDirtyGuardActive]);
+
+  // ── Phase 7: auto-save draft to localStorage every 30s ────────────────────
+  useEffect(() => {
+    if (!experience || !form.formState.isDirty) return;
+
+    const interval = setInterval(() => {
+      const values = form.getValues();
+      const brandName =
+        experience.brands.find((b) => b.id === values.brandId)?.name ?? "Brand";
+      const draftId = buildCampaignIdentifier(values);
+      const draft = buildWorkspaceCampaignFromForm(
+        values,
+        brandName,
+        draftId,
+        "Draft",
+        "Auto-saved",
+      );
+      upsertWorkspaceCampaign(slug, draft);
+    }, 30_000);
+
+    return () => clearInterval(interval);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [experience, slug, form.formState.isDirty]);
 
   const includeFreeProduct = useWatch({ control: form.control, name: "includeFreeProduct" });
   const selectedBrandId = useWatch({ control: form.control, name: "brandId" });
@@ -251,11 +359,23 @@ export function WorkspaceCampaignEditorPage({
   const watchedAgeMin = useWatch({ control: form.control, name: "ageMin" });
   const watchedAgeMax = useWatch({ control: form.control, name: "ageMax" });
   const watchedLocation = useWatch({ control: form.control, name: "influencerLocation" });
-  const watchedTone = useWatch({ control: form.control, name: "tone" }) as "cyan" | "amber" | "emerald" | "violet" | "rose" | undefined;
+  const watchedTone = useWatch({ control: form.control, name: "tone" }) as
+    | "cyan" | "amber" | "emerald" | "violet" | "rose"
+    | undefined;
   const isPremium = Boolean(experience?.canManageMultipleBrands);
 
   const selectedBrand = experience?.brands.find((brand) => brand.id === selectedBrandId);
-  const isEditing = Boolean(campaignId);
+
+  function buildCampaignIdentifier(values: WorkspaceCampaignFormValues) {
+    if (campaignId) return campaignId;
+    return `${values.brandId}-${values.campaignName
+      .toLowerCase()
+      .trim()
+      .replace(/[^a-z0-9\s-]/g, "")
+      .replace(/\s+/g, "-")
+      .replace(/-+/g, "-")
+      .slice(0, 40)}`;
+  }
 
   async function handleImageUpload(file?: File | null) {
     if (!file) return;
@@ -269,43 +389,69 @@ export function WorkspaceCampaignEditorPage({
     reader.readAsDataURL(file);
   }
 
-  function buildCampaignIdentifier(values: WorkspaceCampaignFormValues) {
-    if (existingCampaign) return existingCampaign.id;
-    return `${values.brandId}-${values.campaignName
-      .toLowerCase()
-      .trim()
-      .replace(/[^a-z0-9\s-]/g, "")
-      .replace(/\s+/g, "-")
-      .replace(/-+/g, "-")
-      .slice(0, 40)}`;
-  }
-
+  // ── Phase 5: main submit handler ──────────────────────────────────────────
   async function onSubmit(values: WorkspaceCampaignFormValues) {
-    setSubmissionError(null);
+    setSubmitFeedback(null);
+
     try {
-      const brandName =
-        experience?.brands.find((brand) => brand.id === values.brandId)?.name ??
-        selectedBrand?.name ??
-        "Brand";
+      const payload = toCreateCampaignPayload(values);
 
-      const nextCampaign = buildWorkspaceCampaignFromForm(
-        values,
-        brandName,
-        buildCampaignIdentifier(values),
-        submitMode,
-        submitMode === "Live" ? "Went live just now" : "Saved as draft just now",
-      );
+      if (isEditing && campaignId) {
+        // Update existing campaign
+        await updateCampaign({ id: campaignId, body: payload }).unwrap();
 
-      upsertWorkspaceCampaign(slug, nextCampaign);
-      router.push(`/workspace/${slug}?brandId=${values.brandId}`);
+        // If launching live, also publish
+        if (submitMode === "Live") {
+          await publishCampaign(campaignId).unwrap();
+        }
+
+        clearWorkspaceCampaignDraft(slug, campaignId);
+        setSubmitFeedback({
+          type: "success",
+          message:
+            submitMode === "Live"
+              ? "Campaign updated and published. Creators can now apply."
+              : "Campaign saved as draft.",
+        });
+      } else {
+        // Create new campaign
+        const created = await createCampaign(payload).unwrap();
+
+        // If launching live, also publish
+        if (submitMode === "Live") {
+          await publishCampaign(created.id).unwrap();
+        }
+
+        // Keep a local copy for instant UI
+        const brandName =
+          experience?.brands.find((b) => b.id === values.brandId)?.name ?? "Brand";
+        const localRecord = buildWorkspaceCampaignFromForm(
+          values,
+          brandName,
+          created.id,
+          submitMode,
+          submitMode === "Live" ? "Went live just now" : "Saved as draft just now",
+        );
+        upsertWorkspaceCampaign(slug, localRecord);
+
+        setIsDirtyGuardActive(false);
+        router.push(`/workspace/${slug}?brandId=${values.brandId}`);
+        return;
+      }
+
+      setIsDirtyGuardActive(false);
     } catch (error) {
-      setSubmissionError(
-        error instanceof Error ? error.message : "We could not save this campaign right now.",
-      );
+      const message =
+        error instanceof Error
+          ? error.message
+          : (error as { data?: { message?: string } })?.data?.message ??
+            "We could not save this campaign right now.";
+      setSubmitFeedback({ type: "error", message });
     }
   }
 
-  if (state.status === "loading") {
+  // ── Early-exit render states ───────────────────────────────────────────────
+  if (state.status === "loading" || (isEditing && isFetchingCampaign && !localDraftCampaign)) {
     return (
       <EditorStatePage
         eyebrow="Campaign editor"
@@ -357,6 +503,22 @@ export function WorkspaceCampaignEditorPage({
     );
   }
 
+  // ── Phase 6: insufficient workspace role ───────────────────────────────────
+  if (state.status === "insufficient-permissions") {
+    return (
+      <EditorStatePage
+        eyebrow="Campaign editor"
+        title="Your workspace role cannot create or edit campaigns."
+        description={`You have the ${state.workspaceRole} role in this workspace. Campaign creation requires Owner, Admin, or Manager access.`}
+        actions={
+          <Button asChild className="rounded-full bg-white text-slate-950 hover:bg-cyan-50">
+            <Link href={`/workspace/${slug}`}>Back to workspace</Link>
+          </Button>
+        }
+      />
+    );
+  }
+
   if (state.status === "wrong-workspace") {
     return (
       <EditorStatePage
@@ -390,7 +552,7 @@ export function WorkspaceCampaignEditorPage({
     );
   }
 
-  if (isEditing && !existingCampaign) {
+  if (isEditing && !serverCampaign && !localDraftCampaign && !isFetchingCampaign) {
     return (
       <EditorStatePage
         eyebrow="Campaign editor"
@@ -482,12 +644,23 @@ export function WorkspaceCampaignEditorPage({
               </p>
             </div>
 
-            {submissionError ? (
+            {/* ── Phase 7: feedback notices ── */}
+            {submitFeedback?.type === "error" ? (
               <div className="mb-5">
                 <FormNotice
                   tone="error"
                   title="We could not save this campaign"
-                  description={submissionError}
+                  description={submitFeedback.message}
+                />
+              </div>
+            ) : null}
+
+            {submitFeedback?.type === "success" ? (
+              <div className="mb-5">
+                <FormNotice
+                  tone="success"
+                  title="Campaign saved"
+                  description={submitFeedback.message}
                 />
               </div>
             ) : null}
@@ -778,6 +951,35 @@ export function WorkspaceCampaignEditorPage({
                           </AuthSelect>
                         </Field>
 
+                        {/* Visibility */}
+                        <Field
+                          label="Visibility"
+                          error={form.formState.errors.visibility?.message}
+                        >
+                          <Controller
+                            control={form.control}
+                            name="visibility"
+                            render={({ field }) => (
+                              <SegmentedControl
+                                value={field.value}
+                                onChange={field.onChange}
+                                options={[
+                                  {
+                                    value: "Open call",
+                                    label: "Open call",
+                                    description: "Visible to all creators.",
+                                  },
+                                  {
+                                    value: "Premium targeted",
+                                    label: "Targeted",
+                                    description: "Invite-only via matching.",
+                                  },
+                                ]}
+                              />
+                            )}
+                          />
+                        </Field>
+
                         {/* Age range slider */}
                         <div className="space-y-2.5">
                           <div className="flex items-center justify-between gap-3">
@@ -880,35 +1082,6 @@ export function WorkspaceCampaignEditorPage({
                         error={Boolean(form.formState.errors.youtubeReviewSeconds)}
                       />
                     </Field>
-                    <div className="space-y-2.5">
-                      <span className="text-sm font-semibold text-slate-900">Card colour</span>
-                      <div className="flex flex-wrap gap-2 pt-0.5">
-                        {([
-                          { value: "cyan", bg: "bg-cyan-400", ring: "ring-cyan-400", label: "Cyan" },
-                          { value: "amber", bg: "bg-amber-400", ring: "ring-amber-400", label: "Amber" },
-                          { value: "emerald", bg: "bg-emerald-400", ring: "ring-emerald-400", label: "Emerald" },
-                          { value: "violet", bg: "bg-violet-400", ring: "ring-violet-400", label: "Violet" },
-                          { value: "rose", bg: "bg-rose-400", ring: "ring-rose-400", label: "Rose" },
-                        ] as const).map((tone) => {
-                          const isSelected = form.watch("tone") === tone.value;
-                          return (
-                            <button
-                              key={tone.value}
-                              type="button"
-                              title={tone.label}
-                              onClick={() => form.setValue("tone", tone.value, { shouldDirty: true })}
-                              className={cn(
-                                "flex size-8 items-center justify-center rounded-full border-2 transition-all duration-150",
-                                tone.bg,
-                                isSelected
-                                  ? `border-white ring-2 ${tone.ring} shadow-md scale-110`
-                                  : "border-transparent opacity-70 hover:opacity-100 hover:scale-105",
-                              )}
-                            />
-                          );
-                        })}
-                      </div>
-                    </div>
                   </div>
                 </FormSection>
               </section>
@@ -917,88 +1090,80 @@ export function WorkspaceCampaignEditorPage({
               <section id="free-product">
                 <FormSection
                   title="Free product"
-                  description="If the campaign includes a seeded product, add the image, product name, and description here."
+                  description="Attach a product seeding offer to this campaign brief."
                   tone={watchedTone}
                 >
-                  <Controller
-                    control={form.control}
-                    name="includeFreeProduct"
-                    render={({ field }) => (
-                      <CheckboxCard
-                        checked={field.value}
-                        onCheckedChange={field.onChange}
-                        title="Add free product"
-                        description="Enable this when creators will receive a product and you want the card and details page to show it."
-                      />
-                    )}
-                  />
+                  <Field label="Include a free product" error={undefined}>
+                    <Controller
+                      control={form.control}
+                      name="includeFreeProduct"
+                      render={({ field }) => (
+                        <CheckboxCard
+                          checked={field.value}
+                          onCheckedChange={field.onChange}
+                          title="Include a seeded product with this campaign"
+                          description="Creators receive this product as part of the collaboration."
+                        />
+                      )}
+                    />
+                  </Field>
 
                   {includeFreeProduct ? (
                     <div className="mt-5 space-y-5">
-                      <div className="grid gap-5 lg:grid-cols-[0.92fr_1.08fr]">
-                        <div className="rounded-[1.6rem] border border-dashed border-slate-300/80 bg-slate-100/90 p-5 dark:border-white/10 dark:bg-slate-950/30">
-                          <label className="flex cursor-pointer flex-col items-center justify-center gap-3 rounded-[1.4rem] border border-slate-200/70 bg-white/82 px-4 py-8 text-center dark:border-white/10 dark:bg-white/[0.04]">
-                            <ImagePlus className="size-5 text-slate-500 dark:text-slate-300" />
-                            <div>
-                              <p className="text-sm font-medium text-slate-950 dark:text-white">
-                                Upload product image
-                              </p>
-                              <p className="mt-1 text-sm text-slate-600 dark:text-slate-300">
-                                JPG, PNG, or WebP image for the campaign card and detail page.
-                              </p>
-                            </div>
-                            <input
-                              type="file"
-                              accept="image/*"
-                              className="hidden"
-                              onChange={(event) => {
-                                void handleImageUpload(event.target.files?.[0]);
-                              }}
-                            />
-                          </label>
-
+                      {/* Product image upload */}
+                      <Field
+                        label="Product image"
+                        error={form.formState.errors.freeProductImageUrl?.message}
+                      >
+                        <label className="flex cursor-pointer flex-col items-center justify-center gap-3 rounded-[1.5rem] border-2 border-dashed border-slate-200 bg-slate-50/60 p-8 transition hover:border-slate-300 hover:bg-slate-50 dark:border-white/10 dark:bg-white/[0.02]">
                           {productImageUrl ? (
-                            <div className="mt-4 overflow-hidden rounded-[1.5rem] border border-slate-200/70 dark:border-white/10">
+                            <div className="relative size-24 overflow-hidden rounded-2xl">
                               <Image
                                 src={productImageUrl}
-                                alt="Product preview"
-                                width={800}
-                                height={640}
-                                className="h-56 w-full object-cover"
+                                alt="Product"
+                                fill
+                                className="object-cover"
                               />
                             </div>
-                          ) : null}
+                          ) : (
+                            <div className="flex size-12 items-center justify-center rounded-2xl border border-slate-200 bg-white shadow-sm">
+                              <ImagePlus className="size-5 text-slate-400" />
+                            </div>
+                          )}
+                          <p className="text-sm text-slate-500">
+                            {productImageUrl ? "Click to replace" : "Click to upload product image"}
+                          </p>
+                          <input
+                            type="file"
+                            accept="image/*"
+                            className="sr-only"
+                            onChange={(e) => handleImageUpload(e.target.files?.[0])}
+                          />
+                        </label>
+                      </Field>
 
-                          {form.formState.errors.freeProductImageUrl?.message ? (
-                            <p className="mt-3 text-sm font-medium text-rose-600">
-                              {form.formState.errors.freeProductImageUrl.message}
-                            </p>
-                          ) : null}
-                        </div>
+                      <div className="grid gap-5 sm:grid-cols-2">
+                        <Field
+                          label="Product name"
+                          error={form.formState.errors.freeProductName?.message}
+                        >
+                          <AuthInput
+                            {...form.register("freeProductName")}
+                            placeholder="GlowLab Barrier Serum Kit"
+                            error={Boolean(form.formState.errors.freeProductName)}
+                          />
+                        </Field>
 
-                        <div className="space-y-5">
-                          <Field
-                            label="Product name"
-                            error={form.formState.errors.freeProductName?.message}
-                          >
-                            <AuthInput
-                              {...form.register("freeProductName")}
-                              placeholder="GlowLab Barrier Serum Kit"
-                              error={Boolean(form.formState.errors.freeProductName)}
-                            />
-                          </Field>
-
-                          <Field
-                            label="Product description"
-                            error={form.formState.errors.freeProductDescription?.message}
-                          >
-                            <AuthTextarea
-                              {...form.register("freeProductDescription")}
-                              placeholder="Describe the seeded product and how creators are expected to show or use it in content."
-                              error={Boolean(form.formState.errors.freeProductDescription)}
-                            />
-                          </Field>
-                        </div>
+                        <Field
+                          label="Product description"
+                          error={form.formState.errors.freeProductDescription?.message}
+                        >
+                          <AuthTextarea
+                            {...form.register("freeProductDescription")}
+                            placeholder="Describe the seeded product and how creators are expected to show or use it in content."
+                            error={Boolean(form.formState.errors.freeProductDescription)}
+                          />
+                        </Field>
                       </div>
                     </div>
                   ) : null}
@@ -1055,7 +1220,7 @@ export function WorkspaceCampaignEditorPage({
               </section>
 
               {/* ── Footer actions ── */}
-              <div className="fixed bottom-0 left-1/2 z-50 w-full max-w-[1280px]  -translate-x-1/2 overflow-hidden  px-4 lg:px-8 ">
+              <div className="fixed bottom-0 left-1/2 z-50 w-full max-w-[1280px] -translate-x-1/2 overflow-hidden px-4 lg:px-8">
                 <div className="flex items-center justify-between px-4 py-4 sm:px-6 lg:px-8 rounded-t-[1.5rem] border border-b-0 border-slate-200/80 bg-white/90 shadow-[0_-8px_32px_rgba(15,23,42,0.07)] backdrop-blur-xl dark:border-white/10 dark:bg-slate-950/90">
                   <Button asChild type="button" variant="outline" className="rounded-full">
                     <Link href={`/workspace/${slug}`}>Cancel</Link>
@@ -1067,18 +1232,25 @@ export function WorkspaceCampaignEditorPage({
                       variant="outline"
                       className="rounded-full bg-white/80"
                       onClick={() => setSubmitMode("Draft")}
-                      disabled={form.formState.isSubmitting}
+                      disabled={isSubmitting}
                     >
+                      {isSubmitting && submitMode === "Draft" ? (
+                        <Loader2 className="size-4 animate-spin" />
+                      ) : null}
                       Save draft
                     </Button>
                     <Button
                       type="submit"
                       className="rounded-full bg-slate-950 text-white shadow-lg hover:bg-slate-800 dark:bg-white dark:text-slate-950 dark:hover:bg-slate-100"
                       onClick={() => setSubmitMode("Live")}
-                      disabled={form.formState.isSubmitting}
+                      disabled={isSubmitting}
                     >
-                      <Rocket className="size-4" />
-                      Launch campaign
+                      {isSubmitting && submitMode === "Live" ? (
+                        <Loader2 className="size-4 animate-spin" />
+                      ) : (
+                        <Rocket className="size-4" />
+                      )}
+                      {isEditing ? "Update campaign" : "Launch campaign"}
                     </Button>
                   </div>
                 </div>
@@ -1089,4 +1261,16 @@ export function WorkspaceCampaignEditorPage({
       </div>
     </main>
   );
+}
+
+// ── Helpers ──────────────────────────────────────────────────────────────────
+
+function resolveWorkspaceRole(user: CurrentUser): string {
+  // Workspace owners implicitly have OWNER role
+  const ownedWorkspace = user.ownedWorkspaces?.[0];
+  if (ownedWorkspace) return "OWNER";
+  // For members the workspaceMemberships would need to be present.
+  // Fall back to OWNER for brand/agency system roles that own their workspace.
+  if (user.systemRole === "BRAND" || user.systemRole === "AGENCY") return "OWNER";
+  return "MEMBER";
 }

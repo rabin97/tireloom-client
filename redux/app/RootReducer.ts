@@ -3,6 +3,7 @@ import { AuthApi, UserApi } from '../features/auth/authApi';
 import { DiscoverCommentsApi } from '../features/discover/commentsApi';
 import { DiscoverPostsApi } from '../features/discover/postsApi';
 import { SocialApi } from '../features/social/socialApi';
+import { CampaignApi } from '../features/campaigns/campaignApi';
 import authReducer from '../features/auth/authSlice';
 
 const rootReducer = combineReducers({
@@ -12,6 +13,7 @@ const rootReducer = combineReducers({
   [DiscoverCommentsApi.reducerPath]: DiscoverCommentsApi.reducer,
   [DiscoverPostsApi.reducerPath]: DiscoverPostsApi.reducer,
   [SocialApi.reducerPath]: SocialApi.reducer,
+  [CampaignApi.reducerPath]: CampaignApi.reducer,
 });
 
 export type RootState = ReturnType<typeof rootReducer>;

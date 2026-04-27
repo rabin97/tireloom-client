@@ -75,6 +75,17 @@ export function updateWorkspaceCampaignStatus(
   });
 }
 
+export function clearWorkspaceCampaignDraft(
+  workspaceSlug: string,
+  campaignId: string,
+) {
+  const current = readStoredWorkspaceCampaigns(workspaceSlug);
+  writeStoredWorkspaceCampaigns(
+    workspaceSlug,
+    current.filter((item) => item.id !== campaignId),
+  );
+}
+
 export function buildWorkspaceCampaignFromForm(
   values: WorkspaceCampaignFormValues,
   brandName: string,
