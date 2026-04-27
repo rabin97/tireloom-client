@@ -30,7 +30,6 @@ import {
   creatorCampaignModes,
   type CampaignExperience,
   type CampaignMode,
-  type CampaignStat,
   type CreatorCampaign,
 } from "@/features/campaigns/data";
 import { cn } from "@/lib/utils";
@@ -109,27 +108,6 @@ function CampaignsStatePage({
   );
 }
 
-function StatCard({ stat }: { stat: CampaignStat }) {
-  const Icon = stat.icon;
-
-  return (
-    <article className="rounded-[1.8rem] border border-slate-200/70 bg-white/80 p-5 shadow-[0_18px_48px_rgba(2,6,23,0.12)] backdrop-blur-xl dark:border-white/10 dark:bg-white/[0.04]">
-      <div className="inline-flex rounded-full border border-cyan-300/18 bg-cyan-300/10 p-2 text-cyan-700 dark:text-cyan-50">
-        <Icon className="size-4" />
-      </div>
-      <p className="mt-4 text-[0.72rem] font-semibold uppercase tracking-[0.22em] text-cyan-700/80 dark:text-cyan-100/80">
-        {stat.label}
-      </p>
-      <p className="font-heading mt-3 text-2xl font-semibold tracking-[-0.04em] text-slate-950 dark:text-white">
-        {stat.value}
-      </p>
-      <p className="mt-2 text-sm leading-6 text-slate-600 dark:text-slate-300">
-        {stat.detail}
-      </p>
-    </article>
-  );
-}
-
 function CreatorCampaignCardView({
   card,
   isInterested,
@@ -203,14 +181,6 @@ function CreatorCampaignView({
 
   return (
     <div className="space-y-8 py-6">
-      <section className="grid gap-6 xl:grid-cols-[1.05fr_0.95fr] xl:items-start">
-        <div className="grid gap-4 sm:grid-cols-3 xl:col-span-2">
-          {experience.stats.map((stat) => (
-            <StatCard key={stat.label} stat={stat} />
-          ))}
-        </div>
-      </section>
-
       <section className="space-y-4">
         <div className="flex flex-col gap-4 xl:flex-row xl:items-end xl:justify-between">
           <div className="space-y-2">
