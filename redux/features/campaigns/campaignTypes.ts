@@ -55,6 +55,11 @@ export type CampaignRecord = {
   campaignStartDate?: string | null;
   campaignEndDate?: string | null;
   deliverablesDescription?: string | null;
+  hasProduct?: boolean | null;
+  productName?: string | null;
+  productDescription?: string | null;
+  productImageUrl?: string | null;
+  matchScore?: number | null;
   viewCount: number;
   applicationCount: number;
   brandProfile: CampaignBrandProfile;

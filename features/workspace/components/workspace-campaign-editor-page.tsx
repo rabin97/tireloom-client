@@ -32,7 +32,6 @@ import {
 import {
   buildWorkspaceCampaignFromForm,
   clearWorkspaceCampaignDraft,
-  mergeWorkspaceCampaigns,
   readStoredWorkspaceCampaigns,
   upsertWorkspaceCampaign,
 } from "@/features/workspace/campaign-store";
@@ -75,7 +74,6 @@ type EditorState =
 
 type SubmitFeedback =
   | { type: "error"; message: string }
-  | { type: "success"; message: string }
   | null;
 
 function EditorStatePage({
@@ -263,13 +261,11 @@ export function WorkspaceCampaignEditorPage({
 
   // Draft from localStorage (fallback when server data hasn't loaded yet)
   const localDraftCampaign = useMemo(() => {
-    if (!experience || !campaignId) return undefined;
-    const merged = mergeWorkspaceCampaigns(
-      experience.baseCampaigns,
-      readStoredWorkspaceCampaigns(slug),
+    if (!campaignId) return undefined;
+    return readStoredWorkspaceCampaigns(slug).find(
+      (campaign) => campaign.id === campaignId,
     );
-    return merged.find((campaign) => campaign.id === campaignId);
-  }, [campaignId, experience, slug]);
+  }, [campaignId, slug]);
 
   const form = useForm<WorkspaceCampaignFormValues>({
     resolver: zodResolver(workspaceCampaignFormSchema as never),
@@ -288,8 +284,9 @@ export function WorkspaceCampaignEditorPage({
         form.getValues("brandId");
       const formValues = fromCampaignToFormValues(serverCampaign, brandId);
       form.reset({ ...buildCampaignFormDefaults({}), ...formValues });
+      clearWorkspaceCampaignDraft(slug, campaignId);
     }
-  }, [serverCampaign, campaignId, initialBrandId, form]);
+  }, [serverCampaign, campaignId, initialBrandId, form, slug]);
 
   // Fall back to local draft reset when no server campaign yet
   useEffect(() => {
@@ -406,13 +403,9 @@ export function WorkspaceCampaignEditorPage({
         }
 
         clearWorkspaceCampaignDraft(slug, campaignId);
-        setSubmitFeedback({
-          type: "success",
-          message:
-            submitMode === "Live"
-              ? "Campaign updated and published. Creators can now apply."
-              : "Campaign saved as draft.",
-        });
+        setIsDirtyGuardActive(false);
+        router.push(`/workspace/${slug}?brandId=${values.brandId}`);
+        return;
       } else {
         // Create new campaign
         const created = await createCampaign(payload).unwrap();
@@ -422,24 +415,10 @@ export function WorkspaceCampaignEditorPage({
           await publishCampaign(created.id).unwrap();
         }
 
-        // Keep a local copy for instant UI
-        const brandName =
-          experience?.brands.find((b) => b.id === values.brandId)?.name ?? "Brand";
-        const localRecord = buildWorkspaceCampaignFromForm(
-          values,
-          brandName,
-          created.id,
-          submitMode,
-          submitMode === "Live" ? "Went live just now" : "Saved as draft just now",
-        );
-        upsertWorkspaceCampaign(slug, localRecord);
-
         setIsDirtyGuardActive(false);
         router.push(`/workspace/${slug}?brandId=${values.brandId}`);
         return;
       }
-
-      setIsDirtyGuardActive(false);
     } catch (error) {
       const message =
         error instanceof Error
@@ -650,16 +629,6 @@ export function WorkspaceCampaignEditorPage({
                 <FormNotice
                   tone="error"
                   title="We could not save this campaign"
-                  description={submitFeedback.message}
-                />
-              </div>
-            ) : null}
-
-            {submitFeedback?.type === "success" ? (
-              <div className="mb-5">
-                <FormNotice
-                  tone="success"
-                  title="Campaign saved"
                   description={submitFeedback.message}
                 />
               </div>

@@ -55,11 +55,11 @@ export function mergeWorkspaceCampaigns(
   baseCampaigns: WorkspaceCampaignRecord[],
   storedCampaigns: WorkspaceCampaignRecord[],
 ) {
-  const storedIds = new Set(storedCampaigns.map((campaign) => campaign.id));
+  const baseIds = new Set(baseCampaigns.map((campaign) => campaign.id));
 
   return [
-    ...storedCampaigns,
-    ...baseCampaigns.filter((campaign) => !storedIds.has(campaign.id)),
+    ...storedCampaigns.filter((campaign) => !baseIds.has(campaign.id)),
+    ...baseCampaigns,
   ];
 }
 

@@ -20,15 +20,15 @@ import { resolveCurrentUserSession } from "@/features/auth/client-session";
 import type { AuthSession, CurrentUser } from "@/features/auth/types";
 import {
   getOnboardingHref,
+  getOwnedWorkspace,
   getProductHomeHref,
   getWorkspaceContext,
   hasCompletedOnboarding,
+  slugify,
 } from "@/features/auth/utils";
 
 // Workspace roles that may create, edit, and publish campaigns
 const CAMPAIGN_WRITE_ROLES = ["OWNER", "ADMIN", "MANAGER"] as const;
-// Workspace roles that may only create / edit — not archive another owner's campaign
-const CAMPAIGN_ADMIN_ROLES = ["OWNER", "ADMIN"] as const;
 
 function resolveWorkspaceRole(user: CurrentUser): string {
   if (user.ownedWorkspaces && user.ownedWorkspaces.length > 0) return "OWNER";
@@ -38,12 +38,17 @@ function resolveWorkspaceRole(user: CurrentUser): string {
 import {
   mergeWorkspaceCampaigns,
   readStoredWorkspaceCampaigns,
-  updateWorkspaceCampaignStatus,
 } from "@/features/workspace/campaign-store";
 import {
   buildWorkspaceExperience,
+  type WorkspaceBrand,
   type WorkspaceCampaignRecord,
 } from "@/features/workspace/data";
+import { fromCampaignRecordToWorkspaceCampaign } from "@/features/workspace/campaign-api-mappers";
+import {
+  useListWorkspaceCampaignsQuery,
+  usePublishCampaignMutation,
+} from "@/redux/features/campaigns/campaignApi";
 import { cn } from "@/lib/utils";
 
 type WorkspaceState =
@@ -102,6 +107,41 @@ function getInitials(value: string) {
     .slice(0, 2)
     .map((part) => part.charAt(0).toUpperCase())
     .join("");
+}
+
+function resolveWorkspaceId(user: CurrentUser) {
+  return (
+    user.brandProfile?.workspaceId ||
+    user.agencyProfile?.workspaceId ||
+    getOwnedWorkspace(user, user.systemRole)?.id ||
+    null
+  );
+}
+
+function buildBrandsFromCampaigns(
+  baseBrands: WorkspaceBrand[],
+  campaigns: WorkspaceCampaignRecord[],
+): WorkspaceBrand[] {
+  const seen = new Set(baseBrands.map((brand) => brand.id));
+  const nextBrands = [...baseBrands];
+
+  for (const campaign of campaigns) {
+    if (seen.has(campaign.brandId)) continue;
+
+    const handle = slugify(campaign.brand) || campaign.brandId;
+    nextBrands.push({
+      id: campaign.brandId,
+      name: campaign.brand,
+      handle,
+      category: "Brand",
+      market: "Workspace campaign",
+      summary: "Loaded from the live workspace campaign list.",
+      tone: campaign.tone,
+    });
+    seen.add(campaign.brandId);
+  }
+
+  return nextBrands;
 }
 
 function getDeliverablesSummary(campaign: WorkspaceCampaignRecord) {
@@ -400,14 +440,16 @@ function CampaignDetailPanel({
   campaign,
   onClose,
   slug,
-  onRefresh,
+  onLaunch,
   canWrite,
+  isLaunching,
 }: {
   campaign: WorkspaceCampaignRecord | null;
   onClose: () => void;
   slug: string;
-  onRefresh: () => void;
+  onLaunch: (campaignId: string) => Promise<void>;
   canWrite: boolean;
+  isLaunching: boolean;
 }) {
   if (!campaign) return null;
 
@@ -444,13 +486,13 @@ function CampaignDetailPanel({
             {canWrite && campaign.status === "Draft" ? (
               <Button
                 className="h-8 rounded-full bg-slate-950 px-3 text-xs text-white hover:bg-slate-800 dark:bg-white dark:text-slate-950 dark:hover:bg-slate-200"
-                onClick={() => {
-                  updateWorkspaceCampaignStatus(slug, campaign, "Live");
-                  onRefresh();
+                onClick={async () => {
+                  await onLaunch(campaign.id);
                   onClose();
                 }}
+                disabled={isLaunching}
               >
-                Launch
+                {isLaunching ? "Launching..." : "Launch"}
               </Button>
             ) : null}
           </div>
@@ -593,36 +635,76 @@ function CampaignDetailPanel({
 function WorkspaceReadyView({ user, slug }: { user: CurrentUser; slug: string }) {
   const searchParams = useSearchParams();
   const experience = useMemo(() => buildWorkspaceExperience(user), [user]);
-  const [refreshKey, setRefreshKey] = useState(0);
   const [filter, setFilter] = useState<CampaignFilter>("ALL");
   const [sort, setSort] = useState<CampaignSort>("default");
   const [previewCampaignId, setPreviewCampaignId] = useState<string | null>(null);
+  const workspaceId = useMemo(() => resolveWorkspaceId(user), [user]);
+  const { data: serverCampaigns = [], isLoading: isCampaignsLoading } =
+    useListWorkspaceCampaignsQuery(
+      { workspaceId: workspaceId ?? "" },
+      { skip: !workspaceId },
+    );
+  const [publishCampaign, { isLoading: isPublishingCampaign }] =
+    usePublishCampaignMutation();
 
   // Phase 6: resolve workspace role and derive write capability
   const workspaceRole = resolveWorkspaceRole(user);
   const canWrite = CAMPAIGN_WRITE_ROLES.includes(workspaceRole as typeof CAMPAIGN_WRITE_ROLES[number]);
-  const canAdmin = CAMPAIGN_ADMIN_ROLES.includes(workspaceRole as typeof CAMPAIGN_ADMIN_ROLES[number]);
 
-  const [activeBrandId, setActiveBrandId] = useState<string>(() => {
+  const mappedServerCampaigns = useMemo(
+    () => serverCampaigns.map(fromCampaignRecordToWorkspaceCampaign),
+    [serverCampaigns],
+  );
+  const brands = useMemo(
+    () => buildBrandsFromCampaigns(experience.brands, mappedServerCampaigns),
+    [experience.brands, mappedServerCampaigns],
+  );
+
+  const [selectedBrandId, setSelectedBrandId] = useState<string>(() => {
     const requestedBrand = searchParams.get("brandId");
-    return requestedBrand && experience.brands.some((brand) => brand.id === requestedBrand)
+    return requestedBrand && brands.some((brand) => brand.id === requestedBrand)
       ? requestedBrand
-      : experience.brands[0]?.id ?? "";
+      : brands[0]?.id ?? "";
   });
 
   const campaigns = useMemo(() => {
-    void refreshKey;
     return mergeWorkspaceCampaigns(
-      experience.baseCampaigns,
+      mappedServerCampaigns,
       readStoredWorkspaceCampaigns(slug),
     );
-  }, [experience.baseCampaigns, slug, refreshKey]);
+  }, [mappedServerCampaigns, slug]);
 
   const isAgency = experience.canManageMultipleBrands;
+  const requestedBrandId = searchParams.get("brandId");
+  const activeBrandId = useMemo(() => {
+    if (
+      selectedBrandId &&
+      brands.some((brand) => brand.id === selectedBrandId) &&
+      (mappedServerCampaigns.length === 0 ||
+        mappedServerCampaigns.some((campaign) => campaign.brandId === selectedBrandId))
+    ) {
+      return selectedBrandId;
+    }
+
+    if (
+      requestedBrandId &&
+      brands.some((brand) => brand.id === requestedBrandId) &&
+      (mappedServerCampaigns.length === 0 ||
+        mappedServerCampaigns.some((campaign) => campaign.brandId === requestedBrandId))
+    ) {
+      return requestedBrandId;
+    }
+
+    if (mappedServerCampaigns.length > 0) {
+      return mappedServerCampaigns[0].brandId;
+    }
+
+    return brands[0]?.id ?? "";
+  }, [brands, mappedServerCampaigns, requestedBrandId, selectedBrandId]);
 
   const activeBrand =
-    experience.brands.find((brand) => brand.id === activeBrandId) ??
-    experience.brands[0] ??
+    brands.find((brand) => brand.id === activeBrandId) ??
+    brands[0] ??
     null;
 
   const brandCampaigns = useMemo(() => {
@@ -657,8 +739,12 @@ function WorkspaceReadyView({ user, slug }: { user: CurrentUser; slug: string })
     : "Browse richer campaign cards with better summaries, clearer targeting details, and faster scanability for internal review.";
 
   function handleBrandChange(brandId: string) {
-    setActiveBrandId(brandId);
+    setSelectedBrandId(brandId);
     setPreviewCampaignId(null);
+  }
+
+  async function handleLaunch(campaignId: string) {
+    await publishCampaign(campaignId).unwrap();
   }
 
   return (
@@ -694,22 +780,14 @@ function WorkspaceReadyView({ user, slug }: { user: CurrentUser; slug: string })
 
             {/* Section 2: Brands */}
             <section className="max-h-[calc(100vh-260px)] overflow-y-auto rounded-[1.75rem] border border-slate-200/70 bg-white/84 shadow-sm backdrop-blur-xl dark:border-white/10 dark:bg-white/[0.04] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-              <div className="flex items-center justify-between px-4 pb-2 pt-4">
+              <div className="px-4 pb-2 pt-4">
                 <p className="text-[0.68rem] font-semibold uppercase tracking-[0.16em] text-slate-500">
                   Brands
                 </p>
-                {canAdmin ? (
-                  <Button
-                    variant="ghost"
-                    className="h-7 rounded-full border border-slate-200/70 bg-white/80 px-3 text-xs font-semibold text-slate-700 hover:bg-white dark:border-white/10 dark:bg-white/[0.06] dark:text-slate-200 dark:hover:bg-white/[0.1]"
-                  >
-                    + Add brand
-                  </Button>
-                ) : null}
               </div>
               <div className="px-3 pb-4">
                 <div className="space-y-2">
-                  {experience.brands.map((brand) => {
+                  {brands.map((brand) => {
                     const brandCampaignCount = campaigns.filter(
                       (c) => c.brandId === brand.id,
                     ).length;
@@ -785,10 +863,10 @@ function WorkspaceReadyView({ user, slug }: { user: CurrentUser; slug: string })
                 </AvatarFallback>
               </Avatar>
             </div>
-            {experience.brands.length > 1 && (
+            {brands.length > 1 && (
               <div className="mt-3 overflow-x-auto">
                 <div className="flex gap-2 pb-1">
-                  {experience.brands.map((brand) => (
+                  {brands.map((brand) => (
                     <button
                       key={brand.id}
                       onClick={() => handleBrandChange(brand.id)}
@@ -814,7 +892,7 @@ function WorkspaceReadyView({ user, slug }: { user: CurrentUser; slug: string })
                 {campaignSectionTitle}
               </h1>
               <p className="mt-1 text-sm leading-6 text-slate-600 dark:text-slate-300">
-                {campaignSectionDescription}
+                {isCampaignsLoading ? "Loading live campaigns from the workspace..." : campaignSectionDescription}
               </p>
             </div>
             <div className="flex shrink-0 gap-2">
@@ -848,8 +926,12 @@ function WorkspaceReadyView({ user, slug }: { user: CurrentUser; slug: string })
             onFilterChange={setFilter}
             onSortChange={setSort}
             onPreviewCampaign={setPreviewCampaignId}
-            emptyLabel="No campaigns match this filter"
-            emptyDescription="Try a different filter or create a new campaign for this brand."
+            emptyLabel={isCampaignsLoading ? "Loading campaigns..." : "No campaigns match this filter"}
+            emptyDescription={
+              isCampaignsLoading
+                ? "We are pulling the latest campaigns from the server."
+                : "Try a different filter or create a new campaign for this brand."
+            }
           />
         </div>
       </div>
@@ -858,8 +940,9 @@ function WorkspaceReadyView({ user, slug }: { user: CurrentUser; slug: string })
         campaign={previewCampaign}
         slug={slug}
         onClose={() => setPreviewCampaignId(null)}
-        onRefresh={() => setRefreshKey((value) => value + 1)}
+        onLaunch={handleLaunch}
         canWrite={canWrite}
+        isLaunching={isPublishingCampaign}
       />
     </main>
   );

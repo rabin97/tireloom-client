@@ -5,7 +5,9 @@ import type {
   CampaignType,
   CreateCampaignPayload,
 } from "@/redux/features/campaigns/campaignTypes";
+import type { CampaignTone } from "@/features/campaigns/data";
 import type { WorkspaceCampaignFormValues } from "./campaign-form-schema";
+import type { WorkspaceCampaignRecord } from "./data";
 
 // ── Form → API payload ──────────────────────────────────────────────────────
 
@@ -40,12 +42,23 @@ export function toCreateCampaignPayload(
       dos: values.dos,
       donts: values.donts,
       contentType: values.contentType,
+      productName: values.includeFreeProduct
+        ? values.freeProductName?.trim() || undefined
+        : undefined,
+      productDescription: values.includeFreeProduct
+        ? values.freeProductDescription?.trim() || undefined
+        : undefined,
+      productImageUrl: values.includeFreeProduct
+        ? values.freeProductImageUrl?.trim() || undefined
+        : undefined,
     }),
     matchScore: values.matchScore,
   };
 }
 
 // ── API response → Form defaults (edit mode pre-population) ─────────────────
+
+const tonePalette: CampaignTone[] = ["cyan", "amber", "emerald", "violet", "rose"];
 
 export function fromCampaignToFormValues(
   campaign: CampaignRecord,
@@ -54,6 +67,11 @@ export function fromCampaignToFormValues(
   const deliverables = parseDeliverablesDescription(
     campaign.deliverablesDescription,
   );
+  const productName = campaign.productName ?? deliverables.productName ?? "";
+  const productDescription =
+    campaign.productDescription ?? deliverables.productDescription ?? "";
+  const productImageUrl =
+    campaign.productImageUrl ?? deliverables.productImageUrl ?? "";
 
   return {
     brandId: brandId ?? "",
@@ -88,14 +106,83 @@ export function fromCampaignToFormValues(
     applicationWindow: campaign.applicationDeadline
       ? daysUntil(campaign.applicationDeadline)
       : "3 days",
-    tone: "cyan" as const,
-    matchScore: 80,
+    tone: pickTone(campaign.brandProfile?.id ?? campaign.id),
+    matchScore: campaign.matchScore ?? 80,
     includeFreeProduct: Boolean(
-      deliverables.productName || deliverables.productDescription,
+      campaign.hasProduct ||
+      productName ||
+      productDescription ||
+      productImageUrl,
     ),
-    freeProductName: deliverables.productName ?? "",
-    freeProductDescription: deliverables.productDescription ?? "",
-    freeProductImageUrl: deliverables.productImageUrl ?? "",
+    freeProductName: productName,
+    freeProductDescription: productDescription,
+    freeProductImageUrl: productImageUrl,
+  };
+}
+
+export function fromCampaignRecordToWorkspaceCampaign(
+  campaign: CampaignRecord,
+): WorkspaceCampaignRecord {
+  const deliverables = parseDeliverablesDescription(campaign.deliverablesDescription);
+  const tone = pickTone(campaign.brandProfile?.id ?? campaign.id);
+  const brandName = campaign.brandProfile?.companyName?.trim() || "Brand";
+  const freeProductName = campaign.productName ?? deliverables.productName ?? "";
+  const freeProductDescription =
+    campaign.productDescription ?? deliverables.productDescription ?? "";
+  const freeProductImageUrl =
+    campaign.productImageUrl ?? deliverables.productImageUrl ?? "";
+
+  return {
+    id: campaign.id,
+    brand: brandName,
+    brandId: campaign.brandProfile?.id ?? brandName,
+    campaignName: campaign.title,
+    influencerLocation: formatTargetCountries(campaign.targetCountries),
+    campaignType: mapCampaignTypeFromApi(campaign.type),
+    contentType:
+      deliverables.contentType === "Posting only"
+        ? "Posting only"
+        : "Creation + posting",
+    deliverables: {
+      reels: campaign.numberOfReels ?? 0,
+      stories: campaign.numberOfStories ?? 0,
+      posts: campaign.numberOfPosts ?? 0,
+      youtubeReviewSeconds: campaign.numberOfVideos ? campaign.numberOfVideos * 60 : 0,
+    },
+    influencerCount: campaign.maxCreators ?? 1,
+    minFollowers: campaign.minFollowers ? Number(campaign.minFollowers) : undefined,
+    freeProduct:
+      campaign.hasProduct || freeProductName || freeProductDescription || freeProductImageUrl
+        ? {
+            imageUrl: freeProductImageUrl || "/discover/product-demo.svg",
+            name: freeProductName || `${brandName} product kit`,
+            description:
+              freeProductDescription || "Product details are attached to this campaign.",
+          }
+        : undefined,
+    niche:
+      campaign.requiredNiches.length > 0
+        ? mapNicheFromApi(campaign.requiredNiches[0])
+        : undefined,
+    campaignNote:
+      campaign.description?.trim() || "Campaign brief details will be added soon.",
+    gender: mapGenderFromApi(campaign.targetGenders),
+    ageGroup: {
+      min: mapAgeGroupToMin(campaign.targetAgeGroups),
+      max: mapAgeGroupToMax(campaign.targetAgeGroups),
+    },
+    dos: deliverables.dos ?? ["Share the content preview before upload."],
+    donts: deliverables.donts ?? ["Avoid featuring competing brands."],
+    campaignBudget: formatBudget(campaign.budgetMin, campaign.budgetMax, campaign.currency),
+    matchScore: campaign.matchScore ?? 80,
+    visibility: campaign.isPublic ? "Open call" : "Premium targeted",
+    applicationWindow: formatApplicationWindow(campaign.applicationDeadline),
+    modes: campaign.isPublic
+      ? ["FOR_YOU", "OPEN_CALLS"]
+      : ["FOR_YOU", "PREMIUM_TARGETED"],
+    tone,
+    status: mapWorkspaceCampaignStatus(campaign.status),
+    updatedAt: formatUpdatedAt(campaign.updatedAt),
   };
 }
 
@@ -205,6 +292,74 @@ function daysUntil(isoDate: string): string {
   );
   const days = Math.max(1, diff);
   return `${days} days`;
+}
+
+function mapCampaignTypeFromApi(type: CampaignType): "Paid" | "Barter" {
+  return type === "AFFILIATE" ? "Barter" : "Paid";
+}
+
+function mapWorkspaceCampaignStatus(
+  status: CampaignRecord["status"],
+): WorkspaceCampaignRecord["status"] {
+  return status === "DRAFT" ? "Draft" : "Live";
+}
+
+function formatTargetCountries(targetCountries: string[]): string | undefined {
+  if (!targetCountries || targetCountries.length === 0) return undefined;
+  return targetCountries.join(", ");
+}
+
+function formatBudget(
+  min?: number | null,
+  max?: number | null,
+  currency = "INR",
+): string | undefined {
+  if (min == null && max == null) return undefined;
+
+  const formatter = new Intl.NumberFormat("en-IN", {
+    maximumFractionDigits: 0,
+  });
+
+  if (min != null && max != null) {
+    return `${currency} ${formatter.format(min)} - ${formatter.format(max)}`;
+  }
+
+  const value = min ?? max;
+  return value != null ? `${currency} ${formatter.format(value)}` : undefined;
+}
+
+function formatApplicationWindow(applicationDeadline?: string | null): string {
+  if (!applicationDeadline) return "No deadline set";
+  return `Closes in ${daysUntil(applicationDeadline)}`;
+}
+
+function formatUpdatedAt(isoDate: string): string {
+  const date = new Date(isoDate);
+  if (Number.isNaN(date.getTime())) return "Updated recently";
+
+  const diffMs = Date.now() - date.getTime();
+  const diffHours = Math.floor(diffMs / (1000 * 60 * 60));
+
+  if (diffHours < 1) return "Updated just now";
+  if (diffHours < 24) return `Updated ${diffHours}h ago`;
+
+  const diffDays = Math.floor(diffHours / 24);
+  if (diffDays < 7) return `Updated ${diffDays}d ago`;
+
+  return `Updated ${date.toLocaleDateString("en-IN", {
+    day: "numeric",
+    month: "short",
+  })}`;
+}
+
+function pickTone(seed: string): CampaignTone {
+  let hash = 0;
+
+  for (const char of seed) {
+    hash = (hash * 31 + char.charCodeAt(0)) >>> 0;
+  }
+
+  return tonePalette[hash % tonePalette.length];
 }
 
 interface ParsedDeliverables {
