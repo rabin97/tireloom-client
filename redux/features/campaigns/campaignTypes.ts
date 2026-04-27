@@ -24,13 +24,14 @@ export type CampaignType =
   | 'SPEAKING_ENGAGEMENT';
 
 export type CampaignBrandProfile = {
-  id: string;
+  id?: string;
   companyName: string;
   logoUrl?: string | null;
 };
 
 export type CampaignRecord = {
   id: string;
+  brandProfileId?: string;
   title: string;
   slug: string;
   description: string;
@@ -66,6 +67,18 @@ export type CampaignRecord = {
   _count: { applications: number };
   createdAt: string;
   updatedAt: string;
+};
+
+export type PaginatedMeta = {
+  total: number;
+  page: number;
+  limit: number;
+  totalPages: number;
+};
+
+export type PaginatedCampaignResult = {
+  data: CampaignRecord[];
+  meta: PaginatedMeta;
 };
 
 export type CreateCampaignPayload = {

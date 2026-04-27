@@ -26,12 +26,12 @@ import {
   hasCompletedOnboarding,
 } from "@/features/auth/utils";
 import {
-  buildCampaignExperience,
   creatorCampaignModes,
-  type CampaignExperience,
   type CampaignMode,
   type CreatorCampaign,
 } from "@/features/campaigns/data";
+import { fromCampaignRecordToCreatorCampaign } from "@/features/campaigns/campaign-api-mappers";
+import { useSearchCampaignsQuery } from "@/redux/features/campaigns/campaignApi";
 import { cn } from "@/lib/utils";
 
 type CampaignsState =
@@ -40,6 +40,25 @@ type CampaignsState =
   | { status: "unauthenticated" }
   | { status: "error"; message: string }
   | { status: "ready"; session: AuthSession; user: CurrentUser };
+
+function getCampaignFeedErrorMessage(error: unknown) {
+  const status = (error as { status?: number | string } | undefined)?.status;
+
+  if (status === 404) {
+    return "Live campaigns are not available right now. Please try again shortly.";
+  }
+
+  const message = (error as { data?: { message?: string } } | undefined)?.data?.message;
+  if (!message) {
+    return "We could not load live campaigns right now. Please try again.";
+  }
+
+  if (/cannot get\s+\/api\//i.test(message) || /not found/i.test(message)) {
+    return "Live campaigns are not available right now. Please try again shortly.";
+  }
+
+  return message;
+}
 
 function CampaignsStatePage({
   eyebrow,
@@ -157,13 +176,13 @@ function CreatorCampaignCardView({
 }
 
 function CreatorCampaignView({
-  experience,
+  campaigns,
   activeMode,
   interestedIds,
   onModeChange,
   onToggleInterest,
 }: {
-  experience: Extract<CampaignExperience, { kind: "creator" }>;
+  campaigns: CreatorCampaign[];
   activeMode: CampaignMode;
   interestedIds: Set<string>;
   onModeChange: (mode: CampaignMode) => void;
@@ -174,9 +193,8 @@ function CreatorCampaignView({
     creatorCampaignModes[0];
 
   const filteredCampaigns = useMemo(
-    () =>
-      experience.campaigns.filter((card) => card.modes.includes(activeMode)),
-    [activeMode, experience.campaigns],
+    () => campaigns.filter((card) => card.modes.includes(activeMode)),
+    [activeMode, campaigns],
   );
 
   return (
@@ -257,6 +275,18 @@ export function CampaignsPage() {
   const [state, setState] = useState<CampaignsState>({ status: "loading" });
   const [activeMode, setActiveMode] = useState<CampaignMode>("FOR_YOU");
   const [interestedIds, setInterestedIds] = useState<Set<string>>(new Set());
+  const {
+    data: searchResult,
+    isLoading: isCampaignsLoading,
+    error: campaignsError,
+  } = useSearchCampaignsQuery(
+    { page: 1, limit: 24, status: "OPEN" },
+    { skip: state.status !== "ready" },
+  );
+  const campaigns = useMemo(
+    () => (searchResult?.data ?? []).map(fromCampaignRecordToCreatorCampaign),
+    [searchResult],
+  );
 
   useEffect(() => {
     let active = true;
@@ -397,10 +427,34 @@ export function CampaignsPage() {
     );
   }
 
-  const experience = buildCampaignExperience(state.user);
+  if (state.status === "ready" && campaignsError) {
+    const message = getCampaignFeedErrorMessage(campaignsError);
+    return (
+      <CampaignsStatePage
+        eyebrow="Campaign market"
+        title="We could not load live campaigns."
+        description={message}
+        actions={
+          <Button
+            className="rounded-full bg-white text-slate-950 hover:bg-cyan-50"
+            onClick={() => window.location.reload()}
+          >
+            Try again
+          </Button>
+        }
+      />
+    );
+  }
 
-  if (experience.kind !== "creator") {
-    return null;
+  if (state.status === "ready" && isCampaignsLoading && campaigns.length === 0) {
+    return (
+      <CampaignsStatePage
+        eyebrow="Campaign market"
+        title="Loading live campaigns..."
+        description="We are pulling the latest creator-visible campaigns from the server."
+        actions={null}
+      />
+    );
   }
 
   return (
@@ -412,7 +466,7 @@ export function CampaignsPage() {
 
       <div className="relative mx-auto w-full max-w-[1280px] px-4 pb-14 pt-4 sm:px-6 lg:px-8">
         <CreatorCampaignView
-          experience={experience}
+          campaigns={campaigns}
           activeMode={activeMode}
           interestedIds={interestedIds}
           onModeChange={setActiveMode}

@@ -1,8 +1,6 @@
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
 
 import { CampaignDetailsPage } from "@/features/campaigns/components/campaign-details-page";
-import { getCreatorCampaignById } from "@/features/campaigns/data";
 
 type CampaignDetailsRouteProps = {
   params: Promise<{
@@ -13,18 +11,10 @@ type CampaignDetailsRouteProps = {
 export async function generateMetadata({
   params,
 }: CampaignDetailsRouteProps): Promise<Metadata> {
-  const { campaignId } = await params;
-  const campaign = getCreatorCampaignById(campaignId);
-
-  if (!campaign) {
-    return {
-      title: "Campaign not found | Tierloom",
-    };
-  }
-
+  void params;
   return {
-    title: `${campaign.campaignName} | Tierloom`,
-    description: campaign.campaignNote,
+    title: "Campaign Details | Tierloom",
+    description: "View the full creator campaign brief, deliverables, and brand expectations on Tierloom.",
   };
 }
 
@@ -32,10 +22,6 @@ export default async function CampaignDetailsRoute({
   params,
 }: CampaignDetailsRouteProps) {
   const { campaignId } = await params;
-
-  if (!getCreatorCampaignById(campaignId)) {
-    notFound();
-  }
 
   return <CampaignDetailsPage campaignId={campaignId} />;
 }

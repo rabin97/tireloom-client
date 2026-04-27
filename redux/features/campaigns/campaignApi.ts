@@ -2,6 +2,7 @@ import { createApi } from '@reduxjs/toolkit/query/react';
 import { baseQueryWithReauth } from '@/redux/store/api';
 import type {
   CampaignRecord,
+  PaginatedCampaignResult,
   CampaignStatus,
   CreateCampaignPayload,
   UpdateCampaignPayload,
@@ -46,6 +47,24 @@ export const CampaignApi = createApi({
       providesTags: (_result, _err, { workspaceId }) => [
         { type: 'WorkspaceCampaigns', id: workspaceId },
       ],
+    }),
+
+    searchCampaigns: builder.query<
+      PaginatedCampaignResult,
+      {
+        page?: number;
+        limit?: number;
+        status?: CampaignStatus;
+      }
+    >({
+      query: ({ page, limit, status }) => ({
+        url: '/search/campaigns',
+        params: {
+          ...(page ? { page } : {}),
+          ...(limit ? { limit } : {}),
+          ...(status ? { status } : {}),
+        },
+      }),
     }),
 
     // ── CREATE campaign ────────────────────────────────────────────────────
@@ -121,6 +140,7 @@ export const CampaignApi = createApi({
 export const {
   useGetCampaignQuery,
   useListWorkspaceCampaignsQuery,
+  useSearchCampaignsQuery,
   useCreateCampaignMutation,
   useUpdateCampaignMutation,
   usePublishCampaignMutation,

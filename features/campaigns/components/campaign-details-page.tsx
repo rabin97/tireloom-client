@@ -34,10 +34,11 @@ import {
   hasCompletedOnboarding,
 } from "@/features/auth/utils";
 import {
-  getCreatorCampaignById,
-  getPremiumFeatureLabels,
   type CreatorCampaign,
+  getPremiumFeatureLabels,
 } from "@/features/campaigns/data";
+import { fromCampaignRecordToCreatorCampaign } from "@/features/campaigns/campaign-api-mappers";
+import { useGetCampaignQuery } from "@/redux/features/campaigns/campaignApi";
 import { cn } from "@/lib/utils";
 
 type CampaignDetailsState =
@@ -227,7 +228,13 @@ export function CampaignDetailsPage({ campaignId }: { campaignId: string }) {
   const router = useRouter();
   const [state, setState] = useState<CampaignDetailsState>({ status: "loading" });
   const [isInterested, setIsInterested] = useState(false);
-  const campaign = getCreatorCampaignById(campaignId);
+  const {
+    data: serverCampaign,
+    isLoading: isCampaignLoading,
+    error: campaignError,
+  } = useGetCampaignQuery(campaignId, {
+    skip: state.status !== "ready",
+  });
 
   useEffect(() => {
     let active = true;
@@ -292,7 +299,7 @@ export function CampaignDetailsPage({ campaignId }: { campaignId: string }) {
     };
   }, [router]);
 
-  if (state.status === "loading") {
+  if (state.status === "loading" || (state.status === "ready" && isCampaignLoading && !serverCampaign)) {
     return (
       <CampaignStatePage
         eyebrow="Campaign details"
@@ -368,12 +375,37 @@ export function CampaignDetailsPage({ campaignId }: { campaignId: string }) {
     );
   }
 
-  if (!campaign) {
+  if (state.status === "ready" && campaignError && !serverCampaign) {
+    const status = (campaignError as { status?: number }).status;
+    const message =
+      (campaignError as { data?: { message?: string } })?.data?.message ??
+      "We could not load this campaign right now.";
+
+    if (status && status !== 404) {
+      return (
+        <CampaignStatePage
+          eyebrow="Campaign details"
+          title="We could not open this campaign."
+          description={message}
+          actions={
+            <Button
+              className="rounded-full bg-white text-slate-950 hover:bg-cyan-50"
+              onClick={() => window.location.reload()}
+            >
+              Try again
+            </Button>
+          }
+        />
+      );
+    }
+  }
+
+  if (!serverCampaign) {
     return (
       <CampaignStatePage
         eyebrow="Campaign details"
         title="Campaign not found."
-        description="The brief you opened may have moved or no longer exists in this mock marketplace."
+        description="The brief you opened may have moved or is no longer available."
         actions={
           <Button asChild className="rounded-full bg-white text-slate-950 hover:bg-cyan-50">
             <Link href="/campaigns">Back to campaigns</Link>
@@ -383,6 +415,7 @@ export function CampaignDetailsPage({ campaignId }: { campaignId: string }) {
     );
   }
 
+  const campaign = fromCampaignRecordToCreatorCampaign(serverCampaign);
   const tone = toneClasses[campaign.tone];
   const premiumFeatureLabels = getPremiumFeatureLabels(campaign);
   const deliverables = summarizeDeliverables(campaign);
