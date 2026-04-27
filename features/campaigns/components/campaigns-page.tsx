@@ -2,7 +2,6 @@
 
 import {
   ArrowRight,
-  Building2,
   CheckCircle2,
 } from "lucide-react";
 import Link from "next/link";
@@ -24,7 +23,6 @@ import type { AuthSession, CurrentUser } from "@/features/auth/types";
 import {
   getOnboardingHref,
   getProductHomeHref,
-  getWorkspaceHref,
   hasCompletedOnboarding,
 } from "@/features/auth/utils";
 import {
@@ -206,21 +204,7 @@ function CreatorCampaignView({
   return (
     <div className="space-y-8 py-6">
       <section className="grid gap-6 xl:grid-cols-[1.05fr_0.95fr] xl:items-start">
-        <div className="space-y-4">
-          <div className="inline-flex rounded-full border border-cyan-300/18 bg-cyan-300/10 px-4 py-2 text-sm text-cyan-700 dark:text-cyan-50">
-            Creator campaign market
-          </div>
-          <div className="space-y-4">
-            <h1 className="font-heading max-w-4xl text-5xl font-semibold tracking-[-0.055em] text-slate-950 dark:text-white sm:text-6xl">
-              {experience.title}
-            </h1>
-            <p className="max-w-3xl text-lg leading-8 text-slate-600 dark:text-slate-300">
-              {experience.description}
-            </p>
-          </div>
-        </div>
-
-        <div className="grid gap-4 sm:grid-cols-3">
+        <div className="grid gap-4 sm:grid-cols-3 xl:col-span-2">
           {experience.stats.map((stat) => (
             <StatCard key={stat.label} stat={stat} />
           ))}
@@ -298,89 +282,6 @@ function CreatorCampaignView({
   );
 }
 
-function OperatorCampaignView({
-  user,
-  experience,
-}: {
-  user: CurrentUser;
-  experience: Extract<CampaignExperience, { kind: "operator" }>;
-}) {
-  const workspaceHref = getWorkspaceHref(user);
-
-  return (
-    <section className="grid gap-6 py-8 xl:grid-cols-[1.05fr_0.95fr] xl:items-start">
-      <div className="space-y-6">
-        <div className="inline-flex rounded-full border border-cyan-300/18 bg-cyan-300/10 px-4 py-2 text-sm text-cyan-700 shadow-[0_14px_28px_rgba(34,211,238,0.08)] dark:text-cyan-50">
-          {experience.roleLabel}
-        </div>
-
-        <div className="space-y-4">
-          <h1 className="font-heading max-w-4xl text-5xl font-semibold tracking-[-0.055em] text-slate-950 dark:text-white sm:text-6xl">
-            {experience.title}
-          </h1>
-          <p className="max-w-3xl text-lg leading-8 text-slate-600 dark:text-slate-300">
-            {experience.description}
-          </p>
-        </div>
-
-        <div className="grid gap-4 lg:grid-cols-3">
-          {experience.stats.map((stat) => (
-            <StatCard key={stat.label} stat={stat} />
-          ))}
-        </div>
-      </div>
-
-      <aside className="relative overflow-hidden rounded-[2.2rem] border border-slate-200/70 bg-white/82 p-6 shadow-[0_30px_90px_rgba(2,6,23,0.18)] backdrop-blur-2xl dark:border-white/10 dark:bg-white/[0.04]">
-        <div className="absolute inset-x-0 top-0 h-40 bg-gradient-to-br from-cyan-300/24 via-violet-300/14 to-emerald-300/12" />
-        <div className="relative space-y-6">
-          <div className="flex items-start justify-between gap-4">
-            <div>
-              <p className="text-[0.72rem] font-semibold uppercase tracking-[0.22em] text-cyan-700/80 dark:text-cyan-100/80">
-                Operator handoff
-              </p>
-              <h2 className="font-heading mt-3 text-3xl font-semibold tracking-[-0.04em] text-slate-950 dark:text-white">
-                Open Workspace for campaign lifecycle control.
-              </h2>
-            </div>
-            <div className="flex size-12 items-center justify-center rounded-[1.1rem] border border-cyan-300/18 bg-cyan-300/10 text-cyan-700 dark:text-cyan-50">
-              <Building2 className="size-5" />
-            </div>
-          </div>
-
-          <div className="space-y-3">
-            {experience.points.map((point) => (
-              <div
-                key={point}
-                className="rounded-[1.5rem] border border-slate-200/70 bg-slate-100/90 px-4 py-4 dark:border-white/10 dark:bg-slate-950/30"
-              >
-                <p className="text-sm leading-6 text-slate-700 dark:text-slate-200">
-                  {point}
-                </p>
-              </div>
-            ))}
-          </div>
-
-          <div className="flex flex-wrap gap-3">
-            <Button asChild className="rounded-full bg-white text-slate-950 hover:bg-cyan-50">
-              <Link href={workspaceHref}>
-                Open workspace
-                <ArrowRight className="size-4" />
-              </Link>
-            </Button>
-            <Button
-              asChild
-              variant="ghost"
-              className="rounded-full border border-slate-200/70 bg-white/84 text-slate-950 hover:bg-white dark:border-white/10 dark:bg-white/[0.05] dark:text-white dark:hover:bg-white/[0.1]"
-            >
-              <Link href={getProductHomeHref()}>Back to Pulse</Link>
-            </Button>
-          </div>
-        </div>
-      </aside>
-    </section>
-  );
-}
-
 export function CampaignsPage() {
   const router = useRouter();
   const [state, setState] = useState<CampaignsState>({ status: "loading" });
@@ -408,6 +309,17 @@ export function CampaignsPage() {
 
           startTransition(() => {
             router.replace(getOnboardingHref(current.user.systemRole));
+          });
+          return;
+        }
+
+        if (current.user.systemRole !== "CREATOR") {
+          if (active) {
+            setState({ status: "redirecting" });
+          }
+
+          startTransition(() => {
+            router.replace(getProductHomeHref());
           });
           return;
         }
@@ -507,7 +419,7 @@ export function CampaignsPage() {
               variant="ghost"
               className="rounded-full border border-slate-200/70 bg-white/80 text-slate-950 hover:bg-white dark:border-white/10 dark:bg-white/[0.04] dark:text-white dark:hover:bg-white/[0.08]"
             >
-              <Link href={getProductHomeHref()}>Go to Pulse</Link>
+              <Link href={getProductHomeHref()}>Go to Discover</Link>
             </Button>
           </>
         }
@@ -517,6 +429,10 @@ export function CampaignsPage() {
 
   const experience = buildCampaignExperience(state.user);
 
+  if (experience.kind !== "creator") {
+    return null;
+  }
+
   return (
     <main className="app-shell">
       <div className="app-shell-overlay" />
@@ -525,27 +441,23 @@ export function CampaignsPage() {
       <div className="absolute bottom-[-8rem] right-[-4rem] size-[26rem] rounded-full bg-violet-400/12 blur-3xl" />
 
       <div className="relative mx-auto w-full max-w-[1280px] px-4 pb-14 pt-4 sm:px-6 lg:px-8">
-        {experience.kind === "creator" ? (
-          <CreatorCampaignView
-            experience={experience}
-            activeMode={activeMode}
-            interestedIds={interestedIds}
-            onModeChange={setActiveMode}
-            onToggleInterest={(id) => {
-              setInterestedIds((current) => {
-                const next = new Set(current);
-                if (next.has(id)) {
-                  next.delete(id);
-                } else {
-                  next.add(id);
-                }
-                return next;
-              });
-            }}
-          />
-        ) : (
-          <OperatorCampaignView user={state.user} experience={experience} />
-        )}
+        <CreatorCampaignView
+          experience={experience}
+          activeMode={activeMode}
+          interestedIds={interestedIds}
+          onModeChange={setActiveMode}
+          onToggleInterest={(id) => {
+            setInterestedIds((current) => {
+              const next = new Set(current);
+              if (next.has(id)) {
+                next.delete(id);
+              } else {
+                next.add(id);
+              }
+              return next;
+            });
+          }}
+        />
       </div>
     </main>
   );

@@ -104,14 +104,14 @@ export function WorkspaceEntryPage() {
           if (active) {
             setState({
               status: "redirecting",
-              title: "Creators do not have a workspace yet...",
+              title: "Redirecting away from workspace...",
               description:
-                "For now, creators are routed into campaigns instead of the brand and agency workspace shell.",
+                "Workspace is hidden for creators right now, so we are taking you to Discover instead.",
             });
           }
 
           startTransition(() => {
-            router.replace("/campaigns");
+            router.replace(getProductHomeHref());
           });
           return;
         }
@@ -203,7 +203,7 @@ export function WorkspaceEntryPage() {
               });
             }}
           >
-            Go to Pulse
+            Go to Discover
           </Button>
         ) : undefined
       }

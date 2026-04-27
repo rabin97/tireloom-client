@@ -31,7 +31,6 @@ import type { AuthSession, CurrentUser } from "@/features/auth/types";
 import {
   getOnboardingHref,
   getProductHomeHref,
-  getWorkspaceHref,
   hasCompletedOnboarding,
 } from "@/features/auth/utils";
 import {
@@ -255,6 +254,17 @@ export function CampaignDetailsPage({ campaignId }: { campaignId: string }) {
           return;
         }
 
+        if (current.user.systemRole !== "CREATOR") {
+          if (active) {
+            setState({ status: "redirecting" });
+          }
+
+          startTransition(() => {
+            router.replace(getProductHomeHref());
+          });
+          return;
+        }
+
         if (active) {
           setState({
             status: "ready",
@@ -350,7 +360,7 @@ export function CampaignDetailsPage({ campaignId }: { campaignId: string }) {
               variant="ghost"
               className="rounded-full border border-slate-200/70 bg-white/80 text-slate-950 hover:bg-white dark:border-white/10 dark:bg-white/[0.04] dark:text-white dark:hover:bg-white/[0.08]"
             >
-              <Link href={getProductHomeHref()}>Go to Pulse</Link>
+              <Link href={getProductHomeHref()}>Go to Discover</Link>
             </Button>
           </>
         }
@@ -376,8 +386,6 @@ export function CampaignDetailsPage({ campaignId }: { campaignId: string }) {
   const tone = toneClasses[campaign.tone];
   const premiumFeatureLabels = getPremiumFeatureLabels(campaign);
   const deliverables = summarizeDeliverables(campaign);
-  const workspaceHref =
-    state.user.systemRole === "CREATOR" ? undefined : getWorkspaceHref(state.user);
 
   return (
     <main className="app-shell">
@@ -722,15 +730,6 @@ export function CampaignDetailsPage({ campaignId }: { campaignId: string }) {
                   <Link href="/campaigns">Back to campaign feed</Link>
                 </Button>
 
-                {workspaceHref ? (
-                  <Button
-                    asChild
-                    variant="ghost"
-                    className="rounded-full border border-slate-200/70 bg-white/84 text-slate-950 hover:bg-white dark:border-white/10 dark:bg-white/[0.05] dark:text-white dark:hover:bg-white/[0.1]"
-                  >
-                    <Link href={workspaceHref}>Open workspace</Link>
-                  </Button>
-                ) : null}
               </div>
             </div>
           </aside>

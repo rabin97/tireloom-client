@@ -4,7 +4,6 @@ import {
   Bell,
   Briefcase,
   Compass,
-  Home,
   LogOut,
   Megaphone,
   MessageSquareMore,
@@ -15,12 +14,14 @@ import { usePathname } from "next/navigation";
 
 import { ModeToggle } from "@/components/mode-toggle";
 import { Button } from "@/components/ui/button";
+import type { SystemRole } from "@/features/auth/types";
 import { cn } from "@/lib/utils";
 
 type AppNavProps = {
   identity?: string;
   roleLabel?: string;
   onSignOut?: () => void;
+  systemRole?: SystemRole;
   workspaceHref?: string;
 };
 
@@ -28,16 +29,20 @@ export function AppNav({
   identity,
   roleLabel,
   onSignOut,
+  systemRole,
   workspaceHref = "/workspace",
 }: AppNavProps) {
   const pathname = usePathname();
 
   const navItems = [
-    { id: "pulse", label: "Pulse", href: "/pulse", icon: Home },
     { id: "discover", label: "Discover", href: "/discover", icon: Compass },
-    { id: "campaigns", label: "Campaigns", href: "/campaigns", icon: Megaphone },
+    ...(systemRole === "CREATOR"
+      ? [{ id: "campaigns", label: "Campaigns", href: "/campaigns", icon: Megaphone }]
+      : []),
     { id: "inbox", label: "Inbox", href: "/inbox", icon: MessageSquareMore },
-    { id: "workspace", label: "Workspace", href: workspaceHref, icon: Briefcase },
+    ...(systemRole === "BRAND" || systemRole === "AGENCY"
+      ? [{ id: "workspace", label: "Workspace", href: workspaceHref, icon: Briefcase }]
+      : []),
     { id: "profile", label: "Profile", href: "/profile-new", icon: User },
   ];
 

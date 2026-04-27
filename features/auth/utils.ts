@@ -75,7 +75,7 @@ export function getOnboardingHref(role: SystemRole) {
 }
 
 export function getProductHomeHref() {
-  return "/pulse";
+  return "/discover";
 }
 
 export function getWorkspaceContext(user: CurrentUser): WorkspaceContext {

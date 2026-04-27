@@ -54,6 +54,7 @@ export default function AuthenticatedLayout({ children }: { children: ReactNode 
         <AppNav
           identity={`@${session.user.username}`}
           roleLabel={roleLabelMap[session.user.systemRole]}
+          systemRole={session.user.systemRole}
           onSignOut={handleSignOut}
         />
       )}

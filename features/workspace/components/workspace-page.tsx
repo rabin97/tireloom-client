@@ -909,7 +909,7 @@ function WorkspaceReadyView({ user, slug }: { user: CurrentUser; slug: string })
                 variant="ghost"
                 className="rounded-full border border-slate-200/70 bg-white/84 text-slate-950 hover:bg-white dark:border-white/10 dark:bg-white/[0.05] dark:text-white dark:hover:bg-white/[0.1]"
               >
-                <Link href={getProductHomeHref()}>Back to Pulse</Link>
+                <Link href={getProductHomeHref()}>Back to Discover</Link>
               </Button>
               {canWrite ? (
                 <Button
@@ -980,6 +980,9 @@ export function WorkspacePage({ slug }: { slug: string }) {
 
         if (resolved.user.systemRole === "CREATOR") {
           if (active) setState({ status: "creator-blocked" });
+          startTransition(() => {
+            router.replace(getProductHomeHref());
+          });
           return;
         }
 
@@ -1064,11 +1067,11 @@ export function WorkspacePage({ slug }: { slug: string }) {
     return (
       <WorkspaceAccessState
         eyebrow="Workspace"
-        title="Workspace is currently for brands and agencies."
-        description="Creators should use the campaign feed right now."
+        title="Workspace is hidden for creators right now."
+        description="We are routing creators back to Discover until the creator workspace is ready."
         actions={
           <Button asChild className="rounded-full bg-white text-slate-950 hover:bg-cyan-50">
-            <Link href="/campaigns">Open campaigns</Link>
+            <Link href={getProductHomeHref()}>Open Discover</Link>
           </Button>
         }
       />

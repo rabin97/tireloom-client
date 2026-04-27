@@ -26,6 +26,7 @@ import { resolveCurrentUserSession } from "@/features/auth/client-session";
 import type { AuthSession, CurrentUser } from "@/features/auth/types";
 import {
   getOnboardingHref,
+  getProductHomeHref,
   getWorkspaceContext,
   hasCompletedOnboarding,
 } from "@/features/auth/utils";
@@ -210,6 +211,9 @@ export function WorkspaceCampaignEditorPage({
 
         if (resolved.user.systemRole === "CREATOR") {
           if (active) setState({ status: "creator-blocked" });
+          startTransition(() => {
+            router.replace(getProductHomeHref());
+          });
           return;
         }
 
@@ -472,10 +476,10 @@ export function WorkspaceCampaignEditorPage({
       <EditorStatePage
         eyebrow="Campaign editor"
         title="Only brands and agencies can create campaigns here."
-        description="Creators should use the campaign marketplace feed instead of the campaign editor."
+        description="Creators are being routed back to Discover because the workspace editor is hidden for them right now."
         actions={
           <Button asChild className="rounded-full bg-white text-slate-950 hover:bg-cyan-50">
-            <Link href="/campaigns">Open campaigns</Link>
+            <Link href={getProductHomeHref()}>Open Discover</Link>
           </Button>
         }
       />

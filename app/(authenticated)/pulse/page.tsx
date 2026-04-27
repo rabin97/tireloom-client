@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
-
-import { PulsePage } from "@/features/pulse/components/pulse-page";
+import { redirect } from "next/navigation";
 
 export const metadata: Metadata = {
   title: "Pulse | Tierloom",
@@ -9,5 +8,5 @@ export const metadata: Metadata = {
 };
 
 export default function PulseRoute() {
-  return <PulsePage />;
+  redirect("/discover");
 }
