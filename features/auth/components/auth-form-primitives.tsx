@@ -1,7 +1,7 @@
 "use client";
 
 import type { LucideIcon } from "lucide-react";
-import { Check, Plus, X } from "lucide-react";
+import { Check, Plus, Minus, X } from "lucide-react";
 import { useId, useMemo, useState } from "react";
 
 import { cn } from "@/lib/utils";
@@ -48,7 +48,7 @@ export function AuthInput(
     <input
       {...inputProps}
       className={cn(
-        "auth-input-surface h-12 w-full rounded-[1.15rem] border px-4 text-sm text-slate-950 outline-none transition placeholder:text-slate-400 focus:-translate-y-px focus:border-cyan-400 focus:ring-4 focus:ring-cyan-100",
+        "auth-input-surface h-12 w-full rounded-[1.15rem] border px-4 text-sm text-slate-950 outline-none transition placeholder:text-slate-400 focus:-translate-y-px focus:border-slate-300 focus:ring-4 focus:ring-slate-100",
         error
           ? "border-rose-300 focus:border-rose-400 focus:ring-rose-100"
           : "border-slate-200/80",
@@ -67,7 +67,7 @@ export function AuthTextarea(
     <textarea
       {...textareaProps}
       className={cn(
-        "auth-input-surface min-h-[140px] w-full rounded-[1.15rem] border px-4 py-3 text-sm text-slate-950 outline-none transition placeholder:text-slate-400 focus:border-cyan-400 focus:ring-4 focus:ring-cyan-100",
+        "auth-input-surface min-h-[140px] w-full rounded-[1.15rem] border px-4 py-3 text-sm text-slate-950 outline-none transition placeholder:text-slate-400 focus:border-slate-300 focus:ring-4 focus:ring-slate-100",
         error
           ? "border-rose-300 focus:border-rose-400 focus:ring-rose-100"
           : "border-slate-200/80",
@@ -86,7 +86,7 @@ export function AuthSelect(
     <select
       {...selectProps}
       className={cn(
-        "auth-input-surface h-12 w-full rounded-[1.15rem] border px-4 text-sm text-slate-950 outline-none transition focus:border-cyan-400 focus:ring-4 focus:ring-cyan-100",
+        "auth-input-surface h-12 w-full rounded-[1.15rem] border px-4 text-sm text-slate-950 outline-none transition focus:border-slate-300 focus:ring-4 focus:ring-slate-100",
         error
           ? "border-rose-300 focus:border-rose-400 focus:ring-rose-100"
           : "border-slate-200/80",
@@ -96,11 +96,30 @@ export function AuthSelect(
   );
 }
 
+type CampaignToneAccent = "cyan" | "amber" | "emerald" | "violet" | "rose";
+
 type FormSectionProps = {
   title?: string;
   description?: string;
   children: React.ReactNode;
   className?: string;
+  tone?: CampaignToneAccent;
+};
+
+const toneTopLineClass: Record<CampaignToneAccent, string> = {
+  cyan:    "via-cyan-300/70",
+  amber:   "via-amber-300/70",
+  emerald: "via-emerald-300/70",
+  violet:  "via-violet-300/70",
+  rose:    "via-rose-300/70",
+};
+
+const toneBgStyle: Record<CampaignToneAccent, string> = {
+  cyan:    "rgba(6,182,212,0.05)",
+  amber:   "rgba(251,191,36,0.05)",
+  emerald: "rgba(52,211,153,0.05)",
+  violet:  "rgba(167,139,250,0.05)",
+  rose:    "rgba(251,113,133,0.05)",
 };
 
 export function FormSection({
@@ -108,6 +127,7 @@ export function FormSection({
   description,
   children,
   className,
+  tone,
 }: FormSectionProps) {
   return (
     <div
@@ -115,8 +135,15 @@ export function FormSection({
         "auth-panel relative overflow-hidden rounded-[1.75rem] p-5 backdrop-blur-sm sm:p-6",
         className,
       )}
+      style={tone ? { backgroundImage: `linear-gradient(135deg, ${toneBgStyle[tone]} 0%, transparent 55%)` } : undefined}
     >
-      <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-slate-200/80 to-transparent" />
+      {/* Top accent line — colored when a tone is active */}
+      <div
+        className={cn(
+          "pointer-events-none absolute inset-x-0 top-0 bg-gradient-to-r from-transparent to-transparent",
+          tone ? `h-[2px] ${toneTopLineClass[tone]}` : "h-px via-slate-200/80",
+        )}
+      />
       {title ? (
         <div className="mb-4 space-y-1.5">
           <p className="text-[0.72rem] font-semibold uppercase tracking-[0.22em] text-slate-500">
@@ -388,14 +415,14 @@ export function SegmentedControl({ value, onChange, options }: SegmentedControlP
             className={cn(
               "relative flex flex-col gap-1 rounded-[1.25rem] border px-4 py-3.5 text-left transition-all duration-150",
               selected
-                ? "border-slate-900 bg-slate-950 shadow-[0_8px_24px_rgba(15,23,42,0.22)]"
+                ? "border-slate-300/80 bg-slate-100/80 shadow-sm"
                 : "border-slate-200/80 bg-white/80 hover:border-slate-300 hover:bg-white",
             )}
           >
             <span
               className={cn(
                 "text-sm font-semibold",
-                selected ? "text-white" : "text-slate-950",
+                selected ? "text-slate-950" : "text-slate-950",
               )}
             >
               {option.label}
@@ -404,7 +431,7 @@ export function SegmentedControl({ value, onChange, options }: SegmentedControlP
               <span
                 className={cn(
                   "text-xs leading-5",
-                  selected ? "text-white/60" : "text-slate-500",
+                  selected ? "text-slate-600" : "text-slate-500",
                 )}
               >
                 {option.description}
@@ -414,7 +441,7 @@ export function SegmentedControl({ value, onChange, options }: SegmentedControlP
               className={cn(
                 "absolute right-3 top-3 flex size-5 items-center justify-center rounded-full border transition-all",
                 selected
-                  ? "border-white/30 bg-white/15 text-white"
+                  ? "border-slate-300 bg-white text-slate-950 shadow-sm"
                   : "border-slate-200 bg-white text-transparent",
               )}
             >
@@ -560,6 +587,80 @@ export function Stepper({ steps, currentStep }: StepperProps) {
           style={{ width: `${((currentStep + 1) / steps.length) * 100}%` }}
         />
       </div>
+    </div>
+  );
+}
+
+export function AuthNumberInput(
+  props: Omit<React.ComponentProps<"input">, "onChange" | "value"> & {
+    value?: number;
+    onChange?: (value: number) => void;
+    error?: boolean;
+    min?: number;
+    max?: number;
+  },
+) {
+  const { value = 0, onChange, error, min, max, className, ...inputProps } = props;
+
+  const decrement = () => {
+    if (onChange && (min === undefined || value > min)) {
+      onChange(value - 1);
+    }
+  };
+
+  const increment = () => {
+    if (onChange && (max === undefined || value < max)) {
+      onChange(value + 1);
+    }
+  };
+
+  return (
+    <div
+      className={cn(
+        "grid h-12 w-full items-center rounded-[1.15rem] border bg-white transition",
+        error ? "border-rose-300" : "border-slate-200/80",
+      )}
+      style={{ gridTemplateColumns: "2.5rem 1fr 2.5rem" }}
+    >
+      {/* Decrement — circle button, left column */}
+      <button
+        type="button"
+        onClick={decrement}
+        disabled={min !== undefined && value <= min}
+        className="mx-auto flex size-7 items-center justify-center rounded-full border border-slate-200 bg-slate-50 text-slate-400 transition hover:border-slate-300 hover:bg-slate-100 hover:text-slate-700 active:scale-95 active:bg-slate-200 disabled:cursor-not-allowed disabled:opacity-40"
+      >
+        <Minus className="size-3" />
+      </button>
+
+      {/* Value input — center column, perfectly centered */}
+      <input
+        {...inputProps}
+        value={value}
+        onChange={(e) => {
+          if (onChange) {
+            const parsed = parseInt(e.target.value, 10);
+            if (!isNaN(parsed)) {
+              onChange(parsed);
+            } else if (e.target.value === "") {
+              onChange(0);
+            }
+          }
+        }}
+        className={cn(
+          "h-full w-full bg-transparent text-center text-sm font-semibold text-slate-950 outline-none placeholder:text-slate-400",
+          className,
+        )}
+      />
+
+      {/* Increment — circle button, right column */}
+      <button
+        type="button"
+        onClick={increment}
+        disabled={max !== undefined && value >= max}
+        className="mx-auto flex size-7 items-center justify-center rounded-full border border-slate-200 bg-slate-50 text-slate-400 transition hover:border-slate-300 hover:bg-slate-100 hover:text-slate-700 active:scale-95 active:bg-slate-200 disabled:cursor-not-allowed disabled:opacity-40"
+      >
+        <Plus className="size-3" />
+      </button>
     </div>
   );
 }

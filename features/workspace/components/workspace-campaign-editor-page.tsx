@@ -1,7 +1,7 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { ArrowLeft, ImagePlus, Rocket } from "lucide-react";
+import { ArrowLeft, ImagePlus, Lock, Rocket, Sparkles, Users, Globe } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -20,6 +20,7 @@ import {
   AuthInput,
   AuthSelect,
   AuthTextarea,
+  AuthNumberInput,
 } from "@/features/auth/components/auth-form-primitives";
 import { resolveCurrentUserSession } from "@/features/auth/client-session";
 import type { AuthSession, CurrentUser } from "@/features/auth/types";
@@ -46,6 +47,7 @@ import {
   buildWorkspaceExperience,
   type WorkspaceCampaignRecord,
 } from "@/features/workspace/data";
+import { cn } from "@/lib/utils";
 
 type EditorState =
   | { status: "loading" }
@@ -248,6 +250,9 @@ export function WorkspaceCampaignEditorPage({
   const productImageUrl = useWatch({ control: form.control, name: "freeProductImageUrl" });
   const watchedAgeMin = useWatch({ control: form.control, name: "ageMin" });
   const watchedAgeMax = useWatch({ control: form.control, name: "ageMax" });
+  const watchedLocation = useWatch({ control: form.control, name: "influencerLocation" });
+  const watchedTone = useWatch({ control: form.control, name: "tone" }) as "cyan" | "amber" | "emerald" | "violet" | "rose" | undefined;
+  const isPremium = Boolean(experience?.canManageMultipleBrands);
 
   const selectedBrand = experience?.brands.find((brand) => brand.id === selectedBrandId);
   const isEditing = Boolean(campaignId);
@@ -405,9 +410,9 @@ export function WorkspaceCampaignEditorPage({
       <div className="app-shell-overlay" />
       <div className="app-shell-grid" />
 
-      <div className="relative mx-auto w-full max-w-[1280px] px-4 pb-24 pt-6 sm:px-6 lg:px-8">
+      <div className="relative mx-auto w-full max-w-[1280px] px-4 pb-32 pt-6 sm:px-6 lg:px-8">
         {/* Top bar */}
-        <div className="mb-8 flex flex-wrap items-center gap-3">
+        <div className="mb-8 flex flex-wrap items-center gap-3 sticky top-24 z-10">
           <Button
             asChild
             variant="ghost"
@@ -427,7 +432,7 @@ export function WorkspaceCampaignEditorPage({
         <div className="grid gap-8 lg:grid-cols-[256px_1fr]">
           {/* Sticky sidebar */}
           <aside className="hidden lg:block">
-            <div className="sticky top-8 space-y-4">
+            <div className="sticky top-40 space-y-4">
               {/* Brand context */}
               <div className="rounded-[1.5rem] border border-slate-200/70 bg-white/82 p-4 shadow-[0_8px_24px_rgba(15,23,42,0.07)] backdrop-blur-xl dark:border-white/10 dark:bg-white/[0.04]">
                 <p className="text-[0.68rem] font-semibold uppercase tracking-[0.18em] text-slate-400">
@@ -493,21 +498,24 @@ export function WorkspaceCampaignEditorPage({
                 <FormSection
                   title="Campaign setup"
                   description="Core brand-side details that define the campaign and who it is for."
+                  tone={watchedTone}
                 >
-                  <div className="grid gap-5 sm:grid-cols-2">
-                    <Field label="Brand" error={form.formState.errors.brandId?.message}>
-                      <AuthSelect
-                        {...form.register("brandId")}
-                        error={Boolean(form.formState.errors.brandId)}
-                      >
-                        <option value="">Select brand</option>
-                        {experience?.brands.map((brand) => (
-                          <option key={brand.id} value={brand.id}>
-                            {brand.name}
-                          </option>
-                        ))}
-                      </AuthSelect>
-                    </Field>
+                  <div className={cn("grid gap-5", state.status === "ready" && state.user.systemRole !== "BRAND" ? "sm:grid-cols-2" : "sm:grid-cols-1")}>
+                    {state.status === "ready" && state.user.systemRole !== "BRAND" && (
+                      <Field label="Brand" error={form.formState.errors.brandId?.message}>
+                        <AuthSelect
+                          {...form.register("brandId")}
+                          error={Boolean(form.formState.errors.brandId)}
+                        >
+                          <option value="">Select brand</option>
+                          {experience?.brands.map((brand) => (
+                            <option key={brand.id} value={brand.id}>
+                              {brand.name}
+                            </option>
+                          ))}
+                        </AuthSelect>
+                      </Field>
+                    )}
 
                     <Field
                       label="Campaign name"
@@ -589,134 +597,51 @@ export function WorkspaceCampaignEditorPage({
               {/* ── 2. Targeting ── */}
               <section id="targeting">
                 <FormSection
-                  title="Targeting and paid controls"
-                  description="These fields shape who sees the campaign and how narrow the brief becomes."
+                  title="Targeting"
+                  description="Define who sees your campaign and set the discovery rules."
+                  tone={watchedTone}
                 >
-                  <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+                  {/* Free fields — always visible */}
+                  <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
                     <Field
-                      label="Influencer location"
-                      optional
-                      hint="Paid feature"
-                      error={form.formState.errors.influencerLocation?.message}
-                    >
-                      <AuthInput
-                        {...form.register("influencerLocation")}
-                        placeholder="Mumbai, Bengaluru"
-                        error={Boolean(form.formState.errors.influencerLocation)}
-                      />
-                    </Field>
-
-                    <Field
-                      label="Niche"
-                      optional
-                      hint="Paid feature"
-                      error={form.formState.errors.niche?.message}
-                    >
-                      <AuthSelect
-                        {...form.register("niche")}
-                        error={Boolean(form.formState.errors.niche)}
-                      >
-                        <option value="">Open niche</option>
-                        {nicheOptions.map((option) => (
-                          <option key={option} value={option}>
-                            {option}
-                          </option>
-                        ))}
-                      </AuthSelect>
-                    </Field>
-
-                    <Field
-                      label="Min followers needed"
-                      optional
-                      hint="Paid feature"
-                      error={form.formState.errors.minFollowers?.message}
-                    >
-                      <AuthInput
-                        {...form.register("minFollowers")}
-                        inputMode="numeric"
-                        placeholder="25000"
-                        error={Boolean(form.formState.errors.minFollowers)}
-                      />
-                    </Field>
-
-                    <Field
-                      label="Max applicants at a time"
-                      optional
-                      hint="Paid feature"
-                      error={form.formState.errors.maxApplicants?.message}
-                    >
-                      <AuthInput
-                        {...form.register("maxApplicants")}
-                        inputMode="numeric"
-                        placeholder="40"
-                        error={Boolean(form.formState.errors.maxApplicants)}
-                      />
-                    </Field>
-                  </div>
-
-                  <div className="mt-5 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-                    <Field
-                      label="Number of influencers needed"
+                      label="Number of influencers"
                       error={form.formState.errors.influencerCount?.message}
                     >
-                      <AuthInput
-                        {...form.register("influencerCount")}
-                        inputMode="numeric"
-                        placeholder="10"
-                        error={Boolean(form.formState.errors.influencerCount)}
+                      <Controller
+                        control={form.control}
+                        name="influencerCount"
+                        render={({ field }) => (
+                          <AuthNumberInput
+                            value={field.value}
+                            onChange={field.onChange}
+                            min={1}
+                            max={1000}
+                            error={Boolean(form.formState.errors.influencerCount)}
+                          />
+                        )}
                       />
                     </Field>
 
-                    <Field label="Gender" error={form.formState.errors.gender?.message}>
-                      <AuthSelect
-                        {...form.register("gender")}
-                        error={Boolean(form.formState.errors.gender)}
-                      >
-                        {genderOptions.map((option) => (
-                          <option key={option} value={option}>
-                            {option}
-                          </option>
-                        ))}
-                      </AuthSelect>
+                    <Field
+                      label="Response window"
+                      hint="Number of days campaign stays open"
+                      error={form.formState.errors.applicationWindow?.message}
+                    >
+                      <Controller
+                        control={form.control}
+                        name="applicationWindow"
+                        render={({ field }) => (
+                          <AuthNumberInput
+                            value={parseInt(field.value) || 3}
+                            onChange={(val) => field.onChange(`${val} days`)}
+                            min={1}
+                            max={60}
+                            error={Boolean(form.formState.errors.applicationWindow)}
+                          />
+                        )}
+                      />
                     </Field>
 
-                    {/* Age range slider */}
-                    <div className="space-y-2.5">
-                      <div className="flex items-center justify-between gap-3">
-                        <span className="text-sm font-semibold text-slate-900">Age range</span>
-                        <span className="rounded-full border border-slate-200/80 bg-white px-3 py-0.5 text-xs font-semibold tabular-nums text-slate-700">
-                          {watchedAgeMin ?? 18} – {watchedAgeMax ?? 30}
-                        </span>
-                      </div>
-                      <div className="auth-panel rounded-[1.15rem] px-4 py-4">
-                        <Slider
-                          min={13}
-                          max={65}
-                          step={1}
-                          value={[watchedAgeMin ?? 18, watchedAgeMax ?? 30]}
-                          onValueChange={([min, max]) => {
-                            form.setValue("ageMin", min, { shouldDirty: true, shouldValidate: true });
-                            form.setValue("ageMax", max, { shouldDirty: true, shouldValidate: true });
-                          }}
-                        />
-                        <div className="mt-2 flex justify-between text-[0.7rem] text-slate-400">
-                          <span>13</span>
-                          <span>65</span>
-                        </div>
-                      </div>
-                      {form.formState.errors.ageMin?.message ? (
-                        <p className="text-sm font-medium text-rose-600">
-                          {form.formState.errors.ageMin.message}
-                        </p>
-                      ) : form.formState.errors.ageMax?.message ? (
-                        <p className="text-sm font-medium text-rose-600">
-                          {form.formState.errors.ageMax.message}
-                        </p>
-                      ) : null}
-                    </div>
-                  </div>
-
-                  <div className="mt-5 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
                     <Field
                       label="Campaign budget"
                       optional
@@ -728,40 +653,168 @@ export function WorkspaceCampaignEditorPage({
                         error={Boolean(form.formState.errors.campaignBudget)}
                       />
                     </Field>
+                  </div>
 
-                    <Field
-                      label="Match score"
-                      hint="Preview signal shown on the campaign card."
-                      error={form.formState.errors.matchScore?.message}
-                    >
-                      <AuthInput
-                        {...form.register("matchScore")}
-                        inputMode="numeric"
-                        placeholder="84"
-                        error={Boolean(form.formState.errors.matchScore)}
-                      />
-                    </Field>
+                  {/* Premium fields — gated section */}
+                  <div className={cn(
+                    "relative mt-5 rounded-[1.5rem] border transition-all duration-300",
+                    isPremium
+                      ? "border-violet-200/60 bg-violet-50/30 p-5"
+                      : "border-dashed border-slate-200 bg-slate-50/40 p-5",
+                  )}>
+                    {/* Lock overlay when not premium */}
+                    {!isPremium && (
+                      <div className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-3 rounded-[1.5rem] bg-white/70 backdrop-blur-[2px]">
+                        <div className="flex size-11 items-center justify-center rounded-2xl border border-slate-200 bg-white shadow-sm">
+                          <Lock className="size-4 text-slate-400" />
+                        </div>
+                        <div className="text-center">
+                          <p className="text-sm font-semibold text-slate-700">Premium targeting filters</p>
+                          <p className="mt-0.5 text-xs text-slate-500">Upgrade to <span className="font-medium text-violet-600">Premium</span> to unlock advanced targeting</p>
+                        </div>
+                      </div>
+                    )}
 
-                    <Field
-                      label="Response window"
-                      error={form.formState.errors.applicationWindow?.message}
-                    >
-                      <AuthInput
-                        {...form.register("applicationWindow")}
-                        placeholder="Closes in 3 days"
-                        error={Boolean(form.formState.errors.applicationWindow)}
-                      />
-                    </Field>
+                    <div className={cn(!isPremium && "pointer-events-none select-none")}>
+                      {isPremium && (
+                        <div className="mb-4 flex items-center gap-2">
+                          <Sparkles className="size-3.5 text-violet-500" />
+                          <p className="text-[0.7rem] font-semibold uppercase tracking-[0.16em] text-violet-600">Premium filters</p>
+                        </div>
+                      )}
 
-                    <Field label="Visibility" error={form.formState.errors.visibility?.message}>
-                      <AuthSelect
-                        {...form.register("visibility")}
-                        error={Boolean(form.formState.errors.visibility)}
-                      >
-                        <option value="Open call">Open call</option>
-                        <option value="Premium targeted">Premium targeted</option>
-                      </AuthSelect>
-                    </Field>
+                      <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+                        {/* Influencer location */}
+                        <div className="space-y-2.5">
+                          <Field
+                            label="Influencer location"
+                            optional
+                            error={form.formState.errors.influencerLocation?.message}
+                          >
+                            <AuthSelect
+                              {...form.register("influencerLocation")}
+                              error={Boolean(form.formState.errors.influencerLocation)}
+                              disabled={!isPremium}
+                            >
+                              <option value="">Select location</option>
+                              <option value="Pan India">Pan India</option>
+                              <option value="State">State</option>
+                              <option value="City">City</option>
+                            </AuthSelect>
+                          </Field>
+                          {isPremium && (watchedLocation === "State" || watchedLocation === "City") && (
+                            <AuthInput
+                              placeholder={watchedLocation === "State" ? "e.g. Maharashtra" : "e.g. Mumbai"}
+                              className="mt-0"
+                            />
+                          )}
+                        </div>
+
+                        <Field
+                          label="Niche"
+                          optional
+                          error={form.formState.errors.niche?.message}
+                        >
+                          <AuthSelect
+                            {...form.register("niche")}
+                            error={Boolean(form.formState.errors.niche)}
+                            disabled={!isPremium}
+                          >
+                            <option value="">Open niche</option>
+                            {nicheOptions.map((option) => (
+                              <option key={option} value={option}>
+                                {option}
+                              </option>
+                            ))}
+                          </AuthSelect>
+                        </Field>
+
+                        <Field
+                          label="Min followers"
+                          optional
+                          error={form.formState.errors.minFollowers?.message}
+                        >
+                          <AuthSelect
+                            {...form.register("minFollowers", { valueAsNumber: true })}
+                            error={Boolean(form.formState.errors.minFollowers)}
+                            disabled={!isPremium}
+                          >
+                            <option value={0}>Any amount</option>
+                            <option value={1000}>1,000+</option>
+                            <option value={5000}>5,000+</option>
+                            <option value={10000}>10,000+</option>
+                            <option value={50000}>50,000+</option>
+                            <option value={100000}>1 Lakh+</option>
+                          </AuthSelect>
+                        </Field>
+
+                        <Field
+                          label="Max applicants"
+                          optional
+                          error={form.formState.errors.maxApplicants?.message}
+                        >
+                          <AuthInput
+                            {...form.register("maxApplicants")}
+                            inputMode="numeric"
+                            placeholder="40"
+                            error={Boolean(form.formState.errors.maxApplicants)}
+                            disabled={!isPremium}
+                          />
+                        </Field>
+                      </div>
+
+                      <div className="mt-5 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+                        <Field label="Gender" error={form.formState.errors.gender?.message}>
+                          <AuthSelect
+                            {...form.register("gender")}
+                            error={Boolean(form.formState.errors.gender)}
+                            disabled={!isPremium}
+                          >
+                            {genderOptions.map((option) => (
+                              <option key={option} value={option}>
+                                {option}
+                              </option>
+                            ))}
+                          </AuthSelect>
+                        </Field>
+
+                        {/* Age range slider */}
+                        <div className="space-y-2.5">
+                          <div className="flex items-center justify-between gap-3">
+                            <span className="text-sm font-semibold text-slate-900">Age range</span>
+                            <span className="rounded-full border border-slate-200/80 bg-white px-3 py-0.5 text-xs font-semibold tabular-nums text-slate-700">
+                              {watchedAgeMin ?? 18} – {watchedAgeMax ?? 30}
+                            </span>
+                          </div>
+                          <div className="auth-panel rounded-[1.15rem] px-4 py-4">
+                            <Slider
+                              min={13}
+                              max={65}
+                              step={1}
+                              disabled={!isPremium}
+                              value={[watchedAgeMin ?? 18, watchedAgeMax ?? 30]}
+                              onValueChange={([min, max]) => {
+                                form.setValue("ageMin", min, { shouldDirty: true, shouldValidate: true });
+                                form.setValue("ageMax", max, { shouldDirty: true, shouldValidate: true });
+                              }}
+                            />
+                            <div className="mt-2 flex justify-between text-[0.7rem] text-slate-400">
+                              <span>13</span>
+                              <span>65</span>
+                            </div>
+                          </div>
+                          {form.formState.errors.ageMin?.message ? (
+                            <p className="text-sm font-medium text-rose-600">
+                              {form.formState.errors.ageMin.message}
+                            </p>
+                          ) : form.formState.errors.ageMax?.message ? (
+                            <p className="text-sm font-medium text-rose-600">
+                              {form.formState.errors.ageMax.message}
+                            </p>
+                          ) : null}
+                        </div>
+                      </div>
+                    </div>
                   </div>
                 </FormSection>
               </section>
@@ -771,30 +824,49 @@ export function WorkspaceCampaignEditorPage({
                 <FormSection
                   title="Deliverables"
                   description="Define what creators need to produce and how many pieces are required."
+                  tone={watchedTone}
                 >
                   <div className="grid gap-5 sm:grid-cols-3 lg:grid-cols-5">
                     <Field label="Reels" error={form.formState.errors.reels?.message}>
-                      <AuthInput
-                        {...form.register("reels")}
-                        inputMode="numeric"
-                        placeholder="2"
-                        error={Boolean(form.formState.errors.reels)}
+                      <Controller
+                        control={form.control}
+                        name="reels"
+                        render={({ field }) => (
+                          <AuthNumberInput
+                            value={field.value}
+                            onChange={field.onChange}
+                            min={0}
+                            error={Boolean(form.formState.errors.reels)}
+                          />
+                        )}
                       />
                     </Field>
                     <Field label="Stories" error={form.formState.errors.stories?.message}>
-                      <AuthInput
-                        {...form.register("stories")}
-                        inputMode="numeric"
-                        placeholder="3"
-                        error={Boolean(form.formState.errors.stories)}
+                      <Controller
+                        control={form.control}
+                        name="stories"
+                        render={({ field }) => (
+                          <AuthNumberInput
+                            value={field.value}
+                            onChange={field.onChange}
+                            min={0}
+                            error={Boolean(form.formState.errors.stories)}
+                          />
+                        )}
                       />
                     </Field>
                     <Field label="Posts" error={form.formState.errors.posts?.message}>
-                      <AuthInput
-                        {...form.register("posts")}
-                        inputMode="numeric"
-                        placeholder="1"
-                        error={Boolean(form.formState.errors.posts)}
+                      <Controller
+                        control={form.control}
+                        name="posts"
+                        render={({ field }) => (
+                          <AuthNumberInput
+                            value={field.value}
+                            onChange={field.onChange}
+                            min={0}
+                            error={Boolean(form.formState.errors.posts)}
+                          />
+                        )}
                       />
                     </Field>
                     <Field
@@ -808,18 +880,35 @@ export function WorkspaceCampaignEditorPage({
                         error={Boolean(form.formState.errors.youtubeReviewSeconds)}
                       />
                     </Field>
-                    <Field label="Card tone" error={form.formState.errors.tone?.message}>
-                      <AuthSelect
-                        {...form.register("tone")}
-                        error={Boolean(form.formState.errors.tone)}
-                      >
-                        <option value="cyan">Cyan</option>
-                        <option value="amber">Amber</option>
-                        <option value="emerald">Emerald</option>
-                        <option value="violet">Violet</option>
-                        <option value="rose">Rose</option>
-                      </AuthSelect>
-                    </Field>
+                    <div className="space-y-2.5">
+                      <span className="text-sm font-semibold text-slate-900">Card colour</span>
+                      <div className="flex flex-wrap gap-2 pt-0.5">
+                        {([
+                          { value: "cyan", bg: "bg-cyan-400", ring: "ring-cyan-400", label: "Cyan" },
+                          { value: "amber", bg: "bg-amber-400", ring: "ring-amber-400", label: "Amber" },
+                          { value: "emerald", bg: "bg-emerald-400", ring: "ring-emerald-400", label: "Emerald" },
+                          { value: "violet", bg: "bg-violet-400", ring: "ring-violet-400", label: "Violet" },
+                          { value: "rose", bg: "bg-rose-400", ring: "ring-rose-400", label: "Rose" },
+                        ] as const).map((tone) => {
+                          const isSelected = form.watch("tone") === tone.value;
+                          return (
+                            <button
+                              key={tone.value}
+                              type="button"
+                              title={tone.label}
+                              onClick={() => form.setValue("tone", tone.value, { shouldDirty: true })}
+                              className={cn(
+                                "flex size-8 items-center justify-center rounded-full border-2 transition-all duration-150",
+                                tone.bg,
+                                isSelected
+                                  ? `border-white ring-2 ${tone.ring} shadow-md scale-110`
+                                  : "border-transparent opacity-70 hover:opacity-100 hover:scale-105",
+                              )}
+                            />
+                          );
+                        })}
+                      </div>
+                    </div>
                   </div>
                 </FormSection>
               </section>
@@ -829,6 +918,7 @@ export function WorkspaceCampaignEditorPage({
                 <FormSection
                   title="Free product"
                   description="If the campaign includes a seeded product, add the image, product name, and description here."
+                  tone={watchedTone}
                 >
                   <Controller
                     control={form.control}
@@ -920,6 +1010,7 @@ export function WorkspaceCampaignEditorPage({
                 <FormSection
                   title="Do's and don'ts"
                   description="Spell out the brief rules that creators should follow before they send interest."
+                  tone={watchedTone}
                 >
                   <div className="grid gap-5 lg:grid-cols-2">
                     <Field label="Do's" error={form.formState.errors.dos?.message}>
@@ -964,30 +1055,32 @@ export function WorkspaceCampaignEditorPage({
               </section>
 
               {/* ── Footer actions ── */}
-              <div className="flex flex-col gap-3 pt-2 sm:flex-row sm:justify-between">
-                <Button asChild type="button" variant="outline" className="rounded-full">
-                  <Link href={`/workspace/${slug}`}>Cancel</Link>
-                </Button>
+              <div className="fixed bottom-0 left-1/2 z-50 w-full max-w-[1280px]  -translate-x-1/2 overflow-hidden  px-4 lg:px-8 ">
+                <div className="flex items-center justify-between px-4 py-4 sm:px-6 lg:px-8 rounded-t-[1.5rem] border border-b-0 border-slate-200/80 bg-white/90 shadow-[0_-8px_32px_rgba(15,23,42,0.07)] backdrop-blur-xl dark:border-white/10 dark:bg-slate-950/90">
+                  <Button asChild type="button" variant="outline" className="rounded-full">
+                    <Link href={`/workspace/${slug}`}>Cancel</Link>
+                  </Button>
 
-                <div className="flex flex-col gap-3 sm:flex-row">
-                  <Button
-                    type="submit"
-                    variant="outline"
-                    className="rounded-full"
-                    onClick={() => setSubmitMode("Draft")}
-                    disabled={form.formState.isSubmitting}
-                  >
-                    Save draft
-                  </Button>
-                  <Button
-                    type="submit"
-                    className="rounded-full bg-slate-950 text-white hover:bg-slate-800 dark:bg-white dark:text-slate-950 dark:hover:bg-slate-100"
-                    onClick={() => setSubmitMode("Live")}
-                    disabled={form.formState.isSubmitting}
-                  >
-                    <Rocket className="size-4" />
-                    Launch campaign
-                  </Button>
+                  <div className="flex items-center gap-3">
+                    <Button
+                      type="submit"
+                      variant="outline"
+                      className="rounded-full bg-white/80"
+                      onClick={() => setSubmitMode("Draft")}
+                      disabled={form.formState.isSubmitting}
+                    >
+                      Save draft
+                    </Button>
+                    <Button
+                      type="submit"
+                      className="rounded-full bg-slate-950 text-white shadow-lg hover:bg-slate-800 dark:bg-white dark:text-slate-950 dark:hover:bg-slate-100"
+                      onClick={() => setSubmitMode("Live")}
+                      disabled={form.formState.isSubmitting}
+                    >
+                      <Rocket className="size-4" />
+                      Launch campaign
+                    </Button>
+                  </div>
                 </div>
               </div>
             </form>
