@@ -24,6 +24,7 @@ import {
 } from "@/redux/features/discover/commentsApi";
 import type {
   CommentSort,
+  DeleteCommentPayload,
   DiscoverCommentDto,
 } from "@/redux/features/discover/types";
 
@@ -39,6 +40,7 @@ type Props = {
   onComposerAutoFocusHandled?: () => void;
   onReplyTargetConsumed?: () => void;
   onCommentCreated?: () => void;
+  onCommentDeleted?: () => void;
 };
 
 export function CommentsSection({
@@ -50,6 +52,7 @@ export function CommentsSection({
   onComposerAutoFocusHandled,
   onReplyTargetConsumed,
   onCommentCreated,
+  onCommentDeleted,
 }: Props) {
   const [sort, setSort] = useState<CommentSort>("top");
   const [cursor, setCursor] = useState<string | undefined>(undefined);
@@ -178,6 +181,7 @@ export function CommentsSection({
                 onReplyTargetChange={handleReplyTargetChange}
                 onReplyTargetConsumed={onReplyTargetConsumed}
                 onCommentCreated={onCommentCreated}
+                onCommentDeleted={onCommentDeleted}
               />
             </li>
           ))}
@@ -275,6 +279,7 @@ type NodeProps = {
   onReplyTargetChange: (id: string | null) => void;
   onReplyTargetConsumed?: () => void;
   onCommentCreated?: () => void;
+  onCommentDeleted?: () => void;
 };
 
 function CommentNode({
@@ -290,6 +295,7 @@ function CommentNode({
   onReplyTargetChange,
   onReplyTargetConsumed,
   onCommentCreated,
+  onCommentDeleted,
 }: NodeProps) {
   const [replyOpen, setReplyOpen] = useState(false);
   const [childrenOpen, setChildrenOpen] = useState(false);
@@ -425,13 +431,21 @@ function CommentNode({
                 </button>
                 <button
                   type="button"
-                  onClick={() =>
-                    deleteComment({
-                      commentId: comment.id,
-                      postId,
-                      sort,
-                    }).catch(() => {})
-                  }
+                  onClick={async () => {
+                    try {
+                      const result = await deleteComment({
+                        commentId: comment.id,
+                        postId,
+                        sort,
+                      }).unwrap();
+
+                      if (shouldDecrementCommentCount(result)) {
+                        onCommentDeleted?.();
+                      }
+                    } catch {
+                      // Error surface handled by consumer toast.
+                    }
+                  }}
                   className="inline-flex items-center gap-1 hover:text-rose-500"
                 >
                   <Trash2 className="h-3.5 w-3.5" />
@@ -475,6 +489,7 @@ function CommentNode({
                 onReplyTargetChange={onReplyTargetChange}
                 onReplyTargetConsumed={onReplyTargetConsumed}
                 onCommentCreated={onCommentCreated}
+                onCommentDeleted={onCommentDeleted}
               />
             ))}
           </div>
@@ -500,6 +515,7 @@ function CommentNode({
               onReplyTargetChange={onReplyTargetChange}
               onReplyTargetConsumed={onReplyTargetConsumed}
               onCommentCreated={onCommentCreated}
+              onCommentDeleted={onCommentDeleted}
             />
           )
         ) : null}
@@ -686,6 +702,7 @@ function ExpandRepliesBlock({
   onReplyTargetChange,
   onReplyTargetConsumed,
   onCommentCreated,
+  onCommentDeleted,
 }: {
   parentId: string;
   postId: string;
@@ -701,6 +718,7 @@ function ExpandRepliesBlock({
   onReplyTargetChange: (id: string | null) => void;
   onReplyTargetConsumed?: () => void;
   onCommentCreated?: () => void;
+  onCommentDeleted?: () => void;
 }) {
   const [trigger, { data, isFetching }] = useLazyListRepliesQuery();
   const [cursor, setCursor] = useState<string | undefined>(undefined);
@@ -746,6 +764,7 @@ function ExpandRepliesBlock({
           onReplyTargetChange={onReplyTargetChange}
           onReplyTargetConsumed={onReplyTargetConsumed}
           onCommentCreated={onCommentCreated}
+          onCommentDeleted={onCommentDeleted}
         />
       ))}
       {isFetching ? (
@@ -930,4 +949,8 @@ function formatTimestamp(iso: string) {
   const days = Math.floor(hours / 24);
   if (days < 7) return `${days}d`;
   return d.toLocaleDateString();
+}
+
+function shouldDecrementCommentCount(payload: DeleteCommentPayload) {
+  return payload.mode === "soft" || payload.mode === "hard";
 }

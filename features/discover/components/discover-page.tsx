@@ -75,10 +75,12 @@ import {
   fetchDiscoverFeed,
   normalizeServerPost,
 } from "@/features/discover/feed";
+import { useListCommentsQuery } from "@/redux/features/discover/commentsApi";
 import {
   useCreatePostMutation,
   useCreatePresignedUploadMutation,
 } from "@/redux/features/discover/postsApi";
+import type { DiscoverCommentDto } from "@/redux/features/discover/types";
 import { cn } from "@/lib/utils";
 
 type DiscoverState =
@@ -1311,6 +1313,21 @@ function buildInlineCommentItems(comments?: DiscoverComment[]): InlineCommentIte
   }));
 }
 
+function buildInlineCommentItemFromServerComment(
+  comment: DiscoverCommentDto,
+): InlineCommentItem {
+  return {
+    id: safeText(comment.id, `server-comment-${comment.createdAt}`),
+    authorName: safeText(comment.authorName, "Tierloom member"),
+    authorRoleLabel: safeText(comment.authorRoleLabel, "Member"),
+    body: safeText(comment.body, comment.isDeleted ? "[deleted]" : ""),
+    timestampLabel: formatInlineCommentTimestamp(comment.createdAt),
+    liked: Boolean(comment.viewerHasLiked),
+    likeCount: safeCount(comment.likeCount),
+    replies: [],
+  };
+}
+
 function createLocalInlineComment(
   authorName: string,
   authorRoleLabel: string,
@@ -1329,6 +1346,28 @@ function createLocalInlineComment(
     likeCount: 0,
     replies: [],
   };
+}
+
+function formatInlineCommentTimestamp(value: string) {
+  const parsed = new Date(value);
+
+  if (Number.isNaN(parsed.getTime())) {
+    return "Just now";
+  }
+
+  const diffMs = Date.now() - parsed.getTime();
+  const mins = Math.floor(diffMs / 60_000);
+
+  if (mins < 1) return "Just now";
+  if (mins < 60) return `${mins}m`;
+
+  const hours = Math.floor(mins / 60);
+  if (hours < 24) return `${hours}h`;
+
+  const days = Math.floor(hours / 24);
+  if (days < 7) return `${days}d`;
+
+  return parsed.toLocaleDateString();
 }
 
 function InlineCommentArea({
@@ -1368,11 +1407,36 @@ function InlineCommentArea({
     buildInlineCommentItems(post.comments),
   );
   const visiblePreviewCount = 2;
+  const { data: serverPreviewData } = useListCommentsQuery(
+    {
+      postId: post.id,
+      sort: "top",
+      limit: visiblePreviewCount,
+      replyPreview: 0,
+    },
+    {
+      skip: !usesServerComments || expanded,
+    },
+  );
 
-  const visibleComments = expanded
-    ? inlineComments
-    : inlineComments.slice(0, visiblePreviewCount);
-  const hasMore = inlineComments.length > visiblePreviewCount;
+  const serverPreviewComments = useMemo(
+    () =>
+      (serverPreviewData?.items ?? []).map((comment) =>
+        buildInlineCommentItemFromServerComment(comment),
+      ),
+    [serverPreviewData?.items],
+  );
+  const fallbackPreviewComments = inlineComments.slice(0, visiblePreviewCount);
+  const visibleComments = usesServerComments
+    ? serverPreviewData
+      ? serverPreviewComments
+      : fallbackPreviewComments
+    : expanded
+      ? inlineComments
+      : fallbackPreviewComments;
+  const hasMore = usesServerComments
+    ? serverPreviewData?.hasMore ?? inlineComments.length > visiblePreviewCount
+    : inlineComments.length > visiblePreviewCount;
 
   if (expanded && usesServerComments) {
     return (
@@ -1386,6 +1450,7 @@ function InlineCommentArea({
           onComposerAutoFocusHandled={onServerComposerFocusHandled}
           onReplyTargetConsumed={onServerReplyConsumed}
           onCommentCreated={() => onAdjustCommentCount(1)}
+          onCommentDeleted={() => onAdjustCommentCount(-1)}
         />
       </div>
     );
