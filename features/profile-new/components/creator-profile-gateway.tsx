@@ -2,13 +2,27 @@
 
 import { useEffect, useState } from "react";
 
-import { resolveAuthSession } from "@/features/auth/client-session";
-import type { AuthSession } from "@/features/auth/types";
+import { ApiError } from "@/features/auth/api";
+import type { AuthSession, CurrentUser } from "@/features/auth/types";
+import { creatorProfileApi } from "@/features/profile-new/api";
 import {
-  loadProfileNewData,
-  saveProfileNewData,
-} from "@/features/profile-new/storage";
-import type { ProfileNewData } from "@/features/profile-new/types";
+  mapCreatorProfileToProfileNewData,
+  toCreatorCareerPayload,
+  toCreatorCertificationPayload,
+  toCreatorContextPayload,
+  toCreatorEducationPayload,
+  toCreatorHeroPayload,
+  toCreatorPortfolioPayload,
+  toCreatorProofPayload,
+} from "@/features/profile-new/data-mappers";
+import { syncById } from "@/features/profile-new/sync";
+import {
+  type CareerEntry,
+  type CredentialEntry,
+  type PortfolioEntry,
+  type ProfileNewData,
+  type ProofItem,
+} from "@/features/profile-new/types";
 
 import { CareerArc } from "./career-arc";
 import { ContextRail } from "./context-rail";
@@ -20,18 +34,274 @@ import { SocialVerification } from "./social-verification";
 
 type GatewayState =
   | { status: "loading" }
-  | { status: "ready"; session: AuthSession | null; data: ProfileNewData };
+  | { status: "error"; message: string }
+  | { status: "ready"; data: ProfileNewData; errorMessage: string | null; isSaving: boolean };
 
-export function CreatorProfileGateway() {
+type CreatorProfileGatewayProps = {
+  session: AuthSession;
+  user: CurrentUser;
+};
+
+function getErrorMessage(error: unknown) {
+  if (error instanceof ApiError || error instanceof Error) {
+    return error.message;
+  }
+
+  return "We could not save your profile changes right now.";
+}
+
+export function CreatorProfileGateway({
+  session,
+  user,
+}: CreatorProfileGatewayProps) {
   const [state, setState] = useState<GatewayState>({ status: "loading" });
 
   useEffect(() => {
-    resolveAuthSession().then(session => {
-      const userId = session?.user?.id ?? "guest";
-      const data = loadProfileNewData(userId);
-      setState({ status: "ready", session, data });
+    let active = true;
+
+    async function bootstrap() {
+      try {
+        const profile = await creatorProfileApi.getCreatorProfile(session.accessToken);
+        if (active) {
+          setState({
+            status: "ready",
+            data: mapCreatorProfileToProfileNewData(profile, user),
+            errorMessage: null,
+            isSaving: false,
+          });
+        }
+      } catch (error) {
+        if (active) {
+          setState({ status: "error", message: getErrorMessage(error) });
+        }
+      }
+    }
+
+    void bootstrap();
+
+    return () => {
+      active = false;
+    };
+  }, [session.accessToken, user]);
+
+  async function reloadProfile() {
+    const profile = await creatorProfileApi.getCreatorProfile(session.accessToken);
+    return mapCreatorProfileToProfileNewData(profile, user);
+  }
+
+  async function commit(change: () => Promise<void>) {
+    if (state.status !== "ready" || state.isSaving) {
+      return;
+    }
+
+    setState((current) =>
+      current.status === "ready"
+        ? { ...current, isSaving: true, errorMessage: null }
+        : current,
+    );
+
+    try {
+      await change();
+      const data = await reloadProfile();
+      setState({
+        status: "ready",
+        data,
+        errorMessage: null,
+        isSaving: false,
+      });
+    } catch (error) {
+      setState((current) =>
+        current.status === "ready"
+          ? {
+              ...current,
+              isSaving: false,
+              errorMessage: getErrorMessage(error),
+            }
+          : current,
+      );
+    }
+  }
+
+  function handleHeroSave(nextHero: ProfileNewData["hero"]) {
+    void commit(async () => {
+      await creatorProfileApi.updateCreatorHero(
+        session.accessToken,
+        toCreatorHeroPayload(nextHero),
+      );
     });
-  }, []);
+  }
+
+  function handleContextSave(nextContext: ProfileNewData["context"]) {
+    void commit(async () => {
+      await creatorProfileApi.updateCreatorContext(
+        session.accessToken,
+        toCreatorContextPayload(nextContext),
+      );
+    });
+  }
+
+  function handleProofSave(nextItems: ProofItem[]) {
+    if (state.status !== "ready") {
+      return;
+    }
+
+    const previousItems = state.data.proofItems;
+    void commit(async () => {
+      const profile = await creatorProfileApi.getCreatorProfile(session.accessToken);
+
+      await syncById({
+        previous: previousItems,
+        next: nextItems,
+        create: async (item) => {
+          await creatorProfileApi.createPortfolioItem(
+            session.accessToken,
+            toCreatorProofPayload(item),
+          );
+        },
+        update: async (previousItem, item) => {
+          const existing = profile.portfolioItems.find(
+            (portfolioItem) => portfolioItem.id === previousItem.id,
+          );
+
+          await creatorProfileApi.updatePortfolioItem(
+            session.accessToken,
+            previousItem.id,
+            toCreatorProofPayload(item, existing),
+          );
+        },
+        remove: async (item) => {
+          await creatorProfileApi.deletePortfolioItem(session.accessToken, item.id);
+        },
+      });
+    });
+  }
+
+  function handlePortfolioSave(nextItems: PortfolioEntry[]) {
+    if (state.status !== "ready") {
+      return;
+    }
+
+    const previousItems = state.data.portfolioItems;
+    void commit(async () => {
+      const profile = await creatorProfileApi.getCreatorProfile(session.accessToken);
+
+      await syncById({
+        previous: previousItems,
+        next: nextItems,
+        create: async (item) => {
+          await creatorProfileApi.createPortfolioItem(
+            session.accessToken,
+            toCreatorPortfolioPayload(item),
+          );
+        },
+        update: async (previousItem, item) => {
+          const existing = profile.portfolioItems.find(
+            (portfolioItem) => portfolioItem.id === previousItem.id,
+          );
+
+          await creatorProfileApi.updatePortfolioItem(
+            session.accessToken,
+            previousItem.id,
+            toCreatorPortfolioPayload(item, existing),
+          );
+        },
+        remove: async (item) => {
+          await creatorProfileApi.deletePortfolioItem(session.accessToken, item.id);
+        },
+      });
+    });
+  }
+
+  function handleCareerSave(nextEntries: CareerEntry[]) {
+    if (state.status !== "ready") {
+      return;
+    }
+
+    const previousEntries = state.data.careerEntries;
+    void commit(async () => {
+      await syncById({
+        previous: previousEntries,
+        next: nextEntries,
+        create: async (item) => {
+          await creatorProfileApi.createCareerEntry(
+            session.accessToken,
+            toCreatorCareerPayload(item),
+          );
+        },
+        update: async (previousItem, item) => {
+          await creatorProfileApi.updateCareerEntry(
+            session.accessToken,
+            previousItem.id,
+            toCreatorCareerPayload(item),
+          );
+        },
+        remove: async (item) => {
+          await creatorProfileApi.deleteCareerEntry(session.accessToken, item.id);
+        },
+      });
+    });
+  }
+
+  function handleCredentialsSave(nextEntries: CredentialEntry[]) {
+    if (state.status !== "ready") {
+      return;
+    }
+
+    const previousEducation = state.data.credentials.filter(
+      (item) => item.type === "education",
+    );
+    const nextEducation = nextEntries.filter((item) => item.type === "education");
+    const previousCertification = state.data.credentials.filter(
+      (item) => item.type === "certification",
+    );
+    const nextCertification = nextEntries.filter(
+      (item) => item.type === "certification",
+    );
+
+    void commit(async () => {
+      await syncById({
+        previous: previousEducation,
+        next: nextEducation,
+        create: async (item) => {
+          await creatorProfileApi.createEducationEntry(
+            session.accessToken,
+            toCreatorEducationPayload(item),
+          );
+        },
+        update: async (previousItem, item) => {
+          await creatorProfileApi.updateEducationEntry(
+            session.accessToken,
+            previousItem.id,
+            toCreatorEducationPayload(item),
+          );
+        },
+        remove: async (item) => {
+          await creatorProfileApi.deleteEducationEntry(session.accessToken, item.id);
+        },
+      });
+
+      await syncById({
+        previous: previousCertification,
+        next: nextCertification,
+        create: async (item) => {
+          await creatorProfileApi.createCertification(
+            session.accessToken,
+            toCreatorCertificationPayload(item),
+          );
+        },
+        update: async (previousItem, item) => {
+          await creatorProfileApi.updateCertification(
+            session.accessToken,
+            previousItem.id,
+            toCreatorCertificationPayload(item),
+          );
+        },
+        remove: async (item) => {
+          await creatorProfileApi.deleteCertification(session.accessToken, item.id);
+        },
+      });
+    });
+  }
 
   if (state.status === "loading") {
     return (
@@ -42,16 +312,22 @@ export function CreatorProfileGateway() {
     );
   }
 
-  const { session, data } = state;
-  const isOwner = session?.user?.systemRole === "CREATOR";
-  const userId = session?.user?.id ?? "guest";
-
-  function handleSave(patch: Partial<ProfileNewData>) {
-    if (state.status !== "ready") return;
-    const next: ProfileNewData = { ...state.data, ...patch };
-    saveProfileNewData(userId, next);
-    setState({ status: "ready", session, data: next });
+  if (state.status === "error") {
+    return (
+      <div className="app-shell flex min-h-screen items-center justify-center px-4">
+        <div className="app-shell-overlay" />
+        <div className="relative max-w-md rounded-[2rem] border border-rose-200 bg-white/95 p-6 text-center shadow-xl">
+          <h1 className="font-heading text-2xl font-semibold text-slate-900">
+            Creator profile unavailable
+          </h1>
+          <p className="mt-2 text-sm text-slate-600">{state.message}</p>
+        </div>
+      </div>
+    );
   }
+
+  const { data, errorMessage, isSaving } = state;
+  const isOwner = true;
 
   return (
     <div className="app-shell min-h-screen pb-20 text-slate-900">
@@ -59,45 +335,53 @@ export function CreatorProfileGateway() {
       <div className="app-shell-grid pointer-events-none" />
 
       <main className="relative mx-auto mt-6 max-w-7xl px-4 sm:px-6 lg:px-8">
+        {errorMessage ? (
+          <div className="mb-6 rounded-2xl border border-rose-200 bg-rose-50/90 px-4 py-3 text-sm text-rose-700">
+            {errorMessage}
+          </div>
+        ) : null}
+        {isSaving ? (
+          <div className="mb-6 rounded-2xl border border-cyan-200 bg-cyan-50/90 px-4 py-3 text-sm text-cyan-700">
+            Saving your latest profile changes...
+          </div>
+        ) : null}
         <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
-          {/* Main column */}
           <div className="flex flex-col gap-8 lg:col-span-8">
             <HeroIdentityCanvas
               data={data.hero}
               isOwner={isOwner}
-              onSave={(hero) => handleSave({ hero })}
+              onSave={handleHeroSave}
             />
             <FeaturedProofRack
               items={data.proofItems}
               isOwner={isOwner}
-              onSave={(proofItems) => handleSave({ proofItems })}
+              onSave={handleProofSave}
             />
             <SocialVerification isOwner={isOwner} />
             <PortfolioGallery
               items={data.portfolioItems}
               isOwner={isOwner}
-              onSave={(portfolioItems) => handleSave({ portfolioItems })}
+              onSave={handlePortfolioSave}
             />
             <CareerArc
               entries={data.careerEntries}
               isOwner={isOwner}
-              onSave={(careerEntries) => handleSave({ careerEntries })}
+              onSave={handleCareerSave}
             />
             <EducationCertifications
               entries={data.credentials}
               isOwner={isOwner}
-              onSave={(credentials) => handleSave({ credentials })}
+              onSave={handleCredentialsSave}
             />
           </div>
 
-          {/* Context rail */}
           <div className="flex flex-col gap-6 lg:col-span-4">
             <div className="sticky top-20 flex flex-col gap-6">
               <ContextRail
                 data={data.context}
                 isOwner={isOwner}
-                username={session?.user.username}
-                onSave={(context) => handleSave({ context })}
+                username={user.username}
+                onSave={handleContextSave}
               />
             </div>
           </div>

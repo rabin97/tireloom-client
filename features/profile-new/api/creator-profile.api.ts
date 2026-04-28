@@ -1,0 +1,518 @@
+import { API_BASE_URL } from "@/features/auth/constants";
+import { ApiError } from "@/features/auth/api";
+import type { ApiEnvelope } from "@/features/auth/types";
+
+// ── Enums (mirror Prisma / server enums) ──────────────────────────────────────
+
+export type CreatorAvailabilityStatus = "OPEN" | "SELECTIVE" | "UNAVAILABLE";
+export type CreatorTier =
+  | "NEWCOMER"
+  | "RISING"
+  | "TRUSTED"
+  | "PRO"
+  | "ELITE";
+export type MediaType =
+  | "IMAGE"
+  | "VIDEO"
+  | "REEL"
+  | "STORY"
+  | "PODCAST_EPISODE"
+  | "BLOG_POST"
+  | "TWEET"
+  | "CAROUSEL"
+  | "LIVE_STREAM"
+  | "NEWSLETTER"
+  | "OTHER";
+export type PlatformType =
+  | "INSTAGRAM"
+  | "YOUTUBE"
+  | "TIKTOK"
+  | "TWITTER_X"
+  | "FACEBOOK"
+  | "LINKEDIN"
+  | "PINTEREST"
+  | "SNAPCHAT"
+  | "TWITCH"
+  | "PODCAST"
+  | "BLOG"
+  | "SUBSTACK"
+  | "BEEHIIV"
+  | "OTHER";
+export type ContentCategory =
+  | "FASHION"
+  | "BEAUTY"
+  | "TECH"
+  | "GAMING"
+  | "FOOD"
+  | "TRAVEL"
+  | "FITNESS"
+  | "HEALTH"
+  | "LIFESTYLE"
+  | "FINANCE"
+  | "EDUCATION"
+  | "PARENTING"
+  | "PETS"
+  | "SPORTS"
+  | "MUSIC"
+  | "ART"
+  | "COMEDY"
+  | "NEWS"
+  | "POLITICS"
+  | "SUSTAINABILITY"
+  | "AUTOMOTIVE"
+  | "REAL_ESTATE"
+  | "CRYPTO"
+  | "DIY"
+  | "BUSINESS"
+  | "SAAS"
+  | "STARTUP"
+  | "OTHER";
+
+// ── Response shapes ───────────────────────────────────────────────────────────
+
+export type CreatorSocialProfile = {
+  id: string;
+  platform: PlatformType;
+  handle: string;
+  profileUrl: string | null;
+  isPrimary: boolean;
+  isActive: boolean;
+};
+
+export type CreatorPortfolioItem = {
+  id: string;
+  title: string;
+  description: string | null;
+  mediaType: MediaType;
+  mediaUrl: string;
+  thumbnailUrl: string | null;
+  platform: PlatformType | null;
+  brandName: string | null;
+  category: ContentCategory | null;
+  publishedAt: string | null;
+  likes: number | null;
+  comments: number | null;
+  views: number | null;
+  engagementRate: number | null;
+  isFeatured: boolean;
+  tags: string[];
+};
+
+export type CreatorCareerEntry = {
+  id: string;
+  title: string;
+  organizationName: string;
+  organizationLogo: string | null;
+  description: string | null;
+  isCurrentRole: boolean;
+  startDate: string;
+  endDate: string | null;
+  location: string | null;
+};
+
+export type CreatorEducationEntry = {
+  id: string;
+  institution: string;
+  degree: string | null;
+  field: string | null;
+  startYear: number | null;
+  endYear: number | null;
+  description: string | null;
+};
+
+export type CreatorCertification = {
+  id: string;
+  name: string;
+  issuer: string;
+  issueDate: string | null;
+  expiryDate: string | null;
+  credentialUrl: string | null;
+};
+
+export type CreatorProfileFull = {
+  id: string;
+  userId: string;
+  coverImageUrl: string | null;
+  headline: string | null;
+  tagline: string | null;
+  bio: string | null;
+  city: string | null;
+  state: string | null;
+  country: string | null;
+  availabilityStatus: CreatorAvailabilityStatus | null;
+  availabilityNote: string | null;
+  isOpenToWork: boolean;
+  careerTier: CreatorTier | null;
+  languages: string[];
+  trustChips: string[];
+  niches: ContentCategory[];
+  contentTypes: MediaType[];
+  workStyle: string | null;
+  preferredDuration: string | null;
+  exclusivityNote: string | null;
+  minRate: number | null;
+  maxRate: number | null;
+  currency: string | null;
+  skills: string[];
+  tags: string[];
+  socialProfiles: CreatorSocialProfile[];
+  portfolioItems: CreatorPortfolioItem[];
+  careerExperiences: CreatorCareerEntry[];
+  educations: CreatorEducationEntry[];
+  certifications: CreatorCertification[];
+};
+
+// ── Request payload types ─────────────────────────────────────────────────────
+
+export type UpdateCreatorHeroPayload = {
+  coverImageUrl?: string;
+  avatarUrl?: string;
+  headline?: string;
+  tagline?: string;
+  bio?: string;
+  city?: string;
+  state?: string;
+  country?: string;
+  languages?: string[];
+  availabilityStatus?: CreatorAvailabilityStatus;
+  availabilityNote?: string;
+  isOpenToWork?: boolean;
+  trustChips?: string[];
+  careerTier?: CreatorTier;
+};
+
+export type UpdateCreatorContextPayload = {
+  niches?: ContentCategory[];
+  contentTypes?: MediaType[];
+  workStyle?: string;
+  preferredDuration?: string;
+  exclusivityNote?: string;
+  minRate?: number;
+  maxRate?: number;
+  currency?: string;
+  skills?: string[];
+  tags?: string[];
+};
+
+export type CreatePortfolioItemPayload = {
+  title: string;
+  description?: string;
+  mediaType: MediaType;
+  mediaUrl: string;
+  thumbnailUrl?: string;
+  platform?: PlatformType;
+  brandName?: string;
+  category?: ContentCategory;
+  publishedAt?: string;
+  likes?: number;
+  comments?: number;
+  views?: number;
+  engagementRate?: number;
+  isFeatured?: boolean;
+  tags?: string[];
+};
+
+export type UpdatePortfolioItemPayload = Partial<CreatePortfolioItemPayload>;
+
+export type CreateCareerPayload = {
+  title: string;
+  organizationName: string;
+  organizationLogo?: string;
+  description?: string;
+  isCurrentRole?: boolean;
+  startDate: string;
+  endDate?: string;
+  location?: string;
+};
+
+export type UpdateCareerPayload = Partial<CreateCareerPayload>;
+
+export type CreateEducationPayload = {
+  institution: string;
+  degree?: string;
+  field?: string;
+  startYear?: number;
+  endYear?: number;
+  description?: string;
+};
+
+export type UpdateEducationPayload = Partial<CreateEducationPayload>;
+
+export type CreateCertificationPayload = {
+  name: string;
+  issuer: string;
+  issueDate?: string;
+  expiryDate?: string;
+  credentialUrl?: string;
+};
+
+export type UpdateCertificationPayload = Partial<CreateCertificationPayload>;
+
+export type CreateSocialProfilePayload = {
+  platform: PlatformType;
+  handle: string;
+  profileUrl?: string;
+  isPrimary?: boolean;
+};
+
+export type UpdateSocialProfilePayload = {
+  handle?: string;
+  profileUrl?: string;
+  isPrimary?: boolean;
+  isActive?: boolean;
+};
+
+// ── Internal request helper ───────────────────────────────────────────────────
+
+async function req<T>(
+  path: string,
+  token: string,
+  options: RequestInit = {},
+): Promise<T> {
+  let response: Response;
+
+  try {
+    response = await fetch(`${API_BASE_URL}${path}`, {
+      ...options,
+      cache: "no-store",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${token}`,
+        ...(options.headers ?? {}),
+      },
+    });
+  } catch {
+    throw new ApiError({
+      statusCode: 0,
+      message: "Network error — please check your connection and try again.",
+    });
+  }
+
+  const payload = (await response.json().catch(() => null)) as
+    | ApiEnvelope<T>
+    | null;
+
+  if (!response.ok) {
+    const genericMessage =
+      response.status >= 500
+        ? "Something went wrong on our end. Please try again shortly."
+        : undefined;
+    throw new ApiError({
+      statusCode: response.status,
+      message:
+        genericMessage ??
+        payload?.message ??
+        response.statusText ??
+        "Unexpected error",
+      fieldErrors: payload?.errors ?? undefined,
+    });
+  }
+
+  return (payload as ApiEnvelope<T>).data as T;
+}
+
+// ── Profile ───────────────────────────────────────────────────────────────────
+
+export function getCreatorProfile(token: string) {
+  return req<CreatorProfileFull>("/influencer/me", token);
+}
+
+export function getCreatorProfileById(token: string, id: string) {
+  return req<CreatorProfileFull>(`/influencer/${id}`, token);
+}
+
+// ── Hero ──────────────────────────────────────────────────────────────────────
+
+export function updateCreatorHero(
+  token: string,
+  payload: UpdateCreatorHeroPayload,
+) {
+  return req<CreatorProfileFull>("/influencer/me/hero", token, {
+    method: "PATCH",
+    body: JSON.stringify(payload),
+  });
+}
+
+// ── Context ───────────────────────────────────────────────────────────────────
+
+export function updateCreatorContext(
+  token: string,
+  payload: UpdateCreatorContextPayload,
+) {
+  return req<CreatorProfileFull>("/influencer/me/context", token, {
+    method: "PATCH",
+    body: JSON.stringify(payload),
+  });
+}
+
+// ── Portfolio ─────────────────────────────────────────────────────────────────
+
+export function listPortfolioItems(token: string, featuredOnly = false) {
+  const qs = featuredOnly ? "?featured=true" : "";
+  return req<CreatorPortfolioItem[]>(`/influencer/me/portfolio${qs}`, token);
+}
+
+export function createPortfolioItem(
+  token: string,
+  payload: CreatePortfolioItemPayload,
+) {
+  return req<CreatorPortfolioItem>("/influencer/me/portfolio", token, {
+    method: "POST",
+    body: JSON.stringify(payload),
+  });
+}
+
+export function updatePortfolioItem(
+  token: string,
+  id: string,
+  payload: UpdatePortfolioItemPayload,
+) {
+  return req<CreatorPortfolioItem>(`/influencer/me/portfolio/${id}`, token, {
+    method: "PATCH",
+    body: JSON.stringify(payload),
+  });
+}
+
+export function deletePortfolioItem(token: string, id: string) {
+  return req<{ id: string }>(`/influencer/me/portfolio/${id}`, token, {
+    method: "DELETE",
+  });
+}
+
+// ── Career ────────────────────────────────────────────────────────────────────
+
+export function listCareerEntries(token: string) {
+  return req<CreatorCareerEntry[]>("/influencer/me/career", token);
+}
+
+export function createCareerEntry(
+  token: string,
+  payload: CreateCareerPayload,
+) {
+  return req<CreatorCareerEntry>("/influencer/me/career", token, {
+    method: "POST",
+    body: JSON.stringify(payload),
+  });
+}
+
+export function updateCareerEntry(
+  token: string,
+  id: string,
+  payload: UpdateCareerPayload,
+) {
+  return req<CreatorCareerEntry>(`/influencer/me/career/${id}`, token, {
+    method: "PATCH",
+    body: JSON.stringify(payload),
+  });
+}
+
+export function deleteCareerEntry(token: string, id: string) {
+  return req<{ id: string }>(`/influencer/me/career/${id}`, token, {
+    method: "DELETE",
+  });
+}
+
+// ── Education ─────────────────────────────────────────────────────────────────
+
+export function listEducationEntries(token: string) {
+  return req<CreatorEducationEntry[]>("/influencer/me/education", token);
+}
+
+export function createEducationEntry(
+  token: string,
+  payload: CreateEducationPayload,
+) {
+  return req<CreatorEducationEntry>("/influencer/me/education", token, {
+    method: "POST",
+    body: JSON.stringify(payload),
+  });
+}
+
+export function updateEducationEntry(
+  token: string,
+  id: string,
+  payload: UpdateEducationPayload,
+) {
+  return req<CreatorEducationEntry>(`/influencer/me/education/${id}`, token, {
+    method: "PATCH",
+    body: JSON.stringify(payload),
+  });
+}
+
+export function deleteEducationEntry(token: string, id: string) {
+  return req<{ id: string }>(`/influencer/me/education/${id}`, token, {
+    method: "DELETE",
+  });
+}
+
+// ── Certifications ────────────────────────────────────────────────────────────
+
+export function listCertifications(token: string) {
+  return req<CreatorCertification[]>("/influencer/me/certifications", token);
+}
+
+export function createCertification(
+  token: string,
+  payload: CreateCertificationPayload,
+) {
+  return req<CreatorCertification>("/influencer/me/certifications", token, {
+    method: "POST",
+    body: JSON.stringify(payload),
+  });
+}
+
+export function updateCertification(
+  token: string,
+  id: string,
+  payload: UpdateCertificationPayload,
+) {
+  return req<CreatorCertification>(
+    `/influencer/me/certifications/${id}`,
+    token,
+    {
+      method: "PATCH",
+      body: JSON.stringify(payload),
+    },
+  );
+}
+
+export function deleteCertification(token: string, id: string) {
+  return req<{ id: string }>(
+    `/influencer/me/certifications/${id}`,
+    token,
+    { method: "DELETE" },
+  );
+}
+
+// ── Social verification ───────────────────────────────────────────────────────
+
+export function listSocialProfiles(token: string) {
+  return req<CreatorSocialProfile[]>("/influencer/me/social", token);
+}
+
+export function connectSocialProfile(
+  token: string,
+  payload: CreateSocialProfilePayload,
+) {
+  return req<CreatorSocialProfile>("/influencer/me/social", token, {
+    method: "POST",
+    body: JSON.stringify(payload),
+  });
+}
+
+export function updateSocialProfile(
+  token: string,
+  id: string,
+  payload: UpdateSocialProfilePayload,
+) {
+  return req<CreatorSocialProfile>(`/influencer/me/social/${id}`, token, {
+    method: "PATCH",
+    body: JSON.stringify(payload),
+  });
+}
+
+export function deleteSocialProfile(token: string, id: string) {
+  return req<{ id: string }>(`/influencer/me/social/${id}`, token, {
+    method: "DELETE",
+  });
+}

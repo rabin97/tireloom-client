@@ -4,8 +4,8 @@ import { Building2, Pencil, Plus, Save, Trash2 } from "lucide-react";
 import { useState } from "react";
 
 import { Button } from "@/components/ui/button";
-import { genId } from "@/features/profile-new/storage";
 import type { AgencyClientEntry } from "@/features/profile-new/agency-types";
+import { genId } from "@/features/profile-new/utils";
 
 const inputCls =
   "w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-cyan-400 focus:outline-none focus:ring-2 focus:ring-cyan-400/20 dark:bg-slate-900 dark:border-slate-700 dark:text-white dark:placeholder:text-slate-500";

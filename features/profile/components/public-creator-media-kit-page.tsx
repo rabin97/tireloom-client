@@ -20,8 +20,9 @@ import {
   mapCurrentUserToCreatorMediaKit,
   type CreatorMediaKit,
 } from "@/features/profile/media-kit-data";
-import { loadProfileNewData } from "@/features/profile-new/storage";
+import { creatorProfileApi } from "@/features/profile-new/api";
 import { TierBadge } from "@/features/profile-new/components/tier-badge";
+import { mapCreatorProfileToProfileNewData } from "@/features/profile-new/data-mappers";
 import { VerifiedBadge } from "@/features/profile-new/components/verified-badge";
 
 type PublicCreatorMediaKitPageProps = {
@@ -317,7 +318,13 @@ export function PublicCreatorMediaKitPage({
         return;
       }
 
-      const studioData = loadProfileNewData(current.user.id);
+      const profile = await creatorProfileApi.getCreatorProfile(
+        current.session.accessToken,
+      );
+      const studioData = mapCreatorProfileToProfileNewData(
+        profile,
+        current.user,
+      );
       const nextKit = mapCurrentUserToCreatorMediaKit(current.user, studioData);
 
       if (!nextKit || !active) {

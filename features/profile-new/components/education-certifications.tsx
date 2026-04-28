@@ -4,8 +4,8 @@ import { Award, ExternalLink, GraduationCap, Pencil, Plus, Save, X } from "lucid
 import { useState } from "react";
 
 import { Button } from "@/components/ui/button";
-import { genId } from "@/features/profile-new/storage";
 import type { CredentialEntry } from "@/features/profile-new/types";
+import { genId } from "@/features/profile-new/utils";
 import { cn } from "@/lib/utils";
 
 const inputCls =

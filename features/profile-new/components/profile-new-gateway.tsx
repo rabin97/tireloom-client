@@ -3,14 +3,25 @@
 import { useRouter } from "next/navigation";
 import { startTransition, useEffect, useState } from "react";
 
-import { resolveAuthSession } from "@/features/auth/client-session";
-import type { SystemRole } from "@/features/auth/types";
+import { ApiError } from "@/features/auth/api";
+import { resolveCurrentUserSession } from "@/features/auth/client-session";
+import type { AuthSession, CurrentUser, SystemRole } from "@/features/auth/types";
 
 import { AgencyProfileGateway } from "./agency-profile-gateway";
 import { BrandProfileGateway } from "./brand-profile-gateway";
 import { CreatorProfileGateway } from "./creator-profile-gateway";
 
-type BootState = { status: "loading" } | { status: "ready"; role: SystemRole | null };
+type ReadyBootState = {
+  status: "ready";
+  role: SystemRole;
+  session: AuthSession;
+  user: CurrentUser;
+};
+
+type BootState =
+  | { status: "loading" }
+  | { status: "error"; message: string }
+  | ReadyBootState;
 
 export function ProfileNewGateway() {
   const router = useRouter();
@@ -20,17 +31,36 @@ export function ProfileNewGateway() {
     let active = true;
 
     async function bootstrap() {
-      const session = await resolveAuthSession();
+      try {
+        const resolved = await resolveCurrentUserSession();
 
-      if (!session) {
-        startTransition(() => {
-          router.replace("/login");
-        });
-        return;
-      }
+        if (!resolved) {
+          startTransition(() => {
+            router.replace("/login");
+          });
+          return;
+        }
 
-      if (active) {
-        setBoot({ status: "ready", role: session.user.systemRole });
+        if (active) {
+          setBoot({
+            status: "ready",
+            role: resolved.user.systemRole,
+            session: resolved.session,
+            user: resolved.user,
+          });
+        }
+      } catch (error) {
+        if (active) {
+          setBoot({
+            status: "error",
+            message:
+              error instanceof ApiError
+                ? error.message
+                : error instanceof Error
+                  ? error.message
+                  : "We could not load your profile right now.",
+          });
+        }
       }
     }
 
@@ -50,8 +80,26 @@ export function ProfileNewGateway() {
     );
   }
 
-  if (boot.role === "BRAND") return <BrandProfileGateway />;
-  if (boot.role === "AGENCY") return <AgencyProfileGateway />;
+  if (boot.status === "error") {
+    return (
+      <div className="app-shell flex min-h-screen items-center justify-center px-4">
+        <div className="app-shell-overlay" />
+        <div className="relative max-w-md rounded-[2rem] border border-rose-200 bg-white/95 p-6 text-center shadow-xl">
+          <h1 className="font-heading text-2xl font-semibold text-slate-900">
+            Profile unavailable
+          </h1>
+          <p className="mt-2 text-sm text-slate-600">{boot.message}</p>
+        </div>
+      </div>
+    );
+  }
 
-  return <CreatorProfileGateway />;
+  if (boot.role === "BRAND") {
+    return <BrandProfileGateway session={boot.session} />;
+  }
+  if (boot.role === "AGENCY") {
+    return <AgencyProfileGateway session={boot.session} />;
+  }
+
+  return <CreatorProfileGateway session={boot.session} user={boot.user} />;
 }

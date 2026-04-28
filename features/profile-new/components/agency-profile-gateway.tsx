@@ -2,12 +2,17 @@
 
 import { useEffect, useState } from "react";
 
-import { resolveAuthSession } from "@/features/auth/client-session";
+import { ApiError } from "@/features/auth/api";
 import type { AuthSession } from "@/features/auth/types";
+import { agencyProfileApi } from "@/features/profile-new/api";
 import {
-  loadAgencyProfileData,
-  saveAgencyProfileData,
-} from "@/features/profile-new/agency-storage";
+  mapAgencyProfileToProfileNewData,
+  toAgencyClientPayload,
+  toAgencyContextPayload,
+  toAgencyHeroPayload,
+  toAgencyServicePayload,
+} from "@/features/profile-new/data-mappers";
+import { syncById } from "@/features/profile-new/sync";
 import type { AgencyProfileData } from "@/features/profile-new/agency-types";
 
 import { AgencyContextRail } from "./agency-context-rail";
@@ -17,18 +22,169 @@ import { ServiceOfferings } from "./service-offerings";
 
 type GatewayState =
   | { status: "loading" }
-  | { status: "ready"; session: AuthSession | null; data: AgencyProfileData };
+  | { status: "error"; message: string }
+  | { status: "ready"; data: AgencyProfileData; errorMessage: string | null; isSaving: boolean };
 
-export function AgencyProfileGateway() {
+type AgencyProfileGatewayProps = {
+  session: AuthSession;
+};
+
+function getErrorMessage(error: unknown) {
+  if (error instanceof ApiError || error instanceof Error) {
+    return error.message;
+  }
+
+  return "We could not save your agency profile changes right now.";
+}
+
+export function AgencyProfileGateway({
+  session,
+}: AgencyProfileGatewayProps) {
   const [state, setState] = useState<GatewayState>({ status: "loading" });
 
   useEffect(() => {
-    resolveAuthSession().then(session => {
-      const userId = session?.user?.id ?? "guest";
-      const data = loadAgencyProfileData(userId);
-      setState({ status: "ready", session, data });
+    let active = true;
+
+    async function bootstrap() {
+      try {
+        const profile = await agencyProfileApi.getAgencyProfile(session.accessToken);
+        if (active) {
+          setState({
+            status: "ready",
+            data: mapAgencyProfileToProfileNewData(profile),
+            errorMessage: null,
+            isSaving: false,
+          });
+        }
+      } catch (error) {
+        if (active) {
+          setState({ status: "error", message: getErrorMessage(error) });
+        }
+      }
+    }
+
+    void bootstrap();
+
+    return () => {
+      active = false;
+    };
+  }, [session.accessToken]);
+
+  async function reloadProfile() {
+    const profile = await agencyProfileApi.getAgencyProfile(session.accessToken);
+    return mapAgencyProfileToProfileNewData(profile);
+  }
+
+  async function commit(change: () => Promise<void>) {
+    if (state.status !== "ready" || state.isSaving) {
+      return;
+    }
+
+    setState((current) =>
+      current.status === "ready"
+        ? { ...current, isSaving: true, errorMessage: null }
+        : current,
+    );
+
+    try {
+      await change();
+      const data = await reloadProfile();
+      setState({
+        status: "ready",
+        data,
+        errorMessage: null,
+        isSaving: false,
+      });
+    } catch (error) {
+      setState((current) =>
+        current.status === "ready"
+          ? {
+              ...current,
+              isSaving: false,
+              errorMessage: getErrorMessage(error),
+            }
+          : current,
+      );
+    }
+  }
+
+  function handleHeroSave(nextHero: AgencyProfileData["hero"]) {
+    void commit(async () => {
+      await agencyProfileApi.updateAgencyHero(
+        session.accessToken,
+        toAgencyHeroPayload(nextHero),
+      );
     });
-  }, []);
+  }
+
+  function handleContextSave(nextContext: AgencyProfileData["context"]) {
+    void commit(async () => {
+      await agencyProfileApi.updateAgencyContext(
+        session.accessToken,
+        toAgencyContextPayload(nextContext),
+      );
+    });
+  }
+
+  function handleServicesSave(nextServices: AgencyProfileData["services"]) {
+    if (state.status !== "ready") {
+      return;
+    }
+
+    const previousServices = state.data.services;
+    void commit(async () => {
+      await syncById({
+        previous: previousServices,
+        next: nextServices,
+        create: async (item, index) => {
+          await agencyProfileApi.createAgencyService(
+            session.accessToken,
+            toAgencyServicePayload(item, index),
+          );
+        },
+        update: async (previousItem, item, index) => {
+          await agencyProfileApi.updateAgencyService(
+            session.accessToken,
+            previousItem.id,
+            toAgencyServicePayload(item, index),
+          );
+        },
+        remove: async (item) => {
+          await agencyProfileApi.deleteAgencyService(session.accessToken, item.id);
+        },
+      });
+    });
+  }
+
+  function handleClientsSave(nextClients: AgencyProfileData["clients"]) {
+    if (state.status !== "ready") {
+      return;
+    }
+
+    const previousClients = state.data.clients;
+    void commit(async () => {
+      await syncById({
+        previous: previousClients,
+        next: nextClients,
+        create: async (item, index) => {
+          await agencyProfileApi.createAgencyClient(
+            session.accessToken,
+            toAgencyClientPayload(item, index),
+          );
+        },
+        update: async (previousItem, item, index) => {
+          await agencyProfileApi.updateAgencyClient(
+            session.accessToken,
+            previousItem.id,
+            toAgencyClientPayload(item, index),
+          );
+        },
+        remove: async (item) => {
+          await agencyProfileApi.deleteAgencyClient(session.accessToken, item.id);
+        },
+      });
+    });
+  }
 
   if (state.status === "loading") {
     return (
@@ -39,16 +195,22 @@ export function AgencyProfileGateway() {
     );
   }
 
-  const { session, data } = state;
-  const isOwner = session?.user?.systemRole === "AGENCY";
-  const userId = session?.user?.id ?? "guest";
-
-  function handleSave(patch: Partial<AgencyProfileData>) {
-    if (state.status !== "ready") return;
-    const next: AgencyProfileData = { ...state.data, ...patch };
-    saveAgencyProfileData(userId, next);
-    setState({ status: "ready", session, data: next });
+  if (state.status === "error") {
+    return (
+      <div className="app-shell flex min-h-screen items-center justify-center px-4">
+        <div className="app-shell-overlay" />
+        <div className="relative max-w-md rounded-[2rem] border border-rose-200 bg-white/95 p-6 text-center shadow-xl">
+          <h1 className="font-heading text-2xl font-semibold text-slate-900">
+            Agency profile unavailable
+          </h1>
+          <p className="mt-2 text-sm text-slate-600">{state.message}</p>
+        </div>
+      </div>
+    );
   }
+
+  const { data, errorMessage, isSaving } = state;
+  const isOwner = true;
 
   return (
     <div className="app-shell min-h-screen pb-20 text-slate-900">
@@ -56,27 +218,35 @@ export function AgencyProfileGateway() {
       <div className="app-shell-grid pointer-events-none" />
 
       <main className="relative mx-auto mt-6 max-w-7xl px-4 sm:px-6 lg:px-8">
+        {errorMessage ? (
+          <div className="mb-6 rounded-2xl border border-rose-200 bg-rose-50/90 px-4 py-3 text-sm text-rose-700">
+            {errorMessage}
+          </div>
+        ) : null}
+        {isSaving ? (
+          <div className="mb-6 rounded-2xl border border-violet-200 bg-violet-50/90 px-4 py-3 text-sm text-violet-700">
+            Saving your latest profile changes...
+          </div>
+        ) : null}
         <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
-          {/* Main column */}
           <div className="flex flex-col gap-8 lg:col-span-8">
             <HeroAgencyCanvas
               data={data.hero}
               isOwner={isOwner}
-              onSave={(hero) => handleSave({ hero })}
+              onSave={handleHeroSave}
             />
             <ServiceOfferings
               items={data.services}
               isOwner={isOwner}
-              onSave={(services) => handleSave({ services })}
+              onSave={handleServicesSave}
             />
             <ClientShowcase
               items={data.clients}
               isOwner={isOwner}
-              onSave={(clients) => handleSave({ clients })}
+              onSave={handleClientsSave}
             />
           </div>
 
-          {/* Context rail */}
           <div className="flex flex-col gap-6 lg:col-span-4">
             <div className="sticky top-20 flex flex-col gap-6">
               <AgencyContextRail
@@ -86,7 +256,7 @@ export function AgencyProfileGateway() {
                 teamSize={data.hero.teamSize}
                 location={data.hero.location}
                 isOwner={isOwner}
-                onSave={(context) => handleSave({ context })}
+                onSave={handleContextSave}
               />
             </div>
           </div>
