@@ -1008,23 +1008,27 @@ function InboxLayout({
 
     prevConvIdRef.current = id;
     const conv = store.conversations.find((c) => c.id === id);
-    if (!conv || conv.messagesLoaded) return;
+    if (!conv) return;
 
     const s = socketRef.current;
+    const needsLoad = !conv.messagesLoaded;
 
-    async function loadMessages() {
-      const msgs = await getMessages(session.accessToken, id);
-      const mapped: InboxMessage[] = msgs
-        .reverse()
-        .map((m) => mapApiMessage(m, user.id));
+    async function loadAndMarkRead() {
+      if (needsLoad) {
+        const msgs = await getMessages(session.accessToken, id);
+        const mapped: InboxMessage[] = msgs
+          .reverse()
+          .map((m) => mapApiMessage(m, user.id));
+        dispatch({ type: "set_messages", conversationId: id, messages: mapped });
+      }
 
-      dispatch({ type: "set_messages", conversationId: id, messages: mapped });
+      // Clear local unread badge (covers initial-load case where "select" was never dispatched)
+      dispatch({ type: "select", conversationId: id });
 
       if (s) {
-        // Join the WS room after messages are loaded
-        await joinConversation(s, id);
-
-        // Mark as read via WS (or HTTP fallback)
+        if (needsLoad) {
+          await joinConversation(s, id);
+        }
         try {
           await emitMarkRead(s, id);
           return;
@@ -1036,7 +1040,7 @@ function InboxLayout({
       await markReadHttp(session.accessToken, id);
     }
 
-    void loadMessages();
+    void loadAndMarkRead();
   }, [store.activeConversationId, store.conversations, session.accessToken, user.id]);
 
   // ── Leave previous conversation room on switch ────────────────
