@@ -138,19 +138,21 @@ function CreatorCampaignCardView({
       secondaryAction={
         <Button
           asChild
+          size="sm"
           variant="ghost"
-          className="rounded-full border border-slate-200/70 bg-white/84 px-4 text-slate-950 hover:bg-white dark:border-white/10 dark:bg-white/[0.06] dark:text-white dark:hover:bg-white/[0.1]"
+          className="h-8 rounded-full border border-slate-200/70 bg-white/84 px-3 text-xs text-slate-950 hover:bg-white dark:border-white/10 dark:bg-white/[0.06] dark:text-white dark:hover:bg-white/[0.1]"
         >
           <Link href={`/campaigns/campaign-details/${card.id}`}>View details</Link>
         </Button>
       }
       primaryAction={
         <Button
+          size="sm"
           className={cn(
-            "rounded-full px-5 text-slate-950 hover:opacity-95",
+            "h-8 rounded-full px-3 text-xs font-semibold shadow-sm hover:opacity-95",
             isInterested
               ? "bg-emerald-100 text-emerald-700 dark:bg-emerald-400/18 dark:text-emerald-100"
-              : "bg-white hover:bg-cyan-50",
+              : "bg-slate-950 text-white hover:bg-slate-800 dark:bg-white dark:text-slate-950 dark:hover:bg-slate-100",
           )}
           onClick={() => onToggleInterest(card.id)}
         >
@@ -168,6 +170,66 @@ function CreatorCampaignCardView({
         </Button>
       }
     />
+  );
+}
+
+function CampaignFilterSidebar({
+  activeMode,
+  campaigns,
+  filteredCount,
+  onModeChange,
+}: {
+  activeMode: CampaignMode;
+  campaigns: CreatorCampaign[];
+  filteredCount: number;
+  onModeChange: (mode: CampaignMode) => void;
+}) {
+  return (
+    <aside className="rounded-[1rem] border border-slate-200/70 bg-white/80 p-2.5 shadow-[0_14px_36px_rgba(2,6,23,0.07)] backdrop-blur-xl dark:border-white/10 dark:bg-white/[0.04] lg:sticky lg:top-20">
+      <div className="mb-2 flex items-center justify-between gap-3">
+        <div>
+          <p className="text-[0.68rem] font-semibold uppercase tracking-[0.2em] text-slate-500 dark:text-slate-400">
+            Filters
+          </p>
+          <p className="mt-1 text-sm font-semibold text-slate-950 dark:text-white">
+            {filteredCount} campaigns
+          </p>
+        </div>
+        <span className="rounded-full border border-cyan-200/70 bg-cyan-50 px-2 py-1 text-[0.68rem] font-semibold text-cyan-700 dark:border-cyan-300/16 dark:bg-cyan-300/10 dark:text-cyan-100">
+          Live
+        </span>
+      </div>
+
+      <div className="space-y-1.5">
+        {creatorCampaignModes.map((mode) => {
+          const count = campaigns.filter((card) => card.modes.includes(mode.value)).length;
+          const active = activeMode === mode.value;
+
+          return (
+            <button
+              key={mode.value}
+              type="button"
+              onClick={() => {
+                startTransition(() => {
+                  onModeChange(mode.value);
+                });
+              }}
+              className={cn(
+                "flex w-full items-center justify-between gap-3 rounded-xl border px-3 py-1.5 text-left text-xs transition",
+                active
+                  ? "border-cyan-300/30 bg-cyan-300/12 text-cyan-700 dark:text-cyan-50"
+                  : "border-transparent text-slate-600 hover:border-slate-200/70 hover:bg-white/70 hover:text-slate-950 dark:text-slate-300 dark:hover:border-white/10 dark:hover:bg-white/[0.06] dark:hover:text-white",
+              )}
+            >
+              <span className="font-semibold">{mode.label}</span>
+              <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[0.68rem] text-slate-500 dark:bg-white/[0.07] dark:text-slate-300">
+                {count}
+              </span>
+            </button>
+          );
+        })}
+      </div>
+    </aside>
   );
 }
 
@@ -194,73 +256,53 @@ function CreatorCampaignView({
   );
 
   return (
-    <div className="space-y-8 py-6">
-      <section className="space-y-4">
-        <div className="flex flex-col gap-4 xl:flex-row xl:items-end xl:justify-between">
-          <div className="space-y-2">
-            <p className="text-[0.72rem] font-semibold uppercase tracking-[0.22em] text-slate-500 dark:text-slate-400">
-              View mode
-            </p>
-            <h2 className="font-heading text-4xl font-semibold tracking-[-0.05em] text-slate-950 dark:text-white">
+    <div className="grid gap-4 py-4 lg:grid-cols-[15rem_minmax(0,1fr)] lg:items-start">
+      <CampaignFilterSidebar
+        activeMode={activeMode}
+        campaigns={campaigns}
+        filteredCount={filteredCampaigns.length}
+        onModeChange={onModeChange}
+      />
+
+      <section className="min-w-0 space-y-4">
+        <div className="rounded-[1rem] border border-slate-200/70 bg-white/75 px-3.5 py-2.5 shadow-[0_14px_36px_rgba(2,6,23,0.07)] backdrop-blur-xl dark:border-white/10 dark:bg-white/[0.04]">
+          <p className="text-[0.68rem] font-semibold uppercase tracking-[0.2em] text-slate-500 dark:text-slate-400">
+            Campaign feed
+          </p>
+          <div className="mt-1 flex flex-col gap-1 sm:flex-row sm:items-end sm:justify-between">
+            <h2 className="font-heading text-xl font-semibold tracking-[-0.035em] text-slate-950 dark:text-white">
               {activeModeMeta.label}
             </h2>
-            <p className="max-w-2xl text-sm leading-7 text-slate-600 dark:text-slate-300">
+            <p className="line-clamp-1 max-w-xl text-xs leading-5 text-slate-600 dark:text-slate-300">
               {activeModeMeta.description}
             </p>
           </div>
-
-          <div className="flex flex-wrap gap-2">
-            {creatorCampaignModes.map((mode) => (
-              <button
-                key={mode.value}
-                type="button"
-                onClick={() => {
-                  startTransition(() => {
-                    onModeChange(mode.value);
-                  });
-                }}
-                className={cn(
-                  "rounded-full border px-4 py-2.5 text-sm transition",
-                  activeMode === mode.value
-                    ? "border-cyan-300/30 bg-cyan-300/12 text-cyan-700 shadow-[0_14px_28px_rgba(34,211,238,0.08)] dark:text-cyan-50"
-                    : "border-slate-200/70 bg-white/80 text-slate-600 hover:bg-white hover:text-slate-950 dark:border-white/10 dark:bg-white/[0.04] dark:text-slate-300 dark:hover:bg-white/[0.08] dark:hover:text-white",
-                )}
-              >
-                {mode.label}
-              </button>
-            ))}
-          </div>
         </div>
 
-        <div className="rounded-[1.6rem] border border-slate-200/70 bg-white/75 px-4 py-3 text-sm text-slate-600 shadow-[0_16px_44px_rgba(2,6,23,0.08)] backdrop-blur-xl dark:border-white/10 dark:bg-white/[0.04] dark:text-slate-300">
-          Showing <span className="font-semibold text-slate-950 dark:text-white">{filteredCampaigns.length}</span> campaigns in <span className="font-semibold text-slate-950 dark:text-white">{activeModeMeta.label}</span>.
+        <div className="space-y-3">
+          {filteredCampaigns.length ? (
+            filteredCampaigns.map((card) => (
+              <CreatorCampaignCardView
+                key={card.id}
+                card={card}
+                isInterested={interestedIds.has(card.id)}
+                onToggleInterest={onToggleInterest}
+              />
+            ))
+          ) : (
+            <div className="rounded-[1.5rem] border border-slate-200/70 bg-white/80 p-6 text-center shadow-[0_24px_70px_rgba(2,6,23,0.12)] backdrop-blur-2xl dark:border-white/10 dark:bg-white/[0.04]">
+              <p className="text-[0.7rem] font-semibold uppercase tracking-[0.2em] text-cyan-700/80 dark:text-cyan-100/80">
+                No campaigns
+              </p>
+              <h3 className="font-heading mt-2 text-2xl font-semibold tracking-[-0.04em] text-slate-950 dark:text-white">
+                Try another filter.
+              </h3>
+              <p className="mt-2 text-sm leading-6 text-slate-600 dark:text-slate-300">
+                Each view uses a different visibility rule.
+              </p>
+            </div>
+          )}
         </div>
-      </section>
-
-      <section className="space-y-5">
-        {filteredCampaigns.length ? (
-          filteredCampaigns.map((card) => (
-            <CreatorCampaignCardView
-              key={card.id}
-              card={card}
-              isInterested={interestedIds.has(card.id)}
-              onToggleInterest={onToggleInterest}
-            />
-          ))
-        ) : (
-          <div className="rounded-[2rem] border border-slate-200/70 bg-white/80 p-8 text-center shadow-[0_30px_90px_rgba(2,6,23,0.2)] backdrop-blur-2xl dark:border-white/10 dark:bg-white/[0.04]">
-            <p className="text-[0.72rem] font-semibold uppercase tracking-[0.22em] text-cyan-700/80 dark:text-cyan-100/80">
-              No campaigns in this view
-            </p>
-            <h3 className="font-heading mt-3 text-3xl font-semibold tracking-[-0.04em] text-slate-950 dark:text-white">
-              Try another mode to pull in a different brief mix.
-            </h3>
-            <p className="mt-3 text-sm leading-7 text-slate-600 dark:text-slate-300">
-              Open calls, premium-targeted campaigns, and closing-soon campaigns each
-              carry a different visibility rule.
-            </p>
-          </div>
-        )}
       </section>
     </div>
   );
@@ -449,7 +491,7 @@ export function CampaignsPage() {
       <div className="absolute left-[-10rem] top-20 size-96 rounded-full bg-cyan-400/12 blur-3xl" />
       <div className="absolute bottom-[-8rem] right-[-4rem] size-[26rem] rounded-full bg-violet-400/12 blur-3xl" />
 
-      <div className="relative mx-auto w-full max-w-[1280px] px-4 pb-14 pt-4 sm:px-6 lg:px-8">
+      <div className="relative mx-auto w-full max-w-6xl px-4 pb-14 pt-4 sm:px-6 lg:px-8">
         <CreatorCampaignView
           campaigns={campaigns}
           activeMode={activeMode}

@@ -2,10 +2,10 @@
 
 import {
   CircleDollarSign,
+  Clock3,
   MapPin,
   Target,
   Users,
-  type LucideIcon,
 } from "lucide-react";
 import type { ReactNode } from "react";
 
@@ -58,10 +58,6 @@ const toneClasses = {
   },
 } as const;
 
-function formatAgeRange(min: number, max: number) {
-  return `${min}-${max} years`;
-}
-
 function summarizeDeliverables(card: CreatorCampaign) {
   const entries = [
     card.deliverables.reels
@@ -81,187 +77,116 @@ function summarizeDeliverables(card: CreatorCampaign) {
   return entries.filter(Boolean) as string[];
 }
 
-function SummaryTile({
-  icon: Icon,
-  label,
-  value,
-  valueClassName,
-}: {
-  icon: LucideIcon;
-  label: string;
-  value: string;
-  valueClassName?: string;
-}) {
-  return (
-    <div className="rounded-[1.25rem] border border-slate-200/70 bg-white/84 p-3 dark:border-white/10 dark:bg-white/[0.05]">
-      <div className="flex items-center gap-2 text-[0.72rem] font-semibold uppercase tracking-[0.16em] text-slate-500 dark:text-slate-400">
-        <Icon className="size-3.5" />
-        {label}
-      </div>
-      <p
-        className={cn(
-          "mt-3 text-sm font-semibold leading-6 text-slate-950 dark:text-white",
-          valueClassName,
-        )}
-      >
-        {value}
-      </p>
-    </div>
-  );
-}
-
 export function CampaignSummaryCard({
   card,
   primaryAction,
   secondaryAction,
   statusBadge,
-  footerLabel = "Application window",
-  footerTitle,
-  footerNote,
 }: {
   card: CreatorCampaign;
   primaryAction: ReactNode;
   secondaryAction?: ReactNode;
   statusBadge?: ReactNode;
-  footerLabel?: string;
-  footerTitle?: string;
-  footerNote?: string;
 }) {
   const tone = toneClasses[card.tone];
   const deliverables = summarizeDeliverables(card);
   const premiumFeatureLabels = getPremiumFeatureLabels(card);
+  const isUrgent = /close|day|soon|left/i.test(card.applicationWindow);
+  const deliverableSummary = deliverables.length ? deliverables.slice(0, 2).join(" + ") : "Brief attached";
 
   return (
     <article
       className={cn(
-        "relative overflow-hidden rounded-[2rem] border p-5 shadow-[0_24px_70px_rgba(2,6,23,0.16)] backdrop-blur-2xl",
+        "group relative overflow-hidden rounded-[1.1rem] border p-3 shadow-[0_12px_32px_rgba(2,6,23,0.08)] backdrop-blur-2xl transition hover:-translate-y-0.5 hover:shadow-[0_18px_44px_rgba(2,6,23,0.11)]",
         tone.panel,
       )}
     >
       <div
         className={cn(
-          "absolute inset-x-0 top-0 h-28 bg-gradient-to-br opacity-90",
+          "absolute inset-x-0 top-0 h-14 bg-gradient-to-br opacity-70",
           tone.glow,
         )}
       />
-      <div className="relative space-y-5">
-        <div className="flex flex-wrap items-start justify-between gap-4">
-          <div className="space-y-3">
-            <div className="flex flex-wrap gap-2">
-              <span className="rounded-full border border-slate-200/70 bg-white/80 px-3 py-1 text-xs font-semibold uppercase tracking-[0.16em] text-slate-700 dark:border-white/10 dark:bg-white/[0.06] dark:text-slate-100">
+      <div className="relative space-y-2.5">
+        <div className="flex items-start justify-between gap-3">
+          <div className="min-w-0 flex-1 space-y-2">
+            <div className="flex flex-wrap items-center gap-1.5">
+              <span className="rounded-full border border-slate-200/70 bg-white/80 px-2 py-0.5 text-[0.65rem] font-semibold uppercase tracking-[0.13em] text-slate-700 dark:border-white/10 dark:bg-white/[0.06] dark:text-slate-100">
                 {card.brand}
               </span>
               <span
                 className={cn(
-                  "rounded-full border px-3 py-1 text-xs font-semibold uppercase tracking-[0.16em]",
+                  "rounded-full border px-2 py-0.5 text-[0.65rem] font-semibold uppercase tracking-[0.13em]",
                   tone.accent,
                 )}
               >
                 {card.visibility}
               </span>
               {statusBadge}
+              <span
+                className={cn(
+                  "inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[0.65rem] font-semibold uppercase tracking-[0.13em]",
+                  isUrgent
+                    ? "border-rose-200 bg-rose-50 text-rose-700 dark:border-rose-300/20 dark:bg-rose-300/10 dark:text-rose-100"
+                    : "border-slate-200/70 bg-white/80 text-slate-600 dark:border-white/10 dark:bg-white/[0.06] dark:text-slate-200",
+                )}
+              >
+                <Clock3 className="size-3" />
+                {card.applicationWindow}
+              </span>
               {premiumFeatureLabels.length ? (
-                <span className="rounded-full border border-slate-200/70 bg-white/80 px-3 py-1 text-xs font-semibold uppercase tracking-[0.16em] text-slate-600 dark:border-white/10 dark:bg-white/[0.06] dark:text-slate-200">
-                  {premiumFeatureLabels.length} paid filters
+                <span className="rounded-full border border-slate-200/70 bg-white/80 px-2 py-0.5 text-[0.65rem] font-semibold text-slate-600 dark:border-white/10 dark:bg-white/[0.06] dark:text-slate-200">
+                  {premiumFeatureLabels.length} filters
                 </span>
               ) : null}
             </div>
 
-            <div className="space-y-2">
-              <h2 className="font-heading max-w-3xl text-[1.85rem] font-semibold leading-[1.04] tracking-[-0.045em] text-slate-950 dark:text-white">
+            <div className="space-y-1">
+              <h2 className="font-heading line-clamp-1 text-lg font-semibold leading-tight tracking-[-0.03em] text-slate-950 dark:text-white">
                 {card.campaignName}
               </h2>
-              <p className="max-w-3xl text-sm leading-7 text-slate-600 dark:text-slate-300">
+              <p className="line-clamp-1 text-sm leading-5 text-slate-600 dark:text-slate-300">
                 {card.campaignNote}
               </p>
             </div>
           </div>
 
-          <div className="min-w-[8rem] rounded-[1.45rem] border border-slate-200/70 bg-white/84 px-4 py-3 text-right dark:border-white/10 dark:bg-white/[0.06]">
-            <p className="text-[0.72rem] font-semibold uppercase tracking-[0.18em] text-slate-500 dark:text-slate-400">
-              Match score
-            </p>
+          <div className="shrink-0 rounded-xl border border-slate-200/70 bg-white/84 px-2.5 py-1.5 text-center dark:border-white/10 dark:bg-white/[0.06]">
             <p
               className={cn(
-                "font-heading mt-2 text-3xl font-semibold tracking-[-0.05em]",
+                "font-heading text-xl font-semibold leading-none tracking-[-0.04em]",
                 tone.metric,
               )}
             >
               {card.matchScore}
             </p>
-          </div>
-        </div>
-
-        <div className="flex flex-wrap gap-2">
-          {[card.campaignType, card.contentType, card.niche ?? "Open niche", card.gender].map(
-            (item) => (
-              <span
-                key={item}
-                className="rounded-full border border-slate-200/70 bg-white/78 px-3 py-1.5 text-xs font-medium text-slate-700 dark:border-white/10 dark:bg-white/[0.05] dark:text-slate-200"
-              >
-                {item}
-              </span>
-            ),
-          )}
-        </div>
-
-        <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-4">
-          <SummaryTile
-            icon={MapPin}
-            label="Location"
-            value={card.influencerLocation ?? "Open geography"}
-          />
-          <SummaryTile
-            icon={Users}
-            label="Creators needed"
-            value={`${card.influencerCount} creators`}
-          />
-          <SummaryTile
-            icon={Target}
-            label="Age group"
-            value={formatAgeRange(card.ageGroup.min, card.ageGroup.max)}
-          />
-          <SummaryTile
-            icon={CircleDollarSign}
-            label="Budget"
-            value={card.campaignBudget ?? "Optional / on request"}
-            valueClassName={card.campaignBudget ? tone.metric : undefined}
-          />
-        </div>
-
-        <div className="space-y-3">
-          <p className="text-[0.72rem] font-semibold uppercase tracking-[0.2em] text-slate-500 dark:text-slate-400">
-            Deliverables
-          </p>
-          <div className="flex flex-wrap gap-2">
-            {deliverables.map((deliverable) => (
-              <span
-                key={deliverable}
-                className="rounded-full border border-slate-200/70 bg-slate-100/90 px-3 py-1.5 text-xs font-medium text-slate-700 dark:border-white/10 dark:bg-slate-950/36 dark:text-slate-200"
-              >
-                {deliverable}
-              </span>
-            ))}
-          </div>
-        </div>
-
-        <div className="flex flex-col gap-4 rounded-[1.45rem] border border-slate-200/70 bg-white/80 p-4 dark:border-white/10 dark:bg-white/[0.05] lg:flex-row lg:items-center lg:justify-between">
-          <div className="space-y-1">
-            <p className="text-[0.72rem] font-semibold uppercase tracking-[0.18em] text-slate-500 dark:text-slate-400">
-              {footerLabel}
-            </p>
-            <p className="text-sm font-semibold text-slate-950 dark:text-white">
-              {footerTitle ?? card.applicationWindow}
-            </p>
-            <p className="text-sm text-slate-600 dark:text-slate-300">
-              {footerNote ??
-                (card.freeProduct
-                  ? `Free product included: ${card.freeProduct.name}`
-                  : "No free product bundle attached to this brief.")}
+            <p className="mt-0.5 text-[0.62rem] font-semibold uppercase tracking-[0.14em] text-slate-500 dark:text-slate-400">
+              match
             </p>
           </div>
+        </div>
 
-          <div className="flex flex-wrap gap-3">
+        <div className="flex flex-col gap-2 rounded-xl border border-slate-200/70 bg-white/80 px-2.5 py-2 dark:border-white/10 dark:bg-white/[0.05] xl:flex-row xl:items-center xl:justify-between">
+          <div className="flex min-w-0 flex-wrap gap-1.5 text-xs font-medium text-slate-700 dark:text-slate-200">
+            <span className={cn("inline-flex items-center gap-1 rounded-full px-2 py-0.5", tone.accent)}>
+              <CircleDollarSign className="size-3.5" />
+              {card.campaignBudget ?? "Budget on request"}
+            </span>
+            <span className="inline-flex items-center gap-1 rounded-full bg-slate-100 px-2 py-0.5 dark:bg-slate-950/36">
+              <Target className="size-3.5" />
+              {deliverableSummary}
+            </span>
+            <span className="inline-flex items-center gap-1 rounded-full bg-slate-100 px-2 py-0.5 dark:bg-slate-950/36">
+              <Users className="size-3.5" />
+              {card.influencerCount} creators
+            </span>
+            <span className="inline-flex max-w-full items-center gap-1 rounded-full bg-slate-100 px-2 py-0.5 dark:bg-slate-950/36">
+              <MapPin className="size-3.5 shrink-0" />
+              <span className="truncate">{card.influencerLocation ?? "Open geography"}</span>
+            </span>
+          </div>
+
+          <div className="flex shrink-0 flex-wrap gap-2">
             {secondaryAction}
             {primaryAction}
           </div>

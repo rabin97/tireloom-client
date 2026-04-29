@@ -198,8 +198,8 @@ function DetailCard({
   paid?: boolean;
 }) {
   return (
-    <article className="rounded-[1.5rem] border border-slate-200/70 bg-white/82 p-4 dark:border-white/10 dark:bg-white/[0.05]">
-      <div className="flex items-center gap-2 text-[0.72rem] font-semibold uppercase tracking-[0.18em] text-slate-500 dark:text-slate-400">
+    <article className="rounded-xl border border-slate-200/70 bg-white/82 p-3 dark:border-white/10 dark:bg-white/[0.05]">
+      <div className="flex flex-wrap items-center gap-1.5 text-[0.65rem] font-semibold uppercase tracking-[0.14em] text-slate-500 dark:text-slate-400">
         <Icon className="size-3.5" />
         {label}
         {paid ? (
@@ -208,11 +208,11 @@ function DetailCard({
           </span>
         ) : null}
       </div>
-      <p className="mt-3 text-sm font-semibold leading-6 text-slate-950 dark:text-white">
+      <p className="mt-2 text-sm font-semibold leading-5 text-slate-950 dark:text-white">
         {value}
       </p>
       {hint ? (
-        <p className="mt-2 text-sm leading-6 text-slate-600 dark:text-slate-300">
+        <p className="mt-1.5 line-clamp-2 text-xs leading-5 text-slate-600 dark:text-slate-300">
           {hint}
         </p>
       ) : null}
@@ -412,74 +412,74 @@ export function CampaignDetailsPage({ campaignId }: { campaignId: string }) {
       <div className="absolute left-[-10rem] top-20 size-96 rounded-full bg-cyan-400/12 blur-3xl" />
       <div className="absolute bottom-[-8rem] right-[-4rem] size-[26rem] rounded-full bg-violet-400/12 blur-3xl" />
 
-      <div className="relative mx-auto w-full max-w-[1280px] px-4 pb-16 pt-6 sm:px-6 lg:px-8">
-        <div className="mb-6 flex flex-wrap items-center gap-3">
+      <div className="relative mx-auto w-full max-w-6xl px-4 pb-12 pt-3 sm:px-6 lg:px-8">
+        <div className="mb-4 flex flex-wrap items-center gap-2">
           <Button
             asChild
             variant="ghost"
-            className="rounded-full border border-slate-200/70 bg-white/82 px-4 text-slate-950 hover:bg-white dark:border-white/10 dark:bg-white/[0.05] dark:text-white dark:hover:bg-white/[0.1]"
+            className="h-9 rounded-full border border-slate-200/70 bg-white/82 px-3 text-sm text-slate-950 hover:bg-white dark:border-white/10 dark:bg-white/[0.05] dark:text-white dark:hover:bg-white/[0.1]"
           >
             <Link href="/campaigns">
               <ArrowLeft className="size-4" />
               Back to campaigns
             </Link>
           </Button>
-          <span className="rounded-full border border-slate-200/70 bg-white/82 px-4 py-2 text-sm text-slate-600 dark:border-white/10 dark:bg-white/[0.05] dark:text-slate-300">
+          <span className="rounded-full border border-slate-200/70 bg-white/82 px-3 py-1.5 text-xs text-slate-600 dark:border-white/10 dark:bg-white/[0.05] dark:text-slate-300">
             Full campaign details
           </span>
         </div>
 
         <section
           className={cn(
-            "relative overflow-hidden rounded-[2.3rem] border p-6 shadow-[0_30px_90px_rgba(2,6,23,0.18)] backdrop-blur-2xl",
+            "relative overflow-hidden rounded-[1.5rem] border p-4 shadow-[0_20px_56px_rgba(2,6,23,0.12)] backdrop-blur-2xl",
             tone.panel,
           )}
         >
           <div
             className={cn(
-              "absolute inset-x-0 top-0 h-36 bg-gradient-to-br opacity-90",
+              "absolute inset-x-0 top-0 h-20 bg-gradient-to-br opacity-80",
               tone.glow,
             )}
           />
-          <div className="relative space-y-5">
-            <div className="flex flex-wrap items-start justify-between gap-4">
-              <div className="space-y-3">
-                <div className="flex flex-wrap gap-2">
-                  <span className="rounded-full border border-slate-200/70 bg-white/80 px-3 py-1 text-xs font-semibold uppercase tracking-[0.16em] text-slate-700 dark:border-white/10 dark:bg-white/[0.06] dark:text-slate-100">
+          <div className="relative space-y-3">
+            <div className="flex items-start justify-between gap-3">
+              <div className="min-w-0 flex-1 space-y-2">
+                <div className="flex flex-wrap gap-1.5">
+                  <span className="rounded-full border border-slate-200/70 bg-white/80 px-2.5 py-0.5 text-[0.68rem] font-semibold uppercase tracking-[0.14em] text-slate-700 dark:border-white/10 dark:bg-white/[0.06] dark:text-slate-100">
                     {campaign.brand}
                   </span>
-                  <span className={cn("rounded-full border px-3 py-1 text-xs font-semibold uppercase tracking-[0.16em]", tone.accent)}>
+                  <span className={cn("rounded-full border px-2.5 py-0.5 text-[0.68rem] font-semibold uppercase tracking-[0.14em]", tone.accent)}>
                     {campaign.visibility}
                   </span>
                   {premiumFeatureLabels.length ? (
-                    <span className="rounded-full border border-slate-200/70 bg-white/80 px-3 py-1 text-xs font-semibold uppercase tracking-[0.16em] text-slate-600 dark:border-white/10 dark:bg-white/[0.06] dark:text-slate-200">
+                    <span className="max-w-full truncate rounded-full border border-slate-200/70 bg-white/80 px-2.5 py-0.5 text-[0.68rem] font-semibold text-slate-600 dark:border-white/10 dark:bg-white/[0.06] dark:text-slate-200">
                       {premiumFeatureLabels.join(" • ")}
                     </span>
                   ) : null}
                 </div>
-                <h1 className="font-heading max-w-4xl text-5xl font-semibold tracking-[-0.055em] text-slate-950 dark:text-white sm:text-6xl">
+                <h1 className="font-heading line-clamp-2 max-w-4xl text-3xl font-semibold leading-[1.02] tracking-[-0.045em] text-slate-950 dark:text-white sm:text-4xl">
                   {campaign.campaignName}
                 </h1>
-                <p className="max-w-3xl text-lg leading-8 text-slate-600 dark:text-slate-300">
+                <p className="line-clamp-2 max-w-3xl text-sm leading-6 text-slate-600 dark:text-slate-300">
                   {campaign.campaignNote}
                 </p>
               </div>
 
-              <div className="min-w-[9rem] rounded-[1.45rem] border border-slate-200/70 bg-white/84 px-4 py-3 text-right dark:border-white/10 dark:bg-white/[0.06]">
-                <p className="text-[0.72rem] font-semibold uppercase tracking-[0.18em] text-slate-500 dark:text-slate-400">
-                  Match score
-                </p>
-                <p className={cn("font-heading mt-2 text-3xl font-semibold tracking-[-0.05em]", tone.metric)}>
+              <div className="shrink-0 rounded-xl border border-slate-200/70 bg-white/84 px-3 py-2 text-center dark:border-white/10 dark:bg-white/[0.06]">
+                <p className={cn("font-heading text-2xl font-semibold leading-none tracking-[-0.045em]", tone.metric)}>
                   {campaign.matchScore}
+                </p>
+                <p className="mt-0.5 text-[0.62rem] font-semibold uppercase tracking-[0.14em] text-slate-500 dark:text-slate-400">
+                  match
                 </p>
               </div>
             </div>
 
-            <div className="flex flex-wrap gap-2">
+            <div className="flex flex-wrap gap-1.5">
               {[campaign.campaignType, campaign.contentType, campaign.gender].map((item) => (
                 <span
                   key={item}
-                  className="rounded-full border border-slate-200/70 bg-white/82 px-3 py-1.5 text-xs font-medium text-slate-700 dark:border-white/10 dark:bg-white/[0.05] dark:text-slate-200"
+                  className="rounded-full border border-slate-200/70 bg-white/82 px-2.5 py-1 text-xs font-medium text-slate-700 dark:border-white/10 dark:bg-white/[0.05] dark:text-slate-200"
                 >
                   {item}
                 </span>
@@ -488,19 +488,19 @@ export function CampaignDetailsPage({ campaignId }: { campaignId: string }) {
           </div>
         </section>
 
-        <section className="mt-6 grid gap-6 xl:grid-cols-[1.06fr_0.94fr]">
-          <div className="space-y-6">
-            <section className="rounded-[2rem] border border-slate-200/70 bg-white/82 p-6 shadow-[0_20px_60px_rgba(2,6,23,0.1)] backdrop-blur-2xl dark:border-white/10 dark:bg-white/[0.04]">
+        <section className="mt-4 grid gap-4 xl:grid-cols-[minmax(0,1fr)_22rem]">
+          <div className="space-y-4">
+            <section className="rounded-[1.4rem] border border-slate-200/70 bg-white/82 p-4 shadow-[0_16px_44px_rgba(2,6,23,0.08)] backdrop-blur-2xl dark:border-white/10 dark:bg-white/[0.04]">
               <div className="space-y-2">
-                <p className="text-[0.72rem] font-semibold uppercase tracking-[0.22em] text-cyan-700/80 dark:text-cyan-100/80">
+                <p className="text-[0.68rem] font-semibold uppercase tracking-[0.2em] text-cyan-700/80 dark:text-cyan-100/80">
                   Campaign setup
                 </p>
-                <h2 className="font-heading text-3xl font-semibold tracking-[-0.04em] text-slate-950 dark:text-white">
+                <h2 className="font-heading text-2xl font-semibold tracking-[-0.035em] text-slate-950 dark:text-white">
                   Creator targeting and campaign controls
                 </h2>
               </div>
 
-              <div className="mt-5 grid gap-4 md:grid-cols-2">
+              <div className="mt-4 grid gap-3 md:grid-cols-2">
                 <DetailCard
                   icon={MapPin}
                   label="Influencer location"
@@ -555,26 +555,26 @@ export function CampaignDetailsPage({ campaignId }: { campaignId: string }) {
               </div>
             </section>
 
-            <section className="rounded-[2rem] border border-slate-200/70 bg-white/82 p-6 shadow-[0_20px_60px_rgba(2,6,23,0.1)] backdrop-blur-2xl dark:border-white/10 dark:bg-white/[0.04]">
+            <section className="rounded-[1.4rem] border border-slate-200/70 bg-white/82 p-4 shadow-[0_16px_44px_rgba(2,6,23,0.08)] backdrop-blur-2xl dark:border-white/10 dark:bg-white/[0.04]">
               <div className="space-y-2">
-                <p className="text-[0.72rem] font-semibold uppercase tracking-[0.22em] text-cyan-700/80 dark:text-cyan-100/80">
+                <p className="text-[0.68rem] font-semibold uppercase tracking-[0.2em] text-cyan-700/80 dark:text-cyan-100/80">
                   Deliverables
                 </p>
-                <h2 className="font-heading text-3xl font-semibold tracking-[-0.04em] text-slate-950 dark:text-white">
+                <h2 className="font-heading text-2xl font-semibold tracking-[-0.035em] text-slate-950 dark:text-white">
                   What this campaign expects from creators
                 </h2>
               </div>
 
-              <div className="mt-5 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+              <div className="mt-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
                 {deliverables.map((item) => (
                   <article
                     key={item.label}
-                    className="rounded-[1.5rem] border border-slate-200/70 bg-slate-100/90 p-4 dark:border-white/10 dark:bg-slate-950/30"
+                    className="rounded-xl border border-slate-200/70 bg-slate-100/90 p-3 dark:border-white/10 dark:bg-slate-950/30"
                   >
-                    <p className="text-[0.72rem] font-semibold uppercase tracking-[0.18em] text-slate-500 dark:text-slate-400">
+                    <p className="text-[0.65rem] font-semibold uppercase tracking-[0.15em] text-slate-500 dark:text-slate-400">
                       {item.label}
                     </p>
-                    <p className="font-heading mt-3 text-3xl font-semibold tracking-[-0.04em] text-slate-950 dark:text-white">
+                    <p className="font-heading mt-2 text-2xl font-semibold tracking-[-0.035em] text-slate-950 dark:text-white">
                       {item.value}
                     </p>
                   </article>
@@ -583,36 +583,36 @@ export function CampaignDetailsPage({ campaignId }: { campaignId: string }) {
             </section>
 
             {campaign.freeProduct ? (
-              <section className="rounded-[2rem] border border-slate-200/70 bg-white/82 p-6 shadow-[0_20px_60px_rgba(2,6,23,0.1)] backdrop-blur-2xl dark:border-white/10 dark:bg-white/[0.04]">
+              <section className="rounded-[1.4rem] border border-slate-200/70 bg-white/82 p-4 shadow-[0_16px_44px_rgba(2,6,23,0.08)] backdrop-blur-2xl dark:border-white/10 dark:bg-white/[0.04]">
                 <div className="space-y-2">
-                  <p className="text-[0.72rem] font-semibold uppercase tracking-[0.22em] text-cyan-700/80 dark:text-cyan-100/80">
+                  <p className="text-[0.68rem] font-semibold uppercase tracking-[0.2em] text-cyan-700/80 dark:text-cyan-100/80">
                     Free product
                   </p>
-                  <h2 className="font-heading text-3xl font-semibold tracking-[-0.04em] text-slate-950 dark:text-white">
+                  <h2 className="font-heading text-2xl font-semibold tracking-[-0.035em] text-slate-950 dark:text-white">
                     Product bundle included in the campaign
                   </h2>
                 </div>
 
-                <div className="mt-5 grid gap-5 lg:grid-cols-[0.9fr_1.1fr]">
-                  <div className="overflow-hidden rounded-[1.7rem] border border-slate-200/70 bg-slate-100/90 dark:border-white/10 dark:bg-slate-950/30">
+                <div className="mt-4 grid gap-4 lg:grid-cols-[0.8fr_1.2fr]">
+                  <div className="overflow-hidden rounded-[1.2rem] border border-slate-200/70 bg-slate-100/90 dark:border-white/10 dark:bg-slate-950/30">
                     <Image
                       src={campaign.freeProduct.imageUrl}
                       alt={campaign.freeProduct.name}
                       width={900}
                       height={700}
-                      className="h-full w-full object-cover"
+                      className="max-h-56 w-full object-cover"
                     />
                   </div>
 
-                  <div className="rounded-[1.7rem] border border-slate-200/70 bg-white/70 p-5 dark:border-white/10 dark:bg-white/[0.05]">
-                    <div className="flex items-center gap-2 text-[0.72rem] font-semibold uppercase tracking-[0.18em] text-slate-500 dark:text-slate-400">
+                  <div className="rounded-[1.2rem] border border-slate-200/70 bg-white/70 p-4 dark:border-white/10 dark:bg-white/[0.05]">
+                    <div className="flex items-center gap-2 text-[0.68rem] font-semibold uppercase tracking-[0.16em] text-slate-500 dark:text-slate-400">
                       <Package2 className="size-3.5" />
                       Product detail
                     </div>
-                    <h3 className="font-heading mt-3 text-2xl font-semibold tracking-[-0.04em] text-slate-950 dark:text-white">
+                    <h3 className="font-heading mt-2 text-xl font-semibold tracking-[-0.035em] text-slate-950 dark:text-white">
                       {campaign.freeProduct.name}
                     </h3>
-                    <p className="mt-3 text-sm leading-7 text-slate-600 dark:text-slate-300">
+                    <p className="mt-2 text-sm leading-6 text-slate-600 dark:text-slate-300">
                       {campaign.freeProduct.description}
                     </p>
                   </div>
@@ -620,26 +620,26 @@ export function CampaignDetailsPage({ campaignId }: { campaignId: string }) {
               </section>
             ) : null}
 
-            <section className="rounded-[2rem] border border-slate-200/70 bg-white/82 p-6 shadow-[0_20px_60px_rgba(2,6,23,0.1)] backdrop-blur-2xl dark:border-white/10 dark:bg-white/[0.04]">
+            <section className="rounded-[1.4rem] border border-slate-200/70 bg-white/82 p-4 shadow-[0_16px_44px_rgba(2,6,23,0.08)] backdrop-blur-2xl dark:border-white/10 dark:bg-white/[0.04]">
               <div className="space-y-2">
-                <p className="text-[0.72rem] font-semibold uppercase tracking-[0.22em] text-cyan-700/80 dark:text-cyan-100/80">
+                <p className="text-[0.68rem] font-semibold uppercase tracking-[0.2em] text-cyan-700/80 dark:text-cyan-100/80">
                   Do&apos;s and don&apos;ts
                 </p>
-                <h2 className="font-heading text-3xl font-semibold tracking-[-0.04em] text-slate-950 dark:text-white">
+                <h2 className="font-heading text-2xl font-semibold tracking-[-0.035em] text-slate-950 dark:text-white">
                   Creative guardrails for the brief
                 </h2>
               </div>
 
-              <div className="mt-5 grid gap-4 md:grid-cols-2">
-                <article className="rounded-[1.7rem] border border-emerald-200/70 bg-emerald-50/80 p-5 dark:border-emerald-300/16 dark:bg-emerald-400/8">
-                  <p className="text-[0.72rem] font-semibold uppercase tracking-[0.18em] text-emerald-700 dark:text-emerald-100">
+              <div className="mt-4 grid gap-3 md:grid-cols-2">
+                <article className="rounded-[1.2rem] border border-emerald-200/70 bg-emerald-50/80 p-4 dark:border-emerald-300/16 dark:bg-emerald-400/8">
+                  <p className="text-[0.68rem] font-semibold uppercase tracking-[0.16em] text-emerald-700 dark:text-emerald-100">
                     Do
                   </p>
-                  <div className="mt-4 space-y-3">
+                  <div className="mt-3 space-y-2">
                     {campaign.dos.map((item) => (
-                      <div key={item} className="flex gap-3">
+                      <div key={item} className="flex gap-2">
                         <CheckCircle2 className="mt-0.5 size-4 text-emerald-600 dark:text-emerald-300" />
-                        <p className="text-sm leading-6 text-slate-700 dark:text-slate-200">
+                        <p className="text-sm leading-5 text-slate-700 dark:text-slate-200">
                           {item}
                         </p>
                       </div>
@@ -647,15 +647,15 @@ export function CampaignDetailsPage({ campaignId }: { campaignId: string }) {
                   </div>
                 </article>
 
-                <article className="rounded-[1.7rem] border border-rose-200/70 bg-rose-50/80 p-5 dark:border-rose-300/16 dark:bg-rose-400/8">
-                  <p className="text-[0.72rem] font-semibold uppercase tracking-[0.18em] text-rose-700 dark:text-rose-100">
+                <article className="rounded-[1.2rem] border border-rose-200/70 bg-rose-50/80 p-4 dark:border-rose-300/16 dark:bg-rose-400/8">
+                  <p className="text-[0.68rem] font-semibold uppercase tracking-[0.16em] text-rose-700 dark:text-rose-100">
                     Don&apos;t
                   </p>
-                  <div className="mt-4 space-y-3">
+                  <div className="mt-3 space-y-2">
                     {campaign.donts.map((item) => (
-                      <div key={item} className="flex gap-3">
+                      <div key={item} className="flex gap-2">
                         <Target className="mt-0.5 size-4 text-rose-600 dark:text-rose-300" />
-                        <p className="text-sm leading-6 text-slate-700 dark:text-slate-200">
+                        <p className="text-sm leading-5 text-slate-700 dark:text-slate-200">
                           {item}
                         </p>
                       </div>
@@ -666,45 +666,63 @@ export function CampaignDetailsPage({ campaignId }: { campaignId: string }) {
             </section>
           </div>
 
-          <aside className="xl:sticky xl:top-24 xl:self-start">
-            <div className="space-y-6 rounded-[2rem] border border-slate-200/70 bg-white/84 p-6 shadow-[0_24px_70px_rgba(2,6,23,0.12)] backdrop-blur-2xl dark:border-white/10 dark:bg-white/[0.05]">
-              <div className="space-y-2">
-                <p className="text-[0.72rem] font-semibold uppercase tracking-[0.22em] text-cyan-700/80 dark:text-cyan-100/80">
+          <aside className="xl:sticky xl:top-20 xl:self-start">
+            <div className="space-y-4 rounded-[1.4rem] border border-slate-200/70 bg-white/84 p-4 shadow-[0_18px_52px_rgba(2,6,23,0.1)] backdrop-blur-2xl dark:border-white/10 dark:bg-white/[0.05]">
+              <div className="space-y-1.5">
+                <p className="text-[0.68rem] font-semibold uppercase tracking-[0.2em] text-cyan-700/80 dark:text-cyan-100/80">
                   Creator action
                 </p>
-                <h2 className="font-heading text-3xl font-semibold tracking-[-0.04em] text-slate-950 dark:text-white">
-                  Send interest if this brief fits your audience and content style.
+                <h2 className="font-heading text-2xl font-semibold tracking-[-0.035em] text-slate-950 dark:text-white">
+                  Ready to pitch?
                 </h2>
+                <p className="text-sm leading-6 text-slate-600 dark:text-slate-300">
+                  Send interest if the budget, deadline, and format fit your audience.
+                </p>
               </div>
 
-              <div className="grid gap-3">
-                <DetailCard
-                  icon={CircleDollarSign}
-                  label="Budget"
-                  value={campaign.campaignBudget ?? "Optional / not disclosed"}
-                />
-                <DetailCard
-                  icon={Users}
-                  label="Influencers needed"
-                  value={`${campaign.influencerCount} creators`}
-                />
-                <DetailCard
-                  icon={Clock3}
-                  label="Response timing"
-                  value={campaign.applicationWindow}
-                />
+              <div className="grid gap-2">
+                {[
+                  {
+                    icon: CircleDollarSign,
+                    label: "Budget",
+                    value: campaign.campaignBudget ?? "Optional / not disclosed",
+                  },
+                  {
+                    icon: Users,
+                    label: "Creators",
+                    value: `${campaign.influencerCount} creators`,
+                  },
+                  {
+                    icon: Clock3,
+                    label: "Timing",
+                    value: campaign.applicationWindow,
+                  },
+                ].map(({ icon: Icon, label, value }) => (
+                  <div
+                    key={label}
+                    className="flex items-center justify-between gap-3 rounded-xl border border-slate-200/70 bg-white/72 px-3 py-2 dark:border-white/10 dark:bg-white/[0.05]"
+                  >
+                    <span className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-[0.14em] text-slate-500 dark:text-slate-400">
+                      <Icon className="size-3.5" />
+                      {label}
+                    </span>
+                    <span className="text-right text-sm font-semibold text-slate-950 dark:text-white">
+                      {value}
+                    </span>
+                  </div>
+                ))}
               </div>
 
-              <div className="rounded-[1.5rem] border border-slate-200/70 bg-slate-100/90 p-4 dark:border-white/10 dark:bg-slate-950/30">
-                <p className="text-[0.72rem] font-semibold uppercase tracking-[0.18em] text-slate-500 dark:text-slate-400">
+              <div className="rounded-xl border border-slate-200/70 bg-slate-100/90 p-3 dark:border-white/10 dark:bg-slate-950/30">
+                <p className="text-[0.65rem] font-semibold uppercase tracking-[0.16em] text-slate-500 dark:text-slate-400">
                   Paid targeting used
                 </p>
-                <div className="mt-3 flex flex-wrap gap-2">
+                <div className="mt-2 flex flex-wrap gap-1.5">
                   {premiumFeatureLabels.length ? (
                     premiumFeatureLabels.map((item) => (
                       <span
                         key={item}
-                        className="rounded-full border border-slate-200/70 bg-white/84 px-3 py-1.5 text-xs font-medium text-slate-700 dark:border-white/10 dark:bg-white/[0.05] dark:text-slate-200"
+                        className="rounded-full border border-slate-200/70 bg-white/84 px-2 py-0.5 text-xs font-medium text-slate-700 dark:border-white/10 dark:bg-white/[0.05] dark:text-slate-200"
                       >
                         {item}
                       </span>
@@ -717,13 +735,13 @@ export function CampaignDetailsPage({ campaignId }: { campaignId: string }) {
                 </div>
               </div>
 
-              <div className="flex flex-col gap-3">
+              <div className="flex flex-col gap-2">
                 <Button
                   className={cn(
-                    "h-12 rounded-full text-slate-950 hover:opacity-95",
+                    "h-10 rounded-full font-semibold shadow-sm hover:opacity-95",
                     isInterested
                       ? "bg-emerald-100 text-emerald-700 dark:bg-emerald-400/18 dark:text-emerald-100"
-                      : "bg-white hover:bg-cyan-50",
+                      : "bg-slate-950 text-white hover:bg-slate-800 dark:bg-white dark:text-slate-950 dark:hover:bg-slate-100",
                   )}
                   onClick={() => setIsInterested((current) => !current)}
                 >
@@ -743,7 +761,7 @@ export function CampaignDetailsPage({ campaignId }: { campaignId: string }) {
                 <Button
                   asChild
                   variant="ghost"
-                  className="rounded-full border border-slate-200/70 bg-white/84 text-slate-950 hover:bg-white dark:border-white/10 dark:bg-white/[0.05] dark:text-white dark:hover:bg-white/[0.1]"
+                  className="h-10 rounded-full border border-slate-200/70 bg-white/84 text-slate-950 hover:bg-white dark:border-white/10 dark:bg-white/[0.05] dark:text-white dark:hover:bg-white/[0.1]"
                 >
                   <Link href="/campaigns">Back to campaign feed</Link>
                 </Button>
