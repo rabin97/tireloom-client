@@ -39,6 +39,7 @@ import {
   slugify,
   toBrandPayload,
 } from "@/features/auth/utils";
+import { updateSessionOnboarding } from "@/lib/session";
 
 const brandStepDescriptions = [
   "Define the company identity and brand context that creators will evaluate before applying or responding.",
@@ -114,6 +115,7 @@ export function BrandOnboardingForm({ user }: { user: CurrentUser }) {
 
     try {
       const profile = await onboardBrand(toBrandPayload(values)).unwrap();
+      await updateSessionOnboarding(true);
       setCompletion(profile);
     } catch (error) {
       const err = error as { data?: { message?: string; errors?: Record<string, string> } };

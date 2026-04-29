@@ -13,6 +13,13 @@ const protectedRoutes = [
   '/onboarding',
 ] as const;
 
+type ProxySessionPayload = {
+  user: {
+    systemRole: string;
+  };
+  onboardingCompleted?: boolean;
+};
+
 let _publicKey: CryptoKey | null = null;
 
 function matchesRoute(pathname: string, route: string) {
@@ -47,26 +54,42 @@ export async function proxy(req: NextRequest) {
   );
 
   const sessionCookie = req.cookies.get('session')?.value;
-  let isAuthenticated = false;
+  let session: ProxySessionPayload | null = null;
 
   if (sessionCookie) {
     const publicKey = await getPublicKey();
     if (publicKey) {
       try {
-        await jwtVerify(sessionCookie, publicKey, { algorithms: ['ES256'] });
-        isAuthenticated = true;
+        const { payload } = await jwtVerify(sessionCookie, publicKey, {
+          algorithms: ['ES256'],
+        });
+        session = payload as ProxySessionPayload;
       } catch {
-        isAuthenticated = false;
+        session = null;
       }
     }
   }
 
+  const isAuthenticated = session !== null;
+  const role = session?.user.systemRole?.toLowerCase();
+  const onboardingCompleted = session?.onboardingCompleted ?? false;
+
   if (isAuthenticated && isGuestOnlyRoute) {
-    return NextResponse.redirect(new URL('/pulse', req.url));
+    const destination =
+      !onboardingCompleted && role ? `/onboarding/${role}` : '/pulse';
+    return NextResponse.redirect(new URL(destination, req.url));
   }
 
   if (!isAuthenticated && isProtectedRoute) {
     return NextResponse.redirect(new URL('/login', req.url));
+  }
+
+  if (isAuthenticated && isProtectedRoute && !onboardingCompleted && role) {
+    const onboardingPath = `/onboarding/${role}`;
+
+    if (!pathname.startsWith(onboardingPath)) {
+      return NextResponse.redirect(new URL(onboardingPath, req.url));
+    }
   }
 
   return NextResponse.next();

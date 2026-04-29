@@ -21,7 +21,7 @@ import {
   FormNotice,
 } from "@/features/auth/components/auth-form-primitives";
 import { type LoginFormValues, loginSchema } from "@/features/auth/schemas";
-import { resolvePostSignInHref } from "@/features/auth/utils";
+import { hasCompletedOnboarding, resolvePostSignInHref } from "@/features/auth/utils";
 import { CreateSession } from "@/lib/session";
 import {
   useSignInMutation,
@@ -74,13 +74,15 @@ export function LoginForm({
 
       dispatch(setTokens({ accessToken: session.accessToken, refreshToken: session.refreshToken }));
 
+      const user = await fetchCurrentUser().unwrap();
+
       await CreateSession({
         user: session.user,
         accessToken: session.accessToken,
         refreshToken: session.refreshToken,
+        onboardingCompleted: hasCompletedOnboarding(user, user.systemRole),
       });
 
-      const user = await fetchCurrentUser().unwrap();
       const nextHref = resolvePostSignInHref(user);
 
       router.prefetch(nextHref);

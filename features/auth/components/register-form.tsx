@@ -136,6 +136,7 @@ export function RegisterForm() {
         user: session.user,
         accessToken: session.accessToken,
         refreshToken: session.refreshToken,
+        onboardingCompleted: false,
       });
 
       startTransition(() => {

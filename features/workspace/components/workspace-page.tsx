@@ -19,11 +19,9 @@ import { Button } from "@/components/ui/button";
 import { resolveCurrentUserSession } from "@/features/auth/client-session";
 import type { AuthSession, CurrentUser } from "@/features/auth/types";
 import {
-  getOnboardingHref,
   getOwnedWorkspace,
   getProductHomeHref,
   getWorkspaceContext,
-  hasCompletedOnboarding,
   slugify,
 } from "@/features/auth/utils";
 
@@ -53,7 +51,6 @@ import { cn } from "@/lib/utils";
 
 type WorkspaceState =
   | { status: "loading" }
-  | { status: "redirecting" }
   | { status: "unauthenticated" }
   | { status: "creator-blocked" }
   | {
@@ -972,12 +969,6 @@ export function WorkspacePage({ slug }: { slug: string }) {
           return;
         }
 
-        if (!hasCompletedOnboarding(resolved.user, resolved.user.systemRole)) {
-          if (active) setState({ status: "redirecting" });
-          router.replace(getOnboardingHref(resolved.user.systemRole));
-          return;
-        }
-
         if (resolved.user.systemRole === "CREATOR") {
           if (active) setState({ status: "creator-blocked" });
           startTransition(() => {
@@ -1032,17 +1023,6 @@ export function WorkspacePage({ slug }: { slug: string }) {
         eyebrow="Workspace"
         title="Opening workspace..."
         description="Loading workspace..."
-        actions={null}
-      />
-    );
-  }
-
-  if (state.status === "redirecting") {
-    return (
-      <WorkspaceAccessState
-        eyebrow="Workspace"
-        title="Routing you into onboarding..."
-        description="Redirecting to setup..."
         actions={null}
       />
     );

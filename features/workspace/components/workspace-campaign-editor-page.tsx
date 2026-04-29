@@ -25,10 +25,8 @@ import {
 import { resolveCurrentUserSession } from "@/features/auth/client-session";
 import type { AuthSession, CurrentUser } from "@/features/auth/types";
 import {
-  getOnboardingHref,
   getProductHomeHref,
   getWorkspaceContext,
-  hasCompletedOnboarding,
 } from "@/features/auth/utils";
 import {
   buildWorkspaceCampaignFromForm,
@@ -65,7 +63,6 @@ const CAMPAIGN_WRITE_WORKSPACE_ROLES = ["OWNER", "ADMIN", "MANAGER"] as const;
 
 type EditorState =
   | { status: "loading" }
-  | { status: "redirecting" }
   | { status: "unauthenticated" }
   | { status: "creator-blocked" }
   | { status: "insufficient-permissions"; workspaceRole: string }
@@ -198,14 +195,6 @@ export function WorkspaceCampaignEditorPage({
 
         if (!resolved) {
           if (active) setState({ status: "unauthenticated" });
-          return;
-        }
-
-        if (!hasCompletedOnboarding(resolved.user, resolved.user.systemRole)) {
-          if (active) setState({ status: "redirecting" });
-          startTransition(() => {
-            router.replace(getOnboardingHref(resolved.user.systemRole));
-          });
           return;
         }
 
@@ -440,17 +429,6 @@ export function WorkspaceCampaignEditorPage({
         eyebrow="Campaign editor"
         title="Opening campaign editor..."
         description="We are checking your session and loading the campaign form."
-        actions={null}
-      />
-    );
-  }
-
-  if (state.status === "redirecting") {
-    return (
-      <EditorStatePage
-        eyebrow="Campaign editor"
-        title="Routing you into onboarding..."
-        description="Campaign editing depends on role context, so we are taking you to the right setup flow first."
         actions={null}
       />
     );

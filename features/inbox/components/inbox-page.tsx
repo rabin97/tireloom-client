@@ -31,7 +31,6 @@ import { Button } from "@/components/ui/button";
 import { ApiError } from "@/features/auth/api";
 import { resolveCurrentUserSession, signOutEverywhere } from "@/features/auth/client-session";
 import type { AuthSession, CurrentUser } from "@/features/auth/types";
-import { getOnboardingHref, hasCompletedOnboarding } from "@/features/auth/utils";
 import {
   archiveConversation,
   createOrGetConversation,
@@ -67,7 +66,6 @@ import { cn } from "@/lib/utils";
 
 type InboxState =
   | { status: "loading" }
-  | { status: "redirecting" }
   | { status: "unauthenticated" }
   | { status: "error"; message: string }
   | {
@@ -1323,14 +1321,6 @@ export function InboxPage() {
           return;
         }
 
-        if (!hasCompletedOnboarding(next.user, next.session.user.systemRole)) {
-          setState({ status: "redirecting" });
-          startTransition(() => {
-            router.replace(getOnboardingHref(next.session.user.systemRole));
-          });
-          return;
-        }
-
         const [conversations, people] = await Promise.all([
           listConversations(next.session.accessToken),
           listMessageableUsers(next.session.accessToken),
@@ -1376,21 +1366,6 @@ export function InboxPage() {
           <Button type="button">
             <MessageSquareMore className="size-4" />
             Syncing inbox
-          </Button>
-        }
-      />
-    );
-  }
-
-  if (state.status === "redirecting") {
-    return (
-      <StatePage
-        eyebrow="Inbox"
-        title="Finishing your account setup before messages unlock."
-        description="Tierloom keeps messaging tied to identity and trust, so onboarding needs to complete first."
-        actions={
-          <Button asChild>
-            <Link href="/pulse">Back to product home</Link>
           </Button>
         }
       />

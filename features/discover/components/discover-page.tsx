@@ -29,7 +29,6 @@ import {
   X,
 } from "lucide-react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import ReactPlayer from "react-player";
 import {
   startTransition,
@@ -59,42 +58,22 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
-import { ApiError } from "@/features/auth/api";
-import { resolveCurrentUserSession } from "@/features/auth/client-session";
-import type { AuthSession, CurrentUser, SystemRole } from "@/features/auth/types";
-import {
-  getOnboardingHref,
-  getProductHomeHref,
-  hasCompletedOnboarding,
-} from "@/features/auth/utils";
+import type { CurrentUser, SystemRole } from "@/features/auth/types";
+import { getProductHomeHref } from "@/features/auth/utils";
 import {
   type DiscoverComment,
   type DiscoverPost,
 } from "@/features/discover/data";
-import {
-  fetchDiscoverFeed,
-  normalizeServerPost,
-} from "@/features/discover/feed";
+import { normalizeServerPost } from "@/features/discover/feed";
 import { useListCommentsQuery } from "@/redux/features/discover/commentsApi";
 import {
+  DISCOVER_FEED_PAGE_SIZE,
   useCreatePostMutation,
   useCreatePresignedUploadMutation,
+  useGetDiscoverFeedQuery,
 } from "@/redux/features/discover/postsApi";
 import type { DiscoverCommentDto } from "@/redux/features/discover/types";
 import { cn } from "@/lib/utils";
-
-type DiscoverState =
-  | { status: "loading" }
-  | { status: "redirecting" }
-  | { status: "unauthenticated" }
-  | { status: "error"; message: string }
-  | {
-      status: "ready";
-      session: AuthSession;
-      user: CurrentUser;
-      posts: DiscoverPost[];
-      feedMessage: string;
-    };
 
 type SpotlightRole = Extract<SystemRole, "CREATOR" | "BRAND" | "AGENCY">;
 
@@ -432,7 +411,7 @@ function buildSpotlights(posts: DiscoverPost[], role: SpotlightRole, limit = 3) 
     .slice(0, limit);
 }
 
-function DiscoverStatePage({
+export function DiscoverStatePage({
   eyebrow,
   title,
   description,
@@ -2181,16 +2160,11 @@ function InsightRail({
 
 function DiscoverReadyPage({
   user,
-  initialPosts,
-  feedMessage,
 }: {
   user: CurrentUser;
-  initialPosts: DiscoverPost[];
-  feedMessage: string;
 }) {
-  const [posts, setPosts] = useState<DiscoverPost[]>(() =>
-    initialPosts.map(withDiscoverPostDefaults),
-  );
+  const [localPosts, setLocalPosts] = useState<DiscoverPost[]>([]);
+  const [postOverrides, setPostOverrides] = useState<Record<string, DiscoverPost>>({});
   const [composerTitle, setComposerTitle] = useState("");
   const [composerBody, setComposerBody] = useState("");
   const [composerMediaType, setComposerMediaType] = useState<ComposerMediaType>(null);
@@ -2202,9 +2176,54 @@ function DiscoverReadyPage({
   const [mobileSearch, setMobileSearch] = useState("");
   const [isCompactFeed, setIsCompactFeed] = useState(false);
   const [visibleCount, setVisibleCount] = useState(6);
+  const [feedCursor, setFeedCursor] = useState<string | undefined>(undefined);
+  const {
+    data: feedData,
+    error: feedError,
+    isError: isFeedError,
+    isFetching: isFeedFetching,
+    isLoading: isFeedLoading,
+    refetch: refetchFeed,
+  } = useGetDiscoverFeedQuery({
+    cursor: feedCursor,
+    limit: DISCOVER_FEED_PAGE_SIZE,
+  });
   const [createPost] = useCreatePostMutation();
   const [createPresignedUpload] = useCreatePresignedUploadMutation();
   const loadMoreRef = useRef<HTMLDivElement | null>(null);
+  const remotePosts = useMemo(
+    () => (feedData?.posts ?? []).map(withDiscoverPostDefaults),
+    [feedData?.posts],
+  );
+  const posts = useMemo(() => {
+    const merged = new Map<string, DiscoverPost>();
+
+    for (const post of [...localPosts, ...remotePosts]) {
+      if (!merged.has(post.id)) {
+        merged.set(post.id, withDiscoverPostDefaults(post));
+      }
+    }
+
+    return [...merged.values()].map((post) =>
+      postOverrides[post.id]
+        ? withDiscoverPostDefaults(postOverrides[post.id])
+        : post,
+    );
+  }, [localPosts, postOverrides, remotePosts]);
+  const postsById = useMemo(
+    () => new Map(posts.map((post) => [post.id, post])),
+    [posts],
+  );
+  const feedStatusMessage =
+    feedData?.message ||
+    "The discover feed is live. New posts will keep loading as you scroll.";
+  const feedErrorMessage =
+    typeof feedError === "object" &&
+    feedError !== null &&
+    "status" in feedError &&
+    typeof (feedError as { status?: number | string }).status !== "undefined"
+      ? `We could not load Discover right now (status ${(feedError as { status?: number | string }).status}).`
+      : "We could not load Discover right now. Please try again.";
 
   const filteredPosts = useMemo(() => {
     const query = mobileSearch.trim().toLowerCase();
@@ -2259,7 +2278,7 @@ function DiscoverReadyPage({
   useEffect(() => {
     const node = loadMoreRef.current;
 
-    if (!isCompactFeed || !node || typeof IntersectionObserver === "undefined") {
+    if (!node || typeof IntersectionObserver === "undefined") {
       return;
     }
 
@@ -2271,7 +2290,19 @@ function DiscoverReadyPage({
           return;
         }
 
-        setVisibleCount((current) => Math.min(filteredPosts.length, current + 4));
+        if (isCompactFeed && visibleCount < filteredPosts.length) {
+          setVisibleCount((current) => Math.min(filteredPosts.length, current + 4));
+          return;
+        }
+
+        if (
+          !isFeedFetching &&
+          feedData?.hasMore &&
+          feedData.nextCursor &&
+          feedCursor !== feedData.nextCursor
+        ) {
+          setFeedCursor(feedData.nextCursor);
+        }
       },
       { rootMargin: "240px 0px" },
     );
@@ -2281,14 +2312,29 @@ function DiscoverReadyPage({
     return () => {
       observer.disconnect();
     };
-  }, [filteredPosts.length, isCompactFeed, visibleCount]);
+  }, [
+    feedCursor,
+    feedData?.hasMore,
+    feedData?.nextCursor,
+    filteredPosts.length,
+    isCompactFeed,
+    isFeedFetching,
+    visibleCount,
+  ]);
 
   function updatePost(postId: string, updater: (post: DiscoverPost) => DiscoverPost) {
-    setPosts((current) =>
-      current.map((post) =>
-        post.id === postId ? withDiscoverPostDefaults(updater(withDiscoverPostDefaults(post))) : post,
+    const basePost = postsById.get(postId);
+
+    if (!basePost) {
+      return;
+    }
+
+    setPostOverrides((current) => ({
+      ...current,
+      [postId]: withDiscoverPostDefaults(
+        updater(withDiscoverPostDefaults(current[postId] ?? basePost)),
       ),
-    );
+    }));
   }
 
   function toggleFollow(actorHandle: string) {
@@ -2485,7 +2531,7 @@ function DiscoverReadyPage({
     };
 
     startTransition(() => {
-      setPosts((current) => [optimisticPost, ...current]);
+      setLocalPosts((current) => [withDiscoverPostDefaults(optimisticPost), ...current]);
     });
 
     try {
@@ -2508,12 +2554,42 @@ function DiscoverReadyPage({
 
       const normalized = normalizeServerPost(serverPost, 0);
       if (normalized) {
-        setPosts((current) =>
-          current.map((p) => (p.id === tempId ? withDiscoverPostDefaults(normalized) : p)),
+        const nextPost = withDiscoverPostDefaults(normalized);
+
+        setLocalPosts((current) =>
+          current.map((p) => (p.id === tempId ? nextPost : p)),
         );
+        setPostOverrides((current) => {
+          if (!(tempId in current)) {
+            return current;
+          }
+
+          const next = { ...current };
+          const carried = next[tempId];
+
+          delete next[tempId];
+
+          if (carried) {
+            next[nextPost.id] = withDiscoverPostDefaults({
+              ...carried,
+              id: nextPost.id,
+            });
+          }
+
+          return next;
+        });
       }
     } catch {
-      setPosts((current) => current.filter((p) => p.id !== tempId));
+      setLocalPosts((current) => current.filter((p) => p.id !== tempId));
+      setPostOverrides((current) => {
+        if (!(tempId in current)) {
+          return current;
+        }
+
+        const next = { ...current };
+        delete next[tempId];
+        return next;
+      });
       setComposerSubmitError("The upload finished, but the post could not be saved.");
       setIsComposerSubmitting(false);
       return false;
@@ -2687,15 +2763,57 @@ function DiscoverReadyPage({
                       }
                     />
                   ))}
-                  {isCompactFeed && visibleCount < filteredPosts.length ? (
+                  {(isCompactFeed && visibleCount < filteredPosts.length) ||
+                  feedData?.hasMore ||
+                  isFeedFetching ? (
                     <div
                       ref={loadMoreRef}
                       className="rounded-sm border border-slate-200/70 bg-white px-4 py-3 text-center text-sm text-slate-500 shadow-sm dark:border-white/10 dark:bg-[#0f1a2e] dark:text-slate-400"
                     >
-                      Loading more posts...
+                      {isCompactFeed && visibleCount < filteredPosts.length
+                        ? "Loading more posts..."
+                        : isFeedFetching
+                          ? "Fetching the next page..."
+                          : "Scroll to load more posts..."}
                     </div>
                   ) : null}
                 </>
+              ) : isFeedLoading ? (
+                <div className="rounded-3xl app-panel p-8 text-center">
+                  <p className="text-[0.72rem] font-semibold uppercase tracking-[0.22em] text-cyan-700/80 dark:text-cyan-100/80">
+                    Live feed
+                  </p>
+                  <h3 className="font-heading mt-3 text-3xl font-semibold tracking-[-0.04em] text-slate-950 dark:text-white">
+                    Loading Discover...
+                  </h3>
+                  <p className="mt-3 text-sm leading-7 text-slate-600 dark:text-slate-300">
+                    {feedStatusMessage}
+                  </p>
+                </div>
+              ) : isFeedError ? (
+                <div className="rounded-3xl app-panel p-8 text-center">
+                  <p className="text-[0.72rem] font-semibold uppercase tracking-[0.22em] text-rose-600/80 dark:text-rose-200/80">
+                    Feed unavailable
+                  </p>
+                  <h3 className="font-heading mt-3 text-3xl font-semibold tracking-[-0.04em] text-slate-950 dark:text-white">
+                    Discover could not load.
+                  </h3>
+                  <p className="mt-3 text-sm leading-7 text-slate-600 dark:text-slate-300">
+                    {feedErrorMessage}
+                  </p>
+                  <div className="mt-5 flex justify-center">
+                    <Button
+                      type="button"
+                      className="rounded-full bg-slate-950 text-white hover:bg-slate-800 dark:bg-white dark:text-slate-950 dark:hover:bg-slate-100"
+                      onClick={() => {
+                        setFeedCursor(undefined);
+                        void refetchFeed();
+                      }}
+                    >
+                      Try again
+                    </Button>
+                  </div>
+                </div>
               ) : (
                 <div className="rounded-3xl app-panel p-8 text-center">
                   <p className="text-[0.72rem] font-semibold uppercase tracking-[0.22em] text-cyan-700/80 dark:text-cyan-100/80">
@@ -2709,7 +2827,7 @@ function DiscoverReadyPage({
                   <p className="mt-3 text-sm leading-7 text-slate-600 dark:text-slate-300">
                     {mobileSearch.trim()
                       ? "We could not find posts matching that search yet."
-                      : "The page is now fully live-backed. Once someone posts from Discover, it will show up here."}
+                      : feedStatusMessage}
                   </p>
                 </div>
               )}
@@ -2725,154 +2843,15 @@ function DiscoverReadyPage({
   );
 }
 
-export function DiscoverPage() {
-  const router = useRouter();
-  const [state, setState] = useState<DiscoverState>({ status: "loading" });
-
-  useEffect(() => {
-    let active = true;
-
-    async function bootstrap() {
-      try {
-        const resolved = await resolveCurrentUserSession();
-
-        if (!resolved) {
-          if (active) {
-            setState({ status: "unauthenticated" });
-          }
-
-          startTransition(() => {
-            router.replace("/login");
-          });
-          return;
-        }
-
-        const { session, user } = resolved;
-
-        if (!hasCompletedOnboarding(user, user.systemRole)) {
-          if (active) {
-            setState({ status: "redirecting" });
-          }
-
-          startTransition(() => {
-            router.replace(getOnboardingHref(user.systemRole));
-          });
-          return;
-        }
-
-        const feed = await fetchDiscoverFeed(session.accessToken);
-
-        if (active) {
-          setState({
-            status: "ready",
-            session,
-            user,
-            posts: feed.posts,
-            feedMessage: feed.message,
-          });
-        }
-      } catch (error) {
-        if (active) {
-          setState({
-            status: "error",
-            message:
-              error instanceof ApiError
-                ? error.message
-                : "We could not open Discover right now. Please try again.",
-          });
-        }
-      }
-    }
-
-    void bootstrap();
-
-    return () => {
-      active = false;
-    };
-  }, [router]);
-
-  if (state.status === "loading") {
-    return (
-      <DiscoverStatePage
-        eyebrow="Discovery network"
-        title="Opening Discover..."
-        description="We are checking the session and loading the creator-first discovery feed."
-        actions={null}
-      />
-    );
-  }
-
-  if (state.status === "redirecting") {
-    return (
-      <DiscoverStatePage
-        eyebrow="Discovery network"
-        title="Routing you into onboarding..."
-        description="Discover opens after the role profile is ready, so we are taking you to the correct setup flow first."
-        actions={null}
-      />
-    );
-  }
-
-  if (state.status === "unauthenticated") {
-    return (
-      <DiscoverStatePage
-        eyebrow="Discovery network"
-        title="Discover opens after sign-in."
-        description="This page opens a creator-first feed with video, image, and text proof that brands and collaborators can scan quickly."
-        actions={
-          <>
-            <Button
-              className="rounded-full bg-white text-slate-950 hover:bg-cyan-50"
-              onClick={() => router.push("/login")}
-            >
-              Sign in
-            </Button>
-            <Button
-              variant="ghost"
-              className="rounded-full border border-slate-200/70 bg-white/80 text-slate-950 hover:bg-white dark:border-white/10 dark:bg-white/[0.04] dark:text-white dark:hover:bg-white/[0.08]"
-              onClick={() => router.push("/register")}
-            >
-              Create account
-            </Button>
-          </>
-        }
-      />
-    );
-  }
-
-  if (state.status === "error") {
-    return (
-      <DiscoverStatePage
-        eyebrow="Discovery network"
-        title="We could not open Discover."
-        description={state.message}
-        actions={
-          <>
-            <Button
-              className="rounded-full bg-white text-slate-950 hover:bg-cyan-50"
-              onClick={() => window.location.reload()}
-            >
-              Try again
-            </Button>
-            <Button
-              asChild
-              variant="ghost"
-              className="rounded-full border border-slate-200/70 bg-white/80 text-slate-950 hover:bg-white dark:border-white/10 dark:bg-white/[0.04] dark:text-white dark:hover:bg-white/[0.08]"
-            >
-              <Link href={getProductHomeHref()}>Go to Pulse</Link>
-            </Button>
-          </>
-        }
-      />
-    );
-  }
-
+export function DiscoverPage({
+  user,
+}: {
+  user: CurrentUser;
+}) {
   return (
     <DiscoverReadyPage
-      key={state.user.id}
-      user={state.user}
-      initialPosts={state.posts}
-      feedMessage={state.feedMessage}
+      key={user.id}
+      user={user}
     />
   );
 }

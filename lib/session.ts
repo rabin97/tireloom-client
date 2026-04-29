@@ -33,6 +33,7 @@ export type SessionPayload = {
   user: AuthUser;
   accessToken?: string;
   refreshToken?: string;
+  onboardingCompleted: boolean;
 };
 
 export async function CreateSession(payload: SessionPayload) {
@@ -108,6 +109,7 @@ async function tryRefreshSession(): Promise<SessionPayload | null> {
       user: result.user,
       accessToken: result.accessToken,
       refreshToken: result.refreshToken,
+      onboardingCompleted: decoded.onboardingCompleted ?? false,
     };
 
     await CreateSession(newPayload);
@@ -143,4 +145,39 @@ export async function getSessionSafe(): Promise<SessionPayload | null> {
 
 export async function deleteSessionSafe() {
   (await cookies()).delete('session');
+}
+
+export async function updateSessionOnboarding(completed: boolean) {
+  const sessionCookie = (await cookies()).get('session')?.value;
+  if (!sessionCookie) return;
+
+  try {
+    const { payload } = await jwtVerify(sessionCookie, publicKey, { algorithms: ['ES256'] });
+    const existing = payload as SessionPayload;
+    await CreateSession({ ...existing, onboardingCompleted: completed });
+  } catch {
+    // session invalid — middleware will redirect on next navigation
+  }
+}
+
+export async function refreshSessionWithTokens(data: {
+  user: AuthUser;
+  accessToken: string;
+  refreshToken: string;
+}) {
+  const sessionCookie = (await cookies()).get('session')?.value;
+  let onboardingCompleted = false;
+
+  if (sessionCookie) {
+    try {
+      const decoded = JSON.parse(
+        Buffer.from(sessionCookie.split('.')[1], 'base64url').toString()
+      ) as Partial<SessionPayload>;
+      onboardingCompleted = decoded.onboardingCompleted ?? false;
+    } catch {
+      // fall through with default false
+    }
+  }
+
+  await CreateSession({ ...data, onboardingCompleted });
 }

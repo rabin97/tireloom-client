@@ -1,5 +1,6 @@
 import { formatDistanceToNowStrict } from "date-fns";
 
+import { ApiError } from "@/features/auth/api";
 import { API_BASE_URL } from "@/features/auth/constants";
 import type { SystemRole } from "@/features/auth/types";
 import type {
@@ -13,9 +14,11 @@ const DISCOVER_MEDIA_BASE_URL = process.env.NEXT_PUBLIC_DISCOVER_MEDIA_BASE_URL?
   "",
 );
 
-export type DiscoverFeedResult = {
+export type DiscoverFeedPage = {
   posts: DiscoverPost[];
   message: string;
+  nextCursor: string | null;
+  hasMore: boolean;
 };
 
 type Envelope<T> = {
@@ -687,36 +690,117 @@ function extractFeedItems(payload: unknown) {
   return [];
 }
 
+function extractFeedMeta(payload: unknown) {
+  const empty = {
+    message: "No discover posts have been published yet.",
+    nextCursor: null as string | null,
+    hasMore: false,
+  };
+
+  if (!isRecord(payload)) {
+    return empty;
+  }
+
+  const directNextCursor =
+    asString(payload.nextCursor) ??
+    asString(payload.nextToken) ??
+    (isRecord(payload.pageInfo) ? asString(payload.pageInfo.nextCursor) : undefined);
+  const directHasMore =
+    asBoolean(payload.hasMore) ??
+    (isRecord(payload.pageInfo) ? asBoolean(payload.pageInfo.hasMore) : undefined);
+  const directMessage = asString(payload.message);
+
+  if (isRecord(payload.data)) {
+    const nested = payload.data;
+
+    return {
+      message: directMessage ?? asString(nested.message) ?? empty.message,
+      nextCursor:
+        directNextCursor ??
+        asString(nested.nextCursor) ??
+        asString(nested.nextToken) ??
+        (isRecord(nested.pageInfo) ? asString(nested.pageInfo.nextCursor) : undefined) ??
+        null,
+      hasMore:
+        directHasMore ??
+        asBoolean(nested.hasMore) ??
+        (isRecord(nested.pageInfo) ? asBoolean(nested.pageInfo.hasMore) : undefined) ??
+        Boolean(
+          directNextCursor ??
+            asString(nested.nextCursor) ??
+            asString(nested.nextToken) ??
+            (isRecord(nested.pageInfo) ? asString(nested.pageInfo.nextCursor) : undefined),
+        ),
+    };
+  }
+
+  return {
+    message: directMessage ?? empty.message,
+    nextCursor: directNextCursor ?? null,
+    hasMore: directHasMore ?? Boolean(directNextCursor),
+  };
+}
+
+export function parseDiscoverFeedPayload(payload: unknown): DiscoverFeedPage {
+  const items = extractFeedItems(payload);
+  const posts = items
+    .map((item, index) => normalizeServerPost(item, index))
+    .filter((post): post is DiscoverPost => Boolean(post));
+  const meta = extractFeedMeta(payload);
+
+  return {
+    posts,
+    message: posts.length ? meta.message || "Live discovery feed connected." : meta.message,
+    nextCursor: meta.nextCursor,
+    hasMore: meta.hasMore,
+  };
+}
+
 export async function fetchDiscoverFeed(
   token: string,
-): Promise<DiscoverFeedResult> {
-  const response = await fetch(`${API_BASE_URL}/discovery/feed`, {
+  cursor?: string,
+  limit?: number,
+): Promise<DiscoverFeedPage> {
+  const params = new URLSearchParams();
+
+  if (cursor) {
+    params.set("cursor", cursor);
+  }
+
+  if (typeof limit === "number" && Number.isFinite(limit) && limit > 0) {
+    params.set("limit", String(Math.trunc(limit)));
+  }
+
+  const query = params.toString();
+  const response = await fetch(
+    `${API_BASE_URL}/discovery/feed${query ? `?${query}` : ""}`,
+    {
     method: "GET",
     cache: "no-store",
     headers: {
       Authorization: `Bearer ${token}`,
       "Content-Type": "application/json",
     },
-  });
+    },
+  );
 
   if (!response.ok) {
     if (response.status === 404) {
-      throw new Error("Discover feed endpoint is not available on the server yet.");
+      throw new ApiError({
+        statusCode: response.status,
+        message: "Discover feed endpoint is not available on the server yet.",
+      });
     }
 
-    throw new Error(`Discover feed request failed with status ${response.status}.`);
+    throw new ApiError({
+      statusCode: response.status,
+      message:
+        response.status >= 500
+          ? "We could not load Discover right now. Please try again."
+          : `Discover feed request failed with status ${response.status}.`,
+    });
   }
 
   const payload = await response.json().catch(() => null);
-  const items = extractFeedItems(payload);
-  const posts = items
-    .map((item, index) => normalizeServerPost(item, index))
-    .filter((post): post is DiscoverPost => Boolean(post));
-
-  return {
-    posts,
-    message: posts.length
-      ? "Live discovery feed connected."
-      : "No discover posts have been published yet.",
-  };
+  return parseDiscoverFeedPayload(payload);
 }

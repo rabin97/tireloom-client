@@ -55,10 +55,8 @@ import type { AuthSession, CurrentUser } from "@/features/auth/types";
 import {
   buildBrandDefaults,
   formatEnumLabel,
-  getOnboardingHref,
   getOwnedWorkspace,
   getProductHomeHref,
-  hasCompletedOnboarding,
   slugify,
   toBrandPayload,
 } from "@/features/auth/utils";
@@ -67,7 +65,6 @@ import { ModeToggle } from "@/components/mode-toggle";
 
 type StudioState =
   | { status: "loading" }
-  | { status: "redirecting" }
   | { status: "unauthenticated" }
   | { status: "wrong-role"; actualRole: string }
   | { status: "error"; message: string }
@@ -1292,17 +1289,6 @@ export function BrandProfileStudioPage() {
           return;
         }
 
-        if (!hasCompletedOnboarding(user, user.systemRole)) {
-          if (active) {
-            setState({ status: "redirecting" });
-          }
-
-          startTransition(() => {
-            router.replace(getOnboardingHref(user.systemRole));
-          });
-          return;
-        }
-
         if (active) {
           setState({ status: "ready", session, user });
         }
@@ -1331,16 +1317,6 @@ export function BrandProfileStudioPage() {
       <BrandStudioState
         title="Opening the brand profile studio…"
         description="We are checking the authenticated session and loading the brand operating surface."
-        actions={null}
-      />
-    );
-  }
-
-  if (state.status === "redirecting") {
-    return (
-      <BrandStudioState
-        title="Routing you into onboarding…"
-        description="The brand profile needs its first setup completed before the studio can open."
         actions={null}
       />
     );

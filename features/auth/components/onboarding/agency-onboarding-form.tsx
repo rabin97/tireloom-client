@@ -33,6 +33,7 @@ import {
   slugify,
   toAgencyPayload,
 } from "@/features/auth/utils";
+import { updateSessionOnboarding } from "@/lib/session";
 
 const agencyStepDescriptions = [
   "Establish the agency identity clients and creators will trust before entering your network.",
@@ -110,6 +111,7 @@ export function AgencyOnboardingForm({ user }: { user: CurrentUser }) {
 
     try {
       const profile = await onboardAgency(toAgencyPayload(values)).unwrap();
+      await updateSessionOnboarding(true);
       setCompletion(profile);
     } catch (error) {
       const err = error as { data?: { message?: string; errors?: Record<string, string> } };

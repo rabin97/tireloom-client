@@ -22,10 +22,6 @@ import { Button } from "@/components/ui/button";
 import { ApiError } from "@/features/auth/api";
 import { resolveCurrentUserSession } from "@/features/auth/client-session";
 import {
-  getOnboardingHref,
-  hasCompletedOnboarding,
-} from "@/features/auth/utils";
-import {
   buildPulseExperience,
   type PulseExperience,
   type PulseGrowthTask,
@@ -35,7 +31,6 @@ import { cn } from "@/lib/utils";
 
 type PulseState =
   | { status: "loading" }
-  | { status: "redirecting" }
   | { status: "unauthenticated" }
   | { status: "error"; message: string }
   | { status: "ready"; session: AuthSession; user: CurrentUser };
@@ -925,12 +920,6 @@ export function PulsePage() {
 
         const { session, user } = resolved;
 
-        if (!hasCompletedOnboarding(user, user.systemRole)) {
-          if (active) setState({ status: "redirecting" });
-          startTransition(() => { router.replace(getOnboardingHref(user.systemRole)); });
-          return;
-        }
-
         if (active) setState({ status: "ready", session, user });
       } catch (error) {
         if (active) {
@@ -954,15 +943,6 @@ export function PulsePage() {
       <PulseLoadingState
         title="Opening Pulse…"
         body="We are checking your session and loading the identity-first product home."
-      />
-    );
-  }
-
-  if (state.status === "redirecting") {
-    return (
-      <PulseLoadingState
-        title="Routing you into onboarding…"
-        body="Pulse only opens after the role profile is ready."
       />
     );
   }

@@ -37,6 +37,7 @@ import {
   getProductHomeHref,
   toCreatorPayload,
 } from "@/features/auth/utils";
+import { updateSessionOnboarding } from "@/lib/session";
 
 const creatorStepDescriptions = [
   "Shape the public identity that appears on cards, media kits, and discovery surfaces.",
@@ -115,6 +116,7 @@ export function CreatorOnboardingForm({ user }: { user: CurrentUser }) {
 
     try {
       const profile = await onboardCreator(toCreatorPayload(values)).unwrap();
+      await updateSessionOnboarding(true);
       setCompletion(profile as { profileSlug?: string | null });
     } catch (error) {
       const err = error as { data?: { message?: string; errors?: Record<string, string> } };

@@ -53,10 +53,8 @@ import type { AuthSession, CurrentUser } from "@/features/auth/types";
 import {
   buildAgencyDefaults,
   formatEnumLabel,
-  getOnboardingHref,
   getOwnedWorkspace,
   getProductHomeHref,
-  hasCompletedOnboarding,
   slugify,
   toAgencyPayload,
 } from "@/features/auth/utils";
@@ -65,7 +63,6 @@ import { ModeToggle } from "@/components/mode-toggle";
 
 type StudioState =
   | { status: "loading" }
-  | { status: "redirecting" }
   | { status: "unauthenticated" }
   | { status: "wrong-role"; actualRole: string }
   | { status: "error"; message: string }
@@ -1072,17 +1069,6 @@ export function AgencyProfileStudioPage() {
           return;
         }
 
-        if (!hasCompletedOnboarding(user, user.systemRole)) {
-          if (active) {
-            setState({ status: "redirecting" });
-          }
-
-          startTransition(() => {
-            router.replace(getOnboardingHref(user.systemRole));
-          });
-          return;
-        }
-
         if (active) {
           setState({ status: "ready", session, user });
         }
@@ -1111,16 +1097,6 @@ export function AgencyProfileStudioPage() {
       <AgencyStudioState
         title="Opening the agency profile studio…"
         description="We are checking the authenticated session and loading the agency operating surface."
-        actions={null}
-      />
-    );
-  }
-
-  if (state.status === "redirecting") {
-    return (
-      <AgencyStudioState
-        title="Routing you into onboarding…"
-        description="The agency profile needs its first setup completed before the studio can open."
         actions={null}
       />
     );

@@ -53,9 +53,7 @@ import type { AuthSession, CurrentUser } from "@/features/auth/types";
 import {
   buildCreatorDefaults,
   formatEnumLabel,
-  getOnboardingHref,
   getProductHomeHref,
-  hasCompletedOnboarding,
   toCreatorPayload,
 } from "@/features/auth/utils";
 import {
@@ -76,7 +74,6 @@ import { ModeToggle } from "@/components/mode-toggle";
 
 type StudioState =
   | { status: "loading" }
-  | { status: "redirecting" }
   | { status: "unauthenticated" }
   | { status: "wrong-role"; actualRole: string }
   | { status: "error"; message: string }
@@ -1523,16 +1520,6 @@ export function CreatorProfileStudioPage() {
           return;
         }
 
-        if (!hasCompletedOnboarding(user, user.systemRole)) {
-          if (active) {
-            setState({ status: "redirecting" });
-          }
-          startTransition(() => {
-            router.replace(getOnboardingHref(user.systemRole));
-          });
-          return;
-        }
-
         if (active) {
           setState({ status: "ready", session, user });
         }
@@ -1561,16 +1548,6 @@ export function CreatorProfileStudioPage() {
       <ProfileStudioState
         title="Opening the creator profile studio…"
         description="We are checking the authenticated session and loading the creator operating surface."
-        actions={null}
-      />
-    );
-  }
-
-  if (state.status === "redirecting") {
-    return (
-      <ProfileStudioState
-        title="Routing you into onboarding…"
-        description="The creator profile needs its first setup completed before the studio can open."
         actions={null}
       />
     );

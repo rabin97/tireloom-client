@@ -9,10 +9,8 @@ import {
   signOutEverywhere,
 } from "@/features/auth/client-session";
 import {
-  getOnboardingHref,
   getProductHomeHref,
   getWorkspaceHref,
-  hasCompletedOnboarding,
 } from "@/features/auth/utils";
 
 type WorkspaceEntryState =
@@ -83,22 +81,6 @@ export function WorkspaceEntryPage() {
         }
 
         const { user } = current;
-
-        if (!hasCompletedOnboarding(user, user.systemRole)) {
-          if (active) {
-            setState({
-              status: "redirecting",
-              title: "Redirecting to onboarding...",
-              description:
-                "Your role setup needs to be completed before Tierloom can open the right workspace context.",
-            });
-          }
-
-          startTransition(() => {
-            router.replace(getOnboardingHref(user.systemRole));
-          });
-          return;
-        }
 
         if (user.systemRole === "CREATOR") {
           if (active) {

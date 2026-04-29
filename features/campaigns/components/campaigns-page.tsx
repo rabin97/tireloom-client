@@ -20,11 +20,7 @@ import {
   resolveCurrentUserSession,
 } from "@/features/auth/client-session";
 import type { AuthSession, CurrentUser } from "@/features/auth/types";
-import {
-  getOnboardingHref,
-  getProductHomeHref,
-  hasCompletedOnboarding,
-} from "@/features/auth/utils";
+import { getProductHomeHref } from "@/features/auth/utils";
 import {
   creatorCampaignModes,
   type CampaignMode,
@@ -299,17 +295,6 @@ export function CampaignsPage() {
           if (active) {
             setState({ status: "unauthenticated" });
           }
-          return;
-        }
-
-        if (!hasCompletedOnboarding(current.user, current.user.systemRole)) {
-          if (active) {
-            setState({ status: "redirecting" });
-          }
-
-          startTransition(() => {
-            router.replace(getOnboardingHref(current.user.systemRole));
-          });
           return;
         }
 

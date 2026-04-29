@@ -4,7 +4,7 @@ import {
   type FetchArgs,
   type FetchBaseQueryError,
 } from '@reduxjs/toolkit/query/react';
-import { CreateSession, deleteSessionSafe, getSessionSafe } from '@/lib/session';
+import { deleteSessionSafe, getSessionSafe, refreshSessionWithTokens } from '@/lib/session';
 import { clearTokens, setTokens } from '@/redux/features/auth/authSlice';
 import type { AuthSession } from '@/features/auth/types';
 
@@ -79,7 +79,7 @@ export const baseQueryWithReauth: BaseQueryFn<
         refreshToken: data.refreshToken,
       }));
 
-      await CreateSession({
+      await refreshSessionWithTokens({
         user: data.user,
         accessToken: data.accessToken,
         refreshToken: data.refreshToken,
