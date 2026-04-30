@@ -8,6 +8,8 @@ type AuthShellProps = {
     label: string;
     body: string;
   }>;
+  insightTitle?: string;
+  insightBody?: string;
   visuals?: ReactNode;
   children: ReactNode;
   footer: ReactNode;
@@ -18,6 +20,8 @@ export function AuthShell({
   title,
   description,
   highlights = [],
+  insightTitle = "Why this sign-in feels different",
+  insightBody = "One sign-in brings your people, campaigns, and approvals back into focus without extra setup.",
   visuals,
   children,
   footer,
@@ -54,11 +58,10 @@ export function AuthShell({
 
             <div className="rounded-[1.8rem] border border-slate-200/70 bg-white/75 p-4 shadow-[0_18px_50px_rgba(15,23,42,0.08)] backdrop-blur-xl dark:border-white/10 dark:bg-white/[0.04] sm:p-5">
               <p className="text-[0.72rem] font-semibold uppercase tracking-[0.22em] text-slate-500 dark:text-slate-400">
-                Why this sign-in feels different
+                {insightTitle}
               </p>
               <p className="mt-3 max-w-2xl text-sm leading-6 text-slate-600 dark:text-slate-300">
-                One sign-in brings your people, campaigns, and approvals back into
-                focus without extra setup.
+                {insightBody}
               </p>
             </div>
 

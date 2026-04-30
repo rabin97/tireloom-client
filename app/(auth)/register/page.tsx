@@ -11,6 +11,8 @@ export default async function RegisterPage() {
       eyebrow="Create your account"
       title="Start your Tierloom workspace."
       description="Choose how you work, create your account, and step straight into the setup that fits your role."
+      insightTitle="Why setup feels lighter"
+      insightBody="Pick a role, add your account details, and continue into a workspace shaped around how you operate."
       visuals={
         <div className="grid gap-4 lg:grid-cols-[1.04fr_0.96fr] [@media(max-height:920px)]:hidden">
           <div className="relative overflow-hidden rounded-[1.7rem] border border-slate-200/70 bg-white/70 p-4 shadow-[0_18px_48px_rgba(15,23,42,0.08)] backdrop-blur-xl">

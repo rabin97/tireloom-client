@@ -28,39 +28,16 @@ const registerRoleCopy: Record<
   RegisterFormValues["role"],
   {
     railDescription: string;
-    summaryDescription: string;
-    outcomes: [string, string, string];
   }
 > = {
   CREATOR: {
     railDescription: "Profile, proof, and creator-ready setup",
-    summaryDescription:
-      "Start with a creator setup built for profile strength, proof, positioning, and commercial readiness.",
-    outcomes: [
-      "shape your public profile first",
-      "add proof and positioning early",
-      "set up your commercial presence fast",
-    ],
   },
   BRAND: {
     railDescription: "Team identity, targeting, and campaign setup",
-    summaryDescription:
-      "Open with a brand setup built for campaign planning, team context, and faster creator discovery.",
-    outcomes: [
-      "define your brand context early",
-      "set campaign direction from the start",
-      "organize your workspace around execution",
-    ],
   },
   AGENCY: {
     railDescription: "Services, clients, talent, and delivery flow",
-    summaryDescription:
-      "Begin with an agency setup shaped for client delivery, talent coordination, and service clarity.",
-    outcomes: [
-      "present services in the right frame",
-      "organize client and talent relationships",
-      "set up delivery with less back and forth",
-    ],
   },
 };
 
@@ -91,6 +68,13 @@ export function RegisterForm() {
     name: "role",
   });
   const selectedRoleValue = (selectedRole ?? "CREATOR") as RegisterFormValues["role"];
+
+  function handleRoleSelect(nextValue: RegisterFormValues["role"]) {
+    form.setValue("role", nextValue, {
+      shouldDirty: true,
+      shouldValidate: true,
+    });
+  }
 
   async function onSubmit(values: RegisterFormValues) {
     setSubmissionError(null);
@@ -150,15 +134,15 @@ export function RegisterForm() {
   }
 
   return (
-    <div className="space-y-4">
-      <div className="space-y-2">
+    <div className="space-y-3">
+      <div className="space-y-1.5">
         <p className="text-sm font-semibold uppercase tracking-[0.24em] text-slate-500">
           Account Setup
         </p>
-        <h2 className="font-heading text-3xl font-semibold tracking-[-0.04em] text-slate-950 sm:text-[2rem]">
+        <h2 className="font-heading text-3xl font-semibold tracking-[-0.04em] text-slate-950">
           Create your account and keep moving.
         </h2>
-        <p className="max-w-2xl text-sm leading-6 text-slate-600">
+        <p className="max-w-2xl text-sm leading-5 text-slate-600">
           Choose your role, add your details, and we will move you straight into
           the setup flow that fits your workspace.
         </p>
@@ -172,28 +156,22 @@ export function RegisterForm() {
         />
       ) : null}
 
-      <form className="space-y-4" onSubmit={form.handleSubmit(onSubmit)}>
+      <form className="space-y-3" onSubmit={form.handleSubmit(onSubmit)}>
         <AuthRoleExperiencePanel
           value={selectedRoleValue}
-          onChange={(nextValue) =>
-            form.setValue("role", nextValue, {
-              shouldDirty: true,
-              shouldValidate: true,
-            })
-          }
+          onChange={handleRoleSelect}
           error={form.formState.errors.role?.message}
           disabled={form.formState.isSubmitting}
-          sectionEyebrow="Access mode"
-          sectionDescription="Choose the role this account should begin with so your setup starts in the right workspace flow."
+          sectionEyebrow="Role"
+          sectionDescription="Pick your workspace lane."
           fieldLabel="Join Tierloom as"
-          fieldHint="This choice shapes the setup steps that follow."
-          summaryEyebrow="What comes next"
           copyByRole={registerRoleCopy}
         />
 
         <FormSection
-          title="Your details"
+          title="Account details"
           description="Add the basics for the account you want to start with."
+          className="p-4 sm:p-4"
         >
           <div className="grid gap-4 sm:grid-cols-2">
             <Field
@@ -203,6 +181,7 @@ export function RegisterForm() {
               <AuthInput
                 {...form.register("firstName")}
                 autoComplete="given-name"
+                className="h-11"
                 placeholder="Rabin"
                 error={Boolean(form.formState.errors.firstName)}
               />
@@ -215,6 +194,7 @@ export function RegisterForm() {
               <AuthInput
                 {...form.register("lastName")}
                 autoComplete="family-name"
+                className="h-11"
                 placeholder="Karmakar"
                 error={Boolean(form.formState.errors.lastName)}
               />
@@ -224,6 +204,7 @@ export function RegisterForm() {
               <AuthInput
                 {...form.register("email")}
                 autoComplete="email"
+                className="h-11"
                 placeholder="you@company.com"
                 error={Boolean(form.formState.errors.email)}
               />
@@ -237,18 +218,12 @@ export function RegisterForm() {
                 {...form.register("username")}
                 autoCapitalize="none"
                 autoComplete="username"
+                className="h-11"
                 placeholder="rabin.builds"
                 error={Boolean(form.formState.errors.username)}
               />
             </Field>
-          </div>
-        </FormSection>
 
-        <FormSection
-          title="Security"
-          description="Set your password and we will take you into setup."
-        >
-          <div className="grid gap-4 sm:grid-cols-2">
             <Field
               label="Password"
               error={form.formState.errors.password?.message}
@@ -256,6 +231,7 @@ export function RegisterForm() {
               <AuthInput
                 {...form.register("password")}
                 autoComplete="new-password"
+                className="h-11"
                 placeholder="StrongPass123!"
                 type="password"
                 error={Boolean(form.formState.errors.password)}
@@ -269,6 +245,7 @@ export function RegisterForm() {
               <AuthInput
                 {...form.register("confirmPassword")}
                 autoComplete="new-password"
+                className="h-11"
                 placeholder="Repeat password"
                 type="password"
                 error={Boolean(form.formState.errors.confirmPassword)}
@@ -276,7 +253,7 @@ export function RegisterForm() {
             </Field>
           </div>
 
-          <label className="auth-panel mt-4 flex items-start gap-3 rounded-[1.5rem] p-4">
+          <label className="auth-panel mt-4 flex items-start gap-3 rounded-[1.3rem] p-3.5">
             <input
               type="checkbox"
               className="mt-1 size-4 rounded border-slate-300 text-slate-950 focus:ring-cyan-300"
@@ -296,18 +273,18 @@ export function RegisterForm() {
               ) : null}
             </span>
           </label>
-
-          <Button
-            type="submit"
-            size="lg"
-            className="mt-4 h-11 w-full rounded-full bg-slate-950 text-base text-white shadow-[0_18px_40px_rgba(15,23,42,0.16)] hover:bg-slate-800"
-            disabled={form.formState.isSubmitting}
-          >
-            {form.formState.isSubmitting
-              ? "Creating account and starting onboarding..."
-              : "Create account"}
-          </Button>
         </FormSection>
+
+        <Button
+          type="submit"
+          size="lg"
+          className="h-11 w-full rounded-full bg-slate-950 text-base text-white shadow-[0_18px_40px_rgba(15,23,42,0.16)] hover:bg-slate-800"
+          disabled={form.formState.isSubmitting}
+        >
+          {form.formState.isSubmitting
+            ? "Creating account and starting onboarding..."
+            : "Create account"}
+        </Button>
       </form>
 
       <p className="text-sm text-slate-600">
