@@ -33,33 +33,33 @@ const registerRoleCopy: Record<
   }
 > = {
   CREATOR: {
-    railDescription: "Creator profile, proof, and commercial setup",
+    railDescription: "Profile, proof, and creator-ready setup",
     summaryDescription:
-      "We create your account, sign you in, and start creator onboarding with profile, niche, and commercial setup aligned from the first step.",
+      "Start with a creator setup built for profile strength, proof, positioning, and commercial readiness.",
     outcomes: [
-      "creator profile fields open first",
-      "proof and positioning start in the right flow",
-      "your onboarding path stays creator-specific end to end",
+      "shape your public profile first",
+      "add proof and positioning early",
+      "set up your commercial presence fast",
     ],
   },
   BRAND: {
-    railDescription: "Company identity, targeting, and workspace setup",
+    railDescription: "Team identity, targeting, and campaign setup",
     summaryDescription:
-      "We create the base account, sign you in, and route you into brand onboarding so company, targeting, and workspace setup begin in one motion.",
+      "Open with a brand setup built for campaign planning, team context, and faster creator discovery.",
     outcomes: [
-      "company and campaign context start together",
-      "brand targeting questions open immediately",
-      "workspace setup follows brand operations from day one",
+      "define your brand context early",
+      "set campaign direction from the start",
+      "organize your workspace around execution",
     ],
   },
   AGENCY: {
-    railDescription: "Services, clients, talent, and workspace setup",
+    railDescription: "Services, clients, talent, and delivery flow",
     summaryDescription:
-      "We create the account, sign you in, and launch agency onboarding so service visibility, delivery setup, and workspace structure stay aligned.",
+      "Begin with an agency setup shaped for client delivery, talent coordination, and service clarity.",
     outcomes: [
-      "agency-specific onboarding opens immediately",
-      "service and relationship setup start in the right lane",
-      "workspace context is shaped for client and talent ops",
+      "present services in the right frame",
+      "organize client and talent relationships",
+      "set up delivery with less back and forth",
     ],
   },
 };
@@ -150,18 +150,17 @@ export function RegisterForm() {
   }
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4">
       <div className="space-y-2">
         <p className="text-sm font-semibold uppercase tracking-[0.24em] text-slate-500">
           Account Setup
         </p>
-        <h2 className="font-heading text-3xl font-semibold tracking-[-0.04em] text-slate-950">
-          Create the user layer first, then flow straight into onboarding.
+        <h2 className="font-heading text-3xl font-semibold tracking-[-0.04em] text-slate-950 sm:text-[2rem]">
+          Create your account and keep moving.
         </h2>
         <p className="max-w-2xl text-sm leading-6 text-slate-600">
-          Registration matches the backend contract: base user first, profile
-          relation second. We sign you in automatically after account creation so
-          the onboarding flow feels continuous.
+          Choose your role, add your details, and we will move you straight into
+          the setup flow that fits your workspace.
         </p>
       </div>
 
@@ -173,7 +172,7 @@ export function RegisterForm() {
         />
       ) : null}
 
-      <form className="space-y-5" onSubmit={form.handleSubmit(onSubmit)}>
+      <form className="space-y-4" onSubmit={form.handleSubmit(onSubmit)}>
         <AuthRoleExperiencePanel
           value={selectedRoleValue}
           onChange={(nextValue) =>
@@ -185,18 +184,18 @@ export function RegisterForm() {
           error={form.formState.errors.role?.message}
           disabled={form.formState.isSubmitting}
           sectionEyebrow="Access mode"
-          sectionDescription="Choose the operating role this account should start with so the backend can create the right user role and launch the correct onboarding flow."
+          sectionDescription="Choose the role this account should begin with so your setup starts in the right workspace flow."
           fieldLabel="Join Tierloom as"
-          fieldHint="This role shapes the onboarding questions, profile contract, and workspace path that follow."
-          summaryEyebrow="What happens after signup"
+          fieldHint="This choice shapes the setup steps that follow."
+          summaryEyebrow="What comes next"
           copyByRole={registerRoleCopy}
         />
 
         <FormSection
-          title="Base identity"
-          description="This creates the primary user record before any creator, brand, or agency profile relation is attached."
+          title="Your details"
+          description="Add the basics for the account you want to start with."
         >
-          <div className="grid gap-5 sm:grid-cols-2">
+          <div className="grid gap-4 sm:grid-cols-2">
             <Field
               label="First name"
               error={form.formState.errors.firstName?.message}
@@ -220,9 +219,7 @@ export function RegisterForm() {
                 error={Boolean(form.formState.errors.lastName)}
               />
             </Field>
-          </div>
 
-          <div className="mt-5 space-y-5">
             <Field label="Email" error={form.formState.errors.email?.message}>
               <AuthInput
                 {...form.register("email")}
@@ -234,7 +231,6 @@ export function RegisterForm() {
 
             <Field
               label="Username"
-              hint="Used for public identity and profile URLs."
               error={form.formState.errors.username?.message}
             >
               <AuthInput
@@ -250,12 +246,11 @@ export function RegisterForm() {
 
         <FormSection
           title="Security"
-          description="We create the account, sign you in automatically, then move you straight into onboarding."
+          description="Set your password and we will take you into setup."
         >
-          <div className="grid gap-5 sm:grid-cols-2">
+          <div className="grid gap-4 sm:grid-cols-2">
             <Field
               label="Password"
-              hint="Use uppercase, lowercase, a number, and a special character."
               error={form.formState.errors.password?.message}
             >
               <AuthInput
@@ -281,7 +276,7 @@ export function RegisterForm() {
             </Field>
           </div>
 
-          <label className="auth-panel mt-5 flex items-start gap-3 rounded-[1.5rem] p-4">
+          <label className="auth-panel mt-4 flex items-start gap-3 rounded-[1.5rem] p-4">
             <input
               type="checkbox"
               className="mt-1 size-4 rounded border-slate-300 text-slate-950 focus:ring-cyan-300"
@@ -292,8 +287,7 @@ export function RegisterForm() {
                 I accept the platform terms and account policies.
               </span>
               <span className="block leading-6">
-                Your role selection controls the onboarding experience, but the
-                user account is always created first.
+                This lets us create your account and continue into setup.
               </span>
               {form.formState.errors.acceptTermsAndConditions?.message ? (
                 <span className="block font-medium text-rose-600">
@@ -306,7 +300,7 @@ export function RegisterForm() {
           <Button
             type="submit"
             size="lg"
-            className="mt-5 h-12 w-full rounded-full bg-slate-950 text-base text-white shadow-[0_18px_40px_rgba(15,23,42,0.16)] hover:bg-slate-800"
+            className="mt-4 h-11 w-full rounded-full bg-slate-950 text-base text-white shadow-[0_18px_40px_rgba(15,23,42,0.16)] hover:bg-slate-800"
             disabled={form.formState.isSubmitting}
           >
             {form.formState.isSubmitting

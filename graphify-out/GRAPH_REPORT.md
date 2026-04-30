@@ -1,7 +1,7 @@
 # Graph Report - /Users/rabinkarmakar/Desktop/projects/Tierloom/client  (2026-04-30)
 
 ## Corpus Check
-- 147 files · ~190,123 words
+- 147 files · ~190,149 words
 - Verdict: corpus is large enough that graph structure adds value.
 
 ## Summary

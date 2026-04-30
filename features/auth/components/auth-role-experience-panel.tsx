@@ -52,7 +52,7 @@ export function AuthRoleExperiencePanel({
   const selectedRoleCopy = copyByRole[selectedRoleOption.value];
 
   return (
-    <section className="auth-panel space-y-4 rounded-[1.85rem] p-4 sm:p-5">
+    <section className="auth-panel space-y-3 rounded-[1.85rem] p-4 sm:p-5">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
         <div className="space-y-1.5">
           <p className="text-[0.72rem] font-semibold uppercase tracking-[0.22em] text-slate-500">
@@ -82,7 +82,7 @@ export function AuthRoleExperiencePanel({
                 disabled={disabled}
                 onClick={() => onChange(option.value)}
                 className={cn(
-                  "group flex w-[12rem] shrink-0 flex-col rounded-[1.45rem] border p-3.5 text-left transition duration-200 sm:w-auto",
+                  "group flex w-[11rem] shrink-0 flex-col rounded-[1.45rem] border p-3 text-left transition duration-200 sm:w-auto",
                   selected
                     ? "border-slate-950 bg-slate-950 text-white shadow-[0_20px_44px_rgba(15,23,42,0.16)]"
                     : "border-slate-200/80 bg-white/88 text-slate-950 shadow-[inset_0_1px_0_rgba(255,255,255,0.82)] hover:-translate-y-0.5 hover:border-slate-300 hover:bg-white",
@@ -110,7 +110,7 @@ export function AuthRoleExperiencePanel({
                     {selected ? "Selected" : "Choose"}
                   </span>
                 </div>
-                <p className="font-heading mt-4 text-lg font-semibold">
+                <p className="font-heading mt-3 text-base font-semibold">
                   {option.shortLabel}
                 </p>
                 <p
@@ -127,20 +127,20 @@ export function AuthRoleExperiencePanel({
         </div>
       </Field>
 
-      <div className="relative overflow-hidden rounded-[1.55rem] border border-slate-200/80 bg-gradient-to-br from-white via-slate-50 to-sky-50/60 p-4 shadow-[0_18px_36px_rgba(15,23,42,0.08)]">
+      <div className="relative overflow-hidden rounded-[1.55rem] border border-slate-200/80 bg-gradient-to-br from-white via-slate-50 to-sky-50/60 p-3.5 shadow-[0_18px_36px_rgba(15,23,42,0.08)]">
         <div
           className={cn(
             "absolute inset-x-0 top-0 h-24 bg-gradient-to-br opacity-95",
             selectedRoleOption.accent,
           )}
         />
-        <div className="relative space-y-4">
+        <div className="relative space-y-3">
           <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
             <div className="space-y-2">
               <p className="text-[0.7rem] font-semibold uppercase tracking-[0.22em] text-slate-500">
                 {summaryEyebrow}
               </p>
-              <p className="font-heading text-2xl font-semibold text-slate-950">
+              <p className="font-heading text-xl font-semibold text-slate-950">
                 {selectedRoleCopy.summaryTitle ?? selectedRoleOption.title}
               </p>
               <p className="max-w-2xl text-sm leading-6 text-slate-600">
@@ -148,7 +148,7 @@ export function AuthRoleExperiencePanel({
               </p>
             </div>
 
-            <div className="rounded-[1.3rem] border border-white/70 bg-white/75 px-4 py-3 text-sm text-slate-700 shadow-[0_14px_30px_rgba(15,23,42,0.06)] backdrop-blur-sm sm:max-w-[13rem]">
+            <div className="rounded-[1.3rem] border border-white/70 bg-white/75 px-4 py-3 text-sm text-slate-700 shadow-[0_14px_30px_rgba(15,23,42,0.06)] backdrop-blur-sm sm:max-w-[13rem] [@media(max-height:920px)]:hidden">
               <p className="text-[0.65rem] font-semibold uppercase tracking-[0.18em] text-slate-500">
                 {selectedRoleCopy.detailLabel ?? "Best for"}
               </p>
@@ -159,7 +159,7 @@ export function AuthRoleExperiencePanel({
             </div>
           </div>
 
-          <div className="grid gap-2.5 sm:grid-cols-3">
+          <div className="grid gap-2.5 sm:grid-cols-3 [@media(max-height:920px)]:hidden">
             {selectedRoleCopy.outcomes.map((item) => (
               <div
                 key={item}
