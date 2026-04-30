@@ -1,6 +1,7 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
+import { ArrowRight, BadgeCheck, Compass, FolderKanban, Users } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { Controller, useForm, useWatch } from "react-hook-form";
@@ -130,47 +131,111 @@ export function BrandOnboardingForm({ user }: { user: CurrentUser }) {
   }
 
   if (completion) {
+    const workspaceHref = completion.workspace?.slug
+      ? `/workspace/${completion.workspace.slug}`
+      : getProductHomeHref();
+
     return (
       <OnboardingShell
         role="BRAND"
-        title="Your brand workspace is ready."
-        description="The base user is now linked to a brand profile and workspace, which means campaign ops, permissions, payments, and collaboration can live inside a proper organization context."
+        title="Your brand team is ready to launch on Tierloom."
+        description="You now have the workspace layer Tierloom uses for creator discovery, briefing, approvals, and team coordination, so the brand can operate like a real campaign engine."
         steps={BRAND_ONBOARDING_STEPS}
         currentStep={BRAND_ONBOARDING_STEPS.length - 1}
         sidebar={
-          <div className="rounded-[2rem] border border-slate-200/70 dark:border-white/10 bg-slate-100/90 dark:bg-slate-950/30 p-5 backdrop-blur-md">
-            <p className="text-sm font-semibold uppercase tracking-[0.24em] text-cyan-700 dark:text-cyan-100">
-              Workspace
-            </p>
-            <p className="font-heading mt-3 text-2xl font-semibold text-slate-950 dark:text-white">
-              {completion.workspace?.name ?? "Created"}
-            </p>
-            <p className="mt-1 text-sm text-slate-600 dark:text-slate-300">
-              {completion.workspace?.slug ? `/${completion.workspace.slug}` : "Auto-generated slug"}
-            </p>
+          <div className="space-y-4">
+            <div className="rounded-[2rem] border border-slate-200/70 dark:border-white/10 bg-slate-100/90 dark:bg-slate-950/30 p-5 backdrop-blur-md">
+              <p className="text-sm font-semibold uppercase tracking-[0.24em] text-cyan-700 dark:text-cyan-100">
+                Workspace
+              </p>
+              <p className="font-heading mt-3 text-2xl font-semibold text-slate-950 dark:text-white">
+                {completion.workspace?.name ?? "Created"}
+              </p>
+              <p className="mt-1 text-sm text-slate-600 dark:text-slate-300">
+                {completion.workspace?.slug ? `/${completion.workspace.slug}` : "Auto-generated slug"}
+              </p>
+            </div>
+
+            <div className="rounded-[2rem] border border-cyan-200/80 bg-cyan-50/80 p-5 backdrop-blur-md">
+              <p className="text-sm font-semibold uppercase tracking-[0.24em] text-cyan-800">
+                Unlocked on Tierloom
+              </p>
+              <div className="mt-4 space-y-3 text-sm text-cyan-950">
+                <div className="flex items-center gap-3">
+                  <div className="rounded-full bg-white/80 p-2">
+                    <Compass className="size-4" />
+                  </div>
+                  <span>Creator discovery with brand-fit signals</span>
+                </div>
+                <div className="flex items-center gap-3">
+                  <div className="rounded-full bg-white/80 p-2">
+                    <FolderKanban className="size-4" />
+                  </div>
+                  <span>Campaign briefs and approval flow</span>
+                </div>
+                <div className="flex items-center gap-3">
+                  <div className="rounded-full bg-white/80 p-2">
+                    <Users className="size-4" />
+                  </div>
+                  <span>Workspace for operators and collaborators</span>
+                </div>
+              </div>
+            </div>
           </div>
         }
       >
         <div className="space-y-6">
-          <FormNotice
-            tone="success"
-            title="Brand onboarding completed"
-            description="Your organization can now move into creator discovery, campaign creation, and team-based workflows."
-          />
+          <div className="rounded-[2rem] border border-cyan-200/80 bg-cyan-50/80 p-6">
+            <div className="flex items-start gap-4">
+              <div className="rounded-full bg-white/90 p-3 text-cyan-800 shadow-sm">
+                <BadgeCheck className="size-6" />
+              </div>
+              <div className="space-y-2">
+                <p className="text-lg font-semibold text-cyan-950">Brand workspace launched</p>
+                <p className="max-w-2xl text-sm leading-7 text-cyan-950/80">
+                  Your team can now organize creators, shape campaign briefs, and run approvals inside one
+                  operating layer.
+                </p>
+              </div>
+            </div>
+          </div>
 
-          <div className="rounded-[1.75rem] border border-slate-200 bg-slate-50 p-5">
-            <p className="text-sm font-medium text-slate-500">Next best move</p>
-            <p className="font-heading mt-2 text-3xl font-semibold text-slate-950">
-              Invite your first operator into the workspace.
-            </p>
+          <div className="grid gap-4 lg:grid-cols-2">
+            <div className="rounded-[1.75rem] border border-slate-200 bg-white/80 p-5 shadow-[0_24px_60px_-40px_rgba(15,23,42,0.3)] backdrop-blur-sm">
+              <p className="text-sm font-semibold uppercase tracking-[0.24em] text-slate-500">
+                Workspace address
+              </p>
+              <p className="font-heading mt-3 text-3xl font-semibold tracking-[-0.03em] text-slate-950">
+                {completion.workspace?.slug ? `/${completion.workspace.slug}` : "/workspace"}
+              </p>
+              <p className="mt-3 text-sm leading-7 text-slate-600">
+                This is where campaign setup, internal approvals, and creator collaboration can now live.
+              </p>
+            </div>
+
+            <div className="rounded-[1.75rem] border border-slate-200 bg-white/80 p-5 shadow-[0_24px_60px_-40px_rgba(15,23,42,0.3)] backdrop-blur-sm">
+              <p className="text-sm font-semibold uppercase tracking-[0.24em] text-slate-500">
+                Best next move
+              </p>
+              <h3 className="font-heading mt-3 text-2xl font-semibold tracking-[-0.03em] text-slate-950">
+                Invite your first operator, then start building the brief.
+              </h3>
+              <p className="mt-3 text-sm leading-7 text-slate-600">
+                Bring in the teammate who owns approvals or creator sourcing, then move into discovery and turn
+                your first campaign into a live workspace.
+              </p>
+            </div>
           </div>
 
           <div className="flex flex-col gap-3 sm:flex-row">
             <Button asChild className="rounded-full bg-slate-950 text-white hover:bg-slate-800">
-              <Link href={getProductHomeHref()}>Open Pulse</Link>
+              <Link href={workspaceHref}>
+                Open workspace
+                <ArrowRight className="size-4" />
+              </Link>
             </Button>
-            <Button asChild variant="outline" className="rounded-full">
-              <Link href="/login?role=BRAND">Open login</Link>
+            <Button asChild variant="outline" className="rounded-full bg-white/80">
+              <Link href={getProductHomeHref()}>Explore creators</Link>
             </Button>
           </div>
         </div>
@@ -228,10 +293,10 @@ export function BrandOnboardingForm({ user }: { user: CurrentUser }) {
           />
         ) : null}
 
-        <form className="space-y-5" onSubmit={form.handleSubmit(onSubmit)}>
+        <form className="space-y-5" onSubmit={(e) => e.preventDefault()}>
           {currentStep === 0 ? (
             <>
-              <div className="grid gap-5 sm:grid-cols-2">
+              <div className="grid gap-4 sm:grid-cols-2">
                 <Field
                   label="Company name"
                   error={form.formState.errors.companyName?.message}
@@ -268,7 +333,7 @@ export function BrandOnboardingForm({ user }: { user: CurrentUser }) {
                 />
               </Field>
 
-              <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+              <div className="grid gap-4 sm:grid-cols-2 2xl:grid-cols-4">
                 <Field
                   label="Website"
                   optional
@@ -447,7 +512,7 @@ export function BrandOnboardingForm({ user }: { user: CurrentUser }) {
 
           {currentStep === 2 ? (
             <>
-              <div className="grid gap-5 sm:grid-cols-2">
+              <div className="grid gap-4 sm:grid-cols-2">
                 <Field
                   label="Workspace name"
                   optional
@@ -482,7 +547,7 @@ export function BrandOnboardingForm({ user }: { user: CurrentUser }) {
                 </Field>
               </div>
 
-              <div className="grid gap-5 sm:grid-cols-3">
+              <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
                 <Field
                   label="Average campaign budget"
                   optional
@@ -552,7 +617,7 @@ export function BrandOnboardingForm({ user }: { user: CurrentUser }) {
                 />
               </Field>
 
-              <div className="grid gap-5 sm:grid-cols-2">
+              <div className="grid gap-4 sm:grid-cols-2">
                 <Field
                   label="Instagram URL"
                   optional
@@ -596,13 +661,15 @@ export function BrandOnboardingForm({ user }: { user: CurrentUser }) {
                 type="button"
                 className="rounded-full bg-slate-950 text-white hover:bg-slate-800"
                 onClick={() => void goNextStep()}
+                disabled={form.formState.isValidating || form.formState.isSubmitting}
               >
                 Continue
               </Button>
             ) : (
               <Button
-                type="submit"
+                type="button"
                 className="rounded-full bg-slate-950 text-white hover:bg-slate-800"
+                onClick={() => void form.handleSubmit(onSubmit)()}
                 disabled={form.formState.isSubmitting}
               >
                 {form.formState.isSubmitting

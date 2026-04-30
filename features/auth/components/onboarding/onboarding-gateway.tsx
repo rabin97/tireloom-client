@@ -63,11 +63,11 @@ export function OnboardingGateway({ role }: { role: SystemRole }) {
           <FormNotice
             tone="error"
             title="Wrong onboarding track"
-            description={`This session is signed in as ${user.systemRole.toLowerCase()}, but this page is for ${role.toLowerCase()} onboarding.`}
+            description={`This session is signed in as ${user?.systemRole?.toLowerCase()}, but this page is for ${role?.toLowerCase()} onboarding.`}
           />
           <div className="mt-6 flex gap-3">
             <Button asChild className="rounded-full bg-slate-950 text-white hover:bg-slate-800">
-              <Link href={`/onboarding/${user.systemRole.toLowerCase()}`}>
+              <Link href={`/onboarding/${user?.systemRole?.toLowerCase()}`}>
                 Open my onboarding
               </Link>
             </Button>

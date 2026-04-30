@@ -1,6 +1,7 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
+import { ArrowRight, BadgeCheck, Compass, ShieldCheck, Sparkles } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { Controller, useForm } from "react-hook-form";
@@ -131,48 +132,176 @@ export function CreatorOnboardingForm({ user }: { user: CurrentUser }) {
   }
 
   if (completion) {
+    const snapshot = form.getValues();
+    const creatorChips = [
+      snapshot.primaryPlatform ? formatEnumLabel(snapshot.primaryPlatform) : null,
+      snapshot.niches[0] ? formatEnumLabel(snapshot.niches[0]) : null,
+      snapshot.skills[0] ?? null,
+    ].filter(Boolean) as string[];
+    const avatarLabel = `${user.firstName.charAt(0)}${user.lastName.charAt(0)}`.toUpperCase();
+
     return (
       <OnboardingShell
         role="CREATOR"
-        title="Your creator profile is ready."
-        description="The user account now has a dedicated creator profile relation, so the trust layer, campaign targeting, and public identity flow can all build from the same source of truth."
+        title="You're live on Tierloom."
+        description="Your profile can now show up in discovery, trust checks, and campaign matching."
         steps={CREATOR_ONBOARDING_STEPS}
         currentStep={CREATOR_ONBOARDING_STEPS.length - 1}
+        showStepper={false}
         sidebar={
-          <div className="space-y-4">
-            <div className="rounded-[2rem] border border-slate-200/70 dark:border-white/10 bg-slate-100/90 dark:bg-slate-950/30 p-5 backdrop-blur-md">
-              <p className="text-sm font-semibold uppercase tracking-[0.24em] text-cyan-700 dark:text-cyan-100">
-                Account
-              </p>
-              <p className="font-heading mt-3 text-2xl font-semibold text-slate-950 dark:text-white">
-                {user.firstName} {user.lastName}
-              </p>
-              <p className="mt-1 text-sm text-slate-600 dark:text-slate-300">@{user.username}</p>
+          <div className="rounded-[2rem] border border-slate-200/70 bg-slate-100/90 p-5 backdrop-blur-md dark:border-white/10 dark:bg-slate-950/30">
+            <div className="flex items-center gap-4">
+              <div className="flex size-16 items-center justify-center rounded-[1.5rem] bg-slate-950 text-lg font-semibold text-white shadow-[0_18px_40px_-24px_rgba(15,23,42,0.8)]">
+                {avatarLabel}
+              </div>
+              <div>
+                <p className="font-heading text-2xl font-semibold text-slate-950 dark:text-white">
+                  {user.firstName} {user.lastName}
+                </p>
+                <p className="mt-1 text-sm text-slate-600 dark:text-slate-300">@{user.username}</p>
+              </div>
+            </div>
+
+            {creatorChips.length ? (
+              <div className="mt-5 flex flex-wrap gap-2">
+                {creatorChips.map((chip) => (
+                  <span
+                    key={chip}
+                    className="rounded-full border border-slate-200 bg-white/80 px-3 py-1.5 text-sm text-slate-700"
+                  >
+                    {chip}
+                  </span>
+                ))}
+              </div>
+            ) : null}
+
+            <div className="mt-5 grid grid-cols-3 gap-3 text-center">
+              <div className="rounded-[1.25rem] bg-white/70 px-3 py-4">
+                <p className="text-2xl font-semibold text-slate-950">01</p>
+                <p className="mt-1 text-xs uppercase tracking-[0.22em] text-slate-500">Profile live</p>
+              </div>
+              <div className="rounded-[1.25rem] bg-white/70 px-3 py-4">
+                <p className="text-2xl font-semibold text-slate-950">02</p>
+                <p className="mt-1 text-xs uppercase tracking-[0.22em] text-slate-500">Trust ready</p>
+              </div>
+              <div className="rounded-[1.25rem] bg-white/70 px-3 py-4">
+                <p className="text-2xl font-semibold text-slate-950">03</p>
+                <p className="mt-1 text-xs uppercase tracking-[0.22em] text-slate-500">Matchable</p>
+              </div>
             </div>
           </div>
         }
       >
         <div className="space-y-6">
-          <FormNotice
-            tone="success"
-            title="Creator onboarding completed"
-            description="You now have a profile foundation for discovery, verification, tier progression, and campaign applications."
-          />
+          <div className="grid gap-4 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)]">
+            <div className="relative overflow-hidden rounded-[2rem] border border-slate-200 bg-[radial-gradient(circle_at_top_left,rgba(34,211,238,0.16),transparent_34%),radial-gradient(circle_at_bottom_right,rgba(251,191,36,0.18),transparent_34%),rgba(255,255,255,0.82)] p-6 shadow-[0_24px_60px_-40px_rgba(15,23,42,0.3)] backdrop-blur-sm">
+              <div className="absolute right-5 top-5 rounded-full bg-white/85 px-3 py-1 text-xs font-semibold uppercase tracking-[0.24em] text-emerald-700">
+                Published
+              </div>
+              <p className="text-sm font-semibold uppercase tracking-[0.24em] text-slate-500">
+                Creator card
+              </p>
+              <div className="mt-8 flex items-center gap-4">
+                <div className="flex size-16 items-center justify-center rounded-[1.5rem] bg-slate-950 text-lg font-semibold text-white">
+                  {avatarLabel}
+                </div>
+                <div>
+                  <p className="font-heading text-3xl font-semibold tracking-[-0.03em] text-slate-950">
+                    {user.firstName} {user.lastName}
+                  </p>
+                  <p className="mt-1 text-sm text-slate-600">
+                    {completion.profileSlug ? `/${completion.profileSlug}` : `/${user.username}`}
+                  </p>
+                </div>
+              </div>
 
-          <div className="rounded-[1.75rem] border border-slate-200 bg-slate-50 p-5">
-            <p className="text-sm font-medium text-slate-500">Profile slug</p>
-            <p className="font-heading mt-2 text-3xl font-semibold text-slate-950">
-              {completion.profileSlug ? `/${completion.profileSlug}` : "Generated"}
-            </p>
+              <div className="mt-6 flex flex-wrap gap-2">
+                {creatorChips.map((chip) => (
+                  <span
+                    key={chip}
+                    className="rounded-full border border-white/70 bg-white/85 px-3 py-1.5 text-sm text-slate-700 shadow-sm"
+                  >
+                    {chip}
+                  </span>
+                ))}
+              </div>
+
+              <div className="mt-8 grid gap-3 sm:grid-cols-1">
+                <div className="rounded-[1.25rem] border border-white/70 bg-white/75 p-4 flex items-center gap-3">
+                  <Compass className="size-4 text-cyan-700" />
+                  <p className=" text-sm font-medium text-slate-900">Discoverable</p>
+                </div>
+                <div className="rounded-[1.25rem] border border-white/70 bg-white/75 p-4 flex items-center gap-3">
+                  <ShieldCheck className="size-4 text-cyan-700" />
+                  <p className=" text-sm font-medium text-slate-900">Trust-ready</p>
+                </div>
+                <div className="rounded-[1.25rem] border border-white/70 bg-white/75 p-4 flex items-center gap-3">
+                  <Sparkles className="size-4 text-cyan-700" />
+                  <p className=" text-sm font-medium text-slate-900">Campaign-fit</p>
+                </div>
+              </div>
+            </div>
+
+            <div className="grid gap-4 sm:grid-cols-3 lg:grid-cols-1">
+              <div className="rounded-[1.6rem] border border-emerald-200/80 bg-emerald-50/80 p-5">
+                <div className="flex items-center gap-3">
+                  <div className="rounded-full bg-white/90 p-2 text-emerald-700 shadow-sm">
+                    <BadgeCheck className="size-5" />
+                  </div>
+                  <div>
+                    <p className="font-medium text-emerald-950">Profile live</p>
+                    <p className="text-sm text-emerald-900/80">Ready for creator cards</p>
+                  </div>
+                </div>
+              </div>
+
+              <div className="rounded-[1.6rem] border border-slate-200 bg-white/80 p-5 shadow-[0_24px_60px_-40px_rgba(15,23,42,0.25)] backdrop-blur-sm">
+                <div className="flex items-center gap-3">
+                  <div className="rounded-full bg-cyan-50 p-2 text-cyan-700">
+                    <ShieldCheck className="size-5" />
+                  </div>
+                  <div>
+                    <p className="font-medium text-slate-950">Trust layer on</p>
+                    <p className="text-sm text-slate-600">Verification can build here</p>
+                  </div>
+                </div>
+              </div>
+
+              <div className="rounded-[1.6rem] border border-slate-200 bg-white/80 p-5 shadow-[0_24px_60px_-40px_rgba(15,23,42,0.25)] backdrop-blur-sm">
+                <div className="flex items-center gap-3">
+                  <div className="rounded-full bg-amber-50 p-2 text-amber-700">
+                    <Sparkles className="size-5" />
+                  </div>
+                  <div>
+                    <p className="font-medium text-slate-950">Matching ready</p>
+                    <p className="text-sm text-slate-600">Skills and tags can route fit</p>
+                  </div>
+                </div>
+              </div>
+            </div>
           </div>
 
-          <div className="flex flex-col gap-3 sm:flex-row">
-            <Button asChild className="rounded-full bg-slate-950 text-white hover:bg-slate-800">
-              <Link href={getProductHomeHref()}>Open Pulse</Link>
-            </Button>
-            <Button asChild variant="outline" className="rounded-full">
-              <Link href="/login?role=CREATOR">Open login</Link>
-            </Button>
+          <div className="flex flex-col items-start justify-between gap-4 rounded-[1.75rem] border border-slate-200 bg-white/80 p-5 shadow-[0_24px_60px_-40px_rgba(15,23,42,0.3)] backdrop-blur-sm sm:flex-row sm:items-center">
+            <div>
+              <p className="text-sm font-semibold uppercase tracking-[0.24em] text-slate-500">
+                Next move
+              </p>
+              <p className="mt-2 text-sm text-slate-600">
+                Tweak the profile, then jump into discovery.
+              </p>
+            </div>
+
+            <div className="flex flex-col gap-3 sm:flex-row">
+              <Button asChild className="rounded-full bg-slate-950 text-white hover:bg-slate-800">
+                <Link href="/profile-new">
+                  Open profile studio
+                  <ArrowRight className="size-4" />
+                </Link>
+              </Button>
+              <Button asChild variant="outline" className="rounded-full bg-white/80">
+                <Link href={getProductHomeHref()}>Explore Tierloom</Link>
+              </Button>
+            </div>
           </div>
         </div>
       </OnboardingShell>
@@ -230,10 +359,10 @@ export function CreatorOnboardingForm({ user }: { user: CurrentUser }) {
           />
         ) : null}
 
-        <form className="space-y-5" onSubmit={form.handleSubmit(onSubmit)}>
+        <form className="space-y-5" onSubmit={(e) => e.preventDefault()}>
           {currentStep === 0 ? (
             <>
-              <div className="grid gap-5 sm:grid-cols-2">
+              <div className="grid gap-4 sm:grid-cols-2">
                 <Field
                   label="Tagline"
                   hint="A short line for cards and compact profile surfaces."
@@ -271,7 +400,7 @@ export function CreatorOnboardingForm({ user }: { user: CurrentUser }) {
                 />
               </Field>
 
-              <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+              <div className="grid gap-4 sm:grid-cols-2 2xl:grid-cols-4">
                 <Field
                   label="Gender"
                   optional
@@ -333,7 +462,7 @@ export function CreatorOnboardingForm({ user }: { user: CurrentUser }) {
 
           {currentStep === 1 ? (
             <>
-              <div className="grid gap-5 sm:grid-cols-2">
+              <div className="grid gap-4 sm:grid-cols-2">
                 <Field
                   label="Primary platform"
                   error={form.formState.errors.primaryPlatform?.message}
@@ -427,7 +556,7 @@ export function CreatorOnboardingForm({ user }: { user: CurrentUser }) {
 
           {currentStep === 2 ? (
             <>
-              <div className="grid gap-5 sm:grid-cols-3">
+              <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
                 <Field
                   label="Minimum rate"
                   optional
@@ -485,6 +614,7 @@ export function CreatorOnboardingForm({ user }: { user: CurrentUser }) {
                       suggestions={skillSuggestions}
                       value={field.value}
                       onChange={field.onChange}
+                      getCurrentValue={() => form.getValues("skills")}
                     />
                   )}
                 />
@@ -504,6 +634,7 @@ export function CreatorOnboardingForm({ user }: { user: CurrentUser }) {
                       suggestions={tagSuggestions}
                       value={field.value}
                       onChange={field.onChange}
+                      getCurrentValue={() => form.getValues("tags")}
                     />
                   )}
                 />
@@ -540,13 +671,15 @@ export function CreatorOnboardingForm({ user }: { user: CurrentUser }) {
                 type="button"
                 className="rounded-full bg-slate-950 text-white hover:bg-slate-800"
                 onClick={() => void goNextStep()}
+                disabled={form.formState.isValidating || form.formState.isSubmitting}
               >
                 Continue
               </Button>
             ) : (
               <Button
-                type="submit"
+                type="button"
                 className="rounded-full bg-slate-950 text-white hover:bg-slate-800"
+                onClick={() => void form.handleSubmit(onSubmit)()}
                 disabled={form.formState.isSubmitting}
               >
                 {form.formState.isSubmitting

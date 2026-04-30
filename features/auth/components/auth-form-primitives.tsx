@@ -2,7 +2,7 @@
 
 import type { LucideIcon } from "lucide-react";
 import { Check, Plus, Minus, X } from "lucide-react";
-import { useId, useMemo, useState } from "react";
+import { useId, useState } from "react";
 
 import { cn } from "@/lib/utils";
 
@@ -22,11 +22,13 @@ export function Field({
   children,
 }: FieldProps) {
   return (
-    <label className="block space-y-2.5">
-      <div className="flex items-center justify-between gap-3">
-        <span className="text-sm font-semibold text-slate-900">{label}</span>
+    <div className="block space-y-1.5">
+      <div className="flex min-h-6 flex-wrap items-center gap-2">
+        <span className="text-sm font-semibold leading-5 text-slate-900">{label}</span>
         {optional ? (
-          <span className="text-xs font-medium text-slate-400">Optional</span>
+          <span className="rounded-full border border-slate-200/80 bg-white/70 px-2 py-0.5 text-[0.68rem] font-medium leading-4 text-slate-500">
+            Optional
+          </span>
         ) : null}
       </div>
       {children}
@@ -35,7 +37,7 @@ export function Field({
       ) : hint ? (
         <p className="text-sm text-slate-500">{hint}</p>
       ) : null}
-    </label>
+    </div>
   );
 }
 
@@ -48,7 +50,7 @@ export function AuthInput(
     <input
       {...inputProps}
       className={cn(
-        "auth-input-surface h-12 w-full rounded-[1.15rem] border px-4 text-sm text-slate-950 outline-none transition placeholder:text-slate-400 focus:-translate-y-px focus:border-slate-300 focus:ring-4 focus:ring-slate-100",
+        "auth-input-surface h-11 w-full rounded-[1rem] border px-3.5 text-[0.95rem] text-slate-950 outline-none transition placeholder:text-slate-400 focus:-translate-y-px focus:border-slate-300 focus:ring-4 focus:ring-slate-100",
         error
           ? "border-rose-300 focus:border-rose-400 focus:ring-rose-100"
           : "border-slate-200/80",
@@ -67,7 +69,7 @@ export function AuthTextarea(
     <textarea
       {...textareaProps}
       className={cn(
-        "auth-input-surface min-h-[140px] w-full rounded-[1.15rem] border px-4 py-3 text-sm text-slate-950 outline-none transition placeholder:text-slate-400 focus:border-slate-300 focus:ring-4 focus:ring-slate-100",
+        "auth-input-surface min-h-[128px] w-full rounded-[1rem] border px-3.5 py-3 text-[0.95rem] text-slate-950 outline-none transition placeholder:text-slate-400 focus:border-slate-300 focus:ring-4 focus:ring-slate-100",
         error
           ? "border-rose-300 focus:border-rose-400 focus:ring-rose-100"
           : "border-slate-200/80",
@@ -86,7 +88,7 @@ export function AuthSelect(
     <select
       {...selectProps}
       className={cn(
-        "auth-input-surface h-12 w-full rounded-[1.15rem] border px-4 text-sm text-slate-950 outline-none transition focus:border-slate-300 focus:ring-4 focus:ring-slate-100",
+        "auth-input-surface h-11 w-full rounded-[1rem] border px-3.5 text-[0.95rem] text-slate-950 outline-none transition focus:border-slate-300 focus:ring-4 focus:ring-slate-100",
         error
           ? "border-rose-300 focus:border-rose-400 focus:ring-rose-100"
           : "border-slate-200/80",
@@ -132,7 +134,7 @@ export function FormSection({
   return (
     <div
       className={cn(
-        "auth-panel relative overflow-hidden rounded-[1.75rem] p-5 backdrop-blur-sm sm:p-6",
+        "auth-panel relative overflow-hidden rounded-[1.6rem] p-4 backdrop-blur-sm sm:p-5",
         className,
       )}
       style={tone ? { backgroundImage: `linear-gradient(135deg, ${toneBgStyle[tone]} 0%, transparent 55%)` } : undefined}
@@ -305,6 +307,7 @@ type TagsInputProps = {
   onChange: (values: string[]) => void;
   placeholder: string;
   suggestions?: string[];
+  getCurrentValue?: () => string[];
 };
 
 export function TagsInput({
@@ -312,31 +315,36 @@ export function TagsInput({
   onChange,
   placeholder,
   suggestions = [],
+  getCurrentValue,
 }: TagsInputProps) {
   const inputId = useId();
   const [draft, setDraft] = useState("");
+  const items = value ?? [];
+  const quickSuggestions = suggestions
+    .filter((item) => !items.includes(item))
+    .slice(0, 6);
 
-  const quickSuggestions = useMemo(
-    () => suggestions.filter((item) => !value.includes(item)).slice(0, 6),
-    [suggestions, value],
-  );
+  const readCurrentItems = () => getCurrentValue?.() ?? items;
 
   const addTag = (nextValue: string) => {
     const normalized = nextValue.trim();
 
-    if (!normalized || value.includes(normalized)) {
+    if (!normalized) {
       setDraft("");
       return;
     }
 
-    onChange([...value, normalized]);
+    const current = readCurrentItems();
+    if (!current.includes(normalized)) {
+      onChange([...current, normalized]);
+    }
     setDraft("");
   };
 
   return (
     <div className="auth-panel space-y-3 rounded-[1.5rem] p-4">
       <div className="flex flex-wrap items-center gap-2">
-        {value.map((item) => (
+        {items.map((item) => (
           <span
             key={item}
             className="inline-flex items-center gap-2 rounded-full bg-slate-950 px-3 py-1.5 text-sm font-medium text-white shadow-[0_12px_24px_rgba(15,23,42,0.14)]"
@@ -344,7 +352,12 @@ export function TagsInput({
             {item}
             <button
               type="button"
-              onClick={() => onChange(value.filter((entry) => entry !== item))}
+              onClick={() => {
+                const nextItems = readCurrentItems().filter(
+                  (entry) => entry !== item,
+                );
+                onChange(nextItems);
+              }}
               className="rounded-full bg-white/10 p-1 text-white/80 transition hover:bg-white/20 hover:text-white"
             >
               <X className="size-3" />

@@ -1,6 +1,7 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
+import { ArrowRight, BadgeCheck, FolderKanban, Handshake, Users } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { Controller, useForm, useWatch } from "react-hook-form";
@@ -126,47 +127,111 @@ export function AgencyOnboardingForm({ user }: { user: CurrentUser }) {
   }
 
   if (completion) {
+    const workspaceHref = completion.workspace?.slug
+      ? `/workspace/${completion.workspace.slug}`
+      : getProductHomeHref();
+
     return (
       <OnboardingShell
         role="AGENCY"
-        title="Your agency workspace is ready."
-        description="The agency user is now connected to an agency profile and workspace, so relationships, team roles, and client-side operations can live in a proper organizational context."
+        title="Your agency is ready to operate on Tierloom."
+        description="You now have the workspace layer Tierloom uses for client delivery, creator coordination, approvals, and service operations, so the agency can run like a shared system."
         steps={AGENCY_ONBOARDING_STEPS}
         currentStep={AGENCY_ONBOARDING_STEPS.length - 1}
         sidebar={
-          <div className="rounded-[2rem] border border-slate-200/70 dark:border-white/10 bg-slate-100/90 dark:bg-slate-950/30 p-5 backdrop-blur-md">
-            <p className="text-sm font-semibold uppercase tracking-[0.24em] text-cyan-700 dark:text-cyan-100">
-              Workspace
-            </p>
-            <p className="font-heading mt-3 text-2xl font-semibold text-slate-950 dark:text-white">
-              {completion.workspace?.name ?? "Created"}
-            </p>
-            <p className="mt-1 text-sm text-slate-600 dark:text-slate-300">
-              {completion.workspace?.slug ? `/${completion.workspace.slug}` : "Auto-generated slug"}
-            </p>
+          <div className="space-y-4">
+            <div className="rounded-[2rem] border border-slate-200/70 dark:border-white/10 bg-slate-100/90 dark:bg-slate-950/30 p-5 backdrop-blur-md">
+              <p className="text-sm font-semibold uppercase tracking-[0.24em] text-cyan-700 dark:text-cyan-100">
+                Workspace
+              </p>
+              <p className="font-heading mt-3 text-2xl font-semibold text-slate-950 dark:text-white">
+                {completion.workspace?.name ?? "Created"}
+              </p>
+              <p className="mt-1 text-sm text-slate-600 dark:text-slate-300">
+                {completion.workspace?.slug ? `/${completion.workspace.slug}` : "Auto-generated slug"}
+              </p>
+            </div>
+
+            <div className="rounded-[2rem] border border-violet-200/80 bg-violet-50/80 p-5 backdrop-blur-md">
+              <p className="text-sm font-semibold uppercase tracking-[0.24em] text-violet-800">
+                Unlocked on Tierloom
+              </p>
+              <div className="mt-4 space-y-3 text-sm text-violet-950">
+                <div className="flex items-center gap-3">
+                  <div className="rounded-full bg-white/80 p-2">
+                    <Handshake className="size-4" />
+                  </div>
+                  <span>Client and talent operations in one lane</span>
+                </div>
+                <div className="flex items-center gap-3">
+                  <div className="rounded-full bg-white/80 p-2">
+                    <FolderKanban className="size-4" />
+                  </div>
+                  <span>Structured delivery and approval flow</span>
+                </div>
+                <div className="flex items-center gap-3">
+                  <div className="rounded-full bg-white/80 p-2">
+                    <Users className="size-4" />
+                  </div>
+                  <span>Workspace for internal operators</span>
+                </div>
+              </div>
+            </div>
           </div>
         }
       >
         <div className="space-y-6">
-          <FormNotice
-            tone="success"
-            title="Agency onboarding completed"
-            description="Your team can now manage creator and brand relationships from a dedicated workspace layer."
-          />
+          <div className="rounded-[2rem] border border-violet-200/80 bg-violet-50/80 p-6">
+            <div className="flex items-start gap-4">
+              <div className="rounded-full bg-white/90 p-3 text-violet-800 shadow-sm">
+                <BadgeCheck className="size-6" />
+              </div>
+              <div className="space-y-2">
+                <p className="text-lg font-semibold text-violet-950">Agency workspace launched</p>
+                <p className="max-w-2xl text-sm leading-7 text-violet-950/80">
+                  Your team can now organize creator relationships, client delivery, and service workflows from
+                  a dedicated Tierloom workspace.
+                </p>
+              </div>
+            </div>
+          </div>
 
-          <div className="rounded-[1.75rem] border border-slate-200 bg-slate-50 p-5">
-            <p className="text-sm font-medium text-slate-500">Next best move</p>
-            <p className="font-heading mt-2 text-3xl font-semibold text-slate-950">
-              Add internal operators and start structuring service workflows.
-            </p>
+          <div className="grid gap-4 lg:grid-cols-2">
+            <div className="rounded-[1.75rem] border border-slate-200 bg-white/80 p-5 shadow-[0_24px_60px_-40px_rgba(15,23,42,0.3)] backdrop-blur-sm">
+              <p className="text-sm font-semibold uppercase tracking-[0.24em] text-slate-500">
+                Workspace address
+              </p>
+              <p className="font-heading mt-3 text-3xl font-semibold tracking-[-0.03em] text-slate-950">
+                {completion.workspace?.slug ? `/${completion.workspace.slug}` : "/workspace"}
+              </p>
+              <p className="mt-3 text-sm leading-7 text-slate-600">
+                This is where client-facing work, approvals, operator roles, and delivery structure can now live.
+              </p>
+            </div>
+
+            <div className="rounded-[1.75rem] border border-slate-200 bg-white/80 p-5 shadow-[0_24px_60px_-40px_rgba(15,23,42,0.3)] backdrop-blur-sm">
+              <p className="text-sm font-semibold uppercase tracking-[0.24em] text-slate-500">
+                Best next move
+              </p>
+              <h3 className="font-heading mt-3 text-2xl font-semibold tracking-[-0.03em] text-slate-950">
+                Bring in your operators and shape the first service workflow.
+              </h3>
+              <p className="mt-3 text-sm leading-7 text-slate-600">
+                Add the teammate who owns delivery or partnerships, then move into the workspace and turn your
+                operating model into something the whole team can use.
+              </p>
+            </div>
           </div>
 
           <div className="flex flex-col gap-3 sm:flex-row">
             <Button asChild className="rounded-full bg-slate-950 text-white hover:bg-slate-800">
-              <Link href={getProductHomeHref()}>Open Pulse</Link>
+              <Link href={workspaceHref}>
+                Open workspace
+                <ArrowRight className="size-4" />
+              </Link>
             </Button>
-            <Button asChild variant="outline" className="rounded-full">
-              <Link href="/login?role=AGENCY">Open login</Link>
+            <Button asChild variant="outline" className="rounded-full bg-white/80">
+              <Link href={getProductHomeHref()}>Explore Tierloom</Link>
             </Button>
           </div>
         </div>
@@ -224,10 +289,10 @@ export function AgencyOnboardingForm({ user }: { user: CurrentUser }) {
           />
         ) : null}
 
-        <form className="space-y-5" onSubmit={form.handleSubmit(onSubmit)}>
+        <form className="space-y-5" onSubmit={(e) => e.preventDefault()}>
           {currentStep === 0 ? (
             <>
-              <div className="grid gap-5 sm:grid-cols-2">
+              <div className="grid gap-4 sm:grid-cols-2">
                 <Field
                   label="Agency name"
                   error={form.formState.errors.agencyName?.message}
@@ -264,7 +329,7 @@ export function AgencyOnboardingForm({ user }: { user: CurrentUser }) {
                 />
               </Field>
 
-              <div className="grid gap-5 sm:grid-cols-3">
+              <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
                 <Field
                   label="Website"
                   optional
@@ -348,7 +413,7 @@ export function AgencyOnboardingForm({ user }: { user: CurrentUser }) {
 
           {currentStep === 2 ? (
             <>
-              <div className="grid gap-5 sm:grid-cols-2">
+              <div className="grid gap-4 sm:grid-cols-2">
                 <Field
                   label="Workspace name"
                   optional
@@ -383,7 +448,7 @@ export function AgencyOnboardingForm({ user }: { user: CurrentUser }) {
                 </Field>
               </div>
 
-              <div className="grid gap-5 sm:grid-cols-2">
+              <div className="grid gap-4 sm:grid-cols-2">
                 <Field
                   label="Contact email"
                   optional
@@ -427,13 +492,15 @@ export function AgencyOnboardingForm({ user }: { user: CurrentUser }) {
                 type="button"
                 className="rounded-full bg-slate-950 text-white hover:bg-slate-800"
                 onClick={() => void goNextStep()}
+                disabled={form.formState.isValidating || form.formState.isSubmitting}
               >
                 Continue
               </Button>
             ) : (
               <Button
-                type="submit"
+                type="button"
                 className="rounded-full bg-slate-950 text-white hover:bg-slate-800"
+                onClick={() => void form.handleSubmit(onSubmit)()}
                 disabled={form.formState.isSubmitting}
               >
                 {form.formState.isSubmitting
