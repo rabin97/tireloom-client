@@ -18,26 +18,76 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
   return (
     <AuthShell
       eyebrow="Welcome back"
-      title="Sign in once and we will reopen the right Tierloom workflow automatically."
-      description="This sign-in is built for real creators, brands, and agencies, but the role no longer has to be chosen here. Enter your email and password, and Tierloom will resolve the correct account context from the backend before routing you into the right next step."
-      highlights={[
-        {
-          label: "Backend-resolved access",
-          body: "We identify the correct account role after sign-in, so the page stays simpler while routing stays accurate.",
-        },
-        {
-          label: "Smooth continuation",
-          body: "If onboarding is still in progress, we resume it automatically instead of asking you to figure out the next screen yourself.",
-        },
-        {
-          label: "Cleaner sign-in UX",
-          body: "No role selection, less scrolling, and a faster path back into creator, brand, or agency work.",
-        },
-      ]}
+      title="Pick up the campaigns already in motion."
+      description="Tierloom brings creators, brands, and agencies back into one shared workspace so you can return to briefs, approvals, and conversations without friction."
+      visuals={
+        <div className="grid gap-4 lg:grid-cols-[1.08fr_0.92fr] [@media(max-height:920px)]:hidden">
+          <div className="relative overflow-hidden rounded-[1.7rem] border border-slate-200/70 bg-white/70 p-4 shadow-[0_18px_48px_rgba(15,23,42,0.08)] backdrop-blur-xl">
+            <div
+              className="h-32 rounded-[1.35rem] bg-cover bg-center lg:h-36"
+              style={{
+                backgroundImage:
+                  "url(https://images.unsplash.com/photo-1522202176988-66273c2fd55f?w=1200&auto=format&fit=crop&q=80)",
+              }}
+            />
+            <div className="mt-4 flex items-center justify-between gap-4">
+              <div>
+                <p className="font-heading text-lg font-semibold text-slate-950">
+                  Shared campaign rhythm
+                </p>
+                <p className="mt-1 text-sm leading-6 text-slate-600">
+                  Creators, operators, and brand teams all pick up the same thread.
+                </p>
+              </div>
+              <div className="rounded-full border border-cyan-200 bg-cyan-50 px-3 py-1.5 text-xs font-semibold uppercase tracking-[0.18em] text-cyan-700">
+                Live
+              </div>
+            </div>
+          </div>
+
+            <div className="grid gap-4 lg:gap-3">
+              <div
+                className="overflow-hidden rounded-[1.7rem] border border-slate-200/70 bg-cover bg-center shadow-[0_18px_48px_rgba(15,23,42,0.08)]"
+                style={{
+                backgroundImage:
+                  "linear-gradient(180deg, rgba(255,255,255,0.25), rgba(255,255,255,0.78)), url(https://images.unsplash.com/photo-1516321318423-f06f85e504b3?w=900&auto=format&fit=crop&q=80)",
+              }}
+              >
+                <div className="p-5">
+                  <p className="text-[0.72rem] font-semibold uppercase tracking-[0.22em] text-slate-500">
+                    Approvals
+                  </p>
+                  <p className="font-heading mt-3 text-base font-semibold text-slate-950">
+                    Feedback stays close to the work.
+                  </p>
+                </div>
+              </div>
+
+            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-1">
+              <div className="rounded-[1.5rem] border border-slate-200/70 bg-white/75 p-4 shadow-[0_14px_36px_rgba(15,23,42,0.06)] backdrop-blur-xl">
+                <p className="text-[0.72rem] font-semibold uppercase tracking-[0.22em] text-slate-500">
+                  Messages
+                </p>
+                <p className="mt-2 text-sm leading-6 text-slate-600">
+                  Conversations and next steps stay in one place.
+                </p>
+              </div>
+              <div className="rounded-[1.5rem] border border-slate-200/70 bg-white/75 p-4 shadow-[0_14px_36px_rgba(15,23,42,0.06)] backdrop-blur-xl">
+                <p className="text-[0.72rem] font-semibold uppercase tracking-[0.22em] text-slate-500">
+                  Payouts
+                </p>
+                <p className="mt-2 text-sm leading-6 text-slate-600">
+                  Deliverables, proof, and payment all move together.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      }
       footer={
         <p>
-          If you just created your account, sign in here and we will resume the
-          right onboarding flow automatically.
+          If you just created your account, sign in here to continue into your
+          workspace.
         </p>
       }
     >

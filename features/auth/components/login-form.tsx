@@ -110,18 +110,18 @@ export function LoginForm({
   }
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-4">
       <p className="sr-only" aria-live="polite">
         {statusMessage}
       </p>
 
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-        <div className="space-y-3">
-          <div className="flex justify-between ">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+        <div className="space-y-2.5">
+          <div className="flex justify-between">
 
           <div className="inline-flex items-center gap-2 rounded-full border border-slate-200/80 bg-white/85 px-3 py-2 text-xs font-semibold uppercase tracking-[0.18em] text-slate-600 shadow-[0_10px_24px_rgba(15,23,42,0.06)]">
             <ShieldCheck className="size-3.5 text-cyan-600" />
-            Backend-routed access
+            Secure sign-in
           </div>
            <Link
           className="inline-flex items-center gap-2 self-start rounded-full border border-slate-200/80 bg-white/85 px-4 py-2 text-sm font-semibold text-slate-950 shadow-[0_12px_24px_rgba(15,23,42,0.06)] transition hover:-translate-y-0.5 hover:bg-white"
@@ -132,13 +132,11 @@ export function LoginForm({
         </Link>
           </div>
           <div className="space-y-2">
-            <h2 className="font-heading text-3xl font-semibold tracking-[-0.05em] text-slate-950 sm:text-[2.2rem] w-90">
+            <h2 className="font-heading max-w-md text-3xl font-semibold tracking-[-0.05em] text-slate-950 sm:text-[2rem]">
               Continue where your account left off.
             </h2>
             <p className="max-w-2xl text-sm leading-6 text-slate-600">
-              Enter your email and password once. After sign-in, Tierloom checks
-              the account on the backend, resolves the right creator, brand, or
-              agency context, and routes you into the correct next screen.
+              Sign in to reopen your campaigns, approvals, and conversations.
             </p>
           </div>
         </div>
@@ -150,7 +148,7 @@ export function LoginForm({
         <FormNotice
           tone="success"
           title="Your account is ready"
-          description="Finish signing in and we will take you directly back into the right onboarding flow."
+          description="Finish signing in and we will take you back to your workspace."
         />
       ) : null}
 
@@ -162,7 +160,7 @@ export function LoginForm({
         />
       ) : null}
 
-      <form className="space-y-4" onSubmit={form.handleSubmit(onSubmit)}>
+      <form className="space-y-3" onSubmit={form.handleSubmit(onSubmit)}>
         <section className="auth-panel rounded-[1.85rem] p-4 sm:p-5">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
             <div className="space-y-1.5">
@@ -170,19 +168,12 @@ export function LoginForm({
                 Credentials
               </p>
               <p className="max-w-2xl text-sm leading-6 text-slate-600">
-                Once your credentials are confirmed, we resolve your account
-                role from the backend and route you into onboarding or Pulse
-                automatically.
+                Use the email and password connected to your Tierloom account.
               </p>
-            </div>
-
-            <div className="inline-flex items-center gap-2 self-start rounded-full border border-slate-200/80 bg-white/80 px-3 py-2 text-xs font-medium text-slate-600 shadow-[inset_0_1px_0_rgba(255,255,255,0.72)]">
-              <ShieldCheck className="size-3.5 text-cyan-600" />
-              fast account handoff
             </div>
           </div>
 
-          <div className="mt-4 space-y-4">
+          <div className="mt-4 space-y-3">
             <Field label="Email" error={form.formState.errors.email?.message}>
               <div className="relative">
                 <Mail className="pointer-events-none absolute left-4 top-1/2 size-4 -translate-y-1/2 text-slate-400" />
@@ -200,7 +191,6 @@ export function LoginForm({
 
             <Field
               label="Password"
-              hint="Use the password connected to your Tierloom account."
               error={form.formState.errors.password?.message}
             >
               <div className="relative">
@@ -232,7 +222,7 @@ export function LoginForm({
           <Button
             type="submit"
             size="lg"
-            className="mt-5 h-12 w-full rounded-full bg-slate-950 text-base text-white shadow-[0_18px_40px_rgba(15,23,42,0.16)] hover:bg-slate-800"
+            className="mt-4 h-11 w-full rounded-full bg-slate-950 text-base text-white shadow-[0_18px_40px_rgba(15,23,42,0.16)] hover:bg-slate-800"
             disabled={isBusy}
           >
             {isBusy ? (
@@ -248,17 +238,6 @@ export function LoginForm({
             )}
           </Button>
 
-          <div className="mt-4 flex flex-wrap gap-2">
-            <span className="rounded-full border border-slate-200/80 bg-white/85 px-3 py-1.5 text-xs font-medium text-slate-600">
-              account role resolved after sign-in
-            </span>
-            <span className="rounded-full border border-slate-200/80 bg-white/85 px-3 py-1.5 text-xs font-medium text-slate-600">
-              onboarding resumes automatically
-            </span>
-            <span className="rounded-full border border-slate-200/80 bg-white/85 px-3 py-1.5 text-xs font-medium text-slate-600">
-              finished accounts open Pulse directly
-            </span>
-          </div>
         </section>
       </form>
 
@@ -267,7 +246,7 @@ export function LoginForm({
         <Link className="font-semibold text-slate-950" href="/register">
           Create an account
         </Link>
-        {" "}and we will bring you back here only if the next step needs it.
+        {" "}to start your first workspace.
       </p>
     </div>
   );
