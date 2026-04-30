@@ -44,7 +44,9 @@ const creatorCategories = [
     subtitle: "Portfolio-led profiles with licensing notes, approvals, and client-ready media kits.",
     icon: Camera,
     chips: ["Usage rights", "Proof galleries", "Client approvals"],
-    className: "lg:col-span-5 lg:row-span-2",
+    imageUrl:
+      "https://images.unsplash.com/photo-1516035069371-29a1b244cc32?w=900&auto=format&fit=crop&q=80",
+    className: "lg:col-span-3",
     accentClass:
       "from-amber-200/50 via-white/90 to-rose-100/40 text-slate-900",
   },
@@ -53,7 +55,9 @@ const creatorCategories = [
     subtitle: "Verified audience metrics, platform sync, and campaign invitations in one pipeline.",
     icon: Sparkles,
     chips: ["Verified reach", "Tier gating", "Brand invites"],
-    className: "lg:col-span-4",
+    imageUrl:
+      "https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=900&auto=format&fit=crop&q=80",
+    className: "lg:col-span-3",
     compact: true,
     accentClass:
       "from-sky-200/45 via-white/90 to-cyan-100/40 text-slate-900",
@@ -63,6 +67,8 @@ const creatorCategories = [
     subtitle: "Briefs, revision requests, and approval flows for blogs, newsletters, and scripts.",
     icon: PenSquare,
     chips: ["Brief tracking", "Revisions", "Editorial workflow"],
+    imageUrl:
+      "https://images.unsplash.com/photo-1455390582262-044cdead277a?w=900&auto=format&fit=crop&q=80",
     className: "lg:col-span-3",
     compact: true,
     accentClass:
@@ -73,6 +79,8 @@ const creatorCategories = [
     subtitle: "Host reads, sponsorship slots, performance reporting, and audience geography.",
     icon: Mic,
     chips: ["Episode slots", "Audience geo", "Performance reports"],
+    imageUrl:
+      "https://images.unsplash.com/photo-1590602847861-f357a9332bbc?w=900&auto=format&fit=crop&q=80",
     className: "lg:col-span-3",
     compact: true,
     accentClass:
@@ -83,7 +91,9 @@ const creatorCategories = [
     subtitle: "Deliverables, deadlines, and post-metrics for reels, long-form, and UGC.",
     icon: Video,
     chips: ["Reels", "UGC", "Publishing windows"],
-    className: "lg:col-span-4",
+    imageUrl:
+      "https://images.unsplash.com/photo-1492691527719-9d1e07e534b4?w=900&auto=format&fit=crop&q=80",
+    className: "lg:col-span-3",
     compact: true,
     accentClass:
       "from-fuchsia-200/35 via-white/90 to-pink-100/35 text-slate-900",
@@ -93,7 +103,9 @@ const creatorCategories = [
     subtitle: "Manage creators and brands together with team roles, messaging, and shared visibility.",
     icon: Building2,
     chips: ["Workspaces", "Custom roles", "Multi-seat ops"],
-    className: "lg:col-span-5",
+    imageUrl:
+      "https://images.unsplash.com/photo-1556761175-b413da4baf72?w=900&auto=format&fit=crop&q=80",
+    className: "lg:col-span-3",
     accentClass:
       "from-blue-200/40 via-white/90 to-indigo-100/35 text-slate-900",
   },
@@ -227,6 +239,7 @@ type CardItem = {
   subtitle: string;
   icon: LucideIcon;
   chips: string[];
+  imageUrl: string;
   className: string;
   accentClass: string;
   compact?: boolean;
@@ -238,23 +251,28 @@ function CreatorCard({ item }: { item: CardItem }) {
 
   return (
     <article
-      className={`group relative overflow-hidden rounded-[1.75rem] border border-white/70 bg-gradient-to-br ${item.accentClass} p-4 shadow-[0_18px_60px_rgba(15,23,42,0.12)] transition-transform duration-300 hover:-translate-y-1 sm:p-5 ${item.className}`}
+      className={`group relative min-h-[16rem] overflow-hidden rounded-[1.5rem] border border-white/70 bg-gradient-to-br ${item.accentClass} p-4 shadow-[0_18px_60px_rgba(15,23,42,0.12)] transition-transform duration-300 hover:-translate-y-1 sm:p-5 ${item.className}`}
     >
+      <div
+        className="absolute inset-0 bg-cover bg-center opacity-[0.12] grayscale transition duration-300 group-hover:scale-105 group-hover:opacity-[0.18]"
+        style={{ backgroundImage: `url(${item.imageUrl})` }}
+      />
       <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(255,255,255,0.45),transparent_35%)] opacity-70" />
-      <div className="relative flex h-full flex-col gap-5">
+      <div className="absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-white/78 to-transparent" />
+      <div className="relative flex min-h-[14rem] flex-col gap-4">
         <div className="space-y-3">
-          <div className="inline-flex rounded-full bg-slate-950/8 p-3 text-slate-900 ring-1 ring-slate-950/10 backdrop-blur-sm">
+          <div className="inline-flex rounded-full bg-white/60 p-3 text-slate-900 ring-1 ring-slate-950/10 backdrop-blur-sm">
             <Icon className="size-5" />
           </div>
           <div className="space-y-2">
-            <h3 className="font-heading text-[1.9rem] font-semibold leading-none tracking-[-0.03em] text-slate-950">
+            <h3 className="font-heading text-2xl font-semibold leading-tight tracking-[-0.02em] text-slate-950 sm:text-[1.65rem]">
               {item.title}
             </h3>
             <p
               className={`text-slate-700 ${
                 item.compact
-                  ? "max-w-[18rem] text-[0.95rem] leading-6 line-clamp-4"
-                  : "max-w-sm text-[1.02rem] leading-7"
+                  ? "line-clamp-3 max-w-[18rem] text-sm leading-6"
+                  : "line-clamp-4 max-w-sm text-[0.95rem] leading-6"
               }`}
             >
               {item.subtitle}
@@ -572,7 +590,7 @@ export default function Home() {
                 </div>
               </div>
 
-              <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-12 lg:auto-rows-[13rem]">
+              <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-6 lg:auto-rows-[minmax(16rem,auto)]">
                 {creatorCategories.map((item) => (
                   <CreatorCard key={item.title} item={item} />
                 ))}
