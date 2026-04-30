@@ -33,10 +33,13 @@ const navigation = [
 ];
 
 const trustStats = [
-  { value: "Identity-first", label: "profiles, tiers, badges, and verified social proof" },
-  { value: "Workspace-ready", label: "brand and agency teams with roles and permissions" },
-  { value: "End-to-end", label: "campaigns, deals, deliverables, payments, and reports" },
+  { value: "Trust layer", label: "verified profiles, tiers, badges, and proof" },
+  { value: "Campaign ops", label: "briefs, approvals, messages, and teams" },
+  { value: "Payout ready", label: "deals, deliverables, payments, and reporting" },
 ];
+
+const heroVisualImage =
+  "https://images.unsplash.com/photo-1522202176988-66273c2fd55f?w=1200&auto=format&fit=crop&q=80";
 
 const creatorCategories = [
   {
@@ -299,28 +302,31 @@ export default function Home() {
     <main className="relative overflow-hidden">
       <div className="absolute inset-x-0 top-0 -z-10 h-[44rem] bg-[radial-gradient(circle_at_top_left,rgba(56,189,248,0.2),transparent_28%),radial-gradient(circle_at_top_right,rgba(251,191,36,0.18),transparent_22%),linear-gradient(180deg,rgba(15,23,42,0.95),rgba(15,23,42,0.86)_45%,transparent)]" />
 
-      <header className="sticky top-0 z-50 border-b border-slate-200/70 dark:border-white/10 bg-slate-950/70 backdrop-blur-xl">
-        <div className="mx-auto flex w-full max-w-7xl items-center justify-between px-6 py-4 lg:px-8">
-          <a href="#" className="flex items-center gap-3 text-slate-950 dark:text-white">
-            <div className="flex size-10 items-center justify-center rounded-2xl bg-gradient-to-br from-cyan-400 via-blue-500 to-teal-400 text-sm font-bold text-slate-950 shadow-lg shadow-cyan-500/20">
-              F
+      <header className="sticky top-0 z-50 w-full px-4 py-3 sm:px-6 lg:px-8">
+        <div className="mx-auto flex h-16 w-full max-w-7xl items-center justify-between rounded-full border border-slate-200/80 bg-white/88 px-3 shadow-[0_18px_60px_rgba(15,23,42,0.12)] backdrop-blur-xl dark:border-white/10 dark:bg-slate-950/74 sm:px-4">
+          <a
+            href="#"
+            className="flex min-w-0 items-center gap-3 rounded-full px-2 py-1.5 text-slate-950 transition-colors hover:bg-slate-950/5 dark:text-white dark:hover:bg-white/8"
+          >
+            <div className="flex size-10 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-cyan-300 via-blue-500 to-teal-300 text-sm font-bold text-slate-950 shadow-[0_10px_28px_rgba(34,211,238,0.32)]">
+              T
             </div>
-            <div>
-              <p className="font-heading text-lg font-semibold tracking-tight">
+            <div className="hidden min-w-0 sm:block">
+              <p className="font-heading text-lg font-semibold leading-none tracking-tight">
                 Tierloom
               </p>
-              <p className="text-xs text-slate-500 dark:text-slate-400">
-                creator commerce platform
+              <p className="mt-1 text-[0.68rem] uppercase tracking-[0.16em] text-slate-500 dark:text-slate-400">
+                creator commerce
               </p>
             </div>
           </a>
 
-          <nav className="hidden items-center gap-8 text-sm text-slate-600 dark:text-slate-300 lg:flex">
+          <nav className="hidden items-center rounded-full border border-slate-200/70 bg-slate-50/80 p-1 text-sm text-slate-600 shadow-inner shadow-white/60 dark:border-white/10 dark:bg-white/6 dark:text-slate-300 lg:flex">
             {navigation.map((item) => (
               <a
                 key={item.href}
                 href={item.href}
-                className="transition-colors hover:text-slate-950 dark:hover:text-white"
+                className="rounded-full px-4 py-2 transition-colors hover:bg-white hover:text-slate-950 hover:shadow-sm dark:hover:bg-white/10 dark:hover:text-white"
               >
                 {item.label}
               </a>
@@ -332,13 +338,13 @@ export default function Home() {
             <Button
               asChild
               variant="ghost"
-              className="rounded-full border border-slate-200/70 dark:border-white/10 bg-white/82 dark:bg-white/5 px-5 text-slate-950 dark:text-white hover:bg-white/10 hover:text-slate-950 dark:hover:text-white"
+              className="rounded-full px-5 text-slate-700 hover:bg-slate-950/5 hover:text-slate-950 dark:text-slate-200 dark:hover:bg-white/10 dark:hover:text-white"
             >
               <Link href="/login">Login</Link>
             </Button>
             <Button
               asChild
-              className="animate-pulse-glow rounded-full bg-white px-5 text-slate-950 hover:bg-slate-100"
+              className="animate-pulse-glow rounded-full bg-slate-950 px-5 text-white hover:bg-slate-800 dark:bg-white dark:text-slate-950 dark:hover:bg-slate-100"
             >
               <Link href="/register">Create account</Link>
             </Button>
@@ -347,46 +353,46 @@ export default function Home() {
       </header>
 
       <section className="relative">
-        <div className="mx-auto flex w-full max-w-7xl flex-col gap-16 px-6 pb-20 pt-16 lg:px-8 lg:pb-28 lg:pt-24">
-          <div className="dark-panel relative overflow-hidden rounded-[2.75rem] border border-slate-200/70 dark:border-white/10 px-6 py-8 soft-ring lg:px-10 lg:py-10">
+        <div className="mx-auto flex w-full max-w-7xl flex-col gap-12 px-6 pb-20 pt-8 lg:px-8 lg:pb-28 lg:pt-12">
+          <div className="dark-panel relative overflow-hidden rounded-[2.25rem] border border-slate-200/70 px-6 py-8 soft-ring dark:border-white/10 lg:px-9 lg:py-9">
             <div className="grid-surface absolute inset-0 opacity-15" />
             <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_left,rgba(56,189,248,0.18),transparent_26%),radial-gradient(circle_at_86%_18%,rgba(251,191,36,0.1),transparent_18%),linear-gradient(180deg,rgba(255,255,255,0.05),transparent_38%)]" />
-            <div className="relative grid gap-14 lg:grid-cols-[1.05fr_0.95fr] lg:items-center">
-              <div className="space-y-8">
+            <div className="relative grid gap-10 lg:grid-cols-[0.92fr_1.08fr] lg:items-center">
+              <div className="space-y-7">
                 <div className="inline-flex items-center gap-2 rounded-full border border-cyan-400/20 bg-cyan-400/10 px-4 py-2 text-sm text-cyan-700 dark:text-cyan-100">
                   <Sparkles className="size-4" />
-                  Identity-first infrastructure for creator platforms
+                  Trusted campaign ops for creator teams
                 </div>
 
-                <div className="space-y-6">
-                  <h1 className="font-heading max-w-3xl text-5xl font-semibold tracking-[-0.04em] text-slate-950 dark:text-white sm:text-6xl lg:text-7xl">
-                    Launch a creator commerce platform that feels trusted on day one.
+                <div className="space-y-5">
+                  <h1 className="font-heading max-w-3xl text-5xl font-semibold tracking-[-0.035em] text-slate-950 dark:text-white sm:text-6xl lg:text-[5.45rem] lg:leading-[0.92]">
+                    Run creator campaigns from profile to payout.
                   </h1>
                   <p className="max-w-2xl text-lg leading-8 text-slate-700 dark:text-slate-200 sm:text-xl">
-                    Tierloom brings together creator profiles, verification, workspaces,
-                    campaigns, deals, messaging, payments, and reporting so brands,
-                    agencies, and creators can operate in one system.
+                    Tierloom gives brands, agencies, and creators one trusted place
+                    to discover talent, manage briefs, approve deliverables, settle
+                    payments, and turn results into proof.
                   </p>
                 </div>
 
                 <div className="flex flex-col gap-3 sm:flex-row">
-                <Button
-                  asChild
-                  size="lg"
-                  className="h-12 rounded-full bg-cyan-300 px-6 text-base font-semibold text-slate-950 hover:bg-cyan-200"
-                >
-                  <Link href="/register">
-                    Start the platform story
-                    <ArrowRight className="size-4" />
-                  </Link>
-                </Button>
+                  <Button
+                    asChild
+                    size="lg"
+                    className="h-12 rounded-full bg-slate-950 px-6 text-base font-semibold text-white shadow-[0_16px_42px_rgba(15,23,42,0.18)] hover:bg-slate-800 dark:bg-cyan-300 dark:text-slate-950 dark:hover:bg-cyan-200"
+                  >
+                    <Link href="/register">
+                      Start building trust
+                      <ArrowRight className="size-4" />
+                    </Link>
+                  </Button>
                   <Button
                     asChild
                     size="lg"
                     variant="outline"
-                    className="h-12 rounded-full border-white/20 bg-white/90 dark:bg-white/8 px-6 text-base text-slate-950 dark:text-white hover:bg-white/14 hover:text-slate-950 dark:hover:text-white"
+                    className="h-12 rounded-full border-slate-200 bg-white/88 px-6 text-base text-slate-950 hover:bg-white hover:text-slate-950 dark:border-white/20 dark:bg-white/8 dark:text-white dark:hover:bg-white/14 dark:hover:text-white"
                   >
-                    <a href="#platform">Explore the workflow</a>
+                    <a href="#platform">See the workflow</a>
                   </Button>
                 </div>
 
@@ -406,26 +412,29 @@ export default function Home() {
               </div>
 
               <div className="relative">
-                <div className="dark-panel relative overflow-hidden rounded-[2rem] border border-slate-200/70 dark:border-white/10 p-5 text-slate-950 dark:text-white soft-ring">
+                <div className="dark-panel relative overflow-hidden rounded-[2rem] border border-slate-200/70 p-5 text-slate-950 soft-ring dark:border-white/10 dark:text-white">
                   <div className="grid-surface absolute inset-0 opacity-25" />
-                  <div className="absolute -left-10 top-10 size-28 rounded-full bg-cyan-300/15 blur-3xl" />
-                  <div className="absolute bottom-0 right-0 size-40 rounded-full bg-amber-300/10 blur-3xl" />
+                  <div
+                    className="absolute inset-x-5 top-5 h-56 rounded-[1.7rem] bg-cover bg-center opacity-20 grayscale"
+                    style={{ backgroundImage: `url(${heroVisualImage})` }}
+                  />
+                  <div className="absolute inset-x-5 top-5 h-56 rounded-[1.7rem] bg-gradient-to-br from-white/80 via-white/62 to-cyan-100/40 dark:from-slate-950/74 dark:via-slate-950/54 dark:to-cyan-950/40" />
 
-                  <div className="grid gap-4 md:grid-cols-2">
-                    <div className="glass-panel rounded-[1.5rem] border border-white/60 p-5 text-slate-900 md:col-span-2">
+                  <div className="relative grid gap-4 md:grid-cols-2">
+                    <div className="rounded-[1.5rem] border border-white/60 bg-white/78 p-5 text-slate-900 shadow-[0_18px_48px_rgba(15,23,42,0.08)] backdrop-blur-xl md:col-span-2">
                       <div className="flex items-start justify-between gap-4">
                         <div>
                           <p className="text-sm font-medium text-slate-500">
-                            Launch control
+                            Campaign command center
                           </p>
-                          <h2 className="font-heading mt-2 text-2xl font-semibold">
-                            Everything your backend already models, turned into a sellable product story.
+                          <h2 className="font-heading mt-2 max-w-xl text-2xl font-semibold leading-tight">
+                            Discovery, briefs, approvals, payouts, and proof in one operating layer.
                           </h2>
                         </div>
                         <BadgeCheck className="mt-1 size-6 text-cyan-600" />
                       </div>
                       <div className="mt-6 grid gap-3 sm:grid-cols-3">
-                        <div className="rounded-2xl bg-slate-950 px-4 py-3 text-white">
+                        <div className="rounded-2xl bg-slate-950 px-4 py-3 text-white shadow-[0_14px_36px_rgba(15,23,42,0.2)]">
                           <p className="text-xs uppercase tracking-[0.2em] text-slate-500 dark:text-slate-400">
                             Trust
                           </p>
@@ -433,7 +442,7 @@ export default function Home() {
                             verified socials, badges, tiers
                           </p>
                         </div>
-                        <div className="rounded-2xl bg-white px-4 py-3 ring-1 ring-slate-200">
+                        <div className="rounded-2xl bg-white/90 px-4 py-3 ring-1 ring-slate-200">
                           <p className="text-xs uppercase tracking-[0.2em] text-slate-500">
                             Ops
                           </p>
@@ -452,8 +461,8 @@ export default function Home() {
                       </div>
                     </div>
 
-                    <div className="animate-float rounded-[1.5rem] border border-slate-200/70 dark:border-white/12 bg-white/84 dark:bg-white/6 p-5 backdrop-blur-sm">
-                      <p className="text-xs uppercase tracking-[0.2em] text-cyan-200">
+                    <div className="animate-float rounded-[1.5rem] border border-slate-200/70 bg-white/84 p-5 backdrop-blur-sm dark:border-white/12 dark:bg-white/6">
+                      <p className="text-xs uppercase tracking-[0.2em] text-cyan-600 dark:text-cyan-200">
                         Creator card
                       </p>
                       <div className="mt-4 flex items-start gap-3">
@@ -481,8 +490,8 @@ export default function Home() {
                       </div>
                     </div>
 
-                    <div className="animate-float-delayed rounded-[1.5rem] border border-slate-200/70 dark:border-white/12 bg-slate-100/92 dark:bg-slate-950/55 p-5 backdrop-blur-sm">
-                      <p className="text-xs uppercase tracking-[0.2em] text-amber-200">
+                    <div className="animate-float-delayed rounded-[1.5rem] border border-slate-200/70 bg-slate-100/92 p-5 backdrop-blur-sm dark:border-white/12 dark:bg-slate-950/55">
+                      <p className="text-xs uppercase tracking-[0.2em] text-amber-500 dark:text-amber-200">
                         Brand workspace
                       </p>
                       <div className="mt-4 flex items-center justify-between">

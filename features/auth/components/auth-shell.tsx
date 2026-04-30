@@ -1,7 +1,4 @@
-import Link from "next/link";
 import type { ReactNode } from "react";
-
-import { ModeToggle } from "@/components/mode-toggle";
 
 type AuthShellProps = {
   eyebrow: string;
@@ -38,46 +35,6 @@ export function AuthShell({
       <div className="absolute bottom-[-6rem] right-[-5rem] size-72 rounded-full bg-amber-300/12 blur-3xl" />
 
       <div className="relative mx-auto flex min-h-screen w-full max-w-7xl flex-col px-4 py-4 sm:px-6 sm:py-6 lg:px-8">
-        <header className="flex items-center justify-between rounded-[1.75rem] border border-slate-200/70 bg-white/82 px-4 py-3 shadow-[0_20px_60px_rgba(2,6,23,0.18)] backdrop-blur-xl dark:border-white/10 dark:bg-white/[0.04] sm:px-5 sm:py-3.5">
-          <Link href="/" className="flex items-center gap-3">
-            <div className="flex size-11 items-center justify-center rounded-[1.35rem] bg-gradient-to-br from-cyan-300 via-blue-500 to-teal-300 text-sm font-bold text-slate-950 shadow-[0_14px_32px_rgba(34,211,238,0.28)]">
-              F
-            </div>
-            <div>
-              <p className="font-heading text-xl font-semibold tracking-tight text-slate-950 dark:text-white">
-                Tierloom
-              </p>
-              <p className="text-xs tracking-[0.08em] text-slate-500 dark:text-slate-400">
-                creator commerce platform
-              </p>
-            </div>
-          </Link>
-
-          <div className="flex items-center gap-2 sm:gap-3">
-            <nav className="hidden items-center gap-2 text-sm text-slate-600 dark:text-slate-300 md:flex">
-              <Link
-                className="rounded-full px-3 py-2 transition hover:bg-white/8 hover:text-slate-950 dark:hover:text-white"
-                href="/"
-              >
-                Home
-              </Link>
-              <Link
-                className="rounded-full px-3 py-2 transition hover:bg-white/8 hover:text-slate-950 dark:hover:text-white"
-                href="/login"
-              >
-                Login
-              </Link>
-              <Link
-                className="rounded-full px-3 py-2 transition hover:bg-white/8 hover:text-slate-950 dark:hover:text-white"
-                href="/register"
-              >
-                Register
-              </Link>
-            </nav>
-            <ModeToggle />
-          </div>
-        </header>
-
         <div className="grid flex-1 gap-8 py-6 sm:py-8 lg:min-h-[calc(100vh-9rem)] lg:grid-cols-[minmax(0,0.94fr)_minmax(28rem,0.88fr)] lg:items-center lg:gap-10 lg:py-10">
           <section className="order-2 space-y-6 lg:order-1 lg:pr-6">
             <div className="inline-flex rounded-full border border-cyan-300/20 bg-cyan-300/10 px-4 py-2 text-sm text-cyan-700 dark:text-cyan-50 shadow-[0_12px_30px_rgba(34,211,238,0.1)]">
