@@ -18,39 +18,32 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
   startTransition,
+  useCallback,
   useEffect,
+  useRef,
   useState,
   type ReactNode,
 } from "react";
 
 import { Button } from "@/components/ui/button";
 import { resolveCurrentUserSession } from "@/features/auth/client-session";
-import type { AuthSession, CurrentUser, SystemRole } from "@/features/auth/types";
+import type { AuthSession, CurrentUser } from "@/features/auth/types";
 import { cn } from "@/lib/utils";
+import {
+  listNotifications,
+  markAllNotificationsRead,
+  markNotificationRead,
+} from "../api";
+import type { ApiNotification } from "../types";
+import { disconnectNotificationSocket, getNotificationSocket, onNotification } from "../ws";
 
-type NotificationsState =
+type PageState =
   | { status: "loading" }
   | { status: "unauthenticated" }
   | { status: "error"; message: string }
   | { status: "ready"; session: AuthSession; user: CurrentUser };
 
-type NotificationTone = "cyan" | "amber" | "emerald" | "violet" | "rose";
-type NotificationKind = "campaign" | "message" | "profile" | "workspace" | "payment";
 type NotificationFilter = "ALL" | "UNREAD" | "ACTION";
-
-type NotificationItem = {
-  id: string;
-  kind: NotificationKind;
-  title: string;
-  body: string;
-  time: string;
-  unread: boolean;
-  actionLabel?: string;
-  href?: string;
-  actor: string;
-  tone: NotificationTone;
-  icon: LucideIcon;
-};
 
 const filterOptions: Array<{ value: NotificationFilter; label: string }> = [
   { value: "ALL", label: "All" },
@@ -58,143 +51,88 @@ const filterOptions: Array<{ value: NotificationFilter; label: string }> = [
   { value: "ACTION", label: "Needs action" },
 ];
 
-const toneClasses: Record<NotificationTone, { icon: string; badge: string; card: string }> = {
+// ── Notification type → icon / tone mapping ──────────────────────
+
+type NotificationTone = "cyan" | "amber" | "emerald" | "violet" | "rose";
+
+const toneClasses: Record<
+  NotificationTone,
+  { icon: string; badge: string; card: string }
+> = {
   cyan: {
     icon: "bg-cyan-100 text-cyan-700 dark:bg-cyan-300/12 dark:text-cyan-100",
-    badge: "border-cyan-200 bg-cyan-50 text-cyan-700 dark:border-cyan-300/16 dark:bg-cyan-300/10 dark:text-cyan-100",
+    badge:
+      "border-cyan-200 bg-cyan-50 text-cyan-700 dark:border-cyan-300/16 dark:bg-cyan-300/10 dark:text-cyan-100",
     card: "hover:border-cyan-200/80 dark:hover:border-cyan-300/18",
   },
   amber: {
     icon: "bg-amber-100 text-amber-700 dark:bg-amber-300/12 dark:text-amber-100",
-    badge: "border-amber-200 bg-amber-50 text-amber-700 dark:border-amber-300/16 dark:bg-amber-300/10 dark:text-amber-100",
+    badge:
+      "border-amber-200 bg-amber-50 text-amber-700 dark:border-amber-300/16 dark:bg-amber-300/10 dark:text-amber-100",
     card: "hover:border-amber-200/80 dark:hover:border-amber-300/18",
   },
   emerald: {
     icon: "bg-emerald-100 text-emerald-700 dark:bg-emerald-300/12 dark:text-emerald-100",
-    badge: "border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-300/16 dark:bg-emerald-300/10 dark:text-emerald-100",
+    badge:
+      "border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-300/16 dark:bg-emerald-300/10 dark:text-emerald-100",
     card: "hover:border-emerald-200/80 dark:hover:border-emerald-300/18",
   },
   violet: {
     icon: "bg-violet-100 text-violet-700 dark:bg-violet-300/12 dark:text-violet-100",
-    badge: "border-violet-200 bg-violet-50 text-violet-700 dark:border-violet-300/16 dark:bg-violet-300/10 dark:text-violet-100",
+    badge:
+      "border-violet-200 bg-violet-50 text-violet-700 dark:border-violet-300/16 dark:bg-violet-300/10 dark:text-violet-100",
     card: "hover:border-violet-200/80 dark:hover:border-violet-300/18",
   },
   rose: {
     icon: "bg-rose-100 text-rose-700 dark:bg-rose-300/12 dark:text-rose-100",
-    badge: "border-rose-200 bg-rose-50 text-rose-700 dark:border-rose-300/16 dark:bg-rose-300/10 dark:text-rose-100",
+    badge:
+      "border-rose-200 bg-rose-50 text-rose-700 dark:border-rose-300/16 dark:bg-rose-300/10 dark:text-rose-100",
     card: "hover:border-rose-200/80 dark:hover:border-rose-300/18",
   },
 };
 
-function roleLabel(role: SystemRole) {
-  if (role === "BRAND") return "Brand";
-  if (role === "AGENCY") return "Agency";
-  return "Creator";
-}
+type NotificationMeta = {
+  tone: NotificationTone;
+  icon: LucideIcon;
+  kindLabel: string;
+};
 
-function buildNotifications(user: CurrentUser): NotificationItem[] {
-  const common: NotificationItem[] = [
-    {
-      id: "message-priya",
-      kind: "message",
-      title: "Priya replied in Inbox",
-      body: "She asked for your latest rates and a quick availability window.",
-      time: "8m ago",
-      unread: true,
-      actionLabel: "Open inbox",
-      href: "/inbox",
-      actor: "Priya Shah",
-      tone: "cyan",
-      icon: MessageSquareMore,
-    },
-    {
-      id: "profile-proof",
-      kind: "profile",
-      title: "Profile proof score moved up",
-      body: "Your verified signals and showcase updates improved discovery readiness.",
-      time: "42m ago",
-      unread: true,
-      actionLabel: "Review profile",
-      href: "/profile-new",
-      actor: "Tierloom trust",
-      tone: "emerald",
-      icon: BadgeCheck,
-    },
-    {
-      id: "payment-rules",
-      kind: "payment",
-      title: "Payment checkpoint ready",
-      body: "A payout workflow is prepared for campaigns that move into delivery.",
-      time: "Yesterday",
-      unread: false,
-      actor: "Finance layer",
-      tone: "violet",
-      icon: Wallet,
-    },
-  ];
-
-  if (user.systemRole === "CREATOR") {
-    return [
-      {
-        id: "campaign-match",
-        kind: "campaign",
-        title: "New campaign match closes soon",
-        body: "Story of a digital Products is looking for 2 creators. Send interest while the window is open.",
-        time: "Now",
-        unread: true,
-        actionLabel: "View campaign",
-        href: "/campaigns",
-        actor: "RK PVT LTD",
-        tone: "rose",
-        icon: Megaphone,
-      },
-      ...common,
-      {
-        id: "creator-shortlist",
-        kind: "campaign",
-        title: "You were added to a shortlist",
-        body: "A skincare brand saved your profile for a UGC review brief.",
-        time: "2d ago",
-        unread: false,
-        actionLabel: "See campaigns",
-        href: "/campaigns",
-        actor: "GlowLab",
-        tone: "amber",
-        icon: Sparkles,
-      },
-    ];
+function resolveNotificationMeta(type: string): NotificationMeta {
+  switch (type) {
+    case "CAMPAIGN_INVITE":
+      return { tone: "rose", icon: Megaphone, kindLabel: "campaign" };
+    case "APPLICATION_UPDATE":
+      return { tone: "emerald", icon: Sparkles, kindLabel: "campaign" };
+    case "NEW_MESSAGE":
+      return { tone: "cyan", icon: MessageSquareMore, kindLabel: "message" };
+    case "DEAL_UPDATE":
+      return { tone: "amber", icon: BriefcaseBusiness, kindLabel: "deal" };
+    case "PAYMENT_UPDATE":
+      return { tone: "violet", icon: Wallet, kindLabel: "payment" };
+    case "PROFILE_VIEW":
+      return { tone: "cyan", icon: UserPlus, kindLabel: "profile" };
+    case "CONTRACT_SIGNED":
+      return { tone: "emerald", icon: BadgeCheck, kindLabel: "deal" };
+    case "SYSTEM_ALERT":
+      return { tone: "amber", icon: BellRing, kindLabel: "system" };
+    default:
+      return { tone: "cyan", icon: BellRing, kindLabel: "alert" };
   }
-
-  return [
-    {
-      id: "workspace-approval",
-      kind: "workspace",
-      title: "Campaign draft needs review",
-      body: "A live campaign is waiting for final budget and targeting approval.",
-      time: "Now",
-      unread: true,
-      actionLabel: "Open workspace",
-      href: "/workspace",
-      actor: roleLabel(user.systemRole),
-      tone: "amber",
-      icon: BriefcaseBusiness,
-    },
-    {
-      id: "creator-interest",
-      kind: "campaign",
-      title: "New creator interest received",
-      body: "A verified creator sent interest with a strong content-style fit.",
-      time: "19m ago",
-      unread: true,
-      actionLabel: "Review workspace",
-      href: "/workspace",
-      actor: "Creator marketplace",
-      tone: "cyan",
-      icon: UserPlus,
-    },
-    ...common,
-  ];
 }
+
+function formatRelativeTime(dateStr: string): string {
+  const diff = Date.now() - new Date(dateStr).getTime();
+  const mins = Math.floor(diff / 60_000);
+  if (mins < 1) return "Just now";
+  if (mins < 60) return `${mins}m ago`;
+  const hours = Math.floor(mins / 60);
+  if (hours < 24) return `${hours}h ago`;
+  const days = Math.floor(hours / 24);
+  if (days === 1) return "Yesterday";
+  return `${days}d ago`;
+}
+
+// ── State page ───────────────────────────────────────────────────
 
 function NotificationsStatePage({
   title,
@@ -220,66 +158,78 @@ function NotificationsStatePage({
           <p className="mx-auto mt-2 max-w-xl text-sm leading-6 text-slate-600 dark:text-slate-300">
             {description}
           </p>
-          {actions ? <div className="mt-5 flex justify-center gap-2">{actions}</div> : null}
+          {actions ? (
+            <div className="mt-5 flex justify-center gap-2">{actions}</div>
+          ) : null}
         </section>
       </div>
     </main>
   );
 }
 
+// ── Notification card ────────────────────────────────────────────
+
 function NotificationCard({
   item,
   onMarkRead,
 }: {
-  item: NotificationItem;
+  item: ApiNotification;
   onMarkRead: (id: string) => void;
 }) {
-  const tone = toneClasses[item.tone];
-  const Icon = item.icon;
+  const { tone, icon: Icon, kindLabel } = resolveNotificationMeta(item.type);
+  const tc = toneClasses[tone];
 
   return (
     <article
       className={cn(
         "group rounded-[1.2rem] border border-slate-200/70 bg-white/86 p-3.5 shadow-[0_14px_38px_rgba(2,6,23,0.07)] transition hover:-translate-y-0.5 hover:bg-white dark:border-white/10 dark:bg-white/[0.04] dark:hover:bg-white/[0.06]",
-        tone.card,
-        item.unread && "border-slate-300 bg-white dark:border-white/16",
+        tc.card,
+        !item.isRead && "border-slate-300 bg-white dark:border-white/16",
       )}
     >
       <div className="flex gap-3">
-        <div className={cn("flex size-10 shrink-0 items-center justify-center rounded-2xl", tone.icon)}>
+        <div
+          className={cn(
+            "flex size-10 shrink-0 items-center justify-center rounded-2xl",
+            tc.icon,
+          )}
+        >
           <Icon className="size-4" />
         </div>
 
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-1.5">
-            <span className={cn("rounded-full border px-2 py-0.5 text-[0.65rem] font-semibold uppercase tracking-[0.13em]", tone.badge)}>
-              {item.kind}
+            <span
+              className={cn(
+                "rounded-full border px-2 py-0.5 text-[0.65rem] font-semibold uppercase tracking-[0.13em]",
+                tc.badge,
+              )}
+            >
+              {kindLabel}
             </span>
-            {item.unread ? (
+            {!item.isRead ? (
               <span className="rounded-full bg-slate-950 px-2 py-0.5 text-[0.65rem] font-semibold text-white dark:bg-white dark:text-slate-950">
                 New
               </span>
             ) : null}
             <span className="inline-flex items-center gap-1 text-xs text-slate-500 dark:text-slate-400">
               <Clock3 className="size-3" />
-              {item.time}
+              {formatRelativeTime(item.createdAt)}
             </span>
           </div>
 
           <h2 className="mt-2 text-sm font-semibold text-slate-950 dark:text-white">
             {item.title}
           </h2>
-          <p className="mt-1 line-clamp-2 text-sm leading-5 text-slate-600 dark:text-slate-300">
-            {item.body}
-          </p>
-
-          <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
-            <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
-              From <span className="text-slate-800 dark:text-slate-200">{item.actor}</span>
+          {item.body ? (
+            <p className="mt-1 line-clamp-2 text-sm leading-5 text-slate-600 dark:text-slate-300">
+              {item.body}
             </p>
+          ) : null}
 
+          <div className="mt-3 flex flex-wrap items-center justify-end gap-2">
             <div className="flex gap-2">
-              {item.unread ? (
+              {!item.isRead ? (
                 <Button
                   type="button"
                   size="sm"
@@ -290,14 +240,14 @@ function NotificationCard({
                   Mark read
                 </Button>
               ) : null}
-              {item.href && item.actionLabel ? (
+              {item.actionUrl ? (
                 <Button
                   asChild
                   size="sm"
                   className="h-8 rounded-full bg-slate-950 px-3 text-xs font-semibold text-white hover:bg-slate-800 dark:bg-white dark:text-slate-950 dark:hover:bg-slate-100"
                 >
-                  <Link href={item.href}>
-                    {item.actionLabel}
+                  <Link href={item.actionUrl}>
+                    View
                     <ArrowRight className="size-3.5" />
                   </Link>
                 </Button>
@@ -310,11 +260,35 @@ function NotificationCard({
   );
 }
 
+// ── Main page ────────────────────────────────────────────────────
+
 export function NotificationsPage() {
   const router = useRouter();
-  const [state, setState] = useState<NotificationsState>({ status: "loading" });
+  const [state, setState] = useState<PageState>({ status: "loading" });
+  const [notifications, setNotifications] = useState<ApiNotification[]>([]);
   const [activeFilter, setActiveFilter] = useState<NotificationFilter>("ALL");
-  const [readIds, setReadIds] = useState<Set<string>>(new Set());
+  const tokenRef = useRef<string | null>(null);
+
+  const handleMarkRead = useCallback(
+    async (id: string) => {
+      if (!tokenRef.current) return;
+      setNotifications((prev) =>
+        prev.map((n) =>
+          n.id === id ? { ...n, isRead: true, readAt: new Date().toISOString() } : n,
+        ),
+      );
+      await markNotificationRead(tokenRef.current, id).catch(() => null);
+    },
+    [],
+  );
+
+  const handleMarkAllRead = useCallback(async () => {
+    if (!tokenRef.current) return;
+    setNotifications((prev) =>
+      prev.map((n) => ({ ...n, isRead: true, readAt: new Date().toISOString() })),
+    );
+    await markAllNotificationsRead(tokenRef.current).catch(() => null);
+  }, []);
 
   useEffect(() => {
     let active = true;
@@ -324,19 +298,35 @@ export function NotificationsPage() {
         const current = await resolveCurrentUserSession();
 
         if (!current) {
-          if (active) {
-            setState({ status: "unauthenticated" });
-          }
+          if (active) setState({ status: "unauthenticated" });
           return;
         }
 
-        if (active) {
-          setState({
-            status: "ready",
-            session: current.session,
-            user: current.user,
-          });
-        }
+        tokenRef.current = current.session.accessToken;
+
+        const data = await listNotifications(current.session.accessToken);
+
+        if (!active) return;
+
+        setState({
+          status: "ready",
+          session: current.session,
+          user: current.user,
+        });
+        setNotifications(data);
+
+        // Real-time: prepend new notifications as they arrive
+        const sock = getNotificationSocket(current.session.accessToken);
+        const unsub = onNotification(sock, (n) => {
+          if (!active) return;
+          setNotifications((prev) => [n, ...prev]);
+        });
+
+        return () => {
+          active = false;
+          unsub();
+          disconnectNotificationSocket();
+        };
       } catch (error) {
         if (active) {
           setState({
@@ -350,12 +340,15 @@ export function NotificationsPage() {
       }
     }
 
-    void bootstrap();
+    const cleanup = bootstrap();
 
     return () => {
       active = false;
+      cleanup.then((fn) => fn?.());
     };
   }, []);
+
+  // ── Loading / error states ───────────────────────────────────
 
   if (state.status === "loading") {
     return (
@@ -401,34 +394,28 @@ export function NotificationsPage() {
     );
   }
 
-  const notifications = buildNotifications(state.user).map((item) => ({
-    ...item,
-    unread: item.unread && !readIds.has(item.id),
-  }));
-  const unreadCount = notifications.filter((item) => item.unread).length;
-  const actionCount = notifications.filter((item) => item.href && item.actionLabel).length;
-  const filteredNotifications = notifications.filter((item) => {
-    if (activeFilter === "UNREAD") return item.unread;
-    if (activeFilter === "ACTION") return Boolean(item.href && item.actionLabel);
+  // ── Ready ────────────────────────────────────────────────────
+
+  function roleLabel(role: string) {
+    if (role === "BRAND") return "Brand";
+    if (role === "AGENCY") return "Agency";
+    return "Creator";
+  }
+
+  const unreadCount = notifications.filter((n) => !n.isRead).length;
+  const actionCount = notifications.filter((n) => Boolean(n.actionUrl)).length;
+
+  const filtered = notifications.filter((n) => {
+    if (activeFilter === "UNREAD") return !n.isRead;
+    if (activeFilter === "ACTION") return Boolean(n.actionUrl);
     return true;
   });
+
   const filterCounts: Record<NotificationFilter, number> = {
     ALL: notifications.length,
     UNREAD: unreadCount,
     ACTION: actionCount,
   };
-
-  function markRead(id: string) {
-    startTransition(() => {
-      setReadIds((current) => new Set(current).add(id));
-    });
-  }
-
-  function markAllRead() {
-    startTransition(() => {
-      setReadIds(new Set(notifications.map((item) => item.id)));
-    });
-  }
 
   return (
     <main className="app-shell">
@@ -448,7 +435,8 @@ export function NotificationsPage() {
                 Alerts that need your attention.
               </h1>
               <p className="mt-2 max-w-2xl text-sm leading-6 text-slate-600 dark:text-slate-300">
-                Campaign movement, replies, trust signals, and workflow updates for{" "}
+                Campaign movement, replies, trust signals, and workflow updates
+                for{" "}
                 <span className="font-semibold text-slate-950 dark:text-white">
                   {roleLabel(state.user.systemRole)}
                 </span>
@@ -460,7 +448,7 @@ export function NotificationsPage() {
               type="button"
               variant="ghost"
               className="h-9 rounded-full border border-slate-200/70 bg-white/84 px-3 text-sm text-slate-950 hover:bg-white dark:border-white/10 dark:bg-white/[0.05] dark:text-white dark:hover:bg-white/[0.1]"
-              onClick={markAllRead}
+              onClick={handleMarkAllRead}
               disabled={!unreadCount}
             >
               <CheckCheck className="size-4" />
@@ -502,12 +490,12 @@ export function NotificationsPage() {
           </aside>
 
           <div className="space-y-3">
-            {filteredNotifications.length ? (
-              filteredNotifications.map((item) => (
+            {filtered.length ? (
+              filtered.map((item) => (
                 <NotificationCard
                   key={item.id}
                   item={item}
-                  onMarkRead={markRead}
+                  onMarkRead={handleMarkRead}
                 />
               ))
             ) : (
@@ -519,7 +507,8 @@ export function NotificationsPage() {
                   Nothing here right now.
                 </h2>
                 <p className="mx-auto mt-2 max-w-md text-sm leading-6 text-slate-600 dark:text-slate-300">
-                  This filter is clear. New campaign, inbox, and workflow updates will land here.
+                  This filter is clear. New campaign, inbox, and workflow
+                  updates will land here.
                 </p>
               </section>
             )}

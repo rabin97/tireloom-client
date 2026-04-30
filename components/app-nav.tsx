@@ -1,7 +1,6 @@
 "use client";
 
 import {
-  Bell,
   Briefcase,
   Compass,
   LogOut,
@@ -11,6 +10,8 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+
+import { NotificationBell } from "@/features/notifications/components/notification-bell";
 
 import { ModeToggle } from "@/components/mode-toggle";
 import { Button } from "@/components/ui/button";
@@ -23,6 +24,7 @@ type AppNavProps = {
   onSignOut?: () => void;
   systemRole?: SystemRole;
   workspaceHref?: string;
+  accessToken?: string;
 };
 
 export function AppNav({
@@ -31,6 +33,7 @@ export function AppNav({
   onSignOut,
   systemRole,
   workspaceHref = "/workspace",
+  accessToken,
 }: AppNavProps) {
   const pathname = usePathname();
 
@@ -127,21 +130,9 @@ export function AppNav({
             </Link>
           </Button>
 
-          <Button
-            asChild
-            size="icon"
-            variant="ghost"
-            aria-label="Notifications"
-            className={cn(
-              "size-9 text-slate-500 hover:bg-slate-100 hover:text-slate-800 dark:text-slate-400 dark:hover:bg-white/[0.06] dark:hover:text-white",
-              pathname.startsWith("/notifications") &&
-                "bg-slate-100 text-slate-800 dark:bg-white/[0.06] dark:text-white",
-            )}
-          >
-            <Link href="/notifications">
-              <Bell className="size-[1.15rem]" />
-            </Link>
-          </Button>
+          {accessToken ? (
+            <NotificationBell token={accessToken} />
+          ) : null}
 
           {onSignOut && (
             <Button

@@ -55,6 +55,7 @@ export default function AuthenticatedLayout({ children }: { children: ReactNode 
           identity={`@${session.user.username}`}
           roleLabel={roleLabelMap[session.user.systemRole]}
           systemRole={session.user.systemRole}
+          accessToken={session.accessToken}
           onSignOut={handleSignOut}
         />
       )}
