@@ -128,12 +128,19 @@ export function AppNav({
           </Button>
 
           <Button
+            asChild
             size="icon"
             variant="ghost"
             aria-label="Notifications"
-            className="size-9 text-slate-500 hover:bg-slate-100 hover:text-slate-800 dark:text-slate-400 dark:hover:bg-white/[0.06] dark:hover:text-white"
+            className={cn(
+              "size-9 text-slate-500 hover:bg-slate-100 hover:text-slate-800 dark:text-slate-400 dark:hover:bg-white/[0.06] dark:hover:text-white",
+              pathname.startsWith("/notifications") &&
+                "bg-slate-100 text-slate-800 dark:bg-white/[0.06] dark:text-white",
+            )}
           >
-            <Bell className="size-[1.15rem]" />
+            <Link href="/notifications">
+              <Bell className="size-[1.15rem]" />
+            </Link>
           </Button>
 
           {onSignOut && (

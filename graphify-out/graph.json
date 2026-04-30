@@ -9,7 +9,7 @@
       "source_file": "/Users/rabinkarmakar/Desktop/projects/Tierloom/client/postcss.config.mjs",
       "source_location": "L1",
       "id": "users_rabinkarmakar_desktop_projects_tierloom_client_postcss_config_mjs",
-      "community": 65,
+      "community": 66,
       "norm_label": "postcss.config.mjs"
     },
     {
@@ -18,7 +18,7 @@
       "source_file": "/Users/rabinkarmakar/Desktop/projects/Tierloom/client/next-env.d.ts",
       "source_location": "L1",
       "id": "users_rabinkarmakar_desktop_projects_tierloom_client_next_env_d_ts",
-      "community": 66,
+      "community": 67,
       "norm_label": "next-env.d.ts"
     },
     {
@@ -63,7 +63,7 @@
       "source_file": "/Users/rabinkarmakar/Desktop/projects/Tierloom/client/eslint.config.mjs",
       "source_location": "L1",
       "id": "users_rabinkarmakar_desktop_projects_tierloom_client_eslint_config_mjs",
-      "community": 67,
+      "community": 68,
       "norm_label": "eslint.config.mjs"
     },
     {
@@ -72,7 +72,7 @@
       "source_file": "/Users/rabinkarmakar/Desktop/projects/Tierloom/client/next.config.ts",
       "source_location": "L1",
       "id": "users_rabinkarmakar_desktop_projects_tierloom_client_next_config_ts",
-      "community": 68,
+      "community": 69,
       "norm_label": "next.config.ts"
     },
     {
@@ -189,7 +189,7 @@
       "source_file": "/Users/rabinkarmakar/Desktop/projects/Tierloom/client/app/(authenticated)/discover/error.tsx",
       "source_location": "L1",
       "id": "users_rabinkarmakar_desktop_projects_tierloom_client_app_authenticated_discover_error_tsx",
-      "community": 2,
+      "community": 1,
       "norm_label": "error.tsx"
     },
     {
@@ -198,7 +198,7 @@
       "source_file": "/Users/rabinkarmakar/Desktop/projects/Tierloom/client/app/(authenticated)/discover/error.tsx",
       "source_location": "L10",
       "id": "error_error",
-      "community": 2,
+      "community": 1,
       "norm_label": "error()"
     },
     {
@@ -465,6 +465,24 @@
     {
       "label": "page.tsx",
       "file_type": "code",
+      "source_file": "/Users/rabinkarmakar/Desktop/projects/Tierloom/client/app/(authenticated)/notifications/page.tsx",
+      "source_location": "L1",
+      "id": "users_rabinkarmakar_desktop_projects_tierloom_client_app_authenticated_notifications_page_tsx",
+      "community": 51,
+      "norm_label": "page.tsx"
+    },
+    {
+      "label": "NotificationsRoute()",
+      "file_type": "code",
+      "source_file": "/Users/rabinkarmakar/Desktop/projects/Tierloom/client/app/(authenticated)/notifications/page.tsx",
+      "source_location": "L11",
+      "id": "page_notificationsroute",
+      "community": 51,
+      "norm_label": "notificationsroute()"
+    },
+    {
+      "label": "page.tsx",
+      "file_type": "code",
       "source_file": "/Users/rabinkarmakar/Desktop/projects/Tierloom/client/app/(authenticated)/b/[slug]/page.tsx",
       "source_location": "L1",
       "id": "users_rabinkarmakar_desktop_projects_tierloom_client_app_authenticated_b_slug_page_tsx",
@@ -486,7 +504,7 @@
       "source_file": "/Users/rabinkarmakar/Desktop/projects/Tierloom/client/app/(auth)/layout.tsx",
       "source_location": "L1",
       "id": "users_rabinkarmakar_desktop_projects_tierloom_client_app_auth_layout_tsx",
-      "community": 51,
+      "community": 52,
       "norm_label": "layout.tsx"
     },
     {
@@ -495,7 +513,7 @@
       "source_file": "/Users/rabinkarmakar/Desktop/projects/Tierloom/client/app/(auth)/layout.tsx",
       "source_location": "L1",
       "id": "layout_authlayout",
-      "community": 51,
+      "community": 52,
       "norm_label": "authlayout()"
     },
     {
@@ -1080,7 +1098,7 @@
       "source_file": "/Users/rabinkarmakar/Desktop/projects/Tierloom/client/features/discover/components/discover-page.tsx",
       "source_location": "L1",
       "id": "users_rabinkarmakar_desktop_projects_tierloom_client_features_discover_components_discover_page_tsx",
-      "community": 6,
+      "community": 5,
       "norm_label": "discover-page.tsx"
     },
     {
@@ -1089,7 +1107,7 @@
       "source_file": "/Users/rabinkarmakar/Desktop/projects/Tierloom/client/features/discover/components/discover-page.tsx",
       "source_location": "L162",
       "id": "discover_page_formatcount",
-      "community": 6,
+      "community": 5,
       "norm_label": "formatcount()"
     },
     {
@@ -1098,7 +1116,7 @@
       "source_file": "/Users/rabinkarmakar/Desktop/projects/Tierloom/client/features/discover/components/discover-page.tsx",
       "source_location": "L170",
       "id": "discover_page_getinitials",
-      "community": 6,
+      "community": 5,
       "norm_label": "getinitials()"
     },
     {
@@ -1107,7 +1125,7 @@
       "source_file": "/Users/rabinkarmakar/Desktop/projects/Tierloom/client/features/discover/components/discover-page.tsx",
       "source_location": "L179",
       "id": "discover_page_currentactorname",
-      "community": 6,
+      "community": 5,
       "norm_label": "currentactorname()"
     },
     {
@@ -1116,7 +1134,7 @@
       "source_file": "/Users/rabinkarmakar/Desktop/projects/Tierloom/client/features/discover/components/discover-page.tsx",
       "source_location": "L199",
       "id": "discover_page_currentactortagline",
-      "community": 6,
+      "community": 5,
       "norm_label": "currentactortagline()"
     },
     {
@@ -1125,7 +1143,7 @@
       "source_file": "/Users/rabinkarmakar/Desktop/projects/Tierloom/client/features/discover/components/discover-page.tsx",
       "source_location": "L223",
       "id": "discover_page_currentactorlocation",
-      "community": 6,
+      "community": 5,
       "norm_label": "currentactorlocation()"
     },
     {
@@ -1134,7 +1152,7 @@
       "source_file": "/Users/rabinkarmakar/Desktop/projects/Tierloom/client/features/discover/components/discover-page.tsx",
       "source_location": "L247",
       "id": "discover_page_currentactortone",
-      "community": 6,
+      "community": 5,
       "norm_label": "currentactortone()"
     },
     {
@@ -1143,7 +1161,7 @@
       "source_file": "/Users/rabinkarmakar/Desktop/projects/Tierloom/client/features/discover/components/discover-page.tsx",
       "source_location": "L259",
       "id": "discover_page_currentactorrolelabel",
-      "community": 6,
+      "community": 5,
       "norm_label": "currentactorrolelabel()"
     },
     {
@@ -1152,7 +1170,7 @@
       "source_file": "/Users/rabinkarmakar/Desktop/projects/Tierloom/client/features/discover/components/discover-page.tsx",
       "source_location": "L271",
       "id": "discover_page_resolvediscoverrole",
-      "community": 6,
+      "community": 5,
       "norm_label": "resolvediscoverrole()"
     },
     {
@@ -1161,7 +1179,7 @@
       "source_file": "/Users/rabinkarmakar/Desktop/projects/Tierloom/client/features/discover/components/discover-page.tsx",
       "source_location": "L275",
       "id": "discover_page_resolvediscovertonestyle",
-      "community": 6,
+      "community": 5,
       "norm_label": "resolvediscovertonestyle()"
     },
     {
@@ -1170,7 +1188,7 @@
       "source_file": "/Users/rabinkarmakar/Desktop/projects/Tierloom/client/features/discover/components/discover-page.tsx",
       "source_location": "L291",
       "id": "discover_page_safetext",
-      "community": 6,
+      "community": 5,
       "norm_label": "safetext()"
     },
     {
@@ -1179,7 +1197,7 @@
       "source_file": "/Users/rabinkarmakar/Desktop/projects/Tierloom/client/features/discover/components/discover-page.tsx",
       "source_location": "L295",
       "id": "discover_page_safestringarray",
-      "community": 6,
+      "community": 5,
       "norm_label": "safestringarray()"
     },
     {
@@ -1188,7 +1206,7 @@
       "source_file": "/Users/rabinkarmakar/Desktop/projects/Tierloom/client/features/discover/components/discover-page.tsx",
       "source_location": "L301",
       "id": "discover_page_safecount",
-      "community": 6,
+      "community": 5,
       "norm_label": "safecount()"
     },
     {
@@ -1197,7 +1215,7 @@
       "source_file": "/Users/rabinkarmakar/Desktop/projects/Tierloom/client/features/discover/components/discover-page.tsx",
       "source_location": "L307",
       "id": "discover_page_resolvepostengagement",
-      "community": 6,
+      "community": 5,
       "norm_label": "resolvepostengagement()"
     },
     {
@@ -1206,7 +1224,7 @@
       "source_file": "/Users/rabinkarmakar/Desktop/projects/Tierloom/client/features/discover/components/discover-page.tsx",
       "source_location": "L317",
       "id": "discover_page_resolvepostviewerstate",
-      "community": 6,
+      "community": 5,
       "norm_label": "resolvepostviewerstate()"
     },
     {
@@ -1215,7 +1233,7 @@
       "source_file": "/Users/rabinkarmakar/Desktop/projects/Tierloom/client/features/discover/components/discover-page.tsx",
       "source_location": "L327",
       "id": "discover_page_withdiscoverpostdefaults",
-      "community": 6,
+      "community": 5,
       "norm_label": "withdiscoverpostdefaults()"
     },
     {
@@ -1224,7 +1242,7 @@
       "source_file": "/Users/rabinkarmakar/Desktop/projects/Tierloom/client/features/discover/components/discover-page.tsx",
       "source_location": "L356",
       "id": "discover_page_createcommentpreviewtext",
-      "community": 6,
+      "community": 5,
       "norm_label": "createcommentpreviewtext()"
     },
     {
@@ -1233,7 +1251,7 @@
       "source_file": "/Users/rabinkarmakar/Desktop/projects/Tierloom/client/features/discover/components/discover-page.tsx",
       "source_location": "L372",
       "id": "discover_page_getpostscore",
-      "community": 6,
+      "community": 5,
       "norm_label": "getpostscore()"
     },
     {
@@ -1242,7 +1260,7 @@
       "source_file": "/Users/rabinkarmakar/Desktop/projects/Tierloom/client/features/discover/components/discover-page.tsx",
       "source_location": "L384",
       "id": "discover_page_buildspotlights",
-      "community": 6,
+      "community": 5,
       "norm_label": "buildspotlights()"
     },
     {
@@ -1251,7 +1269,7 @@
       "source_file": "/Users/rabinkarmakar/Desktop/projects/Tierloom/client/features/discover/components/discover-page.tsx",
       "source_location": "L414",
       "id": "discover_page_discoverstatepage",
-      "community": 6,
+      "community": 5,
       "norm_label": "discoverstatepage()"
     },
     {
@@ -1260,7 +1278,7 @@
       "source_file": "/Users/rabinkarmakar/Desktop/projects/Tierloom/client/features/discover/components/discover-page.tsx",
       "source_location": "L577",
       "id": "discover_page_resolveuploadcontenttype",
-      "community": 6,
+      "community": 5,
       "norm_label": "resolveuploadcontenttype()"
     },
     {
@@ -1269,7 +1287,7 @@
       "source_file": "/Users/rabinkarmakar/Desktop/projects/Tierloom/client/features/discover/components/discover-page.tsx",
       "source_location": "L593",
       "id": "discover_page_revokeuploadpreview",
-      "community": 6,
+      "community": 5,
       "norm_label": "revokeuploadpreview()"
     },
     {
@@ -1278,7 +1296,7 @@
       "source_file": "/Users/rabinkarmakar/Desktop/projects/Tierloom/client/features/discover/components/discover-page.tsx",
       "source_location": "L599",
       "id": "discover_page_formatcomposeruploaderror",
-      "community": 6,
+      "community": 5,
       "norm_label": "formatcomposeruploaderror()"
     },
     {
@@ -1287,7 +1305,7 @@
       "source_file": "/Users/rabinkarmakar/Desktop/projects/Tierloom/client/features/discover/components/discover-page.tsx",
       "source_location": "L764",
       "id": "discover_page_cn",
-      "community": 6,
+      "community": 5,
       "norm_label": "cn()"
     },
     {
@@ -1296,7 +1314,7 @@
       "source_file": "/Users/rabinkarmakar/Desktop/projects/Tierloom/client/features/discover/components/discover-page.tsx",
       "source_location": "L935",
       "id": "discover_page_async",
-      "community": 6,
+      "community": 5,
       "norm_label": "async()"
     },
     {
@@ -1305,7 +1323,7 @@
       "source_file": "/Users/rabinkarmakar/Desktop/projects/Tierloom/client/features/discover/components/discover-page.tsx",
       "source_location": "L961",
       "id": "discover_page_if",
-      "community": 6,
+      "community": 5,
       "norm_label": "if()"
     },
     {
@@ -1314,7 +1332,7 @@
       "source_file": "/Users/rabinkarmakar/Desktop/projects/Tierloom/client/features/discover/components/discover-page.tsx",
       "source_location": "L1031",
       "id": "discover_page_synccurrentpage",
-      "community": 6,
+      "community": 5,
       "norm_label": "synccurrentpage()"
     },
     {
@@ -1323,7 +1341,7 @@
       "source_file": "/Users/rabinkarmakar/Desktop/projects/Tierloom/client/features/discover/components/discover-page.tsx",
       "source_location": "L1125",
       "id": "discover_page_sync",
-      "community": 6,
+      "community": 5,
       "norm_label": "sync()"
     },
     {
@@ -1332,7 +1350,7 @@
       "source_file": "/Users/rabinkarmakar/Desktop/projects/Tierloom/client/features/discover/components/discover-page.tsx",
       "source_location": "L1802",
       "id": "discover_page_onopencomments",
-      "community": 6,
+      "community": 5,
       "norm_label": "onopencomments()"
     },
     {
@@ -1341,7 +1359,7 @@
       "source_file": "/Users/rabinkarmakar/Desktop/projects/Tierloom/client/features/discover/components/discover-page.tsx",
       "source_location": "L1828",
       "id": "discover_page_measureoverflow",
-      "community": 6,
+      "community": 5,
       "norm_label": "measureoverflow()"
     },
     {
@@ -1350,7 +1368,7 @@
       "source_file": "/Users/rabinkarmakar/Desktop/projects/Tierloom/client/features/discover/components/discover-page.tsx",
       "source_location": "L2262",
       "id": "discover_page_synccompactfeed",
-      "community": 6,
+      "community": 5,
       "norm_label": "synccompactfeed()"
     },
     {
@@ -1359,7 +1377,7 @@
       "source_file": "/Users/rabinkarmakar/Desktop/projects/Tierloom/client/features/discover/components/discover-page.tsx",
       "source_location": "L2325",
       "id": "discover_page_updatepost",
-      "community": 6,
+      "community": 5,
       "norm_label": "updatepost()"
     },
     {
@@ -1368,7 +1386,7 @@
       "source_file": "/Users/rabinkarmakar/Desktop/projects/Tierloom/client/features/discover/components/discover-page.tsx",
       "source_location": "L2340",
       "id": "discover_page_togglefollow",
-      "community": 6,
+      "community": 5,
       "norm_label": "togglefollow()"
     },
     {
@@ -1377,7 +1395,7 @@
       "source_file": "/Users/rabinkarmakar/Desktop/projects/Tierloom/client/features/discover/components/discover-page.tsx",
       "source_location": "L2348",
       "id": "discover_page_updatecomposermediatype",
-      "community": 6,
+      "community": 5,
       "norm_label": "updatecomposermediatype()"
     },
     {
@@ -1386,7 +1404,7 @@
       "source_file": "/Users/rabinkarmakar/Desktop/projects/Tierloom/client/features/discover/components/discover-page.tsx",
       "source_location": "L2361",
       "id": "discover_page_updatecomposerupload",
-      "community": 6,
+      "community": 5,
       "norm_label": "updatecomposerupload()"
     },
     {
@@ -1395,7 +1413,7 @@
       "source_file": "/Users/rabinkarmakar/Desktop/projects/Tierloom/client/features/discover/components/discover-page.tsx",
       "source_location": "L2372",
       "id": "discover_page_resetcomposerdraft",
-      "community": 6,
+      "community": 5,
       "norm_label": "resetcomposerdraft()"
     },
     {
@@ -1404,7 +1422,7 @@
       "source_file": "/Users/rabinkarmakar/Desktop/projects/Tierloom/client/features/discover/components/discover-page.tsx",
       "source_location": "L2399",
       "id": "discover_page_handlecreatepost",
-      "community": 6,
+      "community": 5,
       "norm_label": "handlecreatepost()"
     },
     {
@@ -1413,7 +1431,7 @@
       "source_file": "/Users/rabinkarmakar/Desktop/projects/Tierloom/client/features/discover/components/comments-section.tsx",
       "source_location": "L1",
       "id": "users_rabinkarmakar_desktop_projects_tierloom_client_features_discover_components_comments_section_tsx",
-      "community": 69,
+      "community": 70,
       "norm_label": "comments-section.tsx"
     },
     {
@@ -1575,7 +1593,7 @@
       "source_file": "/Users/rabinkarmakar/Desktop/projects/Tierloom/client/features/inbox/api.ts",
       "source_location": "L1",
       "id": "users_rabinkarmakar_desktop_projects_tierloom_client_features_inbox_api_ts",
-      "community": 2,
+      "community": 1,
       "norm_label": "api.ts"
     },
     {
@@ -1584,7 +1602,7 @@
       "source_file": "/Users/rabinkarmakar/Desktop/projects/Tierloom/client/features/inbox/api.ts",
       "source_location": "L68",
       "id": "api_apifetch",
-      "community": 2,
+      "community": 1,
       "norm_label": "apifetch()"
     },
     {
@@ -1593,7 +1611,7 @@
       "source_file": "/Users/rabinkarmakar/Desktop/projects/Tierloom/client/features/inbox/api.ts",
       "source_location": "L110",
       "id": "api_listconversations",
-      "community": 2,
+      "community": 1,
       "norm_label": "listconversations()"
     },
     {
@@ -1602,7 +1620,7 @@
       "source_file": "/Users/rabinkarmakar/Desktop/projects/Tierloom/client/features/inbox/api.ts",
       "source_location": "L116",
       "id": "api_listmessageableusers",
-      "community": 2,
+      "community": 1,
       "norm_label": "listmessageableusers()"
     },
     {
@@ -1611,7 +1629,7 @@
       "source_file": "/Users/rabinkarmakar/Desktop/projects/Tierloom/client/features/inbox/api.ts",
       "source_location": "L122",
       "id": "api_createorgetconversation",
-      "community": 2,
+      "community": 1,
       "norm_label": "createorgetconversation()"
     },
     {
@@ -1620,7 +1638,7 @@
       "source_file": "/Users/rabinkarmakar/Desktop/projects/Tierloom/client/features/inbox/api.ts",
       "source_location": "L132",
       "id": "api_getmessages",
-      "community": 2,
+      "community": 1,
       "norm_label": "getmessages()"
     },
     {
@@ -1629,7 +1647,7 @@
       "source_file": "/Users/rabinkarmakar/Desktop/projects/Tierloom/client/features/inbox/api.ts",
       "source_location": "L146",
       "id": "api_sendmessagehttp",
-      "community": 2,
+      "community": 1,
       "norm_label": "sendmessagehttp()"
     },
     {
@@ -1638,7 +1656,7 @@
       "source_file": "/Users/rabinkarmakar/Desktop/projects/Tierloom/client/features/inbox/api.ts",
       "source_location": "L162",
       "id": "api_archiveconversation",
-      "community": 2,
+      "community": 1,
       "norm_label": "archiveconversation()"
     },
     {
@@ -1647,7 +1665,7 @@
       "source_file": "/Users/rabinkarmakar/Desktop/projects/Tierloom/client/features/inbox/api.ts",
       "source_location": "L173",
       "id": "api_muteconversation",
-      "community": 2,
+      "community": 1,
       "norm_label": "muteconversation()"
     },
     {
@@ -1656,7 +1674,7 @@
       "source_file": "/Users/rabinkarmakar/Desktop/projects/Tierloom/client/features/inbox/api.ts",
       "source_location": "L184",
       "id": "api_markreadhttp",
-      "community": 2,
+      "community": 1,
       "norm_label": "markreadhttp()"
     },
     {
@@ -1665,7 +1683,7 @@
       "source_file": "/Users/rabinkarmakar/Desktop/projects/Tierloom/client/features/inbox/ws.ts",
       "source_location": "L1",
       "id": "users_rabinkarmakar_desktop_projects_tierloom_client_features_inbox_ws_ts",
-      "community": 2,
+      "community": 1,
       "norm_label": "ws.ts"
     },
     {
@@ -1674,7 +1692,7 @@
       "source_file": "/Users/rabinkarmakar/Desktop/projects/Tierloom/client/features/inbox/ws.ts",
       "source_location": "L31",
       "id": "ws_getinboxsocket",
-      "community": 2,
+      "community": 1,
       "norm_label": "getinboxsocket()"
     },
     {
@@ -1683,7 +1701,7 @@
       "source_file": "/Users/rabinkarmakar/Desktop/projects/Tierloom/client/features/inbox/ws.ts",
       "source_location": "L57",
       "id": "ws_disconnectinboxsocket",
-      "community": 2,
+      "community": 1,
       "norm_label": "disconnectinboxsocket()"
     },
     {
@@ -1692,7 +1710,7 @@
       "source_file": "/Users/rabinkarmakar/Desktop/projects/Tierloom/client/features/inbox/ws.ts",
       "source_location": "L67",
       "id": "ws_joinconversation",
-      "community": 2,
+      "community": 1,
       "norm_label": "joinconversation()"
     },
     {
@@ -1701,7 +1719,7 @@
       "source_file": "/Users/rabinkarmakar/Desktop/projects/Tierloom/client/features/inbox/ws.ts",
       "source_location": "L76",
       "id": "ws_leaveconversation",
-      "community": 2,
+      "community": 1,
       "norm_label": "leaveconversation()"
     },
     {
@@ -1710,7 +1728,7 @@
       "source_file": "/Users/rabinkarmakar/Desktop/projects/Tierloom/client/features/inbox/ws.ts",
       "source_location": "L80",
       "id": "ws_emitsendmessage",
-      "community": 2,
+      "community": 1,
       "norm_label": "emitsendmessage()"
     },
     {
@@ -1719,7 +1737,7 @@
       "source_file": "/Users/rabinkarmakar/Desktop/projects/Tierloom/client/features/inbox/ws.ts",
       "source_location": "L95",
       "id": "ws_emitmarkread",
-      "community": 2,
+      "community": 1,
       "norm_label": "emitmarkread()"
     },
     {
@@ -1728,7 +1746,7 @@
       "source_file": "/Users/rabinkarmakar/Desktop/projects/Tierloom/client/features/inbox/ws.ts",
       "source_location": "L104",
       "id": "ws_emittypingstart",
-      "community": 2,
+      "community": 1,
       "norm_label": "emittypingstart()"
     },
     {
@@ -1737,7 +1755,7 @@
       "source_file": "/Users/rabinkarmakar/Desktop/projects/Tierloom/client/features/inbox/ws.ts",
       "source_location": "L108",
       "id": "ws_emittypingstop",
-      "community": 2,
+      "community": 1,
       "norm_label": "emittypingstop()"
     },
     {
@@ -1746,7 +1764,7 @@
       "source_file": "/Users/rabinkarmakar/Desktop/projects/Tierloom/client/features/inbox/ws.ts",
       "source_location": "L114",
       "id": "ws_onnewmessage",
-      "community": 2,
+      "community": 1,
       "norm_label": "onnewmessage()"
     },
     {
@@ -1755,7 +1773,7 @@
       "source_file": "/Users/rabinkarmakar/Desktop/projects/Tierloom/client/features/inbox/ws.ts",
       "source_location": "L122",
       "id": "ws_onmessagesread",
-      "community": 2,
+      "community": 1,
       "norm_label": "onmessagesread()"
     },
     {
@@ -1764,7 +1782,7 @@
       "source_file": "/Users/rabinkarmakar/Desktop/projects/Tierloom/client/features/inbox/ws.ts",
       "source_location": "L130",
       "id": "ws_ontyping",
-      "community": 2,
+      "community": 1,
       "norm_label": "ontyping()"
     },
     {
@@ -1773,7 +1791,7 @@
       "source_file": "/Users/rabinkarmakar/Desktop/projects/Tierloom/client/features/inbox/components/inbox-page.tsx",
       "source_location": "L1",
       "id": "users_rabinkarmakar_desktop_projects_tierloom_client_features_inbox_components_inbox_page_tsx",
-      "community": 2,
+      "community": 1,
       "norm_label": "inbox-page.tsx"
     },
     {
@@ -1782,7 +1800,7 @@
       "source_file": "/Users/rabinkarmakar/Desktop/projects/Tierloom/client/features/inbox/components/inbox-page.tsx",
       "source_location": "L141",
       "id": "inbox_page_getinitials",
-      "community": 2,
+      "community": 1,
       "norm_label": "getinitials()"
     },
     {
@@ -1791,7 +1809,7 @@
       "source_file": "/Users/rabinkarmakar/Desktop/projects/Tierloom/client/features/inbox/components/inbox-page.tsx",
       "source_location": "L150",
       "id": "inbox_page_createlocalid",
-      "community": 2,
+      "community": 1,
       "norm_label": "createlocalid()"
     },
     {
@@ -1800,7 +1818,7 @@
       "source_file": "/Users/rabinkarmakar/Desktop/projects/Tierloom/client/features/inbox/components/inbox-page.tsx",
       "source_location": "L157",
       "id": "inbox_page_getparticipantname",
-      "community": 2,
+      "community": 1,
       "norm_label": "getparticipantname()"
     },
     {
@@ -1809,7 +1827,7 @@
       "source_file": "/Users/rabinkarmakar/Desktop/projects/Tierloom/client/features/inbox/components/inbox-page.tsx",
       "source_location": "L167",
       "id": "inbox_page_getparticipanttagline",
-      "community": 2,
+      "community": 1,
       "norm_label": "getparticipanttagline()"
     },
     {
@@ -1818,7 +1836,7 @@
       "source_file": "/Users/rabinkarmakar/Desktop/projects/Tierloom/client/features/inbox/components/inbox-page.tsx",
       "source_location": "L177",
       "id": "inbox_page_mapdirectoryuser",
-      "community": 2,
+      "community": 1,
       "norm_label": "mapdirectoryuser()"
     },
     {
@@ -1827,7 +1845,7 @@
       "source_file": "/Users/rabinkarmakar/Desktop/projects/Tierloom/client/features/inbox/components/inbox-page.tsx",
       "source_location": "L187",
       "id": "inbox_page_mapapiconversation",
-      "community": 2,
+      "community": 1,
       "norm_label": "mapapiconversation()"
     },
     {
@@ -1836,7 +1854,7 @@
       "source_file": "/Users/rabinkarmakar/Desktop/projects/Tierloom/client/features/inbox/components/inbox-page.tsx",
       "source_location": "L227",
       "id": "inbox_page_mapapimessage",
-      "community": 2,
+      "community": 1,
       "norm_label": "mapapimessage()"
     },
     {
@@ -1845,7 +1863,7 @@
       "source_file": "/Users/rabinkarmakar/Desktop/projects/Tierloom/client/features/inbox/components/inbox-page.tsx",
       "source_location": "L239",
       "id": "inbox_page_inboxreducer",
-      "community": 2,
+      "community": 1,
       "norm_label": "inboxreducer()"
     },
     {
@@ -1854,7 +1872,7 @@
       "source_file": "/Users/rabinkarmakar/Desktop/projects/Tierloom/client/features/inbox/components/inbox-page.tsx",
       "source_location": "L358",
       "id": "inbox_page_matchfilter",
-      "community": 2,
+      "community": 1,
       "norm_label": "matchfilter()"
     },
     {
@@ -1863,7 +1881,7 @@
       "source_file": "/Users/rabinkarmakar/Desktop/projects/Tierloom/client/features/inbox/components/inbox-page.tsx",
       "source_location": "L364",
       "id": "inbox_page_matchquery",
-      "community": 2,
+      "community": 1,
       "norm_label": "matchquery()"
     },
     {
@@ -1872,7 +1890,7 @@
       "source_file": "/Users/rabinkarmakar/Desktop/projects/Tierloom/client/features/inbox/components/inbox-page.tsx",
       "source_location": "L372",
       "id": "inbox_page_matchpersonquery",
-      "community": 2,
+      "community": 1,
       "norm_label": "matchpersonquery()"
     },
     {
@@ -1881,7 +1899,7 @@
       "source_file": "/Users/rabinkarmakar/Desktop/projects/Tierloom/client/features/inbox/components/inbox-page.tsx",
       "source_location": "L380",
       "id": "inbox_page_sortconversations",
-      "community": 2,
+      "community": 1,
       "norm_label": "sortconversations()"
     },
     {
@@ -1890,7 +1908,7 @@
       "source_file": "/Users/rabinkarmakar/Desktop/projects/Tierloom/client/features/inbox/components/inbox-page.tsx",
       "source_location": "L384",
       "id": "inbox_page_getrolelabel",
-      "community": 2,
+      "community": 1,
       "norm_label": "getrolelabel()"
     },
     {
@@ -1899,7 +1917,7 @@
       "source_file": "/Users/rabinkarmakar/Desktop/projects/Tierloom/client/features/inbox/components/inbox-page.tsx",
       "source_location": "L390",
       "id": "inbox_page_getrolepilllabel",
-      "community": 2,
+      "community": 1,
       "norm_label": "getrolepilllabel()"
     },
     {
@@ -1908,7 +1926,7 @@
       "source_file": "/Users/rabinkarmakar/Desktop/projects/Tierloom/client/features/inbox/components/inbox-page.tsx",
       "source_location": "L640",
       "id": "inbox_page_measure",
-      "community": 2,
+      "community": 1,
       "norm_label": "measure()"
     },
     {
@@ -1917,7 +1935,7 @@
       "source_file": "/Users/rabinkarmakar/Desktop/projects/Tierloom/client/features/inbox/components/inbox-page.tsx",
       "source_location": "L710",
       "id": "inbox_page_handlekeydown",
-      "community": 2,
+      "community": 1,
       "norm_label": "handlekeydown()"
     },
     {
@@ -1926,7 +1944,7 @@
       "source_file": "/Users/rabinkarmakar/Desktop/projects/Tierloom/client/features/inbox/components/inbox-page.tsx",
       "source_location": "L776",
       "id": "inbox_page_handlescroll",
-      "community": 2,
+      "community": 1,
       "norm_label": "handlescroll()"
     },
     {
@@ -1935,7 +1953,7 @@
       "source_file": "/Users/rabinkarmakar/Desktop/projects/Tierloom/client/features/inbox/components/inbox-page.tsx",
       "source_location": "L951",
       "id": "inbox_page_handleconnecterror",
-      "community": 2,
+      "community": 1,
       "norm_label": "handleconnecterror()"
     },
     {
@@ -1944,7 +1962,7 @@
       "source_file": "/Users/rabinkarmakar/Desktop/projects/Tierloom/client/features/inbox/components/inbox-page.tsx",
       "source_location": "L1014",
       "id": "inbox_page_loadandmarkread",
-      "community": 2,
+      "community": 1,
       "norm_label": "loadandmarkread()"
     },
     {
@@ -1953,7 +1971,7 @@
       "source_file": "/Users/rabinkarmakar/Desktop/projects/Tierloom/client/features/inbox/components/inbox-page.tsx",
       "source_location": "L1065",
       "id": "inbox_page_openconversation",
-      "community": 2,
+      "community": 1,
       "norm_label": "openconversation()"
     },
     {
@@ -1962,7 +1980,7 @@
       "source_file": "/Users/rabinkarmakar/Desktop/projects/Tierloom/client/features/inbox/components/inbox-page.tsx",
       "source_location": "L1073",
       "id": "inbox_page_openpersonconversation",
-      "community": 2,
+      "community": 1,
       "norm_label": "openpersonconversation()"
     },
     {
@@ -1971,7 +1989,7 @@
       "source_file": "/Users/rabinkarmakar/Desktop/projects/Tierloom/client/features/inbox/components/inbox-page.tsx",
       "source_location": "L1108",
       "id": "inbox_page_sendmessage",
-      "community": 2,
+      "community": 1,
       "norm_label": "sendmessage()"
     },
     {
@@ -1980,7 +1998,7 @@
       "source_file": "/Users/rabinkarmakar/Desktop/projects/Tierloom/client/features/inbox/components/inbox-page.tsx",
       "source_location": "L1142",
       "id": "inbox_page_handletogglearchive",
-      "community": 2,
+      "community": 1,
       "norm_label": "handletogglearchive()"
     },
     {
@@ -1989,7 +2007,7 @@
       "source_file": "/Users/rabinkarmakar/Desktop/projects/Tierloom/client/features/inbox/components/inbox-page.tsx",
       "source_location": "L1163",
       "id": "inbox_page_handletogglemute",
-      "community": 2,
+      "community": 1,
       "norm_label": "handletogglemute()"
     },
     {
@@ -1998,7 +2016,7 @@
       "source_file": "/Users/rabinkarmakar/Desktop/projects/Tierloom/client/features/inbox/components/inbox-page.tsx",
       "source_location": "L1241",
       "id": "inbox_page_cn",
-      "community": 2,
+      "community": 1,
       "norm_label": "cn()"
     },
     {
@@ -2007,7 +2025,7 @@
       "source_file": "/Users/rabinkarmakar/Desktop/projects/Tierloom/client/features/inbox/components/inbox-page.tsx",
       "source_location": "L1314",
       "id": "inbox_page_load",
-      "community": 2,
+      "community": 1,
       "norm_label": "load()"
     },
     {
@@ -2016,7 +2034,7 @@
       "source_file": "/Users/rabinkarmakar/Desktop/projects/Tierloom/client/features/inbox/components/inbox-page.tsx",
       "source_location": "L1353",
       "id": "inbox_page_handlesignout",
-      "community": 0,
+      "community": 6,
       "norm_label": "handlesignout()"
     },
     {
@@ -2025,7 +2043,7 @@
       "source_file": "/Users/rabinkarmakar/Desktop/projects/Tierloom/client/features/auth/client-session.ts",
       "source_location": "L1",
       "id": "users_rabinkarmakar_desktop_projects_tierloom_client_features_auth_client_session_ts",
-      "community": 0,
+      "community": 6,
       "norm_label": "client-session.ts"
     },
     {
@@ -2034,7 +2052,7 @@
       "source_file": "/Users/rabinkarmakar/Desktop/projects/Tierloom/client/features/auth/client-session.ts",
       "source_location": "L9",
       "id": "client_session_resolveauthsession",
-      "community": 0,
+      "community": 6,
       "norm_label": "resolveauthsession()"
     },
     {
@@ -2043,7 +2061,7 @@
       "source_file": "/Users/rabinkarmakar/Desktop/projects/Tierloom/client/features/auth/client-session.ts",
       "source_location": "L13",
       "id": "client_session_refreshauthsession",
-      "community": 0,
+      "community": 6,
       "norm_label": "refreshauthsession()"
     },
     {
@@ -2052,7 +2070,7 @@
       "source_file": "/Users/rabinkarmakar/Desktop/projects/Tierloom/client/features/auth/client-session.ts",
       "source_location": "L24",
       "id": "client_session_resolvecurrentusersession",
-      "community": 0,
+      "community": 6,
       "norm_label": "resolvecurrentusersession()"
     },
     {
@@ -2061,7 +2079,7 @@
       "source_file": "/Users/rabinkarmakar/Desktop/projects/Tierloom/client/features/auth/client-session.ts",
       "source_location": "L62",
       "id": "client_session_signouteverywhere",
-      "community": 0,
+      "community": 6,
       "norm_label": "signouteverywhere()"
     },
     {
@@ -2088,7 +2106,7 @@
       "source_file": "/Users/rabinkarmakar/Desktop/projects/Tierloom/client/features/auth/utils.ts",
       "source_location": "L1",
       "id": "users_rabinkarmakar_desktop_projects_tierloom_client_features_auth_utils_ts",
-      "community": 1,
+      "community": 0,
       "norm_label": "utils.ts"
     },
     {
@@ -2106,7 +2124,7 @@
       "source_file": "/Users/rabinkarmakar/Desktop/projects/Tierloom/client/features/auth/utils.ts",
       "source_location": "L49",
       "id": "utils_slugify",
-      "community": 1,
+      "community": 0,
       "norm_label": "slugify()"
     },
     {
@@ -2115,7 +2133,7 @@
       "source_file": "/Users/rabinkarmakar/Desktop/projects/Tierloom/client/features/auth/utils.ts",
       "source_location": "L60",
       "id": "utils_trimoptional",
-      "community": 3,
+      "community": 2,
       "norm_label": "trimoptional()"
     },
     {
@@ -2124,7 +2142,7 @@
       "source_file": "/Users/rabinkarmakar/Desktop/projects/Tierloom/client/features/auth/utils.ts",
       "source_location": "L65",
       "id": "utils_cleanstringarray",
-      "community": 3,
+      "community": 2,
       "norm_label": "cleanstringarray()"
     },
     {
@@ -2133,7 +2151,7 @@
       "source_file": "/Users/rabinkarmakar/Desktop/projects/Tierloom/client/features/auth/utils.ts",
       "source_location": "L69",
       "id": "utils_getrolemeta",
-      "community": 1,
+      "community": 0,
       "norm_label": "getrolemeta()"
     },
     {
@@ -2142,7 +2160,7 @@
       "source_file": "/Users/rabinkarmakar/Desktop/projects/Tierloom/client/features/auth/utils.ts",
       "source_location": "L73",
       "id": "utils_getonboardinghref",
-      "community": 1,
+      "community": 0,
       "norm_label": "getonboardinghref()"
     },
     {
@@ -2151,7 +2169,7 @@
       "source_file": "/Users/rabinkarmakar/Desktop/projects/Tierloom/client/features/auth/utils.ts",
       "source_location": "L77",
       "id": "utils_getproducthomehref",
-      "community": 1,
+      "community": 0,
       "norm_label": "getproducthomehref()"
     },
     {
@@ -2160,7 +2178,7 @@
       "source_file": "/Users/rabinkarmakar/Desktop/projects/Tierloom/client/features/auth/utils.ts",
       "source_location": "L81",
       "id": "utils_getworkspacecontext",
-      "community": 1,
+      "community": 0,
       "norm_label": "getworkspacecontext()"
     },
     {
@@ -2169,7 +2187,7 @@
       "source_file": "/Users/rabinkarmakar/Desktop/projects/Tierloom/client/features/auth/utils.ts",
       "source_location": "L120",
       "id": "utils_getworkspacehref",
-      "community": 1,
+      "community": 0,
       "norm_label": "getworkspacehref()"
     },
     {
@@ -2178,7 +2196,7 @@
       "source_file": "/Users/rabinkarmakar/Desktop/projects/Tierloom/client/features/auth/utils.ts",
       "source_location": "L124",
       "id": "utils_hascompletedonboarding",
-      "community": 1,
+      "community": 0,
       "norm_label": "hascompletedonboarding()"
     },
     {
@@ -2187,7 +2205,7 @@
       "source_file": "/Users/rabinkarmakar/Desktop/projects/Tierloom/client/features/auth/utils.ts",
       "source_location": "L136",
       "id": "utils_resolvepostsigninhref",
-      "community": 1,
+      "community": 0,
       "norm_label": "resolvepostsigninhref()"
     },
     {
@@ -2196,7 +2214,7 @@
       "source_file": "/Users/rabinkarmakar/Desktop/projects/Tierloom/client/features/auth/utils.ts",
       "source_location": "L142",
       "id": "utils_buildcreatordefaults",
-      "community": 1,
+      "community": 0,
       "norm_label": "buildcreatordefaults()"
     },
     {
@@ -2205,7 +2223,7 @@
       "source_file": "/Users/rabinkarmakar/Desktop/projects/Tierloom/client/features/auth/utils.ts",
       "source_location": "L165",
       "id": "utils_buildbranddefaults",
-      "community": 1,
+      "community": 0,
       "norm_label": "buildbranddefaults()"
     },
     {
@@ -2214,7 +2232,7 @@
       "source_file": "/Users/rabinkarmakar/Desktop/projects/Tierloom/client/features/auth/utils.ts",
       "source_location": "L201",
       "id": "utils_buildagencydefaults",
-      "community": 1,
+      "community": 0,
       "norm_label": "buildagencydefaults()"
     },
     {
@@ -2223,7 +2241,7 @@
       "source_file": "/Users/rabinkarmakar/Desktop/projects/Tierloom/client/features/auth/utils.ts",
       "source_location": "L223",
       "id": "utils_getownedworkspace",
-      "community": 1,
+      "community": 0,
       "norm_label": "getownedworkspace()"
     },
     {
@@ -2232,7 +2250,7 @@
       "source_file": "/Users/rabinkarmakar/Desktop/projects/Tierloom/client/features/auth/utils.ts",
       "source_location": "L235",
       "id": "utils_tocreatorpayload",
-      "community": 3,
+      "community": 2,
       "norm_label": "tocreatorpayload()"
     },
     {
@@ -2241,7 +2259,7 @@
       "source_file": "/Users/rabinkarmakar/Desktop/projects/Tierloom/client/features/auth/utils.ts",
       "source_location": "L258",
       "id": "utils_tobrandpayload",
-      "community": 3,
+      "community": 2,
       "norm_label": "tobrandpayload()"
     },
     {
@@ -2250,7 +2268,7 @@
       "source_file": "/Users/rabinkarmakar/Desktop/projects/Tierloom/client/features/auth/utils.ts",
       "source_location": "L293",
       "id": "utils_toagencypayload",
-      "community": 3,
+      "community": 2,
       "norm_label": "toagencypayload()"
     },
     {
@@ -2268,7 +2286,7 @@
       "source_file": "/Users/rabinkarmakar/Desktop/projects/Tierloom/client/features/auth/api.ts",
       "source_location": "L1",
       "id": "users_rabinkarmakar_desktop_projects_tierloom_client_features_auth_api_ts",
-      "community": 1,
+      "community": 0,
       "norm_label": "api.ts"
     },
     {
@@ -2277,7 +2295,7 @@
       "source_file": "/Users/rabinkarmakar/Desktop/projects/Tierloom/client/features/auth/api.ts",
       "source_location": "L17",
       "id": "api_apierror",
-      "community": 1,
+      "community": 0,
       "norm_label": "apierror"
     },
     {
@@ -2286,7 +2304,7 @@
       "source_file": "/Users/rabinkarmakar/Desktop/projects/Tierloom/client/features/auth/api.ts",
       "source_location": "L21",
       "id": "api_apierror_constructor",
-      "community": 1,
+      "community": 0,
       "norm_label": ".constructor()"
     },
     {
@@ -2295,7 +2313,7 @@
       "source_file": "/Users/rabinkarmakar/Desktop/projects/Tierloom/client/features/auth/api.ts",
       "source_location": "L29",
       "id": "api_request",
-      "community": 1,
+      "community": 0,
       "norm_label": "request()"
     },
     {
@@ -2304,7 +2322,7 @@
       "source_file": "/Users/rabinkarmakar/Desktop/projects/Tierloom/client/features/auth/api.ts",
       "source_location": "L81",
       "id": "api_registeruser",
-      "community": 1,
+      "community": 0,
       "norm_label": "registeruser()"
     },
     {
@@ -2313,7 +2331,7 @@
       "source_file": "/Users/rabinkarmakar/Desktop/projects/Tierloom/client/features/auth/api.ts",
       "source_location": "L96",
       "id": "api_signin",
-      "community": 1,
+      "community": 0,
       "norm_label": "signin()"
     },
     {
@@ -2322,7 +2340,7 @@
       "source_file": "/Users/rabinkarmakar/Desktop/projects/Tierloom/client/features/auth/api.ts",
       "source_location": "L104",
       "id": "api_fetchcurrentuser",
-      "community": 1,
+      "community": 0,
       "norm_label": "fetchcurrentuser()"
     },
     {
@@ -2331,7 +2349,7 @@
       "source_file": "/Users/rabinkarmakar/Desktop/projects/Tierloom/client/features/auth/api.ts",
       "source_location": "L111",
       "id": "api_onboardcreator",
-      "community": 1,
+      "community": 0,
       "norm_label": "onboardcreator()"
     },
     {
@@ -2340,7 +2358,7 @@
       "source_file": "/Users/rabinkarmakar/Desktop/projects/Tierloom/client/features/auth/api.ts",
       "source_location": "L122",
       "id": "api_onboardbrand",
-      "community": 1,
+      "community": 0,
       "norm_label": "onboardbrand()"
     },
     {
@@ -2349,7 +2367,7 @@
       "source_file": "/Users/rabinkarmakar/Desktop/projects/Tierloom/client/features/auth/api.ts",
       "source_location": "L130",
       "id": "api_onboardagency",
-      "community": 1,
+      "community": 0,
       "norm_label": "onboardagency()"
     },
     {
@@ -2358,7 +2376,7 @@
       "source_file": "/Users/rabinkarmakar/Desktop/projects/Tierloom/client/features/auth/types.ts",
       "source_location": "L1",
       "id": "users_rabinkarmakar_desktop_projects_tierloom_client_features_auth_types_ts",
-      "community": 70,
+      "community": 71,
       "norm_label": "types.ts"
     },
     {
@@ -2367,7 +2385,7 @@
       "source_file": "/Users/rabinkarmakar/Desktop/projects/Tierloom/client/features/auth/constants.ts",
       "source_location": "L1",
       "id": "users_rabinkarmakar_desktop_projects_tierloom_client_features_auth_constants_ts",
-      "community": 71,
+      "community": 72,
       "norm_label": "constants.ts"
     },
     {
@@ -2376,7 +2394,7 @@
       "source_file": "/Users/rabinkarmakar/Desktop/projects/Tierloom/client/features/auth/components/auth-role-experience-panel.tsx",
       "source_location": "L1",
       "id": "users_rabinkarmakar_desktop_projects_tierloom_client_features_auth_components_auth_role_experience_panel_tsx",
-      "community": 52,
+      "community": 53,
       "norm_label": "auth-role-experience-panel.tsx"
     },
     {
@@ -2385,7 +2403,7 @@
       "source_file": "/Users/rabinkarmakar/Desktop/projects/Tierloom/client/features/auth/components/auth-role-experience-panel.tsx",
       "source_location": "L38",
       "id": "auth_role_experience_panel_authroleexperiencepanel",
-      "community": 52,
+      "community": 53,
       "norm_label": "authroleexperiencepanel()"
     },
     {
@@ -2439,7 +2457,7 @@
       "source_file": "/Users/rabinkarmakar/Desktop/projects/Tierloom/client/features/auth/components/auth-shell.tsx",
       "source_location": "L1",
       "id": "users_rabinkarmakar_desktop_projects_tierloom_client_features_auth_components_auth_shell_tsx",
-      "community": 72,
+      "community": 73,
       "norm_label": "auth-shell.tsx"
     },
     {
@@ -2466,7 +2484,7 @@
       "source_file": "/Users/rabinkarmakar/Desktop/projects/Tierloom/client/features/auth/components/login-form.tsx",
       "source_location": "L1",
       "id": "users_rabinkarmakar_desktop_projects_tierloom_client_features_auth_components_login_form_tsx",
-      "community": 1,
+      "community": 0,
       "norm_label": "login-form.tsx"
     },
     {
@@ -2475,7 +2493,7 @@
       "source_file": "/Users/rabinkarmakar/Desktop/projects/Tierloom/client/features/auth/components/login-form.tsx",
       "source_location": "L65",
       "id": "login_form_onsubmit",
-      "community": 1,
+      "community": 0,
       "norm_label": "onsubmit()"
     },
     {
@@ -2556,7 +2574,7 @@
       "source_file": "/Users/rabinkarmakar/Desktop/projects/Tierloom/client/features/auth/components/onboarding/onboarding-gateway.tsx",
       "source_location": "L1",
       "id": "users_rabinkarmakar_desktop_projects_tierloom_client_features_auth_components_onboarding_onboarding_gateway_tsx",
-      "community": 73,
+      "community": 74,
       "norm_label": "onboarding-gateway.tsx"
     },
     {
@@ -2592,7 +2610,7 @@
       "source_file": "/Users/rabinkarmakar/Desktop/projects/Tierloom/client/features/workspace/data.ts",
       "source_location": "L1",
       "id": "users_rabinkarmakar_desktop_projects_tierloom_client_features_workspace_data_ts",
-      "community": 1,
+      "community": 0,
       "norm_label": "data.ts"
     },
     {
@@ -2601,7 +2619,7 @@
       "source_file": "/Users/rabinkarmakar/Desktop/projects/Tierloom/client/features/workspace/data.ts",
       "source_location": "L44",
       "id": "data_buildprimarybrand",
-      "community": 1,
+      "community": 0,
       "norm_label": "buildprimarybrand()"
     },
     {
@@ -2610,7 +2628,7 @@
       "source_file": "/Users/rabinkarmakar/Desktop/projects/Tierloom/client/features/workspace/data.ts",
       "source_location": "L74",
       "id": "data_buildworkspaceexperience",
-      "community": 1,
+      "community": 0,
       "norm_label": "buildworkspaceexperience()"
     },
     {
@@ -2826,7 +2844,7 @@
       "source_file": "/Users/rabinkarmakar/Desktop/projects/Tierloom/client/features/workspace/campaign-form-schema.ts",
       "source_location": "L1",
       "id": "users_rabinkarmakar_desktop_projects_tierloom_client_features_workspace_campaign_form_schema_ts",
-      "community": 74,
+      "community": 75,
       "norm_label": "campaign-form-schema.ts"
     },
     {
@@ -2943,7 +2961,7 @@
       "source_file": "/Users/rabinkarmakar/Desktop/projects/Tierloom/client/features/workspace/components/workspace-campaign-editor-page.tsx",
       "source_location": "L192",
       "id": "workspace_campaign_editor_page_bootstrap",
-      "community": 1,
+      "community": 0,
       "norm_label": "bootstrap()"
     },
     {
@@ -2997,7 +3015,7 @@
       "source_file": "/Users/rabinkarmakar/Desktop/projects/Tierloom/client/features/workspace/components/workspace-page.tsx",
       "source_location": "L1",
       "id": "users_rabinkarmakar_desktop_projects_tierloom_client_features_workspace_components_workspace_page_tsx",
-      "community": 1,
+      "community": 0,
       "norm_label": "workspace-page.tsx"
     },
     {
@@ -3006,7 +3024,7 @@
       "source_file": "/Users/rabinkarmakar/Desktop/projects/Tierloom/client/features/workspace/components/workspace-page.tsx",
       "source_location": "L31",
       "id": "workspace_page_resolveworkspacerole",
-      "community": 1,
+      "community": 0,
       "norm_label": "resolveworkspacerole()"
     },
     {
@@ -3015,7 +3033,7 @@
       "source_file": "/Users/rabinkarmakar/Desktop/projects/Tierloom/client/features/workspace/components/workspace-page.tsx",
       "source_location": "L100",
       "id": "workspace_page_getinitials",
-      "community": 1,
+      "community": 0,
       "norm_label": "getinitials()"
     },
     {
@@ -3024,7 +3042,7 @@
       "source_file": "/Users/rabinkarmakar/Desktop/projects/Tierloom/client/features/workspace/components/workspace-page.tsx",
       "source_location": "L109",
       "id": "workspace_page_resolveworkspaceid",
-      "community": 1,
+      "community": 0,
       "norm_label": "resolveworkspaceid()"
     },
     {
@@ -3033,7 +3051,7 @@
       "source_file": "/Users/rabinkarmakar/Desktop/projects/Tierloom/client/features/workspace/components/workspace-page.tsx",
       "source_location": "L118",
       "id": "workspace_page_buildbrandsfromcampaigns",
-      "community": 1,
+      "community": 0,
       "norm_label": "buildbrandsfromcampaigns()"
     },
     {
@@ -3042,7 +3060,7 @@
       "source_file": "/Users/rabinkarmakar/Desktop/projects/Tierloom/client/features/workspace/components/workspace-page.tsx",
       "source_location": "L144",
       "id": "workspace_page_getdeliverablessummary",
-      "community": 1,
+      "community": 0,
       "norm_label": "getdeliverablessummary()"
     },
     {
@@ -3051,7 +3069,7 @@
       "source_file": "/Users/rabinkarmakar/Desktop/projects/Tierloom/client/features/workspace/components/workspace-page.tsx",
       "source_location": "L163",
       "id": "workspace_page_statusbadge",
-      "community": 1,
+      "community": 0,
       "norm_label": "statusbadge()"
     },
     {
@@ -3060,7 +3078,7 @@
       "source_file": "/Users/rabinkarmakar/Desktop/projects/Tierloom/client/features/workspace/components/workspace-page.tsx",
       "source_location": "L178",
       "id": "workspace_page_workspaceaccessstate",
-      "community": 1,
+      "community": 0,
       "norm_label": "workspaceaccessstate()"
     },
     {
@@ -3069,7 +3087,7 @@
       "source_file": "/Users/rabinkarmakar/Desktop/projects/Tierloom/client/features/workspace/components/workspace-page.tsx",
       "source_location": "L213",
       "id": "workspace_page_workspacecampaigncard",
-      "community": 1,
+      "community": 0,
       "norm_label": "workspacecampaigncard()"
     },
     {
@@ -3078,7 +3096,7 @@
       "source_file": "/Users/rabinkarmakar/Desktop/projects/Tierloom/client/features/workspace/components/workspace-page.tsx",
       "source_location": "L375",
       "id": "workspace_page_cn",
-      "community": 1,
+      "community": 0,
       "norm_label": "cn()"
     },
     {
@@ -3087,7 +3105,7 @@
       "source_file": "/Users/rabinkarmakar/Desktop/projects/Tierloom/client/features/workspace/components/workspace-page.tsx",
       "source_location": "L743",
       "id": "workspace_page_handlebrandchange",
-      "community": 1,
+      "community": 0,
       "norm_label": "handlebrandchange()"
     },
     {
@@ -3096,7 +3114,7 @@
       "source_file": "/Users/rabinkarmakar/Desktop/projects/Tierloom/client/features/workspace/components/workspace-page.tsx",
       "source_location": "L748",
       "id": "workspace_page_handlelaunch",
-      "community": 1,
+      "community": 0,
       "norm_label": "handlelaunch()"
     },
     {
@@ -3105,7 +3123,7 @@
       "source_file": "/Users/rabinkarmakar/Desktop/projects/Tierloom/client/features/workspace/components/workspace-page.tsx",
       "source_location": "L963",
       "id": "workspace_page_bootstrap",
-      "community": 1,
+      "community": 0,
       "norm_label": "bootstrap()"
     },
     {
@@ -3213,7 +3231,7 @@
       "source_file": "/Users/rabinkarmakar/Desktop/projects/Tierloom/client/features/pulse/components/pulse-page.tsx",
       "source_location": "L1",
       "id": "users_rabinkarmakar_desktop_projects_tierloom_client_features_pulse_components_pulse_page_tsx",
-      "community": 0,
+      "community": 6,
       "norm_label": "pulse-page.tsx"
     },
     {
@@ -3222,7 +3240,7 @@
       "source_file": "/Users/rabinkarmakar/Desktop/projects/Tierloom/client/features/pulse/components/pulse-page.tsx",
       "source_location": "L38",
       "id": "pulse_page_getinitials",
-      "community": 0,
+      "community": 6,
       "norm_label": "getinitials()"
     },
     {
@@ -3231,7 +3249,7 @@
       "source_file": "/Users/rabinkarmakar/Desktop/projects/Tierloom/client/features/pulse/components/pulse-page.tsx",
       "source_location": "L47",
       "id": "pulse_page_computescore",
-      "community": 0,
+      "community": 6,
       "norm_label": "computescore()"
     },
     {
@@ -3240,7 +3258,7 @@
       "source_file": "/Users/rabinkarmakar/Desktop/projects/Tierloom/client/features/pulse/components/pulse-page.tsx",
       "source_location": "L60",
       "id": "pulse_page_eyebrow",
-      "community": 0,
+      "community": 6,
       "norm_label": "eyebrow()"
     },
     {
@@ -3249,7 +3267,7 @@
       "source_file": "/Users/rabinkarmakar/Desktop/projects/Tierloom/client/features/pulse/components/pulse-page.tsx",
       "source_location": "L68",
       "id": "pulse_page_initialsavatar",
-      "community": 0,
+      "community": 6,
       "norm_label": "initialsavatar()"
     },
     {
@@ -3258,7 +3276,7 @@
       "source_file": "/Users/rabinkarmakar/Desktop/projects/Tierloom/client/features/pulse/components/pulse-page.tsx",
       "source_location": "L102",
       "id": "pulse_page_chip",
-      "community": 0,
+      "community": 6,
       "norm_label": "chip()"
     },
     {
@@ -3267,7 +3285,7 @@
       "source_file": "/Users/rabinkarmakar/Desktop/projects/Tierloom/client/features/pulse/components/pulse-page.tsx",
       "source_location": "L110",
       "id": "pulse_page_scorebar",
-      "community": 0,
+      "community": 6,
       "norm_label": "scorebar()"
     },
     {
@@ -3276,7 +3294,7 @@
       "source_file": "/Users/rabinkarmakar/Desktop/projects/Tierloom/client/features/pulse/components/pulse-page.tsx",
       "source_location": "L120",
       "id": "pulse_page_pulseloadingstate",
-      "community": 0,
+      "community": 6,
       "norm_label": "pulseloadingstate()"
     },
     {
@@ -3285,7 +3303,7 @@
       "source_file": "/Users/rabinkarmakar/Desktop/projects/Tierloom/client/features/pulse/components/pulse-page.tsx",
       "source_location": "L912",
       "id": "pulse_page_bootstrap",
-      "community": 0,
+      "community": 6,
       "norm_label": "bootstrap()"
     },
     {
@@ -3294,7 +3312,7 @@
       "source_file": "/Users/rabinkarmakar/Desktop/projects/Tierloom/client/features/profile-new/data-mappers.ts",
       "source_location": "L1",
       "id": "users_rabinkarmakar_desktop_projects_tierloom_client_features_profile_new_data_mappers_ts",
-      "community": 3,
+      "community": 2,
       "norm_label": "data-mappers.ts"
     },
     {
@@ -3303,7 +3321,7 @@
       "source_file": "/Users/rabinkarmakar/Desktop/projects/Tierloom/client/features/profile-new/data-mappers.ts",
       "source_location": "L111",
       "id": "data_mappers_formatcompactnumber",
-      "community": 3,
+      "community": 2,
       "norm_label": "formatcompactnumber()"
     },
     {
@@ -3312,7 +3330,7 @@
       "source_file": "/Users/rabinkarmakar/Desktop/projects/Tierloom/client/features/profile-new/data-mappers.ts",
       "source_location": "L118",
       "id": "data_mappers_addhiddentag",
-      "community": 3,
+      "community": 2,
       "norm_label": "addhiddentag()"
     },
     {
@@ -3321,7 +3339,7 @@
       "source_file": "/Users/rabinkarmakar/Desktop/projects/Tierloom/client/features/profile-new/data-mappers.ts",
       "source_location": "L130",
       "id": "data_mappers_readhiddentag",
-      "community": 3,
+      "community": 2,
       "norm_label": "readhiddentag()"
     },
     {
@@ -3330,7 +3348,7 @@
       "source_file": "/Users/rabinkarmakar/Desktop/projects/Tierloom/client/features/profile-new/data-mappers.ts",
       "source_location": "L143",
       "id": "data_mappers_striphiddentags",
-      "community": 3,
+      "community": 2,
       "norm_label": "striphiddentags()"
     },
     {
@@ -3339,7 +3357,7 @@
       "source_file": "/Users/rabinkarmakar/Desktop/projects/Tierloom/client/features/profile-new/data-mappers.ts",
       "source_location": "L150",
       "id": "data_mappers_normalizeenumlabel",
-      "community": 3,
+      "community": 2,
       "norm_label": "normalizeenumlabel()"
     },
     {
@@ -3348,7 +3366,7 @@
       "source_file": "/Users/rabinkarmakar/Desktop/projects/Tierloom/client/features/profile-new/data-mappers.ts",
       "source_location": "L154",
       "id": "data_mappers_coerceenumvalue",
-      "community": 3,
+      "community": 2,
       "norm_label": "coerceenumvalue()"
     },
     {
@@ -3357,7 +3375,7 @@
       "source_file": "/Users/rabinkarmakar/Desktop/projects/Tierloom/client/features/profile-new/data-mappers.ts",
       "source_location": "L178",
       "id": "data_mappers_coerceenumarray",
-      "community": 3,
+      "community": 2,
       "norm_label": "coerceenumarray()"
     },
     {
@@ -3375,7 +3393,7 @@
       "source_file": "/Users/rabinkarmakar/Desktop/projects/Tierloom/client/features/profile-new/data-mappers.ts",
       "source_location": "L202",
       "id": "data_mappers_splitlocation",
-      "community": 3,
+      "community": 2,
       "norm_label": "splitlocation()"
     },
     {
@@ -3384,7 +3402,7 @@
       "source_file": "/Users/rabinkarmakar/Desktop/projects/Tierloom/client/features/profile-new/data-mappers.ts",
       "source_location": "L236",
       "id": "data_mappers_formatmonthyear",
-      "community": 3,
+      "community": 2,
       "norm_label": "formatmonthyear()"
     },
     {
@@ -3393,7 +3411,7 @@
       "source_file": "/Users/rabinkarmakar/Desktop/projects/Tierloom/client/features/profile-new/data-mappers.ts",
       "source_location": "L252",
       "id": "data_mappers_formatyear",
-      "community": 3,
+      "community": 10,
       "norm_label": "formatyear()"
     },
     {
@@ -3402,7 +3420,7 @@
       "source_file": "/Users/rabinkarmakar/Desktop/projects/Tierloom/client/features/profile-new/data-mappers.ts",
       "source_location": "L256",
       "id": "data_mappers_parseflexibledate",
-      "community": 3,
+      "community": 2,
       "norm_label": "parseflexibledate()"
     },
     {
@@ -3411,7 +3429,7 @@
       "source_file": "/Users/rabinkarmakar/Desktop/projects/Tierloom/client/features/profile-new/data-mappers.ts",
       "source_location": "L279",
       "id": "data_mappers_parsedaterange",
-      "community": 3,
+      "community": 2,
       "norm_label": "parsedaterange()"
     },
     {
@@ -3420,7 +3438,7 @@
       "source_file": "/Users/rabinkarmakar/Desktop/projects/Tierloom/client/features/profile-new/data-mappers.ts",
       "source_location": "L298",
       "id": "data_mappers_formatdaterange",
-      "community": 3,
+      "community": 2,
       "norm_label": "formatdaterange()"
     },
     {
@@ -3429,7 +3447,7 @@
       "source_file": "/Users/rabinkarmakar/Desktop/projects/Tierloom/client/features/profile-new/data-mappers.ts",
       "source_location": "L317",
       "id": "data_mappers_parsenumber",
-      "community": 3,
+      "community": 2,
       "norm_label": "parsenumber()"
     },
     {
@@ -3438,7 +3456,7 @@
       "source_file": "/Users/rabinkarmakar/Desktop/projects/Tierloom/client/features/profile-new/data-mappers.ts",
       "source_location": "L338",
       "id": "data_mappers_ensurerequired",
-      "community": 3,
+      "community": 2,
       "norm_label": "ensurerequired()"
     },
     {
@@ -3447,7 +3465,7 @@
       "source_file": "/Users/rabinkarmakar/Desktop/projects/Tierloom/client/features/profile-new/data-mappers.ts",
       "source_location": "L347",
       "id": "data_mappers_resolveportfoliomediaurl",
-      "community": 3,
+      "community": 2,
       "norm_label": "resolveportfoliomediaurl()"
     },
     {
@@ -3456,7 +3474,7 @@
       "source_file": "/Users/rabinkarmakar/Desktop/projects/Tierloom/client/features/profile-new/data-mappers.ts",
       "source_location": "L361",
       "id": "data_mappers_resolveproofmediaurl",
-      "community": 3,
+      "community": 2,
       "norm_label": "resolveproofmediaurl()"
     },
     {
@@ -3465,7 +3483,7 @@
       "source_file": "/Users/rabinkarmakar/Desktop/projects/Tierloom/client/features/profile-new/data-mappers.ts",
       "source_location": "L371",
       "id": "data_mappers_creatormediatypetoportfoliotype",
-      "community": 3,
+      "community": 2,
       "norm_label": "creatormediatypetoportfoliotype()"
     },
     {
@@ -3474,7 +3492,7 @@
       "source_file": "/Users/rabinkarmakar/Desktop/projects/Tierloom/client/features/profile-new/data-mappers.ts",
       "source_location": "L388",
       "id": "data_mappers_portfoliotypetocreatormediatype",
-      "community": 3,
+      "community": 2,
       "norm_label": "portfoliotypetocreatormediatype()"
     },
     {
@@ -3483,7 +3501,7 @@
       "source_file": "/Users/rabinkarmakar/Desktop/projects/Tierloom/client/features/profile-new/data-mappers.ts",
       "source_location": "L401",
       "id": "data_mappers_portfoliometricsummary",
-      "community": 3,
+      "community": 2,
       "norm_label": "portfoliometricsummary()"
     },
     {
@@ -3492,7 +3510,7 @@
       "source_file": "/Users/rabinkarmakar/Desktop/projects/Tierloom/client/features/profile-new/data-mappers.ts",
       "source_location": "L420",
       "id": "data_mappers_formatcertificationdate",
-      "community": 3,
+      "community": 2,
       "norm_label": "formatcertificationdate()"
     },
     {
@@ -3501,7 +3519,7 @@
       "source_file": "/Users/rabinkarmakar/Desktop/projects/Tierloom/client/features/profile-new/data-mappers.ts",
       "source_location": "L428",
       "id": "data_mappers_tobrandcampaignoutcome",
-      "community": 3,
+      "community": 2,
       "norm_label": "tobrandcampaignoutcome()"
     },
     {
@@ -3510,7 +3528,7 @@
       "source_file": "/Users/rabinkarmakar/Desktop/projects/Tierloom/client/features/profile-new/data-mappers.ts",
       "source_location": "L436",
       "id": "data_mappers_mapcreatorprofiletoprofilenewdata",
-      "community": 4,
+      "community": 3,
       "norm_label": "mapcreatorprofiletoprofilenewdata()"
     },
     {
@@ -3519,7 +3537,7 @@
       "source_file": "/Users/rabinkarmakar/Desktop/projects/Tierloom/client/features/profile-new/data-mappers.ts",
       "source_location": "L550",
       "id": "data_mappers_tocreatorheropayload",
-      "community": 3,
+      "community": 2,
       "norm_label": "tocreatorheropayload()"
     },
     {
@@ -3528,7 +3546,7 @@
       "source_file": "/Users/rabinkarmakar/Desktop/projects/Tierloom/client/features/profile-new/data-mappers.ts",
       "source_location": "L571",
       "id": "data_mappers_tocreatorcontextpayload",
-      "community": 3,
+      "community": 2,
       "norm_label": "tocreatorcontextpayload()"
     },
     {
@@ -3537,7 +3555,7 @@
       "source_file": "/Users/rabinkarmakar/Desktop/projects/Tierloom/client/features/profile-new/data-mappers.ts",
       "source_location": "L584",
       "id": "data_mappers_tocreatorproofpayload",
-      "community": 3,
+      "community": 2,
       "norm_label": "tocreatorproofpayload()"
     },
     {
@@ -3546,7 +3564,7 @@
       "source_file": "/Users/rabinkarmakar/Desktop/projects/Tierloom/client/features/profile-new/data-mappers.ts",
       "source_location": "L607",
       "id": "data_mappers_tocreatorportfoliopayload",
-      "community": 3,
+      "community": 2,
       "norm_label": "tocreatorportfoliopayload()"
     },
     {
@@ -3555,7 +3573,7 @@
       "source_file": "/Users/rabinkarmakar/Desktop/projects/Tierloom/client/features/profile-new/data-mappers.ts",
       "source_location": "L631",
       "id": "data_mappers_tocreatorcareerpayload",
-      "community": 3,
+      "community": 2,
       "norm_label": "tocreatorcareerpayload()"
     },
     {
@@ -3564,7 +3582,7 @@
       "source_file": "/Users/rabinkarmakar/Desktop/projects/Tierloom/client/features/profile-new/data-mappers.ts",
       "source_location": "L647",
       "id": "data_mappers_tocreatoreducationpayload",
-      "community": 3,
+      "community": 2,
       "norm_label": "tocreatoreducationpayload()"
     },
     {
@@ -3573,7 +3591,7 @@
       "source_file": "/Users/rabinkarmakar/Desktop/projects/Tierloom/client/features/profile-new/data-mappers.ts",
       "source_location": "L667",
       "id": "data_mappers_tocreatorcertificationpayload",
-      "community": 3,
+      "community": 2,
       "norm_label": "tocreatorcertificationpayload()"
     },
     {
@@ -3582,7 +3600,7 @@
       "source_file": "/Users/rabinkarmakar/Desktop/projects/Tierloom/client/features/profile-new/data-mappers.ts",
       "source_location": "L678",
       "id": "data_mappers_mapbrandprofiletoprofilenewdata",
-      "community": 3,
+      "community": 10,
       "norm_label": "mapbrandprofiletoprofilenewdata()"
     },
     {
@@ -3591,7 +3609,7 @@
       "source_file": "/Users/rabinkarmakar/Desktop/projects/Tierloom/client/features/profile-new/data-mappers.ts",
       "source_location": "L734",
       "id": "data_mappers_tobrandheropayload",
-      "community": 3,
+      "community": 2,
       "norm_label": "tobrandheropayload()"
     },
     {
@@ -3600,7 +3618,7 @@
       "source_file": "/Users/rabinkarmakar/Desktop/projects/Tierloom/client/features/profile-new/data-mappers.ts",
       "source_location": "L752",
       "id": "data_mappers_tobrandcontextpayload",
-      "community": 3,
+      "community": 2,
       "norm_label": "tobrandcontextpayload()"
     },
     {
@@ -3609,7 +3627,7 @@
       "source_file": "/Users/rabinkarmakar/Desktop/projects/Tierloom/client/features/profile-new/data-mappers.ts",
       "source_location": "L765",
       "id": "data_mappers_tobrandcampaignpayload",
-      "community": 3,
+      "community": 2,
       "norm_label": "tobrandcampaignpayload()"
     },
     {
@@ -3618,7 +3636,7 @@
       "source_file": "/Users/rabinkarmakar/Desktop/projects/Tierloom/client/features/profile-new/data-mappers.ts",
       "source_location": "L779",
       "id": "data_mappers_tobrandsociallinkpayload",
-      "community": 3,
+      "community": 2,
       "norm_label": "tobrandsociallinkpayload()"
     },
     {
@@ -3627,7 +3645,7 @@
       "source_file": "/Users/rabinkarmakar/Desktop/projects/Tierloom/client/features/profile-new/data-mappers.ts",
       "source_location": "L791",
       "id": "data_mappers_mapagencyprofiletoprofilenewdata",
-      "community": 3,
+      "community": 11,
       "norm_label": "mapagencyprofiletoprofilenewdata()"
     },
     {
@@ -3636,7 +3654,7 @@
       "source_file": "/Users/rabinkarmakar/Desktop/projects/Tierloom/client/features/profile-new/data-mappers.ts",
       "source_location": "L847",
       "id": "data_mappers_toagencyheropayload",
-      "community": 3,
+      "community": 2,
       "norm_label": "toagencyheropayload()"
     },
     {
@@ -3645,7 +3663,7 @@
       "source_file": "/Users/rabinkarmakar/Desktop/projects/Tierloom/client/features/profile-new/data-mappers.ts",
       "source_location": "L868",
       "id": "data_mappers_toagencycontextpayload",
-      "community": 3,
+      "community": 2,
       "norm_label": "toagencycontextpayload()"
     },
     {
@@ -3654,7 +3672,7 @@
       "source_file": "/Users/rabinkarmakar/Desktop/projects/Tierloom/client/features/profile-new/data-mappers.ts",
       "source_location": "L879",
       "id": "data_mappers_toagencyservicepayload",
-      "community": 3,
+      "community": 2,
       "norm_label": "toagencyservicepayload()"
     },
     {
@@ -3663,7 +3681,7 @@
       "source_file": "/Users/rabinkarmakar/Desktop/projects/Tierloom/client/features/profile-new/data-mappers.ts",
       "source_location": "L893",
       "id": "data_mappers_toagencyclientpayload",
-      "community": 3,
+      "community": 2,
       "norm_label": "toagencyclientpayload()"
     },
     {
@@ -3672,7 +3690,7 @@
       "source_file": "/Users/rabinkarmakar/Desktop/projects/Tierloom/client/features/profile-new/utils.ts",
       "source_location": "L1",
       "id": "users_rabinkarmakar_desktop_projects_tierloom_client_features_profile_new_utils_ts",
-      "community": 5,
+      "community": 4,
       "norm_label": "utils.ts"
     },
     {
@@ -3681,7 +3699,7 @@
       "source_file": "/Users/rabinkarmakar/Desktop/projects/Tierloom/client/features/profile-new/utils.ts",
       "source_location": "L1",
       "id": "utils_genid",
-      "community": 5,
+      "community": 4,
       "norm_label": "genid()"
     },
     {
@@ -3690,7 +3708,7 @@
       "source_file": "/Users/rabinkarmakar/Desktop/projects/Tierloom/client/features/profile-new/brand-types.ts",
       "source_location": "L1",
       "id": "users_rabinkarmakar_desktop_projects_tierloom_client_features_profile_new_brand_types_ts",
-      "community": 75,
+      "community": 76,
       "norm_label": "brand-types.ts"
     },
     {
@@ -3699,7 +3717,7 @@
       "source_file": "/Users/rabinkarmakar/Desktop/projects/Tierloom/client/features/profile-new/types.ts",
       "source_location": "L1",
       "id": "users_rabinkarmakar_desktop_projects_tierloom_client_features_profile_new_types_ts",
-      "community": 76,
+      "community": 77,
       "norm_label": "types.ts"
     },
     {
@@ -3708,7 +3726,7 @@
       "source_file": "/Users/rabinkarmakar/Desktop/projects/Tierloom/client/features/profile-new/agency-types.ts",
       "source_location": "L1",
       "id": "users_rabinkarmakar_desktop_projects_tierloom_client_features_profile_new_agency_types_ts",
-      "community": 77,
+      "community": 78,
       "norm_label": "agency-types.ts"
     },
     {
@@ -3717,7 +3735,7 @@
       "source_file": "/Users/rabinkarmakar/Desktop/projects/Tierloom/client/features/profile-new/sync.ts",
       "source_location": "L1",
       "id": "users_rabinkarmakar_desktop_projects_tierloom_client_features_profile_new_sync_ts",
-      "community": 53,
+      "community": 54,
       "norm_label": "sync.ts"
     },
     {
@@ -3726,7 +3744,7 @@
       "source_file": "/Users/rabinkarmakar/Desktop/projects/Tierloom/client/features/profile-new/sync.ts",
       "source_location": "L10",
       "id": "sync_syncbyid",
-      "community": 53,
+      "community": 54,
       "norm_label": "syncbyid()"
     },
     {
@@ -3735,7 +3753,7 @@
       "source_file": "/Users/rabinkarmakar/Desktop/projects/Tierloom/client/features/profile-new/components/audience-intelligence.tsx",
       "source_location": "L1",
       "id": "users_rabinkarmakar_desktop_projects_tierloom_client_features_profile_new_components_audience_intelligence_tsx",
-      "community": 78,
+      "community": 79,
       "norm_label": "audience-intelligence.tsx"
     },
     {
@@ -3744,7 +3762,7 @@
       "source_file": "/Users/rabinkarmakar/Desktop/projects/Tierloom/client/features/profile-new/components/education-certifications.tsx",
       "source_location": "L1",
       "id": "users_rabinkarmakar_desktop_projects_tierloom_client_features_profile_new_components_education_certifications_tsx",
-      "community": 5,
+      "community": 4,
       "norm_label": "education-certifications.tsx"
     },
     {
@@ -3753,7 +3771,7 @@
       "source_file": "/Users/rabinkarmakar/Desktop/projects/Tierloom/client/features/profile-new/components/education-certifications.tsx",
       "source_location": "L51",
       "id": "education_certifications_cn",
-      "community": 5,
+      "community": 4,
       "norm_label": "cn()"
     },
     {
@@ -3762,7 +3780,7 @@
       "source_file": "/Users/rabinkarmakar/Desktop/projects/Tierloom/client/features/profile-new/components/education-certifications.tsx",
       "source_location": "L122",
       "id": "education_certifications_addentry",
-      "community": 5,
+      "community": 4,
       "norm_label": "addentry()"
     },
     {
@@ -3771,7 +3789,7 @@
       "source_file": "/Users/rabinkarmakar/Desktop/projects/Tierloom/client/features/profile-new/components/education-certifications.tsx",
       "source_location": "L127",
       "id": "education_certifications_updateentry",
-      "community": 5,
+      "community": 4,
       "norm_label": "updateentry()"
     },
     {
@@ -3780,7 +3798,7 @@
       "source_file": "/Users/rabinkarmakar/Desktop/projects/Tierloom/client/features/profile-new/components/education-certifications.tsx",
       "source_location": "L132",
       "id": "education_certifications_removeentry",
-      "community": 5,
+      "community": 4,
       "norm_label": "removeentry()"
     },
     {
@@ -3789,7 +3807,7 @@
       "source_file": "/Users/rabinkarmakar/Desktop/projects/Tierloom/client/features/profile-new/components/featured-proof-rack.tsx",
       "source_location": "L1",
       "id": "users_rabinkarmakar_desktop_projects_tierloom_client_features_profile_new_components_featured_proof_rack_tsx",
-      "community": 5,
+      "community": 4,
       "norm_label": "featured-proof-rack.tsx"
     },
     {
@@ -3798,7 +3816,7 @@
       "source_file": "/Users/rabinkarmakar/Desktop/projects/Tierloom/client/features/profile-new/components/featured-proof-rack.tsx",
       "source_location": "L57",
       "id": "featured_proof_rack_addtag",
-      "community": 5,
+      "community": 4,
       "norm_label": "addtag()"
     },
     {
@@ -3807,7 +3825,7 @@
       "source_file": "/Users/rabinkarmakar/Desktop/projects/Tierloom/client/features/profile-new/components/featured-proof-rack.tsx",
       "source_location": "L64",
       "id": "featured_proof_rack_removetag",
-      "community": 5,
+      "community": 4,
       "norm_label": "removetag()"
     },
     {
@@ -3816,7 +3834,7 @@
       "source_file": "/Users/rabinkarmakar/Desktop/projects/Tierloom/client/features/profile-new/components/featured-proof-rack.tsx",
       "source_location": "L125",
       "id": "featured_proof_rack_additem",
-      "community": 5,
+      "community": 4,
       "norm_label": "additem()"
     },
     {
@@ -3825,7 +3843,7 @@
       "source_file": "/Users/rabinkarmakar/Desktop/projects/Tierloom/client/features/profile-new/components/featured-proof-rack.tsx",
       "source_location": "L130",
       "id": "featured_proof_rack_updateitem",
-      "community": 5,
+      "community": 4,
       "norm_label": "updateitem()"
     },
     {
@@ -3834,7 +3852,7 @@
       "source_file": "/Users/rabinkarmakar/Desktop/projects/Tierloom/client/features/profile-new/components/featured-proof-rack.tsx",
       "source_location": "L135",
       "id": "featured_proof_rack_removeitem",
-      "community": 5,
+      "community": 4,
       "norm_label": "removeitem()"
     },
     {
@@ -3843,7 +3861,7 @@
       "source_file": "/Users/rabinkarmakar/Desktop/projects/Tierloom/client/features/profile-new/components/career-arc.tsx",
       "source_location": "L1",
       "id": "users_rabinkarmakar_desktop_projects_tierloom_client_features_profile_new_components_career_arc_tsx",
-      "community": 5,
+      "community": 4,
       "norm_label": "career-arc.tsx"
     },
     {
@@ -3852,7 +3870,7 @@
       "source_file": "/Users/rabinkarmakar/Desktop/projects/Tierloom/client/features/profile-new/components/career-arc.tsx",
       "source_location": "L39",
       "id": "career_arc_entryform",
-      "community": 5,
+      "community": 4,
       "norm_label": "entryform()"
     },
     {
@@ -3861,7 +3879,7 @@
       "source_file": "/Users/rabinkarmakar/Desktop/projects/Tierloom/client/features/profile-new/components/career-arc.tsx",
       "source_location": "L90",
       "id": "career_arc_addentry",
-      "community": 5,
+      "community": 4,
       "norm_label": "addentry()"
     },
     {
@@ -3870,7 +3888,7 @@
       "source_file": "/Users/rabinkarmakar/Desktop/projects/Tierloom/client/features/profile-new/components/career-arc.tsx",
       "source_location": "L95",
       "id": "career_arc_updateentry",
-      "community": 5,
+      "community": 4,
       "norm_label": "updateentry()"
     },
     {
@@ -3879,7 +3897,7 @@
       "source_file": "/Users/rabinkarmakar/Desktop/projects/Tierloom/client/features/profile-new/components/career-arc.tsx",
       "source_location": "L100",
       "id": "career_arc_removeentry",
-      "community": 5,
+      "community": 4,
       "norm_label": "removeentry()"
     },
     {
@@ -3888,7 +3906,7 @@
       "source_file": "/Users/rabinkarmakar/Desktop/projects/Tierloom/client/features/profile-new/components/client-showcase.tsx",
       "source_location": "L1",
       "id": "users_rabinkarmakar_desktop_projects_tierloom_client_features_profile_new_components_client_showcase_tsx",
-      "community": 5,
+      "community": 4,
       "norm_label": "client-showcase.tsx"
     },
     {
@@ -3897,7 +3915,7 @@
       "source_file": "/Users/rabinkarmakar/Desktop/projects/Tierloom/client/features/profile-new/components/client-showcase.tsx",
       "source_location": "L29",
       "id": "client_showcase_clientform",
-      "community": 5,
+      "community": 4,
       "norm_label": "clientform()"
     },
     {
@@ -3906,7 +3924,7 @@
       "source_file": "/Users/rabinkarmakar/Desktop/projects/Tierloom/client/features/profile-new/components/client-showcase.tsx",
       "source_location": "L80",
       "id": "client_showcase_handleadd",
-      "community": 5,
+      "community": 4,
       "norm_label": "handleadd()"
     },
     {
@@ -3915,7 +3933,7 @@
       "source_file": "/Users/rabinkarmakar/Desktop/projects/Tierloom/client/features/profile-new/components/client-showcase.tsx",
       "source_location": "L85",
       "id": "client_showcase_handleedit",
-      "community": 5,
+      "community": 4,
       "norm_label": "handleedit()"
     },
     {
@@ -3924,7 +3942,7 @@
       "source_file": "/Users/rabinkarmakar/Desktop/projects/Tierloom/client/features/profile-new/components/client-showcase.tsx",
       "source_location": "L90",
       "id": "client_showcase_handledelete",
-      "community": 5,
+      "community": 4,
       "norm_label": "handledelete()"
     },
     {
@@ -3978,7 +3996,7 @@
       "source_file": "/Users/rabinkarmakar/Desktop/projects/Tierloom/client/features/profile-new/components/profile-new-gateway.tsx",
       "source_location": "L1",
       "id": "users_rabinkarmakar_desktop_projects_tierloom_client_features_profile_new_components_profile_new_gateway_tsx",
-      "community": 54,
+      "community": 55,
       "norm_label": "profile-new-gateway.tsx"
     },
     {
@@ -3987,7 +4005,7 @@
       "source_file": "/Users/rabinkarmakar/Desktop/projects/Tierloom/client/features/profile-new/components/profile-new-gateway.tsx",
       "source_location": "L26",
       "id": "profile_new_gateway_profilenewgateway",
-      "community": 54,
+      "community": 55,
       "norm_label": "profilenewgateway()"
     },
     {
@@ -3996,7 +4014,7 @@
       "source_file": "/Users/rabinkarmakar/Desktop/projects/Tierloom/client/features/profile-new/components/tier-badge.tsx",
       "source_location": "L1",
       "id": "users_rabinkarmakar_desktop_projects_tierloom_client_features_profile_new_components_tier_badge_tsx",
-      "community": 79,
+      "community": 80,
       "norm_label": "tier-badge.tsx"
     },
     {
@@ -4005,7 +4023,7 @@
       "source_file": "/Users/rabinkarmakar/Desktop/projects/Tierloom/client/features/profile-new/components/verified-badge.tsx",
       "source_location": "L1",
       "id": "users_rabinkarmakar_desktop_projects_tierloom_client_features_profile_new_components_verified_badge_tsx",
-      "community": 55,
+      "community": 56,
       "norm_label": "verified-badge.tsx"
     },
     {
@@ -4014,7 +4032,7 @@
       "source_file": "/Users/rabinkarmakar/Desktop/projects/Tierloom/client/features/profile-new/components/verified-badge.tsx",
       "source_location": "L6",
       "id": "verified_badge_verifiedbadge",
-      "community": 55,
+      "community": 56,
       "norm_label": "verifiedbadge()"
     },
     {
@@ -4023,7 +4041,7 @@
       "source_file": "/Users/rabinkarmakar/Desktop/projects/Tierloom/client/features/profile-new/components/brand-social-presence.tsx",
       "source_location": "L1",
       "id": "users_rabinkarmakar_desktop_projects_tierloom_client_features_profile_new_components_brand_social_presence_tsx",
-      "community": 5,
+      "community": 4,
       "norm_label": "brand-social-presence.tsx"
     },
     {
@@ -4032,7 +4050,7 @@
       "source_file": "/Users/rabinkarmakar/Desktop/projects/Tierloom/client/features/profile-new/components/brand-social-presence.tsx",
       "source_location": "L27",
       "id": "brand_social_presence_linkform",
-      "community": 5,
+      "community": 4,
       "norm_label": "linkform()"
     },
     {
@@ -4041,7 +4059,7 @@
       "source_file": "/Users/rabinkarmakar/Desktop/projects/Tierloom/client/features/profile-new/components/brand-social-presence.tsx",
       "source_location": "L68",
       "id": "brand_social_presence_handleadd",
-      "community": 5,
+      "community": 4,
       "norm_label": "handleadd()"
     },
     {
@@ -4050,7 +4068,7 @@
       "source_file": "/Users/rabinkarmakar/Desktop/projects/Tierloom/client/features/profile-new/components/brand-social-presence.tsx",
       "source_location": "L73",
       "id": "brand_social_presence_handleedit",
-      "community": 5,
+      "community": 4,
       "norm_label": "handleedit()"
     },
     {
@@ -4059,7 +4077,7 @@
       "source_file": "/Users/rabinkarmakar/Desktop/projects/Tierloom/client/features/profile-new/components/brand-social-presence.tsx",
       "source_location": "L78",
       "id": "brand_social_presence_handledelete",
-      "community": 5,
+      "community": 4,
       "norm_label": "handledelete()"
     },
     {
@@ -4149,7 +4167,7 @@
       "source_file": "/Users/rabinkarmakar/Desktop/projects/Tierloom/client/features/profile-new/components/social-verification.tsx",
       "source_location": "L1",
       "id": "users_rabinkarmakar_desktop_projects_tierloom_client_features_profile_new_components_social_verification_tsx",
-      "community": 56,
+      "community": 57,
       "norm_label": "social-verification.tsx"
     },
     {
@@ -4158,7 +4176,7 @@
       "source_file": "/Users/rabinkarmakar/Desktop/projects/Tierloom/client/features/profile-new/components/social-verification.tsx",
       "source_location": "L60",
       "id": "social_verification_handleconnect",
-      "community": 56,
+      "community": 57,
       "norm_label": "handleconnect()"
     },
     {
@@ -4167,7 +4185,7 @@
       "source_file": "/Users/rabinkarmakar/Desktop/projects/Tierloom/client/features/profile-new/components/service-offerings.tsx",
       "source_location": "L1",
       "id": "users_rabinkarmakar_desktop_projects_tierloom_client_features_profile_new_components_service_offerings_tsx",
-      "community": 5,
+      "community": 4,
       "norm_label": "service-offerings.tsx"
     },
     {
@@ -4176,7 +4194,7 @@
       "source_file": "/Users/rabinkarmakar/Desktop/projects/Tierloom/client/features/profile-new/components/service-offerings.tsx",
       "source_location": "L43",
       "id": "service_offerings_addtag",
-      "community": 5,
+      "community": 4,
       "norm_label": "addtag()"
     },
     {
@@ -4185,7 +4203,7 @@
       "source_file": "/Users/rabinkarmakar/Desktop/projects/Tierloom/client/features/profile-new/components/service-offerings.tsx",
       "source_location": "L103",
       "id": "service_offerings_handleadd",
-      "community": 5,
+      "community": 4,
       "norm_label": "handleadd()"
     },
     {
@@ -4194,7 +4212,7 @@
       "source_file": "/Users/rabinkarmakar/Desktop/projects/Tierloom/client/features/profile-new/components/service-offerings.tsx",
       "source_location": "L108",
       "id": "service_offerings_handleedit",
-      "community": 5,
+      "community": 4,
       "norm_label": "handleedit()"
     },
     {
@@ -4203,7 +4221,7 @@
       "source_file": "/Users/rabinkarmakar/Desktop/projects/Tierloom/client/features/profile-new/components/service-offerings.tsx",
       "source_location": "L113",
       "id": "service_offerings_handledelete",
-      "community": 5,
+      "community": 4,
       "norm_label": "handledelete()"
     },
     {
@@ -4302,7 +4320,7 @@
       "source_file": "/Users/rabinkarmakar/Desktop/projects/Tierloom/client/features/profile-new/components/top-chrome.tsx",
       "source_location": "L1",
       "id": "users_rabinkarmakar_desktop_projects_tierloom_client_features_profile_new_components_top_chrome_tsx",
-      "community": 80,
+      "community": 81,
       "norm_label": "top-chrome.tsx"
     },
     {
@@ -4581,7 +4599,7 @@
       "source_file": "/Users/rabinkarmakar/Desktop/projects/Tierloom/client/features/profile-new/components/creator-profile-gateway.tsx",
       "source_location": "L1",
       "id": "users_rabinkarmakar_desktop_projects_tierloom_client_features_profile_new_components_creator_profile_gateway_tsx",
-      "community": 4,
+      "community": 3,
       "norm_label": "creator-profile-gateway.tsx"
     },
     {
@@ -4590,7 +4608,7 @@
       "source_file": "/Users/rabinkarmakar/Desktop/projects/Tierloom/client/features/profile-new/components/creator-profile-gateway.tsx",
       "source_location": "L45",
       "id": "creator_profile_gateway_geterrormessage",
-      "community": 4,
+      "community": 3,
       "norm_label": "geterrormessage()"
     },
     {
@@ -4599,7 +4617,7 @@
       "source_file": "/Users/rabinkarmakar/Desktop/projects/Tierloom/client/features/profile-new/components/creator-profile-gateway.tsx",
       "source_location": "L62",
       "id": "creator_profile_gateway_bootstrap",
-      "community": 4,
+      "community": 3,
       "norm_label": "bootstrap()"
     },
     {
@@ -4608,7 +4626,7 @@
       "source_file": "/Users/rabinkarmakar/Desktop/projects/Tierloom/client/features/profile-new/components/creator-profile-gateway.tsx",
       "source_location": "L87",
       "id": "creator_profile_gateway_reloadprofile",
-      "community": 4,
+      "community": 3,
       "norm_label": "reloadprofile()"
     },
     {
@@ -4617,7 +4635,7 @@
       "source_file": "/Users/rabinkarmakar/Desktop/projects/Tierloom/client/features/profile-new/components/creator-profile-gateway.tsx",
       "source_location": "L92",
       "id": "creator_profile_gateway_commit",
-      "community": 4,
+      "community": 3,
       "norm_label": "commit()"
     },
     {
@@ -4626,7 +4644,7 @@
       "source_file": "/Users/rabinkarmakar/Desktop/projects/Tierloom/client/features/profile-new/components/creator-profile-gateway.tsx",
       "source_location": "L125",
       "id": "creator_profile_gateway_handleherosave",
-      "community": 4,
+      "community": 3,
       "norm_label": "handleherosave()"
     },
     {
@@ -4635,7 +4653,7 @@
       "source_file": "/Users/rabinkarmakar/Desktop/projects/Tierloom/client/features/profile-new/components/creator-profile-gateway.tsx",
       "source_location": "L134",
       "id": "creator_profile_gateway_handlecontextsave",
-      "community": 4,
+      "community": 3,
       "norm_label": "handlecontextsave()"
     },
     {
@@ -4644,7 +4662,7 @@
       "source_file": "/Users/rabinkarmakar/Desktop/projects/Tierloom/client/features/profile-new/components/creator-profile-gateway.tsx",
       "source_location": "L143",
       "id": "creator_profile_gateway_handleproofsave",
-      "community": 4,
+      "community": 3,
       "norm_label": "handleproofsave()"
     },
     {
@@ -4653,7 +4671,7 @@
       "source_file": "/Users/rabinkarmakar/Desktop/projects/Tierloom/client/features/profile-new/components/creator-profile-gateway.tsx",
       "source_location": "L179",
       "id": "creator_profile_gateway_handleportfoliosave",
-      "community": 4,
+      "community": 3,
       "norm_label": "handleportfoliosave()"
     },
     {
@@ -4662,7 +4680,7 @@
       "source_file": "/Users/rabinkarmakar/Desktop/projects/Tierloom/client/features/profile-new/components/creator-profile-gateway.tsx",
       "source_location": "L215",
       "id": "creator_profile_gateway_handlecareersave",
-      "community": 4,
+      "community": 3,
       "norm_label": "handlecareersave()"
     },
     {
@@ -4671,7 +4689,7 @@
       "source_file": "/Users/rabinkarmakar/Desktop/projects/Tierloom/client/features/profile-new/components/creator-profile-gateway.tsx",
       "source_location": "L245",
       "id": "creator_profile_gateway_handlecredentialssave",
-      "community": 4,
+      "community": 3,
       "norm_label": "handlecredentialssave()"
     },
     {
@@ -4680,7 +4698,7 @@
       "source_file": "/Users/rabinkarmakar/Desktop/projects/Tierloom/client/features/profile-new/components/campaign-track-record.tsx",
       "source_location": "L1",
       "id": "users_rabinkarmakar_desktop_projects_tierloom_client_features_profile_new_components_campaign_track_record_tsx",
-      "community": 5,
+      "community": 4,
       "norm_label": "campaign-track-record.tsx"
     },
     {
@@ -4689,7 +4707,7 @@
       "source_file": "/Users/rabinkarmakar/Desktop/projects/Tierloom/client/features/profile-new/components/campaign-track-record.tsx",
       "source_location": "L43",
       "id": "campaign_track_record_addchip",
-      "community": 5,
+      "community": 4,
       "norm_label": "addchip()"
     },
     {
@@ -4698,7 +4716,7 @@
       "source_file": "/Users/rabinkarmakar/Desktop/projects/Tierloom/client/features/profile-new/components/campaign-track-record.tsx",
       "source_location": "L113",
       "id": "campaign_track_record_handleadd",
-      "community": 5,
+      "community": 4,
       "norm_label": "handleadd()"
     },
     {
@@ -4707,7 +4725,7 @@
       "source_file": "/Users/rabinkarmakar/Desktop/projects/Tierloom/client/features/profile-new/components/campaign-track-record.tsx",
       "source_location": "L118",
       "id": "campaign_track_record_handleedit",
-      "community": 5,
+      "community": 4,
       "norm_label": "handleedit()"
     },
     {
@@ -4716,7 +4734,7 @@
       "source_file": "/Users/rabinkarmakar/Desktop/projects/Tierloom/client/features/profile-new/components/campaign-track-record.tsx",
       "source_location": "L123",
       "id": "campaign_track_record_handledelete",
-      "community": 5,
+      "community": 4,
       "norm_label": "handledelete()"
     },
     {
@@ -4815,7 +4833,7 @@
       "source_file": "/Users/rabinkarmakar/Desktop/projects/Tierloom/client/features/profile-new/components/brand-context-rail.tsx",
       "source_location": "L1",
       "id": "users_rabinkarmakar_desktop_projects_tierloom_client_features_profile_new_components_brand_context_rail_tsx",
-      "community": 1,
+      "community": 0,
       "norm_label": "brand-context-rail.tsx"
     },
     {
@@ -4824,7 +4842,7 @@
       "source_file": "/Users/rabinkarmakar/Desktop/projects/Tierloom/client/features/profile-new/components/brand-context-rail.tsx",
       "source_location": "L45",
       "id": "brand_context_rail_add",
-      "community": 1,
+      "community": 0,
       "norm_label": "add()"
     },
     {
@@ -4833,7 +4851,7 @@
       "source_file": "/Users/rabinkarmakar/Desktop/projects/Tierloom/client/features/profile-new/components/brand-context-rail.tsx",
       "source_location": "L79",
       "id": "brand_context_rail_openedit",
-      "community": 1,
+      "community": 0,
       "norm_label": "openedit()"
     },
     {
@@ -4842,7 +4860,7 @@
       "source_file": "/Users/rabinkarmakar/Desktop/projects/Tierloom/client/features/profile-new/components/brand-context-rail.tsx",
       "source_location": "L84",
       "id": "brand_context_rail_handlesave",
-      "community": 1,
+      "community": 0,
       "norm_label": "handlesave()"
     },
     {
@@ -4851,7 +4869,7 @@
       "source_file": "/Users/rabinkarmakar/Desktop/projects/Tierloom/client/features/profile-new/components/brand-context-rail.tsx",
       "source_location": "L89",
       "id": "brand_context_rail_canceledit",
-      "community": 1,
+      "community": 0,
       "norm_label": "canceledit()"
     },
     {
@@ -4860,7 +4878,7 @@
       "source_file": "/Users/rabinkarmakar/Desktop/projects/Tierloom/client/features/profile-new/api/creator-profile.api.ts",
       "source_location": "L1",
       "id": "users_rabinkarmakar_desktop_projects_tierloom_client_features_profile_new_api_creator_profile_api_ts",
-      "community": 4,
+      "community": 3,
       "norm_label": "creator-profile.api.ts"
     },
     {
@@ -4869,7 +4887,7 @@
       "source_file": "/Users/rabinkarmakar/Desktop/projects/Tierloom/client/features/profile-new/api/creator-profile.api.ts",
       "source_location": "L267",
       "id": "creator_profile_api_req",
-      "community": 4,
+      "community": 3,
       "norm_label": "req()"
     },
     {
@@ -4878,7 +4896,7 @@
       "source_file": "/Users/rabinkarmakar/Desktop/projects/Tierloom/client/features/profile-new/api/creator-profile.api.ts",
       "source_location": "L316",
       "id": "creator_profile_api_getcreatorprofile",
-      "community": 4,
+      "community": 3,
       "norm_label": "getcreatorprofile()"
     },
     {
@@ -4887,7 +4905,7 @@
       "source_file": "/Users/rabinkarmakar/Desktop/projects/Tierloom/client/features/profile-new/api/creator-profile.api.ts",
       "source_location": "L320",
       "id": "creator_profile_api_getcreatorprofilebyid",
-      "community": 4,
+      "community": 3,
       "norm_label": "getcreatorprofilebyid()"
     },
     {
@@ -4896,7 +4914,7 @@
       "source_file": "/Users/rabinkarmakar/Desktop/projects/Tierloom/client/features/profile-new/api/creator-profile.api.ts",
       "source_location": "L326",
       "id": "creator_profile_api_updatecreatorhero",
-      "community": 4,
+      "community": 3,
       "norm_label": "updatecreatorhero()"
     },
     {
@@ -4905,7 +4923,7 @@
       "source_file": "/Users/rabinkarmakar/Desktop/projects/Tierloom/client/features/profile-new/api/creator-profile.api.ts",
       "source_location": "L338",
       "id": "creator_profile_api_updatecreatorcontext",
-      "community": 4,
+      "community": 3,
       "norm_label": "updatecreatorcontext()"
     },
     {
@@ -4914,7 +4932,7 @@
       "source_file": "/Users/rabinkarmakar/Desktop/projects/Tierloom/client/features/profile-new/api/creator-profile.api.ts",
       "source_location": "L350",
       "id": "creator_profile_api_listportfolioitems",
-      "community": 4,
+      "community": 3,
       "norm_label": "listportfolioitems()"
     },
     {
@@ -4923,7 +4941,7 @@
       "source_file": "/Users/rabinkarmakar/Desktop/projects/Tierloom/client/features/profile-new/api/creator-profile.api.ts",
       "source_location": "L355",
       "id": "creator_profile_api_createportfolioitem",
-      "community": 4,
+      "community": 3,
       "norm_label": "createportfolioitem()"
     },
     {
@@ -4932,7 +4950,7 @@
       "source_file": "/Users/rabinkarmakar/Desktop/projects/Tierloom/client/features/profile-new/api/creator-profile.api.ts",
       "source_location": "L365",
       "id": "creator_profile_api_updateportfolioitem",
-      "community": 4,
+      "community": 3,
       "norm_label": "updateportfolioitem()"
     },
     {
@@ -4941,7 +4959,7 @@
       "source_file": "/Users/rabinkarmakar/Desktop/projects/Tierloom/client/features/profile-new/api/creator-profile.api.ts",
       "source_location": "L376",
       "id": "creator_profile_api_deleteportfolioitem",
-      "community": 4,
+      "community": 3,
       "norm_label": "deleteportfolioitem()"
     },
     {
@@ -4950,7 +4968,7 @@
       "source_file": "/Users/rabinkarmakar/Desktop/projects/Tierloom/client/features/profile-new/api/creator-profile.api.ts",
       "source_location": "L384",
       "id": "creator_profile_api_listcareerentries",
-      "community": 4,
+      "community": 3,
       "norm_label": "listcareerentries()"
     },
     {
@@ -4959,7 +4977,7 @@
       "source_file": "/Users/rabinkarmakar/Desktop/projects/Tierloom/client/features/profile-new/api/creator-profile.api.ts",
       "source_location": "L388",
       "id": "creator_profile_api_createcareerentry",
-      "community": 4,
+      "community": 3,
       "norm_label": "createcareerentry()"
     },
     {
@@ -4968,7 +4986,7 @@
       "source_file": "/Users/rabinkarmakar/Desktop/projects/Tierloom/client/features/profile-new/api/creator-profile.api.ts",
       "source_location": "L398",
       "id": "creator_profile_api_updatecareerentry",
-      "community": 4,
+      "community": 3,
       "norm_label": "updatecareerentry()"
     },
     {
@@ -4977,7 +4995,7 @@
       "source_file": "/Users/rabinkarmakar/Desktop/projects/Tierloom/client/features/profile-new/api/creator-profile.api.ts",
       "source_location": "L409",
       "id": "creator_profile_api_deletecareerentry",
-      "community": 4,
+      "community": 3,
       "norm_label": "deletecareerentry()"
     },
     {
@@ -4986,7 +5004,7 @@
       "source_file": "/Users/rabinkarmakar/Desktop/projects/Tierloom/client/features/profile-new/api/creator-profile.api.ts",
       "source_location": "L417",
       "id": "creator_profile_api_listeducationentries",
-      "community": 4,
+      "community": 3,
       "norm_label": "listeducationentries()"
     },
     {
@@ -4995,7 +5013,7 @@
       "source_file": "/Users/rabinkarmakar/Desktop/projects/Tierloom/client/features/profile-new/api/creator-profile.api.ts",
       "source_location": "L421",
       "id": "creator_profile_api_createeducationentry",
-      "community": 4,
+      "community": 3,
       "norm_label": "createeducationentry()"
     },
     {
@@ -5004,7 +5022,7 @@
       "source_file": "/Users/rabinkarmakar/Desktop/projects/Tierloom/client/features/profile-new/api/creator-profile.api.ts",
       "source_location": "L431",
       "id": "creator_profile_api_updateeducationentry",
-      "community": 4,
+      "community": 3,
       "norm_label": "updateeducationentry()"
     },
     {
@@ -5013,7 +5031,7 @@
       "source_file": "/Users/rabinkarmakar/Desktop/projects/Tierloom/client/features/profile-new/api/creator-profile.api.ts",
       "source_location": "L442",
       "id": "creator_profile_api_deleteeducationentry",
-      "community": 4,
+      "community": 3,
       "norm_label": "deleteeducationentry()"
     },
     {
@@ -5022,7 +5040,7 @@
       "source_file": "/Users/rabinkarmakar/Desktop/projects/Tierloom/client/features/profile-new/api/creator-profile.api.ts",
       "source_location": "L450",
       "id": "creator_profile_api_listcertifications",
-      "community": 4,
+      "community": 3,
       "norm_label": "listcertifications()"
     },
     {
@@ -5031,7 +5049,7 @@
       "source_file": "/Users/rabinkarmakar/Desktop/projects/Tierloom/client/features/profile-new/api/creator-profile.api.ts",
       "source_location": "L454",
       "id": "creator_profile_api_createcertification",
-      "community": 4,
+      "community": 3,
       "norm_label": "createcertification()"
     },
     {
@@ -5040,7 +5058,7 @@
       "source_file": "/Users/rabinkarmakar/Desktop/projects/Tierloom/client/features/profile-new/api/creator-profile.api.ts",
       "source_location": "L464",
       "id": "creator_profile_api_updatecertification",
-      "community": 4,
+      "community": 3,
       "norm_label": "updatecertification()"
     },
     {
@@ -5049,7 +5067,7 @@
       "source_file": "/Users/rabinkarmakar/Desktop/projects/Tierloom/client/features/profile-new/api/creator-profile.api.ts",
       "source_location": "L479",
       "id": "creator_profile_api_deletecertification",
-      "community": 4,
+      "community": 3,
       "norm_label": "deletecertification()"
     },
     {
@@ -5058,7 +5076,7 @@
       "source_file": "/Users/rabinkarmakar/Desktop/projects/Tierloom/client/features/profile-new/api/creator-profile.api.ts",
       "source_location": "L489",
       "id": "creator_profile_api_listsocialprofiles",
-      "community": 4,
+      "community": 3,
       "norm_label": "listsocialprofiles()"
     },
     {
@@ -5067,7 +5085,7 @@
       "source_file": "/Users/rabinkarmakar/Desktop/projects/Tierloom/client/features/profile-new/api/creator-profile.api.ts",
       "source_location": "L493",
       "id": "creator_profile_api_connectsocialprofile",
-      "community": 4,
+      "community": 3,
       "norm_label": "connectsocialprofile()"
     },
     {
@@ -5076,7 +5094,7 @@
       "source_file": "/Users/rabinkarmakar/Desktop/projects/Tierloom/client/features/profile-new/api/creator-profile.api.ts",
       "source_location": "L503",
       "id": "creator_profile_api_updatesocialprofile",
-      "community": 4,
+      "community": 3,
       "norm_label": "updatesocialprofile()"
     },
     {
@@ -5085,7 +5103,7 @@
       "source_file": "/Users/rabinkarmakar/Desktop/projects/Tierloom/client/features/profile-new/api/creator-profile.api.ts",
       "source_location": "L514",
       "id": "creator_profile_api_deletesocialprofile",
-      "community": 4,
+      "community": 3,
       "norm_label": "deletesocialprofile()"
     },
     {
@@ -5220,7 +5238,7 @@
       "source_file": "/Users/rabinkarmakar/Desktop/projects/Tierloom/client/features/profile-new/api/index.ts",
       "source_location": "L1",
       "id": "users_rabinkarmakar_desktop_projects_tierloom_client_features_profile_new_api_index_ts",
-      "community": 81,
+      "community": 82,
       "norm_label": "index.ts"
     },
     {
@@ -5868,7 +5886,7 @@
       "source_file": "/Users/rabinkarmakar/Desktop/projects/Tierloom/client/features/profile/components/brand-profile-studio-page.tsx",
       "source_location": "L1",
       "id": "users_rabinkarmakar_desktop_projects_tierloom_client_features_profile_components_brand_profile_studio_page_tsx",
-      "community": 1,
+      "community": 0,
       "norm_label": "brand-profile-studio-page.tsx"
     },
     {
@@ -5877,7 +5895,7 @@
       "source_file": "/Users/rabinkarmakar/Desktop/projects/Tierloom/client/features/profile/components/brand-profile-studio-page.tsx",
       "source_location": "L91",
       "id": "brand_profile_studio_page_formatbudget",
-      "community": 1,
+      "community": 0,
       "norm_label": "formatbudget()"
     },
     {
@@ -5886,7 +5904,7 @@
       "source_file": "/Users/rabinkarmakar/Desktop/projects/Tierloom/client/features/profile/components/brand-profile-studio-page.tsx",
       "source_location": "L105",
       "id": "brand_profile_studio_page_brandstudiostate",
-      "community": 1,
+      "community": 0,
       "norm_label": "brandstudiostate()"
     },
     {
@@ -5895,7 +5913,7 @@
       "source_file": "/Users/rabinkarmakar/Desktop/projects/Tierloom/client/features/profile/components/brand-profile-studio-page.tsx",
       "source_location": "L510",
       "id": "brand_profile_studio_page_handlesave",
-      "community": 1,
+      "community": 0,
       "norm_label": "handlesave()"
     },
     {
@@ -5904,7 +5922,7 @@
       "source_file": "/Users/rabinkarmakar/Desktop/projects/Tierloom/client/features/profile/components/agency-profile-studio-page.tsx",
       "source_location": "L1",
       "id": "users_rabinkarmakar_desktop_projects_tierloom_client_features_profile_components_agency_profile_studio_page_tsx",
-      "community": 0,
+      "community": 6,
       "norm_label": "agency-profile-studio-page.tsx"
     },
     {
@@ -5913,7 +5931,7 @@
       "source_file": "/Users/rabinkarmakar/Desktop/projects/Tierloom/client/features/profile/components/agency-profile-studio-page.tsx",
       "source_location": "L82",
       "id": "agency_profile_studio_page_agencystudiostate",
-      "community": 0,
+      "community": 6,
       "norm_label": "agencystudiostate()"
     },
     {
@@ -5922,7 +5940,7 @@
       "source_file": "/Users/rabinkarmakar/Desktop/projects/Tierloom/client/features/profile/components/agency-profile-studio-page.tsx",
       "source_location": "L465",
       "id": "agency_profile_studio_page_handlesave",
-      "community": 1,
+      "community": 0,
       "norm_label": "handlesave()"
     },
     {
@@ -5931,7 +5949,7 @@
       "source_file": "/Users/rabinkarmakar/Desktop/projects/Tierloom/client/features/profile/components/agency-profile-studio-page.tsx",
       "source_location": "L1052",
       "id": "agency_profile_studio_page_bootstrap",
-      "community": 0,
+      "community": 6,
       "norm_label": "bootstrap()"
     },
     {
@@ -5940,7 +5958,7 @@
       "source_file": "/Users/rabinkarmakar/Desktop/projects/Tierloom/client/features/profile/components/public-creator-media-kit-page.tsx",
       "source_location": "L1",
       "id": "users_rabinkarmakar_desktop_projects_tierloom_client_features_profile_components_public_creator_media_kit_page_tsx",
-      "community": 4,
+      "community": 3,
       "norm_label": "public-creator-media-kit-page.tsx"
     },
     {
@@ -5949,7 +5967,7 @@
       "source_file": "/Users/rabinkarmakar/Desktop/projects/Tierloom/client/features/profile/components/public-creator-media-kit-page.tsx",
       "source_location": "L39",
       "id": "public_creator_media_kit_page_passthroughimageloader",
-      "community": 4,
+      "community": 3,
       "norm_label": "passthroughimageloader()"
     },
     {
@@ -5958,7 +5976,7 @@
       "source_file": "/Users/rabinkarmakar/Desktop/projects/Tierloom/client/features/profile/components/public-creator-media-kit-page.tsx",
       "source_location": "L314",
       "id": "public_creator_media_kit_page_hydratefromprofilestudio",
-      "community": 4,
+      "community": 3,
       "norm_label": "hydratefromprofilestudio()"
     },
     {
@@ -5967,7 +5985,7 @@
       "source_file": "/Users/rabinkarmakar/Desktop/projects/Tierloom/client/features/profile/components/profile-studio-gateway.tsx",
       "source_location": "L1",
       "id": "users_rabinkarmakar_desktop_projects_tierloom_client_features_profile_components_profile_studio_gateway_tsx",
-      "community": 0,
+      "community": 6,
       "norm_label": "profile-studio-gateway.tsx"
     },
     {
@@ -5976,7 +5994,7 @@
       "source_file": "/Users/rabinkarmakar/Desktop/projects/Tierloom/client/features/profile/components/profile-studio-gateway.tsx",
       "source_location": "L20",
       "id": "profile_studio_gateway_profilestudioaccessstate",
-      "community": 0,
+      "community": 6,
       "norm_label": "profilestudioaccessstate()"
     },
     {
@@ -5985,7 +6003,7 @@
       "source_file": "/Users/rabinkarmakar/Desktop/projects/Tierloom/client/features/profile/components/profile-studio-gateway.tsx",
       "source_location": "L95",
       "id": "profile_studio_gateway_bootstrap",
-      "community": 0,
+      "community": 6,
       "norm_label": "bootstrap()"
     },
     {
@@ -6039,7 +6057,7 @@
       "source_file": "/Users/rabinkarmakar/Desktop/projects/Tierloom/client/features/profile/components/creator-profile-studio-page.tsx",
       "source_location": "L391",
       "id": "creator_profile_studio_page_handleprofilesave",
-      "community": 1,
+      "community": 0,
       "norm_label": "handleprofilesave()"
     },
     {
@@ -6210,7 +6228,7 @@
       "source_file": "/Users/rabinkarmakar/Desktop/projects/Tierloom/client/features/campaigns/components/campaign-details-page.tsx",
       "source_location": "L1",
       "id": "users_rabinkarmakar_desktop_projects_tierloom_client_features_campaigns_components_campaign_details_page_tsx",
-      "community": 0,
+      "community": 6,
       "norm_label": "campaign-details-page.tsx"
     },
     {
@@ -6219,7 +6237,7 @@
       "source_file": "/Users/rabinkarmakar/Desktop/projects/Tierloom/client/features/campaigns/components/campaign-details-page.tsx",
       "source_location": "L146",
       "id": "campaign_details_page_formatfollowercount",
-      "community": 0,
+      "community": 6,
       "norm_label": "formatfollowercount()"
     },
     {
@@ -6228,7 +6246,7 @@
       "source_file": "/Users/rabinkarmakar/Desktop/projects/Tierloom/client/features/campaigns/components/campaign-details-page.tsx",
       "source_location": "L162",
       "id": "campaign_details_page_summarizedeliverables",
-      "community": 0,
+      "community": 6,
       "norm_label": "summarizedeliverables()"
     },
     {
@@ -6237,7 +6255,7 @@
       "source_file": "/Users/rabinkarmakar/Desktop/projects/Tierloom/client/features/campaigns/components/campaign-details-page.tsx",
       "source_location": "L238",
       "id": "campaign_details_page_bootstrap",
-      "community": 0,
+      "community": 6,
       "norm_label": "bootstrap()"
     },
     {
@@ -6246,7 +6264,7 @@
       "source_file": "/Users/rabinkarmakar/Desktop/projects/Tierloom/client/features/campaigns/components/campaign-details-page.tsx",
       "source_location": "L451",
       "id": "campaign_details_page_cn",
-      "community": 0,
+      "community": 6,
       "norm_label": "cn()"
     },
     {
@@ -6255,7 +6273,7 @@
       "source_file": "/Users/rabinkarmakar/Desktop/projects/Tierloom/client/features/campaigns/components/campaigns-page.tsx",
       "source_location": "L1",
       "id": "users_rabinkarmakar_desktop_projects_tierloom_client_features_campaigns_components_campaigns_page_tsx",
-      "community": 0,
+      "community": 6,
       "norm_label": "campaigns-page.tsx"
     },
     {
@@ -6264,7 +6282,7 @@
       "source_file": "/Users/rabinkarmakar/Desktop/projects/Tierloom/client/features/campaigns/components/campaigns-page.tsx",
       "source_location": "L40",
       "id": "campaigns_page_getcampaignfeederrormessage",
-      "community": 0,
+      "community": 6,
       "norm_label": "getcampaignfeederrormessage()"
     },
     {
@@ -6273,7 +6291,7 @@
       "source_file": "/Users/rabinkarmakar/Desktop/projects/Tierloom/client/features/campaigns/components/campaigns-page.tsx",
       "source_location": "L59",
       "id": "campaigns_page_campaignsstatepage",
-      "community": 0,
+      "community": 6,
       "norm_label": "campaignsstatepage()"
     },
     {
@@ -6282,7 +6300,7 @@
       "source_file": "/Users/rabinkarmakar/Desktop/projects/Tierloom/client/features/campaigns/components/campaigns-page.tsx",
       "source_location": "L332",
       "id": "campaigns_page_bootstrap",
-      "community": 0,
+      "community": 6,
       "norm_label": "bootstrap()"
     },
     {
@@ -6313,12 +6331,57 @@
       "norm_label": "campaignsummarycard()"
     },
     {
+      "label": "notifications-page.tsx",
+      "file_type": "code",
+      "source_file": "/Users/rabinkarmakar/Desktop/projects/Tierloom/client/features/notifications/components/notifications-page.tsx",
+      "source_location": "L1",
+      "id": "users_rabinkarmakar_desktop_projects_tierloom_client_features_notifications_components_notifications_page_tsx",
+      "community": 6,
+      "norm_label": "notifications-page.tsx"
+    },
+    {
+      "label": "roleLabel()",
+      "file_type": "code",
+      "source_file": "/Users/rabinkarmakar/Desktop/projects/Tierloom/client/features/notifications/components/notifications-page.tsx",
+      "source_location": "L89",
+      "id": "notifications_page_rolelabel",
+      "community": 6,
+      "norm_label": "rolelabel()"
+    },
+    {
+      "label": "buildNotifications()",
+      "file_type": "code",
+      "source_file": "/Users/rabinkarmakar/Desktop/projects/Tierloom/client/features/notifications/components/notifications-page.tsx",
+      "source_location": "L95",
+      "id": "notifications_page_buildnotifications",
+      "community": 6,
+      "norm_label": "buildnotifications()"
+    },
+    {
+      "label": "NotificationsStatePage()",
+      "file_type": "code",
+      "source_file": "/Users/rabinkarmakar/Desktop/projects/Tierloom/client/features/notifications/components/notifications-page.tsx",
+      "source_location": "L199",
+      "id": "notifications_page_notificationsstatepage",
+      "community": 6,
+      "norm_label": "notificationsstatepage()"
+    },
+    {
+      "label": "bootstrap()",
+      "file_type": "code",
+      "source_file": "/Users/rabinkarmakar/Desktop/projects/Tierloom/client/features/notifications/components/notifications-page.tsx",
+      "source_location": "L322",
+      "id": "notifications_page_bootstrap",
+      "community": 6,
+      "norm_label": "bootstrap()"
+    },
+    {
       "label": "theme-provider.tsx",
       "file_type": "code",
       "source_file": "/Users/rabinkarmakar/Desktop/projects/Tierloom/client/components/theme-provider.tsx",
       "source_location": "L1",
       "id": "users_rabinkarmakar_desktop_projects_tierloom_client_components_theme_provider_tsx",
-      "community": 57,
+      "community": 58,
       "norm_label": "theme-provider.tsx"
     },
     {
@@ -6327,7 +6390,7 @@
       "source_file": "/Users/rabinkarmakar/Desktop/projects/Tierloom/client/components/theme-provider.tsx",
       "source_location": "L6",
       "id": "theme_provider_themeprovider",
-      "community": 57,
+      "community": 58,
       "norm_label": "themeprovider()"
     },
     {
@@ -6336,7 +6399,7 @@
       "source_file": "/Users/rabinkarmakar/Desktop/projects/Tierloom/client/components/app-nav.tsx",
       "source_location": "L1",
       "id": "users_rabinkarmakar_desktop_projects_tierloom_client_components_app_nav_tsx",
-      "community": 58,
+      "community": 59,
       "norm_label": "app-nav.tsx"
     },
     {
@@ -6345,7 +6408,7 @@
       "source_file": "/Users/rabinkarmakar/Desktop/projects/Tierloom/client/components/app-nav.tsx",
       "source_location": "L49",
       "id": "app_nav_isactive",
-      "community": 58,
+      "community": 59,
       "norm_label": "isactive()"
     },
     {
@@ -6354,7 +6417,7 @@
       "source_file": "/Users/rabinkarmakar/Desktop/projects/Tierloom/client/components/mode-toggle.tsx",
       "source_location": "L1",
       "id": "users_rabinkarmakar_desktop_projects_tierloom_client_components_mode_toggle_tsx",
-      "community": 82,
+      "community": 83,
       "norm_label": "mode-toggle.tsx"
     },
     {
@@ -6363,7 +6426,7 @@
       "source_file": "/Users/rabinkarmakar/Desktop/projects/Tierloom/client/components/ui/tabs.tsx",
       "source_location": "L1",
       "id": "users_rabinkarmakar_desktop_projects_tierloom_client_components_ui_tabs_tsx",
-      "community": 59,
+      "community": 60,
       "norm_label": "tabs.tsx"
     },
     {
@@ -6372,7 +6435,7 @@
       "source_file": "/Users/rabinkarmakar/Desktop/projects/Tierloom/client/components/ui/tabs.tsx",
       "source_location": "L65",
       "id": "tabs_cn",
-      "community": 59,
+      "community": 60,
       "norm_label": "cn()"
     },
     {
@@ -6408,7 +6471,7 @@
       "source_file": "/Users/rabinkarmakar/Desktop/projects/Tierloom/client/components/ui/slider.tsx",
       "source_location": "L1",
       "id": "users_rabinkarmakar_desktop_projects_tierloom_client_components_ui_slider_tsx",
-      "community": 83,
+      "community": 84,
       "norm_label": "slider.tsx"
     },
     {
@@ -6417,7 +6480,7 @@
       "source_file": "/Users/rabinkarmakar/Desktop/projects/Tierloom/client/components/ui/progress.tsx",
       "source_location": "L1",
       "id": "users_rabinkarmakar_desktop_projects_tierloom_client_components_ui_progress_tsx",
-      "community": 84,
+      "community": 85,
       "norm_label": "progress.tsx"
     },
     {
@@ -6480,7 +6543,7 @@
       "source_file": "/Users/rabinkarmakar/Desktop/projects/Tierloom/client/components/ui/dialog.tsx",
       "source_location": "L1",
       "id": "users_rabinkarmakar_desktop_projects_tierloom_client_components_ui_dialog_tsx",
-      "community": 85,
+      "community": 86,
       "norm_label": "dialog.tsx"
     },
     {
@@ -6489,7 +6552,7 @@
       "source_file": "/Users/rabinkarmakar/Desktop/projects/Tierloom/client/components/ui/badge.tsx",
       "source_location": "L1",
       "id": "users_rabinkarmakar_desktop_projects_tierloom_client_components_ui_badge_tsx",
-      "community": 60,
+      "community": 61,
       "norm_label": "badge.tsx"
     },
     {
@@ -6498,7 +6561,7 @@
       "source_file": "/Users/rabinkarmakar/Desktop/projects/Tierloom/client/components/ui/badge.tsx",
       "source_location": "L30",
       "id": "badge_badge",
-      "community": 60,
+      "community": 61,
       "norm_label": "badge()"
     },
     {
@@ -6561,7 +6624,7 @@
       "source_file": "/Users/rabinkarmakar/Desktop/projects/Tierloom/client/components/ui/button.tsx",
       "source_location": "L1",
       "id": "users_rabinkarmakar_desktop_projects_tierloom_client_components_ui_button_tsx",
-      "community": 61,
+      "community": 62,
       "norm_label": "button.tsx"
     },
     {
@@ -6570,7 +6633,7 @@
       "source_file": "/Users/rabinkarmakar/Desktop/projects/Tierloom/client/components/ui/button.tsx",
       "source_location": "L61",
       "id": "button_cn",
-      "community": 61,
+      "community": 62,
       "norm_label": "cn()"
     },
     {
@@ -6624,7 +6687,7 @@
       "source_file": "/Users/rabinkarmakar/Desktop/projects/Tierloom/client/lib/utils.ts",
       "source_location": "L1",
       "id": "users_rabinkarmakar_desktop_projects_tierloom_client_lib_utils_ts",
-      "community": 62,
+      "community": 63,
       "norm_label": "utils.ts"
     },
     {
@@ -6633,7 +6696,7 @@
       "source_file": "/Users/rabinkarmakar/Desktop/projects/Tierloom/client/lib/utils.ts",
       "source_location": "L4",
       "id": "utils_cn",
-      "community": 62,
+      "community": 63,
       "norm_label": "cn()"
     },
     {
@@ -6705,7 +6768,7 @@
       "source_file": "/Users/rabinkarmakar/Desktop/projects/Tierloom/client/lib/session.ts",
       "source_location": "L146",
       "id": "session_deletesessionsafe",
-      "community": 0,
+      "community": 6,
       "norm_label": "deletesessionsafe()"
     },
     {
@@ -6732,7 +6795,7 @@
       "source_file": "/Users/rabinkarmakar/Desktop/projects/Tierloom/client/redux/app/StoreProvider.tsx",
       "source_location": "L1",
       "id": "users_rabinkarmakar_desktop_projects_tierloom_client_redux_app_storeprovider_tsx",
-      "community": 63,
+      "community": 64,
       "norm_label": "storeprovider.tsx"
     },
     {
@@ -6741,7 +6804,7 @@
       "source_file": "/Users/rabinkarmakar/Desktop/projects/Tierloom/client/redux/app/StoreProvider.tsx",
       "source_location": "L7",
       "id": "storeprovider_storeprovider",
-      "community": 63,
+      "community": 64,
       "norm_label": "storeprovider()"
     },
     {
@@ -6750,7 +6813,7 @@
       "source_file": "/Users/rabinkarmakar/Desktop/projects/Tierloom/client/redux/app/RootReducer.ts",
       "source_location": "L1",
       "id": "users_rabinkarmakar_desktop_projects_tierloom_client_redux_app_rootreducer_ts",
-      "community": 86,
+      "community": 87,
       "norm_label": "rootreducer.ts"
     },
     {
@@ -6759,7 +6822,7 @@
       "source_file": "/Users/rabinkarmakar/Desktop/projects/Tierloom/client/redux/app/store.ts",
       "source_location": "L1",
       "id": "users_rabinkarmakar_desktop_projects_tierloom_client_redux_app_store_ts",
-      "community": 87,
+      "community": 88,
       "norm_label": "store.ts"
     },
     {
@@ -6768,7 +6831,7 @@
       "source_file": "/Users/rabinkarmakar/Desktop/projects/Tierloom/client/redux/features/discover/postsApi.ts",
       "source_location": "L1",
       "id": "users_rabinkarmakar_desktop_projects_tierloom_client_redux_features_discover_postsapi_ts",
-      "community": 88,
+      "community": 89,
       "norm_label": "postsapi.ts"
     },
     {
@@ -6777,7 +6840,7 @@
       "source_file": "/Users/rabinkarmakar/Desktop/projects/Tierloom/client/redux/features/discover/types.ts",
       "source_location": "L1",
       "id": "users_rabinkarmakar_desktop_projects_tierloom_client_redux_features_discover_types_ts",
-      "community": 89,
+      "community": 90,
       "norm_label": "types.ts"
     },
     {
@@ -6786,7 +6849,7 @@
       "source_file": "/Users/rabinkarmakar/Desktop/projects/Tierloom/client/redux/features/discover/commentsApi.ts",
       "source_location": "L1",
       "id": "users_rabinkarmakar_desktop_projects_tierloom_client_redux_features_discover_commentsapi_ts",
-      "community": 64,
+      "community": 65,
       "norm_label": "commentsapi.ts"
     },
     {
@@ -6795,7 +6858,7 @@
       "source_file": "/Users/rabinkarmakar/Desktop/projects/Tierloom/client/redux/features/discover/commentsApi.ts",
       "source_location": "L367",
       "id": "commentsapi_walkandpatch",
-      "community": 64,
+      "community": 65,
       "norm_label": "walkandpatch()"
     },
     {
@@ -6804,7 +6867,7 @@
       "source_file": "/Users/rabinkarmakar/Desktop/projects/Tierloom/client/redux/features/auth/authSlice.ts",
       "source_location": "L1",
       "id": "users_rabinkarmakar_desktop_projects_tierloom_client_redux_features_auth_authslice_ts",
-      "community": 90,
+      "community": 91,
       "norm_label": "authslice.ts"
     },
     {
@@ -6813,7 +6876,7 @@
       "source_file": "/Users/rabinkarmakar/Desktop/projects/Tierloom/client/redux/features/auth/authApi.ts",
       "source_location": "L1",
       "id": "users_rabinkarmakar_desktop_projects_tierloom_client_redux_features_auth_authapi_ts",
-      "community": 91,
+      "community": 92,
       "norm_label": "authapi.ts"
     },
     {
@@ -6822,7 +6885,7 @@
       "source_file": "/Users/rabinkarmakar/Desktop/projects/Tierloom/client/redux/features/auth/types.ts",
       "source_location": "L1",
       "id": "users_rabinkarmakar_desktop_projects_tierloom_client_redux_features_auth_types_ts",
-      "community": 92,
+      "community": 93,
       "norm_label": "types.ts"
     },
     {
@@ -6867,7 +6930,7 @@
       "source_file": "/Users/rabinkarmakar/Desktop/projects/Tierloom/client/redux/features/campaigns/campaignTypes.ts",
       "source_location": "L1",
       "id": "users_rabinkarmakar_desktop_projects_tierloom_client_redux_features_campaigns_campaigntypes_ts",
-      "community": 93,
+      "community": 94,
       "norm_label": "campaigntypes.ts"
     },
     {
@@ -6876,7 +6939,7 @@
       "source_file": "/Users/rabinkarmakar/Desktop/projects/Tierloom/client/redux/features/campaigns/campaignApi.ts",
       "source_location": "L1",
       "id": "users_rabinkarmakar_desktop_projects_tierloom_client_redux_features_campaigns_campaignapi_ts",
-      "community": 94,
+      "community": 95,
       "norm_label": "campaignapi.ts"
     },
     {
@@ -6885,7 +6948,7 @@
       "source_file": "/Users/rabinkarmakar/Desktop/projects/Tierloom/client/redux/hooks/index.ts",
       "source_location": "L1",
       "id": "users_rabinkarmakar_desktop_projects_tierloom_client_redux_hooks_index_ts",
-      "community": 95,
+      "community": 96,
       "norm_label": "index.ts"
     },
     {
@@ -6894,7 +6957,7 @@
       "source_file": "/Users/rabinkarmakar/Desktop/projects/Tierloom/client/redux/store/middleware.ts",
       "source_location": "L1",
       "id": "users_rabinkarmakar_desktop_projects_tierloom_client_redux_store_middleware_ts",
-      "community": 96,
+      "community": 97,
       "norm_label": "middleware.ts"
     },
     {
@@ -7515,6 +7578,18 @@
       "_tgt": "page_campaigndetailsroute",
       "source": "users_rabinkarmakar_desktop_projects_tierloom_client_app_authenticated_campaigns_campaign_details_campaignid_page_tsx",
       "target": "page_campaigndetailsroute",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "/Users/rabinkarmakar/Desktop/projects/Tierloom/client/app/(authenticated)/notifications/page.tsx",
+      "source_location": "L11",
+      "weight": 1.0,
+      "_src": "users_rabinkarmakar_desktop_projects_tierloom_client_app_authenticated_notifications_page_tsx",
+      "_tgt": "page_notificationsroute",
+      "source": "users_rabinkarmakar_desktop_projects_tierloom_client_app_authenticated_notifications_page_tsx",
+      "target": "page_notificationsroute",
       "confidence_score": 1.0
     },
     {
@@ -11572,6 +11647,18 @@
       "_tgt": "campaigns_page_bootstrap",
       "source": "client_session_resolvecurrentusersession",
       "target": "campaigns_page_bootstrap"
+    },
+    {
+      "relation": "calls",
+      "confidence": "INFERRED",
+      "confidence_score": 0.8,
+      "source_file": "/Users/rabinkarmakar/Desktop/projects/Tierloom/client/features/notifications/components/notifications-page.tsx",
+      "source_location": "L324",
+      "weight": 1.0,
+      "_src": "notifications_page_bootstrap",
+      "_tgt": "client_session_resolvecurrentusersession",
+      "source": "client_session_resolvecurrentusersession",
+      "target": "notifications_page_bootstrap"
     },
     {
       "relation": "calls",
@@ -20691,6 +20778,66 @@
       "_tgt": "campaign_summary_card_summarizedeliverables",
       "source": "campaign_summary_card_summarizedeliverables",
       "target": "campaign_summary_card_campaignsummarycard",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "/Users/rabinkarmakar/Desktop/projects/Tierloom/client/features/notifications/components/notifications-page.tsx",
+      "source_location": "L89",
+      "weight": 1.0,
+      "_src": "users_rabinkarmakar_desktop_projects_tierloom_client_features_notifications_components_notifications_page_tsx",
+      "_tgt": "notifications_page_rolelabel",
+      "source": "users_rabinkarmakar_desktop_projects_tierloom_client_features_notifications_components_notifications_page_tsx",
+      "target": "notifications_page_rolelabel",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "/Users/rabinkarmakar/Desktop/projects/Tierloom/client/features/notifications/components/notifications-page.tsx",
+      "source_location": "L95",
+      "weight": 1.0,
+      "_src": "users_rabinkarmakar_desktop_projects_tierloom_client_features_notifications_components_notifications_page_tsx",
+      "_tgt": "notifications_page_buildnotifications",
+      "source": "users_rabinkarmakar_desktop_projects_tierloom_client_features_notifications_components_notifications_page_tsx",
+      "target": "notifications_page_buildnotifications",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "/Users/rabinkarmakar/Desktop/projects/Tierloom/client/features/notifications/components/notifications-page.tsx",
+      "source_location": "L199",
+      "weight": 1.0,
+      "_src": "users_rabinkarmakar_desktop_projects_tierloom_client_features_notifications_components_notifications_page_tsx",
+      "_tgt": "notifications_page_notificationsstatepage",
+      "source": "users_rabinkarmakar_desktop_projects_tierloom_client_features_notifications_components_notifications_page_tsx",
+      "target": "notifications_page_notificationsstatepage",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "/Users/rabinkarmakar/Desktop/projects/Tierloom/client/features/notifications/components/notifications-page.tsx",
+      "source_location": "L322",
+      "weight": 1.0,
+      "_src": "users_rabinkarmakar_desktop_projects_tierloom_client_features_notifications_components_notifications_page_tsx",
+      "_tgt": "notifications_page_bootstrap",
+      "source": "users_rabinkarmakar_desktop_projects_tierloom_client_features_notifications_components_notifications_page_tsx",
+      "target": "notifications_page_bootstrap",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "confidence": "EXTRACTED",
+      "source_file": "/Users/rabinkarmakar/Desktop/projects/Tierloom/client/features/notifications/components/notifications-page.tsx",
+      "source_location": "L178",
+      "weight": 1.0,
+      "_src": "notifications_page_buildnotifications",
+      "_tgt": "notifications_page_rolelabel",
+      "source": "notifications_page_rolelabel",
+      "target": "notifications_page_buildnotifications",
       "confidence_score": 1.0
     },
     {
