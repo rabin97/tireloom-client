@@ -1,12 +1,12 @@
 # Graph Report - /Users/rabinkarmakar/Desktop/projects/Tierloom/client  (2026-05-01)
 
 ## Corpus Check
-- 154 files · ~197,682 words
+- 155 files · ~197,991 words
 - Verdict: corpus is large enough that graph structure adds value.
 
 ## Summary
-- 814 nodes · 1266 edges · 103 communities detected
-- Extraction: 86% EXTRACTED · 14% INFERRED · 0% AMBIGUOUS · INFERRED: 171 edges (avg confidence: 0.8)
+- 817 nodes · 1271 edges · 103 communities detected
+- Extraction: 86% EXTRACTED · 14% INFERRED · 0% AMBIGUOUS · INFERRED: 173 edges (avg confidence: 0.8)
 - Token cost: 0 input · 0 output
 
 ## Community Hubs (Navigation)
@@ -129,14 +129,14 @@
 ## Surprising Connections (you probably didn't know these)
 - `resolveCurrentUserSession()` --calls--> `bootstrap()`  [INFERRED]
   /Users/rabinkarmakar/Desktop/projects/Tierloom/client/features/auth/client-session.ts → /Users/rabinkarmakar/Desktop/projects/Tierloom/client/features/profile/components/creator-profile-studio-page.tsx
-- `getOwnedWorkspace()` --calls--> `resolveWorkspaceId()`  [INFERRED]
-  /Users/rabinkarmakar/Desktop/projects/Tierloom/client/features/auth/utils.ts → /Users/rabinkarmakar/Desktop/projects/Tierloom/client/features/workspace/components/workspace-page.tsx
 - `genId()` --calls--> `addItem()`  [INFERRED]
   /Users/rabinkarmakar/Desktop/projects/Tierloom/client/features/profile-new/utils.ts → /Users/rabinkarmakar/Desktop/projects/Tierloom/client/features/profile-new/components/portfolio-gallery.tsx
 - `NotFound()` --calls--> `CreatorMediaKitRoute()`  [INFERRED]
   /Users/rabinkarmakar/Desktop/projects/Tierloom/client/app/not-found.tsx → /Users/rabinkarmakar/Desktop/projects/Tierloom/client/app/kit/[username]/page.tsx
 - `NotFound()` --calls--> `WorkspaceRoute()`  [INFERRED]
   /Users/rabinkarmakar/Desktop/projects/Tierloom/client/app/not-found.tsx → /Users/rabinkarmakar/Desktop/projects/Tierloom/client/app/(authenticated)/workspace/[slug]/page.tsx
+- `NotFound()` --calls--> `BrandPublicProfilePage()`  [INFERRED]
+  /Users/rabinkarmakar/Desktop/projects/Tierloom/client/app/not-found.tsx → /Users/rabinkarmakar/Desktop/projects/Tierloom/client/app/(authenticated)/b/[slug]/page.tsx
 
 ## Communities
 
@@ -150,15 +150,15 @@ Nodes (26): apiFetch(), archiveConversation(), createOrGetConversation(), getMes
 
 ### Community 2 - "Community 2"
 Cohesion: 0.07
-Nodes (33): buildAgencyBrandStorageKey(), buildBrandSummary(), createStoredAgencyBrand(), createUniqueHandle(), formatList(), mergeWorkspaceBrands(), readStoredAgencyBrands(), upsertStoredAgencyBrand() (+25 more)
+Nodes (30): handleSave(), ApiError, fetchCurrentUser(), onboardAgency(), onboardBrand(), onboardCreator(), registerUser(), request() (+22 more)
 
 ### Community 3 - "Community 3"
-Cohesion: 0.11
-Nodes (42): addHiddenTag(), coerceEnumArray(), coerceEnumValue(), ensureRequired(), formatCertificationDate(), formatCompactNumber(), formatDateRange(), formatLocation() (+34 more)
+Cohesion: 0.13
+Nodes (38): addHiddenTag(), coerceEnumArray(), coerceEnumValue(), ensureRequired(), formatCertificationDate(), formatCompactNumber(), formatDateRange(), formatMonthYear() (+30 more)
 
 ### Community 4 - "Community 4"
 Cohesion: 0.09
-Nodes (37): connectSocialProfile(), createCareerEntry(), createCertification(), createEducationEntry(), createPortfolioItem(), deleteCareerEntry(), deleteCertification(), deleteEducationEntry() (+29 more)
+Nodes (38): connectSocialProfile(), createCareerEntry(), createCertification(), createEducationEntry(), createPortfolioItem(), deleteCareerEntry(), deleteCertification(), deleteEducationEntry() (+30 more)
 
 ### Community 5 - "Community 5"
 Cohesion: 0.05
@@ -173,8 +173,8 @@ Cohesion: 0.17
 Nodes (30): asArray(), asBoolean(), asNumber(), asString(), asStringArray(), buildPublicMediaUrlFromKey(), buildTimestampLabel(), createPostId() (+22 more)
 
 ### Community 8 - "Community 8"
-Cohesion: 0.12
-Nodes (20): handleSave(), ApiError, fetchCurrentUser(), onboardAgency(), onboardBrand(), onboardCreator(), registerUser(), request() (+12 more)
+Cohesion: 0.1
+Nodes (20): onboardAgencyBrand(), parseBudget(), closeDialog(), handleContinue(), handleCreateBrand(), hasDuplicateBrandName(), isValidUrl(), resetDialog() (+12 more)
 
 ### Community 9 - "Community 9"
 Cohesion: 0.16
@@ -185,44 +185,44 @@ Cohesion: 0.21
 Nodes (25): buildModes(), daysUntil(), formatApplicationWindow(), formatBudget(), formatTargetCountries(), formatUpdatedAt(), fromCampaignRecordToCreatorCampaign(), fromCampaignRecordToWorkspaceCampaign() (+17 more)
 
 ### Community 11 - "Community 11"
-Cohesion: 0.16
-Nodes (21): createBrandCampaign(), createBrandSocialLink(), deleteBrandCampaign(), deleteBrandSocialLink(), getBrandProfile(), getBrandProfileById(), listBrandCampaigns(), listBrandSocialLinks() (+13 more)
+Cohesion: 0.15
+Nodes (23): createBrandCampaign(), createBrandSocialLink(), deleteBrandCampaign(), deleteBrandSocialLink(), getBrandProfile(), getBrandProfileById(), listBrandCampaigns(), listBrandSocialLinks() (+15 more)
 
 ### Community 12 - "Community 12"
 Cohesion: 0.16
-Nodes (21): createAgencyClient(), createAgencyService(), deleteAgencyClient(), deleteAgencyService(), getAgencyProfile(), getAgencyProfileById(), listAgencyClients(), listAgencyServices() (+13 more)
+Nodes (22): createAgencyClient(), createAgencyService(), deleteAgencyClient(), deleteAgencyService(), getAgencyProfile(), getAgencyProfileById(), listAgencyClients(), listAgencyServices() (+14 more)
 
 ### Community 13 - "Community 13"
-Cohesion: 0.15
-Nodes (13): buildCampaignStorageKey(), buildWorkspaceCampaignFromForm(), clearWorkspaceCampaignDraft(), readStoredWorkspaceCampaigns(), updateWorkspaceCampaignStatus(), upsertWorkspaceCampaign(), writeStoredWorkspaceCampaigns(), bootstrap() (+5 more)
+Cohesion: 0.18
+Nodes (11): buildCampaignStorageKey(), buildWorkspaceCampaignFromForm(), clearWorkspaceCampaignDraft(), readStoredWorkspaceCampaigns(), updateWorkspaceCampaignStatus(), upsertWorkspaceCampaign(), writeStoredWorkspaceCampaigns(), buildCampaignIdentifier() (+3 more)
 
 ### Community 14 - "Community 14"
-Cohesion: 0.15
-Nodes (12): bootstrap(), buildInitialShowcaseDraft(), handleAddWorkSample(), handleShowcaseSave(), removeWorkSample(), saveShowcaseDraft(), slugifyWorkSampleTitle(), addItem() (+4 more)
-
-### Community 15 - "Community 15"
 Cohesion: 0.26
 Nodes (18): buildAboutColumns(), buildAudienceRows(), buildFallbackProofCases(), buildInitials(), buildPrinciples(), buildRateCard(), buildStatBlocks(), createFallbackCreatorMediaKit() (+10 more)
+
+### Community 15 - "Community 15"
+Cohesion: 0.15
+Nodes (12): bootstrap(), buildInitialShowcaseDraft(), handleAddWorkSample(), handleShowcaseSave(), removeWorkSample(), saveShowcaseDraft(), slugifyWorkSampleTitle(), addItem() (+4 more)
 
 ### Community 16 - "Community 16"
 Cohesion: 0.15
 Nodes (9): NotFound(), BrandPublicProfilePage(), CreatorMediaKitRoute(), formatDisplayName(), formatWorkspaceTitle(), generateMetadata(), OnboardingPage(), WorkspaceRoute() (+1 more)
 
 ### Community 17 - "Community 17"
+Cohesion: 0.27
+Nodes (14): actorName(), agencyFocus(), brandFocus(), buildAgencyConversations(), buildBrandConversations(), buildCreatorConversations(), buildInboxExperience(), contextCard() (+6 more)
+
+### Community 18 - "Community 18"
 Cohesion: 0.22
 Nodes (13): extractDomain(), formatBudget(), formatRateRange(), generateFallbackPublicBrandProfile(), generateFallbackPublicCreatorProfile(), hashString(), mapCurrentUserToPublicBrandProfile(), mapCurrentUserToPublicCreatorProfile() (+5 more)
 
-### Community 18 - "Community 18"
+### Community 19 - "Community 19"
 Cohesion: 0.19
 Nodes (10): CallbackNotice(), extractErrorMessage(), formatReason(), getPlatformPresentation(), getSyncTone(), getVerificationTone(), handleConnect(), handleDisconnect() (+2 more)
 
-### Community 19 - "Community 19"
+### Community 20 - "Community 20"
 Cohesion: 0.23
 Nodes (7): CampaignSummaryCard(), summarizeDeliverables(), buildCampaignExperience(), buildCreatorCampaignExperience(), buildOperatorCampaignExperience(), getCreatorLocation(), getPremiumFeatureLabels()
-
-### Community 20 - "Community 20"
-Cohesion: 0.31
-Nodes (7): closeDialog(), handleContinue(), handleCreateBrand(), hasDuplicateBrandName(), isValidUrl(), resetDialog(), validateStep()
 
 ### Community 21 - "Community 21"
 Cohesion: 0.2
@@ -681,11 +681,11 @@ Nodes (0):
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `resolveCurrentUserSession()` connect `Community 0` to `Community 1`, `Community 2`, `Community 4`, `Community 8`, `Community 13`, `Community 14`, `Community 23`?**
-  _High betweenness centrality (0.212) - this node is a cross-community bridge._
-- **Why does `getOwnedWorkspace()` connect `Community 8` to `Community 9`, `Community 2`?**
-  _High betweenness centrality (0.151) - this node is a cross-community bridge._
-- **Why does `buildPosts()` connect `Community 9` to `Community 8`?**
+- **Why does `resolveCurrentUserSession()` connect `Community 0` to `Community 1`, `Community 2`, `Community 4`, `Community 15`, `Community 23`?**
+  _High betweenness centrality (0.211) - this node is a cross-community bridge._
+- **Why does `getOwnedWorkspace()` connect `Community 2` to `Community 9`?**
+  _High betweenness centrality (0.150) - this node is a cross-community bridge._
+- **Why does `buildPosts()` connect `Community 9` to `Community 2`?**
   _High betweenness centrality (0.145) - this node is a cross-community bridge._
 - **Are the 16 inferred relationships involving `trimOptional()` (e.g. with `resolvePortfolioMediaUrl()` and `resolveProofMediaUrl()`) actually correct?**
   _`trimOptional()` has 16 INFERRED edges - model-reasoned connections that need verification._

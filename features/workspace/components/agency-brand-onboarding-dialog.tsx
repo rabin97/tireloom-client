@@ -26,7 +26,6 @@ import {
 } from "@/features/auth/constants";
 import { formatEnumLabel } from "@/features/auth/utils";
 import {
-  createStoredAgencyBrand,
   type AgencyBrandOnboardingInput,
   type StoredAgencyBrand,
 } from "@/features/workspace/agency-brand-store";
@@ -38,7 +37,7 @@ type AgencyBrandOnboardingDialogProps = {
   onOpenChange: (open: boolean) => void;
   workspaceSlug: string;
   existingBrands: WorkspaceBrand[];
-  onBrandCreated: (brand: StoredAgencyBrand) => void;
+  onBrandCreated: (input: AgencyBrandOnboardingInput) => Promise<StoredAgencyBrand>;
 };
 
 type BrandDraft = AgencyBrandOnboardingInput;
@@ -96,6 +95,8 @@ export function AgencyBrandOnboardingDialog({
   const [createdBrand, setCreatedBrand] = useState<StoredAgencyBrand | null>(
     null,
   );
+  const [submissionError, setSubmissionError] = useState<string | null>(null);
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   const categoryOptions = useMemo(
     () =>
@@ -120,6 +121,8 @@ export function AgencyBrandOnboardingDialog({
     setErrors({});
     setCurrentStep(0);
     setCreatedBrand(null);
+    setSubmissionError(null);
+    setIsSubmitting(false);
   }
 
   function updateDraft<K extends keyof BrandDraft>(
@@ -169,12 +172,24 @@ export function AgencyBrandOnboardingDialog({
     setCurrentStep((step) => Math.min(step + 1, stepLabels.length - 1));
   }
 
-  function handleCreateBrand() {
+  async function handleCreateBrand() {
     if (!validateStep(currentStep)) return;
 
-    const brand = createStoredAgencyBrand(draft, existingBrands);
-    onBrandCreated(brand);
-    setCreatedBrand(brand);
+    setSubmissionError(null);
+    setIsSubmitting(true);
+
+    try {
+      const brand = await onBrandCreated(draft);
+      setCreatedBrand(brand);
+    } catch (error) {
+      setSubmissionError(
+        error instanceof Error
+          ? error.message
+          : "We could not add this brand right now.",
+      );
+    } finally {
+      setIsSubmitting(false);
+    }
   }
 
   function closeDialog() {
@@ -352,6 +367,12 @@ export function AgencyBrandOnboardingDialog({
 
             {currentStep === 1 ? (
               <div className="space-y-5">
+                {submissionError ? (
+                  <div className="rounded-[1rem] border border-rose-200/80 bg-rose-50 px-4 py-3 text-sm leading-6 text-rose-700">
+                    {submissionError}
+                  </div>
+                ) : null}
+
                 <Field label="Target niches" error={errors.targetNiches}>
                   <ChipMultiSelect
                     options={categoryOptions}
@@ -421,6 +442,7 @@ export function AgencyBrandOnboardingDialog({
                     ? closeDialog()
                     : setCurrentStep((step) => Math.max(step - 1, 0))
                 }
+                disabled={isSubmitting}
               >
                 {currentStep === 0 ? "Cancel" : "Back"}
               </Button>
@@ -429,6 +451,7 @@ export function AgencyBrandOnboardingDialog({
                   type="button"
                   className="rounded-full bg-slate-950 text-white hover:bg-slate-800 dark:bg-white dark:text-slate-950"
                   onClick={handleContinue}
+                  disabled={isSubmitting}
                 >
                   Continue
                   <ArrowRight className="size-4" />
@@ -437,10 +460,11 @@ export function AgencyBrandOnboardingDialog({
                 <Button
                   type="button"
                   className="rounded-full bg-slate-950 text-white hover:bg-slate-800 dark:bg-white dark:text-slate-950"
-                  onClick={handleCreateBrand}
+                  onClick={() => void handleCreateBrand()}
+                  disabled={isSubmitting}
                 >
                   <Plus className="size-4" />
-                  Add brand
+                  {isSubmitting ? "Adding brand..." : "Add brand"}
                 </Button>
               )}
             </>

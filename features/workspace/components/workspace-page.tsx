@@ -58,11 +58,14 @@ import {
   updateWorkspaceCampaignStatus,
 } from "@/features/workspace/campaign-store";
 import {
+  createStoredAgencyBrand,
   mergeWorkspaceBrands,
   readStoredAgencyBrands,
   upsertStoredAgencyBrand,
+  type AgencyBrandOnboardingInput,
   type StoredAgencyBrand,
 } from "@/features/workspace/agency-brand-store";
+import { onboardAgencyBrand } from "@/features/workspace/agency-brand-api";
 import {
   buildWorkspaceExperience,
   type WorkspaceBrand,
@@ -997,9 +1000,11 @@ function CampaignDetailPanel({
 function WorkspaceReadyView({
   user,
   slug,
+  accessToken,
 }: {
   user: CurrentUser;
   slug: string;
+  accessToken: string;
 }) {
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -1125,7 +1130,13 @@ function WorkspaceReadyView({
     });
   }
 
-  function handleAgencyBrandCreated(brand: StoredAgencyBrand) {
+  async function handleAgencyBrandCreated(input: AgencyBrandOnboardingInput) {
+    const relation = await onboardAgencyBrand(accessToken, input);
+    const brand: StoredAgencyBrand = {
+      ...createStoredAgencyBrand(input, brands),
+      id: relation.brandProfile.id,
+      name: relation.brandProfile.companyName,
+    };
     const nextBrands = upsertStoredAgencyBrand(slug, brand);
     setManagedBrands(nextBrands);
     setSelectedBrandId(brand.id);
@@ -1137,6 +1148,8 @@ function WorkspaceReadyView({
         scroll: false,
       });
     });
+
+    return brand;
   }
 
   async function handleLaunch(campaignId: string) {
@@ -1565,5 +1578,11 @@ export function WorkspacePage({ slug }: { slug: string }) {
     );
   }
 
-  return <WorkspaceReadyView user={state.user} slug={slug} />;
+  return (
+    <WorkspaceReadyView
+      user={state.user}
+      slug={slug}
+      accessToken={state.session.accessToken}
+    />
+  );
 }
