@@ -21015,8 +21015,8 @@
       "source_file": "/Users/rabinkarmakar/Desktop/projects/Tierloom/client/features/notifications/components/notifications-page.tsx",
       "source_location": "L307",
       "weight": 1.0,
-      "_src": "notifications_page_bootstrap",
-      "_tgt": "api_listnotifications",
+      "_src": "api_listnotifications",
+      "_tgt": "notifications_page_bootstrap",
       "source": "api_listnotifications",
       "target": "notifications_page_bootstrap"
     },
@@ -21063,8 +21063,8 @@
       "source_file": "/Users/rabinkarmakar/Desktop/projects/Tierloom/client/features/notifications/components/notifications-page.tsx",
       "source_location": "L319",
       "weight": 1.0,
-      "_src": "notifications_page_bootstrap",
-      "_tgt": "ws_getnotificationsocket",
+      "_src": "ws_getnotificationsocket",
+      "_tgt": "notifications_page_bootstrap",
       "source": "ws_getnotificationsocket",
       "target": "notifications_page_bootstrap"
     },
@@ -21075,8 +21075,8 @@
       "source_file": "/Users/rabinkarmakar/Desktop/projects/Tierloom/client/features/notifications/components/notifications-page.tsx",
       "source_location": "L320",
       "weight": 1.0,
-      "_src": "notifications_page_bootstrap",
-      "_tgt": "ws_onnotification",
+      "_src": "ws_onnotification",
+      "_tgt": "notifications_page_bootstrap",
       "source": "ws_onnotification",
       "target": "notifications_page_bootstrap"
     },

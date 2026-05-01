@@ -3,7 +3,7 @@ import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
 
 const sessionCookieName = 'session';
-const guestOnlyRoutes = ['/login', '/register'] as const;
+const publicRoutes = ['/', '/login', '/register'] as const;
 const protectedRoutes = [
   '/pulse',
   '/discover',
@@ -64,14 +64,14 @@ export async function proxy(req: NextRequest) {
 
   if (
     shouldClearSession &&
-    guestOnlyRoutes.some((route) => matchesRoute(pathname, route))
+    publicRoutes.some((route) => matchesRoute(pathname, route))
   ) {
     const cleanUrl = req.nextUrl.clone();
     cleanUrl.searchParams.delete('session');
     return clearSessionCookie(NextResponse.redirect(cleanUrl));
   }
 
-  const isGuestOnlyRoute = guestOnlyRoutes.some((route) =>
+  const isPublicRoute = publicRoutes.some((route) =>
     matchesRoute(pathname, route)
   );
   const isProtectedRoute = protectedRoutes.some((route) =>
@@ -105,9 +105,9 @@ export async function proxy(req: NextRequest) {
   const role = session?.user.systemRole?.toLowerCase();
   const onboardingCompleted = session?.onboardingCompleted ?? false;
 
-  if (isAuthenticated && isGuestOnlyRoute) {
+  if (isAuthenticated && isPublicRoute) {
     const destination =
-      !onboardingCompleted && role ? `/onboarding/${role}` : '/pulse';
+      !onboardingCompleted && role ? `/onboarding/${role}` : '/discover';
     return NextResponse.redirect(new URL(destination, req.url));
   }
 
