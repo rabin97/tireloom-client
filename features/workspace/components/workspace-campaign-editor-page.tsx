@@ -35,6 +35,10 @@ import {
   upsertWorkspaceCampaign,
 } from "@/features/workspace/campaign-store";
 import {
+  mergeWorkspaceBrands,
+  readStoredAgencyBrands,
+} from "@/features/workspace/agency-brand-store";
+import {
   campaignTypeOptions,
   contentTypeOptions,
   genderOptions,
@@ -247,10 +251,30 @@ export function WorkspaceCampaignEditorPage({
     return () => { active = false; };
   }, [router, slug]);
 
-  const experience = useMemo(
-    () => (state.status === "ready" ? buildWorkspaceExperience(state.user) : null),
-    [state],
+  const managedBrands = useMemo(
+    () =>
+      state.status === "ready" && state.user.systemRole === "AGENCY"
+        ? readStoredAgencyBrands(slug)
+        : [],
+    [slug, state],
   );
+
+  const experience = useMemo(() => {
+    if (state.status !== "ready") {
+      return null;
+    }
+
+    const baseExperience = buildWorkspaceExperience(state.user);
+
+    if (state.user.systemRole !== "AGENCY") {
+      return baseExperience;
+    }
+
+    return {
+      ...baseExperience,
+      brands: mergeWorkspaceBrands(baseExperience.brands, managedBrands),
+    };
+  }, [managedBrands, state]);
 
   // Draft from localStorage (fallback when server data hasn't loaded yet)
   const localDraftCampaign = useMemo(() => {
@@ -367,6 +391,23 @@ export function WorkspaceCampaignEditorPage({
       .slice(0, 40)}`;
   }
 
+  function saveCampaignToLocalWorkspace(values: WorkspaceCampaignFormValues) {
+    const brandName =
+      experience?.brands.find((brand) => brand.id === values.brandId)?.name ??
+      "Brand";
+    const draft = buildWorkspaceCampaignFromForm(
+      values,
+      brandName,
+      buildCampaignIdentifier(values),
+      submitMode,
+      submitMode === "Live" ? "Went live just now" : "Saved just now",
+    );
+
+    upsertWorkspaceCampaign(slug, draft);
+    setIsDirtyGuardActive(false);
+    router.push(`/workspace/${slug}?brandId=${values.brandId}`);
+  }
+
   async function handleImageUpload(file?: File | null) {
     if (!file) return;
     const reader = new FileReader();
@@ -384,6 +425,16 @@ export function WorkspaceCampaignEditorPage({
     setSubmitFeedback(null);
 
     try {
+      const shouldUseLocalAgencyCampaign =
+        state.status === "ready" &&
+        state.user.systemRole === "AGENCY" &&
+        managedBrands.some((brand) => brand.id === values.brandId);
+
+      if (shouldUseLocalAgencyCampaign) {
+        saveCampaignToLocalWorkspace(values);
+        return;
+      }
+
       const payload = toCreateCampaignPayload(values);
 
       if (isEditing && campaignId) {

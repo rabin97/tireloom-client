@@ -10,12 +10,14 @@ import {
   type ReactNode,
 } from "react";
 import {
+  Building2,
   CheckCircle2,
   ChevronRight,
   CircleDollarSign,
   FileText,
   MapPin,
   Pencil,
+  Plus,
   Target,
   Users,
   X,
@@ -53,12 +55,20 @@ function resolveWorkspaceRole(user: CurrentUser): string {
 import {
   mergeWorkspaceCampaigns,
   readStoredWorkspaceCampaigns,
+  updateWorkspaceCampaignStatus,
 } from "@/features/workspace/campaign-store";
+import {
+  mergeWorkspaceBrands,
+  readStoredAgencyBrands,
+  upsertStoredAgencyBrand,
+  type StoredAgencyBrand,
+} from "@/features/workspace/agency-brand-store";
 import {
   buildWorkspaceExperience,
   type WorkspaceBrand,
   type WorkspaceCampaignRecord,
 } from "@/features/workspace/data";
+import { AgencyBrandOnboardingDialog } from "@/features/workspace/components/agency-brand-onboarding-dialog";
 import { fromCampaignRecordToWorkspaceCampaign } from "@/features/workspace/campaign-api-mappers";
 import {
   useAcceptCampaignApplicationMutation,
@@ -991,13 +1001,22 @@ function WorkspaceReadyView({
   user: CurrentUser;
   slug: string;
 }) {
+  const router = useRouter();
   const searchParams = useSearchParams();
   const experience = useMemo(() => buildWorkspaceExperience(user), [user]);
+  const isAgency = experience.canManageMultipleBrands;
   const [filter, setFilter] = useState<CampaignFilter>("ALL");
   const [sort, setSort] = useState<CampaignSort>("default");
   const [previewCampaignId, setPreviewCampaignId] = useState<string | null>(
     null,
   );
+  const [managedBrands, setManagedBrands] = useState<StoredAgencyBrand[]>(
+    () => (user.systemRole === "AGENCY" ? readStoredAgencyBrands(slug) : []),
+  );
+  const [isBrandDialogOpen, setIsBrandDialogOpen] = useState(false);
+  const [storedCampaigns, setStoredCampaigns] = useState<
+    WorkspaceCampaignRecord[]
+  >(() => readStoredWorkspaceCampaigns(slug));
   const workspaceId = useMemo(() => resolveWorkspaceId(user), [user]);
 
   const { data: serverCampaigns = [], isLoading: isCampaignsLoading } =
@@ -1020,9 +1039,17 @@ function WorkspaceReadyView({
     [serverCampaigns],
   );
 
+  const baseBrands = useMemo(
+    () =>
+      isAgency
+        ? mergeWorkspaceBrands(experience.brands, managedBrands)
+        : experience.brands,
+    [experience.brands, isAgency, managedBrands],
+  );
+
   const brands = useMemo(
-    () => buildBrandsFromCampaigns(experience.brands, mappedServerCampaigns),
-    [experience.brands, mappedServerCampaigns],
+    () => buildBrandsFromCampaigns(baseBrands, mappedServerCampaigns),
+    [baseBrands, mappedServerCampaigns],
   );
 
   const [selectedBrandId, setSelectedBrandId] = useState<string>(() => {
@@ -1033,43 +1060,21 @@ function WorkspaceReadyView({
   });
 
   const campaigns = useMemo(() => {
-    return mergeWorkspaceCampaigns(
-      mappedServerCampaigns,
-      readStoredWorkspaceCampaigns(slug),
-    );
-  }, [mappedServerCampaigns, slug]);
+    return mergeWorkspaceCampaigns(mappedServerCampaigns, storedCampaigns);
+  }, [mappedServerCampaigns, storedCampaigns]);
 
-  const isAgency = experience.canManageMultipleBrands;
   const requestedBrandId = searchParams.get("brandId");
   const activeBrandId = useMemo(() => {
-    if (
-      selectedBrandId &&
-      brands.some((brand) => brand.id === selectedBrandId) &&
-      (mappedServerCampaigns.length === 0 ||
-        mappedServerCampaigns.some(
-          (campaign) => campaign.brandId === selectedBrandId,
-        ))
-    ) {
-      return selectedBrandId;
-    }
-
-    if (
-      requestedBrandId &&
-      brands.some((brand) => brand.id === requestedBrandId) &&
-      (mappedServerCampaigns.length === 0 ||
-        mappedServerCampaigns.some(
-          (campaign) => campaign.brandId === requestedBrandId,
-        ))
-    ) {
+    if (requestedBrandId && brands.some((brand) => brand.id === requestedBrandId)) {
       return requestedBrandId;
     }
 
-    if (mappedServerCampaigns.length > 0) {
-      return mappedServerCampaigns[0].brandId;
+    if (selectedBrandId && brands.some((brand) => brand.id === selectedBrandId)) {
+      return selectedBrandId;
     }
 
     return brands[0]?.id ?? "";
-  }, [brands, mappedServerCampaigns, requestedBrandId, selectedBrandId]);
+  }, [brands, requestedBrandId, selectedBrandId]);
 
   const activeBrand =
     brands.find((brand) => brand.id === activeBrandId) ?? brands[0] ?? null;
@@ -1113,9 +1118,38 @@ function WorkspaceReadyView({
   function handleBrandChange(brandId: string) {
     setSelectedBrandId(brandId);
     setPreviewCampaignId(null);
+    startTransition(() => {
+      router.replace(`/workspace/${slug}?brandId=${brandId}`, {
+        scroll: false,
+      });
+    });
+  }
+
+  function handleAgencyBrandCreated(brand: StoredAgencyBrand) {
+    const nextBrands = upsertStoredAgencyBrand(slug, brand);
+    setManagedBrands(nextBrands);
+    setSelectedBrandId(brand.id);
+    setPreviewCampaignId(null);
+    setFilter("ALL");
+    setSort("default");
+    startTransition(() => {
+      router.replace(`/workspace/${slug}?brandId=${brand.id}`, {
+        scroll: false,
+      });
+    });
   }
 
   async function handleLaunch(campaignId: string) {
+    const storedCampaign = readStoredWorkspaceCampaigns(slug).find(
+      (campaign) => campaign.id === campaignId,
+    );
+
+    if (storedCampaign) {
+      updateWorkspaceCampaignStatus(slug, storedCampaign, "Live");
+      setStoredCampaigns(readStoredWorkspaceCampaigns(slug));
+      return;
+    }
+
     await publishCampaign(campaignId).unwrap();
   }
 
@@ -1153,10 +1187,30 @@ function WorkspaceReadyView({
 
             {/* Section 2: Brands */}
             <section className="flex-1 overflow-hidden rounded-[1.75rem] border border-slate-200/70 bg-white/84 shadow-sm backdrop-blur-xl dark:border-white/10 dark:bg-white/[0.04]">
-              <div className="px-4 pb-2 pt-4">
-                <p className="text-[0.68rem] font-semibold uppercase tracking-[0.16em] text-slate-500">
-                  Brands
-                </p>
+              <div className="flex items-center justify-between gap-3 px-4 pb-2 pt-4">
+                <div>
+                  <p className="text-[0.68rem] font-semibold uppercase tracking-[0.16em] text-slate-500">
+                    Brands
+                  </p>
+                  {isAgency ? (
+                    <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
+                      {brands.length} managed
+                    </p>
+                  ) : null}
+                </div>
+                {isAgency && canWrite ? (
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="icon"
+                    title="Add brand"
+                    aria-label="Add brand"
+                    className="rounded-full border border-slate-200/70 bg-white/80 text-slate-700 hover:bg-white dark:border-white/10 dark:bg-white/[0.05] dark:text-white"
+                    onClick={() => setIsBrandDialogOpen(true)}
+                  >
+                    <Plus className="size-4" />
+                  </Button>
+                ) : null}
               </div>
               <div className="px-3 pb-4 overflow-auto h-full [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
                 <div className="space-y-2">
@@ -1243,7 +1297,7 @@ function WorkspaceReadyView({
                 </AvatarFallback>
               </Avatar>
             </div>
-            {brands.length > 1 && (
+            {(brands.length > 1 || (isAgency && canWrite)) && (
               <div className="mt-3 overflow-x-auto">
                 <div className="flex gap-2 pb-1">
                   {brands.map((brand) => (
@@ -1260,6 +1314,16 @@ function WorkspaceReadyView({
                       {brand.name}
                     </button>
                   ))}
+                  {isAgency && canWrite ? (
+                    <button
+                      type="button"
+                      onClick={() => setIsBrandDialogOpen(true)}
+                      className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-dashed border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-50 dark:border-white/15 dark:bg-white/[0.04] dark:text-slate-200 dark:hover:bg-white/[0.08]"
+                    >
+                      <Plus className="size-3.5" />
+                      Add brand
+                    </button>
+                  ) : null}
                 </div>
               </div>
             )}
@@ -1285,6 +1349,17 @@ function WorkspaceReadyView({
               >
                 <Link href={getProductHomeHref()}>Back to Discover</Link>
               </Button>
+              {isAgency && canWrite ? (
+                <Button
+                  type="button"
+                  variant="outline"
+                  className="rounded-full border-slate-200/70 bg-white/84 text-slate-950 hover:bg-white dark:border-white/10 dark:bg-white/[0.05] dark:text-white dark:hover:bg-white/[0.1]"
+                  onClick={() => setIsBrandDialogOpen(true)}
+                >
+                  <Building2 className="size-4" />
+                  Add brand
+                </Button>
+              ) : null}
               {canWrite ? (
                 <Button
                   asChild
@@ -1330,6 +1405,15 @@ function WorkspaceReadyView({
         canWrite={canWrite}
         isLaunching={isPublishingCampaign}
       />
+      {isAgency ? (
+        <AgencyBrandOnboardingDialog
+          open={isBrandDialogOpen}
+          onOpenChange={setIsBrandDialogOpen}
+          workspaceSlug={slug}
+          existingBrands={brands}
+          onBrandCreated={handleAgencyBrandCreated}
+        />
+      ) : null}
     </main>
   );
 }
