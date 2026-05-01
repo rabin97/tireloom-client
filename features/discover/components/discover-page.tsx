@@ -69,6 +69,9 @@ import {
   useCreatePostMutation,
   useCreatePresignedUploadMutation,
   useGetDiscoverFeedQuery,
+  useRepostPostMutation,
+  useSharePostMutation,
+  useTogglePostLikeMutation,
 } from "@/redux/features/discover/postsApi";
 import type { DiscoverCommentDto } from "@/redux/features/discover/types";
 import { cn } from "@/lib/utils";
@@ -290,6 +293,10 @@ function safeText(value: unknown, fallback: string) {
   return typeof value === "string" && value.trim() ? value.trim() : fallback;
 }
 
+function isRecordValue(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null;
+}
+
 function safeStringArray(value: unknown) {
   return Array.isArray(value)
     ? value.filter((item): item is string => typeof item === "string" && Boolean(item.trim()))
@@ -303,19 +310,27 @@ function safeCount(value: unknown) {
 }
 
 function resolvePostEngagement(engagement: DiscoverPost["engagement"] | undefined) {
+  const legacy = engagement as
+    | (DiscoverPost["engagement"] & { backs?: number; echoes?: number })
+    | undefined;
+
   return {
-    backs: safeCount(engagement?.backs),
+    likes: safeCount(engagement?.likes ?? legacy?.backs),
     comments: safeCount(engagement?.comments),
-    echoes: safeCount(engagement?.echoes),
+    reposts: safeCount(engagement?.reposts ?? legacy?.echoes),
     shares: safeCount(engagement?.shares),
     signals: safeCount(engagement?.signals),
   };
 }
 
 function resolvePostViewerState(viewerState: DiscoverPost["viewerState"] | undefined) {
+  const legacy = viewerState as
+    | (DiscoverPost["viewerState"] & { backed?: boolean; echoed?: boolean })
+    | undefined;
+
   return {
-    backed: Boolean(viewerState?.backed),
-    echoed: Boolean(viewerState?.echoed),
+    liked: Boolean(viewerState?.liked ?? legacy?.backed),
+    reposted: Boolean(viewerState?.reposted ?? legacy?.echoed),
     signaled: Boolean(viewerState?.signaled),
     saved: Boolean(viewerState?.saved),
     commentsOpen: Boolean(viewerState?.commentsOpen),
@@ -371,9 +386,9 @@ function getPostScore(post: DiscoverPost) {
   const engagement = resolvePostEngagement(post.engagement);
 
   return (
-    engagement.backs +
+    engagement.likes +
     engagement.comments * 2 +
-    engagement.echoes * 2 +
+    engagement.reposts * 2 +
     engagement.shares * 3 +
     engagement.signals * 2
   );
@@ -457,7 +472,7 @@ export function DiscoverStatePage({
               },
               {
                 label: "Tierloom actions",
-                title: "Back, comment, echo, share, and proof stay native to the product.",
+                title: "Like, comment, repost, share, and proof stay native to the product.",
               },
             ].map((item) => (
               <article key={item.label} className="rounded-[1.7rem] app-deep-card p-5">
@@ -1720,9 +1735,9 @@ function DiscoverPostCard({
   currentUser,
   currentUserId,
   onToggleFollow,
-  onToggleBack,
+  onToggleLike,
   onOpenComments,
-  onToggleEcho,
+  onRepost,
   onShare,
   onAdjustCommentCount,
 }: {
@@ -1731,9 +1746,9 @@ function DiscoverPostCard({
   currentUser: CurrentUser;
   currentUserId: string | null;
   onToggleFollow: () => void;
-  onToggleBack: () => void;
+  onToggleLike: () => void;
   onOpenComments: () => void;
-  onToggleEcho: () => void;
+  onRepost: () => void;
   onShare: () => void;
   onAdjustCommentCount: (delta: number) => void;
   onToggleProof: () => void;
@@ -1750,12 +1765,40 @@ function DiscoverPostCard({
   const actorName = safeText(post.actorName, "Tierloom creator");
   const actorRoleLabel = safeText(post.actorRoleLabel, currentActorRoleLabel(role));
   const timestampLabel = safeText(post.timestampLabel, "Just now");
-  const title = safeText(post.title, "Creator post");
-  const body = safeText(post.body, "This post is still being prepared.");
   const signalActionLabel = safeText(post.signalActionLabel, "Save proof");
   const engagement = resolvePostEngagement(post.engagement);
   const viewerState = resolvePostViewerState(post.viewerState);
   const usesServerComments = post.dataSource === "server";
+  const repostOriginal = post.repost?.original ?? null;
+  const isQuoteRepost = post.repost?.kind === "QUOTE";
+  const simpleRepostOriginal = post.repost && !isQuoteRepost ? repostOriginal : null;
+  const repostLabel = post.repost
+    ? isQuoteRepost
+      ? "Quoted"
+      : "Reposted"
+    : null;
+  const title = simpleRepostOriginal
+    ? safeText(simpleRepostOriginal.title, "Original post")
+    : safeText(post.title, "Creator post");
+  const body = simpleRepostOriginal
+    ? safeText(simpleRepostOriginal.body, "")
+    : safeText(post.body, isQuoteRepost ? "" : "This post is still being prepared.");
+  const mediaPost: DiscoverPost =
+    simpleRepostOriginal?.mediaKind
+      ? {
+          ...post,
+          mediaKind: simpleRepostOriginal.mediaKind,
+          mediaTitle: safeText(simpleRepostOriginal.mediaTitle, title),
+          mediaMeta: safeText(simpleRepostOriginal.mediaMeta, ""),
+          mediaMetric: safeText(simpleRepostOriginal.mediaMetric, ""),
+          mediaUrl: simpleRepostOriginal.mediaUrl,
+          previewImageUrl: simpleRepostOriginal.previewImageUrl,
+          durationLabel: simpleRepostOriginal.durationLabel,
+          mediaAspectRatio: simpleRepostOriginal.mediaAspectRatio,
+          documentPageCount: simpleRepostOriginal.documentPageCount,
+          mediaImages: simpleRepostOriginal.mediaImages,
+        }
+      : post;
 
   const handleCommentClick = () => {
     onOpenComments();
@@ -1887,37 +1930,56 @@ function DiscoverPostCard({
         </div>
       </div>
 
+      {repostLabel ? (
+        <div className="mt-3 px-5">
+          <div className="rounded-sm border border-slate-200/70 bg-slate-50 px-3 py-2 text-xs text-slate-600 dark:border-white/10 dark:bg-white/[0.04] dark:text-slate-300">
+            <span className="font-semibold text-slate-800 dark:text-slate-100">
+              {repostLabel}
+            </span>
+            {repostOriginal ? (
+              <span>
+                {" "}
+                {repostOriginal.actorName ? `${repostOriginal.actorName}'s ` : ""}
+                {repostOriginal.type === "campaign" ? "campaign" : "post"}
+              </span>
+            ) : null}
+          </div>
+        </div>
+      ) : null}
+
       <div className="mt-3 px-5">
         <h3 className="text-[1rem] font-semibold leading-6 text-slate-950 dark:text-white">
           {title}
         </h3>
-        <div className="mt-1.5 text-[0.9rem] leading-6 text-slate-700 dark:text-slate-200">
-          <p ref={bodyRef} className={cn(!bodyExpanded && "line-clamp-2")}>
-            {body}
-          </p>
-          {!bodyExpanded && bodyHasOverflow ? (
-            <button
-              type="button"
-              onClick={() => setBodyExpanded(true)}
-              className="mt-0.5 cursor-pointer text-[0.82rem] font-medium text-slate-500 hover:text-slate-950 dark:text-slate-400 dark:hover:text-white"
-            >
-              ...more
-            </button>
-          ) : null}
-        </div>
+        {body ? (
+          <div className="mt-1.5 text-[0.9rem] leading-6 text-slate-700 dark:text-slate-200">
+            <p ref={bodyRef} className={cn(!bodyExpanded && "line-clamp-2")}>
+              {body}
+            </p>
+            {!bodyExpanded && bodyHasOverflow ? (
+              <button
+                type="button"
+                onClick={() => setBodyExpanded(true)}
+                className="mt-0.5 cursor-pointer text-[0.82rem] font-medium text-slate-500 hover:text-slate-950 dark:text-slate-400 dark:hover:text-white"
+              >
+                ...more
+              </button>
+            ) : null}
+          </div>
+        ) : null}
       </div>
 
-      {post.mediaKind === "video" ||
-      post.mediaKind === "document" ||
-      post.mediaKind === "photo" ? (
+      {mediaPost.mediaKind === "video" ||
+      mediaPost.mediaKind === "document" ||
+      mediaPost.mediaKind === "photo" ? (
         <div className="mt-3 px-5">
-          <PostMediaSurface post={post} />
+          <PostMediaSurface post={mediaPost} />
         </div>
       ) : null}
 
       <div className="mt-3 flex flex-wrap items-center gap-1.5 px-5">
           <span className={cn("max-w-full whitespace-normal break-words rounded-full border px-2.5 py-0.5 text-[0.7rem] font-medium", tone.badge)}>
-            {mediaKindLabel}
+            {simpleRepostOriginal?.formatLabel ?? mediaKindLabel}
           </span>
         {nicheTag ? (
           <span className={cn("max-w-full whitespace-normal break-words rounded-full border px-2.5 py-0.5 text-[0.7rem] font-medium", tone.soft)}>
@@ -1942,7 +2004,7 @@ function DiscoverPostCard({
           <span className="inline-flex size-4 items-center justify-center rounded-full bg-sky-500 text-white">
             <ThumbsUp className="size-2.5" />
           </span>
-          <span>{formatCount(engagement.backs)}</span>
+          <span>{formatCount(engagement.likes)}</span>
         </div>
         <div className="flex flex-wrap items-center gap-3">
           {engagement.comments ? (
@@ -1954,8 +2016,8 @@ function DiscoverPostCard({
               {formatCount(engagement.comments)} comments
             </button>
           ) : null}
-          {engagement.echoes ? (
-            <span>{formatCount(engagement.echoes)} reposts</span>
+          {engagement.reposts ? (
+            <span>{formatCount(engagement.reposts)} reposts</span>
           ) : null}
         </div>
       </div>
@@ -1963,10 +2025,10 @@ function DiscoverPostCard({
       <div className="mt-1 grid grid-cols-4 gap-0.5 border-t border-slate-200/70 px-1 py-0.5 dark:border-white/10">
         <FeedActionButton
           label="Like"
-          icon={<ThumbsUp className={cn("size-4", viewerState.backed && "fill-current")} />}
-          active={viewerState.backed}
+          icon={<ThumbsUp className={cn("size-4", viewerState.liked && "fill-current")} />}
+          active={viewerState.liked}
           activeColor="text-sky-600 dark:text-sky-400"
-          onClick={onToggleBack}
+          onClick={onToggleLike}
         />
         <FeedActionButton
           label="Comment"
@@ -1976,9 +2038,9 @@ function DiscoverPostCard({
         <FeedActionButton
           label="Repost"
           icon={<Repeat2 className="size-4" />}
-          active={viewerState.echoed}
+          active={viewerState.reposted}
           activeColor="text-emerald-600 dark:text-emerald-400"
-          onClick={onToggleEcho}
+          onClick={onRepost}
         />
         <FeedActionButton
           label="Send"
@@ -2047,7 +2109,7 @@ function InsightRail({
                     <div className="mt-1.5 flex items-center gap-3 text-[0.68rem] text-slate-400 dark:text-slate-500">
                       <span className="flex items-center gap-1">
                         <Heart className="size-2.5" />
-                        {formatCount(engagement.backs)}
+                        {formatCount(engagement.likes)}
                       </span>
                       <span className="flex items-center gap-1">
                         <MessageSquareMore className="size-2.5" />
@@ -2163,6 +2225,9 @@ function DiscoverReadyPage({
   });
   const [createPost] = useCreatePostMutation();
   const [createPresignedUpload] = useCreatePresignedUploadMutation();
+  const [togglePostLike] = useTogglePostLikeMutation();
+  const [sharePost] = useSharePostMutation();
+  const [repostPost] = useRepostPostMutation();
   const loadMoreRef = useRef<HTMLDivElement | null>(null);
   const remotePosts = useMemo(
     () => (feedData?.posts ?? []).map(withDiscoverPostDefaults),
@@ -2283,6 +2348,159 @@ function DiscoverReadyPage({
         updater(withDiscoverPostDefaults(current[postId] ?? basePost)),
       ),
     }));
+  }
+
+  async function handleTogglePostLike(post: DiscoverPost) {
+    const previousEngagement = resolvePostEngagement(post.engagement);
+    const previousViewerState = resolvePostViewerState(post.viewerState);
+    const nextLiked = !previousViewerState.liked;
+
+    updatePost(post.id, (current) => ({
+      ...current,
+      engagement: {
+        ...current.engagement,
+        likes: Math.max(0, previousEngagement.likes + (nextLiked ? 1 : -1)),
+      },
+      viewerState: {
+        ...current.viewerState,
+        liked: nextLiked,
+      },
+    }));
+
+    if (post.dataSource !== "server") {
+      return;
+    }
+
+    try {
+      const result = await togglePostLike(post.id).unwrap();
+      updatePost(post.id, (current) => ({
+        ...current,
+        engagement: {
+          ...current.engagement,
+          likes: safeCount(result.count),
+        },
+        viewerState: {
+          ...current.viewerState,
+          liked: result.active,
+        },
+      }));
+    } catch {
+      updatePost(post.id, (current) => ({
+        ...current,
+        engagement: {
+          ...current.engagement,
+          likes: previousEngagement.likes,
+        },
+        viewerState: {
+          ...current.viewerState,
+          liked: previousViewerState.liked,
+        },
+      }));
+    }
+  }
+
+  async function handleSharePost(post: DiscoverPost) {
+    const previousEngagement = resolvePostEngagement(post.engagement);
+
+    updatePost(post.id, (current) => ({
+      ...current,
+      engagement: {
+        ...current.engagement,
+        shares: previousEngagement.shares + 1,
+      },
+    }));
+
+    if (post.dataSource !== "server") {
+      return;
+    }
+
+    try {
+      const result = await sharePost(post.id).unwrap();
+      updatePost(post.id, (current) => ({
+        ...current,
+        engagement: {
+          ...current.engagement,
+          shares: safeCount(result.shareCount),
+        },
+      }));
+    } catch {
+      updatePost(post.id, (current) => ({
+        ...current,
+        engagement: {
+          ...current.engagement,
+          shares: previousEngagement.shares,
+        },
+      }));
+    }
+  }
+
+  async function handleRepostPost(post: DiscoverPost) {
+    const previousEngagement = resolvePostEngagement(post.engagement);
+    const previousViewerState = resolvePostViewerState(post.viewerState);
+
+    if (previousViewerState.reposted) {
+      return;
+    }
+
+    updatePost(post.id, (current) => ({
+      ...current,
+      engagement: {
+        ...current.engagement,
+        reposts: previousEngagement.reposts + 1,
+      },
+      viewerState: {
+        ...current.viewerState,
+        reposted: true,
+      },
+    }));
+
+    if (post.dataSource !== "server") {
+      return;
+    }
+
+    try {
+      const result = await repostPost({ postId: post.id, kind: "SIMPLE" }).unwrap();
+      const serverCount = isRecordValue(result) ? safeCount(result.repostCount) : 0;
+
+      if (serverCount) {
+        updatePost(post.id, (current) => ({
+          ...current,
+          engagement: {
+            ...current.engagement,
+            reposts: serverCount,
+          },
+        }));
+      }
+
+      if (
+        isRecordValue(result) &&
+        result.id !== post.id &&
+        (typeof result.title === "string" || typeof result.actorName === "string")
+      ) {
+        const normalized = normalizeServerPost(result, 0);
+
+        if (normalized) {
+          const nextPost = withDiscoverPostDefaults(normalized);
+          setLocalPosts((current) =>
+            current.some((item) => item.id === nextPost.id)
+              ? current
+              : [nextPost, ...current],
+          );
+        }
+      }
+    } catch {
+      updatePost(post.id, (current) => ({
+        ...current,
+        engagement: {
+          ...current.engagement,
+          reposts: previousEngagement.reposts,
+        },
+        viewerState: {
+          ...current.viewerState,
+          reposted: previousViewerState.reposted,
+        },
+      }));
+    }
   }
 
   function toggleFollow(actorHandle: string) {
@@ -2465,13 +2683,13 @@ function DiscoverReadyPage({
       highlights: [],
       tags: [],
       signalActionLabel: "Signal",
-      engagement: { backs: 0, comments: 0, echoes: 0, shares: 0, signals: 0 },
+      engagement: { likes: 0, comments: 0, reposts: 0, shares: 0, signals: 0 },
       comments: [],
       commentDraft: "",
       modes: ["ALL", ...serverModes] as DiscoverPost["modes"],
       viewerState: {
-        backed: false,
-        echoed: false,
+        liked: false,
+        reposted: false,
         signaled: false,
         saved: false,
         commentsOpen: false,
@@ -2596,23 +2814,7 @@ function DiscoverReadyPage({
                       currentUser={user}
                       currentUserId={user.id}
                       onToggleFollow={() => toggleFollow(post.actorHandle)}
-                      onToggleBack={() =>
-                        updatePost(post.id, (current) => {
-                          const nextBacked = !current.viewerState.backed;
-
-                          return {
-                            ...current,
-                            engagement: {
-                              ...current.engagement,
-                              backs: current.engagement.backs + (nextBacked ? 1 : -1),
-                            },
-                            viewerState: {
-                              ...current.viewerState,
-                              backed: nextBacked,
-                            },
-                          };
-                        })
-                      }
+                      onToggleLike={() => void handleTogglePostLike(post)}
                       onOpenComments={() =>
                         updatePost(post.id, (current) =>
                           current.viewerState.commentsOpen
@@ -2626,32 +2828,8 @@ function DiscoverReadyPage({
                               },
                         )
                       }
-                      onToggleEcho={() =>
-                        updatePost(post.id, (current) => {
-                          const nextEchoed = !current.viewerState.echoed;
-
-                          return {
-                            ...current,
-                            engagement: {
-                              ...current.engagement,
-                              echoes: current.engagement.echoes + (nextEchoed ? 1 : -1),
-                            },
-                            viewerState: {
-                              ...current.viewerState,
-                              echoed: nextEchoed,
-                            },
-                          };
-                        })
-                      }
-                      onShare={() =>
-                        updatePost(post.id, (current) => ({
-                          ...current,
-                          engagement: {
-                            ...current.engagement,
-                            shares: current.engagement.shares + 1,
-                          },
-                        }))
-                      }
+                      onRepost={() => void handleRepostPost(post)}
+                      onShare={() => void handleSharePost(post)}
                       onAdjustCommentCount={(delta) =>
                         updatePost(post.id, (current) => ({
                           ...current,

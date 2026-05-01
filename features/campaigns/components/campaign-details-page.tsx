@@ -6,8 +6,11 @@ import {
   CheckCircle2,
   CircleDollarSign,
   Clock3,
+  Heart,
   MapPin,
   Package2,
+  Repeat2,
+  Send,
   ShieldCheck,
   Target,
   Users,
@@ -30,6 +33,9 @@ import { fromCampaignRecordToCreatorCampaign } from "@/features/campaigns/campai
 import {
   useApplyToCampaignMutation,
   useGetCampaignQuery,
+  useRepostCampaignMutation,
+  useShareCampaignMutation,
+  useToggleCampaignLikeMutation,
 } from "@/redux/features/campaigns/campaignApi";
 import { cn } from "@/lib/utils";
 
@@ -39,6 +45,16 @@ type CampaignDetailsState =
   | { status: "unauthenticated" }
   | { status: "error"; message: string }
   | { status: "ready"; session: AuthSession; user: CurrentUser };
+
+type CampaignEngagementOverride = Pick<CreatorCampaign, "engagement" | "viewerState">;
+
+function resolveCampaignEngagement(campaign: CreatorCampaign) {
+  return campaign.engagement ?? { likes: 0, shares: 0, reposts: 0 };
+}
+
+function resolveCampaignViewerState(campaign: CreatorCampaign) {
+  return campaign.viewerState ?? { liked: false, reposted: false };
+}
 
 const toneClasses = {
   cyan: {
@@ -140,6 +156,34 @@ function formatAgeRange(min: number, max: number) {
   return `${min}-${max} years`;
 }
 
+function CampaignEngagementButton({
+  label,
+  active = false,
+  icon,
+  onClick,
+}: {
+  label: string;
+  active?: boolean;
+  icon: ReactNode;
+  onClick: () => void;
+}) {
+  return (
+    <Button
+      type="button"
+      variant="ghost"
+      className={cn(
+        "h-10 flex-1 rounded-full border border-slate-200/70 bg-white/84 text-xs font-semibold text-slate-700 hover:bg-white hover:text-slate-950 dark:border-white/10 dark:bg-white/[0.05] dark:text-slate-200 dark:hover:bg-white/[0.1] dark:hover:text-white",
+        active &&
+          "border-sky-200 bg-sky-50 text-sky-700 dark:border-sky-300/20 dark:bg-sky-400/12 dark:text-sky-100",
+      )}
+      onClick={onClick}
+    >
+      {icon}
+      {label}
+    </Button>
+  );
+}
+
 function formatFollowerCount(value?: number) {
   if (!value) {
     return "Not required";
@@ -226,8 +270,13 @@ export function CampaignDetailsPage({ campaignId }: { campaignId: string }) {
   });
   const [isInterested, setIsInterested] = useState(false);
   const [interestError, setInterestError] = useState<string | null>(null);
+  const [campaignOverride, setCampaignOverride] =
+    useState<CampaignEngagementOverride | null>(null);
   const [applyToCampaign, { isLoading: isSendingInterest }] =
     useApplyToCampaignMutation();
+  const [toggleCampaignLike] = useToggleCampaignLikeMutation();
+  const [shareCampaign] = useShareCampaignMutation();
+  const [repostCampaign] = useRepostCampaignMutation();
   const {
     data: serverCampaign,
     isLoading: isCampaignLoading,
@@ -410,10 +459,130 @@ export function CampaignDetailsPage({ campaignId }: { campaignId: string }) {
     );
   }
 
-  const campaign = fromCampaignRecordToCreatorCampaign(serverCampaign);
+  const campaign = {
+    ...fromCampaignRecordToCreatorCampaign(serverCampaign),
+    ...(campaignOverride ?? {}),
+  };
   const tone = toneClasses[campaign.tone];
   const premiumFeatureLabels = getPremiumFeatureLabels(campaign);
   const deliverables = summarizeDeliverables(campaign);
+  const engagement = resolveCampaignEngagement(campaign);
+  const viewerState = resolveCampaignViewerState(campaign);
+
+  function updateCampaignEngagement(updater: (current: CreatorCampaign) => CampaignEngagementOverride) {
+    setCampaignOverride((current) =>
+      updater({
+        ...campaign,
+        ...(current ?? {}),
+      }),
+    );
+  }
+
+  async function handleToggleCampaignLike() {
+    const previousEngagement = engagement;
+    const previousViewerState = viewerState;
+    const nextLiked = !viewerState.liked;
+
+    updateCampaignEngagement((current) => ({
+      engagement: {
+        ...resolveCampaignEngagement(current),
+        likes: Math.max(0, previousEngagement.likes + (nextLiked ? 1 : -1)),
+      },
+      viewerState: {
+        ...resolveCampaignViewerState(current),
+        liked: nextLiked,
+      },
+    }));
+
+    try {
+      const result = await toggleCampaignLike(campaignId).unwrap();
+      updateCampaignEngagement((current) => ({
+        engagement: {
+          ...resolveCampaignEngagement(current),
+          likes: result.count,
+        },
+        viewerState: {
+          ...resolveCampaignViewerState(current),
+          liked: result.active,
+        },
+      }));
+    } catch {
+      setCampaignOverride({
+        engagement: previousEngagement,
+        viewerState: previousViewerState,
+      });
+    }
+  }
+
+  async function handleShareCampaign() {
+    const previousEngagement = engagement;
+    const previousViewerState = viewerState;
+
+    updateCampaignEngagement((current) => ({
+      engagement: {
+        ...resolveCampaignEngagement(current),
+        shares: previousEngagement.shares + 1,
+      },
+      viewerState: resolveCampaignViewerState(current),
+    }));
+
+    try {
+      const result = await shareCampaign(campaignId).unwrap();
+      updateCampaignEngagement((current) => ({
+        engagement: {
+          ...resolveCampaignEngagement(current),
+          shares: result.shareCount,
+        },
+        viewerState: resolveCampaignViewerState(current),
+      }));
+    } catch {
+      setCampaignOverride({
+        engagement: previousEngagement,
+        viewerState: previousViewerState,
+      });
+    }
+  }
+
+  async function handleRepostCampaign() {
+    const previousEngagement = engagement;
+    const previousViewerState = viewerState;
+
+    if (viewerState.reposted) {
+      return;
+    }
+
+    updateCampaignEngagement((current) => ({
+      engagement: {
+        ...resolveCampaignEngagement(current),
+        reposts: previousEngagement.reposts + 1,
+      },
+      viewerState: {
+        ...resolveCampaignViewerState(current),
+        reposted: true,
+      },
+    }));
+
+    try {
+      const result = await repostCampaign(campaignId).unwrap();
+      const repostCount =
+        typeof result.repostCount === "number" ? result.repostCount : undefined;
+
+      if (repostCount !== undefined) {
+        updateCampaignEngagement((current) => ({
+          engagement: {
+            ...resolveCampaignEngagement(current),
+            reposts: repostCount,
+          },
+          viewerState: resolveCampaignViewerState(current),
+        }));
+      }
+    } catch {
+      setCampaignOverride({
+        engagement: previousEngagement,
+        viewerState: previousViewerState,
+      });
+    }
+  }
 
   async function handleSendInterest() {
     setInterestError(null);
@@ -748,6 +917,21 @@ export function CampaignDetailsPage({ campaignId }: { campaignId: string }) {
                     label: "Timing",
                     value: campaign.applicationWindow,
                   },
+                  {
+                    icon: Heart,
+                    label: "Likes",
+                    value: String(engagement.likes),
+                  },
+                  {
+                    icon: Repeat2,
+                    label: "Reposts",
+                    value: String(engagement.reposts),
+                  },
+                  {
+                    icon: Send,
+                    label: "Shares",
+                    value: String(engagement.shares),
+                  },
                 ].map(({ icon: Icon, label, value }) => (
                   <div
                     key={label}
@@ -762,6 +946,26 @@ export function CampaignDetailsPage({ campaignId }: { campaignId: string }) {
                     </span>
                   </div>
                 ))}
+              </div>
+
+              <div className="flex flex-wrap gap-2">
+                <CampaignEngagementButton
+                  label="Like"
+                  active={viewerState.liked}
+                  icon={<Heart className={cn("size-4", viewerState.liked && "fill-current")} />}
+                  onClick={() => void handleToggleCampaignLike()}
+                />
+                <CampaignEngagementButton
+                  label="Repost"
+                  active={viewerState.reposted}
+                  icon={<Repeat2 className="size-4" />}
+                  onClick={() => void handleRepostCampaign()}
+                />
+                <CampaignEngagementButton
+                  label="Share"
+                  icon={<Send className="size-4" />}
+                  onClick={() => void handleShareCampaign()}
+                />
               </div>
 
               <div className="rounded-xl border border-slate-200/70 bg-slate-100/90 p-3 dark:border-white/10 dark:bg-slate-950/30">

@@ -78,7 +78,30 @@ export function fromCampaignRecordToCreatorCampaign(
     applicationWindow: formatApplicationWindow(campaign.applicationDeadline),
     modes: buildModes(campaign),
     tone,
+    engagement: {
+      likes: safeCount(campaign.likeCount),
+      shares: safeCount(campaign.shareCount),
+      reposts: safeCount(campaign.repostCount),
+    },
+    viewerState: {
+      liked: Boolean(
+        campaign.viewerState?.liked ??
+          campaign.viewerHasLiked ??
+          campaign.liked,
+      ),
+      reposted: Boolean(
+        campaign.viewerState?.reposted ??
+          campaign.viewerHasReposted ??
+          campaign.reposted,
+      ),
+    },
   };
+}
+
+function safeCount(value: unknown) {
+  return typeof value === "number" && Number.isFinite(value)
+    ? Math.max(0, Math.trunc(value))
+    : 0;
 }
 
 function buildModes(campaign: CampaignRecord): CreatorCampaign["modes"] {

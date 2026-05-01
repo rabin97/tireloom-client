@@ -3,7 +3,7 @@ import type { DiscoverFeedPage } from '@/features/discover/feed';
 import { parseDiscoverFeedPayload } from '@/features/discover/feed';
 import { baseQueryWithReauth } from '@/redux/store/api';
 
-type Envelope<T> = { data: T };
+type Envelope<T> = { data?: T };
 type DiscoverFeedTag = 'DiscoverFeed';
 
 const DISCOVER_FEED_TAG: DiscoverFeedTag = 'DiscoverFeed';
@@ -42,6 +42,25 @@ export type CreatePresignedUploadInput = {
   mediaKind?: string;
 };
 
+export type TogglePostEngagementPayload = {
+  id?: string;
+  active: boolean;
+  count: number;
+};
+
+export type SharePostPayload = {
+  id: string;
+  shareCount: number;
+};
+
+export type RepostKind = 'SIMPLE' | 'QUOTE';
+
+export type RepostPostInput = {
+  postId: string;
+  kind?: RepostKind;
+  body?: string;
+};
+
 export type PresignedUploadResponse = {
   uploadUrl: string;
   publicUrl: string;
@@ -52,6 +71,14 @@ export type PresignedUploadResponse = {
   maxBytes: number;
   contentType: string;
 };
+
+function unwrapEnvelope<T>(res: Envelope<T> | T): T {
+  if (res && typeof res === 'object' && 'data' in res && res.data !== undefined) {
+    return res.data;
+  }
+
+  return res as T;
+}
 
 export const DiscoverPostsApi = createApi({
   reducerPath: 'discoverPostsApi',
@@ -103,7 +130,8 @@ export const DiscoverPostsApi = createApi({
         method: 'POST',
         body,
       }),
-      transformResponse: (res: Envelope<PresignedUploadResponse>) => res.data,
+      transformResponse: (res: Envelope<PresignedUploadResponse> | PresignedUploadResponse) =>
+        unwrapEnvelope(res),
     }),
     createPost: builder.mutation<DiscoverPostServerDto, CreateDiscoverPostInput>({
       query: (body) => ({
@@ -111,7 +139,38 @@ export const DiscoverPostsApi = createApi({
         method: 'POST',
         body,
       }),
-      transformResponse: (res: Envelope<DiscoverPostServerDto>) => res.data,
+      transformResponse: (res: Envelope<DiscoverPostServerDto> | DiscoverPostServerDto) =>
+        unwrapEnvelope(res),
+      invalidatesTags: [DISCOVER_FEED_TAG],
+    }),
+    togglePostLike: builder.mutation<TogglePostEngagementPayload, string>({
+      query: (postId) => ({
+        url: `/discovery/posts/${postId}/like`,
+        method: 'POST',
+      }),
+      transformResponse: (
+        res: Envelope<TogglePostEngagementPayload> | TogglePostEngagementPayload,
+      ) => unwrapEnvelope(res),
+    }),
+    sharePost: builder.mutation<SharePostPayload, string>({
+      query: (postId) => ({
+        url: `/discovery/posts/${postId}/share`,
+        method: 'POST',
+      }),
+      transformResponse: (res: Envelope<SharePostPayload> | SharePostPayload) =>
+        unwrapEnvelope(res),
+    }),
+    repostPost: builder.mutation<DiscoverPostServerDto, RepostPostInput>({
+      query: ({ postId, kind = 'SIMPLE', body }) => ({
+        url: `/discovery/posts/${postId}/repost`,
+        method: 'POST',
+        body: {
+          kind,
+          ...(body?.trim() ? { body: body.trim() } : {}),
+        },
+      }),
+      transformResponse: (res: Envelope<DiscoverPostServerDto> | DiscoverPostServerDto) =>
+        unwrapEnvelope(res),
       invalidatesTags: [DISCOVER_FEED_TAG],
     }),
   }),
@@ -121,4 +180,7 @@ export const {
   useGetDiscoverFeedQuery,
   useCreatePostMutation,
   useCreatePresignedUploadMutation,
+  useTogglePostLikeMutation,
+  useSharePostMutation,
+  useRepostPostMutation,
 } = DiscoverPostsApi;

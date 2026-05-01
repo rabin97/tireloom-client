@@ -11,6 +11,27 @@ import type {
 
 type Envelope<T> = { data?: T; success?: boolean; message?: string };
 
+export type CampaignEngagementTogglePayload = {
+  id?: string;
+  active: boolean;
+  count: number;
+};
+
+export type CampaignSharePayload = {
+  id: string;
+  shareCount: number;
+};
+
+export type CampaignRepostPayload = Record<string, unknown>;
+
+function unwrapEnvelope<T>(res: Envelope<T> | T): T {
+  if (res && typeof res === "object" && "data" in res && res.data !== undefined) {
+    return res.data;
+  }
+
+  return res as T;
+}
+
 export const CampaignApi = createApi({
   reducerPath: "campaignApi",
   baseQuery: baseQueryWithReauth,
@@ -136,6 +157,44 @@ export const CampaignApi = createApi({
       ],
     }),
 
+    toggleCampaignLike: builder.mutation<CampaignEngagementTogglePayload, string>({
+      query: (id) => ({
+        url: `/campaigns/${id}/like`,
+        method: "POST",
+      }),
+      transformResponse: (
+        res:
+          | Envelope<CampaignEngagementTogglePayload>
+          | CampaignEngagementTogglePayload,
+      ) => unwrapEnvelope(res),
+      invalidatesTags: (_result, _err, id) => [{ type: "Campaign", id }],
+    }),
+
+    shareCampaign: builder.mutation<CampaignSharePayload, string>({
+      query: (id) => ({
+        url: `/campaigns/${id}/share`,
+        method: "POST",
+      }),
+      transformResponse: (
+        res: Envelope<CampaignSharePayload> | CampaignSharePayload,
+      ) => unwrapEnvelope(res),
+      invalidatesTags: (_result, _err, id) => [{ type: "Campaign", id }],
+    }),
+
+    repostCampaign: builder.mutation<CampaignRepostPayload, string>({
+      query: (id) => ({
+        url: `/campaigns/${id}/repost`,
+        method: "POST",
+      }),
+      transformResponse: (
+        res: Envelope<CampaignRepostPayload> | CampaignRepostPayload,
+      ) => unwrapEnvelope(res),
+      invalidatesTags: (_result, _err, id) => [
+        { type: "Campaign", id },
+        "WorkspaceCampaigns",
+      ],
+    }),
+
     applyToCampaign: builder.mutation<
       CampaignApplicationRecord,
       { campaignId: string; body?: Record<string, unknown> }
@@ -234,6 +293,9 @@ export const {
   useUpdateCampaignMutation,
   usePublishCampaignMutation,
   useArchiveCampaignMutation,
+  useToggleCampaignLikeMutation,
+  useShareCampaignMutation,
+  useRepostCampaignMutation,
   useApplyToCampaignMutation,
   useListCampaignApplicationsQuery,
   useAcceptCampaignApplicationMutation,

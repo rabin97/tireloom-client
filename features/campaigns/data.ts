@@ -87,6 +87,15 @@ export type CreatorCampaign = {
   applicationWindow: string;
   modes: CampaignMode[];
   tone: CampaignTone;
+  engagement?: {
+    likes: number;
+    shares: number;
+    reposts: number;
+  };
+  viewerState?: {
+    liked: boolean;
+    reposted: boolean;
+  };
 };
 
 export type CreatorCampaignExperience = {

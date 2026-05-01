@@ -121,6 +121,29 @@ export type DiscoverComment = {
   timestampLabel: string;
 };
 
+export type DiscoverRepostContext = {
+  kind: "SIMPLE" | "QUOTE" | string;
+  original: {
+    id: string;
+    type: "post" | "campaign";
+    title: string;
+    actorName?: string;
+    actorHandle?: string;
+    body?: string;
+    formatLabel?: string;
+    mediaKind?: MediaKind;
+    mediaTitle?: string;
+    mediaMeta?: string;
+    mediaMetric?: string;
+    mediaUrl?: string;
+    previewImageUrl?: string;
+    durationLabel?: string;
+    mediaAspectRatio?: string;
+    documentPageCount?: number;
+    mediaImages?: string[];
+  } | null;
+};
+
 export type DiscoverPost = {
   id: string;
   role: SystemRole;
@@ -152,11 +175,12 @@ export type DiscoverPost = {
   metrics?: DiscoverPostMetric[];
   highlights: string[];
   tags: string[];
+  repost?: DiscoverRepostContext;
   signalActionLabel: string;
   engagement: {
-    backs: number;
+    likes: number;
     comments: number;
-    echoes: number;
+    reposts: number;
     shares: number;
     signals: number;
   };
@@ -164,8 +188,8 @@ export type DiscoverPost = {
   commentDraft: string;
   modes: DiscoverMode[];
   viewerState: {
-    backed: boolean;
-    echoed: boolean;
+    liked: boolean;
+    reposted: boolean;
     signaled: boolean;
     saved: boolean;
     commentsOpen: boolean;
@@ -300,8 +324,8 @@ function createPost(
     verified: post.verified ?? true,
     commentDraft: "",
     viewerState: {
-      backed: false,
-      echoed: false,
+      liked: false,
+      reposted: false,
       signaled: false,
       saved: false,
       commentsOpen: false,
@@ -350,9 +374,9 @@ function buildCreatorPosts(targetNiches: string[]): DiscoverPost[] {
       tags: [leadNiche, "UGC", "Hook testing", "Creator proof"],
       signalActionLabel: "Save as proof",
       engagement: {
-        backs: 128,
+        likes: 128,
         comments: 17,
-        echoes: 11,
+        reposts: 11,
         shares: 9,
         signals: 24,
       },
@@ -403,9 +427,9 @@ function buildCreatorPosts(targetNiches: string[]): DiscoverPost[] {
       tags: ["Brand recap", supportNiche, "Reporting", "Creator-business"],
       signalActionLabel: "Clip insight",
       engagement: {
-        backs: 164,
+        likes: 164,
         comments: 28,
-        echoes: 14,
+        reposts: 14,
         shares: 12,
         signals: 36,
       },
@@ -452,11 +476,11 @@ function buildCreatorPosts(targetNiches: string[]): DiscoverPost[] {
         "Comments spike when the claim is arguable",
       ],
       tags: ["Research", "LinkedIn", supportNiche, "Creator strategy"],
-      signalActionLabel: "Back the angle",
+      signalActionLabel: "Like the angle",
       engagement: {
-        backs: 207,
+        likes: 207,
         comments: 35,
-        echoes: 26,
+        reposts: 26,
         shares: 19,
         signals: 42,
       },
@@ -505,9 +529,9 @@ function buildCreatorPosts(targetNiches: string[]): DiscoverPost[] {
       tags: ["Joining", "Creator-business", "Operator lens", leadNiche],
       signalActionLabel: "Follow the journey",
       engagement: {
-        backs: 96,
+        likes: 96,
         comments: 22,
-        echoes: 7,
+        reposts: 7,
         shares: 5,
         signals: 31,
       },
@@ -555,9 +579,9 @@ function buildCreatorPosts(targetNiches: string[]): DiscoverPost[] {
       tags: ["Achievement", "Process", "Proof of work", "Career growth"],
       signalActionLabel: "Borrow the framework",
       engagement: {
-        backs: 185,
+        likes: 185,
         comments: 18,
-        echoes: 13,
+        reposts: 13,
         shares: 15,
         signals: 29,
       },
@@ -607,9 +631,9 @@ function buildBrandPosts(targetNiches: string[]): DiscoverPost[] {
       tags: [leadNiche, "Casting", "Paid partnership", "Open brief"],
       signalActionLabel: "Raise hand",
       engagement: {
-        backs: 149,
+        likes: 149,
         comments: 31,
-        echoes: 16,
+        reposts: 16,
         shares: 22,
         signals: 47,
       },
@@ -658,9 +682,9 @@ function buildBrandPosts(targetNiches: string[]): DiscoverPost[] {
       tags: ["Branch opening", "Retail story", "City launch", "Open collaboration"],
       signalActionLabel: "Open local link",
       engagement: {
-        backs: 111,
+        likes: 111,
         comments: 14,
-        echoes: 12,
+        reposts: 12,
         shares: 20,
         signals: 26,
       },
@@ -702,9 +726,9 @@ function buildBrandPosts(targetNiches: string[]): DiscoverPost[] {
       tags: [supportNiche, "Research", "Campaign learning", "Brand POV"],
       signalActionLabel: "Clip insight",
       engagement: {
-        backs: 233,
+        likes: 233,
         comments: 39,
-        echoes: 18,
+        reposts: 18,
         shares: 27,
         signals: 54,
       },
@@ -753,9 +777,9 @@ function buildBrandPosts(targetNiches: string[]): DiscoverPost[] {
       tags: ["Joining", "Partnerships", "Team visibility", "Brand culture"],
       signalActionLabel: "Start a warm thread",
       engagement: {
-        backs: 88,
+        likes: 88,
         comments: 12,
-        echoes: 6,
+        reposts: 6,
         shares: 4,
         signals: 19,
       },
@@ -805,9 +829,9 @@ function buildAgencyPosts(targetNiches: string[]): DiscoverPost[] {
       tags: ["Roster move", "Pod building", leadNiche, "Agency signal"],
       signalActionLabel: "Hold for pod",
       engagement: {
-        backs: 103,
+        likes: 103,
         comments: 16,
-        echoes: 9,
+        reposts: 9,
         shares: 8,
         signals: 33,
       },
@@ -849,9 +873,9 @@ function buildAgencyPosts(targetNiches: string[]): DiscoverPost[] {
       tags: ["Case study", "Pod design", supportNiche, "Agency operations"],
       signalActionLabel: "Borrow the pod logic",
       engagement: {
-        backs: 176,
+        likes: 176,
         comments: 24,
-        echoes: 21,
+        reposts: 21,
         shares: 17,
         signals: 39,
       },
@@ -893,9 +917,9 @@ function buildAgencyPosts(targetNiches: string[]): DiscoverPost[] {
       tags: ["Rate map", "Research", supportNiche, "Creator economy"],
       signalActionLabel: "Save the benchmark",
       engagement: {
-        backs: 244,
+        likes: 244,
         comments: 41,
-        echoes: 33,
+        reposts: 33,
         shares: 30,
         signals: 63,
       },
@@ -944,9 +968,9 @@ function buildAgencyPosts(targetNiches: string[]): DiscoverPost[] {
       tags: ["Branch opening", "Agency expansion", "Hiring", "MENA"],
       signalActionLabel: "Warm intro",
       engagement: {
-        backs: 91,
+        likes: 91,
         comments: 14,
-        echoes: 10,
+        reposts: 10,
         shares: 11,
         signals: 28,
       },
@@ -1027,7 +1051,7 @@ function buildCreatorTemplates(targetNiches: string[]): DiscoverTemplate[] {
         "I’m posting the pattern, the sample size, and the caveat so other creators and brands can disagree with something concrete instead of generic advice.",
       tags: ["Research", "POV", "Creator strategy"],
       modes: ["ALL", "RESEARCH"],
-      signalActionLabel: "Back the angle",
+      signalActionLabel: "Like the angle",
     },
   ];
 }
@@ -1203,7 +1227,7 @@ function buildInteractionHints(role: SystemRole): DiscoverInteractionHint[] {
 
   return [
     {
-      label: "Back",
+      label: "Like",
       description:
         "The discovery equivalent of a like. Lightweight endorsement for posts worth encouraging.",
     },
@@ -1213,9 +1237,9 @@ function buildInteractionHints(role: SystemRole): DiscoverInteractionHint[] {
         "Adds perspective, not just applause. The feed should make discussion part of the signal.",
     },
     {
-      label: "Echo",
+      label: "Repost",
       description:
-        "A re-share with intent. Echoes help strong posts travel through related creator, brand, and agency circles.",
+        "A re-share with intent. Reposts help strong posts travel through related creator, brand, and agency circles.",
     },
     {
       label: "Share",

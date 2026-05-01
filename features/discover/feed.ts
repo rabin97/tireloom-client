@@ -7,6 +7,7 @@ import type {
   DiscoverComment,
   DiscoverMode,
   DiscoverPost,
+  DiscoverRepostContext,
 } from "@/features/discover/data";
 
 const DISCOVER_MEDIA_BASE_URL = process.env.NEXT_PUBLIC_DISCOVER_MEDIA_BASE_URL?.trim().replace(
@@ -378,9 +379,9 @@ function resolveEngagement(input: Record<string, unknown>) {
   };
 
   return {
-    backs: count(engagement?.backs, engagement?.likes, input.backCount, input.likeCount),
+    likes: count(engagement?.likes, engagement?.backs, input.likeCount, input.backCount),
     comments: count(engagement?.comments, input.commentCount, input.comments),
-    echoes: count(engagement?.echoes, input.echoCount, input.repostCount),
+    reposts: count(engagement?.reposts, engagement?.echoes, input.repostCount, input.echoCount),
     shares: count(engagement?.shares, input.shareCount),
     signals: count(engagement?.signals, input.saveCount, input.signalCount),
   };
@@ -391,15 +392,21 @@ function resolveViewerState(input: Record<string, unknown>): DiscoverPost["viewe
   const viewer = isRecord(input.viewer) ? input.viewer : null;
 
   return {
-    backed:
+    liked:
+      asBoolean(viewerState?.liked) ??
       asBoolean(viewerState?.backed) ??
+      asBoolean(viewer?.liked) ??
       asBoolean(viewer?.backed) ??
+      asBoolean(input.viewerHasLiked) ??
       asBoolean(input.viewerHasBacked) ??
       asBoolean(input.liked) ??
       false,
-    echoed:
+    reposted:
+      asBoolean(viewerState?.reposted) ??
       asBoolean(viewerState?.echoed) ??
+      asBoolean(viewer?.reposted) ??
       asBoolean(viewer?.echoed) ??
+      asBoolean(input.viewerHasReposted) ??
       asBoolean(input.viewerHasEchoed) ??
       asBoolean(input.reposted) ??
       false,
@@ -466,6 +473,115 @@ function normalizeMetrics(input: Record<string, unknown>) {
     .slice(0, 4);
 }
 
+function normalizeRepostOriginal(input: unknown): DiscoverRepostContext["original"] {
+  if (!isRecord(input)) {
+    return null;
+  }
+
+  const author = isRecord(input.author) ? input.author : null;
+  const brand = isRecord(input.brand) ? input.brand : null;
+  const brandProfile = isRecord(input.brandProfile) ? input.brandProfile : null;
+  const explicitType = asString(input.type)?.toLowerCase();
+  const mediaKind = resolveMediaKind(input);
+  const media = isRecord(input.media) ? input.media : null;
+  const visual = resolveVisualSource(input, mediaKind);
+  const title =
+    asString(input.title) ??
+    asString(input.campaignName) ??
+    asString(input.name) ??
+    asString(input.body) ??
+    "Original post";
+
+  return {
+    id: asString(input.id) ?? title,
+    type:
+      explicitType === "campaign" ||
+      Boolean(brand || brandProfile || asString(input.brandProfileId))
+        ? "campaign"
+        : "post",
+    title,
+    actorName:
+      asString(input.actorName) ??
+      asString(input.authorName) ??
+      asString(author?.name) ??
+      asString(author?.displayName) ??
+      asString(input.brandName) ??
+      asString(brand?.companyName) ??
+      asString(brandProfile?.companyName),
+    actorHandle:
+      asString(input.actorHandle) ??
+      asString(input.authorHandle) ??
+      asString(author?.handle) ??
+      (asString(author?.username) ? `@${asString(author?.username)}` : undefined),
+    body:
+      asString(input.body) ??
+      asString(input.description) ??
+      asString(input.caption),
+    formatLabel:
+      asString(input.formatLabel) ??
+      asString(input.postFormat) ??
+      (mediaKind === "video"
+        ? "Video post"
+        : mediaKind === "photo"
+          ? "Image post"
+          : mediaKind === "text"
+            ? "Text post"
+            : "Post"),
+    mediaKind,
+    mediaTitle:
+      asString(input.mediaTitle) ??
+      asString(media?.title) ??
+      title,
+    mediaMeta:
+      asString(input.mediaMeta) ??
+      asString(media?.label) ??
+      asString(input.platform) ??
+      "",
+    mediaMetric:
+      asString(input.mediaMetric) ??
+      asString(input.metric) ??
+      asString(input.performanceLabel) ??
+      "",
+    mediaUrl: visual.mediaUrl,
+    previewImageUrl: visual.previewImageUrl,
+    durationLabel: visual.durationLabel,
+    mediaAspectRatio: visual.mediaAspectRatio,
+    mediaImages: normalizeMediaUrls([
+      ...asStringArray(input.mediaImages),
+      ...asStringArray(input.mediaImageUrls),
+      ...asStringArray(input.imageUrls),
+      ...asStringArray(input.mediaImageKeys),
+      ...asStringArray(media?.images),
+      ...asStringArray(media?.imageUrls),
+      ...asStringArray(media?.imageKeys),
+    ]).slice(0, 8),
+    documentPageCount:
+      asNumber(input.documentPageCount) ??
+      asNumber(input.pageCount) ??
+      asNumber(media?.pageCount),
+  };
+}
+
+function normalizeRepostContext(input: Record<string, unknown>): DiscoverRepostContext | undefined {
+  const repost = isRecord(input.repost) ? input.repost : null;
+  const kind =
+    asString(repost?.kind) ??
+    asString(input.repostKind);
+  const original =
+    normalizeRepostOriginal(repost?.original) ??
+    normalizeRepostOriginal(input.originalPost) ??
+    normalizeRepostOriginal(input.originalCampaign);
+
+  if (!kind && !original) {
+    return undefined;
+  }
+
+  return {
+    kind: kind ?? "SIMPLE",
+    original,
+  };
+}
+
 function createPostId(prefix: string, index: number) {
   return `${prefix}-${index + 1}`;
 }
@@ -522,6 +638,7 @@ export function normalizeServerPost(input: unknown, index: number): DiscoverPost
       metrics: normalizeMetrics(input),
       highlights: asStringArray(input.highlights).slice(0, 4),
       tags: asStringArray(input.tags).slice(0, 5),
+      repost: normalizeRepostContext(input),
       signalActionLabel: asString(input.signalActionLabel) ?? "Save proof",
       engagement: resolveEngagement(input),
       comments: asArray(input.commentsPreview ?? input.comments)
@@ -641,6 +758,7 @@ export function normalizeServerPost(input: unknown, index: number): DiscoverPost
     metrics: normalizeMetrics(input),
     highlights: asStringArray(input.highlights).slice(0, 4),
     tags,
+    repost: normalizeRepostContext(input),
     signalActionLabel: asString(input.signalActionLabel) ?? "Save proof",
     engagement: resolveEngagement(input),
     comments: asArray(input.commentsPreview ?? input.comments)
