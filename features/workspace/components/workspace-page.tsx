@@ -14,10 +14,12 @@ import {
   CheckCircle2,
   ChevronRight,
   CircleDollarSign,
+  ExternalLink,
   FileText,
   MapPin,
   Pencil,
   Plus,
+  Search,
   Target,
   Users,
   X,
@@ -98,6 +100,7 @@ type WorkspaceState =
 
 type CampaignFilter = "ALL" | "Draft" | "Live";
 type CampaignSort = "default" | "match" | "creators";
+type BrandStatusFilter = "ACTIVE" | "ALL";
 
 const toneColors = {
   cyan: "bg-cyan-400",
@@ -1012,6 +1015,9 @@ function WorkspaceReadyView({
   const isAgency = experience.canManageMultipleBrands;
   const [filter, setFilter] = useState<CampaignFilter>("ALL");
   const [sort, setSort] = useState<CampaignSort>("default");
+  const [brandSearch, setBrandSearch] = useState("");
+  const [brandStatusFilter, setBrandStatusFilter] =
+    useState<BrandStatusFilter>("ACTIVE");
   const [previewCampaignId, setPreviewCampaignId] = useState<string | null>(
     null,
   );
@@ -1083,6 +1089,22 @@ function WorkspaceReadyView({
 
   const activeBrand =
     brands.find((brand) => brand.id === activeBrandId) ?? brands[0] ?? null;
+
+  const visibleBrands = useMemo(() => {
+    const normalizedSearch = brandSearch.trim().toLowerCase();
+
+    return brands.filter((brand) => {
+      const matchesStatus =
+        brandStatusFilter === "ALL" || (brand.status ?? "ACTIVE") === "ACTIVE";
+      const matchesSearch =
+        !normalizedSearch ||
+        brand.name.toLowerCase().includes(normalizedSearch) ||
+        brand.category.toLowerCase().includes(normalizedSearch) ||
+        brand.market.toLowerCase().includes(normalizedSearch);
+
+      return matchesStatus && matchesSearch;
+    });
+  }, [brandSearch, brandStatusFilter, brands]);
 
   const brandCampaigns = useMemo(() => {
     if (!activeBrand) return [];
@@ -1207,7 +1229,7 @@ function WorkspaceReadyView({
                   </p>
                   {isAgency ? (
                     <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
-                      {brands.length} managed
+                      {visibleBrands.length} of {brands.length} visible
                     </p>
                   ) : null}
                 </div>
@@ -1225,66 +1247,113 @@ function WorkspaceReadyView({
                   </Button>
                 ) : null}
               </div>
+              <div className="space-y-2 px-3 pb-3">
+                <label className="flex h-10 items-center gap-2 rounded-full border border-slate-200/70 bg-white/84 px-3 text-slate-500 shadow-sm dark:border-white/10 dark:bg-white/[0.05] dark:text-slate-300">
+                  <Search className="size-4" />
+                  <input
+                    value={brandSearch}
+                    onChange={(event) => setBrandSearch(event.target.value)}
+                    placeholder="Search brands"
+                    className="min-w-0 flex-1 bg-transparent text-sm font-medium text-slate-900 outline-none placeholder:text-slate-400 dark:text-white"
+                  />
+                </label>
+                <div className="grid grid-cols-2 gap-2">
+                  {(["ACTIVE", "ALL"] as const).map((value) => (
+                    <button
+                      key={value}
+                      type="button"
+                      onClick={() => setBrandStatusFilter(value)}
+                      className={cn(
+                        "rounded-full border px-3 py-1.5 text-xs font-semibold transition",
+                        brandStatusFilter === value
+                          ? "border-slate-950 bg-slate-950 text-white dark:border-white dark:bg-white dark:text-slate-950"
+                          : "border-slate-200/70 bg-white/84 text-slate-600 hover:bg-white dark:border-white/10 dark:bg-white/[0.04] dark:text-slate-300",
+                      )}
+                    >
+                      {value === "ACTIVE" ? "Active" : "All"}
+                    </button>
+                  ))}
+                </div>
+              </div>
               <div className="px-3 pb-4 overflow-auto h-full [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
                 <div className="space-y-2">
-                  {brands.map((brand) => {
+                  {visibleBrands.length ? (
+                    visibleBrands.map((brand) => {
                     const brandCampaignCount = campaigns.filter(
                       (c) => c.brandId === brand.id,
                     ).length;
 
                     return (
-                      <button
+                      <div
                         key={brand.id}
-                        onClick={() => handleBrandChange(brand.id)}
                         className={cn(
-                          "relative w-full rounded-[1.1rem] border p-3.5 text-left transition-all",
+                          "relative flex w-full items-stretch gap-2 rounded-[1.1rem] border p-2.5 text-left transition-all",
                           activeBrandId === brand.id
                             ? "border-slate-200/80 bg-white shadow-sm ring-1 ring-slate-200/50 dark:border-white/10 dark:bg-white/[0.08] dark:ring-white/10"
                             : "border-transparent bg-transparent hover:bg-slate-100/80 dark:hover:bg-white/[0.04]",
                         )}
                       >
-                        <div className="flex items-center gap-2.5">
-                          <div
-                            className={cn(
-                              "size-2.5 shrink-0 rounded-full",
-                              toneColors[brand.tone],
-                            )}
-                          />
+                        <button
+                          type="button"
+                          onClick={() => handleBrandChange(brand.id)}
+                          className="min-w-0 flex-1 p-1 text-left"
+                        >
+                          <div className="flex items-center gap-2.5">
+                            <div
+                              className={cn(
+                                "size-2.5 shrink-0 rounded-full",
+                                toneColors[brand.tone],
+                              )}
+                            />
+                            <p
+                              className={cn(
+                                "truncate text-sm font-semibold",
+                                activeBrandId === brand.id
+                                  ? "text-slate-900 dark:text-white"
+                                  : "text-slate-600 dark:text-slate-300",
+                              )}
+                            >
+                              {brand.name}
+                            </p>
+                          </div>
                           <p
                             className={cn(
-                              "truncate text-sm font-semibold",
+                              "mt-1.5 line-clamp-2 text-xs leading-5",
                               activeBrandId === brand.id
-                                ? "text-slate-900 dark:text-white"
-                                : "text-slate-600 dark:text-slate-300",
+                                ? "text-slate-600 dark:text-slate-300"
+                                : "text-slate-500 dark:text-slate-400",
                             )}
                           >
-                            {brand.name}
+                            {brand.summary}
                           </p>
-                        </div>
-                        <p
-                          className={cn(
-                            "mt-1.5 line-clamp-2 text-xs leading-5",
-                            activeBrandId === brand.id
-                              ? "text-slate-600 dark:text-slate-300"
-                              : "text-slate-500 dark:text-slate-400",
-                          )}
+                          <p
+                            className={cn(
+                              "mt-2 text-[0.68rem] font-semibold uppercase tracking-[0.16em]",
+                              activeBrandId === brand.id
+                                ? "text-slate-500 dark:text-slate-400"
+                                : "text-slate-400 dark:text-slate-500",
+                            )}
+                          >
+                            {brandCampaignCount} campaign
+                            {brandCampaignCount === 1 ? "" : "s"}
+                          </p>
+                        </button>
+                        <Link
+                          href={`/workspace/${slug}/brands/${brand.id}`}
+                          title={`Open ${brand.name} details`}
+                          aria-label={`Open ${brand.name} details`}
+                          className="flex w-9 shrink-0 items-center justify-center rounded-full text-slate-400 transition hover:bg-white hover:text-slate-950 dark:hover:bg-white/[0.08] dark:hover:text-white"
                         >
-                          {brand.summary}
-                        </p>
-                        <p
-                          className={cn(
-                            "mt-2 text-[0.68rem] font-semibold uppercase tracking-[0.16em]",
-                            activeBrandId === brand.id
-                              ? "text-slate-500 dark:text-slate-400"
-                              : "text-slate-400 dark:text-slate-500",
-                          )}
-                        >
-                          {brandCampaignCount} campaign
-                          {brandCampaignCount === 1 ? "" : "s"}
-                        </p>
-                      </button>
+                          <ExternalLink className="size-3.5" />
+                        </Link>
+                      </div>
                     );
-                  })}
+                  })
+                  ) : (
+                    <div className="rounded-[1.1rem] border border-dashed border-slate-200/80 bg-slate-50/80 p-4 text-sm leading-6 text-slate-500 dark:border-white/10 dark:bg-white/[0.03] dark:text-slate-300">
+                      No brands match this view.
+                    </div>
+                  )}
                 </div>
               </div>
             </section>
@@ -1355,6 +1424,18 @@ function WorkspaceReadyView({
               </p>
             </div>
             <div className="flex shrink-0 gap-2">
+              {activeBrand ? (
+                <Button
+                  asChild
+                  variant="outline"
+                  className="rounded-full border-slate-200/70 bg-white/84 text-slate-950 hover:bg-white dark:border-white/10 dark:bg-white/[0.05] dark:text-white dark:hover:bg-white/[0.1]"
+                >
+                  <Link href={`/workspace/${slug}/brands/${activeBrand.id}`}>
+                    <ExternalLink className="size-4" />
+                    Manage brand
+                  </Link>
+                </Button>
+              ) : null}
               <Button
                 asChild
                 variant="ghost"

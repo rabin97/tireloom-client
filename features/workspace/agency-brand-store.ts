@@ -6,7 +6,11 @@ import type { WorkspaceBrand } from "@/features/workspace/data";
 
 export type StoredAgencyBrand = WorkspaceBrand & {
   createdAt: string;
+  updatedAt?: string;
   websiteUrl?: string;
+  status: "ACTIVE" | "INACTIVE";
+  industry: string[];
+  country?: string;
   operatingIn: string[];
   targetNiches: string[];
   preferredPlatforms: string[];
@@ -54,8 +58,12 @@ function normalizeStoredBrand(value: unknown): StoredAgencyBrand | null {
     market: brand.market ?? "Agency-managed",
     summary: brand.summary ?? "Agency-managed brand workspace.",
     tone: brand.tone,
+    status: brand.status === "INACTIVE" ? "INACTIVE" : "ACTIVE",
     createdAt: brand.createdAt ?? new Date().toISOString(),
+    updatedAt: brand.updatedAt,
     websiteUrl: brand.websiteUrl,
+    industry: Array.isArray(brand.industry) ? brand.industry : [],
+    country: brand.country,
     operatingIn: Array.isArray(brand.operatingIn) ? brand.operatingIn : [],
     targetNiches: Array.isArray(brand.targetNiches) ? brand.targetNiches : [],
     preferredPlatforms: Array.isArray(brand.preferredPlatforms)
@@ -121,8 +129,12 @@ export function createStoredAgencyBrand(
     market: primaryMarket,
     summary: buildBrandSummary(input),
     tone,
+    status: "ACTIVE",
     createdAt: new Date().toISOString(),
+    updatedAt: new Date().toISOString(),
     websiteUrl: input.websiteUrl?.trim() || undefined,
+    industry: input.industry,
+    country: input.country?.trim() || undefined,
     operatingIn: input.operatingIn,
     targetNiches: input.targetNiches,
     preferredPlatforms: input.preferredPlatforms,
@@ -181,6 +193,34 @@ export function upsertStoredAgencyBrand(
   const current = readStoredAgencyBrands(workspaceSlug);
   const next = [brand, ...current.filter((item) => item.id !== brand.id)];
   return writeStoredAgencyBrands(workspaceSlug, next);
+}
+
+export function updateStoredAgencyBrand(
+  workspaceSlug: string,
+  brandId: string,
+  updates: Partial<StoredAgencyBrand>,
+) {
+  const current = readStoredAgencyBrands(workspaceSlug);
+  let updatedBrand: StoredAgencyBrand | null = null;
+
+  const next = current.map((brand) => {
+    if (brand.id !== brandId) return brand;
+
+    updatedBrand = {
+      ...brand,
+      ...updates,
+      id: brand.id,
+      handle: updates.handle ?? brand.handle,
+      createdAt: brand.createdAt,
+      updatedAt: new Date().toISOString(),
+    };
+
+    return updatedBrand;
+  });
+
+  writeStoredAgencyBrands(workspaceSlug, next);
+
+  return updatedBrand;
 }
 
 export function mergeWorkspaceBrands(

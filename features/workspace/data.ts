@@ -14,6 +14,16 @@ export type WorkspaceBrand = {
   market: string;
   summary: string;
   tone: CampaignTone;
+  status?: "ACTIVE" | "INACTIVE";
+  websiteUrl?: string;
+  industry?: string[];
+  country?: string;
+  operatingIn?: string[];
+  targetNiches?: string[];
+  preferredPlatforms?: string[];
+  avgCampaignBudget?: string;
+  createdAt?: string;
+  updatedAt?: string;
 };
 
 export type WorkspaceCampaignStatus = "Draft" | "Live";
