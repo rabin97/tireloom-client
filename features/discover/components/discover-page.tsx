@@ -7,6 +7,7 @@ import {
   ArrowRight,
   BadgeCheck,
   Building2,
+  Copy,
   FileStack,
   Globe2,
   Heart,
@@ -63,6 +64,10 @@ import {
   type DiscoverPost,
 } from "@/features/discover/data";
 import { normalizeServerPost } from "@/features/discover/feed";
+import {
+  buildDiscoverPostShareUrl,
+  copyTextToClipboard,
+} from "@/features/discover/share";
 import { useListCommentsQuery } from "@/redux/features/discover/commentsApi";
 import {
   DISCOVER_FEED_PAGE_SIZE,
@@ -1777,7 +1782,7 @@ function DiscoverPostCard({
   onToggleLike: () => void;
   onOpenComments: () => void;
   onRepost: () => void;
-  onShare: () => void;
+  onShare: () => Promise<boolean>;
   onAdjustCommentCount: (delta: number) => void;
   onToggleProof: () => void;
 }) {
@@ -1785,7 +1790,9 @@ function DiscoverPostCard({
   const [bodyHasOverflow, setBodyHasOverflow] = useState(false);
   const [serverReplyTargetId, setServerReplyTargetId] = useState<string | null>(null);
   const [autoFocusServerComposer, setAutoFocusServerComposer] = useState(false);
+  const [shareCopied, setShareCopied] = useState(false);
   const bodyRef = useRef<HTMLParagraphElement | null>(null);
+  const shareCopiedTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const role = resolveDiscoverRole(post.role);
   const tone = resolveDiscoverToneStyle(post.tone, role);
   const RoleIcon = roleIcons[role];
@@ -1863,6 +1870,24 @@ function DiscoverPostCard({
     }
   };
 
+  const handleShareClick = async () => {
+    const copied = await onShare();
+
+    if (!copied) {
+      return;
+    }
+
+    setShareCopied(true);
+
+    if (shareCopiedTimeoutRef.current) {
+      clearTimeout(shareCopiedTimeoutRef.current);
+    }
+
+    shareCopiedTimeoutRef.current = setTimeout(() => {
+      setShareCopied(false);
+    }, 1800);
+  };
+
   const tags = safeStringArray(post.tags);
   const mediaKindLabel = safeText(post.formatLabel, "Post");
   const nicheTag = tags[0];
@@ -1901,6 +1926,14 @@ function DiscoverPostCard({
       resizeObserver.disconnect();
     };
   }, [body, bodyExpanded]);
+
+  useEffect(() => {
+    return () => {
+      if (shareCopiedTimeoutRef.current) {
+        clearTimeout(shareCopiedTimeoutRef.current);
+      }
+    };
+  }, []);
 
   return (
     <article className="min-w-0 overflow-hidden rounded-sm border border-slate-200/80 bg-white font-sans text-slate-900 shadow-[0_16px_40px_rgba(15,23,42,0.06)] dark:border-white/[0.08] dark:bg-[#0f1a2e] dark:text-slate-100">
@@ -2067,9 +2100,11 @@ function DiscoverPostCard({
           onClick={onRepost}
         />
         <FeedActionButton
-          label="Send"
-          icon={<Send className="size-4" />}
-          onClick={onShare}
+          label={shareCopied ? "Copied" : "Share"}
+          icon={shareCopied ? <Copy className="size-4" /> : <Send className="size-4" />}
+          active={shareCopied}
+          activeColor="text-cyan-600 dark:text-cyan-400"
+          onClick={() => void handleShareClick()}
         />
       </div>
 
@@ -2462,6 +2497,19 @@ function DiscoverReadyPage({
 
   async function handleSharePost(post: DiscoverPost) {
     const previousEngagement = resolvePostEngagement(post.engagement);
+    const origin =
+      typeof window !== "undefined" ? window.location.origin : "http://localhost:3000";
+    const shareUrl = buildDiscoverPostShareUrl({
+      postId: post.id,
+      origin,
+      referrer: user.username || user.id,
+    });
+
+    try {
+      await copyTextToClipboard(shareUrl);
+    } catch {
+      return false;
+    }
 
     updatePost(post.id, (current) => ({
       ...current,
@@ -2472,7 +2520,7 @@ function DiscoverReadyPage({
     }));
 
     if (post.dataSource !== "server") {
-      return;
+      return true;
     }
 
     try {
@@ -2493,6 +2541,8 @@ function DiscoverReadyPage({
         },
       }));
     }
+
+    return true;
   }
 
   async function handleRepostPost(post: DiscoverPost) {
@@ -2911,7 +2961,7 @@ function DiscoverReadyPage({
                         )
                       }
                       onRepost={() => void handleRepostPost(post)}
-                      onShare={() => void handleSharePost(post)}
+                      onShare={() => handleSharePost(post)}
                       onAdjustCommentCount={(delta) =>
                         updatePost(post.id, (current) => ({
                           ...current,

@@ -871,6 +871,18 @@ function extractFeedMeta(payload: unknown) {
   };
 }
 
+function extractPostPayload(payload: unknown) {
+  if (!isRecord(payload)) {
+    return payload;
+  }
+
+  if (isRecord(payload.data)) {
+    return payload.data;
+  }
+
+  return payload;
+}
+
 export function parseDiscoverFeedPayload(payload: unknown): DiscoverFeedPage {
   const items = extractFeedItems(payload);
   const posts = items
@@ -884,6 +896,41 @@ export function parseDiscoverFeedPayload(payload: unknown): DiscoverFeedPage {
     nextCursor: meta.nextCursor,
     hasMore: meta.hasMore,
   };
+}
+
+export async function fetchPublicDiscoverPost(postId: string): Promise<DiscoverPost> {
+  const response = await fetch(
+    `${API_BASE_URL}/discovery/public/posts/${encodeURIComponent(postId)}`,
+    {
+      method: "GET",
+      cache: "no-store",
+      headers: {
+        "Content-Type": "application/json",
+      },
+    },
+  );
+
+  if (!response.ok) {
+    throw new ApiError({
+      statusCode: response.status,
+      message:
+        response.status === 404
+          ? "That Discover post could not be found."
+          : "We could not load that Discover post right now.",
+    });
+  }
+
+  const payload = await response.json().catch(() => null);
+  const post = normalizeServerPost(extractPostPayload(payload), 0);
+
+  if (!post) {
+    throw new ApiError({
+      statusCode: 422,
+      message: "The Discover post response was not readable.",
+    });
+  }
+
+  return post;
 }
 
 export async function fetchDiscoverFeed(
