@@ -1,27 +1,27 @@
 // Shared types for campaign API responses and payloads
 
 export type CampaignStatus =
-  | 'DRAFT'
-  | 'OPEN'
-  | 'IN_REVIEW'
-  | 'ACTIVE'
-  | 'PAUSED'
-  | 'COMPLETED'
-  | 'CANCELLED'
-  | 'ARCHIVED';
+  | "DRAFT"
+  | "OPEN"
+  | "IN_REVIEW"
+  | "ACTIVE"
+  | "PAUSED"
+  | "COMPLETED"
+  | "CANCELLED"
+  | "ARCHIVED";
 
 export type CampaignType =
-  | 'SPONSORED_POST'
-  | 'PRODUCT_REVIEW'
-  | 'BRAND_AMBASSADOR'
-  | 'AFFILIATE'
-  | 'GIVEAWAY'
-  | 'EVENT_COVERAGE'
-  | 'LONG_TERM_PARTNERSHIP'
-  | 'UGC'
-  | 'TAKEOVER'
-  | 'CO_CREATION'
-  | 'SPEAKING_ENGAGEMENT';
+  | "SPONSORED_POST"
+  | "PRODUCT_REVIEW"
+  | "BRAND_AMBASSADOR"
+  | "AFFILIATE"
+  | "GIVEAWAY"
+  | "EVENT_COVERAGE"
+  | "LONG_TERM_PARTNERSHIP"
+  | "UGC"
+  | "TAKEOVER"
+  | "CO_CREATION"
+  | "SPEAKING_ENGAGEMENT";
 
 export type CampaignBrandProfile = {
   id?: string;
@@ -67,6 +67,69 @@ export type CampaignRecord = {
   _count: { applications: number };
   createdAt: string;
   updatedAt: string;
+};
+
+export type CampaignApplicationStatus =
+  | "PENDING"
+  | "SHORTLISTED"
+  | "ACCEPTED"
+  | "REJECTED"
+  | "WITHDRAWN"
+  | "COMPLETED";
+
+export type CampaignApplicationSocialProfile = {
+  id: string;
+  platform: string;
+  handle: string;
+  followersCount?: number | string | null;
+  engagementRate?: number | null;
+  isPrimary?: boolean;
+};
+
+export type CampaignApplicationCreator = {
+  id: string;
+  userId: string;
+  bio?: string | null;
+  tagline?: string | null;
+  headline?: string | null;
+  city?: string | null;
+  country?: string | null;
+  niches: string[];
+  contentTypes: string[];
+  primaryPlatform?: string | null;
+  careerTier: string;
+  totalFollowers?: number | string | null;
+  avgEngagementRate?: number | null;
+  avgRating?: number | null;
+  reviewCount: number;
+  minRate?: number | null;
+  maxRate?: number | null;
+  currency?: string | null;
+  user: {
+    id: string;
+    username: string;
+    firstName: string;
+    lastName: string;
+    avatarUrl?: string | null;
+    country?: string | null;
+  };
+  socialProfiles: CampaignApplicationSocialProfile[];
+};
+
+export type CampaignApplicationRecord = {
+  id: string;
+  campaignId: string;
+  creatorProfileId: string;
+  pitchMessage?: string | null;
+  proposedRate?: number | null;
+  currency?: string | null;
+  portfolioUrls: string[];
+  status: CampaignApplicationStatus;
+  reviewedAt?: string | null;
+  reviewNotes?: string | null;
+  createdAt: string;
+  updatedAt: string;
+  creatorProfile: CampaignApplicationCreator;
 };
 
 export type PaginatedMeta = {

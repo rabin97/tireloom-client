@@ -8,6 +8,7 @@ import {
   GENDERS,
   MEDIA_TYPES,
   PASSWORD_REGEX,
+  PAYMENT_METHODS,
   PLATFORM_TYPES,
   SYSTEM_ROLES,
   USERNAME_REGEX,
@@ -173,6 +174,7 @@ export const brandOnboardingSchema = z.object({
   facebookUrl: optionalUrl,
   avgCampaignBudget: optionalNumberString,
   currency: z.enum(CURRENCIES),
+  preferredPaymentMethod: z.enum(PAYMENT_METHODS).optional(),
   targetNiches: z
     .array(z.enum(CONTENT_CATEGORIES))
     .min(1, "Pick at least one target niche."),

@@ -16,17 +16,10 @@ import {
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import {
-  startTransition,
-  useEffect,
-  useState,
-  type ReactNode,
-} from "react";
+import { startTransition, useEffect, useState, type ReactNode } from "react";
 
 import { Button } from "@/components/ui/button";
-import {
-  resolveCurrentUserSession,
-} from "@/features/auth/client-session";
+import { resolveCurrentUserSession } from "@/features/auth/client-session";
 import type { AuthSession, CurrentUser } from "@/features/auth/types";
 import { getProductHomeHref } from "@/features/auth/utils";
 import {
@@ -34,7 +27,10 @@ import {
   getPremiumFeatureLabels,
 } from "@/features/campaigns/data";
 import { fromCampaignRecordToCreatorCampaign } from "@/features/campaigns/campaign-api-mappers";
-import { useGetCampaignQuery } from "@/redux/features/campaigns/campaignApi";
+import {
+  useApplyToCampaignMutation,
+  useGetCampaignQuery,
+} from "@/redux/features/campaigns/campaignApi";
 import { cn } from "@/lib/utils";
 
 type CampaignDetailsState =
@@ -128,8 +124,9 @@ function CampaignStatePage({
                 Full brief, clear CTA, and product context in one place.
               </h2>
               <p className="text-sm leading-7 text-slate-600 dark:text-slate-300">
-                This page is where creators should see the complete campaign brief,
-                paid targeting filters, product bundle, and do/don&apos;ts before sending interest.
+                This page is where creators should see the complete campaign
+                brief, paid targeting filters, product bundle, and
+                do/don&apos;ts before sending interest.
               </p>
             </div>
           </section>
@@ -167,7 +164,9 @@ function summarizeDeliverables(card: CreatorCampaign) {
     },
     {
       label: "Stories",
-      value: card.deliverables.stories ? String(card.deliverables.stories) : "0",
+      value: card.deliverables.stories
+        ? String(card.deliverables.stories)
+        : "0",
     },
     {
       label: "Posts",
@@ -222,8 +221,13 @@ function DetailCard({
 
 export function CampaignDetailsPage({ campaignId }: { campaignId: string }) {
   const router = useRouter();
-  const [state, setState] = useState<CampaignDetailsState>({ status: "loading" });
+  const [state, setState] = useState<CampaignDetailsState>({
+    status: "loading",
+  });
   const [isInterested, setIsInterested] = useState(false);
+  const [interestError, setInterestError] = useState<string | null>(null);
+  const [applyToCampaign, { isLoading: isSendingInterest }] =
+    useApplyToCampaignMutation();
   const {
     data: serverCampaign,
     isLoading: isCampaignLoading,
@@ -284,7 +288,10 @@ export function CampaignDetailsPage({ campaignId }: { campaignId: string }) {
     };
   }, [router]);
 
-  if (state.status === "loading" || (state.status === "ready" && isCampaignLoading && !serverCampaign)) {
+  if (
+    state.status === "loading" ||
+    (state.status === "ready" && isCampaignLoading && !serverCampaign)
+  ) {
     return (
       <CampaignStatePage
         eyebrow="Campaign details"
@@ -392,7 +399,10 @@ export function CampaignDetailsPage({ campaignId }: { campaignId: string }) {
         title="Campaign not found."
         description="The brief you opened may have moved or is no longer available."
         actions={
-          <Button asChild className="rounded-full bg-white text-slate-950 hover:bg-cyan-50">
+          <Button
+            asChild
+            className="rounded-full bg-white text-slate-950 hover:bg-cyan-50"
+          >
             <Link href="/campaigns">Back to campaigns</Link>
           </Button>
         }
@@ -404,6 +414,26 @@ export function CampaignDetailsPage({ campaignId }: { campaignId: string }) {
   const tone = toneClasses[campaign.tone];
   const premiumFeatureLabels = getPremiumFeatureLabels(campaign);
   const deliverables = summarizeDeliverables(campaign);
+
+  async function handleSendInterest() {
+    setInterestError(null);
+
+    try {
+      await applyToCampaign({ campaignId }).unwrap();
+      setIsInterested(true);
+    } catch (error) {
+      const status = (error as { status?: number })?.status;
+      if (status === 409) {
+        setIsInterested(true);
+        return;
+      }
+
+      setInterestError(
+        (error as { data?: { message?: string } })?.data?.message ??
+          "We could not send your interest right now.",
+      );
+    }
+  }
 
   return (
     <main className="app-shell">
@@ -448,7 +478,12 @@ export function CampaignDetailsPage({ campaignId }: { campaignId: string }) {
                   <span className="rounded-full border border-slate-200/70 bg-white/80 px-2.5 py-0.5 text-[0.68rem] font-semibold uppercase tracking-[0.14em] text-slate-700 dark:border-white/10 dark:bg-white/[0.06] dark:text-slate-100">
                     {campaign.brand}
                   </span>
-                  <span className={cn("rounded-full border px-2.5 py-0.5 text-[0.68rem] font-semibold uppercase tracking-[0.14em]", tone.accent)}>
+                  <span
+                    className={cn(
+                      "rounded-full border px-2.5 py-0.5 text-[0.68rem] font-semibold uppercase tracking-[0.14em]",
+                      tone.accent,
+                    )}
+                  >
                     {campaign.visibility}
                   </span>
                   {premiumFeatureLabels.length ? (
@@ -466,7 +501,12 @@ export function CampaignDetailsPage({ campaignId }: { campaignId: string }) {
               </div>
 
               <div className="shrink-0 rounded-xl border border-slate-200/70 bg-white/84 px-3 py-2 text-center dark:border-white/10 dark:bg-white/[0.06]">
-                <p className={cn("font-heading text-2xl font-semibold leading-none tracking-[-0.045em]", tone.metric)}>
+                <p
+                  className={cn(
+                    "font-heading text-2xl font-semibold leading-none tracking-[-0.045em]",
+                    tone.metric,
+                  )}
+                >
                   {campaign.matchScore}
                 </p>
                 <p className="mt-0.5 text-[0.62rem] font-semibold uppercase tracking-[0.14em] text-slate-500 dark:text-slate-400">
@@ -476,7 +516,11 @@ export function CampaignDetailsPage({ campaignId }: { campaignId: string }) {
             </div>
 
             <div className="flex flex-wrap gap-1.5">
-              {[campaign.campaignType, campaign.contentType, campaign.gender].map((item) => (
+              {[
+                campaign.campaignType,
+                campaign.contentType,
+                campaign.gender,
+              ].map((item) => (
                 <span
                   key={item}
                   className="rounded-full border border-slate-200/70 bg-white/82 px-2.5 py-1 text-xs font-medium text-slate-700 dark:border-white/10 dark:bg-white/[0.05] dark:text-slate-200"
@@ -538,14 +582,19 @@ export function CampaignDetailsPage({ campaignId }: { campaignId: string }) {
                   icon={Clock3}
                   label="Max applicants at a time"
                   value={
-                    campaign.maxApplicants ? `${campaign.maxApplicants} applicants` : "No cap"
+                    campaign.maxApplicants
+                      ? `${campaign.maxApplicants} applicants`
+                      : "No cap"
                   }
                   paid={Boolean(campaign.maxApplicants)}
                 />
                 <DetailCard
                   icon={Target}
                   label="Age group"
-                  value={formatAgeRange(campaign.ageGroup.min, campaign.ageGroup.max)}
+                  value={formatAgeRange(
+                    campaign.ageGroup.min,
+                    campaign.ageGroup.max,
+                  )}
                 />
                 <DetailCard
                   icon={ShieldCheck}
@@ -676,7 +725,8 @@ export function CampaignDetailsPage({ campaignId }: { campaignId: string }) {
                   Ready to pitch?
                 </h2>
                 <p className="text-sm leading-6 text-slate-600 dark:text-slate-300">
-                  Send interest if the budget, deadline, and format fit your audience.
+                  Send interest if the budget, deadline, and format fit your
+                  audience.
                 </p>
               </div>
 
@@ -685,7 +735,8 @@ export function CampaignDetailsPage({ campaignId }: { campaignId: string }) {
                   {
                     icon: CircleDollarSign,
                     label: "Budget",
-                    value: campaign.campaignBudget ?? "Optional / not disclosed",
+                    value:
+                      campaign.campaignBudget ?? "Optional / not disclosed",
                   },
                   {
                     icon: Users,
@@ -729,7 +780,8 @@ export function CampaignDetailsPage({ campaignId }: { campaignId: string }) {
                     ))
                   ) : (
                     <span className="text-sm text-slate-600 dark:text-slate-300">
-                      This campaign is running as an open call without premium filters.
+                      This campaign is running as an open call without premium
+                      filters.
                     </span>
                   )}
                 </div>
@@ -743,13 +795,16 @@ export function CampaignDetailsPage({ campaignId }: { campaignId: string }) {
                       ? "bg-emerald-100 text-emerald-700 dark:bg-emerald-400/18 dark:text-emerald-100"
                       : "bg-slate-950 text-white hover:bg-slate-800 dark:bg-white dark:text-slate-950 dark:hover:bg-slate-100",
                   )}
-                  onClick={() => setIsInterested((current) => !current)}
+                  onClick={() => void handleSendInterest()}
+                  disabled={isInterested || isSendingInterest}
                 >
                   {isInterested ? (
                     <>
                       <CheckCircle2 className="size-4" />
                       Interest sent
                     </>
+                  ) : isSendingInterest ? (
+                    "Sending interest..."
                   ) : (
                     <>
                       Send interest
@@ -758,6 +813,17 @@ export function CampaignDetailsPage({ campaignId }: { campaignId: string }) {
                   )}
                 </Button>
 
+                {interestError ? (
+                  <p className="rounded-xl border border-rose-200/70 bg-rose-50 px-3 py-2 text-xs leading-5 text-rose-700 dark:border-rose-300/16 dark:bg-rose-400/10 dark:text-rose-100">
+                    {interestError}
+                  </p>
+                ) : isInterested ? (
+                  <p className="rounded-xl border border-emerald-200/70 bg-emerald-50 px-3 py-2 text-xs leading-5 text-emerald-700 dark:border-emerald-300/16 dark:bg-emerald-400/10 dark:text-emerald-100">
+                    The brand has been notified and can review your profile from
+                    this campaign.
+                  </p>
+                ) : null}
+
                 <Button
                   asChild
                   variant="ghost"
@@ -765,7 +831,6 @@ export function CampaignDetailsPage({ campaignId }: { campaignId: string }) {
                 >
                   <Link href="/campaigns">Back to campaign feed</Link>
                 </Button>
-
               </div>
             </div>
           </aside>
