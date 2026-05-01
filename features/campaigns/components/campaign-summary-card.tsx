@@ -3,9 +3,7 @@
 import {
   CircleDollarSign,
   Clock3,
-  Heart,
   MapPin,
-  Repeat2,
   Share2,
   Target,
   Users,
@@ -96,7 +94,7 @@ export function CampaignSummaryCard({
   const premiumFeatureLabels = getPremiumFeatureLabels(card);
   const isUrgent = /close|day|soon|left/i.test(card.applicationWindow);
   const deliverableSummary = deliverables.length ? deliverables.slice(0, 2).join(" + ") : "Brief attached";
-  const engagement = card.engagement ?? { likes: 0, shares: 0, reposts: 0 };
+  const shareCount = card.engagement?.shares ?? 0;
 
   return (
     <article
@@ -189,16 +187,8 @@ export function CampaignSummaryCard({
               <span className="truncate">{card.influencerLocation ?? "Open geography"}</span>
             </span>
             <span className="inline-flex items-center gap-1 rounded-full bg-slate-100 px-2 py-0.5 dark:bg-slate-950/36">
-              <Heart className="size-3.5" />
-              {engagement.likes}
-            </span>
-            <span className="inline-flex items-center gap-1 rounded-full bg-slate-100 px-2 py-0.5 dark:bg-slate-950/36">
-              <Repeat2 className="size-3.5" />
-              {engagement.reposts}
-            </span>
-            <span className="inline-flex items-center gap-1 rounded-full bg-slate-100 px-2 py-0.5 dark:bg-slate-950/36">
               <Share2 className="size-3.5" />
-              {engagement.shares}
+              Shared {shareCount}
             </span>
           </div>
 

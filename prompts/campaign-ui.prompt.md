@@ -716,7 +716,7 @@ All surfaces use dark-mode variants. The `ModeToggle` component handles this. Ev
 
 ## 14. Data Wiring
 
-All data comes from `buildCampaignExperience(user)` in `data.ts`. The component receives `state.user` after auth resolution.
+Campaign feed data comes from the API through `useSearchCampaignsQuery`, then maps server records with `fromCampaignRecordToCreatorCampaign`. `data.ts` only carries shared campaign types and UI mode metadata.
 
 ### Experience fields used
 
@@ -780,10 +780,9 @@ const lanes = experience.lanes
 
 ## 16. What Not to Change
 
-- `data.ts` — zero changes. All content is static mock data.
+- Keep campaign content API-backed. Do not reintroduce static campaign catalogs or mock campaign records.
 - Auth flow — `useEffect` bootstrap pattern, session check, redirect logic
-- `buildCampaignExperience` call and the experience object shape
-- `campaignModes` array and `CampaignMode` type
+- `creatorCampaignModes` array and `CampaignMode` type
 - `toneClasses` map — the tone system is well-defined and should be preserved
 - Route logic (`getProductHomeHref`, `getWorkspaceHref`, `getOnboardingHref`)
 - `clearAuthSession`, `getAuthSession` storage helpers

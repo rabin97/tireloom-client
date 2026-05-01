@@ -127,15 +127,27 @@ function buildPublicMediaUrlFromKey(value: unknown) {
   return `${DISCOVER_MEDIA_BASE_URL}/${key}`;
 }
 
+function isDisplayMediaUrl(value: string) {
+  return /^(https?:\/\/|\/|blob:|data:)/i.test(value);
+}
+
 function resolveDisplayMediaUrl(...values: unknown[]) {
   for (const value of values) {
-    const direct = stripAwsSignature(asString(value) ?? "");
+    const text = asString(value);
 
-    if (direct) {
-      return direct;
+    if (!text) {
+      continue;
     }
 
-    const fromKey = buildPublicMediaUrlFromKey(value);
+    if (isDisplayMediaUrl(text)) {
+      const direct = stripAwsSignature(text);
+
+      if (direct) {
+        return direct;
+      }
+    }
+
+    const fromKey = buildPublicMediaUrlFromKey(text);
 
     if (fromKey) {
       return fromKey;

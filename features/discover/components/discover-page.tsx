@@ -337,6 +337,23 @@ function resolvePostViewerState(viewerState: DiscoverPost["viewerState"] | undef
   };
 }
 
+function getRepostTargetId(post: DiscoverPost) {
+  return post.repost?.original?.id || post.id;
+}
+
+function normalizeActorHandle(handle: unknown) {
+  return typeof handle === "string"
+    ? handle.trim().replace(/^@/, "").toLowerCase()
+    : "";
+}
+
+function isCurrentUserRepost(post: DiscoverPost, user: CurrentUser) {
+  return Boolean(
+    post.repost &&
+      normalizeActorHandle(post.actorHandle) === normalizeActorHandle(user.username),
+  );
+}
+
 function withDiscoverPostDefaults(post: DiscoverPost): DiscoverPost {
   const role = resolveDiscoverRole(post.role);
 
@@ -979,7 +996,11 @@ function looksLikeMediaSource(value?: string) {
 }
 
 function resolvePhotoSource(post: DiscoverPost) {
-  return post.previewImageUrl || post.mediaUrl || post.mediaMeta;
+  const source = [post.previewImageUrl, post.mediaUrl, post.mediaMeta].find((value) =>
+    looksLikeMediaSource(value),
+  );
+
+  return source;
 }
 
 function resolveVideoSource(post: DiscoverPost) {
@@ -1251,6 +1272,7 @@ function FeedActionButton({
   icon,
   active = false,
   activeColor,
+  disabled = false,
   onClick,
 }: {
   label: string;
@@ -1258,17 +1280,21 @@ function FeedActionButton({
   active?: boolean;
   /** Tailwind color classes applied to icon + label when active. */
   activeColor?: string;
+  disabled?: boolean;
   onClick: () => void;
 }) {
   return (
     <button
       type="button"
       onClick={onClick}
+      disabled={disabled}
+      aria-pressed={active}
       className={cn(
         "group inline-flex min-h-11 flex-col items-center justify-center gap-0.5 px-2 py-1.5 text-[0.78rem] font-semibold transition-all duration-150 motion-safe:active:scale-95",
         active && activeColor
           ? activeColor
           : "text-slate-600 hover:text-slate-950 dark:text-slate-300 dark:hover:text-white",
+        disabled && "cursor-default opacity-80 motion-safe:active:scale-100",
       )}
     >
       <span
@@ -1732,6 +1758,7 @@ function InlineCommentRow({
 function DiscoverPostCard({
   post,
   isFollowing,
+  isReposted,
   currentUser,
   currentUserId,
   onToggleFollow,
@@ -1743,6 +1770,7 @@ function DiscoverPostCard({
 }: {
   post: DiscoverPost;
   isFollowing: boolean;
+  isReposted: boolean;
   currentUser: CurrentUser;
   currentUserId: string | null;
   onToggleFollow: () => void;
@@ -1768,14 +1796,19 @@ function DiscoverPostCard({
   const signalActionLabel = safeText(post.signalActionLabel, "Save proof");
   const engagement = resolvePostEngagement(post.engagement);
   const viewerState = resolvePostViewerState(post.viewerState);
+  const repostActive = isReposted || viewerState.reposted;
   const usesServerComments = post.dataSource === "server";
   const repostOriginal = post.repost?.original ?? null;
   const isQuoteRepost = post.repost?.kind === "QUOTE";
   const simpleRepostOriginal = post.repost && !isQuoteRepost ? repostOriginal : null;
-  const repostLabel = post.repost
-    ? isQuoteRepost
-      ? "Quoted"
-      : "Reposted"
+  const repostSourceType = repostOriginal?.type === "campaign" ? "campaign" : "post";
+  const repostSourceOwner = repostOriginal?.actorName?.trim();
+  const repostSourceLabel =
+    repostSourceOwner && repostSourceOwner !== actorName
+      ? `${repostSourceOwner}'s ${repostSourceType}`
+      : `a ${repostSourceType}`;
+  const repostContextLabel = post.repost
+    ? `${actorName} ${isQuoteRepost ? "quoted" : "reposted"} ${repostSourceLabel}`
     : null;
   const title = simpleRepostOriginal
     ? safeText(simpleRepostOriginal.title, "Original post")
@@ -1871,6 +1904,13 @@ function DiscoverPostCard({
 
   return (
     <article className="min-w-0 overflow-hidden rounded-sm border border-slate-200/80 bg-white font-sans text-slate-900 shadow-[0_16px_40px_rgba(15,23,42,0.06)] dark:border-white/[0.08] dark:bg-[#0f1a2e] dark:text-slate-100">
+      {repostContextLabel ? (
+        <div className="flex items-center gap-2 border-b border-slate-100 px-5 py-2 text-[0.74rem] font-medium text-slate-500 dark:border-white/[0.06] dark:text-slate-400">
+          <Repeat2 className="size-3.5 shrink-0" />
+          <span className="min-w-0 truncate">{repostContextLabel}</span>
+        </div>
+      ) : null}
+
       <div className="flex items-start gap-3 px-5 pt-5">
         <div
           className={cn(
@@ -1929,23 +1969,6 @@ function DiscoverPostCard({
           </div>
         </div>
       </div>
-
-      {repostLabel ? (
-        <div className="mt-3 px-5">
-          <div className="rounded-sm border border-slate-200/70 bg-slate-50 px-3 py-2 text-xs text-slate-600 dark:border-white/10 dark:bg-white/[0.04] dark:text-slate-300">
-            <span className="font-semibold text-slate-800 dark:text-slate-100">
-              {repostLabel}
-            </span>
-            {repostOriginal ? (
-              <span>
-                {" "}
-                {repostOriginal.actorName ? `${repostOriginal.actorName}'s ` : ""}
-                {repostOriginal.type === "campaign" ? "campaign" : "post"}
-              </span>
-            ) : null}
-          </div>
-        </div>
-      ) : null}
 
       <div className="mt-3 px-5">
         <h3 className="text-[1rem] font-semibold leading-6 text-slate-950 dark:text-white">
@@ -2038,8 +2061,9 @@ function DiscoverPostCard({
         <FeedActionButton
           label="Repost"
           icon={<Repeat2 className="size-4" />}
-          active={viewerState.reposted}
+          active={repostActive}
           activeColor="text-emerald-600 dark:text-emerald-400"
+          disabled={repostActive}
           onClick={onRepost}
         />
         <FeedActionButton
@@ -2252,6 +2276,20 @@ function DiscoverReadyPage({
     () => new Map(posts.map((post) => [post.id, post])),
     [posts],
   );
+  const repostedTargetIds = useMemo(() => {
+    const ids = new Set<string>();
+
+    for (const post of posts) {
+      if (
+        resolvePostViewerState(post.viewerState).reposted ||
+        isCurrentUserRepost(post, user)
+      ) {
+        ids.add(getRepostTargetId(post));
+      }
+    }
+
+    return ids;
+  }, [posts, user]);
   const feedStatusMessage =
     feedData?.message ||
     "The discover feed is live. New posts will keep loading as you scroll.";
@@ -2350,6 +2388,29 @@ function DiscoverReadyPage({
     }));
   }
 
+  function updatePostsByRepostTarget(
+    targetPostId: string,
+    updater: (post: DiscoverPost) => DiscoverPost,
+  ) {
+    const targetPosts = posts.filter((post) => getRepostTargetId(post) === targetPostId);
+
+    if (!targetPosts.length) {
+      return;
+    }
+
+    setPostOverrides((current) => {
+      const next = { ...current };
+
+      for (const basePost of targetPosts) {
+        next[basePost.id] = withDiscoverPostDefaults(
+          updater(withDiscoverPostDefaults(current[basePost.id] ?? basePost)),
+        );
+      }
+
+      return next;
+    });
+  }
+
   async function handleTogglePostLike(post: DiscoverPost) {
     const previousEngagement = resolvePostEngagement(post.engagement);
     const previousViewerState = resolvePostViewerState(post.viewerState);
@@ -2435,18 +2496,31 @@ function DiscoverReadyPage({
   }
 
   async function handleRepostPost(post: DiscoverPost) {
-    const previousEngagement = resolvePostEngagement(post.engagement);
-    const previousViewerState = resolvePostViewerState(post.viewerState);
+    const targetPostId = getRepostTargetId(post);
+    const targetPosts = posts.filter((item) => getRepostTargetId(item) === targetPostId);
+    const previousById = new Map(
+      targetPosts.map((item) => [
+        item.id,
+        {
+          engagement: resolvePostEngagement(item.engagement),
+          viewerState: resolvePostViewerState(item.viewerState),
+        },
+      ]),
+    );
 
-    if (previousViewerState.reposted) {
+    if (
+      post.dataSource !== "server" ||
+      repostedTargetIds.has(targetPostId) ||
+      isCurrentUserRepost(post, user)
+    ) {
       return;
     }
 
-    updatePost(post.id, (current) => ({
+    updatePostsByRepostTarget(targetPostId, (current) => ({
       ...current,
       engagement: {
         ...current.engagement,
-        reposts: previousEngagement.reposts + 1,
+        reposts: resolvePostEngagement(current.engagement).reposts + 1,
       },
       viewerState: {
         ...current.viewerState,
@@ -2454,16 +2528,15 @@ function DiscoverReadyPage({
       },
     }));
 
-    if (post.dataSource !== "server") {
-      return;
-    }
-
     try {
-      const result = await repostPost({ postId: post.id, kind: "SIMPLE" }).unwrap();
-      const serverCount = isRecordValue(result) ? safeCount(result.repostCount) : 0;
+      const result = await repostPost({ postId: targetPostId, kind: "SIMPLE" }).unwrap();
+      const resultEngagement = isRecordValue(result.engagement) ? result.engagement : null;
+      const serverCount = isRecordValue(result)
+        ? safeCount(result.repostCount ?? resultEngagement?.reposts)
+        : 0;
 
       if (serverCount) {
-        updatePost(post.id, (current) => ({
+        updatePostsByRepostTarget(targetPostId, (current) => ({
           ...current,
           engagement: {
             ...current.engagement,
@@ -2489,17 +2562,25 @@ function DiscoverReadyPage({
         }
       }
     } catch {
-      updatePost(post.id, (current) => ({
-        ...current,
-        engagement: {
-          ...current.engagement,
-          reposts: previousEngagement.reposts,
-        },
-        viewerState: {
-          ...current.viewerState,
-          reposted: previousViewerState.reposted,
-        },
-      }));
+      updatePostsByRepostTarget(targetPostId, (current) => {
+        const previous = previousById.get(current.id);
+
+        if (!previous) {
+          return current;
+        }
+
+        return {
+          ...current,
+          engagement: {
+            ...current.engagement,
+            reposts: previous.engagement.reposts,
+          },
+          viewerState: {
+            ...current.viewerState,
+            reposted: previous.viewerState.reposted,
+          },
+        };
+      });
     }
   }
 
@@ -2811,6 +2892,7 @@ function DiscoverReadyPage({
                       key={post.id}
                       post={post}
                       isFollowing={followedActors.includes(post.actorHandle)}
+                      isReposted={repostedTargetIds.has(getRepostTargetId(post))}
                       currentUser={user}
                       currentUserId={user.id}
                       onToggleFollow={() => toggleFollow(post.actorHandle)}

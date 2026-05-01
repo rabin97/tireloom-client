@@ -79,21 +79,11 @@ export function fromCampaignRecordToCreatorCampaign(
     modes: buildModes(campaign),
     tone,
     engagement: {
-      likes: safeCount(campaign.likeCount),
       shares: safeCount(campaign.shareCount),
       reposts: safeCount(campaign.repostCount),
     },
     viewerState: {
-      liked: Boolean(
-        campaign.viewerState?.liked ??
-          campaign.viewerHasLiked ??
-          campaign.liked,
-      ),
-      reposted: Boolean(
-        campaign.viewerState?.reposted ??
-          campaign.viewerHasReposted ??
-          campaign.reposted,
-      ),
+      hasReposted: Boolean(campaign.hasReposted),
     },
   };
 }

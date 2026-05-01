@@ -3,9 +3,7 @@
 import {
   ArrowRight,
   CheckCircle2,
-  Heart,
-  Repeat2,
-  Send,
+  Share2,
 } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -31,10 +29,8 @@ import {
 } from "@/features/campaigns/data";
 import { fromCampaignRecordToCreatorCampaign } from "@/features/campaigns/campaign-api-mappers";
 import {
-  useRepostCampaignMutation,
   useSearchCampaignsQuery,
   useShareCampaignMutation,
-  useToggleCampaignLikeMutation,
 } from "@/redux/features/campaigns/campaignApi";
 import { cn } from "@/lib/utils";
 
@@ -45,14 +41,16 @@ type CampaignsState =
   | { status: "error"; message: string }
   | { status: "ready"; session: AuthSession; user: CurrentUser };
 
-type CampaignEngagementOverride = Pick<CreatorCampaign, "engagement" | "viewerState">;
+type CampaignEngagementOverride = Partial<
+  Pick<CreatorCampaign, "engagement" | "viewerState">
+>;
 
 function resolveCampaignEngagement(card: CreatorCampaign) {
-  return card.engagement ?? { likes: 0, shares: 0, reposts: 0 };
+  return card.engagement ?? { shares: 0, reposts: 0 };
 }
 
 function resolveCampaignViewerState(card: CreatorCampaign) {
-  return card.viewerState ?? { liked: false, reposted: false };
+  return card.viewerState ?? { hasReposted: false };
 }
 
 function getCampaignFeedErrorMessage(error: unknown) {
@@ -141,75 +139,32 @@ function CampaignsStatePage({
   );
 }
 
-function CampaignEngagementButton({
-  label,
-  active = false,
-  icon,
-  onClick,
-}: {
-  label: string;
-  active?: boolean;
-  icon: ReactNode;
-  onClick: () => void;
-}) {
-  return (
-    <Button
-      type="button"
-      size="icon-sm"
-      variant="ghost"
-      aria-label={label}
-      title={label}
-      className={cn(
-        "h-8 w-8 rounded-full border border-slate-200/70 bg-white/84 text-slate-600 hover:bg-white hover:text-slate-950 dark:border-white/10 dark:bg-white/[0.06] dark:text-slate-300 dark:hover:bg-white/[0.1] dark:hover:text-white",
-        active &&
-          "border-sky-200 bg-sky-50 text-sky-700 dark:border-sky-300/20 dark:bg-sky-400/12 dark:text-sky-100",
-      )}
-      onClick={onClick}
-    >
-      {icon}
-    </Button>
-  );
-}
-
 function CreatorCampaignCardView({
   card,
   isInterested,
   onToggleInterest,
-  onToggleLike,
   onShare,
-  onRepost,
 }: {
   card: CreatorCampaign;
   isInterested: boolean;
   onToggleInterest: (id: string) => void;
-  onToggleLike: (card: CreatorCampaign) => void;
   onShare: (card: CreatorCampaign) => void;
-  onRepost: (card: CreatorCampaign) => void;
 }) {
-  const viewerState = resolveCampaignViewerState(card);
-
   return (
     <CampaignSummaryCard
       card={card}
       secondaryAction={
         <div className="flex flex-wrap items-center gap-1.5">
-          <CampaignEngagementButton
-            label="Like campaign"
-            active={viewerState.liked}
-            icon={<Heart className={cn("size-4", viewerState.liked && "fill-current")} />}
-            onClick={() => onToggleLike(card)}
-          />
-          <CampaignEngagementButton
-            label="Repost campaign"
-            active={viewerState.reposted}
-            icon={<Repeat2 className="size-4" />}
-            onClick={() => onRepost(card)}
-          />
-          <CampaignEngagementButton
-            label="Share campaign"
-            icon={<Send className="size-4" />}
+          <Button
+            type="button"
+            size="sm"
+            variant="ghost"
+            className="h-8 rounded-full border border-slate-200/70 bg-white/84 px-3 text-xs text-slate-950 hover:bg-white dark:border-white/10 dark:bg-white/[0.06] dark:text-white dark:hover:bg-white/[0.1]"
             onClick={() => onShare(card)}
-          />
+          >
+            <Share2 className="size-4" />
+            Share
+          </Button>
           <Button
             asChild
             size="sm"
@@ -314,18 +269,14 @@ function CreatorCampaignView({
   interestedIds,
   onModeChange,
   onToggleInterest,
-  onToggleLike,
   onShare,
-  onRepost,
 }: {
   campaigns: CreatorCampaign[];
   activeMode: CampaignMode;
   interestedIds: Set<string>;
   onModeChange: (mode: CampaignMode) => void;
   onToggleInterest: (id: string) => void;
-  onToggleLike: (card: CreatorCampaign) => void;
   onShare: (card: CreatorCampaign) => void;
-  onRepost: (card: CreatorCampaign) => void;
 }) {
   const activeModeMeta =
     creatorCampaignModes.find((mode) => mode.value === activeMode) ??
@@ -368,9 +319,7 @@ function CreatorCampaignView({
                 card={card}
                 isInterested={interestedIds.has(card.id)}
                 onToggleInterest={onToggleInterest}
-                onToggleLike={onToggleLike}
                 onShare={onShare}
-                onRepost={onRepost}
               />
             ))
           ) : (
@@ -408,9 +357,7 @@ export function CampaignsPage() {
     { page: 1, limit: 24, status: "OPEN" },
     { skip: state.status !== "ready" },
   );
-  const [toggleCampaignLike] = useToggleCampaignLikeMutation();
   const [shareCampaign] = useShareCampaignMutation();
-  const [repostCampaign] = useRepostCampaignMutation();
   const remoteCampaigns = useMemo(
     () => (searchResult?.data ?? []).map(fromCampaignRecordToCreatorCampaign),
     [searchResult],
@@ -443,42 +390,6 @@ export function CampaignsPage() {
     }));
   }
 
-  async function handleToggleCampaignLike(card: CreatorCampaign) {
-    const previousEngagement = resolveCampaignEngagement(card);
-    const previousViewerState = resolveCampaignViewerState(card);
-    const nextLiked = !previousViewerState.liked;
-
-    updateCampaignOverride(card.id, (current) => ({
-      engagement: {
-        ...resolveCampaignEngagement(current),
-        likes: Math.max(0, previousEngagement.likes + (nextLiked ? 1 : -1)),
-      },
-      viewerState: {
-        ...resolveCampaignViewerState(current),
-        liked: nextLiked,
-      },
-    }));
-
-    try {
-      const result = await toggleCampaignLike(card.id).unwrap();
-      updateCampaignOverride(card.id, (current) => ({
-        engagement: {
-          ...resolveCampaignEngagement(current),
-          likes: result.count,
-        },
-        viewerState: {
-          ...resolveCampaignViewerState(current),
-          liked: result.active,
-        },
-      }));
-    } catch {
-      updateCampaignOverride(card.id, () => ({
-        engagement: previousEngagement,
-        viewerState: previousViewerState,
-      }));
-    }
-  }
-
   async function handleShareCampaign(card: CreatorCampaign) {
     const previousEngagement = resolveCampaignEngagement(card);
     const previousViewerState = resolveCampaignViewerState(card);
@@ -500,47 +411,6 @@ export function CampaignsPage() {
         },
         viewerState: resolveCampaignViewerState(current),
       }));
-    } catch {
-      updateCampaignOverride(card.id, () => ({
-        engagement: previousEngagement,
-        viewerState: previousViewerState,
-      }));
-    }
-  }
-
-  async function handleRepostCampaign(card: CreatorCampaign) {
-    const previousEngagement = resolveCampaignEngagement(card);
-    const previousViewerState = resolveCampaignViewerState(card);
-
-    if (previousViewerState.reposted) {
-      return;
-    }
-
-    updateCampaignOverride(card.id, (current) => ({
-      engagement: {
-        ...resolveCampaignEngagement(current),
-        reposts: previousEngagement.reposts + 1,
-      },
-      viewerState: {
-        ...resolveCampaignViewerState(current),
-        reposted: true,
-      },
-    }));
-
-    try {
-      const result = await repostCampaign(card.id).unwrap();
-      const repostCount =
-        typeof result.repostCount === "number" ? result.repostCount : undefined;
-
-      if (repostCount !== undefined) {
-        updateCampaignOverride(card.id, (current) => ({
-          engagement: {
-            ...resolveCampaignEngagement(current),
-            reposts: repostCount,
-          },
-          viewerState: resolveCampaignViewerState(current),
-        }));
-      }
     } catch {
       updateCampaignOverride(card.id, () => ({
         engagement: previousEngagement,
@@ -720,9 +590,7 @@ export function CampaignsPage() {
           activeMode={activeMode}
           interestedIds={interestedIds}
           onModeChange={setActiveMode}
-          onToggleLike={(card) => void handleToggleCampaignLike(card)}
           onShare={(card) => void handleShareCampaign(card)}
-          onRepost={(card) => void handleRepostCampaign(card)}
           onToggleInterest={(id) => {
             setInterestedIds((current) => {
               const next = new Set(current);
