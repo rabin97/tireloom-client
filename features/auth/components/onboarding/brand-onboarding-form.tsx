@@ -1,7 +1,13 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { ArrowRight, BadgeCheck, Compass, FolderKanban, Users } from "lucide-react";
+import {
+  ArrowRight,
+  BadgeCheck,
+  Compass,
+  FolderKanban,
+  Users,
+} from "lucide-react";
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { Controller, useForm, useWatch } from "react-hook-form";
@@ -24,14 +30,16 @@ import {
   CONTENT_CATEGORIES,
   CREATOR_TIERS,
   CURRENCIES,
-  PAYMENT_METHODS,
   PLATFORM_TYPES,
 } from "@/features/auth/constants";
 import {
   brandOnboardingSchema,
   type BrandOnboardingValues,
 } from "@/features/auth/schemas";
-import type { CurrentUser, OrganizationOnboardingResult } from "@/features/auth/types";
+import type {
+  CurrentUser,
+  OrganizationOnboardingResult,
+} from "@/features/auth/types";
 import {
   buildBrandDefaults,
   formatEnumLabel,
@@ -56,19 +64,28 @@ const brandStepFields: Array<Array<keyof BrandOnboardingValues>> = [
     "preferredCreatorTiers",
     "targetAudienceCountries",
   ],
-  ["workspaceName", "workspaceSlug", "operatingIn", "avgCampaignBudget", "currency"],
+  [
+    "workspaceName",
+    "workspaceSlug",
+    "operatingIn",
+    "avgCampaignBudget",
+    "currency",
+  ],
 ];
 
-const countrySuggestions = ["India", "United States", "United Kingdom", "UAE", "Singapore"];
+const countrySuggestions = [
+  "India",
+  "United States",
+  "United Kingdom",
+  "UAE",
+  "Singapore",
+];
 
 export function BrandOnboardingForm({ user }: { user: CurrentUser }) {
   const workspace = getOwnedWorkspace(user, "BRAND");
   const defaults = useMemo(
     () =>
-      buildBrandDefaults(
-        user.brandProfile,
-        workspace,
-      ) as BrandOnboardingValues,
+      buildBrandDefaults(user.brandProfile, workspace) as BrandOnboardingValues,
     [user.brandProfile, workspace],
   );
 
@@ -86,7 +103,10 @@ export function BrandOnboardingForm({ user }: { user: CurrentUser }) {
   const [slugEdited, setSlugEdited] = useState(Boolean(defaults.workspaceSlug));
 
   const companyName = useWatch({ control: form.control, name: "companyName" });
-  const workspaceName = useWatch({ control: form.control, name: "workspaceName" });
+  const workspaceName = useWatch({
+    control: form.control,
+    name: "workspaceName",
+  });
 
   useEffect(() => {
     form.reset(defaults);
@@ -119,12 +139,19 @@ export function BrandOnboardingForm({ user }: { user: CurrentUser }) {
       await updateSessionOnboarding(true);
       setCompletion(profile);
     } catch (error) {
-      const err = error as { data?: { message?: string; errors?: Record<string, string> } };
-      setSubmissionError(err.data?.message ?? "We could not save your brand profile.");
+      const err = error as {
+        data?: { message?: string; errors?: Record<string, string> };
+      };
+      setSubmissionError(
+        err.data?.message ?? "We could not save your brand profile.",
+      );
 
       Object.entries(err.data?.errors ?? {}).forEach(([field, message]) => {
         if (field in values) {
-          form.setError(field as keyof BrandOnboardingValues, { type: "server", message });
+          form.setError(field as keyof BrandOnboardingValues, {
+            type: "server",
+            message,
+          });
         }
       });
     }
@@ -152,7 +179,9 @@ export function BrandOnboardingForm({ user }: { user: CurrentUser }) {
                 {completion.workspace?.name ?? "Created"}
               </p>
               <p className="mt-1 text-sm text-slate-600 dark:text-slate-300">
-                {completion.workspace?.slug ? `/${completion.workspace.slug}` : "Auto-generated slug"}
+                {completion.workspace?.slug
+                  ? `/${completion.workspace.slug}`
+                  : "Auto-generated slug"}
               </p>
             </div>
 
@@ -191,10 +220,12 @@ export function BrandOnboardingForm({ user }: { user: CurrentUser }) {
                 <BadgeCheck className="size-6" />
               </div>
               <div className="space-y-2">
-                <p className="text-lg font-semibold text-cyan-950">Brand workspace launched</p>
+                <p className="text-lg font-semibold text-cyan-950">
+                  Brand workspace launched
+                </p>
                 <p className="max-w-2xl text-sm leading-7 text-cyan-950/80">
-                  Your team can now organize creators, shape campaign briefs, and run approvals inside one
-                  operating layer.
+                  Your team can now organize creators, shape campaign briefs,
+                  and run approvals inside one operating layer.
                 </p>
               </div>
             </div>
@@ -206,10 +237,13 @@ export function BrandOnboardingForm({ user }: { user: CurrentUser }) {
                 Workspace address
               </p>
               <p className="font-heading mt-3 text-3xl font-semibold tracking-[-0.03em] text-slate-950">
-                {completion.workspace?.slug ? `/${completion.workspace.slug}` : "/workspace"}
+                {completion.workspace?.slug
+                  ? `/${completion.workspace.slug}`
+                  : "/workspace"}
               </p>
               <p className="mt-3 text-sm leading-7 text-slate-600">
-                This is where campaign setup, internal approvals, and creator collaboration can now live.
+                This is where campaign setup, internal approvals, and creator
+                collaboration can now live.
               </p>
             </div>
 
@@ -221,20 +255,28 @@ export function BrandOnboardingForm({ user }: { user: CurrentUser }) {
                 Invite your first operator, then start building the brief.
               </h3>
               <p className="mt-3 text-sm leading-7 text-slate-600">
-                Bring in the teammate who owns approvals or creator sourcing, then move into discovery and turn
-                your first campaign into a live workspace.
+                Bring in the teammate who owns approvals or creator sourcing,
+                then move into discovery and turn your first campaign into a
+                live workspace.
               </p>
             </div>
           </div>
 
           <div className="flex flex-col gap-3 sm:flex-row">
-            <Button asChild className="rounded-full bg-slate-950 text-white hover:bg-slate-800">
+            <Button
+              asChild
+              className="rounded-full bg-slate-950 text-white hover:bg-slate-800"
+            >
               <Link href={workspaceHref}>
                 Open workspace
                 <ArrowRight className="size-4" />
               </Link>
             </Button>
-            <Button asChild variant="outline" className="rounded-full bg-white/80">
+            <Button
+              asChild
+              variant="outline"
+              className="rounded-full bg-white/80"
+            >
               <Link href={getProductHomeHref()}>Explore creators</Link>
             </Button>
           </div>
@@ -259,7 +301,9 @@ export function BrandOnboardingForm({ user }: { user: CurrentUser }) {
             <p className="font-heading mt-3 text-2xl font-semibold text-slate-950 dark:text-white">
               {user.firstName} {user.lastName}
             </p>
-            <p className="mt-1 text-sm text-slate-600 dark:text-slate-300">{user.email}</p>
+            <p className="mt-1 text-sm text-slate-600 dark:text-slate-300">
+              {user.email}
+            </p>
           </div>
 
           <div className="rounded-[2rem] border border-slate-200/70 dark:border-white/10 bg-slate-100/90 dark:bg-slate-950/30 p-5 backdrop-blur-md">
@@ -279,7 +323,8 @@ export function BrandOnboardingForm({ user }: { user: CurrentUser }) {
             {BRAND_ONBOARDING_STEPS[currentStep]}
           </p>
           <h2 className="font-heading text-3xl font-semibold tracking-[-0.03em] text-slate-950">
-            {currentStep === 0 && "Define the brand buyers and creators will meet"}
+            {currentStep === 0 &&
+              "Define the brand buyers and creators will meet"}
             {currentStep === 1 && "Set the targeting rules for creator fit"}
             {currentStep === 2 && "Stand up the workspace your team will use"}
           </h2>
@@ -547,55 +592,39 @@ export function BrandOnboardingForm({ user }: { user: CurrentUser }) {
                 </Field>
               </div>
 
-              <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-                <Field
-                  label="Average campaign budget"
-                  optional
-                  error={form.formState.errors.avgCampaignBudget?.message}
-                >
-                  <AuthInput
-                    {...form.register("avgCampaignBudget")}
-                    inputMode="numeric"
-                    placeholder="150000"
-                    error={Boolean(form.formState.errors.avgCampaignBudget)}
-                  />
-                </Field>
-
-                <Field
-                  label="Currency"
-                  error={form.formState.errors.currency?.message}
-                >
-                  <AuthSelect
-                    {...form.register("currency")}
-                    error={Boolean(form.formState.errors.currency)}
+              <div className="grid gap-4 sm:grid-cols-[minmax(0,1fr)_12rem]">
+                <div>
+                  <Field
+                    label="Average campaign budget"
+                    optional
+                    error={form.formState.errors.avgCampaignBudget?.message}
                   >
-                    {CURRENCIES.map((currency) => (
-                      <option key={currency} value={currency}>
-                        {currency}
-                      </option>
-                    ))}
-                  </AuthSelect>
-                </Field>
+                    <AuthInput
+                      {...form.register("avgCampaignBudget")}
+                      inputMode="numeric"
+                      placeholder="150000"
+                      error={Boolean(form.formState.errors.avgCampaignBudget)}
+                    />
+                  </Field>
+                </div>
 
-                <Field
-                  label="Preferred payment method"
-                  optional
-                  error={form.formState.errors.preferredPaymentMethod?.message}
-                >
-                  <AuthSelect
-                    {...form.register("preferredPaymentMethod", {
-                      setValueAs: (value) => value || undefined,
-                    })}
-                    error={Boolean(form.formState.errors.preferredPaymentMethod)}
+                <div>
+                  <Field
+                    label="Currency"
+                    error={form.formState.errors.currency?.message}
                   >
-                    <option value="">Select payment method</option>
-                    {PAYMENT_METHODS.map((method) => (
-                      <option key={method} value={method}>
-                        {formatEnumLabel(method)}
-                      </option>
-                    ))}
-                  </AuthSelect>
-                </Field>
+                    <AuthSelect
+                      {...form.register("currency")}
+                      error={Boolean(form.formState.errors.currency)}
+                    >
+                      {CURRENCIES.map((currency) => (
+                        <option key={currency} value={currency}>
+                          {currency}
+                        </option>
+                      ))}
+                    </AuthSelect>
+                  </Field>
+                </div>
               </div>
 
               <Field
@@ -661,7 +690,9 @@ export function BrandOnboardingForm({ user }: { user: CurrentUser }) {
                 type="button"
                 className="rounded-full bg-slate-950 text-white hover:bg-slate-800"
                 onClick={() => void goNextStep()}
-                disabled={form.formState.isValidating || form.formState.isSubmitting}
+                disabled={
+                  form.formState.isValidating || form.formState.isSubmitting
+                }
               >
                 Continue
               </Button>

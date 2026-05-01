@@ -63,11 +63,15 @@ export function trimOptional(value?: string | null) {
 }
 
 export function cleanStringArray(values: string[]) {
-  return Array.from(new Set(values.map((value) => value.trim()).filter(Boolean)));
+  return Array.from(
+    new Set(values.map((value) => value.trim()).filter(Boolean)),
+  );
 }
 
 export function getRoleMeta(role: SystemRole) {
-  return ROLE_OPTIONS.find((option) => option.value === role) ?? ROLE_OPTIONS[0];
+  return (
+    ROLE_OPTIONS.find((option) => option.value === role) ?? ROLE_OPTIONS[0]
+  );
 }
 
 export function getOnboardingHref(role: SystemRole) {
@@ -188,7 +192,6 @@ export function buildBrandDefaults(
     facebookUrl: profile?.facebookUrl ?? "",
     avgCampaignBudget: profile?.avgCampaignBudget?.toString() ?? "",
     currency: profile?.currency ?? "INR",
-    preferredPaymentMethod: profile?.preferredPaymentMethod ?? undefined,
     targetNiches: profile?.targetNiches ?? ([] as ContentCategory[]),
     targetAudienceCountries: profile?.targetAudienceCountries ?? [],
     preferredPlatforms: profile?.preferredPlatforms ?? ([] as PlatformType[]),
@@ -280,7 +283,6 @@ export function toBrandPayload(values: BrandOnboardingValues) {
       ? Number(values.avgCampaignBudget)
       : undefined,
     currency: values.currency,
-    preferredPaymentMethod: values.preferredPaymentMethod || undefined,
     targetNiches: values.targetNiches,
     targetAudienceCountries: cleanStringArray(values.targetAudienceCountries),
     preferredPlatforms: values.preferredPlatforms,

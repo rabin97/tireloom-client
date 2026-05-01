@@ -8,7 +8,6 @@ import {
   GENDERS,
   MEDIA_TYPES,
   PASSWORD_REGEX,
-  PAYMENT_METHODS,
   PLATFORM_TYPES,
   SYSTEM_ROLES,
   USERNAME_REGEX,
@@ -126,17 +125,15 @@ export const creatorOnboardingSchema = z
       .array(z.string().trim().min(1))
       .min(1, "Add at least one skill.")
       .max(50, "Keep skills to 50 or fewer."),
-    tags: z.array(z.string().trim().min(1)).max(50, "Keep tags to 50 or fewer."),
+    tags: z
+      .array(z.string().trim().min(1))
+      .max(50, "Keep tags to 50 or fewer."),
   })
   .superRefine((values, context) => {
     const minRate = values.minRate ? Number(values.minRate) : undefined;
     const maxRate = values.maxRate ? Number(values.maxRate) : undefined;
 
-    if (
-      minRate !== undefined &&
-      maxRate !== undefined &&
-      maxRate < minRate
-    ) {
+    if (minRate !== undefined && maxRate !== undefined && maxRate < minRate) {
       context.addIssue({
         code: "custom",
         path: ["maxRate"],
@@ -176,7 +173,6 @@ export const brandOnboardingSchema = z.object({
   facebookUrl: optionalUrl,
   avgCampaignBudget: optionalNumberString,
   currency: z.enum(CURRENCIES),
-  preferredPaymentMethod: z.enum(PAYMENT_METHODS).optional(),
   targetNiches: z
     .array(z.enum(CONTENT_CATEGORIES))
     .min(1, "Pick at least one target niche."),
