@@ -4,6 +4,8 @@ import { getSessionSafe, refreshSessionSafe } from "@/lib/session";
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 
+const expiredSessionLoginHref = "/login?session=expired";
+
 export const metadata: Metadata = {
   title: "Discover | Tierloom",
   description:
@@ -18,7 +20,7 @@ export default async function DiscoverRoute() {
   let session = await getSessionSafe();
 
   if (!session?.accessToken) {
-    redirect("/login");
+    redirect(expiredSessionLoginHref);
   }
 
   let user;
@@ -33,14 +35,14 @@ export default async function DiscoverRoute() {
     session = await refreshSessionSafe();
 
     if (!session?.accessToken) {
-      redirect("/login");
+      redirect(expiredSessionLoginHref);
     }
 
     try {
       user = await loadDiscoverRouteUser(session.accessToken);
     } catch (retryError) {
       if (retryError instanceof ApiError && retryError.statusCode === 401) {
-        redirect("/login");
+        redirect(expiredSessionLoginHref);
       }
 
       throw retryError;

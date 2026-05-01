@@ -2,6 +2,7 @@ import { jwtVerify } from 'jose';
 import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
 
+const sessionCookieName = 'session';
 const guestOnlyRoutes = ['/login', '/register'] as const;
 const protectedRoutes = [
   '/pulse',
@@ -26,6 +27,18 @@ function matchesRoute(pathname: string, route: string) {
   return pathname === route || pathname.startsWith(`${route}/`);
 }
 
+function isProxySessionPayload(payload: unknown): payload is ProxySessionPayload {
+  if (typeof payload !== 'object' || payload === null) return false;
+
+  const user = (payload as { user?: { systemRole?: unknown } }).user;
+  return typeof user?.systemRole === 'string';
+}
+
+function clearSessionCookie(response: NextResponse) {
+  response.cookies.delete(sessionCookieName);
+  return response;
+}
+
 async function getPublicKey(): Promise<CryptoKey | null> {
   if (_publicKey) return _publicKey;
   const ecPublicKey = process.env.SESSION_PUBLIC_KEY;
@@ -46,6 +59,18 @@ async function getPublicKey(): Promise<CryptoKey | null> {
 
 export async function proxy(req: NextRequest) {
   const { pathname } = req.nextUrl;
+  const shouldClearSession =
+    req.nextUrl.searchParams.get('session') === 'expired';
+
+  if (
+    shouldClearSession &&
+    guestOnlyRoutes.some((route) => matchesRoute(pathname, route))
+  ) {
+    const cleanUrl = req.nextUrl.clone();
+    cleanUrl.searchParams.delete('session');
+    return clearSessionCookie(NextResponse.redirect(cleanUrl));
+  }
+
   const isGuestOnlyRoute = guestOnlyRoutes.some((route) =>
     matchesRoute(pathname, route)
   );
@@ -53,8 +78,9 @@ export async function proxy(req: NextRequest) {
     matchesRoute(pathname, route)
   );
 
-  const sessionCookie = req.cookies.get('session')?.value;
+  const sessionCookie = req.cookies.get(sessionCookieName)?.value;
   let session: ProxySessionPayload | null = null;
+  let hasInvalidSessionCookie = false;
 
   if (sessionCookie) {
     const publicKey = await getPublicKey();
@@ -63,9 +89,14 @@ export async function proxy(req: NextRequest) {
         const { payload } = await jwtVerify(sessionCookie, publicKey, {
           algorithms: ['ES256'],
         });
-        session = payload as ProxySessionPayload;
+        if (isProxySessionPayload(payload)) {
+          session = payload;
+        } else {
+          hasInvalidSessionCookie = true;
+        }
       } catch {
         session = null;
+        hasInvalidSessionCookie = true;
       }
     }
   }
@@ -81,18 +112,20 @@ export async function proxy(req: NextRequest) {
   }
 
   if (!isAuthenticated && isProtectedRoute) {
-    return NextResponse.redirect(new URL('/login', req.url));
+    const response = NextResponse.redirect(new URL('/login', req.url));
+    return hasInvalidSessionCookie ? clearSessionCookie(response) : response;
   }
 
   if (isAuthenticated && isProtectedRoute && !onboardingCompleted && role) {
     const onboardingPath = `/onboarding/${role}`;
 
-    if (!pathname.startsWith(onboardingPath)) {
+    if (!matchesRoute(pathname, onboardingPath)) {
       return NextResponse.redirect(new URL(onboardingPath, req.url));
     }
   }
 
-  return NextResponse.next();
+  const response = NextResponse.next();
+  return hasInvalidSessionCookie ? clearSessionCookie(response) : response;
 }
 
 export const config = {
