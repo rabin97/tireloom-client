@@ -16,10 +16,8 @@ import {
   MessageSquareMore,
   Plus,
   Repeat2,
-  Search,
   Send,
   Share2,
-  Smile,
   Sparkles,
   Target,
   ThumbsUp,
@@ -1419,7 +1417,7 @@ function InlineCommentArea({
 
   if (expanded && usesServerComments) {
     return (
-      <div className="border-t border-slate-200/70 bg-white px-5 py-4 dark:border-white/10 dark:bg-[#0f1a2e]">
+      <div className="border-t border-slate-200/70 bg-slate-50/60 px-4 py-4 dark:border-white/10 dark:bg-white/[0.03] sm:px-5">
         <CommentsSection
           postId={post.id}
           currentUserId={currentUserId}
@@ -1450,66 +1448,40 @@ function InlineCommentArea({
   };
 
   return (
-    <div className="min-w-0 border-t border-slate-200/70 bg-white px-4 py-3 font-sans text-[0.9rem] text-slate-700 dark:border-white/10 dark:bg-[#0f1a2e] dark:text-slate-200">
+    <div className="min-w-0 border-t border-slate-200/70 bg-white px-4 py-3 font-sans text-[0.9rem] text-slate-700 dark:border-white/10 dark:bg-[#0f1a2e] dark:text-slate-200 sm:px-5">
       <div className="flex items-start gap-2.5">
         <div
-          className="flex size-9 shrink-0 items-center justify-center rounded-full border border-slate-200 bg-slate-100 text-[0.76rem] font-semibold text-slate-700 dark:border-white/10 dark:bg-white/[0.06] dark:text-white"
+          className="flex size-8 shrink-0 items-center justify-center rounded-full border border-slate-200 bg-slate-100 text-[0.72rem] font-semibold text-slate-700 dark:border-white/10 dark:bg-white/[0.06] dark:text-white sm:size-9 sm:text-[0.76rem]"
         >
           {getInitials(meName)}
         </div>
 
         {usesServerComments ? (
-          <div className="min-w-0 flex-1 border border-slate-300/90 bg-white shadow-[inset_0_1px_0_rgba(255,255,255,0.8)] dark:border-white/15 dark:bg-transparent rounded-2xl">
-            <button
-              type="button"
-              onClick={() => onOpenServerComments({ focusComposer: true })}
-              className="min-h-12 w-full px-3.5 py-2.5 text-left text-[0.9rem] text-slate-400 transition hover:text-slate-500 dark:text-slate-400 dark:hover:text-slate-300"
-            >
-              Add a comment…
-            </button>
-            <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-200/70 px-3.5 py-2 dark:border-white/10">
-              <div
-                aria-hidden="true"
-                className="flex items-center gap-2.5 text-slate-400 dark:text-slate-500"
-              >
-                <Smile className="size-[1.05rem]" />
-                <ImageIcon className="size-[1.05rem]" />
-              </div>
-              <Button
-                type="button"
-                size="sm"
-                className="h-8 w-full rounded-full bg-[#0a66c2] px-4 text-sm font-semibold text-white hover:bg-[#004182] sm:w-auto sm:min-w-[6.75rem]"
-                onClick={() => onOpenServerComments({ focusComposer: true })}
-              >
-                Comment
-              </Button>
-            </div>
-          </div>
+          <button
+            type="button"
+            onClick={() => onOpenServerComments({ focusComposer: true })}
+            className="min-h-10 min-w-0 flex-1 rounded-full border border-slate-300/80 bg-slate-50 px-4 py-2 text-left text-[0.9rem] text-slate-500 shadow-[inset_0_1px_0_rgba(255,255,255,0.86)] transition hover:border-[#0a66c2]/40 hover:bg-white hover:text-slate-700 dark:border-white/15 dark:bg-white/[0.04] dark:text-slate-400 dark:hover:bg-white/[0.07] dark:hover:text-slate-200"
+          >
+            Add a comment…
+          </button>
         ) : (
-          <div className="min-w-0 flex-1 border border-slate-300/90 bg-white shadow-[inset_0_1px_0_rgba(255,255,255,0.8)] dark:border-white/15 dark:bg-transparent rounded-2xl">
-            <div className="px-3.5 py-2.5">
+          <div className="min-w-0 flex-1 rounded-xl border border-slate-200/80 bg-slate-50/70 p-2.5 dark:border-white/10 dark:bg-white/[0.03]">
+            <div>
               <textarea
                 value={draft}
                 onChange={(event) => setDraft(event.target.value)}
                 placeholder="Add a comment…"
-                rows={2}
+                rows={1}
                 maxLength={2000}
-                className="min-h-12 w-full resize-none bg-transparent text-[0.9rem] leading-6 text-slate-900 placeholder:text-slate-400 focus:outline-none dark:text-white"
+                className="min-h-10 w-full resize-none rounded-full border border-slate-300/80 bg-white px-4 py-2 text-[0.9rem] leading-6 text-slate-900 shadow-[inset_0_1px_0_rgba(255,255,255,0.8)] placeholder:text-slate-400 focus:border-[#0a66c2]/50 focus:outline-none focus:ring-2 focus:ring-[#0a66c2]/10 dark:border-white/15 dark:bg-white/[0.04] dark:text-white"
               />
             </div>
-            <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-200/70 px-3.5 py-2 dark:border-white/10">
-              <div
-                aria-hidden="true"
-                className="flex items-center gap-2.5 text-slate-400 dark:text-slate-500"
-              >
-                <Smile className="size-[1.05rem]" />
-                <ImageIcon className="size-[1.05rem]" />
-              </div>
+            <div className="mt-2 flex justify-end">
               <Button
                 type="button"
                 size="sm"
                 disabled={!draft.trim()}
-                className="h-8 w-full rounded-full bg-[#0a66c2] px-4 text-sm font-semibold text-white hover:bg-[#004182] disabled:bg-[#0a66c2]/12 disabled:text-[#0a66c2]/45 dark:disabled:bg-[#0a66c2]/20 dark:disabled:text-[#8ec5ff] sm:w-auto sm:min-w-[6.75rem]"
+                className="h-8 rounded-full bg-[#0a66c2] px-4 text-sm font-semibold text-white hover:bg-[#004182] disabled:bg-[#0a66c2]/12 disabled:text-[#0a66c2]/45 dark:disabled:bg-[#0a66c2]/20 dark:disabled:text-[#8ec5ff]"
                 onClick={handleLocalCommentSubmit}
               >
                 Comment
@@ -1595,42 +1567,44 @@ function InlineCommentRow({
   return (
     <div className="flex items-start gap-2.5">
       <div
-        className="flex size-9 shrink-0 items-center justify-center rounded-full border border-slate-200 bg-slate-100 text-[0.76rem] font-semibold text-slate-700 dark:border-white/10 dark:bg-white/[0.06] dark:text-white"
+        className="flex size-8 shrink-0 items-center justify-center rounded-full border border-slate-200 bg-slate-100 text-[0.72rem] font-semibold text-slate-700 dark:border-white/10 dark:bg-white/[0.06] dark:text-white sm:size-9 sm:text-[0.76rem]"
       >
         {getInitials(authorName)}
       </div>
       <div className="min-w-0 flex-1">
-        <div className="flex items-start justify-between gap-2.5">
-          <div className="min-w-0">
-            <div className="flex flex-wrap items-center gap-2">
-              <p className="truncate text-[0.89rem] font-semibold text-slate-950 dark:text-white">
-                {authorName}
-              </p>
-              {authorRoleLabel ? (
-                <span className="bg-slate-100 px-1.5 py-0.5 text-[0.66rem] font-medium text-slate-600 dark:bg-white/[0.08] dark:text-slate-300">
-                  {authorRoleLabel}
-                </span>
-              ) : null}
+        <div className="rounded-2xl bg-slate-100/80 px-3 py-2.5 dark:bg-white/[0.06]">
+          <div className="flex items-start justify-between gap-2.5">
+            <div className="min-w-0">
+              <div className="flex flex-wrap items-center gap-2">
+                <p className="truncate text-[0.89rem] font-semibold text-slate-950 dark:text-white">
+                  {authorName}
+                </p>
+                {authorRoleLabel ? (
+                  <span className="rounded-full bg-white px-1.5 py-0.5 text-[0.66rem] font-medium text-slate-600 ring-1 ring-slate-200/70 dark:bg-white/[0.08] dark:text-slate-300 dark:ring-white/10">
+                    {authorRoleLabel}
+                  </span>
+                ) : null}
+              </div>
             </div>
+            <span className="shrink-0 pt-0.5 text-[0.74rem] text-slate-500 dark:text-slate-400">
+              {timestampLabel}
+            </span>
           </div>
-          <span className="shrink-0 pt-0.5 text-[0.74rem] text-slate-500 dark:text-slate-400">
-            {timestampLabel}
-          </span>
+          <p className="mt-1 whitespace-pre-wrap text-[0.9rem] leading-[1.55] text-slate-800 dark:text-slate-100">
+            {preview.text}
+          </p>
+          {!expanded && preview.truncated ? (
+            <button
+              type="button"
+              onClick={() => setExpanded(true)}
+              className="mt-0.5 text-[0.76rem] font-medium text-slate-600 underline underline-offset-2 dark:text-slate-300"
+            >
+              ...more
+            </button>
+          ) : null}
         </div>
-        <p className="mt-1 whitespace-pre-wrap text-[0.9rem] leading-[1.55] text-slate-800 dark:text-slate-100">
-          {preview.text}
-        </p>
-        {!expanded && preview.truncated ? (
-          <button
-            type="button"
-            onClick={() => setExpanded(true)}
-            className="mt-0.5 text-[0.76rem] font-medium text-slate-600 underline underline-offset-2 dark:text-slate-300"
-          >
-            …more
-          </button>
-        ) : null}
 
-        <div className="mt-1.5 flex items-center gap-2.5 text-[0.78rem] font-semibold text-slate-600 dark:text-slate-300">
+        <div className="mt-1.5 flex items-center gap-2.5 px-2 text-[0.78rem] font-semibold text-slate-600 dark:text-slate-300">
           {usesServerComments ? (
             <button
               type="button"
@@ -1683,24 +1657,24 @@ function InlineCommentRow({
             <div className="flex size-8 shrink-0 items-center justify-center rounded-full border border-slate-200 bg-slate-100 text-[0.7rem] font-semibold text-slate-700 dark:border-white/10 dark:bg-white/[0.06] dark:text-white">
               {getInitials(currentUserName)}
             </div>
-            <div className="min-w-0 flex-1 rounded-2xl border border-slate-300/90 bg-white shadow-[inset_0_1px_0_rgba(255,255,255,0.8)] dark:border-white/15 dark:bg-transparent">
-              <div className="px-3 py-2.5">
+            <div className="min-w-0 flex-1 rounded-xl border border-slate-200/80 bg-slate-50/70 p-2.5 dark:border-white/10 dark:bg-white/[0.03]">
+              <div>
                 <textarea
                   value={replyDraft}
                   onChange={(event) => setReplyDraft(event.target.value)}
                   placeholder={`Reply to ${authorName}…`}
-                  rows={2}
+                  rows={1}
                   maxLength={2000}
-                  className="min-h-11 w-full resize-none bg-transparent text-[0.88rem] leading-6 text-slate-900 placeholder:text-slate-400 focus:outline-none dark:text-white"
+                  className="min-h-10 w-full resize-none rounded-full border border-slate-300/80 bg-white px-4 py-2 text-[0.88rem] leading-6 text-slate-900 shadow-[inset_0_1px_0_rgba(255,255,255,0.8)] placeholder:text-slate-400 focus:border-[#0a66c2]/50 focus:outline-none focus:ring-2 focus:ring-[#0a66c2]/10 dark:border-white/15 dark:bg-white/[0.04] dark:text-white"
                 />
               </div>
-              <div className="flex flex-wrap items-center justify-end gap-2 border-t border-slate-200/70 px-3 py-2 dark:border-white/10">
-                <div className="flex w-full flex-wrap items-center justify-end gap-2 sm:w-auto">
+              <div className="mt-2 flex justify-end gap-2">
+                <div className="flex flex-wrap items-center justify-end gap-2">
                   <Button
                     type="button"
                     size="sm"
                     variant="ghost"
-                    className="h-8 flex-1 rounded-full px-3 sm:flex-none"
+                    className="h-8 rounded-full px-3 text-slate-600 hover:bg-slate-100 hover:text-slate-950 dark:text-slate-300 dark:hover:bg-white/[0.08] dark:hover:text-white"
                     onClick={() => setReplyOpen(false)}
                   >
                     Cancel
@@ -1709,7 +1683,7 @@ function InlineCommentRow({
                     type="button"
                     size="sm"
                     disabled={!replyDraft.trim()}
-                    className="h-8 flex-1 rounded-full bg-[#0a66c2] px-4 text-sm font-semibold text-white hover:bg-[#004182] disabled:bg-[#0a66c2]/12 disabled:text-[#0a66c2]/45 dark:disabled:bg-[#0a66c2]/20 dark:disabled:text-[#8ec5ff] sm:min-w-[6.25rem] sm:flex-none"
+                    className="h-8 rounded-full bg-[#0a66c2] px-4 text-sm font-semibold text-white hover:bg-[#004182] disabled:bg-[#0a66c2]/12 disabled:text-[#0a66c2]/45 dark:disabled:bg-[#0a66c2]/20 dark:disabled:text-[#8ec5ff]"
                     onClick={handleLocalReply}
                   >
                     Reply
@@ -2173,7 +2147,6 @@ function DiscoverReadyPage({
   const [isComposerSubmitting, setIsComposerSubmitting] = useState(false);
   const [followedActors, setFollowedActors] = useState<string[]>([]);
   const [composerOpen, setComposerOpen] = useState(false);
-  const [mobileSearch, setMobileSearch] = useState("");
   const [isCompactFeed, setIsCompactFeed] = useState(false);
   const [visibleCount, setVisibleCount] = useState(6);
   const [feedCursor, setFeedCursor] = useState<string | undefined>(undefined);
@@ -2225,32 +2198,7 @@ function DiscoverReadyPage({
       ? `We could not load Discover right now (status ${(feedError as { status?: number | string }).status}).`
       : "We could not load Discover right now. Please try again.";
 
-  const filteredPosts = useMemo(() => {
-    const query = mobileSearch.trim().toLowerCase();
-
-    if (!query) {
-      return posts;
-    }
-
-    return posts.filter((post) => {
-      const haystack = [
-        post.actorName,
-        post.actorHandle,
-        post.actorTagline,
-        post.title,
-        post.body,
-        post.formatLabel,
-        ...(post.tags ?? []),
-      ]
-        .filter(Boolean)
-        .join(" ")
-        .toLowerCase();
-
-      return haystack.includes(query);
-    });
-  }, [mobileSearch, posts]);
-
-  const visiblePosts = isCompactFeed ? filteredPosts.slice(0, visibleCount) : filteredPosts;
+  const visiblePosts = isCompactFeed ? posts.slice(0, visibleCount) : posts;
   const circleCount = new Set(posts.map((post) => post.actorHandle)).size + 24;
 
   useEffect(() => {
@@ -2273,7 +2221,7 @@ function DiscoverReadyPage({
 
   useEffect(() => {
     setVisibleCount(6);
-  }, [isCompactFeed, mobileSearch]);
+  }, [isCompactFeed]);
 
   useEffect(() => {
     const node = loadMoreRef.current;
@@ -2290,8 +2238,8 @@ function DiscoverReadyPage({
           return;
         }
 
-        if (isCompactFeed && visibleCount < filteredPosts.length) {
-          setVisibleCount((current) => Math.min(filteredPosts.length, current + 4));
+        if (isCompactFeed && visibleCount < posts.length) {
+          setVisibleCount((current) => Math.min(posts.length, current + 4));
           return;
         }
 
@@ -2316,9 +2264,9 @@ function DiscoverReadyPage({
     feedCursor,
     feedData?.hasMore,
     feedData?.nextCursor,
-    filteredPosts.length,
     isCompactFeed,
     isFeedFetching,
+    posts.length,
     visibleCount,
   ]);
 
@@ -2617,36 +2565,6 @@ function DiscoverReadyPage({
           </aside>
 
           <section className="order-1 min-w-0 space-y-2 lg:order-2">
-            <div className="flex items-center gap-3 rounded-sm border border-slate-200/80 bg-white px-3 py-2 shadow-sm dark:border-white/8 dark:bg-[#0f1a2e] lg:hidden">
-              <div
-                className={cn(
-                  "flex size-10 shrink-0 items-center justify-center rounded-full bg-gradient-to-br text-sm font-semibold text-slate-950",
-                  toneStyles[currentActorTone(user.systemRole)].accent,
-                )}
-              >
-                {getInitials(currentActorName(user))}
-              </div>
-              <label className="flex min-w-0 flex-1 items-center gap-2 rounded-full border border-slate-200 bg-slate-50 px-3 py-2 dark:border-white/10 dark:bg-white/[0.04]">
-                <Search className="size-4 shrink-0 text-slate-400 dark:text-slate-500" />
-                <input
-                  value={mobileSearch}
-                  onChange={(event) => setMobileSearch(event.target.value)}
-                  placeholder="Search posts"
-                  className="w-full min-w-0 bg-transparent text-sm text-slate-900 outline-none placeholder:text-slate-400 dark:text-white"
-                />
-              </label>
-              <Button
-                asChild
-                size="icon"
-                variant="ghost"
-                className="size-10 shrink-0 rounded-full border border-slate-200 text-slate-600 hover:bg-slate-100 hover:text-slate-950 dark:border-white/10 dark:text-slate-300 dark:hover:bg-white/[0.08] dark:hover:text-white"
-              >
-                <Link href="/inbox" aria-label="Messages">
-                  <MessageSquareMore className="size-5" />
-                </Link>
-              </Button>
-            </div>
-       
             <PostComposerTrigger
               user={user}
               open={composerOpen}
@@ -2763,14 +2681,14 @@ function DiscoverReadyPage({
                       }
                     />
                   ))}
-                  {(isCompactFeed && visibleCount < filteredPosts.length) ||
+                  {(isCompactFeed && visibleCount < posts.length) ||
                   feedData?.hasMore ||
                   isFeedFetching ? (
                     <div
                       ref={loadMoreRef}
                       className="rounded-sm border border-slate-200/70 bg-white px-4 py-3 text-center text-sm text-slate-500 shadow-sm dark:border-white/10 dark:bg-[#0f1a2e] dark:text-slate-400"
                     >
-                      {isCompactFeed && visibleCount < filteredPosts.length
+                      {isCompactFeed && visibleCount < posts.length
                         ? "Loading more posts..."
                         : isFeedFetching
                           ? "Fetching the next page..."
@@ -2817,17 +2735,13 @@ function DiscoverReadyPage({
               ) : (
                 <div className="rounded-3xl app-panel p-8 text-center">
                   <p className="text-[0.72rem] font-semibold uppercase tracking-[0.22em] text-cyan-700/80 dark:text-cyan-100/80">
-                    {mobileSearch.trim() ? "No matches" : "No posts yet"}
+                    No posts yet
                   </p>
                   <h3 className="font-heading mt-3 text-3xl font-semibold tracking-[-0.04em] text-slate-950 dark:text-white">
-                    {mobileSearch.trim()
-                      ? "Try a different search in Discover."
-                      : "Publish the first Discover post."}
+                    Publish the first Discover post.
                   </h3>
                   <p className="mt-3 text-sm leading-7 text-slate-600 dark:text-slate-300">
-                    {mobileSearch.trim()
-                      ? "We could not find posts matching that search yet."
-                      : feedStatusMessage}
+                    {feedStatusMessage}
                   </p>
                 </div>
               )}

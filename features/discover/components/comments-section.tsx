@@ -1,6 +1,6 @@
 "use client";
 
-import { ChevronDown, Image as ImageIcon, Smile, Trash2 } from "lucide-react";
+import { ChevronDown, Send, Trash2 } from "lucide-react";
 import Image from "next/image";
 import {
   useCallback,
@@ -108,49 +108,11 @@ export function CommentsSection({
   const items = data?.items ?? [];
 
   return (
-    <section className="flex flex-col gap-4 ">
-      <h3 className="sr-only">Comments</h3>
-
-      {currentUserId ? (
-        <form
-          onSubmit={handleComposerSubmit}
-          className="flex items-start gap-2.5 "
-        >
-          <InitialAvatar name={composerName} />
-          <div className="min-w-0 flex-1 border border-slate-300/90 bg-white shadow-[inset_0_1px_0_rgba(255,255,255,0.8)] dark:border-white/15 dark:bg-transparent rounded-2xl">
-            <div className="px-3.5 py-2.5">
-              <textarea
-                ref={composerRef}
-                value={composerBody}
-                onChange={(e) => setComposerBody(e.target.value)}
-                placeholder="Add a comment…"
-                rows={2}
-                className="min-h-12 w-full resize-none bg-transparent text-[0.9rem] leading-6 text-slate-900 placeholder:text-slate-400 focus:outline-none dark:text-white"
-                maxLength={2000}
-              />
-            </div>
-            <div className="flex items-center justify-between gap-3 border-t border-slate-200/70 px-3.5 py-2 dark:border-white/10">
-              <div
-                aria-hidden="true"
-                className="flex items-center gap-2.5 text-slate-400 dark:text-slate-500"
-              >
-                <Smile className="size-[1.05rem]" />
-                <ImageIcon className="size-[1.05rem]" />
-              </div>
-              <Button
-                type="submit"
-                size="sm"
-                disabled={creating || !composerBody.trim()}
-                className="h-8 min-w-[6.75rem] shrink-0 rounded-full bg-[#0a66c2] px-4 text-sm font-semibold text-white hover:bg-[#004182] disabled:bg-[#0a66c2]/12 disabled:text-[#0a66c2]/45 dark:disabled:bg-[#0a66c2]/20 dark:disabled:text-[#8ec5ff]"
-              >
-                Comment
-              </Button>
-            </div>
-          </div>
-        </form>
-      ) : null}
-
-      <div className="flex items-center justify-between">
+    <section className="flex flex-col gap-4">
+      <div className="flex items-center justify-between gap-3 border-b border-slate-200/70 pb-3 dark:border-white/10">
+        <h3 className="text-sm font-semibold text-slate-950 dark:text-white">
+          Comments
+        </h3>
         <SortToggle
           sort={sort}
           onChange={(next) => {
@@ -159,6 +121,39 @@ export function CommentsSection({
           }}
         />
       </div>
+
+      {currentUserId ? (
+        <form
+          onSubmit={handleComposerSubmit}
+          className="rounded-xl border border-slate-200/80 bg-slate-50/70 p-3 dark:border-white/10 dark:bg-white/[0.03]"
+        >
+          <div className="flex items-start gap-2.5">
+            <InitialAvatar name={composerName} />
+            <div className="min-w-0 flex-1">
+              <textarea
+                ref={composerRef}
+                value={composerBody}
+                onChange={(e) => setComposerBody(e.target.value)}
+                placeholder="Add a comment…"
+                rows={1}
+                className="min-h-11 w-full resize-none rounded-full border border-slate-300/80 bg-white px-4 py-2.5 text-[0.9rem] leading-6 text-slate-900 shadow-[inset_0_1px_0_rgba(255,255,255,0.8)] placeholder:text-slate-400 focus:border-[#0a66c2]/50 focus:outline-none focus:ring-2 focus:ring-[#0a66c2]/10 dark:border-white/15 dark:bg-white/[0.04] dark:text-white dark:focus:border-[#8ec5ff]/40"
+                maxLength={2000}
+              />
+              <div className="mt-2 flex justify-end">
+                <Button
+                  type="submit"
+                  size="sm"
+                  disabled={creating || !composerBody.trim()}
+                  className="h-8 rounded-full bg-[#0a66c2] px-4 text-sm font-semibold text-white hover:bg-[#004182] disabled:bg-[#0a66c2]/12 disabled:text-[#0a66c2]/45 dark:disabled:bg-[#0a66c2]/20 dark:disabled:text-[#8ec5ff]"
+                >
+                  <Send className="size-3.5" />
+                  Comment
+                </Button>
+              </div>
+            </div>
+          </div>
+        </form>
+      ) : null}
 
       {isLoading ? (
         <SkeletonList />
@@ -342,48 +337,50 @@ function CommentNode({
         ) : null}
       </div>
 
-      <div className="flex-1 min-w-0 pt-0.5">
-        <div className="flex items-start justify-between gap-2.5">
-          <div className="min-w-0">
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="text-[0.9rem] font-semibold text-slate-950 dark:text-white">
-                {comment.authorName}
-              </span>
-              {comment.authorRoleLabel ? (
-                <span className="bg-slate-100 px-1.5 py-0.5 text-[0.66rem] font-medium text-slate-600 dark:bg-white/[0.08] dark:text-slate-300">
-                  {comment.authorRoleLabel}
+      <div className="min-w-0 flex-1 pt-0.5">
+        <div className="rounded-2xl bg-slate-100/80 px-3 py-2.5 dark:bg-white/[0.06]">
+          <div className="flex items-start justify-between gap-2.5">
+            <div className="min-w-0">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="text-[0.9rem] font-semibold text-slate-950 dark:text-white">
+                  {comment.authorName}
                 </span>
+                {comment.authorRoleLabel ? (
+                  <span className="rounded-full bg-white px-1.5 py-0.5 text-[0.66rem] font-medium text-slate-600 ring-1 ring-slate-200/70 dark:bg-white/[0.08] dark:text-slate-300 dark:ring-white/10">
+                    {comment.authorRoleLabel}
+                  </span>
+                ) : null}
+              </div>
+              {authorHandle ? (
+                <p className="truncate text-[0.74rem] text-slate-500 dark:text-slate-400">
+                  {authorHandle}
+                </p>
               ) : null}
             </div>
-            {authorHandle ? (
-              <p className="truncate text-[0.74rem] text-slate-500 dark:text-slate-400">
-                {authorHandle}
-              </p>
-            ) : null}
+            <div className="flex shrink-0 items-center gap-1.5 pt-0.5 text-[0.74rem] text-slate-500 dark:text-slate-400">
+              <time>{formatTimestamp(comment.createdAt)}</time>
+              {comment.isEdited ? <span>Edited</span> : null}
+            </div>
           </div>
-          <div className="flex shrink-0 items-center gap-1.5 pt-0.5 text-[0.74rem] text-slate-500 dark:text-slate-400">
-            <time>{formatTimestamp(comment.createdAt)}</time>
-            {comment.isEdited ? <span>Edited</span> : null}
-          </div>
+
+          {editing ? (
+            <EditForm
+              initial={comment.body}
+              onCancel={() => setEditing(false)}
+              onSaved={() => setEditing(false)}
+              commentId={comment.id}
+              postId={postId}
+              sort={sort}
+            />
+          ) : (
+            <p className="mt-1 whitespace-pre-wrap text-[0.92rem] leading-[1.55] text-slate-800 dark:text-slate-100">
+              {comment.body || (comment.isDeleted ? "[deleted]" : "")}
+            </p>
+          )}
         </div>
 
-        {editing ? (
-          <EditForm
-            initial={comment.body}
-            onCancel={() => setEditing(false)}
-            onSaved={() => setEditing(false)}
-            commentId={comment.id}
-            postId={postId}
-            sort={sort}
-          />
-        ) : (
-          <p className="mt-1 whitespace-pre-wrap text-[0.92rem] leading-[1.55] text-slate-800 dark:text-slate-100">
-            {comment.body || (comment.isDeleted ? "[deleted]" : "")}
-          </p>
-        )}
-
         {!comment.isDeleted ? (
-          <div className="mt-1.5 flex flex-wrap items-center gap-3 text-[0.78rem] font-semibold text-slate-600 dark:text-slate-300">
+          <div className="mt-1.5 flex flex-wrap items-center gap-3 px-2 text-[0.78rem] font-semibold text-slate-600 dark:text-slate-300">
             <button
               type="button"
               onClick={() =>
@@ -548,7 +545,7 @@ function ReplyComposer({
 
   return (
     <form
-      className="flex items-start gap-2.5"
+      className="rounded-xl border border-slate-200/80 bg-slate-50/70 p-2.5 dark:border-white/10 dark:bg-white/[0.03]"
       onSubmit={async (e) => {
         e.preventDefault();
         const trimmed = body.trim();
@@ -563,34 +560,25 @@ function ReplyComposer({
         }
       }}
     >
-      <InitialAvatar name={composerName} />
-      <div className="min-w-0 flex-1 border border-slate-300/90 bg-white shadow-[inset_0_1px_0_rgba(255,255,255,0.8)] dark:border-white/15 dark:bg-transparent rounded-2xl">
-        <div className="px-3 py-2.5">
+      <div className="flex items-start gap-2.5">
+        <InitialAvatar name={composerName} />
+        <div className="min-w-0 flex-1">
           <textarea
             ref={ref}
             autoFocus
             value={body}
             onChange={(e) => setBody(e.target.value)}
             placeholder="Write a reply…"
-            rows={2}
+            rows={1}
             maxLength={2000}
-            className="min-h-11 w-full resize-none bg-transparent text-[0.88rem] leading-6 text-slate-900 placeholder:text-slate-400 focus:outline-none dark:text-white"
+            className="min-h-10 w-full resize-none rounded-full border border-slate-300/80 bg-white px-4 py-2 text-[0.88rem] leading-6 text-slate-900 shadow-[inset_0_1px_0_rgba(255,255,255,0.8)] placeholder:text-slate-400 focus:border-[#0a66c2]/50 focus:outline-none focus:ring-2 focus:ring-[#0a66c2]/10 dark:border-white/15 dark:bg-white/[0.04] dark:text-white"
           />
-        </div>
-        <div className="flex items-center justify-between gap-3 border-t border-slate-200/70 px-3 py-2 dark:border-white/10">
-          <div
-            aria-hidden="true"
-            className="flex items-center gap-2.5 text-slate-400 dark:text-slate-500"
-          >
-            <Smile className="size-[1.05rem]" />
-            <ImageIcon className="size-[1.05rem]" />
-          </div>
-          <div className="flex items-center gap-2">
+          <div className="mt-2 flex items-center justify-end gap-2">
             <Button
               type="button"
               size="sm"
               variant="ghost"
-              className="h-8 rounded-full px-3"
+              className="h-8 rounded-full px-3 text-slate-600 hover:bg-slate-100 hover:text-slate-950 dark:text-slate-300 dark:hover:bg-white/[0.08] dark:hover:text-white"
               onClick={onDone}
             >
               Cancel
@@ -599,8 +587,9 @@ function ReplyComposer({
               type="submit"
               size="sm"
               disabled={isLoading || !body.trim()}
-              className="h-8 min-w-[6.25rem] rounded-full bg-[#0a66c2] px-4 text-sm font-semibold text-white hover:bg-[#004182] disabled:bg-[#0a66c2]/12 disabled:text-[#0a66c2]/45 dark:disabled:bg-[#0a66c2]/20 dark:disabled:text-[#8ec5ff]"
+              className="h-8 rounded-full bg-[#0a66c2] px-4 text-sm font-semibold text-white hover:bg-[#004182] disabled:bg-[#0a66c2]/12 disabled:text-[#0a66c2]/45 dark:disabled:bg-[#0a66c2]/20 dark:disabled:text-[#8ec5ff]"
             >
+              <Send className="size-3.5" />
               Reply
             </Button>
           </div>
@@ -654,7 +643,7 @@ function EditForm({
         rows={3}
         maxLength={2000}
         autoFocus
-        className="w-full resize-none border border-slate-300 bg-transparent p-3 text-[0.92rem] leading-6 text-slate-900 focus:outline-none dark:border-white/15 dark:text-white"
+        className="w-full resize-none rounded-xl border border-slate-300 bg-white p-3 text-[0.92rem] leading-6 text-slate-900 focus:border-[#0a66c2]/50 focus:outline-none focus:ring-2 focus:ring-[#0a66c2]/10 dark:border-white/15 dark:bg-white/[0.04] dark:text-white"
       />
       <div className="flex justify-end gap-2">
         <Button
@@ -922,7 +911,7 @@ function SkeletonList() {
           <div className="size-8 rounded-full bg-slate-200 dark:bg-white/10" />
           <div className="flex-1 space-y-2">
             <div className="h-3 w-32 rounded bg-slate-200 dark:bg-white/10" />
-            <div className="h-12 w-full bg-slate-200 dark:bg-white/10" />
+            <div className="h-12 w-full rounded-2xl bg-slate-200 dark:bg-white/10" />
           </div>
         </div>
       ))}
@@ -932,7 +921,7 @@ function SkeletonList() {
 
 function EmptyState() {
   return (
-    <div className="border border-dashed border-slate-200/70 bg-white/50 px-4 py-8 text-center text-sm text-slate-500 dark:border-white/10 dark:bg-slate-950/30 dark:text-slate-400">
+    <div className="rounded-xl border border-dashed border-slate-200/70 bg-slate-50/70 px-4 py-8 text-center text-sm text-slate-500 dark:border-white/10 dark:bg-white/[0.03] dark:text-slate-400">
       Be the first to comment.
     </div>
   );

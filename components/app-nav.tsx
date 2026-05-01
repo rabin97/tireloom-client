@@ -3,6 +3,7 @@
 import {
   Briefcase,
   Compass,
+  Home,
   LogOut,
   Megaphone,
   MessageSquareMore,
@@ -38,7 +39,7 @@ export function AppNav({
   const pathname = usePathname();
 
   const navItems = [
-    { id: "discover", label: "Discover", href: "/discover", icon: Compass },
+    { id: "discover", label: "Discover", href: "/discover", icon: Compass, mobileIcon: Home },
     ...(systemRole === "CREATOR"
       ? [{ id: "campaigns", label: "Campaigns", href: "/campaigns", icon: Megaphone }]
       : []),
@@ -58,16 +59,41 @@ export function AppNav({
 
   return (
     <header className="sticky top-0 z-50 border-b border-slate-200 bg-white/[0.97] backdrop-blur-md dark:border-white/[0.07] dark:bg-[#0a1220]/[0.97]">
-      <div className="mx-auto flex h-14 max-w-[1280px] items-center gap-3 px-4 sm:px-6 lg:px-8">
+      <div className="mx-auto flex h-14 max-w-[1280px] items-center gap-1.5 px-2 sm:gap-3 sm:px-6 lg:px-8">
         {/* Logo */}
-        <Link href="/" className="mr-1 flex shrink-0 items-center gap-2.5">
-          <div className="flex size-8 items-center justify-center rounded-lg bg-gradient-to-br from-cyan-400 via-blue-500 to-teal-400 text-sm font-bold text-white shadow-sm">
+        <Link href="/discover" className="mr-1 flex shrink-0 items-center gap-2.5">
+          <div className="flex size-8 items-center justify-center rounded-[0.3rem] bg-[#0a66c2] text-sm font-bold text-white shadow-sm">
             T
           </div>
           <span className="font-heading hidden text-[1.05rem] font-semibold tracking-tight text-slate-950 dark:text-white sm:block">
             Tierloom
           </span>
         </Link>
+
+        <nav className="flex min-w-0 flex-1 items-stretch justify-around lg:hidden" aria-label="Primary">
+          {navItems.map((item) => {
+            const Icon = item.mobileIcon ?? item.icon;
+            const active = isActive(item.href);
+            return (
+              <Link
+                key={item.id}
+                href={item.href}
+                aria-label={item.label}
+                className={cn(
+                  "relative flex h-14 min-w-0 flex-1 items-center justify-center px-1 transition",
+                  active
+                    ? "text-slate-950 dark:text-white"
+                    : "text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200",
+                )}
+              >
+                <Icon className={cn("size-5", active ? "stroke-[2.4]" : "stroke-[1.8]")} />
+                {active && (
+                  <span className="absolute bottom-0 left-1/2 h-[2px] w-8 -translate-x-1/2 rounded-t-sm bg-slate-900 dark:bg-white" />
+                )}
+              </Link>
+            );
+          })}
+        </nav>
 
         {/* Center nav */}
         <nav className="mx-auto hidden items-stretch lg:flex">
@@ -112,23 +138,9 @@ export function AppNav({
             </div>
           )}
 
-          <ModeToggle />
-
-          <Button
-            asChild
-            size="icon"
-            variant="ghost"
-            aria-label="Messages"
-            className={cn(
-              "size-9 lg:hidden text-slate-500 hover:bg-slate-100 hover:text-slate-800 dark:text-slate-400 dark:hover:bg-white/[0.06] dark:hover:text-white",
-              pathname.startsWith("/inbox") &&
-                "bg-slate-100 text-slate-800 dark:bg-white/[0.06] dark:text-white",
-            )}
-          >
-            <Link href="/inbox">
-              <MessageSquareMore className="size-[1.15rem]" />
-            </Link>
-          </Button>
+          <div className="hidden sm:block">
+            <ModeToggle />
+          </div>
 
           {accessToken ? (
             <NotificationBell token={accessToken} />

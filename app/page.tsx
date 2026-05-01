@@ -299,7 +299,7 @@ function CreatorCard({ item }: { item: CardItem }) {
 
 export default function Home() {
   return (
-    <main className="relative overflow-hidden">
+    <main className="relative overflow-x-hidden">
       <div className="absolute inset-x-0 top-0 -z-10 h-[44rem] bg-[radial-gradient(circle_at_top_left,rgba(56,189,248,0.2),transparent_28%),radial-gradient(circle_at_top_right,rgba(251,191,36,0.18),transparent_22%),linear-gradient(180deg,rgba(15,23,42,0.95),rgba(15,23,42,0.86)_45%,transparent)]" />
 
       <header className="sticky top-0 z-50 w-full px-4 py-3 sm:px-6 lg:px-8">
@@ -347,6 +347,22 @@ export default function Home() {
               className="animate-pulse-glow rounded-full bg-slate-950 px-5 text-white hover:bg-slate-800 dark:bg-white dark:text-slate-950 dark:hover:bg-slate-100"
             >
               <Link href="/register">Create account</Link>
+            </Button>
+          </div>
+
+          <div className="flex items-center gap-2 sm:hidden">
+            <Button
+              asChild
+              variant="ghost"
+              className="h-9 rounded-full px-3 text-sm text-slate-700 hover:bg-slate-950/5 hover:text-slate-950 dark:text-slate-200 dark:hover:bg-white/10 dark:hover:text-white"
+            >
+              <Link href="/login">Login</Link>
+            </Button>
+            <Button
+              asChild
+              className="h-9 rounded-full bg-slate-950 px-3 text-sm text-white hover:bg-slate-800 dark:bg-white dark:text-slate-950 dark:hover:bg-slate-100"
+            >
+              <Link href="/register">Sign up</Link>
             </Button>
           </div>
         </div>
