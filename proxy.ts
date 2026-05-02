@@ -1,122 +1,41 @@
-import { jwtVerify } from 'jose';
 import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
+import {  GetSession } from './lib/session';
 
-const sessionCookieName = 'session';
+
 const publicRoutes = ['/', '/login', '/register'] as const;
-const protectedRoutes = [
-  '/pulse',
-  '/discover',
-  '/campaigns',
-  '/profile',
-  '/profile-new',
-  '/workspace',
-  '/onboarding',
-] as const;
-
-type ProxySessionPayload = {
-  user: {
-    systemRole: string;
-  };
-  onboardingCompleted?: boolean;
-};
-
-let _publicKey: CryptoKey | null = null;
 
 function matchesRoute(pathname: string, route: string) {
   return pathname === route || pathname.startsWith(`${route}/`);
 }
 
-function isProxySessionPayload(payload: unknown): payload is ProxySessionPayload {
-  if (typeof payload !== 'object' || payload === null) return false;
-
-  const user = (payload as { user?: { systemRole?: unknown } }).user;
-  return typeof user?.systemRole === 'string';
-}
-
-function clearSessionCookie(response: NextResponse) {
-  response.cookies.delete(sessionCookieName);
-  return response;
-}
-
-async function getPublicKey(): Promise<CryptoKey | null> {
-  if (_publicKey) return _publicKey;
-  const ecPublicKey = process.env.SESSION_PUBLIC_KEY;
-  if (!ecPublicKey) return null;
-  try {
-    _publicKey = await crypto.subtle.importKey(
-      'spki',
-      Buffer.from(ecPublicKey, 'base64'),
-      { name: 'ECDSA', namedCurve: 'P-256' },
-      true,
-      ['verify']
-    );
-    return _publicKey;
-  } catch {
-    return null;
-  }
-}
-
 export async function proxy(req: NextRequest) {
   const { pathname } = req.nextUrl;
-  const shouldClearSession =
-    req.nextUrl.searchParams.get('session') === 'expired';
-
-  if (
-    shouldClearSession &&
-    publicRoutes.some((route) => matchesRoute(pathname, route))
-  ) {
-    const cleanUrl = req.nextUrl.clone();
-    cleanUrl.searchParams.delete('session');
-    return clearSessionCookie(NextResponse.redirect(cleanUrl));
-  }
-
   const isPublicRoute = publicRoutes.some((route) =>
     matchesRoute(pathname, route)
   );
-  const isProtectedRoute = protectedRoutes.some((route) =>
-    matchesRoute(pathname, route)
-  );
+  
+  const session = await GetSession()
+  const isAuthenticated = !!session?.user;
 
-  const sessionCookie = req.cookies.get(sessionCookieName)?.value;
-  let session: ProxySessionPayload | null = null;
-  let hasInvalidSessionCookie = false;
-
-  if (sessionCookie) {
-    const publicKey = await getPublicKey();
-    if (publicKey) {
-      try {
-        const { payload } = await jwtVerify(sessionCookie, publicKey, {
-          algorithms: ['ES256'],
-        });
-        if (isProxySessionPayload(payload)) {
-          session = payload;
-        } else {
-          hasInvalidSessionCookie = true;
-        }
-      } catch {
-        session = null;
-        hasInvalidSessionCookie = true;
-      }
-    }
-  }
-
-  const isAuthenticated = session !== null;
   const role = session?.user.systemRole?.toLowerCase();
   const onboardingCompleted = session?.onboardingCompleted ?? false;
-
+  
+  // 1. Redirect authenticated users away from public pages
   if (isAuthenticated && isPublicRoute) {
     const destination =
       !onboardingCompleted && role ? `/onboarding/${role}` : '/discover';
     return NextResponse.redirect(new URL(destination, req.url));
   }
 
-  if (!isAuthenticated && isProtectedRoute) {
-    const response = NextResponse.redirect(new URL('/login', req.url));
-    return hasInvalidSessionCookie ? clearSessionCookie(response) : response;
+
+  // 2. Redirect unauthenticated users away from protected pages
+  if (!isAuthenticated && !isPublicRoute && !pathname.startsWith('/api/v1')) {
+    return NextResponse.redirect(new URL('/login', req.url));
   }
 
-  if (isAuthenticated && isProtectedRoute && !onboardingCompleted && role) {
+  //3 Redirect authenticated users to onboarding if they haven't completed it
+  if (isAuthenticated && !isPublicRoute && !onboardingCompleted && role) {
     const onboardingPath = `/onboarding/${role}`;
 
     if (!matchesRoute(pathname, onboardingPath)) {
@@ -124,8 +43,7 @@ export async function proxy(req: NextRequest) {
     }
   }
 
-  const response = NextResponse.next();
-  return hasInvalidSessionCookie ? clearSessionCookie(response) : response;
+  return NextResponse.next();
 }
 
 export const config = {

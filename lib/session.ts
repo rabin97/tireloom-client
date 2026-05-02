@@ -1,15 +1,17 @@
 'use server';
 
 import { addWeeks } from 'date-fns';
-import { jwtVerify, SignJWT } from 'jose';
+import { SignJWT } from 'jose';
 import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
 import type { AuthUser } from '@/features/auth/types';
+import { verifySessionToken, type SessionPayload } from './session-verify';
+
+export type { SessionPayload } from './session-verify';
 
 const ecPrivateKey = process.env.SESSION_PRIVATE_KEY;
-const ecPublicKey = process.env.SESSION_PUBLIC_KEY;
 
-if (!ecPrivateKey || !ecPublicKey) {
+if (!ecPrivateKey || !process.env.SESSION_PUBLIC_KEY) {
   throw new Error('SESSION_PRIVATE_KEY and SESSION_PUBLIC_KEY must be set in environment variables');
 }
 
@@ -20,21 +22,6 @@ const privateKey = await crypto.subtle.importKey(
   true,
   ['sign']
 );
-
-const publicKey = await crypto.subtle.importKey(
-  'spki',
-  Buffer.from(ecPublicKey, 'base64'),
-  { name: 'ECDSA', namedCurve: 'P-256' },
-  true,
-  ['verify']
-);
-
-export type SessionPayload = {
-  user: AuthUser;
-  accessToken?: string;
-  refreshToken?: string;
-  onboardingCompleted: boolean;
-};
 
 export async function CreateSession(payload: SessionPayload) {
   const expiredAt = addWeeks(new Date(), 2);
@@ -61,26 +48,16 @@ export async function GetSession(): Promise<SessionPayload | null> {
   const sessionCookie = (await cookies()).get('session')?.value;
   if (!sessionCookie) return null;
 
-  try {
-    const { payload } = await jwtVerify(sessionCookie, publicKey, {
-      algorithms: ['ES256'],
-    });
-    return payload as SessionPayload;
-  } catch (error: unknown) {
-    if (
-      typeof error === 'object' &&
-      error !== null &&
-      'code' in error &&
-      (error as { code?: string }).code === 'ERR_JWT_EXPIRED'
-    ) {
-      const refreshed = await tryRefreshSession();
-      if (refreshed) return refreshed;
-      redirect('/login');
-    } else {
-      console.error('Failed to verify session:', error);
-    }
-    redirect('/login');
+  const result = await verifySessionToken(sessionCookie);
+  if (result.status === 'valid') return result.payload;
+
+  if (result.status === 'expired') {
+    const refreshed = await tryRefreshSession();
+    if (refreshed) return refreshed;
+  } else {
+    console.error('Failed to verify session');
   }
+  redirect('/login');
 }
 
 async function tryRefreshSession(): Promise<SessionPayload | null> {
@@ -133,14 +110,8 @@ export async function getSessionSafe(): Promise<SessionPayload | null> {
   const sessionCookie = (await cookies()).get('session')?.value;
   if (!sessionCookie) return null;
 
-  try {
-    const { payload } = await jwtVerify(sessionCookie, publicKey, {
-      algorithms: ['ES256'],
-    });
-    return payload as SessionPayload;
-  } catch {
-    return null;
-  }
+  const result = await verifySessionToken(sessionCookie);
+  return result.status === 'valid' ? result.payload : null;
 }
 
 export async function deleteSessionSafe() {
@@ -151,13 +122,9 @@ export async function updateSessionOnboarding(completed: boolean) {
   const sessionCookie = (await cookies()).get('session')?.value;
   if (!sessionCookie) return;
 
-  try {
-    const { payload } = await jwtVerify(sessionCookie, publicKey, { algorithms: ['ES256'] });
-    const existing = payload as SessionPayload;
-    await CreateSession({ ...existing, onboardingCompleted: completed });
-  } catch {
-    // session invalid — middleware will redirect on next navigation
-  }
+  const result = await verifySessionToken(sessionCookie);
+  if (result.status !== 'valid') return;
+  await CreateSession({ ...result.payload, onboardingCompleted: completed });
 }
 
 export async function refreshSessionWithTokens(data: {
