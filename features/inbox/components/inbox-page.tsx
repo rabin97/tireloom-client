@@ -4,13 +4,11 @@ import {
   Archive,
   ChevronLeft,
   LogOut,
-  MessageSquareMore,
   Search,
   Send,
   Volume2,
   VolumeX,
 } from "lucide-react";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
   memo,
@@ -29,7 +27,7 @@ import type { Socket } from "socket.io-client";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { ApiError } from "@/features/auth/api";
-import { resolveCurrentUserSession, signOutEverywhere } from "@/features/auth/client-session";
+import { signOutEverywhere } from "@/features/auth/client-session";
 import type { AuthSession, CurrentUser } from "@/features/auth/types";
 import {
   archiveConversation,
@@ -75,6 +73,11 @@ type InboxState =
       conversations: ApiConversation[];
       people: ApiMessageableUser[];
     };
+
+export type InboxInitialState = Exclude<
+  InboxState,
+  { status: "loading" } | { status: "unauthenticated" }
+>;
 
 const filters = [
   { id: "ALL", label: "All" },
@@ -1303,52 +1306,13 @@ function InboxLayout({
 
 // ── InboxPage (root) ──────────────────────────────────────────────
 
-export function InboxPage() {
+export function InboxPage({
+  initialState,
+}: {
+  initialState: InboxInitialState;
+}) {
   const router = useRouter();
   const dispatch = useAppDispatch();
-  const [state, setState] = useState<InboxState>({ status: "loading" });
-
-  useEffect(() => {
-    let active = true;
-
-    async function load() {
-      try {
-        const next = await resolveCurrentUserSession();
-        if (!active) return;
-
-        if (!next) {
-          setState({ status: "unauthenticated" });
-          return;
-        }
-
-        const [conversations, people] = await Promise.all([
-          listConversations(next.session.accessToken),
-          listMessageableUsers(next.session.accessToken),
-        ]);
-        if (!active) return;
-
-        setState({
-          status: "ready",
-          session: next.session,
-          user: next.user,
-          conversations,
-          people,
-        });
-      } catch (error) {
-        if (!active) return;
-
-        let message =
-          "We couldn't open the inbox right now. Please try again in a moment.";
-        if (error instanceof ApiError) message = error.message;
-        else if (error instanceof Error) message = error.message;
-
-        setState({ status: "error", message });
-      }
-    }
-
-    void load();
-    return () => { active = false; };
-  }, [router]);
 
   async function handleSignOut() {
     dispatch(clearTokens());
@@ -1356,48 +1320,12 @@ export function InboxPage() {
     router.replace("/login");
   }
 
-  if (state.status === "loading") {
-    return (
-      <StatePage
-        eyebrow="Inbox"
-        title="Opening your relationship room."
-        description="Loading your direct threads, trust context, and live deal motion."
-        actions={
-          <Button type="button">
-            <MessageSquareMore className="size-4" />
-            Syncing inbox
-          </Button>
-        }
-      />
-    );
-  }
-
-  if (state.status === "unauthenticated") {
-    return (
-      <StatePage
-        eyebrow="Inbox"
-        title="Sign in to open your direct message room."
-        description="Creators, brands, and agencies can message each other here, but every room stays one-to-one and identity-aware."
-        actions={
-          <>
-            <Button asChild>
-              <Link href="/login">Sign in</Link>
-            </Button>
-            <Button asChild variant="outline">
-              <Link href="/register">Create account</Link>
-            </Button>
-          </>
-        }
-      />
-    );
-  }
-
-  if (state.status === "error") {
+  if (initialState.status === "error") {
     return (
       <StatePage
         eyebrow="Inbox"
         title="The message room hit a snag."
-        description={state.message}
+        description={initialState.message}
         actions={
           <>
             <Button type="button" onClick={() => router.refresh()}>
@@ -1415,10 +1343,10 @@ export function InboxPage() {
 
   return (
     <InboxLayout
-      user={state.user}
-      session={state.session}
-      initialConversations={state.conversations}
-      initialPeople={state.people}
+      user={initialState.user}
+      session={initialState.session}
+      initialConversations={initialState.conversations}
+      initialPeople={initialState.people}
     />
   );
 }

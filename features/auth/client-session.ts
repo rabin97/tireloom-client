@@ -2,12 +2,12 @@ import { ApiError, fetchCurrentUser } from "@/features/auth/api";
 import type { AuthSession, CurrentUser } from "@/features/auth/types";
 import {
   deleteSessionSafe,
-  getSessionSafe,
+  GetSession,
   refreshSessionSafe,
 } from "@/lib/session";
 
 export async function resolveAuthSession(): Promise<AuthSession | null> {
-  return (await getSessionSafe()) as AuthSession | null;
+  return (await GetSession()) as AuthSession | null;
 }
 
 export async function refreshAuthSession(): Promise<AuthSession | null> {

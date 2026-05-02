@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
-import { getSessionSafe } from './lib/session';
+import { GetSession } from './lib/session';
 
 const publicRoutes = ['/', '/login', '/register'] as const;
 
@@ -14,7 +14,7 @@ export async function proxy(req: NextRequest) {
     matchesRoute(pathname, route)
   );
 
-  const session = await getSessionSafe();
+  const session = await GetSession();
   const isAuthenticated = !!session?.user;
 
   const role = session?.user.systemRole?.toLowerCase();

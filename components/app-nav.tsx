@@ -1,5 +1,6 @@
 "use client";
 
+import * as React from "react";
 import {
   Briefcase,
   Compass,
@@ -10,19 +11,19 @@ import {
   User,
 } from "lucide-react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 
 import { NotificationBell } from "@/features/notifications/components/notification-bell";
 
 import { ModeToggle } from "@/components/mode-toggle";
 import { Button } from "@/components/ui/button";
+import { signOutEverywhere } from "@/features/auth/client-session";
 import type { SystemRole } from "@/features/auth/types";
 import { cn } from "@/lib/utils";
 
 type AppNavProps = {
   identity?: string;
   roleLabel?: string;
-  onSignOut?: () => void;
   systemRole?: SystemRole;
   workspaceHref?: string;
   accessToken?: string;
@@ -31,12 +32,13 @@ type AppNavProps = {
 export function AppNav({
   identity,
   roleLabel,
-  onSignOut,
   systemRole,
   workspaceHref = "/workspace",
   accessToken,
 }: AppNavProps) {
   const pathname = usePathname();
+  const router = useRouter();
+  const [isSigningOut, startSignOutTransition] = React.useTransition();
 
   const navItems = [
     { id: "discover", label: "Discover", href: "/discover", icon: Compass, mobileIcon: Home },
@@ -55,6 +57,17 @@ export function AppNav({
       return pathname.startsWith("/workspace");
     }
     return pathname.startsWith(href);
+  }
+
+  function handleSignOut() {
+    startSignOutTransition(async () => {
+      try {
+        await signOutEverywhere();
+      } finally {
+        router.replace("/login");
+        router.refresh();
+      }
+    });
   }
 
   return (
@@ -146,17 +159,16 @@ export function AppNav({
             <NotificationBell token={accessToken} />
           ) : null}
 
-          {onSignOut && (
-            <Button
-              size="sm"
-              variant="ghost"
-              className="ml-1 rounded-md text-slate-600 hover:bg-slate-100 hover:text-slate-950 dark:text-slate-300 dark:hover:bg-white/[0.06] dark:hover:text-white"
-              onClick={onSignOut}
-            >
-              <LogOut className="size-4" />
-              <span className="hidden sm:block">Sign out</span>
-            </Button>
-          )}
+          <Button
+            size="sm"
+            variant="ghost"
+            className="ml-1 rounded-md text-slate-600 hover:bg-slate-100 hover:text-slate-950 dark:text-slate-300 dark:hover:bg-white/[0.06] dark:hover:text-white"
+            onClick={handleSignOut}
+            disabled={isSigningOut}
+          >
+            <LogOut className="size-4" />
+            <span className="hidden sm:block">{isSigningOut ? "Signing out..." : "Sign out"}</span>
+          </Button>
         </div>
       </div>
     </header>

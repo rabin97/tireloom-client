@@ -1,6 +1,6 @@
 import { DiscoverPage } from "@/features/discover/components/discover-page";
 import { ApiError, fetchCurrentUser } from "@/features/auth/api";
-import { getSessionSafe, refreshSessionSafe } from "@/lib/session";
+import { GetSession, refreshSessionSafe } from "@/lib/session";
 import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
 
@@ -32,7 +32,7 @@ function decodePostSlug(slug: string) {
 export default async function DiscoverPostRoute({ params }: DiscoverPostRouteProps) {
   const { slug } = await params;
   const postId = decodePostSlug(slug);
-  let session = await getSessionSafe();
+  let session = await GetSession();
 
   if (!postId.trim()) {
     notFound();

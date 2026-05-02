@@ -1,11 +1,11 @@
 import { redirect } from "next/navigation";
-import { getSessionSafe } from "@/lib/session";
+import { GetSession } from "@/lib/session";
 import { AuthShell } from "@/features/auth/components/auth-shell";
 import { RegisterForm } from "@/features/auth/components/register-form";
 
 export default async function RegisterPage() {
-  const session = await getSessionSafe();
-  if (session) redirect("/pulse");
+  const session = await GetSession();
+  if (session) redirect("/discover");
   return (
     <AuthShell
       eyebrow="Create your account"

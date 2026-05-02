@@ -4,7 +4,7 @@ import {
   type FetchArgs,
   type FetchBaseQueryError,
 } from '@reduxjs/toolkit/query/react';
-import { deleteSessionSafe, getSessionSafe, refreshSessionWithTokens } from '@/lib/session';
+import { deleteSessionSafe, GetSession, refreshSessionWithTokens } from '@/lib/session';
 import { clearTokens, setTokens } from '@/redux/features/auth/authSlice';
 import type { AuthSession, ApiEnvelope, CurrentUser } from '@/features/auth/types';
 
@@ -20,7 +20,7 @@ const baseApiQuery = fetchBaseQuery({
     let accessToken = state.auth?.accessToken ?? null;
 
     if (!accessToken) {
-      const session = await getSessionSafe();
+      const session = await GetSession();
       accessToken = session?.accessToken ?? null;
     }
 
@@ -51,7 +51,7 @@ export const baseQueryWithReauth: BaseQueryFn<
     let refreshToken = state.auth?.refreshToken ?? null;
 
     if (!refreshToken) {
-      const session = await getSessionSafe();
+      const session = await GetSession();
       refreshToken = session?.refreshToken ?? null;
     }
 

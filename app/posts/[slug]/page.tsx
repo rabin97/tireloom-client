@@ -6,7 +6,7 @@ import { PublicDiscoverPostPage } from "@/features/discover/components/public-di
 import type { DiscoverPost } from "@/features/discover/data";
 import { fetchPublicDiscoverPost } from "@/features/discover/feed";
 import { buildDiscoverPostPath } from "@/features/discover/share";
-import { getSessionSafe } from "@/lib/session";
+import { GetSession } from "@/lib/session";
 
 type PublicPostRouteProps = {
   params: Promise<{
@@ -133,7 +133,7 @@ export default async function PublicPostRoute({
   const query = searchParams ? buildSearchQuery(await searchParams) : "";
   const postId = decodePostSlug(slug);
   let post: DiscoverPost;
-  const session = await getSessionSafe();
+  const session = await GetSession();
 
   if (!postId.trim()) {
     notFound();

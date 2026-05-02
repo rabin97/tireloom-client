@@ -1,16 +1,8 @@
-"use client";
-
-import { useRouter } from "next/navigation";
-import { useEffect, useState, type ReactNode } from "react";
+import { type ReactNode } from "react";
 
 import { AppNav } from "@/components/app-nav";
-import {
-  resolveAuthSession,
-  signOutEverywhere,
-} from "@/features/auth/client-session";
-import type { AuthSession } from "@/features/auth/types";
-import { clearTokens } from "@/redux/features/auth/authSlice";
-import { useAppDispatch } from "@/redux/hooks";
+import { GetSession } from "@/lib/session";
+import { redirect } from "next/navigation";
 
 const roleLabelMap: Record<string, string> = {
   CREATOR: "Creator",
@@ -18,47 +10,21 @@ const roleLabelMap: Record<string, string> = {
   AGENCY: "Agency",
 };
 
-export default function AuthenticatedLayout({ children }: { children: ReactNode }) {
-  const router = useRouter();
-  const dispatch = useAppDispatch();
-  const [session, setSession] = useState<AuthSession | null>(null);
+export default async function AuthenticatedLayout({ children }: { children: ReactNode }) {
+  const session = await GetSession();
 
-  useEffect(() => {
-    let active = true;
-
-    async function syncSession() {
-      const nextSession = await resolveAuthSession();
-
-      if (active) {
-        setSession(nextSession);
-      }
-    }
-
-    void syncSession();
-
-    return () => {
-      active = false;
-    };
-  }, []);
-
-  async function handleSignOut() {
-    dispatch(clearTokens());
-    await signOutEverywhere();
-    setSession(null);
-    router.replace("/login");
+  if (!session?.user) {
+    redirect("/login?session=expired");
   }
 
   return (
     <>
-      {session && (
-        <AppNav
-          identity={`@${session.user.username}`}
-          roleLabel={roleLabelMap[session.user.systemRole]}
-          systemRole={session.user.systemRole}
-          accessToken={session.accessToken}
-          onSignOut={handleSignOut}
-        />
-      )}
+      <AppNav
+        identity={`@${session.user.username}`}
+        roleLabel={roleLabelMap[session.user.systemRole] ?? session.user.systemRole}
+        systemRole={session.user.systemRole}
+        accessToken={session.accessToken}
+      />
       {children}
     </>
   );
