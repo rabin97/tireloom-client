@@ -19,6 +19,11 @@ export const creatorCampaignModes = [
     label: "Closing soon",
     description: "Campaigns that need responses quickly before the shortlist fills up.",
   },
+  {
+    value: "APPLIED",
+    label: "Applied",
+    description: "Campaigns where you have already sent interest.",
+  },
 ] as const;
 
 export type CampaignMode = (typeof creatorCampaignModes)[number]["value"];
@@ -72,6 +77,7 @@ export type CreatorCampaign = {
     reposts: number;
   };
   viewerState?: {
+    hasApplied: boolean;
     hasReposted: boolean;
   };
 };

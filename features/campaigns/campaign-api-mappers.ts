@@ -83,6 +83,7 @@ export function fromCampaignRecordToCreatorCampaign(
       reposts: safeCount(campaign.repostCount),
     },
     viewerState: {
+      hasApplied: Boolean(campaign.hasApplied),
       hasReposted: Boolean(campaign.hasReposted),
     },
   };
@@ -101,6 +102,10 @@ function buildModes(campaign: CampaignRecord): CreatorCampaign["modes"] {
 
   if (isClosingSoon(campaign.applicationDeadline)) {
     modes.push("CLOSING_SOON");
+  }
+
+  if (campaign.hasApplied) {
+    modes.push("APPLIED");
   }
 
   return modes;

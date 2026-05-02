@@ -52,7 +52,7 @@ function resolveCampaignEngagement(campaign: CreatorCampaign) {
 }
 
 function resolveCampaignViewerState(campaign: CreatorCampaign) {
-  return campaign.viewerState ?? { hasReposted: false };
+  return campaign.viewerState ?? { hasApplied: false, hasReposted: false };
 }
 
 const toneClasses = {
@@ -459,6 +459,7 @@ export function CampaignDetailsPage({ campaignId }: { campaignId: string }) {
   const deliverables = summarizeDeliverables(campaign);
   const engagement = resolveCampaignEngagement(campaign);
   const viewerState = resolveCampaignViewerState(campaign);
+  const hasSentInterest = isInterested || viewerState.hasApplied;
 
   function updateCampaignEngagement(updater: (current: CreatorCampaign) => CampaignEngagementOverride) {
     setCampaignOverride((current) =>
@@ -499,6 +500,10 @@ export function CampaignDetailsPage({ campaignId }: { campaignId: string }) {
   }
 
   async function handleSendInterest() {
+    if (hasSentInterest || isSendingInterest) {
+      return;
+    }
+
     setInterestError(null);
 
     try {
@@ -893,14 +898,14 @@ export function CampaignDetailsPage({ campaignId }: { campaignId: string }) {
                 <Button
                   className={cn(
                     "h-10 rounded-full font-semibold shadow-sm hover:opacity-95",
-                    isInterested
+                    hasSentInterest
                       ? "bg-emerald-100 text-emerald-700 dark:bg-emerald-400/18 dark:text-emerald-100"
                       : "bg-slate-950 text-white hover:bg-slate-800 dark:bg-white dark:text-slate-950 dark:hover:bg-slate-100",
                   )}
                   onClick={() => void handleSendInterest()}
-                  disabled={isInterested || isSendingInterest}
+                  disabled={hasSentInterest || isSendingInterest}
                 >
-                  {isInterested ? (
+                  {hasSentInterest ? (
                     <>
                       <CheckCircle2 className="size-4" />
                       Interest sent
@@ -919,7 +924,7 @@ export function CampaignDetailsPage({ campaignId }: { campaignId: string }) {
                   <p className="rounded-xl border border-rose-200/70 bg-rose-50 px-3 py-2 text-xs leading-5 text-rose-700 dark:border-rose-300/16 dark:bg-rose-400/10 dark:text-rose-100">
                     {interestError}
                   </p>
-                ) : isInterested ? (
+                ) : hasSentInterest ? (
                   <p className="rounded-xl border border-emerald-200/70 bg-emerald-50 px-3 py-2 text-xs leading-5 text-emerald-700 dark:border-emerald-300/16 dark:bg-emerald-400/10 dark:text-emerald-100">
                     The brand has been notified and can review your profile from
                     this campaign.

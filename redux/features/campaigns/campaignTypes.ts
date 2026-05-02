@@ -65,6 +65,7 @@ export type CampaignRecord = {
   applicationCount: number;
   shareCount?: number;
   repostCount?: number;
+  hasApplied?: boolean;
   hasReposted?: boolean;
   brandProfile: CampaignBrandProfile;
   _count: { applications: number };

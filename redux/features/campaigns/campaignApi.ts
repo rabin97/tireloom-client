@@ -23,6 +23,8 @@ export type CampaignRepostPayload = {
   alreadyReposted: boolean;
 };
 
+export type CampaignApplicationState = "ALL" | "AVAILABLE" | "APPLIED";
+
 function unwrapEnvelope<T>(res: Envelope<T> | T): T {
   if (res && typeof res === "object" && "data" in res && res.data !== undefined) {
     return res.data;
@@ -76,14 +78,16 @@ export const CampaignApi = createApi({
         page?: number;
         limit?: number;
         status?: CampaignStatus;
+        applicationState?: CampaignApplicationState;
       }
     >({
-      query: ({ page, limit, status }) => ({
+      query: ({ page, limit, status, applicationState }) => ({
         url: "/search/campaigns",
         params: {
           ...(page ? { page } : {}),
           ...(limit ? { limit } : {}),
           ...(status ? { status } : {}),
+          ...(applicationState ? { applicationState } : {}),
         },
       }),
       providesTags: (result) =>
@@ -207,7 +211,9 @@ export const CampaignApi = createApi({
       },
       invalidatesTags: (_result, _err, { campaignId }) => [
         { type: "Campaign", id: campaignId },
+        { type: "Campaign", id: "LIST" },
         { type: "CampaignApplications", id: campaignId },
+        { type: "CampaignApplications", id: "LIST" },
       ],
     }),
 

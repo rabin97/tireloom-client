@@ -1,11 +1,11 @@
 # Graph Report - /Users/rabinkarmakar/Desktop/projects/Tierloom/client  (2026-05-02)
 
 ## Corpus Check
-- 161 files · ~200,595 words
+- 161 files · ~201,143 words
 - Verdict: corpus is large enough that graph structure adds value.
 
 ## Summary
-- 838 nodes · 1307 edges · 107 communities detected
+- 841 nodes · 1314 edges · 107 communities detected
 - Extraction: 86% EXTRACTED · 14% INFERRED · 0% AMBIGUOUS · INFERRED: 182 edges (avg confidence: 0.8)
 - Token cost: 0 input · 0 output
 
@@ -133,24 +133,24 @@
 ## Surprising Connections (you probably didn't know these)
 - `resolveCurrentUserSession()` --calls--> `bootstrap()`  [INFERRED]
   /Users/rabinkarmakar/Desktop/projects/Tierloom/client/features/auth/client-session.ts → /Users/rabinkarmakar/Desktop/projects/Tierloom/client/features/profile/components/creator-profile-studio-page.tsx
+- `resolveCurrentUserSession()` --calls--> `bootstrap()`  [INFERRED]
+  /Users/rabinkarmakar/Desktop/projects/Tierloom/client/features/auth/client-session.ts → /Users/rabinkarmakar/Desktop/projects/Tierloom/client/features/campaigns/components/campaigns-page.tsx
 - `getOwnedWorkspace()` --calls--> `resolveWorkspaceId()`  [INFERRED]
   /Users/rabinkarmakar/Desktop/projects/Tierloom/client/features/auth/utils.ts → /Users/rabinkarmakar/Desktop/projects/Tierloom/client/features/workspace/components/workspace-page.tsx
 - `genId()` --calls--> `addItem()`  [INFERRED]
   /Users/rabinkarmakar/Desktop/projects/Tierloom/client/features/profile-new/utils.ts → /Users/rabinkarmakar/Desktop/projects/Tierloom/client/features/profile-new/components/portfolio-gallery.tsx
 - `NotFound()` --calls--> `CreatorMediaKitRoute()`  [INFERRED]
   /Users/rabinkarmakar/Desktop/projects/Tierloom/client/app/not-found.tsx → /Users/rabinkarmakar/Desktop/projects/Tierloom/client/app/kit/[username]/page.tsx
-- `NotFound()` --calls--> `WorkspaceRoute()`  [INFERRED]
-  /Users/rabinkarmakar/Desktop/projects/Tierloom/client/app/not-found.tsx → /Users/rabinkarmakar/Desktop/projects/Tierloom/client/app/(authenticated)/workspace/[slug]/page.tsx
 
 ## Communities
 
 ### Community 0 - "Community 0"
 Cohesion: 0.05
-Nodes (26): apiFetch(), archiveConversation(), createOrGetConversation(), getMessages(), listConversations(), listMessageableUsers(), listNotifications(), markReadHttp() (+18 more)
+Nodes (24): bootstrap(), baseQueryWithReauth(), bootstrap(), refreshAuthSession(), resolveAuthSession(), resolveCurrentUserSession(), signOutEverywhere(), handleSignOut() (+16 more)
 
 ### Community 1 - "Community 1"
 Cohesion: 0.05
-Nodes (26): bootstrap(), baseQueryWithReauth(), bootstrap(), bootstrap(), handleShareCampaign(), resolveCampaignEngagement(), resolveCampaignViewerState(), updateCampaignOverride() (+18 more)
+Nodes (26): apiFetch(), archiveConversation(), createOrGetConversation(), getMessages(), listConversations(), listMessageableUsers(), listNotifications(), markReadHttp() (+18 more)
 
 ### Community 2 - "Community 2"
 Cohesion: 0.07
@@ -178,51 +178,51 @@ Nodes (35): asArray(), asBoolean(), asNumber(), asString(), asStringArray(), bui
 
 ### Community 8 - "Community 8"
 Cohesion: 0.09
-Nodes (21): onboardAgencyBrand(), parseBudget(), closeDialog(), handleContinue(), handleCreateBrand(), hasDuplicateBrandName(), isValidUrl(), resetDialog() (+13 more)
+Nodes (15): buildCampaignStorageKey(), buildWorkspaceCampaignFromForm(), clearWorkspaceCampaignDraft(), readStoredWorkspaceCampaigns(), updateWorkspaceCampaignStatus(), upsertWorkspaceCampaign(), writeStoredWorkspaceCampaigns(), bootstrap() (+7 more)
 
 ### Community 9 - "Community 9"
 Cohesion: 0.09
-Nodes (14): buildCampaignStorageKey(), buildWorkspaceCampaignFromForm(), clearWorkspaceCampaignDraft(), readStoredWorkspaceCampaigns(), updateWorkspaceCampaignStatus(), upsertWorkspaceCampaign(), writeStoredWorkspaceCampaigns(), bootstrap() (+6 more)
+Nodes (21): onboardAgencyBrand(), parseBudget(), closeDialog(), handleContinue(), handleCreateBrand(), hasDuplicateBrandName(), isValidUrl(), resetDialog() (+13 more)
 
 ### Community 10 - "Community 10"
+Cohesion: 0.16
+Nodes (25): actorName(), agencyFocus(), brandFocus(), buildAgencyConversations(), buildBrandConversations(), buildCreatorConversations(), buildInboxExperience(), contextCard() (+17 more)
+
+### Community 11 - "Community 11"
 Cohesion: 0.11
 Nodes (17): NotFound(), BrandPublicProfilePage(), buildCanonicalPostUrl(), buildDescription(), buildSearchQuery(), CreatorMediaKitRoute(), decodePostSlug(), DiscoverPostRoute() (+9 more)
 
-### Community 11 - "Community 11"
+### Community 12 - "Community 12"
 Cohesion: 0.2
 Nodes (26): buildModes(), daysUntil(), formatApplicationWindow(), formatBudget(), formatTargetCountries(), formatUpdatedAt(), fromCampaignRecordToCreatorCampaign(), fromCampaignRecordToWorkspaceCampaign() (+18 more)
 
-### Community 12 - "Community 12"
+### Community 13 - "Community 13"
 Cohesion: 0.16
 Nodes (21): createBrandCampaign(), createBrandSocialLink(), deleteBrandCampaign(), deleteBrandSocialLink(), getBrandProfile(), getBrandProfileById(), listBrandCampaigns(), listBrandSocialLinks() (+13 more)
 
-### Community 13 - "Community 13"
+### Community 14 - "Community 14"
 Cohesion: 0.16
 Nodes (21): createAgencyClient(), createAgencyService(), deleteAgencyClient(), deleteAgencyService(), getAgencyProfile(), getAgencyProfileById(), listAgencyClients(), listAgencyServices() (+13 more)
 
-### Community 14 - "Community 14"
+### Community 15 - "Community 15"
 Cohesion: 0.21
 Nodes (19): buildAboutColumns(), buildAudienceRows(), buildFallbackProofCases(), buildInitials(), buildPrinciples(), buildRateCard(), buildStatBlocks(), createFallbackCreatorMediaKit() (+11 more)
-
-### Community 15 - "Community 15"
-Cohesion: 0.17
-Nodes (15): resolveAuthSession(), extractDomain(), formatBudget(), formatRateRange(), generateFallbackPublicBrandProfile(), generateFallbackPublicCreatorProfile(), hashString(), mapCurrentUserToPublicBrandProfile() (+7 more)
 
 ### Community 16 - "Community 16"
 Cohesion: 0.15
 Nodes (12): bootstrap(), buildInitialShowcaseDraft(), handleAddWorkSample(), handleShowcaseSave(), removeWorkSample(), saveShowcaseDraft(), slugifyWorkSampleTitle(), addItem() (+4 more)
 
 ### Community 17 - "Community 17"
-Cohesion: 0.27
-Nodes (14): actorName(), agencyFocus(), brandFocus(), buildAgencyConversations(), buildBrandConversations(), buildCreatorConversations(), buildInboxExperience(), contextCard() (+6 more)
-
-### Community 18 - "Community 18"
 Cohesion: 0.19
 Nodes (10): CallbackNotice(), extractErrorMessage(), formatReason(), getPlatformPresentation(), getSyncTone(), getVerificationTone(), handleConnect(), handleDisconnect() (+2 more)
 
-### Community 19 - "Community 19"
+### Community 18 - "Community 18"
 Cohesion: 0.19
 Nodes (6): currentActorTone(), looksLikeMediaSource(), looksLikeVideoUrl(), resolveDocumentSource(), resolveToneStyle(), resolveVideoSource()
+
+### Community 19 - "Community 19"
+Cohesion: 0.31
+Nodes (8): bootstrap(), handleSendInterest(), handleShareCampaign(), markCampaignApplied(), resolveCampaignEngagement(), resolveCampaignViewerState(), updateCampaignOverride(), withAppliedViewerState()
 
 ### Community 20 - "Community 20"
 Cohesion: 0.2
@@ -707,11 +707,11 @@ Nodes (0):
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `resolveCurrentUserSession()` connect `Community 1` to `Community 0`, `Community 3`, `Community 9`, `Community 14`, `Community 15`, `Community 16`, `Community 22`?**
-  _High betweenness centrality (0.268) - this node is a cross-community bridge._
-- **Why does `PublicPostRoute()` connect `Community 10` to `Community 1`, `Community 7`?**
-  _High betweenness centrality (0.135) - this node is a cross-community bridge._
-- **Why does `getSessionSafe()` connect `Community 1` to `Community 10`, `Community 15`?**
+- **Why does `resolveCurrentUserSession()` connect `Community 0` to `Community 1`, `Community 3`, `Community 8`, `Community 15`, `Community 16`, `Community 19`, `Community 22`?**
+  _High betweenness centrality (0.271) - this node is a cross-community bridge._
+- **Why does `PublicPostRoute()` connect `Community 11` to `Community 0`, `Community 7`?**
+  _High betweenness centrality (0.134) - this node is a cross-community bridge._
+- **Why does `getSessionSafe()` connect `Community 0` to `Community 11`?**
   _High betweenness centrality (0.126) - this node is a cross-community bridge._
 - **Are the 2 inferred relationships involving `normalizeServerPost()` (e.g. with `handleRepostPost()` and `handleCreatePost()`) actually correct?**
   _`normalizeServerPost()` has 2 INFERRED edges - model-reasoned connections that need verification._
