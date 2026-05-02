@@ -4,7 +4,6 @@ import {
   CircleDollarSign,
   Clock3,
   MapPin,
-  Share2,
   Target,
   Users,
 } from "lucide-react";
@@ -82,13 +81,11 @@ export function CampaignSummaryCard({
   card,
   primaryAction,
   secondaryAction,
-  showShareMetrics = true,
   statusBadge,
 }: {
   card: CreatorCampaign;
   primaryAction: ReactNode;
   secondaryAction?: ReactNode;
-  showShareMetrics?: boolean;
   statusBadge?: ReactNode;
 }) {
   const tone = toneClasses[card.tone];
@@ -96,7 +93,6 @@ export function CampaignSummaryCard({
   const premiumFeatureLabels = getPremiumFeatureLabels(card);
   const isUrgent = /close|day|soon|left/i.test(card.applicationWindow);
   const deliverableSummary = deliverables.length ? deliverables.slice(0, 2).join(" + ") : "Brief attached";
-  const shareCount = card.engagement?.shares ?? 0;
 
   return (
     <article
@@ -188,12 +184,6 @@ export function CampaignSummaryCard({
               <MapPin className="size-3.5 shrink-0" />
               <span className="truncate">{card.influencerLocation ?? "Open geography"}</span>
             </span>
-            {showShareMetrics ? (
-              <span className="inline-flex items-center gap-1 rounded-full bg-slate-100 px-2 py-0.5 dark:bg-slate-950/36">
-                <Share2 className="size-3.5" />
-                Shared {shareCount}
-              </span>
-            ) : null}
           </div>
 
           <div className="flex shrink-0 flex-wrap gap-2">

@@ -11,27 +11,11 @@ import type {
 
 type Envelope<T> = { data?: T; success?: boolean; message?: string };
 
-export type CampaignSharePayload = {
-  id: string;
-  shareCount: number;
-};
-
-export type CampaignRepostPayload = {
-  campaignId: string;
-  hasReposted: boolean;
-  repostCount: number;
-  alreadyReposted: boolean;
-};
-
-export type CampaignApplicationState = "ALL" | "AVAILABLE" | "APPLIED";
-
-function unwrapEnvelope<T>(res: Envelope<T> | T): T {
-  if (res && typeof res === "object" && "data" in res && res.data !== undefined) {
-    return res.data;
-  }
-
-  return res as T;
-}
+export type CampaignApplicationState =
+  | "FOR_YOU"
+  | "OPEN_CALL"
+  | "PREMIUM_TARGETED"
+  | "APPLIED";
 
 export const CampaignApi = createApi({
   reducerPath: "campaignApi",
@@ -171,28 +155,6 @@ export const CampaignApi = createApi({
       ],
     }),
 
-    shareCampaign: builder.mutation<CampaignSharePayload, string>({
-      query: (id) => ({
-        url: `/campaigns/${id}/share`,
-        method: "POST",
-      }),
-      transformResponse: (
-        res: Envelope<CampaignSharePayload> | CampaignSharePayload,
-      ) => unwrapEnvelope(res),
-      invalidatesTags: (_result, _err, id) => [{ type: "Campaign", id }],
-    }),
-
-    repostCampaign: builder.mutation<CampaignRepostPayload, string>({
-      query: (id) => ({
-        url: `/campaigns/${id}/repost`,
-        method: "POST",
-      }),
-      transformResponse: (
-        res: Envelope<CampaignRepostPayload> | CampaignRepostPayload,
-      ) => unwrapEnvelope(res),
-      invalidatesTags: (_result, _err, id) => [{ type: "Campaign", id }],
-    }),
-
     applyToCampaign: builder.mutation<
       CampaignApplicationRecord,
       { campaignId: string; body?: Record<string, unknown> }
@@ -293,8 +255,6 @@ export const {
   useUpdateCampaignMutation,
   usePublishCampaignMutation,
   useArchiveCampaignMutation,
-  useShareCampaignMutation,
-  useRepostCampaignMutation,
   useApplyToCampaignMutation,
   useListCampaignApplicationsQuery,
   useAcceptCampaignApplicationMutation,

@@ -3,7 +3,6 @@
 import {
   ArrowRight,
   CheckCircle2,
-  Share2,
 } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -28,11 +27,10 @@ import {
   type CreatorCampaign,
 } from "@/features/campaigns/data";
 import { fromCampaignRecordToCreatorCampaign } from "@/features/campaigns/campaign-api-mappers";
-import { CAMPAIGN_SHARING_ENABLED } from "@/features/campaigns/feature-flags";
 import {
+  type CampaignApplicationState,
   useApplyToCampaignMutation,
   useSearchCampaignsQuery,
-  useShareCampaignMutation,
 } from "@/redux/features/campaigns/campaignApi";
 import { cn } from "@/lib/utils";
 
@@ -43,8 +41,15 @@ type CampaignsState =
   | { status: "error"; message: string }
   | { status: "ready"; session: AuthSession; user: CurrentUser };
 
+const campaignApplicationStateByMode: Record<CampaignMode, CampaignApplicationState> = {
+  FOR_YOU: "FOR_YOU",
+  OPEN_CALL: "OPEN_CALL",
+  PREMIUM_TARGETED: "PREMIUM_TARGETED",
+  APPLIED: "APPLIED",
+};
+
 function resolveCampaignViewerState(card: CreatorCampaign) {
-  return card.viewerState ?? { hasApplied: false, hasReposted: false };
+  return card.viewerState ?? { hasApplied: false };
 }
 
 function getApiErrorStatus(error: unknown) {
@@ -147,32 +152,17 @@ function CreatorCampaignCardView({
   isApplied,
   isSendingInterest,
   onSendInterest,
-  onShare,
 }: {
   card: CreatorCampaign;
   isApplied: boolean;
   isSendingInterest: boolean;
   onSendInterest: (card: CreatorCampaign) => void;
-  onShare: (card: CreatorCampaign) => void;
 }) {
   return (
     <CampaignSummaryCard
       card={card}
-      showShareMetrics={CAMPAIGN_SHARING_ENABLED}
       secondaryAction={
         <div className="flex flex-wrap items-center gap-1.5">
-          {CAMPAIGN_SHARING_ENABLED ? (
-            <Button
-              type="button"
-              size="sm"
-              variant="ghost"
-              className="h-8 rounded-full border border-slate-200/70 bg-white/84 px-3 text-xs text-slate-950 hover:bg-white dark:border-white/10 dark:bg-white/[0.06] dark:text-white dark:hover:bg-white/[0.1]"
-              onClick={() => onShare(card)}
-            >
-              <Share2 className="size-4" />
-              Share
-            </Button>
-          ) : null}
           <Button
             asChild
             size="sm"
@@ -214,17 +204,13 @@ function CreatorCampaignCardView({
   );
 }
 
-function CampaignFilterSidebar({
+function CampaignViewSidebar({
   activeMode,
-  availableCampaigns,
-  appliedCampaigns,
-  filteredCount,
+  campaignCount,
   onModeChange,
 }: {
   activeMode: CampaignMode;
-  availableCampaigns: CreatorCampaign[];
-  appliedCampaigns: CreatorCampaign[];
-  filteredCount: number;
+  campaignCount: number;
   onModeChange: (mode: CampaignMode) => void;
 }) {
   return (
@@ -232,10 +218,10 @@ function CampaignFilterSidebar({
       <div className="mb-2 flex items-center justify-between gap-3">
         <div>
           <p className="text-[0.68rem] font-semibold uppercase tracking-[0.2em] text-slate-500 dark:text-slate-400">
-            Filters
+            Views
           </p>
           <p className="mt-1 text-sm font-semibold text-slate-950 dark:text-white">
-            {filteredCount} campaigns
+            {campaignCount} campaigns
           </p>
         </div>
         <span className="rounded-full border border-cyan-200/70 bg-cyan-50 px-2 py-1 text-[0.68rem] font-semibold text-cyan-700 dark:border-cyan-300/16 dark:bg-cyan-300/10 dark:text-cyan-100">
@@ -245,10 +231,6 @@ function CampaignFilterSidebar({
 
       <div className="space-y-1.5">
         {creatorCampaignModes.map((mode) => {
-          const count =
-            mode.value === "APPLIED"
-              ? appliedCampaigns.length
-              : availableCampaigns.filter((card) => card.modes.includes(mode.value)).length;
           const active = activeMode === mode.value;
 
           return (
@@ -271,9 +253,6 @@ function CampaignFilterSidebar({
                 )}
               >
                 <span className="font-semibold">{mode.label}</span>
-                <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[0.68rem] text-slate-500 dark:bg-white/[0.07] dark:text-slate-300">
-                  {count}
-                </span>
               </button>
             </div>
           );
@@ -284,47 +263,36 @@ function CampaignFilterSidebar({
 }
 
 function CreatorCampaignView({
-  availableCampaigns,
-  appliedCampaigns,
+  campaigns,
+  campaignCount,
   activeMode,
   sendingInterestIds,
   onModeChange,
   onSendInterest,
-  onShare,
 }: {
-  availableCampaigns: CreatorCampaign[];
-  appliedCampaigns: CreatorCampaign[];
+  campaigns: CreatorCampaign[];
+  campaignCount: number;
   activeMode: CampaignMode;
   sendingInterestIds: Set<string>;
   onModeChange: (mode: CampaignMode) => void;
   onSendInterest: (card: CreatorCampaign) => void;
-  onShare: (card: CreatorCampaign) => void;
 }) {
   const activeModeMeta =
     creatorCampaignModes.find((mode) => mode.value === activeMode) ??
     creatorCampaignModes[0];
 
-  const filteredCampaigns = useMemo(
-    () =>
-      activeMode === "APPLIED"
-        ? appliedCampaigns
-        : availableCampaigns.filter((card) => card.modes.includes(activeMode)),
-    [activeMode, appliedCampaigns, availableCampaigns],
-  );
   const emptyTitle =
-    activeMode === "APPLIED" ? "No applied campaigns yet." : "Try another filter.";
+    activeMode === "APPLIED" ? "No applied campaigns yet." : "No campaigns in this view.";
   const emptyDescription =
     activeMode === "APPLIED"
       ? "Campaigns move here after you send interest."
-      : "Each view uses a different visibility rule.";
+      : "No campaigns match this view right now.";
 
   return (
     <div className="grid gap-4 py-4 lg:grid-cols-[15rem_minmax(0,1fr)] lg:items-start">
-      <CampaignFilterSidebar
+      <CampaignViewSidebar
         activeMode={activeMode}
-        availableCampaigns={availableCampaigns}
-        appliedCampaigns={appliedCampaigns}
-        filteredCount={filteredCampaigns.length}
+        campaignCount={campaignCount}
         onModeChange={onModeChange}
       />
 
@@ -344,8 +312,8 @@ function CreatorCampaignView({
         </div>
 
         <div className="space-y-3">
-          {filteredCampaigns.length ? (
-            filteredCampaigns.map((card) => (
+          {campaigns.length ? (
+            campaigns.map((card) => (
               <CreatorCampaignCardView
                 key={card.id}
                 card={card}
@@ -355,7 +323,6 @@ function CreatorCampaignView({
                 }
                 isSendingInterest={sendingInterestIds.has(card.id)}
                 onSendInterest={onSendInterest}
-                onShare={onShare}
               />
             ))
           ) : (
@@ -383,53 +350,21 @@ export function CampaignsPage() {
   const [activeMode, setActiveMode] = useState<CampaignMode>("FOR_YOU");
   const [sendingInterestIds, setSendingInterestIds] = useState<Set<string>>(new Set());
   const isReady = state.status === "ready";
-  const isAppliedMode = activeMode === "APPLIED";
+  const applicationState = campaignApplicationStateByMode[activeMode];
   const {
-    data: availableSearchResult,
-    isLoading: isAvailableCampaignsLoading,
-    error: availableCampaignsError,
+    data: searchResult,
+    isLoading: isCampaignsLoading,
+    error: campaignsError,
   } = useSearchCampaignsQuery(
-    { page: 1, limit: 24, status: "OPEN", applicationState: "AVAILABLE" },
-    { skip: !isReady || isAppliedMode, refetchOnMountOrArgChange: true },
-  );
-  const {
-    data: appliedSearchResult,
-    isLoading: isAppliedCampaignsLoading,
-    error: appliedCampaignsError,
-  } = useSearchCampaignsQuery(
-    { page: 1, limit: 24, status: "OPEN", applicationState: "APPLIED" },
-    { skip: !isReady || !isAppliedMode, refetchOnMountOrArgChange: true },
+    { page: 1, limit: 24, status: "OPEN", applicationState },
+    { skip: !isReady, refetchOnMountOrArgChange: true },
   );
   const [applyToCampaign] = useApplyToCampaignMutation();
-  const [shareCampaign] = useShareCampaignMutation();
-  const remoteAvailableCampaigns = useMemo(
-    () => (availableSearchResult?.data ?? []).map(fromCampaignRecordToCreatorCampaign),
-    [availableSearchResult],
-  );
-  const remoteAppliedCampaigns = useMemo(
-    () => (appliedSearchResult?.data ?? []).map(fromCampaignRecordToCreatorCampaign),
-    [appliedSearchResult],
-  );
-  const availableCampaigns = remoteAvailableCampaigns;
-  const appliedCampaigns = remoteAppliedCampaigns;
   const campaigns = useMemo(
-    () => (activeMode === "APPLIED" ? appliedCampaigns : availableCampaigns),
-    [activeMode, appliedCampaigns, availableCampaigns],
+    () => (searchResult?.data ?? []).map(fromCampaignRecordToCreatorCampaign),
+    [searchResult],
   );
-  const isCampaignsLoading =
-    activeMode === "APPLIED"
-      ? isAppliedCampaignsLoading
-      : isAvailableCampaignsLoading;
-  const campaignsError =
-    activeMode === "APPLIED" ? appliedCampaignsError : availableCampaignsError;
-
-  async function handleShareCampaign(card: CreatorCampaign) {
-    try {
-      await shareCampaign(card.id).unwrap();
-    } catch {
-      // The next server fetch remains the source of truth for share metrics.
-    }
-  }
+  const campaignCount = searchResult?.meta.total ?? campaigns.length;
 
   function showAppliedCampaigns() {
     startTransition(() => {
@@ -639,13 +574,12 @@ export function CampaignsPage() {
 
       <div className="relative mx-auto w-full max-w-6xl px-4 pb-14 pt-4 sm:px-6 lg:px-8">
         <CreatorCampaignView
-          availableCampaigns={availableCampaigns}
-          appliedCampaigns={appliedCampaigns}
+          campaigns={campaigns}
+          campaignCount={campaignCount}
           activeMode={activeMode}
           sendingInterestIds={sendingInterestIds}
           onModeChange={setActiveMode}
           onSendInterest={(card) => void handleSendInterest(card)}
-          onShare={(card) => void handleShareCampaign(card)}
         />
       </div>
     </main>

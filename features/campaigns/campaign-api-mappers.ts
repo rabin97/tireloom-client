@@ -78,31 +78,16 @@ export function fromCampaignRecordToCreatorCampaign(
     applicationWindow: formatApplicationWindow(campaign.applicationDeadline),
     modes: buildModes(campaign),
     tone,
-    engagement: {
-      shares: safeCount(campaign.shareCount),
-      reposts: safeCount(campaign.repostCount),
-    },
     viewerState: {
       hasApplied: Boolean(campaign.hasApplied),
-      hasReposted: Boolean(campaign.hasReposted),
     },
   };
 }
 
-function safeCount(value: unknown) {
-  return typeof value === "number" && Number.isFinite(value)
-    ? Math.max(0, Math.trunc(value))
-    : 0;
-}
-
 function buildModes(campaign: CampaignRecord): CreatorCampaign["modes"] {
   const modes: CreatorCampaign["modes"] = campaign.isPublic
-    ? ["FOR_YOU", "OPEN_CALLS"]
+    ? ["FOR_YOU", "OPEN_CALL"]
     : ["FOR_YOU", "PREMIUM_TARGETED"];
-
-  if (isClosingSoon(campaign.applicationDeadline)) {
-    modes.push("CLOSING_SOON");
-  }
 
   if (campaign.hasApplied) {
     modes.push("APPLIED");
@@ -184,13 +169,6 @@ function formatBudget(
 function formatApplicationWindow(applicationDeadline?: string | null): string {
   if (!applicationDeadline) return "No deadline set";
   return `Closes in ${daysUntil(applicationDeadline)}`;
-}
-
-function isClosingSoon(applicationDeadline?: string | null): boolean {
-  if (!applicationDeadline) return false;
-  const diffMs = new Date(applicationDeadline).getTime() - Date.now();
-  if (Number.isNaN(diffMs)) return false;
-  return diffMs <= 1000 * 60 * 60 * 24 * 3;
 }
 
 function daysUntil(isoDate: string): string {

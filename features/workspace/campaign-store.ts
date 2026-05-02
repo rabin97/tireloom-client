@@ -132,7 +132,7 @@ export function buildWorkspaceCampaignFromForm(
     modes:
       values.visibility === "Premium targeted"
         ? ["FOR_YOU", "PREMIUM_TARGETED"]
-        : ["FOR_YOU", "OPEN_CALLS"],
+        : ["FOR_YOU", "OPEN_CALL"],
     tone: values.tone,
   };
 

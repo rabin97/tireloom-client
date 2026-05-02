@@ -178,7 +178,7 @@ export function fromCampaignRecordToWorkspaceCampaign(
     visibility: campaign.isPublic ? "Open call" : "Premium targeted",
     applicationWindow: formatApplicationWindow(campaign.applicationDeadline),
     modes: campaign.isPublic
-      ? ["FOR_YOU", "OPEN_CALLS"]
+      ? ["FOR_YOU", "OPEN_CALL"]
       : ["FOR_YOU", "PREMIUM_TARGETED"],
     tone,
     status: mapWorkspaceCampaignStatus(campaign.status),

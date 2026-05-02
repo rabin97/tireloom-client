@@ -8,7 +8,6 @@ import {
   Clock3,
   MapPin,
   Package2,
-  Share2,
   ShieldCheck,
   Target,
   Users,
@@ -28,11 +27,9 @@ import {
   getPremiumFeatureLabels,
 } from "@/features/campaigns/data";
 import { fromCampaignRecordToCreatorCampaign } from "@/features/campaigns/campaign-api-mappers";
-import { CAMPAIGN_SHARING_ENABLED } from "@/features/campaigns/feature-flags";
 import {
   useApplyToCampaignMutation,
   useGetCampaignQuery,
-  useShareCampaignMutation,
 } from "@/redux/features/campaigns/campaignApi";
 import { cn } from "@/lib/utils";
 
@@ -43,12 +40,8 @@ type CampaignDetailsState =
   | { status: "error"; message: string }
   | { status: "ready"; session: AuthSession; user: CurrentUser };
 
-function resolveCampaignEngagement(campaign: CreatorCampaign) {
-  return campaign.engagement ?? { shares: 0, reposts: 0 };
-}
-
 function resolveCampaignViewerState(campaign: CreatorCampaign) {
-  return campaign.viewerState ?? { hasApplied: false, hasReposted: false };
+  return campaign.viewerState ?? { hasApplied: false };
 }
 
 function getApiErrorStatus(error: unknown) {
@@ -160,28 +153,6 @@ function formatAgeRange(min: number, max: number) {
   return `${min}-${max} years`;
 }
 
-function CampaignEngagementButton({
-  label,
-  icon,
-  onClick,
-}: {
-  label: string;
-  icon: ReactNode;
-  onClick: () => void;
-}) {
-  return (
-    <Button
-      type="button"
-      variant="ghost"
-      className="h-10 flex-1 rounded-full border border-slate-200/70 bg-white/84 text-xs font-semibold text-slate-700 hover:bg-white hover:text-slate-950 dark:border-white/10 dark:bg-white/[0.05] dark:text-slate-200 dark:hover:bg-white/[0.1] dark:hover:text-white"
-      onClick={onClick}
-    >
-      {icon}
-      {label}
-    </Button>
-  );
-}
-
 function formatFollowerCount(value?: number) {
   if (!value) {
     return "Not required";
@@ -269,7 +240,6 @@ export function CampaignDetailsPage({ campaignId }: { campaignId: string }) {
   const [interestError, setInterestError] = useState<string | null>(null);
   const [applyToCampaign, { isLoading: isSendingInterest }] =
     useApplyToCampaignMutation();
-  const [shareCampaign] = useShareCampaignMutation();
   const {
     data: serverCampaign,
     isLoading: isCampaignLoading,
@@ -458,18 +428,8 @@ export function CampaignDetailsPage({ campaignId }: { campaignId: string }) {
   const tone = toneClasses[campaign.tone];
   const premiumFeatureLabels = getPremiumFeatureLabels(campaign);
   const deliverables = summarizeDeliverables(campaign);
-  const engagement = resolveCampaignEngagement(campaign);
   const viewerState = resolveCampaignViewerState(campaign);
   const hasSentInterest = viewerState.hasApplied;
-
-  async function handleShareCampaign() {
-    try {
-      await shareCampaign(campaignId).unwrap();
-      await refetchCampaign();
-    } catch {
-      // Campaign details are refreshed from the server after successful actions.
-    }
-  }
 
   async function handleSendInterest() {
     if (hasSentInterest || isSendingInterest) {
@@ -814,15 +774,6 @@ export function CampaignDetailsPage({ campaignId }: { campaignId: string }) {
                     label: "Timing",
                     value: campaign.applicationWindow,
                   },
-                  ...(CAMPAIGN_SHARING_ENABLED
-                    ? [
-                        {
-                          icon: Share2,
-                          label: "Shared",
-                          value: String(engagement.shares),
-                        },
-                      ]
-                    : []),
                 ].map(({ icon: Icon, label, value }) => (
                   <div
                     key={label}
@@ -838,16 +789,6 @@ export function CampaignDetailsPage({ campaignId }: { campaignId: string }) {
                   </div>
                 ))}
               </div>
-
-              {CAMPAIGN_SHARING_ENABLED ? (
-                <div className="flex flex-wrap gap-2">
-                  <CampaignEngagementButton
-                    label="Share with friends"
-                    icon={<Share2 className="size-4" />}
-                    onClick={() => void handleShareCampaign()}
-                  />
-                </div>
-              ) : null}
 
               <div className="rounded-xl border border-slate-200/70 bg-slate-100/90 p-3 dark:border-white/10 dark:bg-slate-950/30">
                 <p className="text-[0.65rem] font-semibold uppercase tracking-[0.16em] text-slate-500 dark:text-slate-400">

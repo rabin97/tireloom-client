@@ -5,19 +5,14 @@ export const creatorCampaignModes = [
     description: "A creator-first stream of campaigns with the strongest audience and format fit.",
   },
   {
-    value: "OPEN_CALLS",
-    label: "Open calls",
+    value: "OPEN_CALL",
+    label: "Open call",
     description: "Creator-visible campaigns that every eligible creator can discover and express interest in.",
   },
   {
     value: "PREMIUM_TARGETED",
     label: "Premium targeted",
     description: "Campaigns routed by audience, location, niche, or creator size.",
-  },
-  {
-    value: "CLOSING_SOON",
-    label: "Closing soon",
-    description: "Campaigns that need responses quickly before the shortlist fills up.",
   },
   {
     value: "APPLIED",
@@ -72,13 +67,8 @@ export type CreatorCampaign = {
   applicationWindow: string;
   modes: CampaignMode[];
   tone: CampaignTone;
-  engagement?: {
-    shares: number;
-    reposts: number;
-  };
   viewerState?: {
     hasApplied: boolean;
-    hasReposted: boolean;
   };
 };
 

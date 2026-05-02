@@ -63,10 +63,7 @@ export type CampaignRecord = {
   matchScore?: number | null;
   viewCount: number;
   applicationCount: number;
-  shareCount?: number;
-  repostCount?: number;
   hasApplied?: boolean;
-  hasReposted?: boolean;
   brandProfile: CampaignBrandProfile;
   _count: { applications: number };
   createdAt: string;
