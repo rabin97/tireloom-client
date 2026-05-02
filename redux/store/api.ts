@@ -6,7 +6,7 @@ import {
 } from '@reduxjs/toolkit/query/react';
 import { deleteSessionSafe, getSessionSafe, refreshSessionWithTokens } from '@/lib/session';
 import { clearTokens, setTokens } from '@/redux/features/auth/authSlice';
-import type { AuthSession } from '@/features/auth/types';
+import type { AuthSession, ApiEnvelope, CurrentUser } from '@/features/auth/types';
 
 const API_BASE = process.env.NEXT_PUBLIC_API_BASE_URL ?? 'http://localhost:8000/api/v1';
 
@@ -79,8 +79,17 @@ export const baseQueryWithReauth: BaseQueryFn<
         refreshToken: data.refreshToken,
       }));
 
+      const meResult = await baseApiQuery('/user/me', api, extraOptions);
+      const user = (meResult.data as ApiEnvelope<CurrentUser> | undefined)?.data;
+
+      if (!user) {
+        api.dispatch(clearTokens());
+        await deleteSessionSafe();
+        return result;
+      }
+
       await refreshSessionWithTokens({
-        user: data.user,
+        user,
         accessToken: data.accessToken,
         refreshToken: data.refreshToken,
       });

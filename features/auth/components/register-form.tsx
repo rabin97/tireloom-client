@@ -126,7 +126,12 @@ export function RegisterForm() {
       startTransition(() => {
         router.push(getOnboardingHref(values.role));
       });
-    } catch {
+    } catch (error) {
+      if (error instanceof Error) {
+        setSubmissionError(error.message);
+        return;
+      }
+
       startTransition(() => {
         router.push(`/login?email=${encodeURIComponent(values.email)}`);
       });

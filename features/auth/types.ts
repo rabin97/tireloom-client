@@ -30,6 +30,7 @@ export type AuthUser = {
   username: string;
   firstName: string;
   lastName: string;
+  avatarUrl: string | null;
   systemRole: SystemRole;
 };
 

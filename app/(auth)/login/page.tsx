@@ -1,5 +1,5 @@
 import { redirect } from "next/navigation";
-import { getSessionSafe } from "@/lib/session";
+import { GetSession } from "@/lib/session";
 import { AuthShell } from "@/features/auth/components/auth-shell";
 import { LoginForm } from "@/features/auth/components/login-form";
 
@@ -10,8 +10,8 @@ type LoginPageProps = {
 };
 
 export default async function LoginPage({ searchParams }: LoginPageProps) {
-  const session = await getSessionSafe();
-  if (session) redirect("/pulse");
+  const session = await GetSession();
+  if (session) redirect("/discover");
 
   const params = await searchParams;
 

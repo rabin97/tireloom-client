@@ -4,7 +4,7 @@ import { addWeeks } from 'date-fns';
 import { SignJWT } from 'jose';
 import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
-import type { AuthUser } from '@/features/auth/types';
+import type { AuthUser, CurrentUser } from '@/features/auth/types';
 import { verifySessionToken, type SessionPayload } from './session-verify';
 
 export type { SessionPayload } from './session-verify';
@@ -23,17 +23,38 @@ const privateKey = await crypto.subtle.importKey(
   ['sign']
 );
 
+function toSessionUser(user: Pick<AuthUser, 'id' | 'email' | 'username' | 'firstName' | 'lastName' | 'avatarUrl' | 'systemRole'>): AuthUser {
+  return {
+    id: user.id,
+    email: user.email,
+    username: user.username,
+    firstName: user.firstName,
+    lastName: user.lastName,
+    avatarUrl: user.avatarUrl,
+    systemRole: user.systemRole,
+  };
+}
+
 export async function CreateSession(payload: SessionPayload) {
   const expiredAt = addWeeks(new Date(), 2);
   const sessionId = crypto.randomUUID();
+  const normalizedPayload: SessionPayload = {
+    ...payload,
+    user: toSessionUser(payload.user),
+  };
 
-  const session = await new SignJWT(payload)
+  const session = await new SignJWT(normalizedPayload)
     .setProtectedHeader({ alg: 'ES256', typ: 'JWT' })
-    .setSubject(payload.user.id)
+    .setSubject(normalizedPayload.user.id)
     .setJti(sessionId)
     .setIssuedAt()
     .setExpirationTime(expiredAt)
     .sign(privateKey);
+
+  const cookieSize = Buffer.byteLength(`session=${session}`, 'utf8');
+  if (cookieSize > 4096) {
+    throw new Error(`Session cookie exceeds the 4096-byte browser limit (${cookieSize} bytes).`);
+  }
 
   (await cookies()).set('session', session, {
     httpOnly: true,
@@ -81,9 +102,21 @@ async function tryRefreshSession(): Promise<SessionPayload | null> {
 
     if (!res.ok) return null;
 
-    const result = await res.json() as { accessToken: string; refreshToken: string; user: AuthUser };
+    const result = await res.json() as { accessToken: string; refreshToken: string };
+
+    const meRes = await fetch(`${process.env.NEXT_PUBLIC_API_BASE_URL}/user/me`, {
+      method: 'GET',
+      headers: { Authorization: `Bearer ${result.accessToken}` },
+      cache: 'no-store',
+    });
+
+    if (!meRes.ok) return null;
+
+    const meEnvelope = await meRes.json() as { data?: CurrentUser };
+    if (!meEnvelope.data) return null;
+
     const newPayload: SessionPayload = {
-      user: result.user,
+      user: toSessionUser(meEnvelope.data),
       accessToken: result.accessToken,
       refreshToken: result.refreshToken,
       onboardingCompleted: decoded.onboardingCompleted ?? false,
@@ -128,7 +161,7 @@ export async function updateSessionOnboarding(completed: boolean) {
 }
 
 export async function refreshSessionWithTokens(data: {
-  user: AuthUser;
+  user: CurrentUser;
   accessToken: string;
   refreshToken: string;
 }) {
@@ -146,5 +179,9 @@ export async function refreshSessionWithTokens(data: {
     }
   }
 
-  await CreateSession({ ...data, onboardingCompleted });
+  await CreateSession({
+    ...data,
+    user: toSessionUser(data.user),
+    onboardingCompleted,
+  });
 }

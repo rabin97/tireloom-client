@@ -10,25 +10,17 @@ import {
   ShieldCheck,
 } from "lucide-react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { useEffect, useState, useTransition } from "react";
+import { useState } from "react";
 import { useForm } from "react-hook-form";
 
 import { Button } from "@/components/ui/button";
+import { serverSignIn } from "@/features/auth/actions";
 import {
   AuthInput,
   Field,
   FormNotice,
 } from "@/features/auth/components/auth-form-primitives";
 import { type LoginFormValues, loginSchema } from "@/features/auth/schemas";
-import { hasCompletedOnboarding, resolvePostSignInHref } from "@/features/auth/utils";
-import { CreateSession } from "@/lib/session";
-import {
-  useSignInMutation,
-  useLazyGetCurrentUserQuery,
-} from "@/redux/features/auth/authApi";
-import { setTokens } from "@/redux/features/auth/authSlice";
-import { useAppDispatch } from "@/redux/hooks";
 
 export function LoginForm({
   initialEmail = "",
@@ -37,15 +29,9 @@ export function LoginForm({
   initialEmail?: string;
   showResumeNotice?: boolean;
 }) {
-  const router = useRouter();
-  const dispatch = useAppDispatch();
   const [submissionError, setSubmissionError] = useState<string | null>(null);
   const [showPassword, setShowPassword] = useState(false);
   const [statusMessage, setStatusMessage] = useState("");
-  const [isRouting, startRouteTransition] = useTransition();
-
-  const [signIn] = useSignInMutation();
-  const [fetchCurrentUser] = useLazyGetCurrentUserQuery();
 
   const form = useForm<LoginFormValues>({
     resolver: zodResolver(loginSchema as never),
@@ -55,50 +41,19 @@ export function LoginForm({
     },
   });
 
-  const isBusy = form.formState.isSubmitting || isRouting;
-
-  useEffect(() => {
-    router.prefetch("/register");
-    router.prefetch("/pulse");
-  }, [router]);
+  const isBusy = form.formState.isSubmitting;
 
   async function onSubmit(values: LoginFormValues) {
     setSubmissionError(null);
     setStatusMessage("Checking your credentials and loading your account.");
 
-    try {
-      const session = await signIn({
-        email: values.email,
-        password: values.password,
-      }).unwrap();
+    const result = await serverSignIn(values);
 
-      dispatch(setTokens({ accessToken: session.accessToken, refreshToken: session.refreshToken }));
-
-      const user = await fetchCurrentUser().unwrap();
-
-      await CreateSession({
-        user: session.user,
-        accessToken: session.accessToken,
-        refreshToken: session.refreshToken,
-        onboardingCompleted: hasCompletedOnboarding(user, user.systemRole),
-      });
-
-      const nextHref = resolvePostSignInHref(user);
-
-      router.prefetch(nextHref);
-      setStatusMessage("Signed in. Opening your Tierloom workspace.");
-
-      startRouteTransition(() => {
-        router.replace(nextHref);
-      });
-    } catch (error) {
-      const err = error as { status?: number; data?: { message?: string; errors?: Record<string, string> } };
-      const message = err.data?.message ?? "We could not sign you in right now.";
-
-      setSubmissionError(message);
+    if (!result.success) {
+      setSubmissionError(result.message);
       setStatusMessage("Sign-in failed. Review the message and try again.");
 
-      Object.entries(err.data?.errors ?? {}).forEach(([field, msg]) => {
+      Object.entries(result.fieldErrors ?? {}).forEach(([field, msg]) => {
         if (field in values) {
           form.setError(field as keyof LoginFormValues, {
             type: "server",
