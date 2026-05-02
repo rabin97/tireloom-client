@@ -1,11 +1,11 @@
 # Graph Report - /Users/rabinkarmakar/Desktop/projects/Tierloom/client  (2026-05-02)
 
 ## Corpus Check
-- 163 files · ~200,589 words
+- 163 files · ~201,261 words
 - Verdict: corpus is large enough that graph structure adds value.
 
 ## Summary
-- 842 nodes · 1336 edges · 104 communities detected
+- 844 nodes · 1340 edges · 104 communities detected
 - Extraction: 85% EXTRACTED · 15% INFERRED · 0% AMBIGUOUS · INFERRED: 207 edges (avg confidence: 0.8)
 - Token cost: 0 input · 0 output
 
@@ -158,12 +158,12 @@ Cohesion: 0.07
 Nodes (32): buildSpotlights(), currentActorLocation(), currentActorName(), currentActorRoleLabel(), currentActorTagline(), currentActorTone(), formatComposerUploadError(), formatCount() (+24 more)
 
 ### Community 4 - "Community 4"
-Cohesion: 0.13
-Nodes (38): addHiddenTag(), coerceEnumArray(), coerceEnumValue(), ensureRequired(), formatCertificationDate(), formatCompactNumber(), formatDateRange(), formatMonthYear() (+30 more)
+Cohesion: 0.11
+Nodes (42): addHiddenTag(), coerceEnumArray(), coerceEnumValue(), ensureRequired(), formatCertificationDate(), formatCompactNumber(), formatDateRange(), formatLocation() (+34 more)
 
 ### Community 5 - "Community 5"
 Cohesion: 0.09
-Nodes (38): connectSocialProfile(), createCareerEntry(), createCertification(), createEducationEntry(), createPortfolioItem(), deleteCareerEntry(), deleteCertification(), deleteEducationEntry() (+30 more)
+Nodes (37): connectSocialProfile(), createCareerEntry(), createCertification(), createEducationEntry(), createPortfolioItem(), deleteCareerEntry(), deleteCertification(), deleteEducationEntry() (+29 more)
 
 ### Community 6 - "Community 6"
 Cohesion: 0.05
@@ -178,16 +178,16 @@ Cohesion: 0.22
 Nodes (24): buildModes(), daysUntil(), formatApplicationWindow(), formatBudget(), formatTargetCountries(), formatUpdatedAt(), fromCampaignRecordToCreatorCampaign(), fromCampaignRecordToWorkspaceCampaign() (+16 more)
 
 ### Community 9 - "Community 9"
-Cohesion: 0.15
-Nodes (23): createBrandCampaign(), createBrandSocialLink(), deleteBrandCampaign(), deleteBrandSocialLink(), getBrandProfile(), getBrandProfileById(), listBrandCampaigns(), listBrandSocialLinks() (+15 more)
-
-### Community 10 - "Community 10"
 Cohesion: 0.13
 Nodes (18): onboardAgencyBrand(), parseBudget(), closeDialog(), handleContinue(), handleCreateBrand(), hasDuplicateBrandName(), isValidUrl(), resetDialog() (+10 more)
 
+### Community 10 - "Community 10"
+Cohesion: 0.16
+Nodes (21): createBrandCampaign(), createBrandSocialLink(), deleteBrandCampaign(), deleteBrandSocialLink(), getBrandProfile(), getBrandProfileById(), listBrandCampaigns(), listBrandSocialLinks() (+13 more)
+
 ### Community 11 - "Community 11"
 Cohesion: 0.16
-Nodes (22): createAgencyClient(), createAgencyService(), deleteAgencyClient(), deleteAgencyService(), getAgencyProfile(), getAgencyProfileById(), listAgencyClients(), listAgencyServices() (+14 more)
+Nodes (21): createAgencyClient(), createAgencyService(), deleteAgencyClient(), deleteAgencyService(), getAgencyProfile(), getAgencyProfileById(), listAgencyClients(), listAgencyServices() (+13 more)
 
 ### Community 12 - "Community 12"
 Cohesion: 0.18
@@ -230,24 +230,24 @@ Cohesion: 0.61
 Nodes (7): buildAgencyExperience(), buildBrandExperience(), buildCreatorExperience(), buildPulseExperience(), getIdentityLabel(), getRoleDisplay(), getSupportLabel()
 
 ### Community 22 - "Community 22"
-Cohesion: 0.29
-Nodes (3): bootstrap(), getNotificationSocket(), onNotification()
+Cohesion: 0.32
+Nodes (3): ActivityMedia(), isPlayableVideoSource(), postPreviewImage()
 
 ### Community 23 - "Community 23"
 Cohesion: 0.29
-Nodes (0): 
+Nodes (3): bootstrap(), getNotificationSocket(), onNotification()
 
 ### Community 24 - "Community 24"
+Cohesion: 0.29
+Nodes (0): 
+
+### Community 25 - "Community 25"
 Cohesion: 0.48
 Nodes (5): getApiErrorStatus(), getCampaignFeedErrorMessage(), handleSendInterest(), resolveCampaignViewerState(), showAppliedCampaigns()
 
-### Community 25 - "Community 25"
+### Community 26 - "Community 26"
 Cohesion: 0.4
 Nodes (2): addTag(), readCurrentItems()
-
-### Community 26 - "Community 26"
-Cohesion: 0.33
-Nodes (0): 
 
 ### Community 27 - "Community 27"
 Cohesion: 0.33
@@ -678,12 +678,12 @@ Nodes (0):
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `resolveCurrentUserSession()` connect `Community 1` to `Community 0`, `Community 2`, `Community 5`, `Community 14`, `Community 20`, `Community 22`?**
-  _High betweenness centrality (0.218) - this node is a cross-community bridge._
+- **Why does `resolveCurrentUserSession()` connect `Community 1` to `Community 0`, `Community 2`, `Community 5`, `Community 14`, `Community 20`, `Community 23`?**
+  _High betweenness centrality (0.217) - this node is a cross-community bridge._
 - **Why does `fetchPublicDiscoverPost()` connect `Community 7` to `Community 1`?**
   _High betweenness centrality (0.118) - this node is a cross-community bridge._
 - **Why does `hydrateFromProfileStudio()` connect `Community 5` to `Community 1`, `Community 13`?**
-  _High betweenness centrality (0.110) - this node is a cross-community bridge._
+  _High betweenness centrality (0.109) - this node is a cross-community bridge._
 - **Are the 2 inferred relationships involving `normalizeServerPost()` (e.g. with `handleRepostPost()` and `handleCreatePost()`) actually correct?**
   _`normalizeServerPost()` has 2 INFERRED edges - model-reasoned connections that need verification._
 - **Are the 16 inferred relationships involving `trimOptional()` (e.g. with `resolvePortfolioMediaUrl()` and `resolveProofMediaUrl()`) actually correct?**

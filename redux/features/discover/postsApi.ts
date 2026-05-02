@@ -97,7 +97,7 @@ export const DiscoverPostsApi = createApi({
           params: {
             limit,
             ...(args?.cursor ? { cursor: args.cursor } : {}),
-            ...(args?.creator ? { actorHandle: args.creator, creator: args.creator } : {}),
+            ...(args?.creator ? { actorHandle: args.creator } : {}),
           },
         };
       },

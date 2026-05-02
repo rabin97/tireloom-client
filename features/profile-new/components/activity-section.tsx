@@ -38,7 +38,11 @@ function formatCount(value: number) {
 }
 
 function postPreviewImage(post: DiscoverPost) {
-  return post.previewImageUrl || (post.mediaKind === "photo" ? post.mediaUrl : undefined);
+  return (
+    post.previewImageUrl ||
+    post.mediaImages?.[0] ||
+    (post.mediaKind === "photo" ? post.mediaUrl : undefined)
+  );
 }
 
 function postBodyPreview(post: DiscoverPost) {
@@ -62,13 +66,100 @@ function MediaIcon({ post }: { post: DiscoverPost }) {
   return <Rss className="size-4" />;
 }
 
+function isPlayableVideoSource(value?: string) {
+  return Boolean(value && /\.(mp4|mov|webm|ogg)(\?.*)?$/i.test(value));
+}
+
+function ActivityMedia({ post }: { post: DiscoverPost }) {
+  const previewImage = postPreviewImage(post);
+  const mediaTitle = post.mediaTitle || post.title || "Post media";
+
+  if (post.mediaKind === "video" && isPlayableVideoSource(post.mediaUrl)) {
+    return (
+      <div className="relative h-full w-full bg-slate-950">
+        <video
+          src={post.mediaUrl}
+          poster={previewImage}
+          muted
+          playsInline
+          preload="metadata"
+          className="h-full w-full object-cover"
+        />
+        <div className="absolute inset-0 bg-gradient-to-t from-slate-950/60 via-transparent to-transparent" />
+        <div className="absolute left-3 top-3 flex items-center gap-1.5 rounded-full bg-white/90 px-2.5 py-1 text-[0.68rem] font-semibold text-slate-900 shadow-sm">
+          <PlayCircle className="size-3.5 text-cyan-600" />
+          Video
+        </div>
+      </div>
+    );
+  }
+
+  if (previewImage) {
+    return (
+      <div className="relative h-full w-full bg-slate-100">
+        <Image
+          src={previewImage}
+          alt={mediaTitle}
+          fill
+          sizes="(min-width: 1024px) 260px, (min-width: 640px) 50vw, 100vw"
+          unoptimized
+          className="object-cover transition-transform duration-500 group-hover:scale-105"
+        />
+        <div className="absolute inset-0 bg-gradient-to-t from-slate-950/55 via-transparent to-transparent" />
+        <div className="absolute left-3 top-3 flex items-center gap-1.5 rounded-full bg-white/90 px-2.5 py-1 text-[0.68rem] font-semibold text-slate-900 shadow-sm">
+          <MediaIcon post={post} />
+          {post.mediaKind === "video"
+            ? "Video"
+            : post.mediaKind === "document"
+              ? "Document"
+              : "Image"}
+        </div>
+      </div>
+    );
+  }
+
+  if (post.mediaKind === "document") {
+    return (
+      <div className="flex h-full w-full flex-col justify-between bg-[linear-gradient(135deg,rgba(248,250,252,0.98),rgba(224,242,254,0.92))] p-4 dark:bg-[linear-gradient(135deg,rgba(15,23,42,0.98),rgba(14,116,144,0.35))]">
+        <div className="flex size-12 items-center justify-center rounded-xl bg-white text-cyan-600 shadow-sm dark:bg-slate-900">
+          <FileText className="size-6" />
+        </div>
+        <div>
+          <p className="text-[0.68rem] font-semibold uppercase tracking-[0.18em] text-cyan-700 dark:text-cyan-100">
+            PDF / Doc
+          </p>
+          <p className="mt-1 line-clamp-2 text-sm font-semibold text-slate-950 dark:text-white">
+            {mediaTitle}
+          </p>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="flex h-full w-full flex-col justify-between bg-[linear-gradient(135deg,rgba(248,250,252,0.98),rgba(241,245,249,0.94))] p-4 dark:bg-[linear-gradient(135deg,rgba(15,23,42,0.98),rgba(30,41,59,0.92))]">
+      <div className="flex size-12 items-center justify-center rounded-xl bg-white text-slate-500 shadow-sm dark:bg-slate-900 dark:text-slate-300">
+        <MediaIcon post={post} />
+      </div>
+      <div>
+        <p className="text-[0.68rem] font-semibold uppercase tracking-[0.18em] text-slate-500 dark:text-slate-400">
+          {post.mediaKind === "text" ? "Text" : post.formatLabel || "Post"}
+        </p>
+        <p className="mt-1 line-clamp-2 text-sm font-semibold text-slate-950 dark:text-white">
+          {mediaTitle}
+        </p>
+      </div>
+    </div>
+  );
+}
+
 function ActivitySkeleton() {
   return (
-    <div className="space-y-3">
+    <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
       {[0, 1, 2].map((item) => (
         <div
           key={item}
-          className="h-24 animate-pulse rounded-[1.1rem] border border-slate-200/70 bg-white/70 dark:border-slate-800 dark:bg-slate-900/40"
+          className="h-72 animate-pulse rounded-[1.1rem] border border-slate-200/70 bg-white/70 dark:border-slate-800 dark:bg-slate-900/40"
         />
       ))}
     </div>
@@ -137,32 +228,20 @@ export function ActivitySection({ username, displayName }: ActivitySectionProps)
           </div>
         </div>
       ) : recentPosts.length ? (
-        <div className="space-y-3">
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {recentPosts.map((post) => {
-            const previewImage = postPreviewImage(post);
             const engagement = post.engagement;
 
             return (
               <Link
                 key={post.id}
                 href={`/discover/${encodeURIComponent(post.id)}`}
-                className="group flex gap-3 rounded-[1.1rem] border border-slate-200/70 bg-white/80 p-3 transition hover:border-cyan-200 hover:bg-white hover:shadow-sm dark:border-slate-800 dark:bg-slate-900/50 dark:hover:border-cyan-400/30"
+                className="group flex h-full min-h-72 flex-col overflow-hidden rounded-[1.1rem] border border-slate-200/70 bg-white/90 transition hover:-translate-y-0.5 hover:border-cyan-200 hover:bg-white hover:shadow-md dark:border-slate-800 dark:bg-slate-900/50 dark:hover:border-cyan-400/30"
               >
-                <div className="relative flex size-16 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-slate-100 text-slate-500 dark:bg-slate-800 dark:text-slate-300">
-                  {previewImage ? (
-                    <Image
-                      src={previewImage}
-                      alt=""
-                      fill
-                      sizes="64px"
-                      unoptimized
-                      className="object-cover"
-                    />
-                  ) : (
-                    <MediaIcon post={post} />
-                  )}
+                <div className="relative aspect-[4/3] overflow-hidden">
+                  <ActivityMedia post={post} />
                 </div>
-                <div className="min-w-0 flex-1">
+                <div className="flex flex-1 flex-col p-4">
                   <div className="flex min-w-0 items-center gap-2 text-[0.7rem] font-semibold uppercase tracking-[0.14em] text-slate-400">
                     <span className="truncate">{post.formatLabel}</span>
                     <span>•</span>
@@ -174,7 +253,7 @@ export function ActivitySection({ username, displayName }: ActivitySectionProps)
                   <p className="mt-1 line-clamp-2 text-xs leading-5 text-slate-500 dark:text-slate-400">
                     {postBodyPreview(post)}
                   </p>
-                  <div className="mt-2 flex items-center gap-3 text-[0.7rem] font-medium text-slate-400">
+                  <div className="mt-auto flex items-center gap-3 pt-4 text-[0.7rem] font-medium text-slate-400">
                     <span className="flex items-center gap-1">
                       <Heart className="size-3" />
                       {formatCount(engagement.likes)}
@@ -187,9 +266,9 @@ export function ActivitySection({ username, displayName }: ActivitySectionProps)
                       <Repeat2 className="size-3" />
                       {formatCount(engagement.reposts)}
                     </span>
+                    <ArrowUpRight className="ml-auto size-4 text-slate-300 transition group-hover:text-cyan-500" />
                   </div>
                 </div>
-                <ArrowUpRight className="mt-1 size-4 shrink-0 text-slate-300 transition group-hover:text-cyan-500" />
               </Link>
             );
           })}
@@ -206,15 +285,15 @@ export function ActivitySection({ username, displayName }: ActivitySectionProps)
         </div>
       )}
 
-      <div className="mt-5 border-t border-slate-200/70 pt-4 dark:border-slate-800">
+      <div className="mt-6 flex justify-center border-t border-slate-200/70 pt-5 dark:border-slate-800">
         <Button
           asChild
-          variant="outline"
-          className="w-full justify-between rounded-xl border-slate-200 bg-white text-slate-900 shadow-sm hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-white"
+          variant="ghost"
+          className="rounded-full px-5 text-slate-700 hover:bg-slate-100 hover:text-slate-950 dark:text-slate-300 dark:hover:bg-white/10 dark:hover:text-white"
         >
           <Link href={activityHref}>
             View all posts
-            <ArrowUpRight className="size-4" />
+            <ArrowUpRight className="ml-1 size-4" />
           </Link>
         </Button>
       </div>
