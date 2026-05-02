@@ -15,13 +15,9 @@ import {
 } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { startTransition, useEffect, useState, type ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 
 import { Button } from "@/components/ui/button";
-import { resolveCurrentUserSession } from "@/features/auth/client-session";
-import type { AuthSession, CurrentUser } from "@/features/auth/types";
-import { getProductHomeHref } from "@/features/auth/utils";
 import {
   type CreatorCampaign,
   getPremiumFeatureLabels,
@@ -32,13 +28,6 @@ import {
   useGetCampaignQuery,
 } from "@/redux/features/campaigns/campaignApi";
 import { cn } from "@/lib/utils";
-
-type CampaignDetailsState =
-  | { status: "loading" }
-  | { status: "redirecting" }
-  | { status: "unauthenticated" }
-  | { status: "error"; message: string }
-  | { status: "ready"; session: AuthSession; user: CurrentUser };
 
 function resolveCampaignViewerState(campaign: CreatorCampaign) {
   return campaign.viewerState ?? { hasApplied: false };
@@ -233,10 +222,6 @@ function DetailCard({
 }
 
 export function CampaignDetailsPage({ campaignId }: { campaignId: string }) {
-  const router = useRouter();
-  const [state, setState] = useState<CampaignDetailsState>({
-    status: "loading",
-  });
   const [interestError, setInterestError] = useState<string | null>(null);
   const [applyToCampaign, { isLoading: isSendingInterest }] =
     useApplyToCampaignMutation();
@@ -246,142 +231,21 @@ export function CampaignDetailsPage({ campaignId }: { campaignId: string }) {
     error: campaignError,
     refetch: refetchCampaign,
   } = useGetCampaignQuery(campaignId, {
-    skip: state.status !== "ready",
     refetchOnMountOrArgChange: true,
   });
 
-  useEffect(() => {
-    let active = true;
-
-    async function bootstrap() {
-      try {
-        const current = await resolveCurrentUserSession();
-
-        if (!current) {
-          if (active) {
-            setState({ status: "unauthenticated" });
-          }
-          return;
-        }
-
-        if (current.user.systemRole !== "CREATOR") {
-          if (active) {
-            setState({ status: "redirecting" });
-          }
-
-          startTransition(() => {
-            router.replace(getProductHomeHref());
-          });
-          return;
-        }
-
-        if (active) {
-          setState({
-            status: "ready",
-            session: current.session,
-            user: current.user,
-          });
-        }
-      } catch (error) {
-        if (active) {
-          setState({
-            status: "error",
-            message:
-              error instanceof Error
-                ? error.message
-                : "We could not open this campaign right now. Please try again.",
-          });
-        }
-      }
-    }
-
-    void bootstrap();
-
-    return () => {
-      active = false;
-    };
-  }, [router]);
-
-  if (
-    state.status === "loading" ||
-    (state.status === "ready" && isCampaignLoading && !serverCampaign)
-  ) {
+  if (isCampaignLoading && !serverCampaign) {
     return (
       <CampaignStatePage
         eyebrow="Campaign details"
         title="Opening campaign brief..."
-        description="We are checking the session and loading the full campaign details."
+        description="We are loading the full campaign details."
         actions={null}
       />
     );
   }
 
-  if (state.status === "redirecting") {
-    return (
-      <CampaignStatePage
-        eyebrow="Campaign details"
-        title="Routing you into onboarding..."
-        description="This page depends on role context, so we are taking you to the right setup flow first."
-        actions={null}
-      />
-    );
-  }
-
-  if (state.status === "unauthenticated") {
-    return (
-      <CampaignStatePage
-        eyebrow="Campaign details"
-        title="Campaign details open after sign-in."
-        description="This page depends on live role context and profile data, so it only opens with an authenticated session."
-        actions={
-          <>
-            <Button
-              className="rounded-full bg-white text-slate-950 hover:bg-cyan-50"
-              onClick={() => router.push("/login")}
-            >
-              Sign in
-            </Button>
-            <Button
-              variant="ghost"
-              className="rounded-full border border-slate-200/70 bg-white/80 text-slate-950 hover:bg-white dark:border-white/10 dark:bg-white/[0.04] dark:text-white dark:hover:bg-white/[0.08]"
-              onClick={() => router.push("/register")}
-            >
-              Create account
-            </Button>
-          </>
-        }
-      />
-    );
-  }
-
-  if (state.status === "error") {
-    return (
-      <CampaignStatePage
-        eyebrow="Campaign details"
-        title="We could not open this campaign."
-        description={state.message}
-        actions={
-          <>
-            <Button
-              className="rounded-full bg-white text-slate-950 hover:bg-cyan-50"
-              onClick={() => window.location.reload()}
-            >
-              Try again
-            </Button>
-            <Button
-              asChild
-              variant="ghost"
-              className="rounded-full border border-slate-200/70 bg-white/80 text-slate-950 hover:bg-white dark:border-white/10 dark:bg-white/[0.04] dark:text-white dark:hover:bg-white/[0.08]"
-            >
-              <Link href={getProductHomeHref()}>Go to Discover</Link>
-            </Button>
-          </>
-        }
-      />
-    );
-  }
-
-  if (state.status === "ready" && campaignError && !serverCampaign) {
+  if (campaignError && !serverCampaign) {
     const status = getApiErrorStatus(campaignError);
     const message =
       (campaignError as { data?: { message?: string } })?.data?.message ??

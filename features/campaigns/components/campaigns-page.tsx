@@ -5,10 +5,8 @@ import {
   CheckCircle2,
 } from "lucide-react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import {
   startTransition,
-  useEffect,
   useMemo,
   useState,
   type ReactNode,
@@ -16,11 +14,6 @@ import {
 
 import { Button } from "@/components/ui/button";
 import { CampaignSummaryCard } from "@/features/campaigns/components/campaign-summary-card";
-import {
-  resolveCurrentUserSession,
-} from "@/features/auth/client-session";
-import type { AuthSession, CurrentUser } from "@/features/auth/types";
-import { getProductHomeHref } from "@/features/auth/utils";
 import {
   creatorCampaignModes,
   type CampaignMode,
@@ -33,13 +26,6 @@ import {
   useSearchCampaignsQuery,
 } from "@/redux/features/campaigns/campaignApi";
 import { cn } from "@/lib/utils";
-
-type CampaignsState =
-  | { status: "loading" }
-  | { status: "redirecting" }
-  | { status: "unauthenticated" }
-  | { status: "error"; message: string }
-  | { status: "ready"; session: AuthSession; user: CurrentUser };
 
 const campaignApplicationStateByMode: Record<CampaignMode, CampaignApplicationState> = {
   FOR_YOU: "FOR_YOU",
@@ -345,11 +331,8 @@ function CreatorCampaignView({
 }
 
 export function CampaignsPage() {
-  const router = useRouter();
-  const [state, setState] = useState<CampaignsState>({ status: "loading" });
   const [activeMode, setActiveMode] = useState<CampaignMode>("FOR_YOU");
   const [sendingInterestIds, setSendingInterestIds] = useState<Set<string>>(new Set());
-  const isReady = state.status === "ready";
   const applicationState = campaignApplicationStateByMode[activeMode];
   const {
     data: searchResult,
@@ -357,7 +340,7 @@ export function CampaignsPage() {
     error: campaignsError,
   } = useSearchCampaignsQuery(
     { page: 1, limit: 24, status: "OPEN", applicationState },
-    { skip: !isReady, refetchOnMountOrArgChange: true },
+    { refetchOnMountOrArgChange: true },
   );
   const [applyToCampaign] = useApplyToCampaignMutation();
   const campaigns = useMemo(
@@ -407,135 +390,7 @@ export function CampaignsPage() {
     }
   }
 
-  useEffect(() => {
-    let active = true;
-
-    async function bootstrap() {
-      try {
-        const current = await resolveCurrentUserSession();
-
-        if (!current) {
-          if (active) {
-            setState({ status: "unauthenticated" });
-          }
-          return;
-        }
-
-        if (current.user.systemRole !== "CREATOR") {
-          if (active) {
-            setState({ status: "redirecting" });
-          }
-
-          startTransition(() => {
-            router.replace(getProductHomeHref());
-          });
-          return;
-        }
-
-        if (active) {
-          setState({
-            status: "ready",
-            session: current.session,
-            user: current.user,
-          });
-        }
-      } catch (error) {
-        if (active) {
-          setState({
-            status: "error",
-            message:
-              error instanceof Error
-                ? error.message
-                : "We could not open campaigns right now. Please try again.",
-          });
-        }
-      }
-    }
-
-    void bootstrap();
-
-    return () => {
-      active = false;
-    };
-  }, [router]);
-
-  if (state.status === "loading") {
-    return (
-      <CampaignsStatePage
-        eyebrow="Campaign market"
-        title="Opening campaigns..."
-        description="We are checking the session and loading the creator-aware campaign surface."
-        actions={null}
-      />
-    );
-  }
-
-  if (state.status === "redirecting") {
-    return (
-      <CampaignsStatePage
-        eyebrow="Campaign market"
-        title="Routing you into onboarding..."
-        description="Campaign discovery depends on role context, so we are taking you to the right setup flow first."
-        actions={null}
-      />
-    );
-  }
-
-  if (state.status === "unauthenticated") {
-    return (
-      <CampaignsStatePage
-        eyebrow="Campaign market"
-        title="Campaigns open after sign-in."
-        description="This page depends on live role context and profile data, so it only opens with an authenticated session."
-        actions={
-          <>
-            <Button
-              className="rounded-full bg-white text-slate-950 hover:bg-cyan-50"
-              onClick={() => router.push("/login")}
-            >
-              Sign in
-            </Button>
-            <Button
-              variant="ghost"
-              className="rounded-full border border-slate-200/70 bg-white/80 text-slate-950 hover:bg-white dark:border-white/10 dark:bg-white/[0.04] dark:text-white dark:hover:bg-white/[0.08]"
-              onClick={() => router.push("/register")}
-            >
-              Create account
-            </Button>
-          </>
-        }
-      />
-    );
-  }
-
-  if (state.status === "error") {
-    return (
-      <CampaignsStatePage
-        eyebrow="Campaign market"
-        title="We could not open campaigns."
-        description={state.message}
-        actions={
-          <>
-            <Button
-              className="rounded-full bg-white text-slate-950 hover:bg-cyan-50"
-              onClick={() => window.location.reload()}
-            >
-              Try again
-            </Button>
-            <Button
-              asChild
-              variant="ghost"
-              className="rounded-full border border-slate-200/70 bg-white/80 text-slate-950 hover:bg-white dark:border-white/10 dark:bg-white/[0.04] dark:text-white dark:hover:bg-white/[0.08]"
-            >
-              <Link href={getProductHomeHref()}>Go to Discover</Link>
-            </Button>
-          </>
-        }
-      />
-    );
-  }
-
-  if (state.status === "ready" && campaignsError) {
+  if (campaignsError) {
     const message = getCampaignFeedErrorMessage(campaignsError);
     return (
       <CampaignsStatePage
@@ -554,7 +409,7 @@ export function CampaignsPage() {
     );
   }
 
-  if (state.status === "ready" && isCampaignsLoading && campaigns.length === 0) {
+  if (isCampaignsLoading && campaigns.length === 0) {
     return (
       <CampaignsStatePage
         eyebrow="Campaign market"
