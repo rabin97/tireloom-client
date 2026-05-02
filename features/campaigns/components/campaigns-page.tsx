@@ -28,6 +28,7 @@ import {
   type CreatorCampaign,
 } from "@/features/campaigns/data";
 import { fromCampaignRecordToCreatorCampaign } from "@/features/campaigns/campaign-api-mappers";
+import { CAMPAIGN_SHARING_ENABLED } from "@/features/campaigns/feature-flags";
 import {
   useSearchCampaignsQuery,
   useShareCampaignMutation,
@@ -153,18 +154,21 @@ function CreatorCampaignCardView({
   return (
     <CampaignSummaryCard
       card={card}
+      showShareMetrics={CAMPAIGN_SHARING_ENABLED}
       secondaryAction={
         <div className="flex flex-wrap items-center gap-1.5">
-          <Button
-            type="button"
-            size="sm"
-            variant="ghost"
-            className="h-8 rounded-full border border-slate-200/70 bg-white/84 px-3 text-xs text-slate-950 hover:bg-white dark:border-white/10 dark:bg-white/[0.06] dark:text-white dark:hover:bg-white/[0.1]"
-            onClick={() => onShare(card)}
-          >
-            <Share2 className="size-4" />
-            Share
-          </Button>
+          {CAMPAIGN_SHARING_ENABLED ? (
+            <Button
+              type="button"
+              size="sm"
+              variant="ghost"
+              className="h-8 rounded-full border border-slate-200/70 bg-white/84 px-3 text-xs text-slate-950 hover:bg-white dark:border-white/10 dark:bg-white/[0.06] dark:text-white dark:hover:bg-white/[0.1]"
+              onClick={() => onShare(card)}
+            >
+              <Share2 className="size-4" />
+              Share
+            </Button>
+          ) : null}
           <Button
             asChild
             size="sm"

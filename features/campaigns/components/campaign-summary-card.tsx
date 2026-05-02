@@ -82,11 +82,13 @@ export function CampaignSummaryCard({
   card,
   primaryAction,
   secondaryAction,
+  showShareMetrics = true,
   statusBadge,
 }: {
   card: CreatorCampaign;
   primaryAction: ReactNode;
   secondaryAction?: ReactNode;
+  showShareMetrics?: boolean;
   statusBadge?: ReactNode;
 }) {
   const tone = toneClasses[card.tone];
@@ -186,10 +188,12 @@ export function CampaignSummaryCard({
               <MapPin className="size-3.5 shrink-0" />
               <span className="truncate">{card.influencerLocation ?? "Open geography"}</span>
             </span>
-            <span className="inline-flex items-center gap-1 rounded-full bg-slate-100 px-2 py-0.5 dark:bg-slate-950/36">
-              <Share2 className="size-3.5" />
-              Shared {shareCount}
-            </span>
+            {showShareMetrics ? (
+              <span className="inline-flex items-center gap-1 rounded-full bg-slate-100 px-2 py-0.5 dark:bg-slate-950/36">
+                <Share2 className="size-3.5" />
+                Shared {shareCount}
+              </span>
+            ) : null}
           </div>
 
           <div className="flex shrink-0 flex-wrap gap-2">

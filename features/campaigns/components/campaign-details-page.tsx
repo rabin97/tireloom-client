@@ -28,6 +28,7 @@ import {
   getPremiumFeatureLabels,
 } from "@/features/campaigns/data";
 import { fromCampaignRecordToCreatorCampaign } from "@/features/campaigns/campaign-api-mappers";
+import { CAMPAIGN_SHARING_ENABLED } from "@/features/campaigns/feature-flags";
 import {
   useApplyToCampaignMutation,
   useGetCampaignQuery,
@@ -830,11 +831,15 @@ export function CampaignDetailsPage({ campaignId }: { campaignId: string }) {
                     label: "Timing",
                     value: campaign.applicationWindow,
                   },
-                  {
-                    icon: Share2,
-                    label: "Shared",
-                    value: String(engagement.shares),
-                  },
+                  ...(CAMPAIGN_SHARING_ENABLED
+                    ? [
+                        {
+                          icon: Share2,
+                          label: "Shared",
+                          value: String(engagement.shares),
+                        },
+                      ]
+                    : []),
                 ].map(({ icon: Icon, label, value }) => (
                   <div
                     key={label}
@@ -851,13 +856,15 @@ export function CampaignDetailsPage({ campaignId }: { campaignId: string }) {
                 ))}
               </div>
 
-              <div className="flex flex-wrap gap-2">
-                <CampaignEngagementButton
-                  label="Share with friends"
-                  icon={<Share2 className="size-4" />}
-                  onClick={() => void handleShareCampaign()}
-                />
-              </div>
+              {CAMPAIGN_SHARING_ENABLED ? (
+                <div className="flex flex-wrap gap-2">
+                  <CampaignEngagementButton
+                    label="Share with friends"
+                    icon={<Share2 className="size-4" />}
+                    onClick={() => void handleShareCampaign()}
+                  />
+                </div>
+              ) : null}
 
               <div className="rounded-xl border border-slate-200/70 bg-slate-100/90 p-3 dark:border-white/10 dark:bg-slate-950/30">
                 <p className="text-[0.65rem] font-semibold uppercase tracking-[0.16em] text-slate-500 dark:text-slate-400">
