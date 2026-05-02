@@ -1,6 +1,7 @@
 import { DiscoverPage } from "@/features/discover/components/discover-page";
-import { getSessionSafe } from "@/lib/session";
+import { resolveCurrentUserSession } from "@/features/auth/client-session";
 import type { Metadata } from "next";
+import { redirect } from "next/navigation";
 
 export const metadata: Metadata = {
   title: "Discover | Tierloom",
@@ -9,7 +10,9 @@ export const metadata: Metadata = {
 };
 
 export default async function DiscoverRoute() {
-  const session = await getSessionSafe();
+  const current = await resolveCurrentUserSession();
 
-  return <DiscoverPage user={session!.user} />;
+  if (!current) redirect("/login");
+
+  return <DiscoverPage user={current.user} />;
 }
