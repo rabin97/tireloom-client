@@ -1,12 +1,12 @@
 # Graph Report - /Users/rabinkarmakar/Desktop/projects/Tierloom/client  (2026-05-02)
 
 ## Corpus Check
-- 164 files · ~201,208 words
+- 164 files · ~201,654 words
 - Verdict: corpus is large enough that graph structure adds value.
 
 ## Summary
-- 848 nodes · 1347 edges · 103 communities detected
-- Extraction: 85% EXTRACTED · 15% INFERRED · 0% AMBIGUOUS · INFERRED: 207 edges (avg confidence: 0.8)
+- 851 nodes · 1353 edges · 103 communities detected
+- Extraction: 85% EXTRACTED · 15% INFERRED · 0% AMBIGUOUS · INFERRED: 209 edges (avg confidence: 0.8)
 - Token cost: 0 input · 0 output
 
 ## Community Hubs (Navigation)
@@ -124,97 +124,97 @@
 7. `GetSession()` - 14 edges
 8. `asString()` - 13 edges
 9. `cleanStringArray()` - 13 edges
-10. `fromCampaignRecordToWorkspaceCampaign()` - 13 edges
+10. `fetchCurrentUser()` - 13 edges
 
 ## Surprising Connections (you probably didn't know these)
 - `resolveCurrentUserSession()` --calls--> `bootstrap()`  [INFERRED]
   /Users/rabinkarmakar/Desktop/projects/Tierloom/client/features/auth/client-session.ts → /Users/rabinkarmakar/Desktop/projects/Tierloom/client/features/pulse/components/pulse-page.tsx
+- `resolveCurrentUserSession()` --calls--> `bootstrap()`  [INFERRED]
+  /Users/rabinkarmakar/Desktop/projects/Tierloom/client/features/auth/client-session.ts → /Users/rabinkarmakar/Desktop/projects/Tierloom/client/features/profile/components/agency-profile-studio-page.tsx
 - `resolveCurrentUserSession()` --calls--> `bootstrap()`  [INFERRED]
   /Users/rabinkarmakar/Desktop/projects/Tierloom/client/features/auth/client-session.ts → /Users/rabinkarmakar/Desktop/projects/Tierloom/client/features/profile/components/creator-profile-studio-page.tsx
 - `getOwnedWorkspace()` --calls--> `resolveWorkspaceId()`  [INFERRED]
   /Users/rabinkarmakar/Desktop/projects/Tierloom/client/features/auth/utils.ts → /Users/rabinkarmakar/Desktop/projects/Tierloom/client/features/workspace/components/workspace-page.tsx
 - `genId()` --calls--> `addItem()`  [INFERRED]
   /Users/rabinkarmakar/Desktop/projects/Tierloom/client/features/profile-new/utils.ts → /Users/rabinkarmakar/Desktop/projects/Tierloom/client/features/profile-new/components/portfolio-gallery.tsx
-- `NotFound()` --calls--> `CreatorMediaKitRoute()`  [INFERRED]
-  /Users/rabinkarmakar/Desktop/projects/Tierloom/client/app/not-found.tsx → /Users/rabinkarmakar/Desktop/projects/Tierloom/client/app/kit/[username]/page.tsx
 
 ## Communities
 
 ### Community 0 - "Community 0"
 Cohesion: 0.05
-Nodes (48): bootstrap(), baseQueryWithReauth(), onSubmit(), refreshAuthSession(), resolveAuthSession(), resolveCurrentUserSession(), signOutEverywhere(), AuthenticatedLayout() (+40 more)
+Nodes (46): baseQueryWithReauth(), refreshAuthSession(), resolveAuthSession(), resolveCurrentUserSession(), signOutEverywhere(), AuthenticatedLayout(), NotFound(), BrandPublicProfilePage() (+38 more)
 
 ### Community 1 - "Community 1"
 Cohesion: 0.04
 Nodes (27): apiFetch(), archiveConversation(), createOrGetConversation(), getMessages(), listConversations(), listMessageableUsers(), listNotifications(), markReadHttp() (+19 more)
 
 ### Community 2 - "Community 2"
-Cohesion: 0.07
-Nodes (33): buildSpotlights(), currentActorLocation(), currentActorName(), currentActorRoleLabel(), currentActorTagline(), currentActorTone(), formatComposerUploadError(), formatCount() (+25 more)
+Cohesion: 0.06
+Nodes (34): serverSignIn(), createUniqueHandle(), onSubmit(), bootstrap(), handleSave(), ApiError, fetchCurrentUser(), onboardAgency() (+26 more)
 
 ### Community 3 - "Community 3"
 Cohesion: 0.07
-Nodes (30): serverSignIn(), onSubmit(), handleSave(), ApiError, fetchCurrentUser(), onboardAgency(), onboardBrand(), onboardCreator() (+22 more)
+Nodes (33): buildSpotlights(), currentActorLocation(), currentActorName(), currentActorRoleLabel(), currentActorTagline(), currentActorTone(), formatComposerUploadError(), formatCount() (+25 more)
 
 ### Community 4 - "Community 4"
-Cohesion: 0.08
-Nodes (40): connectSocialProfile(), createCareerEntry(), createCertification(), createEducationEntry(), createPortfolioItem(), deleteCareerEntry(), deleteCertification(), deleteEducationEntry() (+32 more)
-
-### Community 5 - "Community 5"
 Cohesion: 0.13
 Nodes (38): addHiddenTag(), coerceEnumArray(), coerceEnumValue(), ensureRequired(), formatCertificationDate(), formatCompactNumber(), formatDateRange(), formatMonthYear() (+30 more)
 
-### Community 6 - "Community 6"
+### Community 5 - "Community 5"
 Cohesion: 0.05
 Nodes (8): handleAdd(), handleAdd(), addEntry(), handleAdd(), addEntry(), addItem(), handleAdd(), genId()
 
-### Community 7 - "Community 7"
+### Community 6 - "Community 6"
 Cohesion: 0.16
 Nodes (35): asArray(), asBoolean(), asNumber(), asString(), asStringArray(), buildPublicMediaUrlFromKey(), buildTimestampLabel(), createPostId() (+27 more)
 
-### Community 8 - "Community 8"
+### Community 7 - "Community 7"
 Cohesion: 0.13
 Nodes (26): actorName(), agencyFocus(), brandFocus(), buildAgencyConversations(), buildBrandConversations(), buildCreatorConversations(), buildInboxExperience(), contextCard() (+18 more)
 
-### Community 9 - "Community 9"
+### Community 8 - "Community 8"
 Cohesion: 0.09
-Nodes (15): buildCampaignStorageKey(), buildWorkspaceCampaignFromForm(), clearWorkspaceCampaignDraft(), readStoredWorkspaceCampaigns(), updateWorkspaceCampaignStatus(), upsertWorkspaceCampaign(), writeStoredWorkspaceCampaigns(), bootstrap() (+7 more)
+Nodes (14): buildCampaignStorageKey(), buildWorkspaceCampaignFromForm(), clearWorkspaceCampaignDraft(), readStoredWorkspaceCampaigns(), updateWorkspaceCampaignStatus(), upsertWorkspaceCampaign(), writeStoredWorkspaceCampaigns(), bootstrap() (+6 more)
+
+### Community 9 - "Community 9"
+Cohesion: 0.1
+Nodes (20): onboardAgencyBrand(), parseBudget(), closeDialog(), handleContinue(), handleCreateBrand(), hasDuplicateBrandName(), isValidUrl(), resetDialog() (+12 more)
 
 ### Community 10 - "Community 10"
-Cohesion: 0.09
-Nodes (21): onboardAgencyBrand(), parseBudget(), closeDialog(), handleContinue(), handleCreateBrand(), hasDuplicateBrandName(), isValidUrl(), resetDialog() (+13 more)
+Cohesion: 0.13
+Nodes (27): connectSocialProfile(), createCareerEntry(), createCertification(), createEducationEntry(), createPortfolioItem(), deleteCareerEntry(), deleteCertification(), deleteEducationEntry() (+19 more)
 
 ### Community 11 - "Community 11"
+Cohesion: 0.11
+Nodes (16): bootstrap(), commit(), getErrorMessage(), handleCareerSave(), handleContextSave(), handleCredentialsSave(), handleHeroImageUpload(), handleHeroSave() (+8 more)
+
+### Community 12 - "Community 12"
 Cohesion: 0.22
 Nodes (24): buildModes(), daysUntil(), formatApplicationWindow(), formatBudget(), formatTargetCountries(), formatUpdatedAt(), fromCampaignRecordToCreatorCampaign(), fromCampaignRecordToWorkspaceCampaign() (+16 more)
 
-### Community 12 - "Community 12"
+### Community 13 - "Community 13"
 Cohesion: 0.15
 Nodes (23): createAgencyClient(), createAgencyService(), deleteAgencyClient(), deleteAgencyService(), getAgencyProfile(), getAgencyProfileById(), listAgencyClients(), listAgencyServices() (+15 more)
 
-### Community 13 - "Community 13"
+### Community 14 - "Community 14"
 Cohesion: 0.16
 Nodes (22): createBrandCampaign(), createBrandSocialLink(), deleteBrandCampaign(), deleteBrandSocialLink(), getBrandProfile(), getBrandProfileById(), listBrandCampaigns(), listBrandSocialLinks() (+14 more)
 
-### Community 14 - "Community 14"
+### Community 15 - "Community 15"
 Cohesion: 0.26
 Nodes (18): buildAboutColumns(), buildAudienceRows(), buildFallbackProofCases(), buildInitials(), buildPrinciples(), buildRateCard(), buildStatBlocks(), createFallbackCreatorMediaKit() (+10 more)
 
-### Community 15 - "Community 15"
+### Community 16 - "Community 16"
 Cohesion: 0.15
 Nodes (12): bootstrap(), buildInitialShowcaseDraft(), handleAddWorkSample(), handleShowcaseSave(), removeWorkSample(), saveShowcaseDraft(), slugifyWorkSampleTitle(), addItem() (+4 more)
 
-### Community 16 - "Community 16"
+### Community 17 - "Community 17"
 Cohesion: 0.19
 Nodes (10): CallbackNotice(), extractErrorMessage(), formatReason(), getPlatformPresentation(), getSyncTone(), getVerificationTone(), handleConnect(), handleDisconnect() (+2 more)
 
-### Community 17 - "Community 17"
+### Community 18 - "Community 18"
 Cohesion: 0.19
 Nodes (6): currentActorTone(), looksLikeMediaSource(), looksLikeVideoUrl(), resolveDocumentSource(), resolveToneStyle(), resolveVideoSource()
-
-### Community 18 - "Community 18"
-Cohesion: 0.22
-Nodes (2): createReadonlyCurrentUser(), mapPublicCreatorProfile()
 
 ### Community 19 - "Community 19"
 Cohesion: 0.22
@@ -317,7 +317,7 @@ Cohesion: 0.67
 Nodes (0):
 
 ### Community 44 - "Community 44"
-Cohesion: 1.0
+Cohesion: 0.67
 Nodes (0):
 
 ### Community 45 - "Community 45"
@@ -553,35 +553,33 @@ Cohesion: 1.0
 Nodes (0):
 
 ## Knowledge Gaps
-- **Thin community `Community 44`** (2 nodes): `RootLayout()`, `layout.tsx`
+- **Thin community `Community 45`** (2 nodes): `RootLayout()`, `layout.tsx`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Community 45`** (2 nodes): `Loading()`, `loading.tsx`
+- **Thin community `Community 46`** (2 nodes): `Loading()`, `loading.tsx`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Community 46`** (2 nodes): `WorkspaceEntryRoute()`, `page.tsx`
+- **Thin community `Community 47`** (2 nodes): `WorkspaceEntryRoute()`, `page.tsx`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Community 47`** (2 nodes): `WorkspaceCampaignEditRoute()`, `page.tsx`
+- **Thin community `Community 48`** (2 nodes): `WorkspaceCampaignEditRoute()`, `page.tsx`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Community 48`** (2 nodes): `WorkspaceCampaignCreateRoute()`, `page.tsx`
+- **Thin community `Community 49`** (2 nodes): `WorkspaceCampaignCreateRoute()`, `page.tsx`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Community 49`** (2 nodes): `PulseRoute()`, `page.tsx`
+- **Thin community `Community 50`** (2 nodes): `PulseRoute()`, `page.tsx`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Community 50`** (2 nodes): `ProfileNewRoute()`, `page.tsx`
+- **Thin community `Community 51`** (2 nodes): `ProfileNewRoute()`, `page.tsx`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Community 51`** (2 nodes): `ProfileStudioRoute()`, `page.tsx`
+- **Thin community `Community 52`** (2 nodes): `ProfileStudioRoute()`, `page.tsx`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Community 52`** (2 nodes): `NotificationsRoute()`, `page.tsx`
+- **Thin community `Community 53`** (2 nodes): `NotificationsRoute()`, `page.tsx`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Community 53`** (2 nodes): `AuthLayout()`, `layout.tsx`
+- **Thin community `Community 54`** (2 nodes): `AuthLayout()`, `layout.tsx`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Community 54`** (2 nodes): `syncById()`, `sync.ts`
+- **Thin community `Community 55`** (2 nodes): `syncById()`, `sync.ts`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Community 55`** (2 nodes): `ProfileNewGateway()`, `profile-new-gateway.tsx`
+- **Thin community `Community 56`** (2 nodes): `ProfileNewGateway()`, `profile-new-gateway.tsx`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Community 56`** (2 nodes): `verified-badge.tsx`, `VerifiedBadge()`
+- **Thin community `Community 57`** (2 nodes): `verified-badge.tsx`, `VerifiedBadge()`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Community 57`** (2 nodes): `handleConnect()`, `social-verification.tsx`
-  Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Community 58`** (2 nodes): `getInitials()`, `hero-identity-canvas.tsx`
+- **Thin community `Community 58`** (2 nodes): `handleConnect()`, `social-verification.tsx`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
 - **Thin community `Community 59`** (2 nodes): `NotificationBell()`, `notification-bell.tsx`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
@@ -675,12 +673,12 @@ Nodes (0):
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `resolveCurrentUserSession()` connect `Community 0` to `Community 1`, `Community 3`, `Community 4`, `Community 9`, `Community 15`, `Community 19`?**
-  _High betweenness centrality (0.230) - this node is a cross-community bridge._
-- **Why does `hydrateFromProfileStudio()` connect `Community 4` to `Community 0`, `Community 14`?**
-  _High betweenness centrality (0.125) - this node is a cross-community bridge._
-- **Why does `fetchPublicDiscoverPost()` connect `Community 7` to `Community 0`?**
-  _High betweenness centrality (0.119) - this node is a cross-community bridge._
+- **Why does `resolveCurrentUserSession()` connect `Community 0` to `Community 1`, `Community 2`, `Community 8`, `Community 11`, `Community 16`, `Community 19`?**
+  _High betweenness centrality (0.200) - this node is a cross-community bridge._
+- **Why does `fetchPublicDiscoverPost()` connect `Community 6` to `Community 0`?**
+  _High betweenness centrality (0.118) - this node is a cross-community bridge._
+- **Why does `PublicPostRoute()` connect `Community 0` to `Community 6`?**
+  _High betweenness centrality (0.106) - this node is a cross-community bridge._
 - **Are the 2 inferred relationships involving `normalizeServerPost()` (e.g. with `handleRepostPost()` and `handleCreatePost()`) actually correct?**
   _`normalizeServerPost()` has 2 INFERRED edges - model-reasoned connections that need verification._
 - **Are the 16 inferred relationships involving `trimOptional()` (e.g. with `resolvePortfolioMediaUrl()` and `resolveProofMediaUrl()`) actually correct?**

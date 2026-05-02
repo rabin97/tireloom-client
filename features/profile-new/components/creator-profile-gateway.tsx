@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 
-import { ApiError } from "@/features/auth/api";
+import { ApiError, fetchCurrentUser } from "@/features/auth/api";
 import type { AuthSession, CurrentUser } from "@/features/auth/types";
 import { creatorProfileApi } from "@/features/profile-new/api";
 import {
@@ -61,11 +61,15 @@ export function CreatorProfileGateway({
 
     async function bootstrap() {
       try {
-        const profile = await creatorProfileApi.getCreatorProfile(session.accessToken);
+        const [profile, freshUser] = await Promise.all([
+          creatorProfileApi.getCreatorProfile(session.accessToken),
+          fetchCurrentUser(session.accessToken),
+        ]);
+
         if (active) {
           setState({
             status: "ready",
-            data: mapCreatorProfileToProfileNewData(profile, user),
+            data: mapCreatorProfileToProfileNewData(profile, freshUser),
             errorMessage: null,
             isSaving: false,
           });
@@ -82,11 +86,15 @@ export function CreatorProfileGateway({
     return () => {
       active = false;
     };
-  }, [session.accessToken, user]);
+  }, [session.accessToken]);
 
   async function reloadProfile() {
-    const profile = await creatorProfileApi.getCreatorProfile(session.accessToken);
-    return mapCreatorProfileToProfileNewData(profile, user);
+    const [profile, freshUser] = await Promise.all([
+      creatorProfileApi.getCreatorProfile(session.accessToken),
+      fetchCurrentUser(session.accessToken),
+    ]);
+
+    return mapCreatorProfileToProfileNewData(profile, freshUser);
   }
 
   async function commit(change: () => Promise<void>) {
@@ -127,6 +135,29 @@ export function CreatorProfileGateway({
       await creatorProfileApi.updateCreatorHero(
         session.accessToken,
         toCreatorHeroPayload(nextHero),
+      );
+    });
+  }
+
+  function handleHeroImageUpload(
+    field: "coverUrl" | "avatarUrl",
+    file: File,
+  ) {
+    if (state.status !== "ready") {
+      return Promise.resolve();
+    }
+
+    const nextHero = { ...state.data.hero };
+
+    return commit(async () => {
+      const imageUrl = await creatorProfileApi.uploadCreatorProfileImage(
+        session.accessToken,
+        file,
+      );
+
+      await creatorProfileApi.updateCreatorHero(
+        session.accessToken,
+        toCreatorHeroPayload({ ...nextHero, [field]: imageUrl }),
       );
     });
   }
@@ -351,6 +382,7 @@ export function CreatorProfileGateway({
               data={data.hero}
               isOwner={isOwner}
               onSave={handleHeroSave}
+              onImageUpload={handleHeroImageUpload}
             />
             <ActivitySection
               username={user.username}

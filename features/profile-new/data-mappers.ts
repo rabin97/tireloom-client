@@ -445,7 +445,7 @@ export function mapCreatorProfileToProfileNewData(
 
   const hero: HeroSectionData = {
     coverUrl: creator.coverImageUrl ?? "",
-    avatarUrl: creator.avatarUrl ?? "",
+    avatarUrl: creator.avatarUrl ?? user.avatarUrl ?? "",
     headline: creator.headline ?? displayName,
     tagline: creator.tagline ?? "",
     bio: creator.bio ?? "",

@@ -36,6 +36,10 @@ type HeroIdentityCanvasProps = {
   isOwner: boolean;
   messageHref?: string;
   onSave: (data: HeroSectionData) => void;
+  onImageUpload?: (
+    field: "coverUrl" | "avatarUrl",
+    file: File,
+  ) => Promise<void> | void;
 };
 
 function getInitials(headline: string) {
@@ -59,11 +63,13 @@ export function HeroIdentityCanvas({
   isOwner,
   messageHref,
   onSave,
+  onImageUpload,
 }: HeroIdentityCanvasProps) {
   const [isEditing, setIsEditing] = useState(false);
   const [draft, setDraft] = useState<HeroSectionData>(data);
   const [newChip, setNewChip] = useState("");
   const [newLanguage, setNewLanguage] = useState("");
+  const [uploadingField, setUploadingField] = useState<"coverUrl" | "avatarUrl" | null>(null);
   const coverFileRef = useRef<HTMLInputElement>(null);
   const avatarFileRef = useRef<HTMLInputElement>(null);
 
@@ -82,13 +88,24 @@ export function HeroIdentityCanvas({
     setIsEditing(false);
   }
 
-  function handleImageUpload(
+  async function handleImageUpload(
     event: ChangeEvent<HTMLInputElement>,
     field: "coverUrl" | "avatarUrl",
   ) {
     const file = event.target.files?.[0];
     event.target.value = "";
     if (!file) return;
+
+    if (onImageUpload) {
+      setUploadingField(field);
+      try {
+        await onImageUpload(field, file);
+      } finally {
+        setUploadingField(null);
+      }
+      return;
+    }
+
     const reader = new FileReader();
     reader.onload = () => {
       const result = reader.result;
@@ -163,11 +180,12 @@ export function HeroIdentityCanvas({
             <Button
               size="sm"
               variant="secondary"
+              disabled={uploadingField === "coverUrl"}
               onClick={() => coverFileRef.current?.click()}
-              className="absolute right-4 top-4 z-20 hidden border-white/10 bg-white/20 text-white backdrop-blur-md hover:bg-white/30 md:flex"
+              className="absolute right-4 top-4 z-20 flex border-white/10 bg-white/20 text-white backdrop-blur-md hover:bg-white/30"
             >
               <ImageIcon className="mr-1.5 size-3.5" />
-              Edit Cover
+              {uploadingField === "coverUrl" ? "Uploading..." : "Edit Cover"}
             </Button>
           </>
         )}
@@ -203,9 +221,11 @@ export function HeroIdentityCanvas({
                   onChange={(event) => handleImageUpload(event, "avatarUrl")}
                 />
                 <button
+                  type="button"
+                  disabled={uploadingField === "avatarUrl"}
                   onClick={() => avatarFileRef.current?.click()}
-                  className="absolute inset-0 flex items-center justify-center rounded-full bg-slate-900/0 opacity-0 transition hover:bg-slate-900/40 hover:opacity-100"
-                  aria-label="Edit avatar"
+                  className="absolute bottom-1 left-1 flex size-9 items-center justify-center rounded-full bg-slate-900/75 text-white shadow transition hover:bg-slate-900 disabled:opacity-60 sm:inset-0 sm:size-auto sm:bg-slate-900/0 sm:opacity-0 sm:hover:bg-slate-900/40 sm:hover:opacity-100"
+                  aria-label={uploadingField === "avatarUrl" ? "Uploading avatar" : "Edit avatar"}
                 >
                   <Camera className="size-7 text-white drop-shadow" />
                 </button>

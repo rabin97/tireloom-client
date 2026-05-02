@@ -176,6 +176,17 @@ export type PublicCreatorProfileUser = {
   creatorProfile: CreatorProfileFull | null;
 };
 
+export type PresignedProfileImageUpload = {
+  uploadUrl: string;
+  publicUrl: string;
+  key: string;
+  method: "PUT";
+  headers: Record<string, string>;
+  expiresIn: number;
+  maxBytes: number;
+  contentType: string;
+};
+
 // ── Request payload types ─────────────────────────────────────────────────────
 
 export type UpdateCreatorHeroPayload = {
@@ -384,6 +395,46 @@ export function getPublicCreatorProfile(username: string) {
   return publicReq<PublicCreatorProfileUser>(
     `/influencer/public/${encodeURIComponent(username)}`,
   );
+}
+
+export async function uploadCreatorProfileImage(token: string, file: File) {
+  const contentType = file.type || "image/jpeg";
+
+  if (!contentType.startsWith("image/")) {
+    throw new ApiError({
+      statusCode: 400,
+      message: "Choose an image file for your profile photo or cover.",
+    });
+  }
+
+  const presigned = await req<PresignedProfileImageUpload>(
+    "/discovery/uploads/presign",
+    token,
+    {
+      method: "POST",
+      body: JSON.stringify({
+        fileName: file.name || "profile-image.jpg",
+        contentType,
+        contentLength: file.size,
+        mediaKind: "PHOTO",
+      }),
+    },
+  );
+
+  const uploadResponse = await fetch(presigned.uploadUrl, {
+    method: presigned.method,
+    headers: presigned.headers,
+    body: file,
+  });
+
+  if (!uploadResponse.ok) {
+    throw new ApiError({
+      statusCode: uploadResponse.status,
+      message: "We could not upload that image. Please try another file.",
+    });
+  }
+
+  return presigned.publicUrl;
 }
 
 // ── Hero ──────────────────────────────────────────────────────────────────────
