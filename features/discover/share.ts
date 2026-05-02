@@ -1,5 +1,3 @@
-import { API_BASE_URL } from "@/features/auth/constants";
-
 const SHARE_UTM = {
   utm_source: "share",
   utm_medium: "member_desktop_web",
@@ -58,44 +56,4 @@ export async function copyTextToClipboard(text: string) {
   } finally {
     document.body.removeChild(textarea);
   }
-}
-
-type SharePayload = {
-  id?: string;
-  shareCount?: number;
-};
-
-export async function recordDiscoverPostShare(
-  postId: string,
-  accessToken?: string | null,
-) {
-  if (!accessToken) {
-    return null;
-  }
-
-  const response = await fetch(
-    `${API_BASE_URL}/discovery/posts/${encodeURIComponent(postId)}/share`,
-    {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${accessToken}`,
-        "Content-Type": "application/json",
-      },
-    },
-  );
-
-  if (!response.ok) {
-    return null;
-  }
-
-  const payload = (await response.json().catch(() => null)) as
-    | SharePayload
-    | { data?: SharePayload }
-    | null;
-  const data =
-    payload && typeof payload === "object" && "data" in payload
-      ? (payload as { data?: SharePayload }).data
-      : (payload as SharePayload | null);
-
-  return typeof data?.shareCount === "number" ? data.shareCount : null;
 }

@@ -73,6 +73,7 @@ import {
   DISCOVER_FEED_PAGE_SIZE,
   useCreatePostMutation,
   useCreatePresignedUploadMutation,
+  useGetDiscoverPostQuery,
   useGetDiscoverFeedQuery,
   useRepostPostMutation,
   useSharePostMutation,
@@ -2255,8 +2256,10 @@ function InsightRail({
 
 function DiscoverReadyPage({
   user,
+  singlePostId,
 }: {
   user: CurrentUser;
+  singlePostId?: string;
 }) {
   const [localPosts, setLocalPosts] = useState<DiscoverPost[]>([]);
   const [postOverrides, setPostOverrides] = useState<Record<string, DiscoverPost>>({});
@@ -2271,6 +2274,7 @@ function DiscoverReadyPage({
   const [isCompactFeed, setIsCompactFeed] = useState(false);
   const [visibleCount, setVisibleCount] = useState(6);
   const [feedCursor, setFeedCursor] = useState<string | undefined>(undefined);
+  const isSinglePostView = Boolean(singlePostId);
   const {
     data: feedData,
     error: feedError,
@@ -2281,6 +2285,17 @@ function DiscoverReadyPage({
   } = useGetDiscoverFeedQuery({
     cursor: feedCursor,
     limit: DISCOVER_FEED_PAGE_SIZE,
+  }, {
+    skip: isSinglePostView,
+  });
+  const {
+    data: singlePostData,
+    error: singlePostError,
+    isError: isSinglePostError,
+    isLoading: isSinglePostLoading,
+    refetch: refetchSinglePost,
+  } = useGetDiscoverPostQuery(singlePostId ?? "", {
+    skip: !isSinglePostView,
   });
   const [createPost] = useCreatePostMutation();
   const [createPresignedUpload] = useCreatePresignedUploadMutation();
@@ -2289,8 +2304,13 @@ function DiscoverReadyPage({
   const [repostPost] = useRepostPostMutation();
   const loadMoreRef = useRef<HTMLDivElement | null>(null);
   const remotePosts = useMemo(
-    () => (feedData?.posts ?? []).map(withDiscoverPostDefaults),
-    [feedData?.posts],
+    () =>
+      isSinglePostView
+        ? singlePostData
+          ? [withDiscoverPostDefaults(singlePostData)]
+          : []
+        : (feedData?.posts ?? []).map(withDiscoverPostDefaults),
+    [feedData?.posts, isSinglePostView, singlePostData],
   );
   const posts = useMemo(() => {
     const merged = new Map<string, DiscoverPost>();
@@ -2325,16 +2345,20 @@ function DiscoverReadyPage({
 
     return ids;
   }, [posts, user]);
-  const feedStatusMessage =
-    feedData?.message ||
-    "The discover feed is live. New posts will keep loading as you scroll.";
+  const activeError = isSinglePostView ? singlePostError : feedError;
+  const isLoadingPosts = isSinglePostView ? isSinglePostLoading : isFeedLoading;
+  const isErrorPosts = isSinglePostView ? isSinglePostError : isFeedError;
+  const feedStatusMessage = isSinglePostView
+    ? "Loading this shared Discover post."
+    : feedData?.message ||
+      "The discover feed is live. New posts will keep loading as you scroll.";
   const feedErrorMessage =
-    typeof feedError === "object" &&
-    feedError !== null &&
-    "status" in feedError &&
-    typeof (feedError as { status?: number | string }).status !== "undefined"
-      ? `We could not load Discover right now (status ${(feedError as { status?: number | string }).status}).`
-      : "We could not load Discover right now. Please try again.";
+    typeof activeError === "object" &&
+    activeError !== null &&
+    "status" in activeError &&
+    typeof (activeError as { status?: number | string }).status !== "undefined"
+      ? `We could not load ${isSinglePostView ? "this post" : "Discover"} right now (status ${(activeError as { status?: number | string }).status}).`
+      : `We could not load ${isSinglePostView ? "this post" : "Discover"} right now. Please try again.`;
 
   const visiblePosts = isCompactFeed ? posts.slice(0, visibleCount) : posts;
   const circleCount = new Set(posts.map((post) => post.actorHandle)).size + 24;
@@ -2382,6 +2406,7 @@ function DiscoverReadyPage({
         }
 
         if (
+          !isSinglePostView &&
           !isFeedFetching &&
           feedData?.hasMore &&
           feedData.nextCursor &&
@@ -2404,6 +2429,7 @@ function DiscoverReadyPage({
     feedData?.nextCursor,
     isCompactFeed,
     isFeedFetching,
+    isSinglePostView,
     posts.length,
     visibleCount,
   ]);
@@ -2510,14 +2536,6 @@ function DiscoverReadyPage({
     } catch {
       return false;
     }
-
-    updatePost(post.id, (current) => ({
-      ...current,
-      engagement: {
-        ...current.engagement,
-        shares: previousEngagement.shares + 1,
-      },
-    }));
 
     if (post.dataSource !== "server") {
       return true;
@@ -2991,9 +3009,10 @@ function DiscoverReadyPage({
                       }
                     />
                   ))}
-                  {(isCompactFeed && visibleCount < posts.length) ||
-                  feedData?.hasMore ||
-                  isFeedFetching ? (
+                  {!isSinglePostView &&
+                  ((isCompactFeed && visibleCount < posts.length) ||
+                    feedData?.hasMore ||
+                    isFeedFetching) ? (
                     <div
                       ref={loadMoreRef}
                       className="rounded-sm border border-slate-200/70 bg-white px-4 py-3 text-center text-sm text-slate-500 shadow-sm dark:border-white/10 dark:bg-[#0f1a2e] dark:text-slate-400"
@@ -3006,7 +3025,7 @@ function DiscoverReadyPage({
                     </div>
                   ) : null}
                 </>
-              ) : isFeedLoading ? (
+              ) : isLoadingPosts ? (
                 <div className="rounded-3xl app-panel p-8 text-center">
                   <p className="text-[0.72rem] font-semibold uppercase tracking-[0.22em] text-cyan-700/80 dark:text-cyan-100/80">
                     Live feed
@@ -3018,7 +3037,7 @@ function DiscoverReadyPage({
                     {feedStatusMessage}
                   </p>
                 </div>
-              ) : isFeedError ? (
+              ) : isErrorPosts ? (
                 <div className="rounded-3xl app-panel p-8 text-center">
                   <p className="text-[0.72rem] font-semibold uppercase tracking-[0.22em] text-rose-600/80 dark:text-rose-200/80">
                     Feed unavailable
@@ -3034,6 +3053,11 @@ function DiscoverReadyPage({
                       type="button"
                       className="rounded-full bg-slate-950 text-white hover:bg-slate-800 dark:bg-white dark:text-slate-950 dark:hover:bg-slate-100"
                       onClick={() => {
+                        if (isSinglePostView) {
+                          void refetchSinglePost();
+                          return;
+                        }
+
                         setFeedCursor(undefined);
                         void refetchFeed();
                       }}
@@ -3069,13 +3093,16 @@ function DiscoverReadyPage({
 
 export function DiscoverPage({
   user,
+  singlePostId,
 }: {
   user: CurrentUser;
+  singlePostId?: string;
 }) {
   return (
     <DiscoverReadyPage
-      key={user.id}
+      key={`${user.id}:${singlePostId ?? "feed"}`}
       user={user}
+      singlePostId={singlePostId}
     />
   );
 }

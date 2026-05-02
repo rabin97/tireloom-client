@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 
 import { ApiError } from "@/features/auth/api";
 import { PublicDiscoverPostPage } from "@/features/discover/components/public-discover-post-page";
@@ -12,6 +12,7 @@ type PublicPostRouteProps = {
   params: Promise<{
     slug: string;
   }>;
+  searchParams?: Promise<Record<string, string | string[] | undefined>>;
 };
 
 const APP_ORIGIN = (
@@ -28,6 +29,28 @@ function decodePostSlug(slug: string) {
 
 function buildCanonicalPostUrl(postId: string) {
   return new URL(buildDiscoverPostPath(postId), APP_ORIGIN).toString();
+}
+
+function buildSearchQuery(searchParams: Record<string, string | string[] | undefined>) {
+  const params = new URLSearchParams();
+
+  for (const [key, value] of Object.entries(searchParams)) {
+    if (Array.isArray(value)) {
+      for (const item of value) {
+        if (item !== undefined) {
+          params.append(key, item);
+        }
+      }
+      continue;
+    }
+
+    if (value !== undefined) {
+      params.set(key, value);
+    }
+  }
+
+  const query = params.toString();
+  return query ? `?${query}` : "";
 }
 
 function buildDescription(post: DiscoverPost) {
@@ -102,14 +125,22 @@ export async function generateMetadata({
   }
 }
 
-export default async function PublicPostRoute({ params }: PublicPostRouteProps) {
+export default async function PublicPostRoute({
+  params,
+  searchParams,
+}: PublicPostRouteProps) {
   const { slug } = await params;
+  const query = searchParams ? buildSearchQuery(await searchParams) : "";
   const postId = decodePostSlug(slug);
   let post: DiscoverPost;
   const session = await getSessionSafe();
 
   if (!postId.trim()) {
     notFound();
+  }
+
+  if (session?.accessToken) {
+    redirect(`/discover/${encodeURIComponent(postId)}${query}`);
   }
 
   try {
@@ -126,7 +157,6 @@ export default async function PublicPostRoute({ params }: PublicPostRouteProps) 
     <PublicDiscoverPostPage
       post={post}
       canonicalUrl={buildCanonicalPostUrl(post.id)}
-      shareAccessToken={session?.accessToken}
     />
   );
 }

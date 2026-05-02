@@ -1,6 +1,7 @@
 import { createApi } from '@reduxjs/toolkit/query/react';
+import type { DiscoverPost } from '@/features/discover/data';
 import type { DiscoverFeedPage } from '@/features/discover/feed';
-import { parseDiscoverFeedPayload } from '@/features/discover/feed';
+import { normalizeServerPost, parseDiscoverFeedPayload } from '@/features/discover/feed';
 import { baseQueryWithReauth } from '@/redux/store/api';
 
 type Envelope<T> = { data?: T };
@@ -51,6 +52,7 @@ export type TogglePostEngagementPayload = {
 export type SharePostPayload = {
   id: string;
   shareCount: number;
+  alreadyShared?: boolean;
 };
 
 export type RepostKind = 'SIMPLE' | 'QUOTE';
@@ -143,6 +145,22 @@ export const DiscoverPostsApi = createApi({
         unwrapEnvelope(res),
       invalidatesTags: [DISCOVER_FEED_TAG],
     }),
+    getDiscoverPost: builder.query<DiscoverPost, string>({
+      query: (postId) => ({
+        url: `/discovery/posts/${postId}`,
+        method: 'GET',
+      }),
+      transformResponse: (res: Envelope<DiscoverPostServerDto> | DiscoverPostServerDto) => {
+        const normalized = normalizeServerPost(unwrapEnvelope(res), 0);
+
+        if (!normalized) {
+          throw new Error('Discover post response could not be normalized.');
+        }
+
+        return normalized;
+      },
+      providesTags: [DISCOVER_FEED_TAG],
+    }),
     togglePostLike: builder.mutation<TogglePostEngagementPayload, string>({
       query: (postId) => ({
         url: `/discovery/posts/${postId}/like`,
@@ -178,6 +196,7 @@ export const DiscoverPostsApi = createApi({
 
 export const {
   useGetDiscoverFeedQuery,
+  useGetDiscoverPostQuery,
   useCreatePostMutation,
   useCreatePresignedUploadMutation,
   useTogglePostLikeMutation,

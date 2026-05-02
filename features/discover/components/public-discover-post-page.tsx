@@ -16,7 +16,7 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import ReactPlayer from "react-player";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { ReactNode } from "react";
 
 import { Button } from "@/components/ui/button";
@@ -25,7 +25,6 @@ import type { DiscoverPost } from "@/features/discover/data";
 import {
   buildDiscoverPostShareUrl,
   copyTextToClipboard,
-  recordDiscoverPostShare,
 } from "@/features/discover/share";
 import { cn } from "@/lib/utils";
 
@@ -301,11 +300,9 @@ function EngagementPill({
 export function PublicDiscoverPostPage({
   post,
   canonicalUrl,
-  shareAccessToken,
 }: {
   post: DiscoverPost;
   canonicalUrl: string;
-  shareAccessToken?: string | null;
 }) {
   const role = resolveDiscoverRole(post.role);
   const RoleIcon = roleIcons[role];
@@ -316,16 +313,9 @@ export function PublicDiscoverPostPage({
   const title = safeText(post.title, "Creator post");
   const body = safeText(post.body, "");
   const tags = Array.isArray(post.tags) ? post.tags.filter(Boolean).slice(0, 5) : [];
-  const [shareCount, setShareCount] = useState(() => resolvePostEngagement(post).shares);
   const [copied, setCopied] = useState(false);
   const copiedTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const engagement = useMemo(
-    () => ({
-      ...resolvePostEngagement(post),
-      shares: shareCount,
-    }),
-    [post, shareCount],
-  );
+  const engagement = resolvePostEngagement(post);
 
   useEffect(() => {
     return () => {
@@ -359,14 +349,6 @@ export function PublicDiscoverPostPage({
       setCopied(false);
     }, 1800);
 
-    const persistedShareCount = await recordDiscoverPostShare(
-      post.id,
-      shareAccessToken,
-    );
-
-    if (typeof persistedShareCount === "number") {
-      setShareCount(persistedShareCount);
-    }
   }
 
   async function handleNativeShare() {
@@ -390,14 +372,6 @@ export function PublicDiscoverPostPage({
         });
       } catch {
         return;
-      }
-      const persistedShareCount = await recordDiscoverPostShare(
-        post.id,
-        shareAccessToken,
-      );
-
-      if (typeof persistedShareCount === "number") {
-        setShareCount(persistedShareCount);
       }
       return;
     }
