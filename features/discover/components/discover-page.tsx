@@ -68,7 +68,6 @@ import {
   buildDiscoverPostShareUrl,
   copyTextToClipboard,
 } from "@/features/discover/share";
-import { useListCommentsQuery } from "@/redux/features/discover/commentsApi";
 import {
   DISCOVER_FEED_PAGE_SIZE,
   useCreatePostMutation,
@@ -79,7 +78,6 @@ import {
   useSharePostMutation,
   useTogglePostLikeMutation,
 } from "@/redux/features/discover/postsApi";
-import type { DiscoverCommentDto } from "@/redux/features/discover/types";
 import { cn } from "@/lib/utils";
 
 type SpotlightRole = Extract<SystemRole, "CREATOR" | "BRAND" | "AGENCY">;
@@ -1337,21 +1335,6 @@ function buildInlineCommentItems(comments?: DiscoverComment[]): InlineCommentIte
   }));
 }
 
-function buildInlineCommentItemFromServerComment(
-  comment: DiscoverCommentDto,
-): InlineCommentItem {
-  return {
-    id: safeText(comment.id, `server-comment-${comment.createdAt}`),
-    authorName: safeText(comment.authorName, "Tierloom member"),
-    authorRoleLabel: safeText(comment.authorRoleLabel, "Member"),
-    body: safeText(comment.body, comment.isDeleted ? "[deleted]" : ""),
-    timestampLabel: formatInlineCommentTimestamp(comment.createdAt),
-    liked: Boolean(comment.viewerHasLiked),
-    likeCount: safeCount(comment.likeCount),
-    replies: [],
-  };
-}
-
 function createLocalInlineComment(
   authorName: string,
   authorRoleLabel: string,
@@ -1370,28 +1353,6 @@ function createLocalInlineComment(
     likeCount: 0,
     replies: [],
   };
-}
-
-function formatInlineCommentTimestamp(value: string) {
-  const parsed = new Date(value);
-
-  if (Number.isNaN(parsed.getTime())) {
-    return "Just now";
-  }
-
-  const diffMs = Date.now() - parsed.getTime();
-  const mins = Math.floor(diffMs / 60_000);
-
-  if (mins < 1) return "Just now";
-  if (mins < 60) return `${mins}m`;
-
-  const hours = Math.floor(mins / 60);
-  if (hours < 24) return `${hours}h`;
-
-  const days = Math.floor(hours / 24);
-  if (days < 7) return `${days}d`;
-
-  return parsed.toLocaleDateString();
 }
 
 function InlineCommentArea({
@@ -1430,36 +1391,13 @@ function InlineCommentArea({
   const [inlineComments, setInlineComments] = useState<InlineCommentItem[]>(() =>
     buildInlineCommentItems(post.comments),
   );
-  const visiblePreviewCount = 2;
-  const { data: serverPreviewData } = useListCommentsQuery(
-    {
-      postId: post.id,
-      sort: "top",
-      limit: visiblePreviewCount,
-      replyPreview: 0,
-    },
-    {
-      skip: !usesServerComments || expanded,
-    },
-  );
-
-  const serverPreviewComments = useMemo(
-    () =>
-      (serverPreviewData?.items ?? []).map((comment) =>
-        buildInlineCommentItemFromServerComment(comment),
-      ),
-    [serverPreviewData?.items],
-  );
+  const visiblePreviewCount = 1;
+  const engagement = resolvePostEngagement(post.engagement);
   const fallbackPreviewComments = inlineComments.slice(0, visiblePreviewCount);
-  const visibleComments = usesServerComments
-    ? serverPreviewData
-      ? serverPreviewComments
-      : fallbackPreviewComments
-    : expanded
-      ? inlineComments
-      : fallbackPreviewComments;
+  const visibleComments =
+    !usesServerComments && expanded ? inlineComments : fallbackPreviewComments;
   const hasMore = usesServerComments
-    ? serverPreviewData?.hasMore ?? inlineComments.length > visiblePreviewCount
+    ? engagement.comments > visibleComments.length
     : inlineComments.length > visiblePreviewCount;
 
   if (expanded && usesServerComments) {

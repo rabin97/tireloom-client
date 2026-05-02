@@ -1,11 +1,11 @@
 # Graph Report - /Users/rabinkarmakar/Desktop/projects/Tierloom/client  (2026-05-02)
 
 ## Corpus Check
-- 160 files · ~200,559 words
+- 160 files · ~200,511 words
 - Verdict: corpus is large enough that graph structure adds value.
 
 ## Summary
-- 837 nodes · 1310 edges · 104 communities detected
+- 837 nodes · 1308 edges · 104 communities detected
 - Extraction: 86% EXTRACTED · 14% INFERRED · 0% AMBIGUOUS · INFERRED: 182 edges (avg confidence: 0.8)
 - Token cost: 0 input · 0 output
 
@@ -146,12 +146,12 @@ Cohesion: 0.05
 Nodes (26): apiFetch(), archiveConversation(), createOrGetConversation(), getMessages(), listConversations(), listMessageableUsers(), listNotifications(), markReadHttp() (+18 more)
 
 ### Community 1 - "Community 1"
-Cohesion: 0.06
-Nodes (33): baseQueryWithReauth(), refreshAuthSession(), signOutEverywhere(), handleSignOut(), NotFound(), BrandPublicProfilePage(), buildCanonicalPostUrl(), buildDescription() (+25 more)
-
-### Community 2 - "Community 2"
 Cohesion: 0.07
 Nodes (32): buildSpotlights(), currentActorLocation(), currentActorName(), currentActorRoleLabel(), currentActorTagline(), currentActorTone(), formatComposerUploadError(), formatCount() (+24 more)
+
+### Community 2 - "Community 2"
+Cohesion: 0.06
+Nodes (29): baseQueryWithReauth(), NotFound(), BrandPublicProfilePage(), buildCanonicalPostUrl(), buildDescription(), buildSearchQuery(), CreatorMediaKitRoute(), decodePostSlug() (+21 more)
 
 ### Community 3 - "Community 3"
 Cohesion: 0.07
@@ -163,7 +163,7 @@ Nodes (40): addHiddenTag(), coerceEnumArray(), coerceEnumValue(), ensureRequired
 
 ### Community 5 - "Community 5"
 Cohesion: 0.05
-Nodes (14): bootstrap(), bootstrap(), bootstrap(), handleShareCampaign(), resolveCampaignEngagement(), resolveCampaignViewerState(), updateCampaignOverride(), resolveCurrentUserSession() (+6 more)
+Nodes (17): bootstrap(), bootstrap(), bootstrap(), handleShareCampaign(), resolveCampaignEngagement(), resolveCampaignViewerState(), updateCampaignOverride(), refreshAuthSession() (+9 more)
 
 ### Community 6 - "Community 6"
 Cohesion: 0.05
@@ -198,12 +198,12 @@ Cohesion: 0.16
 Nodes (21): createAgencyClient(), createAgencyService(), deleteAgencyClient(), deleteAgencyService(), getAgencyProfile(), getAgencyProfileById(), listAgencyClients(), listAgencyServices() (+13 more)
 
 ### Community 14 - "Community 14"
-Cohesion: 0.17
-Nodes (15): resolveAuthSession(), extractDomain(), formatBudget(), formatRateRange(), generateFallbackPublicBrandProfile(), generateFallbackPublicCreatorProfile(), hashString(), mapCurrentUserToPublicBrandProfile() (+7 more)
+Cohesion: 0.21
+Nodes (19): buildAboutColumns(), buildAudienceRows(), buildFallbackProofCases(), buildInitials(), buildPrinciples(), buildRateCard(), buildStatBlocks(), createFallbackCreatorMediaKit() (+11 more)
 
 ### Community 15 - "Community 15"
-Cohesion: 0.26
-Nodes (18): buildAboutColumns(), buildAudienceRows(), buildFallbackProofCases(), buildInitials(), buildPrinciples(), buildRateCard(), buildStatBlocks(), createFallbackCreatorMediaKit() (+10 more)
+Cohesion: 0.17
+Nodes (15): resolveAuthSession(), extractDomain(), formatBudget(), formatRateRange(), generateFallbackPublicBrandProfile(), generateFallbackPublicCreatorProfile(), hashString(), mapCurrentUserToPublicBrandProfile() (+7 more)
 
 ### Community 16 - "Community 16"
 Cohesion: 0.15
@@ -688,12 +688,12 @@ Nodes (0):
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `resolveCurrentUserSession()` connect `Community 5` to `Community 0`, `Community 1`, `Community 3`, `Community 10`, `Community 14`, `Community 16`?**
+- **Why does `resolveCurrentUserSession()` connect `Community 5` to `Community 0`, `Community 3`, `Community 10`, `Community 14`, `Community 15`, `Community 16`?**
   _High betweenness centrality (0.265) - this node is a cross-community bridge._
-- **Why does `PublicPostRoute()` connect `Community 1` to `Community 8`?**
+- **Why does `PublicPostRoute()` connect `Community 2` to `Community 8`?**
   _High betweenness centrality (0.134) - this node is a cross-community bridge._
-- **Why does `getSessionSafe()` connect `Community 1` to `Community 14`?**
-  _High betweenness centrality (0.124) - this node is a cross-community bridge._
+- **Why does `getSessionSafe()` connect `Community 2` to `Community 15`?**
+  _High betweenness centrality (0.125) - this node is a cross-community bridge._
 - **Are the 2 inferred relationships involving `normalizeServerPost()` (e.g. with `handleRepostPost()` and `handleCreatePost()`) actually correct?**
   _`normalizeServerPost()` has 2 INFERRED edges - model-reasoned connections that need verification._
 - **Are the 16 inferred relationships involving `trimOptional()` (e.g. with `resolvePortfolioMediaUrl()` and `resolveProofMediaUrl()`) actually correct?**
