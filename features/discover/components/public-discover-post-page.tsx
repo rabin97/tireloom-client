@@ -26,6 +26,7 @@ import {
   buildDiscoverPostShareUrl,
   copyTextToClipboard,
 } from "@/features/discover/share";
+import { buildPublicProfileHref } from "@/features/profile/profile-routing";
 import { cn } from "@/lib/utils";
 
 const toneStyles = {
@@ -308,6 +309,7 @@ export function PublicDiscoverPostPage({
   const RoleIcon = roleIcons[role];
   const tone = resolveToneStyle(post.tone, role);
   const actorName = safeText(post.actorName, "Tierloom creator");
+  const actorProfileHref = buildPublicProfileHref(post.actorHandle);
   const actorRoleLabel = safeText(post.actorRoleLabel, "Creator");
   const timestampLabel = safeText(post.timestampLabel, "Just now");
   const title = safeText(post.title, "Creator post");
@@ -419,39 +421,51 @@ export function PublicDiscoverPostPage({
 
           <div className="px-5 py-5 sm:px-6">
             <div className="flex items-start gap-3">
-              <div
+              <Link
+                href={actorProfileHref}
+                aria-label={`View ${actorName}'s profile`}
                 className={cn(
-                  "flex size-12 shrink-0 items-center justify-center overflow-hidden rounded-full bg-gradient-to-br text-sm font-semibold text-slate-950 ring-1 ring-slate-200/70 dark:ring-white/10",
+                  "flex size-12 shrink-0 items-center justify-center overflow-hidden rounded-full bg-gradient-to-br text-sm font-semibold text-slate-950 ring-1 ring-slate-200/70 transition hover:scale-[1.03] focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 dark:ring-white/10",
                   tone.accent,
                 )}
               >
                 {getInitials(actorName)}
-              </div>
+              </Link>
 
               <div className="min-w-0 flex-1">
-                <div className="flex flex-wrap items-center gap-1.5">
-                  <p className="truncate text-[0.98rem] font-semibold leading-5 text-slate-950 dark:text-white">
-                    {actorName}
+                <Link
+                  href={actorProfileHref}
+                  className="group/profile block min-w-0 rounded-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-500"
+                >
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    <p className="truncate text-[0.98rem] font-semibold leading-5 text-slate-950 transition group-hover/profile:text-sky-600 dark:text-white dark:group-hover/profile:text-sky-300">
+                      {actorName}
+                    </p>
+                    {post.verified ? (
+                      <BadgeCheck className="size-4 shrink-0 text-sky-600 dark:text-sky-400" />
+                    ) : null}
+                  </div>
+                  <p className="mt-0.5 flex flex-wrap items-center gap-1.5 text-[0.78rem] leading-5 text-slate-600 dark:text-slate-300">
+                    <RoleIcon className="size-3.5 text-slate-500 dark:text-slate-400" />
+                    <span>{actorRoleLabel}</span>
                   </p>
-                  {post.verified ? (
-                    <BadgeCheck className="size-4 shrink-0 text-sky-600 dark:text-sky-400" />
-                  ) : null}
-                </div>
-                <p className="mt-0.5 flex flex-wrap items-center gap-1.5 text-[0.78rem] leading-5 text-slate-600 dark:text-slate-300">
-                  <RoleIcon className="size-3.5 text-slate-500 dark:text-slate-400" />
-                  <span>{actorRoleLabel}</span>
-                </p>
-                <p className="mt-0.5 flex items-center gap-1.5 text-[0.72rem] text-slate-500 dark:text-slate-400">
-                  <span>{timestampLabel}</span>
-                  <span>•</span>
-                  <Globe2 className="size-3" />
-                </p>
+                  <p className="mt-0.5 flex items-center gap-1.5 text-[0.72rem] text-slate-500 dark:text-slate-400">
+                    <span>{timestampLabel}</span>
+                    <span>•</span>
+                    <Globe2 className="size-3" />
+                  </p>
+                </Link>
               </div>
             </div>
 
             <div className="mt-4">
               <h1 className="text-xl font-semibold leading-8 text-slate-950 dark:text-white sm:text-2xl">
-                {title}
+                <Link
+                  href={actorProfileHref}
+                  className="rounded-sm transition hover:text-sky-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 dark:hover:text-sky-300"
+                >
+                  {title}
+                </Link>
               </h1>
               {body ? (
                 <p className="mt-2 whitespace-pre-wrap text-[0.95rem] leading-7 text-slate-700 dark:text-slate-200">

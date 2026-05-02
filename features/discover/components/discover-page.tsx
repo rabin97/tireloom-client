@@ -64,6 +64,7 @@ import {
   type DiscoverPost,
 } from "@/features/discover/data";
 import { normalizeServerPost } from "@/features/discover/feed";
+import { buildPublicProfileHref } from "@/features/profile/profile-routing";
 import {
   buildDiscoverPostShareUrl,
   copyTextToClipboard,
@@ -1737,6 +1738,7 @@ function DiscoverPostCard({
   const RoleIcon = roleIcons[role];
   const roleChipClass = roleChipClasses[role];
   const actorName = safeText(post.actorName, "Tierloom creator");
+  const actorProfileHref = buildPublicProfileHref(post.actorHandle);
   const actorRoleLabel = safeText(post.actorRoleLabel, currentActorRoleLabel(role));
   const timestampLabel = safeText(post.timestampLabel, "Just now");
   const signalActionLabel = safeText(post.signalActionLabel, "Save proof");
@@ -1884,20 +1886,25 @@ function DiscoverPostCard({
       ) : null}
 
       <div className="flex items-start gap-3 px-5 pt-5">
-        <div
+        <Link
+          href={actorProfileHref}
+          aria-label={`View ${actorName}'s profile`}
           className={cn(
-            "flex size-12 shrink-0 items-center justify-center overflow-hidden rounded-full bg-gradient-to-br text-sm font-semibold text-slate-950 ring-1 ring-slate-200/70 dark:ring-white/10",
+            "flex size-12 shrink-0 items-center justify-center overflow-hidden rounded-full bg-gradient-to-br text-sm font-semibold text-slate-950 ring-1 ring-slate-200/70 transition hover:scale-[1.03] focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 dark:ring-white/10",
             tone.accent,
           )}
         >
           {getInitials(actorName)}
-        </div>
+        </Link>
 
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-start justify-between gap-3 sm:flex-nowrap">
-            <div className="min-w-0">
+            <Link
+              href={actorProfileHref}
+              className="group/profile block min-w-0 rounded-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-500"
+            >
               <div className="flex flex-wrap items-center gap-1.5">
-                <p className="truncate text-[0.95rem] font-semibold leading-5 text-slate-950 dark:text-white">
+                <p className="truncate text-[0.95rem] font-semibold leading-5 text-slate-950 transition group-hover/profile:text-sky-600 dark:text-white dark:group-hover/profile:text-sky-300">
                   {actorName}
                 </p>
                 {post.verified ? (
@@ -1926,7 +1933,7 @@ function DiscoverPostCard({
                 <span>•</span>
                 <Globe2 className="size-3" />
               </p>
-            </div>
+            </Link>
 
             <Button
               type="button"
@@ -1944,7 +1951,12 @@ function DiscoverPostCard({
 
       <div className="mt-3 px-5">
         <h3 className="text-[1rem] font-semibold leading-6 text-slate-950 dark:text-white">
-          {title}
+          <Link
+            href={actorProfileHref}
+            className="rounded-sm transition hover:text-sky-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 dark:hover:text-sky-300"
+          >
+            {title}
+          </Link>
         </h3>
         {body ? (
           <div className="mt-1.5 text-[0.9rem] leading-6 text-slate-700 dark:text-slate-200">

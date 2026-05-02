@@ -1,6 +1,6 @@
 import { API_BASE_URL } from "@/features/auth/constants";
 import { ApiError } from "@/features/auth/api";
-import type { ApiEnvelope } from "@/features/auth/types";
+import type { ApiEnvelope, SystemRole } from "@/features/auth/types";
 
 // ── Enums (mirror Prisma / server enums) ──────────────────────────────────────
 
@@ -162,6 +162,20 @@ export type CreatorProfileFull = {
   certifications: CreatorCertification[];
 };
 
+export type PublicCreatorProfileUser = {
+  id: string;
+  username: string;
+  firstName: string;
+  lastName: string;
+  avatarUrl: string | null;
+  coverImageUrl?: string | null;
+  country?: string | null;
+  systemRole: SystemRole;
+  isVerified?: boolean;
+  createdAt?: string;
+  creatorProfile: CreatorProfileFull | null;
+};
+
 // ── Request payload types ─────────────────────────────────────────────────────
 
 export type UpdateCreatorHeroPayload = {
@@ -311,6 +325,51 @@ async function req<T>(
   return (payload as ApiEnvelope<T>).data as T;
 }
 
+async function publicReq<T>(
+  path: string,
+  options: RequestInit = {},
+): Promise<T> {
+  let response: Response;
+
+  try {
+    response = await fetch(`${API_BASE_URL}${path}`, {
+      ...options,
+      cache: "no-store",
+      headers: {
+        "Content-Type": "application/json",
+        ...(options.headers ?? {}),
+      },
+    });
+  } catch {
+    throw new ApiError({
+      statusCode: 0,
+      message: "Network error — please check your connection and try again.",
+    });
+  }
+
+  const payload = (await response.json().catch(() => null)) as
+    | ApiEnvelope<T>
+    | null;
+
+  if (!response.ok) {
+    const genericMessage =
+      response.status >= 500
+        ? "Something went wrong on our end. Please try again shortly."
+        : undefined;
+    throw new ApiError({
+      statusCode: response.status,
+      message:
+        genericMessage ??
+        payload?.message ??
+        response.statusText ??
+        "Unexpected error",
+      fieldErrors: payload?.errors ?? undefined,
+    });
+  }
+
+  return (payload as ApiEnvelope<T>).data as T;
+}
+
 // ── Profile ───────────────────────────────────────────────────────────────────
 
 export function getCreatorProfile(token: string) {
@@ -319,6 +378,12 @@ export function getCreatorProfile(token: string) {
 
 export function getCreatorProfileById(token: string, id: string) {
   return req<CreatorProfileFull>(`/influencer/${id}`, token);
+}
+
+export function getPublicCreatorProfile(username: string) {
+  return publicReq<PublicCreatorProfileUser>(
+    `/influencer/public/${encodeURIComponent(username)}`,
+  );
 }
 
 // ── Hero ──────────────────────────────────────────────────────────────────────

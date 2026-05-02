@@ -1,6 +1,9 @@
 import type { Metadata } from "next";
 
-import { PublicCreatorProfilePage } from "@/features/profile/components/public-creator-profile-page";
+import { getSessionSafe, refreshSessionSafe } from "@/lib/session";
+import { ProfileNewGateway } from "@/features/profile-new/components/profile-new-gateway";
+import { PublicCreatorProfilePage } from "@/features/profile-new/components/public-creator-profile-page";
+import { normalizeProfileHandle } from "@/features/profile/profile-routing";
 
 type PublicCreatorRouteProps = {
   params: Promise<{
@@ -20,7 +23,7 @@ export async function generateMetadata({
   params,
 }: PublicCreatorRouteProps): Promise<Metadata> {
   const { username } = await params;
-  const normalizedUsername = username.toLowerCase();
+  const normalizedUsername = normalizeProfileHandle(username);
 
   return {
     title: `${formatDisplayName(normalizedUsername)} | Creator Profile | Tierloom`,
@@ -33,7 +36,13 @@ export default async function PublicCreatorRoute({
   params,
 }: PublicCreatorRouteProps) {
   const { username } = await params;
-  const normalizedUsername = username.toLowerCase();
+  const normalizedUsername = normalizeProfileHandle(username);
+  const session = (await getSessionSafe()) ?? (await refreshSessionSafe());
+  const currentUsername = normalizeProfileHandle(session?.user.username);
+
+  if (currentUsername && currentUsername === normalizedUsername) {
+    return <ProfileNewGateway />;
+  }
 
   return <PublicCreatorProfilePage username={normalizedUsername} />;
 }

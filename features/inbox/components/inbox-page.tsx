@@ -13,9 +13,11 @@ import { useRouter } from "next/navigation";
 import {
   memo,
   startTransition,
+  useCallback,
   useDeferredValue,
   useEffect,
   useEffectEvent,
+  useMemo,
   useReducer,
   useRef,
   useState,
@@ -56,6 +58,7 @@ import {
   formatConversationTime,
   formatMessageTime,
 } from "@/features/inbox/data";
+import { normalizeProfileHandle } from "@/features/profile/profile-routing";
 import { clearTokens } from "@/redux/features/auth/authSlice";
 import { useAppDispatch } from "@/redux/hooks";
 import { cn } from "@/lib/utils";
@@ -894,11 +897,13 @@ function InboxLayout({
   session,
   initialConversations,
   initialPeople,
+  initialRecipientHandle,
 }: {
   user: CurrentUser;
   session: AuthSession;
   initialConversations: ApiConversation[];
   initialPeople: ApiMessageableUser[];
+  initialRecipientHandle?: string;
 }) {
   const [query, setQuery] = useState("");
   const [activeFilter, setActiveFilter] = useState<InboxFilter>("ALL");
@@ -906,21 +911,46 @@ function InboxLayout({
   const [showThreadOnMobile, setShowThreadOnMobile] = useState(false);
   const [openingPersonId, setOpeningPersonId] = useState<string | null>(null);
   const deferredQuery = useDeferredValue(query.trim());
+  const requestedRecipientHandle = normalizeProfileHandle(initialRecipientHandle);
+  const initialMappedConversations = useMemo(
+    () => initialConversations.map((c) => mapApiConversation(c, user.id)),
+    [initialConversations, user.id],
+  );
+  const initialActiveConversationId = useMemo(() => {
+    if (requestedRecipientHandle) {
+      const requestedConversation = initialMappedConversations.find(
+        (conversation) =>
+          normalizeProfileHandle(conversation.participantHandle) ===
+          requestedRecipientHandle,
+      );
+
+      if (requestedConversation) {
+        return requestedConversation.id;
+      }
+    }
+
+    return initialMappedConversations[0]?.id ?? "";
+  }, [initialMappedConversations, requestedRecipientHandle]);
 
   const [store, dispatch] = useReducer(inboxReducer, {
-    activeConversationId: initialConversations[0]?.id ?? "",
-    conversations: initialConversations.map((c) =>
-      mapApiConversation(c, user.id),
-    ),
+    activeConversationId: initialActiveConversationId,
+    conversations: initialMappedConversations,
   });
 
   const ordered = sortConversations(store.conversations);
   const filtered = ordered.filter(
     (c) => matchFilter(c, activeFilter) && matchQuery(c, deferredQuery),
   );
-  const people = initialPeople.map(mapDirectoryUser);
-  const peopleById = new Map(
-    ordered.map((conversation) => [conversation.receiverId, conversation] as const),
+  const people = useMemo(
+    () => initialPeople.map(mapDirectoryUser),
+    [initialPeople],
+  );
+  const peopleById = useMemo(
+    () =>
+      new Map(
+        ordered.map((conversation) => [conversation.receiverId, conversation] as const),
+      ),
+    [ordered],
   );
   const filteredPeople = people.filter((person) =>
     matchPersonQuery(person, deferredQuery),
@@ -1064,16 +1094,17 @@ function InboxLayout({
   }, [store.activeConversationId]);
 
   // ── Conversation actions ──────────────────────────────────────
+  const initialRecipientOpenedRef = useRef<string | null>(null);
 
-  function openConversation(conversationId: string) {
+  const openConversation = useCallback((conversationId: string) => {
     startTransition(() => {
       dispatch({ type: "select", conversationId });
       setShowThreadOnMobile(true);
       setDraft("");
     });
-  }
+  }, []);
 
-  async function openPersonConversation(person: InboxDirectoryPerson) {
+  const openPersonConversation = useCallback(async (person: InboxDirectoryPerson) => {
     const existingConversation = store.conversations.find(
       (conversation) => conversation.receiverId === person.id,
     );
@@ -1106,7 +1137,29 @@ function InboxLayout({
     } finally {
       setOpeningPersonId(null);
     }
-  }
+  }, [openConversation, session.accessToken, store.conversations, user.id]);
+
+  useEffect(() => {
+    if (
+      !requestedRecipientHandle ||
+      initialRecipientOpenedRef.current === requestedRecipientHandle
+    ) {
+      return;
+    }
+
+    const person = people.find(
+      (candidate) =>
+        normalizeProfileHandle(candidate.handle) === requestedRecipientHandle,
+    );
+
+    if (!person || person.id === user.id) {
+      initialRecipientOpenedRef.current = requestedRecipientHandle;
+      return;
+    }
+
+    initialRecipientOpenedRef.current = requestedRecipientHandle;
+    void openPersonConversation(person);
+  }, [openPersonConversation, people, requestedRecipientHandle, user.id]);
 
   async function sendMessage() {
     if (!activeConversation) return;
@@ -1308,8 +1361,10 @@ function InboxLayout({
 
 export function InboxPage({
   initialState,
+  initialRecipientHandle,
 }: {
   initialState: InboxInitialState;
+  initialRecipientHandle?: string;
 }) {
   const router = useRouter();
   const dispatch = useAppDispatch();
@@ -1347,6 +1402,7 @@ export function InboxPage({
       session={initialState.session}
       initialConversations={initialState.conversations}
       initialPeople={initialState.people}
+      initialRecipientHandle={initialRecipientHandle}
     />
   );
 }

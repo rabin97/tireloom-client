@@ -15,6 +15,7 @@ import {
   Zap,
   Save,
 } from "lucide-react";
+import Link from "next/link";
 import { useRef, useState, type ChangeEvent } from "react";
 
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -33,6 +34,7 @@ const labelCls =
 type HeroIdentityCanvasProps = {
   data: HeroSectionData;
   isOwner: boolean;
+  messageHref?: string;
   onSave: (data: HeroSectionData) => void;
 };
 
@@ -44,7 +46,20 @@ function getInitials(headline: string) {
     .join("");
 }
 
-export function HeroIdentityCanvas({ data, isOwner, onSave }: HeroIdentityCanvasProps) {
+function MessageButtonContents() {
+  return (
+    <>
+      <MessageSquare className="mr-1.5 size-3.5" /> Message
+    </>
+  );
+}
+
+export function HeroIdentityCanvas({
+  data,
+  isOwner,
+  messageHref,
+  onSave,
+}: HeroIdentityCanvasProps) {
   const [isEditing, setIsEditing] = useState(false);
   const [draft, setDraft] = useState<HeroSectionData>(data);
   const [newChip, setNewChip] = useState("");
@@ -106,6 +121,24 @@ export function HeroIdentityCanvas({ data, isOwner, onSave }: HeroIdentityCanvas
   }
 
   const displayData = isEditing ? draft : data;
+
+  function renderMessageButton(className: string) {
+    if (messageHref) {
+      return (
+        <Button asChild size="sm" className={className}>
+          <Link href={messageHref}>
+            <MessageButtonContents />
+          </Link>
+        </Button>
+      );
+    }
+
+    return (
+      <Button size="sm" className={className}>
+        <MessageButtonContents />
+      </Button>
+    );
+  }
 
   return (
     <section className="app-deep-card overflow-hidden rounded-sm shadow-sm">
@@ -190,12 +223,9 @@ export function HeroIdentityCanvas({ data, isOwner, onSave }: HeroIdentityCanvas
               <Button variant="outline" size="sm" className="rounded-full shadow-sm">
                 <Bookmark className="mr-1.5 size-3.5" /> Save
               </Button>
-              <Button
-                size="sm"
-                className="rounded-full bg-cyan-600 text-white shadow-md hover:bg-cyan-700"
-              >
-                <MessageSquare className="mr-1.5 size-3.5" /> Message
-              </Button>
+              {renderMessageButton(
+                "rounded-full bg-cyan-600 text-white shadow-md hover:bg-cyan-700",
+              )}
             </div>
           </div>
         </div>
@@ -445,12 +475,9 @@ export function HeroIdentityCanvas({ data, isOwner, onSave }: HeroIdentityCanvas
 
             {/* Mobile actions */}
             <div className="flex items-center gap-2 overflow-x-auto pb-2 pt-2 sm:hidden">
-              <Button
-                size="sm"
-                className="shrink-0 rounded-full bg-cyan-600 text-white shadow-md hover:bg-cyan-700"
-              >
-                <MessageSquare className="mr-1.5 size-3.5" /> Message
-              </Button>
+              {renderMessageButton(
+                "shrink-0 rounded-full bg-cyan-600 text-white shadow-md hover:bg-cyan-700",
+              )}
               <Button variant="outline" size="sm" className="shrink-0 rounded-full shadow-sm">
                 <Bookmark className="mr-1.5 size-3.5" /> Save
               </Button>

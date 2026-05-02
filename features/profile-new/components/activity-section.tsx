@@ -23,6 +23,7 @@ import { useGetDiscoverFeedQuery } from "@/redux/features/discover/postsApi";
 type ActivitySectionProps = {
   username: string;
   displayName: string;
+  showPostAction?: boolean;
 };
 
 function normalizeHandle(value: string) {
@@ -166,7 +167,11 @@ function ActivitySkeleton() {
   );
 }
 
-export function ActivitySection({ username, displayName }: ActivitySectionProps) {
+export function ActivitySection({
+  username,
+  displayName,
+  showPostAction = true,
+}: ActivitySectionProps) {
   const normalizedUsername = normalizeHandle(username);
   const activityHref = normalizedUsername
     ? `/discover?creator=${encodeURIComponent(normalizedUsername)}`
@@ -200,13 +205,15 @@ export function ActivitySection({ username, displayName }: ActivitySectionProps)
             Recent Discover posts from {displayName}.
           </p>
         </div>
-        <Button
-          asChild
-          size="sm"
-          className="w-fit rounded-full bg-slate-950 text-white hover:bg-slate-800 dark:bg-white dark:text-slate-950 dark:hover:bg-slate-100"
-        >
-          <Link href="/discover">Post update</Link>
-        </Button>
+        {showPostAction ? (
+          <Button
+            asChild
+            size="sm"
+            className="w-fit rounded-full bg-slate-950 text-white hover:bg-slate-800 dark:bg-white dark:text-slate-950 dark:hover:bg-slate-100"
+          >
+            <Link href="/discover">Post update</Link>
+          </Button>
+        ) : null}
       </div>
 
       {isLoading ? (

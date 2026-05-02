@@ -15,13 +15,25 @@ import { GetSession, refreshSessionSafe } from "@/lib/session";
 
 const expiredSessionLoginHref = "/login?session=expired";
 
+type InboxRouteProps = {
+  searchParams?: Promise<Record<string, string | string[] | undefined>>;
+};
+
 export const metadata: Metadata = {
   title: "Inbox | Tierloom",
   description:
     "Tierloom's direct one-to-one messaging room for creators, brands, and agencies, tied to trust, relationship context, and active deal motion.",
 };
 
-export default async function InboxRoute() {
+function firstSearchParam(value: string | string[] | undefined) {
+  return Array.isArray(value) ? value[0] : value;
+}
+
+export default async function InboxRoute({ searchParams }: InboxRouteProps) {
+  const params = searchParams ? await searchParams : {};
+  const initialRecipientHandle = firstSearchParam(
+    params.to ?? params.user ?? params.username ?? params.handle,
+  );
   let session = await GetSession();
 
   if (!session?.accessToken || !session.refreshToken) {
@@ -84,5 +96,10 @@ export default async function InboxRoute() {
     initialState = { status: "error", message };
   }
 
-  return <InboxPage initialState={initialState} />;
+  return (
+    <InboxPage
+      initialState={initialState}
+      initialRecipientHandle={initialRecipientHandle}
+    />
+  );
 }
