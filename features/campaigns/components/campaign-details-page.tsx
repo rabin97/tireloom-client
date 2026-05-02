@@ -43,16 +43,21 @@ type CampaignDetailsState =
   | { status: "error"; message: string }
   | { status: "ready"; session: AuthSession; user: CurrentUser };
 
-type CampaignEngagementOverride = Partial<
-  Pick<CreatorCampaign, "engagement" | "viewerState">
->;
-
 function resolveCampaignEngagement(campaign: CreatorCampaign) {
   return campaign.engagement ?? { shares: 0, reposts: 0 };
 }
 
 function resolveCampaignViewerState(campaign: CreatorCampaign) {
   return campaign.viewerState ?? { hasApplied: false, hasReposted: false };
+}
+
+function getApiErrorStatus(error: unknown) {
+  const apiError = error as
+    | { status?: number | string; data?: { statusCode?: number | string } }
+    | undefined;
+  const status = apiError?.status ?? apiError?.data?.statusCode;
+
+  return typeof status === "string" ? Number(status) : status;
 }
 
 const toneClasses = {
@@ -261,10 +266,7 @@ export function CampaignDetailsPage({ campaignId }: { campaignId: string }) {
   const [state, setState] = useState<CampaignDetailsState>({
     status: "loading",
   });
-  const [isInterested, setIsInterested] = useState(false);
   const [interestError, setInterestError] = useState<string | null>(null);
-  const [campaignOverride, setCampaignOverride] =
-    useState<CampaignEngagementOverride | null>(null);
   const [applyToCampaign, { isLoading: isSendingInterest }] =
     useApplyToCampaignMutation();
   const [shareCampaign] = useShareCampaignMutation();
@@ -272,8 +274,10 @@ export function CampaignDetailsPage({ campaignId }: { campaignId: string }) {
     data: serverCampaign,
     isLoading: isCampaignLoading,
     error: campaignError,
+    refetch: refetchCampaign,
   } = useGetCampaignQuery(campaignId, {
     skip: state.status !== "ready",
+    refetchOnMountOrArgChange: true,
   });
 
   useEffect(() => {
@@ -408,7 +412,7 @@ export function CampaignDetailsPage({ campaignId }: { campaignId: string }) {
   }
 
   if (state.status === "ready" && campaignError && !serverCampaign) {
-    const status = (campaignError as { status?: number }).status;
+    const status = getApiErrorStatus(campaignError);
     const message =
       (campaignError as { data?: { message?: string } })?.data?.message ??
       "We could not load this campaign right now.";
@@ -450,52 +454,20 @@ export function CampaignDetailsPage({ campaignId }: { campaignId: string }) {
     );
   }
 
-  const campaign = {
-    ...fromCampaignRecordToCreatorCampaign(serverCampaign),
-    ...(campaignOverride ?? {}),
-  };
+  const campaign = fromCampaignRecordToCreatorCampaign(serverCampaign);
   const tone = toneClasses[campaign.tone];
   const premiumFeatureLabels = getPremiumFeatureLabels(campaign);
   const deliverables = summarizeDeliverables(campaign);
   const engagement = resolveCampaignEngagement(campaign);
   const viewerState = resolveCampaignViewerState(campaign);
-  const hasSentInterest = isInterested || viewerState.hasApplied;
-
-  function updateCampaignEngagement(updater: (current: CreatorCampaign) => CampaignEngagementOverride) {
-    setCampaignOverride((current) =>
-      updater({
-        ...campaign,
-        ...(current ?? {}),
-      }),
-    );
-  }
+  const hasSentInterest = viewerState.hasApplied;
 
   async function handleShareCampaign() {
-    const previousEngagement = engagement;
-    const previousViewerState = viewerState;
-
-    updateCampaignEngagement((current) => ({
-      engagement: {
-        ...resolveCampaignEngagement(current),
-        shares: previousEngagement.shares + 1,
-      },
-      viewerState: resolveCampaignViewerState(current),
-    }));
-
     try {
-      const result = await shareCampaign(campaignId).unwrap();
-      updateCampaignEngagement((current) => ({
-        engagement: {
-          ...resolveCampaignEngagement(current),
-          shares: result.shareCount,
-        },
-        viewerState: resolveCampaignViewerState(current),
-      }));
+      await shareCampaign(campaignId).unwrap();
+      await refetchCampaign();
     } catch {
-      setCampaignOverride({
-        engagement: previousEngagement,
-        viewerState: previousViewerState,
-      });
+      // Campaign details are refreshed from the server after successful actions.
     }
   }
 
@@ -508,11 +480,11 @@ export function CampaignDetailsPage({ campaignId }: { campaignId: string }) {
 
     try {
       await applyToCampaign({ campaignId }).unwrap();
-      setIsInterested(true);
+      await refetchCampaign();
     } catch (error) {
-      const status = (error as { status?: number })?.status;
+      const status = getApiErrorStatus(error);
       if (status === 409) {
-        setIsInterested(true);
+        await refetchCampaign();
         return;
       }
 
@@ -810,16 +782,22 @@ export function CampaignDetailsPage({ campaignId }: { campaignId: string }) {
                   Creator action
                 </p>
                 <h2 className="font-heading text-2xl font-semibold tracking-[-0.035em] text-slate-950 dark:text-white">
-                  Ready to pitch?
+                  {hasSentInterest ? "Interest already sent" : "Ready to pitch?"}
                 </h2>
                 <p className="text-sm leading-6 text-slate-600 dark:text-slate-300">
-                  Send interest if the budget, deadline, and format fit your
-                  audience.
+                  {hasSentInterest
+                    ? "You have already sent interest for this campaign, so this action is locked."
+                    : "Send interest if the budget, deadline, and format fit your audience."}
                 </p>
               </div>
 
               <div className="grid gap-2">
                 {[
+                  {
+                    icon: CheckCircle2,
+                    label: "Application",
+                    value: hasSentInterest ? "Interest sent" : "Not sent",
+                  },
                   {
                     icon: CircleDollarSign,
                     label: "Budget",

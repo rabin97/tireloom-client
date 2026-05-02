@@ -43,33 +43,21 @@ type CampaignsState =
   | { status: "error"; message: string }
   | { status: "ready"; session: AuthSession; user: CurrentUser };
 
-type CampaignEngagementOverride = Partial<
-  Pick<CreatorCampaign, "engagement" | "viewerState">
->;
-
-function resolveCampaignEngagement(card: CreatorCampaign) {
-  return card.engagement ?? { shares: 0, reposts: 0 };
-}
-
 function resolveCampaignViewerState(card: CreatorCampaign) {
   return card.viewerState ?? { hasApplied: false, hasReposted: false };
 }
 
-function withAppliedViewerState(card: CreatorCampaign): CreatorCampaign {
-  return {
-    ...card,
-    modes: card.modes.includes("APPLIED")
-      ? card.modes
-      : [...card.modes, "APPLIED"],
-    viewerState: {
-      ...resolveCampaignViewerState(card),
-      hasApplied: true,
-    },
-  };
+function getApiErrorStatus(error: unknown) {
+  const apiError = error as
+    | { status?: number | string; data?: { statusCode?: number | string } }
+    | undefined;
+
+  const status = apiError?.status ?? apiError?.data?.statusCode;
+  return typeof status === "string" ? Number(status) : status;
 }
 
 function getCampaignFeedErrorMessage(error: unknown) {
-  const status = (error as { status?: number | string } | undefined)?.status;
+  const status = getApiErrorStatus(error);
 
   if (status === 404) {
     return "Live campaigns are not available right now. Please try again shortly.";
@@ -299,7 +287,6 @@ function CreatorCampaignView({
   availableCampaigns,
   appliedCampaigns,
   activeMode,
-  appliedCampaignIds,
   sendingInterestIds,
   onModeChange,
   onSendInterest,
@@ -308,7 +295,6 @@ function CreatorCampaignView({
   availableCampaigns: CreatorCampaign[];
   appliedCampaigns: CreatorCampaign[];
   activeMode: CampaignMode;
-  appliedCampaignIds: Set<string>;
   sendingInterestIds: Set<string>;
   onModeChange: (mode: CampaignMode) => void;
   onSendInterest: (card: CreatorCampaign) => void;
@@ -365,7 +351,6 @@ function CreatorCampaignView({
                 card={card}
                 isApplied={
                   activeMode === "APPLIED" ||
-                  appliedCampaignIds.has(card.id) ||
                   resolveCampaignViewerState(card).hasApplied
                 }
                 isSendingInterest={sendingInterestIds.has(card.id)}
@@ -396,21 +381,16 @@ export function CampaignsPage() {
   const router = useRouter();
   const [state, setState] = useState<CampaignsState>({ status: "loading" });
   const [activeMode, setActiveMode] = useState<CampaignMode>("FOR_YOU");
-  const [appliedCampaignIds, setAppliedCampaignIds] = useState<Set<string>>(new Set());
   const [sendingInterestIds, setSendingInterestIds] = useState<Set<string>>(new Set());
-  const [localAppliedCampaigns, setLocalAppliedCampaigns] = useState<
-    Record<string, CreatorCampaign>
-  >({});
-  const [campaignOverrides, setCampaignOverrides] = useState<
-    Record<string, CampaignEngagementOverride>
-  >({});
+  const isReady = state.status === "ready";
+  const isAppliedMode = activeMode === "APPLIED";
   const {
     data: availableSearchResult,
     isLoading: isAvailableCampaignsLoading,
     error: availableCampaignsError,
   } = useSearchCampaignsQuery(
     { page: 1, limit: 24, status: "OPEN", applicationState: "AVAILABLE" },
-    { skip: state.status !== "ready" },
+    { skip: !isReady || isAppliedMode, refetchOnMountOrArgChange: true },
   );
   const {
     data: appliedSearchResult,
@@ -418,7 +398,7 @@ export function CampaignsPage() {
     error: appliedCampaignsError,
   } = useSearchCampaignsQuery(
     { page: 1, limit: 24, status: "OPEN", applicationState: "APPLIED" },
-    { skip: state.status !== "ready" },
+    { skip: !isReady || !isAppliedMode, refetchOnMountOrArgChange: true },
   );
   const [applyToCampaign] = useApplyToCampaignMutation();
   const [shareCampaign] = useShareCampaignMutation();
@@ -430,49 +410,8 @@ export function CampaignsPage() {
     () => (appliedSearchResult?.data ?? []).map(fromCampaignRecordToCreatorCampaign),
     [appliedSearchResult],
   );
-  const effectiveAppliedCampaignIds = useMemo(() => {
-    const next = new Set(appliedCampaignIds);
-
-    for (const campaign of remoteAppliedCampaigns) {
-      next.add(campaign.id);
-    }
-
-    for (const campaign of remoteAvailableCampaigns) {
-      if (resolveCampaignViewerState(campaign).hasApplied) {
-        next.add(campaign.id);
-      }
-    }
-
-    return next;
-  }, [appliedCampaignIds, remoteAppliedCampaigns, remoteAvailableCampaigns]);
-  const availableCampaigns = useMemo(
-    () =>
-      remoteAvailableCampaigns
-        .filter((campaign) => !effectiveAppliedCampaignIds.has(campaign.id))
-        .map((campaign) => ({
-          ...campaign,
-          ...campaignOverrides[campaign.id],
-        })),
-    [campaignOverrides, effectiveAppliedCampaignIds, remoteAvailableCampaigns],
-  );
-  const appliedCampaigns = useMemo(() => {
-    const campaignsById = new Map<string, CreatorCampaign>();
-
-    for (const campaign of remoteAppliedCampaigns) {
-      campaignsById.set(campaign.id, withAppliedViewerState(campaign));
-    }
-
-    for (const campaign of Object.values(localAppliedCampaigns)) {
-      campaignsById.set(campaign.id, withAppliedViewerState(campaign));
-    }
-
-    return Array.from(campaignsById.values()).map((campaign) =>
-      withAppliedViewerState({
-        ...campaign,
-        ...campaignOverrides[campaign.id],
-      }),
-    );
-  }, [campaignOverrides, localAppliedCampaigns, remoteAppliedCampaigns]);
+  const availableCampaigns = remoteAvailableCampaigns;
+  const appliedCampaigns = remoteAppliedCampaigns;
   const campaigns = useMemo(
     () => (activeMode === "APPLIED" ? appliedCampaigns : availableCampaigns),
     [activeMode, appliedCampaigns, availableCampaigns],
@@ -484,75 +423,22 @@ export function CampaignsPage() {
   const campaignsError =
     activeMode === "APPLIED" ? appliedCampaignsError : availableCampaignsError;
 
-  function updateCampaignOverride(
-    id: string,
-    updater: (card: CreatorCampaign) => CampaignEngagementOverride,
-  ) {
-    const base = campaigns.find((campaign) => campaign.id === id);
-
-    if (!base) {
-      return;
-    }
-
-    setCampaignOverrides((current) => ({
-      ...current,
-      [id]: updater({
-        ...base,
-        ...current[id],
-      }),
-    }));
-  }
-
   async function handleShareCampaign(card: CreatorCampaign) {
-    const previousEngagement = resolveCampaignEngagement(card);
-    const previousViewerState = resolveCampaignViewerState(card);
-
-    updateCampaignOverride(card.id, (current) => ({
-      engagement: {
-        ...resolveCampaignEngagement(current),
-        shares: previousEngagement.shares + 1,
-      },
-      viewerState: resolveCampaignViewerState(current),
-    }));
-
     try {
-      const result = await shareCampaign(card.id).unwrap();
-      updateCampaignOverride(card.id, (current) => ({
-        engagement: {
-          ...resolveCampaignEngagement(current),
-          shares: result.shareCount,
-        },
-        viewerState: resolveCampaignViewerState(current),
-      }));
+      await shareCampaign(card.id).unwrap();
     } catch {
-      updateCampaignOverride(card.id, () => ({
-        engagement: previousEngagement,
-        viewerState: previousViewerState,
-      }));
+      // The next server fetch remains the source of truth for share metrics.
     }
   }
 
-  function markCampaignApplied(card: CreatorCampaign) {
-    const appliedCard = withAppliedViewerState(card);
-
-    setAppliedCampaignIds((current) => {
-      if (current.has(card.id)) {
-        return current;
-      }
-
-      const next = new Set(current);
-      next.add(card.id);
-      return next;
+  function showAppliedCampaigns() {
+    startTransition(() => {
+      setActiveMode("APPLIED");
     });
-    setLocalAppliedCampaigns((current) => ({
-      ...current,
-      [card.id]: appliedCard,
-    }));
   }
 
   async function handleSendInterest(card: CreatorCampaign) {
     if (
-      effectiveAppliedCampaignIds.has(card.id) ||
       sendingInterestIds.has(card.id) ||
       resolveCampaignViewerState(card).hasApplied
     ) {
@@ -567,11 +453,11 @@ export function CampaignsPage() {
 
     try {
       await applyToCampaign({ campaignId: card.id }).unwrap();
-      markCampaignApplied(card);
+      showAppliedCampaigns();
     } catch (error) {
-      const status = (error as { status?: number })?.status;
+      const status = getApiErrorStatus(error);
       if (status === 409) {
-        markCampaignApplied(card);
+        showAppliedCampaigns();
       }
     } finally {
       setSendingInterestIds((current) => {
@@ -756,7 +642,6 @@ export function CampaignsPage() {
           availableCampaigns={availableCampaigns}
           appliedCampaigns={appliedCampaigns}
           activeMode={activeMode}
-          appliedCampaignIds={effectiveAppliedCampaignIds}
           sendingInterestIds={sendingInterestIds}
           onModeChange={setActiveMode}
           onSendInterest={(card) => void handleSendInterest(card)}

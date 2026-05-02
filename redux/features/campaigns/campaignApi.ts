@@ -81,6 +81,7 @@ export const CampaignApi = createApi({
         applicationState?: CampaignApplicationState;
       }
     >({
+      keepUnusedDataFor: 0,
       query: ({ page, limit, status, applicationState }) => ({
         url: "/search/campaigns",
         params: {
