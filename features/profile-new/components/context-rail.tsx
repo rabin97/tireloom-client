@@ -103,7 +103,7 @@ export function ContextRail({ data, isOwner, username, onSave }: ContextRailProp
   return (
     <>
       {/* Quick Fit Card */}
-      <section className="app-deep-card relative rounded-[1.8rem] border border-slate-200/60 p-6 shadow-sm dark:border-slate-800">
+      <section className="app-deep-card relative rounded-sm border border-slate-200/60 p-6 shadow-sm dark:border-slate-800">
         <div className="mb-4 flex items-center justify-between">
           <h3 className="font-heading flex items-center gap-2 text-lg font-semibold text-slate-900 dark:text-white">
             <Target className="size-5 text-cyan-600" />
@@ -203,7 +203,7 @@ export function ContextRail({ data, isOwner, username, onSave }: ContextRailProp
       </section>
 
       {/* Media Kit Entry */}
-      <section className="glass-panel group relative overflow-hidden rounded-[1.8rem] border border-cyan-100/50 shadow-sm">
+      <section className="glass-panel group relative overflow-hidden rounded-sm border border-cyan-100/50 shadow-sm">
         <div className="absolute inset-0 -z-10 bg-gradient-to-br from-cyan-50/50 to-blue-50/50 dark:from-cyan-950/20 dark:to-blue-900/20" />
         <div className="p-6">
           <div className="mb-4 flex size-10 items-center justify-center rounded-2xl bg-gradient-to-br from-cyan-500 to-blue-600 text-white shadow-md transition-transform group-hover:scale-105">
@@ -231,7 +231,7 @@ export function ContextRail({ data, isOwner, username, onSave }: ContextRailProp
 
       {/* Context note (visitor-facing) */}
       {!isOwner && data.niches.length > 0 && (
-        <section className="rounded-[1.8rem] border border-slate-100 bg-slate-50 p-5 text-center dark:border-slate-800/60 dark:bg-slate-900/30">
+        <section className="rounded-sm border border-slate-100 bg-slate-50 p-5 text-center dark:border-slate-800/60 dark:bg-slate-900/30">
           <GraduationCap className="mx-auto mb-2 size-6 text-slate-400" />
           <p className="text-xs font-medium text-slate-500">
             You share{" "}

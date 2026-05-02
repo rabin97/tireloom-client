@@ -188,7 +188,7 @@ export function EducationCertifications({ entries, isOwner, onSave }: EducationC
                 onCancel={() => setEditingId(null)}
               />
             ) : (
-              <div className="group app-deep-card relative flex items-start gap-4 rounded-[1.8rem] border border-slate-200/60 p-6 dark:border-slate-800">
+              <div className="group app-deep-card relative flex items-start gap-4 rounded-sm border border-slate-200/60 p-6 dark:border-slate-800">
                 <div className="shrink-0 rounded-2xl bg-slate-100 p-3 text-slate-600 dark:bg-slate-800">
                   {entry.type === "education" ? (
                     <GraduationCap className="size-6" />

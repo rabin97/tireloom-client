@@ -158,7 +158,7 @@ Each stat card renders `experience.stats[n]`:
 
 ```
 Container:
-  rounded-[1.8rem] border border-slate-200/70 dark:border-white/10
+  rounded-sm border border-slate-200/70 dark:border-white/10
   bg-white/80 dark:bg-white/[0.04]
   p-5 shadow-[0_22px_60px_rgba(2,6,23,0.22)] backdrop-blur-xl
 
@@ -312,7 +312,7 @@ This is the highest-priority component. Every detail below is deliberate.
 ### Shell
 
 ```
-relative overflow-hidden rounded-[1.8rem] border p-5
+relative overflow-hidden rounded-sm border p-5
 shadow-[0_24px_70px_rgba(2,6,23,0.18)]
 before:absolute before:inset-0 before:opacity-90
 → Apply: toneClasses[card.tone].panel

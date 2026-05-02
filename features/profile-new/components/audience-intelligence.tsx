@@ -62,7 +62,7 @@ export function AudienceIntelligence({ isOwner }: AudienceIntelligenceProps) {
 
       <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
         {/* Geographies */}
-        <div className="app-deep-card rounded-[1.8rem] border border-slate-200/60 p-6 dark:border-slate-800">
+        <div className="app-deep-card rounded-sm border border-slate-200/60 p-6 dark:border-slate-800">
           <div className="mb-6 flex items-center gap-2">
             <div className="rounded-lg bg-cyan-50 p-2 dark:bg-cyan-950">
               <Map className="size-5 text-cyan-600 dark:text-cyan-400" />
@@ -93,7 +93,7 @@ export function AudienceIntelligence({ isOwner }: AudienceIntelligenceProps) {
 
         {/* Age + Interests */}
         <div className="flex flex-col gap-6">
-          <div className="app-deep-card flex-1 rounded-[1.8rem] border border-slate-200/60 p-6 dark:border-slate-800">
+          <div className="app-deep-card flex-1 rounded-sm border border-slate-200/60 p-6 dark:border-slate-800">
             <div className="mb-6 flex items-center gap-2">
               <div className="rounded-lg bg-indigo-50 p-2 dark:bg-indigo-950">
                 <Users className="size-5 text-indigo-600 dark:text-indigo-400" />
@@ -124,7 +124,7 @@ export function AudienceIntelligence({ isOwner }: AudienceIntelligenceProps) {
             </div>
           </div>
 
-          <div className="app-panel rounded-[1.8rem] border border-slate-200/60 p-5 dark:border-slate-800">
+          <div className="app-panel rounded-sm border border-slate-200/60 p-5 dark:border-slate-800">
             <div className="mb-3 flex items-center gap-2">
               <PieChart className="size-4 text-slate-500" />
               <h3 className="text-sm font-semibold text-slate-900 dark:text-white">

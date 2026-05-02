@@ -105,7 +105,7 @@ export function AgencyContextRail({
   return (
     <>
       {/* At a glance */}
-      <section className="app-deep-card rounded-[1.8rem] border border-slate-200/60 p-6 shadow-sm dark:border-slate-800">
+      <section className="app-deep-card rounded-sm border border-slate-200/60 p-6 shadow-sm dark:border-slate-800">
         <div className="mb-4 flex items-center justify-between">
           <h3 className="font-heading text-lg font-semibold text-slate-900 dark:text-white">
             At a glance
@@ -200,7 +200,7 @@ export function AgencyContextRail({
 
       {/* Service specializations */}
       {data.serviceAreas.length > 0 && (
-        <section className="app-deep-card rounded-[1.8rem] border border-slate-200/60 p-6 shadow-sm dark:border-slate-800">
+        <section className="app-deep-card rounded-sm border border-slate-200/60 p-6 shadow-sm dark:border-slate-800">
           <div className="mb-4 flex items-center gap-2">
             <Zap className="size-4 text-violet-500" />
             <h3 className="font-heading text-base font-semibold text-slate-900 dark:text-white">Specializations</h3>
@@ -220,7 +220,7 @@ export function AgencyContextRail({
 
       {/* Industry focus */}
       {data.industryFocus.length > 0 && (
-        <section className="app-deep-card rounded-[1.8rem] border border-slate-200/60 p-5 shadow-sm dark:border-slate-800">
+        <section className="app-deep-card rounded-sm border border-slate-200/60 p-5 shadow-sm dark:border-slate-800">
           <p className="mb-3 text-[0.7rem] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
             Industry focus
           </p>

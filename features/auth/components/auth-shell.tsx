@@ -67,7 +67,7 @@ export function AuthShell({
                 </p>
               </div>
 
-              <div className="rounded-[1.8rem] border border-slate-200/70 bg-white/75 p-4 shadow-[0_18px_50px_rgba(15,23,42,0.08)] backdrop-blur-xl dark:border-white/10 dark:bg-white/[0.04] sm:p-5">
+              <div className="rounded-sm border border-slate-200/70 bg-white/75 p-4 shadow-[0_18px_50px_rgba(15,23,42,0.08)] backdrop-blur-xl dark:border-white/10 dark:bg-white/[0.04] sm:p-5">
                 <p className="text-[0.72rem] font-semibold uppercase tracking-[0.22em] text-slate-500 dark:text-slate-400">
                   {insightTitle}
                 </p>

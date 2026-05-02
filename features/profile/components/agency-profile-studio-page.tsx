@@ -157,7 +157,7 @@ function StudioMetric({
   icon: ReactNode;
 }) {
   return (
-    <article className="rounded-[1.8rem] border border-slate-200/70 dark:border-white/10 bg-white/80 dark:bg-white/[0.04] p-5 shadow-[0_24px_70px_rgba(2,6,23,0.22)] backdrop-blur-xl">
+    <article className="rounded-sm border border-slate-200/70 dark:border-white/10 bg-white/80 dark:bg-white/[0.04] p-5 shadow-[0_24px_70px_rgba(2,6,23,0.22)] backdrop-blur-xl">
       <div className="flex size-11 items-center justify-center rounded-[1rem] border border-violet-300/18 bg-violet-300/10 text-violet-700 dark:text-violet-50">
         {icon}
       </div>

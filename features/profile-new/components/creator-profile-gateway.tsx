@@ -24,13 +24,13 @@ import {
   type ProofItem,
 } from "@/features/profile-new/types";
 
+import { ActivitySection } from "./activity-section";
 import { CareerArc } from "./career-arc";
 import { ContextRail } from "./context-rail";
 import { EducationCertifications } from "./education-certifications";
 import { FeaturedProofRack } from "./featured-proof-rack";
 import { HeroIdentityCanvas } from "./hero-identity-canvas";
 import { PortfolioGallery } from "./portfolio-gallery";
-import { SocialVerification } from "./social-verification";
 
 type GatewayState =
   | { status: "loading" }
@@ -346,18 +346,21 @@ export function CreatorProfileGateway({
           </div>
         ) : null}
         <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
-          <div className="flex flex-col gap-8 lg:col-span-8">
+          <div className="flex flex-col gap-4 lg:col-span-8">
             <HeroIdentityCanvas
               data={data.hero}
               isOwner={isOwner}
               onSave={handleHeroSave}
+            />
+            <ActivitySection
+              username={user.username}
+              displayName={data.hero.headline.split(" ").slice(0, 3).join(" ")}
             />
             <FeaturedProofRack
               items={data.proofItems}
               isOwner={isOwner}
               onSave={handleProofSave}
             />
-            <SocialVerification isOwner={isOwner} />
             <PortfolioGallery
               items={data.portfolioItems}
               isOwner={isOwner}

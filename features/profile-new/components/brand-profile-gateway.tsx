@@ -230,7 +230,7 @@ export function BrandProfileGateway({
           </div>
         ) : null}
         <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
-          <div className="flex flex-col gap-8 lg:col-span-8">
+          <div className="flex flex-col gap-4 lg:col-span-8">
             <HeroBrandCanvas
               data={data.hero}
               isOwner={isOwner}

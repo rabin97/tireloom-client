@@ -9,10 +9,20 @@ export const metadata: Metadata = {
     "Creator-first discovery feed for UGC, videos, image work, and text insight on Tierloom.",
 };
 
-export default async function DiscoverRoute() {
+type DiscoverRouteProps = {
+  searchParams?: Promise<Record<string, string | string[] | undefined>>;
+};
+
+function firstSearchParam(value: string | string[] | undefined) {
+  return Array.isArray(value) ? value[0] : value;
+}
+
+export default async function DiscoverRoute({ searchParams }: DiscoverRouteProps) {
   const current = await resolveCurrentUserSession();
+  const params = searchParams ? await searchParams : {};
+  const creatorHandle = firstSearchParam(params.creator ?? params.actor ?? params.handle);
 
   if (!current) redirect("/login");
 
-  return <DiscoverPage user={current.user} />;
+  return <DiscoverPage user={current.user} creatorHandle={creatorHandle} />;
 }

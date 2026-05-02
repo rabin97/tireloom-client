@@ -103,7 +103,7 @@ export function BrandContextRail({ data, websiteUrl, isOwner, onSave }: BrandCon
   return (
     <>
       {/* Budget & payment card */}
-      <section className="app-deep-card rounded-[1.8rem] border border-slate-200/60 p-6 shadow-sm dark:border-slate-800">
+      <section className="app-deep-card rounded-sm border border-slate-200/60 p-6 shadow-sm dark:border-slate-800">
         <div className="mb-4 flex items-center justify-between">
           <h3 className="font-heading flex items-center gap-2 text-lg font-semibold text-slate-900 dark:text-white">
             <Wallet className="size-5 text-amber-500" />
@@ -203,7 +203,7 @@ export function BrandContextRail({ data, websiteUrl, isOwner, onSave }: BrandCon
       </section>
 
       {/* Creator readiness */}
-      <section className="app-deep-card rounded-[1.8rem] border border-slate-200/60 p-6 shadow-sm dark:border-slate-800">
+      <section className="app-deep-card rounded-sm border border-slate-200/60 p-6 shadow-sm dark:border-slate-800">
         <h3 className="font-heading mb-4 text-lg font-semibold text-slate-900 dark:text-white">
           Before you pitch
         </h3>

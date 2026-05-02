@@ -2195,10 +2195,14 @@ function InsightRail({
 function DiscoverReadyPage({
   user,
   singlePostId,
+  creatorHandle,
 }: {
   user: CurrentUser;
   singlePostId?: string;
+  creatorHandle?: string;
 }) {
+  const creatorFilter = normalizeActorHandle(creatorHandle);
+  const creatorFilterLabel = creatorFilter ? `@${creatorFilter}` : "";
   const [localPosts, setLocalPosts] = useState<DiscoverPost[]>([]);
   const [postOverrides, setPostOverrides] = useState<Record<string, DiscoverPost>>({});
   const [composerTitle, setComposerTitle] = useState("");
@@ -2222,6 +2226,7 @@ function DiscoverReadyPage({
     refetch: refetchFeed,
   } = useGetDiscoverFeedQuery({
     cursor: feedCursor,
+    creator: creatorFilter || undefined,
     limit: DISCOVER_FEED_PAGE_SIZE,
   }, {
     skip: isSinglePostView,
@@ -2265,6 +2270,13 @@ function DiscoverReadyPage({
         : post,
     );
   }, [localPosts, postOverrides, remotePosts]);
+  const activePosts = useMemo(
+    () =>
+      creatorFilter
+        ? posts.filter((post) => normalizeActorHandle(post.actorHandle) === creatorFilter)
+        : posts,
+    [creatorFilter, posts],
+  );
   const postsById = useMemo(
     () => new Map(posts.map((post) => [post.id, post])),
     [posts],
@@ -2288,6 +2300,8 @@ function DiscoverReadyPage({
   const isErrorPosts = isSinglePostView ? isSinglePostError : isFeedError;
   const feedStatusMessage = isSinglePostView
     ? "Loading this shared Discover post."
+    : creatorFilterLabel
+      ? `Showing Discover posts from ${creatorFilterLabel}.`
     : feedData?.message ||
       "The discover feed is live. New posts will keep loading as you scroll.";
   const feedErrorMessage =
@@ -2298,8 +2312,13 @@ function DiscoverReadyPage({
       ? `We could not load ${isSinglePostView ? "this post" : "Discover"} right now (status ${(activeError as { status?: number | string }).status}).`
       : `We could not load ${isSinglePostView ? "this post" : "Discover"} right now. Please try again.`;
 
-  const visiblePosts = isCompactFeed ? posts.slice(0, visibleCount) : posts;
+  const visiblePosts = isCompactFeed ? activePosts.slice(0, visibleCount) : activePosts;
   const circleCount = new Set(posts.map((post) => post.actorHandle)).size + 24;
+  const shouldShowLoadMore =
+    !isSinglePostView &&
+    ((isCompactFeed && visibleCount < activePosts.length) ||
+      Boolean(feedData?.hasMore) ||
+      isFeedFetching);
 
   useEffect(() => {
     if (typeof window === "undefined" || typeof window.matchMedia !== "function") {
@@ -2338,8 +2357,8 @@ function DiscoverReadyPage({
           return;
         }
 
-        if (isCompactFeed && visibleCount < posts.length) {
-          setVisibleCount((current) => Math.min(posts.length, current + 4));
+        if (isCompactFeed && visibleCount < activePosts.length) {
+          setVisibleCount((current) => Math.min(activePosts.length, current + 4));
           return;
         }
 
@@ -2365,10 +2384,10 @@ function DiscoverReadyPage({
     feedCursor,
     feedData?.hasMore,
     feedData?.nextCursor,
+    activePosts.length,
     isCompactFeed,
     isFeedFetching,
     isSinglePostView,
-    posts.length,
     visibleCount,
   ]);
 
@@ -2888,7 +2907,19 @@ function DiscoverReadyPage({
               onResetDraft={resetComposerDraft}
             />
 
-           
+            {creatorFilterLabel && !isSinglePostView ? (
+              <div className="flex items-center justify-between gap-3 rounded-sm border border-cyan-200/70 bg-cyan-50/80 px-4 py-3 text-sm text-cyan-800 shadow-sm dark:border-cyan-400/20 dark:bg-cyan-400/10 dark:text-cyan-100">
+                <span className="min-w-0 truncate">
+                  Showing posts from {creatorFilterLabel}
+                </span>
+                <Link
+                  href="/discover"
+                  className="shrink-0 text-xs font-semibold uppercase tracking-[0.14em] text-cyan-700 hover:text-cyan-900 dark:text-cyan-100"
+                >
+                  Clear
+                </Link>
+              </div>
+            ) : null}
 
             <div className="space-y-2">
               {visiblePosts.length ? (
@@ -2947,15 +2978,12 @@ function DiscoverReadyPage({
                       }
                     />
                   ))}
-                  {!isSinglePostView &&
-                  ((isCompactFeed && visibleCount < posts.length) ||
-                    feedData?.hasMore ||
-                    isFeedFetching) ? (
+                  {shouldShowLoadMore ? (
                     <div
                       ref={loadMoreRef}
                       className="rounded-sm border border-slate-200/70 bg-white px-4 py-3 text-center text-sm text-slate-500 shadow-sm dark:border-white/10 dark:bg-[#0f1a2e] dark:text-slate-400"
                     >
-                      {isCompactFeed && visibleCount < posts.length
+                      {isCompactFeed && visibleCount < activePosts.length
                         ? "Loading more posts..."
                         : isFeedFetching
                           ? "Fetching the next page..."
@@ -3007,14 +3035,24 @@ function DiscoverReadyPage({
               ) : (
                 <div className="rounded-3xl app-panel p-8 text-center">
                   <p className="text-[0.72rem] font-semibold uppercase tracking-[0.22em] text-cyan-700/80 dark:text-cyan-100/80">
-                    No posts yet
+                    {creatorFilterLabel ? "No posts found" : "No posts yet"}
                   </p>
                   <h3 className="font-heading mt-3 text-3xl font-semibold tracking-[-0.04em] text-slate-950 dark:text-white">
-                    Publish the first Discover post.
+                    {creatorFilterLabel
+                      ? `${creatorFilterLabel} has no visible Discover posts yet.`
+                      : "Publish the first Discover post."}
                   </h3>
                   <p className="mt-3 text-sm leading-7 text-slate-600 dark:text-slate-300">
                     {feedStatusMessage}
                   </p>
+                  {shouldShowLoadMore ? (
+                    <div
+                      ref={loadMoreRef}
+                      className="mt-5 rounded-sm border border-slate-200/70 bg-white px-4 py-3 text-center text-sm text-slate-500 shadow-sm dark:border-white/10 dark:bg-[#0f1a2e] dark:text-slate-400"
+                    >
+                      {isFeedFetching ? "Looking for more posts..." : "Scroll to keep checking..."}
+                    </div>
+                  ) : null}
                 </div>
               )}
             </div>
@@ -3032,15 +3070,18 @@ function DiscoverReadyPage({
 export function DiscoverPage({
   user,
   singlePostId,
+  creatorHandle,
 }: {
   user: CurrentUser;
   singlePostId?: string;
+  creatorHandle?: string;
 }) {
   return (
     <DiscoverReadyPage
-      key={`${user.id}:${singlePostId ?? "feed"}`}
+      key={`${user.id}:${singlePostId ?? "feed"}:${creatorHandle ?? "all"}`}
       user={user}
       singlePostId={singlePostId}
+      creatorHandle={creatorHandle}
     />
   );
 }

@@ -222,7 +222,7 @@ export function PublicCreatorProfilePage({
                 return (
                   <article
                     key={metric.label}
-                    className="rounded-[1.8rem] border border-slate-200/70 dark:border-white/10 bg-white/80 dark:bg-white/[0.04] p-5 shadow-[0_24px_70px_rgba(2,6,23,0.22)] backdrop-blur-xl"
+                    className="rounded-sm border border-slate-200/70 dark:border-white/10 bg-white/80 dark:bg-white/[0.04] p-5 shadow-[0_24px_70px_rgba(2,6,23,0.22)] backdrop-blur-xl"
                   >
                     <div
                       className={cn(
@@ -288,7 +288,7 @@ export function PublicCreatorProfilePage({
                   />
                 </div>
 
-                <div className="rounded-[1.8rem] border border-slate-200/70 dark:border-white/10 bg-slate-950/34 p-5">
+                <div className="rounded-sm border border-slate-200/70 dark:border-white/10 bg-slate-950/34 p-5">
                   <p className="text-[0.72rem] font-semibold uppercase tracking-[0.22em] text-slate-500 dark:text-slate-400">
                     Why this page feels different
                   </p>

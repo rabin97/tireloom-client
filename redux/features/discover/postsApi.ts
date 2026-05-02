@@ -13,6 +13,7 @@ export const DISCOVER_FEED_PAGE_SIZE = 10;
 export type DiscoverPostServerDto = Record<string, unknown>;
 export type DiscoverFeedQueryArgs = {
   cursor?: string;
+  creator?: string;
   limit?: number;
 };
 
@@ -96,13 +97,14 @@ export const DiscoverPostsApi = createApi({
           params: {
             limit,
             ...(args?.cursor ? { cursor: args.cursor } : {}),
+            ...(args?.creator ? { actorHandle: args.creator, creator: args.creator } : {}),
           },
         };
       },
       transformResponse: (response: unknown) => parseDiscoverFeedPayload(response),
       providesTags: [DISCOVER_FEED_TAG],
       serializeQueryArgs: ({ endpointName, queryArgs }) =>
-        `${endpointName}:${queryArgs?.limit ?? DISCOVER_FEED_PAGE_SIZE}`,
+        `${endpointName}:${queryArgs?.limit ?? DISCOVER_FEED_PAGE_SIZE}:${queryArgs?.creator ?? "all"}`,
       merge: (current, incoming, { arg }) => {
         if (!arg?.cursor) {
           return incoming;
@@ -121,7 +123,8 @@ export const DiscoverPostsApi = createApi({
       },
       forceRefetch: ({ currentArg, previousArg }) =>
         currentArg?.cursor !== previousArg?.cursor ||
-        currentArg?.limit !== previousArg?.limit,
+        currentArg?.limit !== previousArg?.limit ||
+        currentArg?.creator !== previousArg?.creator,
     }),
     createPresignedUpload: builder.mutation<
       PresignedUploadResponse,

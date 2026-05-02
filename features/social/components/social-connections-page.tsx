@@ -428,7 +428,7 @@ export function SocialConnectionsPage({ callback }: SocialConnectionsPageProps) 
           </div>
 
           <section className="grid gap-4 sm:grid-cols-3 lg:grid-cols-1">
-            <div className="app-deep-card rounded-[1.8rem] border border-slate-200/60 p-5 dark:border-slate-800">
+            <div className="app-deep-card rounded-sm border border-slate-200/60 p-5 dark:border-slate-800">
               <p className="text-[0.72rem] font-semibold uppercase tracking-[0.2em] text-slate-500 dark:text-slate-400">
                 Linked accounts
               </p>
@@ -439,7 +439,7 @@ export function SocialConnectionsPage({ callback }: SocialConnectionsPageProps) 
                 Accounts currently available for sync and verification signals.
               </p>
             </div>
-            <div className="app-deep-card rounded-[1.8rem] border border-slate-200/60 p-5 dark:border-slate-800">
+            <div className="app-deep-card rounded-sm border border-slate-200/60 p-5 dark:border-slate-800">
               <p className="text-[0.72rem] font-semibold uppercase tracking-[0.2em] text-slate-500 dark:text-slate-400">
                 Providers live
               </p>
@@ -450,7 +450,7 @@ export function SocialConnectionsPage({ callback }: SocialConnectionsPageProps) 
                 YouTube, Instagram, Facebook, and Twitter / X are backed by the server module.
               </p>
             </div>
-            <div className="app-deep-card rounded-[1.8rem] border border-slate-200/60 p-5 dark:border-slate-800">
+            <div className="app-deep-card rounded-sm border border-slate-200/60 p-5 dark:border-slate-800">
               <p className="text-[0.72rem] font-semibold uppercase tracking-[0.2em] text-slate-500 dark:text-slate-400">
                 Data hygiene
               </p>
@@ -467,7 +467,7 @@ export function SocialConnectionsPage({ callback }: SocialConnectionsPageProps) 
         <CallbackNotice callback={callback} />
 
         {actionError ? (
-          <section className="rounded-[1.8rem] border border-rose-200/80 bg-rose-50/80 px-5 py-4 text-sm text-rose-700 dark:border-rose-950 dark:bg-rose-950/20 dark:text-rose-200">
+          <section className="rounded-sm border border-rose-200/80 bg-rose-50/80 px-5 py-4 text-sm text-rose-700 dark:border-rose-950 dark:bg-rose-950/20 dark:text-rose-200">
             {actionError}
           </section>
         ) : null}
@@ -557,7 +557,7 @@ export function SocialConnectionsPage({ callback }: SocialConnectionsPageProps) 
           ) : null}
 
           {!isLoading && isError ? (
-            <div className="rounded-[1.8rem] border border-rose-200/80 bg-rose-50/80 px-5 py-4 text-sm text-rose-700 dark:border-rose-950 dark:bg-rose-950/20 dark:text-rose-200">
+            <div className="rounded-sm border border-rose-200/80 bg-rose-50/80 px-5 py-4 text-sm text-rose-700 dark:border-rose-950 dark:bg-rose-950/20 dark:text-rose-200">
               We could not load your social connections right now.
             </div>
           ) : null}

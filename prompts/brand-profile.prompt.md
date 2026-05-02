@@ -250,7 +250,7 @@ Four cards — one per key signal:
 Card anatomy:
 
 ```
-rounded-[1.8rem] border border-slate-200/70 dark:border-white/10
+rounded-sm border border-slate-200/70 dark:border-white/10
 bg-white/80 dark:bg-white/[0.04]
 p-5 shadow-[0_24px_70px_rgba(2,6,23,0.22)] backdrop-blur-xl
 

@@ -108,9 +108,9 @@ export function HeroIdentityCanvas({ data, isOwner, onSave }: HeroIdentityCanvas
   const displayData = isEditing ? draft : data;
 
   return (
-    <section className="app-deep-card overflow-hidden rounded-[2.5rem]">
+    <section className="app-deep-card overflow-hidden rounded-sm shadow-sm">
       {/* Cover Image */}
-      <div className="group relative h-48 w-full overflow-hidden bg-slate-900 sm:h-64 md:h-72">
+      <div className="group relative h-36 w-full overflow-hidden bg-slate-900 sm:h-44 md:h-48">
         <div className="absolute inset-0 z-10 bg-gradient-to-t from-slate-900/60 to-transparent" />
         <img
           src={displayData.coverUrl || "https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?q=80&w=2564&auto=format&fit=crop"}
@@ -142,14 +142,14 @@ export function HeroIdentityCanvas({ data, isOwner, onSave }: HeroIdentityCanvas
 
       <div className="relative px-6 pb-8 pt-0 sm:px-8">
         {/* Avatar Overlay */}
-        <div className="relative -mt-16 z-20 mb-4 flex items-end justify-between sm:-mt-20">
+        <div className="relative -mt-12 z-20 mb-4 flex items-end justify-between sm:-mt-16">
           <div className="relative inline-block">
-            <Avatar className="h-32 w-32 rounded-full border-4 border-white bg-white shadow-xl dark:border-slate-900 sm:h-40 sm:w-40">
+            <Avatar className="h-24 w-24 rounded-full border-4 border-white bg-white shadow-xl dark:border-slate-900 sm:h-32 sm:w-32">
               <AvatarImage
                 src={displayData.avatarUrl || ""}
                 alt="Profile avatar"
               />
-              <AvatarFallback className="bg-gradient-to-br from-cyan-400 to-blue-600 text-3xl font-bold text-white sm:text-4xl">
+              <AvatarFallback className="bg-gradient-to-br from-cyan-400 to-blue-600 text-2xl font-bold text-white sm:text-3xl">
                 {getInitials(displayData.headline)}
               </AvatarFallback>
             </Avatar>

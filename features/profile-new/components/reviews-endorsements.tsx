@@ -105,7 +105,7 @@ export function ReviewsEndorsements({ skills, isOwner, onSave }: ReviewsEndorsem
           {REVIEWS.map((review, idx) => (
             <div
               key={idx}
-              className="app-panel rounded-[1.8rem] border border-slate-200/60 p-6 dark:border-slate-800"
+              className="app-panel rounded-sm border border-slate-200/60 p-6 dark:border-slate-800"
             >
               <div className="mb-4 flex items-start justify-between">
                 <div className="flex gap-1 text-amber-400">
@@ -151,7 +151,7 @@ export function ReviewsEndorsements({ skills, isOwner, onSave }: ReviewsEndorsem
 
         {/* Skills & Endorsements column */}
         <div className="md:col-span-4">
-          <div className="sticky top-28 app-deep-card rounded-[1.8rem] border border-slate-200/60 p-6 dark:border-slate-800">
+          <div className="sticky top-28 app-deep-card rounded-sm border border-slate-200/60 p-6 dark:border-slate-800">
             <div className="mb-5 flex items-center justify-between">
               <h3 className="font-heading text-lg font-bold text-slate-900 dark:text-white">
                 Top Capabilities
