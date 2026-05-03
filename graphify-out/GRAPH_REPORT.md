@@ -1,11 +1,11 @@
 # Graph Report - /Users/rabinkarmakar/Desktop/projects/Tierloom/client  (2026-05-03)
 
 ## Corpus Check
-- 182 files · ~218,318 words
+- 184 files · ~219,142 words
 - Verdict: corpus is large enough that graph structure adds value.
 
 ## Summary
-- 939 nodes · 1575 edges · 112 communities detected
+- 942 nodes · 1576 edges · 112 communities detected
 - Extraction: 84% EXTRACTED · 16% INFERRED · 0% AMBIGUOUS · INFERRED: 252 edges (avg confidence: 0.8)
 - Token cost: 0 input · 0 output
 
@@ -150,32 +150,32 @@
 ## Communities
 
 ### Community 0 - "Community 0"
-Cohesion: 0.03
-Nodes (62): onSubmit(), bootstrap(), baseQueryWithReauth(), refreshAuthSession(), resolveAuthSession(), resolveCurrentUserSession(), resolveCurrentUserSessionSafe(), signOutEverywhere() (+54 more)
+Cohesion: 0.04
+Nodes (60): bootstrap(), baseQueryWithReauth(), fetchCurrentUser(), refreshAuthSession(), resolveAuthSession(), resolveCurrentUserSession(), resolveCurrentUserSessionSafe(), signOutEverywhere() (+52 more)
 
 ### Community 1 - "Community 1"
 Cohesion: 0.04
 Nodes (27): apiFetch(), archiveConversation(), createOrGetConversation(), getMessages(), listConversations(), listMessageableUsers(), listNotifications(), markReadHttp() (+19 more)
 
 ### Community 2 - "Community 2"
-Cohesion: 0.11
-Nodes (43): addHiddenTag(), buildCreatorHeroMetrics(), coerceEnumArray(), coerceEnumValue(), ensureRequired(), formatCertificationDate(), formatCompactNumber(), formatDateRange() (+35 more)
+Cohesion: 0.08
+Nodes (46): addHiddenTag(), buildCreatorHeroMetrics(), coerceEnumArray(), coerceEnumValue(), ensureRequired(), formatCertificationDate(), formatCompactNumber(), formatDateRange() (+38 more)
 
 ### Community 3 - "Community 3"
+Cohesion: 0.06
+Nodes (26): serverSignIn(), mergeWorkspaceBrands(), handleSave(), add(), handleSave(), buildPrimaryBrand(), buildWorkspaceExperience(), canFollowPostActor() (+18 more)
+
+### Community 4 - "Community 4"
+Cohesion: 0.06
+Nodes (29): onSubmit(), ApiError, buildProfileQuery(), getUnifiedProfile(), getUnifiedProfileSummary(), onboardAgency(), onboardBrand(), onboardCreator() (+21 more)
+
+### Community 5 - "Community 5"
 Cohesion: 0.15
 Nodes (44): agencyClients(), agencyOnboardingPrompts(), agencyServices(), asBoolean(), asNumber(), asRecordArray(), asString(), asStringArray() (+36 more)
 
-### Community 4 - "Community 4"
+### Community 6 - "Community 6"
 Cohesion: 0.05
 Nodes (15): handleAdd(), handleAdd(), addEntry(), handleAdd(), addEntry(), addItem(), addTag(), characterCount() (+7 more)
-
-### Community 5 - "Community 5"
-Cohesion: 0.08
-Nodes (29): serverSignIn(), handleSave(), ApiError, buildProfileQuery(), fetchCurrentUser(), getUnifiedProfile(), getUnifiedProfileSummary(), onboardAgency() (+21 more)
-
-### Community 6 - "Community 6"
-Cohesion: 0.07
-Nodes (24): onboardAgencyBrand(), parseBudget(), buildAgencyBrandStorageKey(), buildBrandSummary(), createStoredAgencyBrand(), createUniqueHandle(), formatList(), mergeWorkspaceBrands() (+16 more)
 
 ### Community 7 - "Community 7"
 Cohesion: 0.07
@@ -198,24 +198,24 @@ Cohesion: 0.22
 Nodes (24): buildModes(), daysUntil(), formatApplicationWindow(), formatBudget(), formatTargetCountries(), formatUpdatedAt(), fromCampaignRecordToCreatorCampaign(), fromCampaignRecordToWorkspaceCampaign() (+16 more)
 
 ### Community 12 - "Community 12"
-Cohesion: 0.16
-Nodes (21): createBrandCampaign(), createBrandSocialLink(), deleteBrandCampaign(), deleteBrandSocialLink(), getBrandProfile(), getBrandProfileById(), listBrandCampaigns(), listBrandSocialLinks() (+13 more)
+Cohesion: 0.13
+Nodes (18): onboardAgencyBrand(), parseBudget(), closeDialog(), handleContinue(), handleCreateBrand(), hasDuplicateBrandName(), isValidUrl(), resetDialog() (+10 more)
 
 ### Community 13 - "Community 13"
 Cohesion: 0.16
-Nodes (21): createAgencyClient(), createAgencyService(), deleteAgencyClient(), deleteAgencyService(), getAgencyProfile(), getAgencyProfileById(), listAgencyClients(), listAgencyServices() (+13 more)
+Nodes (21): createBrandCampaign(), createBrandSocialLink(), deleteBrandCampaign(), deleteBrandSocialLink(), getBrandProfile(), getBrandProfileById(), listBrandCampaigns(), listBrandSocialLinks() (+13 more)
 
 ### Community 14 - "Community 14"
+Cohesion: 0.16
+Nodes (21): createAgencyClient(), createAgencyService(), deleteAgencyClient(), deleteAgencyService(), getAgencyProfile(), getAgencyProfileById(), listAgencyClients(), listAgencyServices() (+13 more)
+
+### Community 15 - "Community 15"
 Cohesion: 0.21
 Nodes (19): buildAboutColumns(), buildAudienceRows(), buildFallbackProofCases(), buildInitials(), buildPrinciples(), buildRateCard(), buildStatBlocks(), createFallbackCreatorMediaKit() (+11 more)
 
-### Community 15 - "Community 15"
+### Community 16 - "Community 16"
 Cohesion: 0.18
 Nodes (12): buildCampaignStorageKey(), buildWorkspaceCampaignFromForm(), clearWorkspaceCampaignDraft(), readStoredWorkspaceCampaigns(), updateWorkspaceCampaignStatus(), upsertWorkspaceCampaign(), writeStoredWorkspaceCampaigns(), buildCampaignFormDefaults() (+4 more)
-
-### Community 16 - "Community 16"
-Cohesion: 0.15
-Nodes (12): bootstrap(), buildInitialShowcaseDraft(), handleAddWorkSample(), handleShowcaseSave(), removeWorkSample(), saveShowcaseDraft(), slugifyWorkSampleTitle(), addItem() (+4 more)
 
 ### Community 17 - "Community 17"
 Cohesion: 0.19
@@ -230,39 +230,39 @@ Cohesion: 0.22
 Nodes (3): getFullNameError(), getOptionalLengthError(), handleSave()
 
 ### Community 20 - "Community 20"
-Cohesion: 0.31
-Nodes (7): closeDialog(), handleContinue(), handleCreateBrand(), hasDuplicateBrandName(), isValidUrl(), resetDialog(), validateStep()
-
-### Community 21 - "Community 21"
-Cohesion: 0.22
-Nodes (2): createReadonlyCurrentUser(), mapPublicCreatorProfile()
-
-### Community 22 - "Community 22"
 Cohesion: 0.61
 Nodes (7): buildAgencyExperience(), buildBrandExperience(), buildCreatorExperience(), buildPulseExperience(), getIdentityLabel(), getRoleDisplay(), getSupportLabel()
 
-### Community 23 - "Community 23"
+### Community 21 - "Community 21"
 Cohesion: 0.32
 Nodes (3): ActivityMedia(), isPlayableVideoSource(), postPreviewImage()
 
-### Community 24 - "Community 24"
+### Community 22 - "Community 22"
 Cohesion: 0.29
 Nodes (0):
 
-### Community 25 - "Community 25"
+### Community 23 - "Community 23"
 Cohesion: 0.48
 Nodes (5): getApiErrorStatus(), getCampaignFeedErrorMessage(), handleSendInterest(), resolveCampaignViewerState(), showAppliedCampaigns()
 
-### Community 26 - "Community 26"
+### Community 24 - "Community 24"
 Cohesion: 0.4
 Nodes (2): addTag(), readCurrentItems()
 
-### Community 27 - "Community 27"
+### Community 25 - "Community 25"
 Cohesion: 0.33
 Nodes (0):
 
-### Community 28 - "Community 28"
+### Community 26 - "Community 26"
 Cohesion: 0.33
+Nodes (0):
+
+### Community 27 - "Community 27"
+Cohesion: 0.4
+Nodes (0):
+
+### Community 28 - "Community 28"
+Cohesion: 0.4
 Nodes (0):
 
 ### Community 29 - "Community 29"
@@ -282,40 +282,40 @@ Cohesion: 0.4
 Nodes (0):
 
 ### Community 33 - "Community 33"
-Cohesion: 0.4
-Nodes (0):
-
-### Community 34 - "Community 34"
-Cohesion: 0.4
-Nodes (0):
-
-### Community 35 - "Community 35"
 Cohesion: 0.5
 Nodes (3): CampaignSummaryCard(), summarizeDeliverables(), getPremiumFeatureLabels()
 
-### Community 36 - "Community 36"
+### Community 34 - "Community 34"
 Cohesion: 0.5
 Nodes (2): CarouselNext(), useCarousel()
 
-### Community 37 - "Community 37"
+### Community 35 - "Community 35"
 Cohesion: 0.6
 Nodes (3): normalizeNumericValue(), normalizeRecentItem(), normalizeSocialConnection()
 
-### Community 38 - "Community 38"
+### Community 36 - "Community 36"
 Cohesion: 0.5
 Nodes (1): Loading()
 
-### Community 39 - "Community 39"
+### Community 37 - "Community 37"
 Cohesion: 0.67
 Nodes (0):
 
-### Community 40 - "Community 40"
+### Community 38 - "Community 38"
 Cohesion: 1.0
 Nodes (2): ProfileConnectionsRoute(), readSearchParam()
 
-### Community 41 - "Community 41"
+### Community 39 - "Community 39"
 Cohesion: 0.67
 Nodes (1): optionalTrimmedString()
+
+### Community 40 - "Community 40"
+Cohesion: 0.67
+Nodes (0):
+
+### Community 41 - "Community 41"
+Cohesion: 0.67
+Nodes (0):
 
 ### Community 42 - "Community 42"
 Cohesion: 0.67
@@ -334,11 +334,11 @@ Cohesion: 0.67
 Nodes (0):
 
 ### Community 46 - "Community 46"
-Cohesion: 0.67
+Cohesion: 1.0
 Nodes (0):
 
 ### Community 47 - "Community 47"
-Cohesion: 0.67
+Cohesion: 1.0
 Nodes (0):
 
 ### Community 48 - "Community 48"
@@ -598,109 +598,113 @@ Cohesion: 1.0
 Nodes (0):
 
 ## Knowledge Gaps
-- **Thin community `Community 48`** (2 nodes): `RootLayout()`, `layout.tsx`
+- **Thin community `Community 46`** (2 nodes): `RootLayout()`, `layout.tsx`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Community 49`** (2 nodes): `WorkspaceEntryRoute()`, `page.tsx`
+- **Thin community `Community 47`** (2 nodes): `PrivacyPolicyPage()`, `page.tsx`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Community 50`** (2 nodes): `WorkspaceCampaignEditRoute()`, `page.tsx`
+- **Thin community `Community 48`** (2 nodes): `WorkspaceEntryRoute()`, `page.tsx`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Community 51`** (2 nodes): `WorkspaceCampaignCreateRoute()`, `page.tsx`
+- **Thin community `Community 49`** (2 nodes): `WorkspaceCampaignEditRoute()`, `page.tsx`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Community 52`** (2 nodes): `PulseRoute()`, `page.tsx`
+- **Thin community `Community 50`** (2 nodes): `WorkspaceCampaignCreateRoute()`, `page.tsx`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Community 53`** (2 nodes): `ProfileStudioRoute()`, `page.tsx`
+- **Thin community `Community 51`** (2 nodes): `PulseRoute()`, `page.tsx`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Community 54`** (2 nodes): `NotificationsRoute()`, `page.tsx`
+- **Thin community `Community 52`** (2 nodes): `ProfileStudioRoute()`, `page.tsx`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Community 55`** (2 nodes): `AuthLayout()`, `layout.tsx`
+- **Thin community `Community 53`** (2 nodes): `NotificationsRoute()`, `page.tsx`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Community 56`** (2 nodes): `async()`, `comments-section.tsx`
+- **Thin community `Community 54`** (2 nodes): `AuthLayout()`, `layout.tsx`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Community 57`** (2 nodes): `syncById()`, `sync.ts`
+- **Thin community `Community 55`** (2 nodes): `async()`, `comments-section.tsx`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Community 58`** (2 nodes): `ProfileNewGateway()`, `profile-new-gateway.tsx`
+- **Thin community `Community 56`** (2 nodes): `syncById()`, `sync.ts`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Community 59`** (2 nodes): `verified-badge.tsx`, `VerifiedBadge()`
+- **Thin community `Community 57`** (2 nodes): `ProfileNewGateway()`, `profile-new-gateway.tsx`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Community 60`** (2 nodes): `handleConnect()`, `social-verification.tsx`
+- **Thin community `Community 58`** (2 nodes): `verified-badge.tsx`, `VerifiedBadge()`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Community 61`** (2 nodes): `resolveProfileCoverImageUrl()`, `cover-image.ts`
+- **Thin community `Community 59`** (2 nodes): `handleConnect()`, `social-verification.tsx`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Community 62`** (2 nodes): `NotificationBell()`, `notification-bell.tsx`
+- **Thin community `Community 60`** (2 nodes): `resolveProfileCoverImageUrl()`, `cover-image.ts`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Community 63`** (2 nodes): `cn()`, `tabs.tsx`
+- **Thin community `Community 61`** (2 nodes): `NotificationBell()`, `notification-bell.tsx`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Community 64`** (2 nodes): `cn()`, `input-group.tsx`
+- **Thin community `Community 62`** (2 nodes): `cn()`, `tabs.tsx`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Community 65`** (2 nodes): `cn()`, `field.tsx`
+- **Thin community `Community 63`** (2 nodes): `cn()`, `input-group.tsx`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Community 66`** (2 nodes): `Badge()`, `badge.tsx`
+- **Thin community `Community 64`** (2 nodes): `cn()`, `field.tsx`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Community 67`** (2 nodes): `cn()`, `button.tsx`
+- **Thin community `Community 65`** (2 nodes): `Badge()`, `badge.tsx`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Community 68`** (2 nodes): `cn()`, `input.tsx`
+- **Thin community `Community 66`** (2 nodes): `cn()`, `button.tsx`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Community 69`** (2 nodes): `utils.ts`, `cn()`
+- **Thin community `Community 67`** (2 nodes): `cn()`, `input.tsx`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Community 70`** (2 nodes): `StoreProvider()`, `StoreProvider.tsx`
+- **Thin community `Community 68`** (2 nodes): `utils.ts`, `cn()`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Community 71`** (2 nodes): `unwrapEnvelope()`, `postsApi.ts`
+- **Thin community `Community 69`** (2 nodes): `StoreProvider()`, `StoreProvider.tsx`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Community 72`** (2 nodes): `walkAndPatch()`, `commentsApi.ts`
+- **Thin community `Community 70`** (2 nodes): `unwrapEnvelope()`, `postsApi.ts`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Community 73`** (2 nodes): `unwrapEnvelope()`, `inboxApi.ts`
+- **Thin community `Community 71`** (2 nodes): `walkAndPatch()`, `commentsApi.ts`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Community 74`** (1 nodes): `postcss.config.mjs`
+- **Thin community `Community 72`** (2 nodes): `unwrapEnvelope()`, `inboxApi.ts`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Community 75`** (1 nodes): `next-env.d.ts`
+- **Thin community `Community 73`** (1 nodes): `postcss.config.mjs`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Community 76`** (1 nodes): `eslint.config.mjs`
+- **Thin community `Community 74`** (1 nodes): `next-env.d.ts`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Community 77`** (1 nodes): `next.config.ts`
+- **Thin community `Community 75`** (1 nodes): `eslint.config.mjs`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Community 78`** (1 nodes): `page.tsx`
+- **Thin community `Community 76`** (1 nodes): `next.config.ts`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Community 79`** (1 nodes): `data.ts`
+- **Thin community `Community 77`** (1 nodes): `page.tsx`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Community 80`** (1 nodes): `types.ts`
+- **Thin community `Community 78`** (1 nodes): `data.ts`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Community 81`** (1 nodes): `constants.ts`
+- **Thin community `Community 79`** (1 nodes): `types.ts`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Community 82`** (1 nodes): `auth-role-experience-panel.tsx`
+- **Thin community `Community 80`** (1 nodes): `constants.ts`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Community 83`** (1 nodes): `auth-shell.tsx`
+- **Thin community `Community 81`** (1 nodes): `auth-role-experience-panel.tsx`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Community 84`** (1 nodes): `onboarding-shell.tsx`
+- **Thin community `Community 82`** (1 nodes): `auth-shell.tsx`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Community 85`** (1 nodes): `onboarding-gateway.tsx`
+- **Thin community `Community 83`** (1 nodes): `onboarding-shell.tsx`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Community 86`** (1 nodes): `types.ts`
+- **Thin community `Community 84`** (1 nodes): `onboarding-gateway.tsx`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Community 87`** (1 nodes): `index.ts`
+- **Thin community `Community 85`** (1 nodes): `types.ts`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Community 88`** (1 nodes): `campaign-form-schema.ts`
+- **Thin community `Community 86`** (1 nodes): `index.ts`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Community 89`** (1 nodes): `brand-types.ts`
+- **Thin community `Community 87`** (1 nodes): `campaign-form-schema.ts`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Community 90`** (1 nodes): `types.ts`
+- **Thin community `Community 88`** (1 nodes): `brand-types.ts`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Community 91`** (1 nodes): `agency-types.ts`
+- **Thin community `Community 89`** (1 nodes): `types.ts`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Community 92`** (1 nodes): `audience-intelligence.tsx`
+- **Thin community `Community 90`** (1 nodes): `agency-types.ts`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Community 93`** (1 nodes): `tier-badge.tsx`
+- **Thin community `Community 91`** (1 nodes): `audience-intelligence.tsx`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Community 94`** (1 nodes): `top-chrome.tsx`
+- **Thin community `Community 92`** (1 nodes): `tier-badge.tsx`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Community 95`** (1 nodes): `index.ts`
+- **Thin community `Community 93`** (1 nodes): `top-chrome.tsx`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Community 96`** (1 nodes): `types.ts`
+- **Thin community `Community 94`** (1 nodes): `index.ts`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Community 97`** (1 nodes): `mode-toggle.tsx`
+- **Thin community `Community 95`** (1 nodes): `types.ts`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Community 98`** (1 nodes): `slider.tsx`
+- **Thin community `Community 96`** (1 nodes): `mode-toggle.tsx`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Community 99`** (1 nodes): `progress.tsx`
+- **Thin community `Community 97`** (1 nodes): `slider.tsx`
+  Too small to be a meaningful cluster - may be noise or needs more connections extracted.
+- **Thin community `Community 98`** (1 nodes): `progress.tsx`
+  Too small to be a meaningful cluster - may be noise or needs more connections extracted.
+- **Thin community `Community 99`** (1 nodes): `sheet.tsx`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
 - **Thin community `Community 100`** (1 nodes): `sonner.tsx`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
@@ -730,12 +734,12 @@ Nodes (0):
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `Boolean()` connect `Community 5` to `Community 1`, `Community 3`, `Community 7`, `Community 8`, `Community 10`, `Community 11`, `Community 15`, `Community 19`, `Community 23`?**
-  _High betweenness centrality (0.185) - this node is a cross-community bridge._
-- **Why does `formatEnumLabel()` connect `Community 10` to `Community 2`, `Community 3`, `Community 5`, `Community 6`, `Community 14`?**
-  _High betweenness centrality (0.131) - this node is a cross-community bridge._
-- **Why does `resolveCurrentUserSession()` connect `Community 0` to `Community 1`, `Community 5`, `Community 6`, `Community 14`, `Community 16`?**
-  _High betweenness centrality (0.115) - this node is a cross-community bridge._
+- **Why does `Boolean()` connect `Community 3` to `Community 1`, `Community 5`, `Community 7`, `Community 8`, `Community 10`, `Community 11`, `Community 16`, `Community 19`, `Community 21`?**
+  _High betweenness centrality (0.184) - this node is a cross-community bridge._
+- **Why does `formatEnumLabel()` connect `Community 10` to `Community 2`, `Community 3`, `Community 5`, `Community 12`, `Community 15`?**
+  _High betweenness centrality (0.130) - this node is a cross-community bridge._
+- **Why does `resolveCurrentUserSession()` connect `Community 0` to `Community 1`, `Community 3`, `Community 4`, `Community 15`?**
+  _High betweenness centrality (0.114) - this node is a cross-community bridge._
 - **Are the 2 inferred relationships involving `buildCreatorView()` (e.g. with `formatEnumLabel()` and `Boolean()`) actually correct?**
   _`buildCreatorView()` has 2 INFERRED edges - model-reasoned connections that need verification._
 - **Are the 2 inferred relationships involving `normalizeServerPost()` (e.g. with `handleRepostPost()` and `handleCreatePost()`) actually correct?**
