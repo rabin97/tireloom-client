@@ -9,9 +9,15 @@ import { CreatorProfileGateway } from "./creator-profile-gateway";
 type ProfileNewGatewayProps = {
   session: AuthSession;
   user: CurrentUser;
+  username?: string;
+  viewOnly?: boolean;
 };
 
-export function ProfileNewGateway({ session, user }: ProfileNewGatewayProps) {
+export function ProfileNewGateway({ session, user, username, viewOnly = false }: ProfileNewGatewayProps) {
+  if (viewOnly) {
+    return <CreatorProfileGateway session={session} user={user} username={username} viewOnly />;
+  }
+
   if (user.systemRole === "BRAND") {
     return <BrandProfileGateway session={session} />;
   }
@@ -20,5 +26,5 @@ export function ProfileNewGateway({ session, user }: ProfileNewGatewayProps) {
     return <AgencyProfileGateway session={session} />;
   }
 
-  return <CreatorProfileGateway session={session} user={user} />;
+  return <CreatorProfileGateway session={session} user={user} username={username} viewOnly={viewOnly} />;
 }

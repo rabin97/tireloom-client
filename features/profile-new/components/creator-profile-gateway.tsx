@@ -1,14 +1,11 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 
-import {
-  ApiError,
-  fetchCurrentUser,
-  updateCurrentUser,
-} from "@/features/auth/api";
+import { ApiError, fetchCurrentUser, updateCurrentUser } from "@/features/auth/api";
 import type { AuthSession, CurrentUser } from "@/features/auth/types";
 import { creatorProfileApi } from "@/features/profile-new/api";
+import { buildInboxRecipientHref } from "@/features/profile/profile-routing";
 import {
   mapCreatorProfileToProfileNewData,
   toCreatorCareerPayload,
@@ -39,11 +36,19 @@ import { PortfolioGallery } from "./portfolio-gallery";
 type GatewayState =
   | { status: "loading" }
   | { status: "error"; message: string }
-  | { status: "ready"; data: ProfileNewData; errorMessage: string | null; isSaving: boolean };
+  | {
+      status: "ready";
+      data: ProfileNewData;
+      profileUser: CurrentUser;
+      errorMessage: string | null;
+      isSaving: boolean;
+    };
 
 type CreatorProfileGatewayProps = {
   session: AuthSession;
   user: CurrentUser;
+  username?: string;
+  viewOnly?: boolean;
 };
 
 function getErrorMessage(error: unknown) {
@@ -67,26 +72,71 @@ function splitFullName(value: string) {
   };
 }
 
-export function CreatorProfileGateway({
-  session,
-  user,
-}: CreatorProfileGatewayProps) {
+function createReadonlyCurrentUser(
+  publicUser: Awaited<ReturnType<typeof creatorProfileApi.getPublicCreatorProfile>>,
+): CurrentUser {
+  return {
+    id: publicUser.id,
+    email: "",
+    username: publicUser.username,
+    firstName: publicUser.firstName,
+    lastName: publicUser.lastName,
+    avatarUrl: publicUser.avatarUrl,
+    systemRole: "CREATOR",
+    creatorProfile: null,
+    brandProfile: null,
+    agencyProfile: null,
+    ownedWorkspaces: [],
+  };
+}
+
+export function CreatorProfileGateway({ session, user, username, viewOnly = false }: CreatorProfileGatewayProps) {
   const [state, setState] = useState<GatewayState>({ status: "loading" });
+
+  const loadProfile = useCallback(async () => {
+    if (viewOnly && username) {
+      const publicUser = await creatorProfileApi.getPublicCreatorProfile(username);
+
+      if (publicUser.systemRole !== "CREATOR" || !publicUser.creatorProfile) {
+        throw new Error("This creator profile is not available publicly yet.");
+      }
+
+      const profileUser = createReadonlyCurrentUser(publicUser);
+      const profile = {
+        ...publicUser.creatorProfile,
+        avatarUrl: publicUser.avatarUrl,
+      };
+
+      return {
+        data: mapCreatorProfileToProfileNewData(profile, profileUser),
+        profileUser,
+      };
+    }
+
+    const [profile, freshUser] = await Promise.all([
+      creatorProfileApi.getCreatorProfile(session.accessToken),
+      fetchCurrentUser(session.accessToken),
+    ]);
+    const profileUser = freshUser.username ? freshUser : user;
+
+    return {
+      data: mapCreatorProfileToProfileNewData(profile, profileUser),
+      profileUser,
+    };
+  }, [session.accessToken, user, username, viewOnly]);
 
   useEffect(() => {
     let active = true;
 
     async function bootstrap() {
       try {
-        const [profile, freshUser] = await Promise.all([
-          creatorProfileApi.getCreatorProfile(session.accessToken),
-          fetchCurrentUser(session.accessToken),
-        ]);
+        const { data, profileUser } = await loadProfile();
 
         if (active) {
           setState({
             status: "ready",
-            data: mapCreatorProfileToProfileNewData(profile, freshUser),
+            data,
+            profileUser,
             errorMessage: null,
             isSaving: false,
           });
@@ -103,34 +153,26 @@ export function CreatorProfileGateway({
     return () => {
       active = false;
     };
-  }, [session.accessToken]);
+  }, [loadProfile]);
 
   async function reloadProfile() {
-    const [profile, freshUser] = await Promise.all([
-      creatorProfileApi.getCreatorProfile(session.accessToken),
-      fetchCurrentUser(session.accessToken),
-    ]);
-
-    return mapCreatorProfileToProfileNewData(profile, freshUser);
+    return loadProfile();
   }
 
   async function commit(change: () => Promise<void>) {
-    if (state.status !== "ready" || state.isSaving) {
+    if (viewOnly || state.status !== "ready" || state.isSaving) {
       return;
     }
 
-    setState((current) =>
-      current.status === "ready"
-        ? { ...current, isSaving: true, errorMessage: null }
-        : current,
-    );
+    setState((current) => (current.status === "ready" ? { ...current, isSaving: true, errorMessage: null } : current));
 
     try {
       await change();
-      const data = await reloadProfile();
+      const { data, profileUser } = await reloadProfile();
       setState({
         status: "ready",
         data,
+        profileUser,
         errorMessage: null,
         isSaving: false,
       });
@@ -155,27 +197,15 @@ export function CreatorProfileGateway({
     const previousFullName = state.data.hero.fullName;
 
     void commit(async () => {
-      if (
-        normalizeFullName(nextHero.fullName) !==
-        normalizeFullName(previousFullName)
-      ) {
-        await updateCurrentUser(
-          session.accessToken,
-          splitFullName(nextHero.fullName),
-        );
+      if (normalizeFullName(nextHero.fullName) !== normalizeFullName(previousFullName)) {
+        await updateCurrentUser(session.accessToken, splitFullName(nextHero.fullName));
       }
 
-      await creatorProfileApi.updateCreatorHero(
-        session.accessToken,
-        toCreatorHeroPayload(nextHero),
-      );
+      await creatorProfileApi.updateCreatorHero(session.accessToken, toCreatorHeroPayload(nextHero));
     });
   }
 
-  function handleHeroImageUpload(
-    field: "coverUrl" | "avatarUrl",
-    file: File,
-  ) {
+  function handleHeroImageUpload(field: "coverUrl" | "avatarUrl", file: File) {
     if (state.status !== "ready") {
       return Promise.resolve();
     }
@@ -183,10 +213,7 @@ export function CreatorProfileGateway({
     const nextHero = { ...state.data.hero };
 
     return commit(async () => {
-      const imageUrl = await creatorProfileApi.uploadCreatorProfileImage(
-        session.accessToken,
-        file,
-      );
+      const imageUrl = await creatorProfileApi.uploadCreatorProfileImage(session.accessToken, file);
 
       await creatorProfileApi.updateCreatorHero(
         session.accessToken,
@@ -197,10 +224,7 @@ export function CreatorProfileGateway({
 
   function handleContextSave(nextContext: ProfileNewData["context"]) {
     void commit(async () => {
-      await creatorProfileApi.updateCreatorContext(
-        session.accessToken,
-        toCreatorContextPayload(nextContext),
-      );
+      await creatorProfileApi.updateCreatorContext(session.accessToken, toCreatorContextPayload(nextContext));
     });
   }
 
@@ -215,10 +239,7 @@ export function CreatorProfileGateway({
         previous: previousItems,
         next: nextItems,
         create: async (item, index) => {
-          await creatorProfileApi.createWorkHighlight(
-            session.accessToken,
-            toWorkHighlightPayload(item, index),
-          );
+          await creatorProfileApi.createWorkHighlight(session.accessToken, toWorkHighlightPayload(item, index));
         },
         update: async (previousItem, item, index) => {
           await creatorProfileApi.updateWorkHighlight(
@@ -247,15 +268,10 @@ export function CreatorProfileGateway({
         previous: previousItems,
         next: nextItems,
         create: async (item) => {
-          await creatorProfileApi.createPortfolioItem(
-            session.accessToken,
-            toCreatorPortfolioPayload(item),
-          );
+          await creatorProfileApi.createPortfolioItem(session.accessToken, toCreatorPortfolioPayload(item));
         },
         update: async (previousItem, item) => {
-          const existing = profile.portfolioItems.find(
-            (portfolioItem) => portfolioItem.id === previousItem.id,
-          );
+          const existing = profile.portfolioItems.find((portfolioItem) => portfolioItem.id === previousItem.id);
 
           await creatorProfileApi.updatePortfolioItem(
             session.accessToken,
@@ -281,17 +297,10 @@ export function CreatorProfileGateway({
         previous: previousEntries,
         next: nextEntries,
         create: async (item) => {
-          await creatorProfileApi.createCareerEntry(
-            session.accessToken,
-            toCreatorCareerPayload(item),
-          );
+          await creatorProfileApi.createCareerEntry(session.accessToken, toCreatorCareerPayload(item));
         },
         update: async (previousItem, item) => {
-          await creatorProfileApi.updateCareerEntry(
-            session.accessToken,
-            previousItem.id,
-            toCreatorCareerPayload(item),
-          );
+          await creatorProfileApi.updateCareerEntry(session.accessToken, previousItem.id, toCreatorCareerPayload(item));
         },
         remove: async (item) => {
           await creatorProfileApi.deleteCareerEntry(session.accessToken, item.id);
@@ -305,26 +314,17 @@ export function CreatorProfileGateway({
       return;
     }
 
-    const previousEducation = state.data.credentials.filter(
-      (item) => item.type === "education",
-    );
+    const previousEducation = state.data.credentials.filter((item) => item.type === "education");
     const nextEducation = nextEntries.filter((item) => item.type === "education");
-    const previousCertification = state.data.credentials.filter(
-      (item) => item.type === "certification",
-    );
-    const nextCertification = nextEntries.filter(
-      (item) => item.type === "certification",
-    );
+    const previousCertification = state.data.credentials.filter((item) => item.type === "certification");
+    const nextCertification = nextEntries.filter((item) => item.type === "certification");
 
     void commit(async () => {
       await syncById({
         previous: previousEducation,
         next: nextEducation,
         create: async (item) => {
-          await creatorProfileApi.createEducationEntry(
-            session.accessToken,
-            toCreatorEducationPayload(item),
-          );
+          await creatorProfileApi.createEducationEntry(session.accessToken, toCreatorEducationPayload(item));
         },
         update: async (previousItem, item) => {
           await creatorProfileApi.updateEducationEntry(
@@ -342,10 +342,7 @@ export function CreatorProfileGateway({
         previous: previousCertification,
         next: nextCertification,
         create: async (item) => {
-          await creatorProfileApi.createCertification(
-            session.accessToken,
-            toCreatorCertificationPayload(item),
-          );
+          await creatorProfileApi.createCertification(session.accessToken, toCreatorCertificationPayload(item));
         },
         update: async (previousItem, item) => {
           await creatorProfileApi.updateCertification(
@@ -375,17 +372,16 @@ export function CreatorProfileGateway({
       <div className="app-shell flex min-h-screen items-center justify-center px-4">
         <div className="app-shell-overlay" />
         <div className="relative max-w-md rounded-[2rem] border border-rose-200 bg-white/95 p-6 text-center shadow-xl">
-          <h1 className="font-heading text-2xl font-semibold text-slate-900">
-            Creator profile unavailable
-          </h1>
+          <h1 className="font-heading text-2xl font-semibold text-slate-900">Creator profile unavailable</h1>
           <p className="mt-2 text-sm text-slate-600">{state.message}</p>
         </div>
       </div>
     );
   }
 
-  const { data, errorMessage, isSaving } = state;
-  const isOwner = true;
+  const { data, errorMessage, isSaving, profileUser } = state;
+  const isOwner = !viewOnly;
+  const messageHref = isOwner ? undefined : buildInboxRecipientHref(profileUser.username, profileUser.id);
 
   return (
     <div className="app-shell min-h-screen pb-20 text-slate-900">
@@ -408,33 +404,19 @@ export function CreatorProfileGateway({
             <HeroIdentityCanvas
               data={data.hero}
               isOwner={isOwner}
+              messageHref={messageHref}
               onSave={handleHeroSave}
               onImageUpload={handleHeroImageUpload}
             />
             <ActivitySection
-              username={user.username}
+              username={profileUser.username}
               displayName={data.hero.fullName}
+              showPostAction={isOwner}
             />
-            <FeaturedProofRack
-              items={data.proofItems}
-              isOwner={isOwner}
-              onSave={handleProofSave}
-            />
-            <PortfolioGallery
-              items={data.portfolioItems}
-              isOwner={isOwner}
-              onSave={handlePortfolioSave}
-            />
-            <CareerArc
-              entries={data.careerEntries}
-              isOwner={isOwner}
-              onSave={handleCareerSave}
-            />
-            <EducationCertifications
-              entries={data.credentials}
-              isOwner={isOwner}
-              onSave={handleCredentialsSave}
-            />
+            <FeaturedProofRack items={data.proofItems} isOwner={isOwner} onSave={handleProofSave} />
+            <PortfolioGallery items={data.portfolioItems} isOwner={isOwner} onSave={handlePortfolioSave} />
+            <CareerArc entries={data.careerEntries} isOwner={isOwner} onSave={handleCareerSave} />
+            <EducationCertifications entries={data.credentials} isOwner={isOwner} onSave={handleCredentialsSave} />
           </div>
 
           <div className="flex flex-col gap-6 lg:col-span-4">
@@ -442,7 +424,7 @@ export function CreatorProfileGateway({
               <ContextRail
                 data={data.context}
                 isOwner={isOwner}
-                username={user.username}
+                username={profileUser.username}
                 onSave={handleContextSave}
               />
             </div>

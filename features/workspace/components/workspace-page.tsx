@@ -2,13 +2,7 @@
 
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import {
-  startTransition,
-  useEffect,
-  useMemo,
-  useState,
-  type ReactNode,
-} from "react";
+import { startTransition, useEffect, useMemo, useState, type ReactNode } from "react";
 import {
   Building2,
   CheckCircle2,
@@ -36,20 +30,14 @@ import {
 } from "@/components/ui/dialog";
 import { resolveCurrentUserSession } from "@/features/auth/client-session";
 import type { AuthSession, CurrentUser } from "@/features/auth/types";
-import {
-  getOwnedWorkspace,
-  getProductHomeHref,
-  getWorkspaceContext,
-  slugify,
-} from "@/features/auth/utils";
+import { getOwnedWorkspace, getProductHomeHref, getWorkspaceContext, slugify } from "@/features/auth/utils";
 
 // Workspace roles that may create, edit, and publish campaigns
 const CAMPAIGN_WRITE_ROLES = ["OWNER", "ADMIN", "MANAGER"] as const;
 
 function resolveWorkspaceRole(user: CurrentUser): string {
   if (user.ownedWorkspaces && user.ownedWorkspaces.length > 0) return "OWNER";
-  if (user.systemRole === "BRAND" || user.systemRole === "AGENCY")
-    return "OWNER";
+  if (user.systemRole === "BRAND" || user.systemRole === "AGENCY") return "OWNER";
   return "MEMBER";
 }
 import {
@@ -66,11 +54,7 @@ import {
   type StoredAgencyBrand,
 } from "@/features/workspace/agency-brand-store";
 import { onboardAgencyBrand } from "@/features/workspace/agency-brand-api";
-import {
-  buildWorkspaceExperience,
-  type WorkspaceBrand,
-  type WorkspaceCampaignRecord,
-} from "@/features/workspace/data";
+import { buildWorkspaceExperience, type WorkspaceBrand, type WorkspaceCampaignRecord } from "@/features/workspace/data";
 import { AgencyBrandOnboardingDialog } from "@/features/workspace/components/agency-brand-onboarding-dialog";
 import { fromCampaignRecordToWorkspaceCampaign } from "@/features/workspace/campaign-api-mappers";
 import {
@@ -125,12 +109,9 @@ const toneText = {
 
 const toneBadge = {
   cyan: "border-cyan-300/25 bg-cyan-300/12 text-cyan-700 dark:text-cyan-100",
-  amber:
-    "border-amber-300/30 bg-amber-300/14 text-amber-700 dark:text-amber-100",
-  emerald:
-    "border-emerald-300/25 bg-emerald-300/12 text-emerald-700 dark:text-emerald-100",
-  violet:
-    "border-violet-300/25 bg-violet-300/12 text-violet-700 dark:text-violet-100",
+  amber: "border-amber-300/30 bg-amber-300/14 text-amber-700 dark:text-amber-100",
+  emerald: "border-emerald-300/25 bg-emerald-300/12 text-emerald-700 dark:text-emerald-100",
+  violet: "border-violet-300/25 bg-violet-300/12 text-violet-700 dark:text-violet-100",
   rose: "border-rose-300/25 bg-rose-300/12 text-rose-700 dark:text-rose-100",
 };
 
@@ -182,19 +163,13 @@ function getDeliverablesSummary(campaign: WorkspaceCampaignRecord) {
   const items: string[] = [];
 
   if (campaign.deliverables.reels) {
-    items.push(
-      `${campaign.deliverables.reels} reel${campaign.deliverables.reels > 1 ? "s" : ""}`,
-    );
+    items.push(`${campaign.deliverables.reels} reel${campaign.deliverables.reels > 1 ? "s" : ""}`);
   }
   if (campaign.deliverables.stories) {
-    items.push(
-      `${campaign.deliverables.stories} stor${campaign.deliverables.stories > 1 ? "ies" : "y"}`,
-    );
+    items.push(`${campaign.deliverables.stories} stor${campaign.deliverables.stories > 1 ? "ies" : "y"}`);
   }
   if (campaign.deliverables.posts) {
-    items.push(
-      `${campaign.deliverables.posts} post${campaign.deliverables.posts > 1 ? "s" : ""}`,
-    );
+    items.push(`${campaign.deliverables.posts} post${campaign.deliverables.posts > 1 ? "s" : ""}`);
   }
   if (campaign.deliverables.youtubeReviewSeconds) {
     items.push(`${campaign.deliverables.youtubeReviewSeconds}s YouTube`);
@@ -242,9 +217,7 @@ function WorkspaceAccessState({
             <h1 className="font-heading max-w-3xl text-5xl font-semibold tracking-[-0.055em] text-slate-950 dark:text-white sm:text-6xl">
               {title}
             </h1>
-            <p className="max-w-2xl text-lg leading-8 text-slate-600 dark:text-slate-300">
-              {description}
-            </p>
+            <p className="max-w-2xl text-lg leading-8 text-slate-600 dark:text-slate-300">{description}</p>
           </div>
           <div className="flex flex-wrap gap-3">{actions}</div>
         </div>
@@ -253,13 +226,7 @@ function WorkspaceAccessState({
   );
 }
 
-function WorkspaceCampaignCard({
-  campaign,
-  onClick,
-}: {
-  campaign: WorkspaceCampaignRecord;
-  onClick: () => void;
-}) {
+function WorkspaceCampaignCard({ campaign, onClick }: { campaign: WorkspaceCampaignRecord; onClick: () => void }) {
   return (
     <button
       onClick={onClick}
@@ -267,9 +234,7 @@ function WorkspaceCampaignCard({
     >
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-2">
-          <div
-            className={cn("size-2.5 rounded-full", toneColors[campaign.tone])}
-          />
+          <div className={cn("size-2.5 rounded-full", toneColors[campaign.tone])} />
           {statusBadge(campaign.status)}
           <span className="rounded-full border border-slate-200/70 bg-white/80 px-2.5 py-0.5 text-[0.65rem] font-semibold uppercase tracking-[0.16em] text-slate-600 dark:border-white/10 dark:bg-white/[0.06] dark:text-slate-300">
             {campaign.campaignType}
@@ -283,64 +248,38 @@ function WorkspaceCampaignCard({
             {campaign.visibility}
           </span>
         </div>
-        <span className="text-xs font-medium text-slate-500 dark:text-slate-400">
-          {campaign.updatedAt}
-        </span>
+        <span className="text-xs font-medium text-slate-500 dark:text-slate-400">{campaign.updatedAt}</span>
       </div>
 
       <div className="mt-4">
         <h3 className="font-heading text-2xl font-semibold tracking-[-0.03em] text-slate-950 dark:text-white">
           {campaign.campaignName}
         </h3>
-        <p className="mt-2 text-sm leading-6 text-slate-600 dark:text-slate-300">
-          {campaign.campaignNote}
-        </p>
+        <p className="mt-2 text-sm leading-6 text-slate-600 dark:text-slate-300">{campaign.campaignNote}</p>
       </div>
 
-      <div
-        className={cn(
-          "mt-5 rounded-[1.35rem] border border-transparent p-4",
-          toneBgSubtle[campaign.tone],
-        )}
-      >
+      <div className={cn("mt-5 rounded-[1.35rem] border border-transparent p-4", toneBgSubtle[campaign.tone])}>
         <div className="grid gap-3 sm:grid-cols-2">
           <div>
-            <p className="text-[0.68rem] font-semibold uppercase tracking-[0.16em] text-slate-500">
-              Deliverables
-            </p>
+            <p className="text-[0.68rem] font-semibold uppercase tracking-[0.16em] text-slate-500">Deliverables</p>
             <p className="mt-1 text-sm font-medium text-slate-900 dark:text-white">
               {getDeliverablesSummary(campaign)}
             </p>
           </div>
           <div>
-            <p className="text-[0.68rem] font-semibold uppercase tracking-[0.16em] text-slate-500">
-              Match score
-            </p>
-            <p
-              className={cn(
-                "mt-1 text-sm font-semibold",
-                toneText[campaign.tone],
-              )}
-            >
-              {campaign.matchScore}/100 fit
-            </p>
+            <p className="text-[0.68rem] font-semibold uppercase tracking-[0.16em] text-slate-500">Match score</p>
+            <p className={cn("mt-1 text-sm font-semibold", toneText[campaign.tone])}>{campaign.matchScore}/100 fit</p>
           </div>
           <div>
-            <p className="text-[0.68rem] font-semibold uppercase tracking-[0.16em] text-slate-500">
-              Creator targeting
-            </p>
+            <p className="text-[0.68rem] font-semibold uppercase tracking-[0.16em] text-slate-500">Creator targeting</p>
             <p className="mt-1 text-sm font-medium text-slate-900 dark:text-white">
               {campaign.influencerCount} creator
               {campaign.influencerCount === 1 ? "" : "s"}
-              {campaign.minFollowers
-                ? ` • ${campaign.minFollowers.toLocaleString()}+ followers`
-                : ""}
+              {campaign.minFollowers ? ` • ${campaign.minFollowers.toLocaleString()}+ followers` : ""}
             </p>
           </div>
           <div>
-            <p className="text-[0.68rem] font-semibold uppercase tracking-[0.16em] text-slate-500">
-              Budget
-            </p>
+            <p className="text-[0.68rem] font-semibold uppercase tracking-[0.16em] text-slate-500">Budget</p>
             <p className="mt-1 text-sm font-medium text-slate-900 dark:text-white">
               {campaign.campaignBudget || "Budget on request"}
             </p>
@@ -373,9 +312,7 @@ function WorkspaceCampaignCard({
             <CircleDollarSign className="size-3.5" />
             Timeline
           </div>
-          <p className="mt-2 text-sm text-slate-900 dark:text-white">
-            {campaign.applicationWindow}
-          </p>
+          <p className="mt-2 text-sm text-slate-900 dark:text-white">{campaign.applicationWindow}</p>
         </div>
       </div>
 
@@ -480,12 +417,8 @@ function CampaignBoard({
         ) : (
           <div className="rounded-[1.6rem] border border-slate-200/70 bg-white/84 py-16 text-center shadow-sm backdrop-blur-xl dark:border-white/10 dark:bg-white/[0.04]">
             <FileText className="mx-auto size-8 text-slate-400/50" />
-            <p className="mt-4 text-sm font-medium text-slate-900 dark:text-white">
-              {emptyLabel}
-            </p>
-            <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
-              {emptyDescription}
-            </p>
+            <p className="mt-4 text-sm font-medium text-slate-900 dark:text-white">{emptyLabel}</p>
+            <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">{emptyDescription}</p>
           </div>
         )}
       </div>
@@ -497,8 +430,7 @@ function formatCompactNumber(value?: number | string | null) {
   if (value === undefined || value === null) return "Not synced";
   const numeric = Number(value);
   if (!Number.isFinite(numeric) || numeric <= 0) return "Not synced";
-  if (numeric >= 1_000_000)
-    return `${(numeric / 1_000_000).toFixed(1).replace(".0", "")}M`;
+  if (numeric >= 1_000_000) return `${(numeric / 1_000_000).toFixed(1).replace(".0", "")}M`;
   if (numeric >= 1_000) return `${Math.round(numeric / 1_000)}k`;
   return numeric.toLocaleString();
 }
@@ -515,9 +447,7 @@ function getApplicationCreatorName(application: CampaignApplicationRecord) {
   return `${firstName} ${lastName}`.trim() || `@${username}`;
 }
 
-function getApplicationStatusClasses(
-  status: CampaignApplicationRecord["status"],
-) {
+function getApplicationStatusClasses(status: CampaignApplicationRecord["status"]) {
   if (status === "ACCEPTED") {
     return "border-emerald-300/25 bg-emerald-300/10 text-emerald-700 dark:text-emerald-100";
   }
@@ -535,39 +465,29 @@ function ApplicationCard({
   isReviewing,
 }: {
   application: CampaignApplicationRecord;
-  onReview: (
-    application: CampaignApplicationRecord,
-    action: "accept" | "decline",
-  ) => void;
+  onReview: (application: CampaignApplicationRecord, action: "accept" | "decline") => void;
   isReviewing: boolean;
 }) {
   const creator = application.creatorProfile;
   const user = creator.user;
   const displayName = getApplicationCreatorName(application);
-  const location = [creator.city, creator.country || user.country]
-    .filter(Boolean)
-    .join(", ");
+  const location = [creator.city, creator.country || user.country].filter(Boolean).join(", ");
   const primarySocial = creator.socialProfiles[0];
-  const canReview =
-    application.status === "PENDING" || application.status === "SHORTLISTED";
+  const canReview = application.status === "PENDING" || application.status === "SHORTLISTED";
 
   return (
     <article className="rounded-[1.15rem] border border-slate-200/70 bg-white/84 p-3 shadow-sm dark:border-white/10 dark:bg-white/[0.04]">
       <Link
-        href={`/p/${user.username}`}
+        href={`/profile-new/${user.username}`}
         className="block rounded-xl p-1 transition hover:bg-slate-50 dark:hover:bg-white/[0.05]"
       >
         <div className="flex gap-3">
           <Avatar className="size-11 border border-slate-200/70 bg-white text-slate-950 dark:border-white/10 dark:bg-white/[0.08] dark:text-white">
-            <AvatarFallback className="text-sm font-semibold">
-              {getInitials(displayName)}
-            </AvatarFallback>
+            <AvatarFallback className="text-sm font-semibold">{getInitials(displayName)}</AvatarFallback>
           </Avatar>
           <div className="min-w-0 flex-1">
             <div className="flex flex-wrap items-center gap-2">
-              <h4 className="truncate text-sm font-semibold text-slate-950 dark:text-white">
-                {displayName}
-              </h4>
+              <h4 className="truncate text-sm font-semibold text-slate-950 dark:text-white">{displayName}</h4>
               <span
                 className={cn(
                   "rounded-full border px-2 py-0.5 text-[0.62rem] font-semibold uppercase tracking-[0.14em]",
@@ -578,14 +498,10 @@ function ApplicationCard({
               </span>
             </div>
             <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
-              @{user.username} • sent{" "}
-              {formatApplicationDate(application.createdAt)}
+              @{user.username} • sent {formatApplicationDate(application.createdAt)}
             </p>
             <p className="mt-2 line-clamp-2 text-sm leading-5 text-slate-600 dark:text-slate-300">
-              {creator.headline ||
-                creator.tagline ||
-                creator.bio ||
-                "Creator profile is ready for review."}
+              {creator.headline || creator.tagline || creator.bio || "Creator profile is ready for review."}
             </p>
           </div>
         </div>
@@ -598,9 +514,7 @@ function ApplicationCard({
             {formatCompactNumber(creator.totalFollowers)} followers
           </span>
           <span className="rounded-lg bg-slate-100 px-2.5 py-2 text-slate-700 dark:bg-white/[0.07] dark:text-slate-200">
-            {primarySocial?.platform?.toLowerCase() ??
-              creator.primaryPlatform?.toLowerCase() ??
-              "platform"}
+            {primarySocial?.platform?.toLowerCase() ?? creator.primaryPlatform?.toLowerCase() ?? "platform"}
           </span>
           <span className="rounded-lg bg-slate-100 px-2.5 py-2 text-slate-700 dark:bg-white/[0.07] dark:text-slate-200">
             {location || "Location open"}
@@ -656,16 +570,12 @@ function CampaignDetailPanel({
     action: "accept" | "decline";
   } | null>(null);
   const [reviewError, setReviewError] = useState<string | null>(null);
-  const { data: applications = [], isLoading: isApplicationsLoading } =
-    useListCampaignApplicationsQuery(campaignId, {
-      skip: !campaignId || !canWrite,
-    });
-  const [acceptApplication, { isLoading: isAcceptingApplication }] =
-    useAcceptCampaignApplicationMutation();
-  const [rejectApplication, { isLoading: isRejectingApplication }] =
-    useRejectCampaignApplicationMutation();
-  const isReviewingApplication =
-    isAcceptingApplication || isRejectingApplication;
+  const { data: applications = [], isLoading: isApplicationsLoading } = useListCampaignApplicationsQuery(campaignId, {
+    skip: !campaignId || !canWrite,
+  });
+  const [acceptApplication, { isLoading: isAcceptingApplication }] = useAcceptCampaignApplicationMutation();
+  const [rejectApplication, { isLoading: isRejectingApplication }] = useRejectCampaignApplicationMutation();
+  const isReviewingApplication = isAcceptingApplication || isRejectingApplication;
 
   async function handleConfirmReview() {
     if (!pendingReview || !campaign) return;
@@ -713,17 +623,11 @@ function CampaignDetailPanel({
             >
               <X className="size-4" />
             </Button>
-            <span className="text-sm font-semibold text-slate-600 dark:text-slate-300">
-              Campaign preview
-            </span>
+            <span className="text-sm font-semibold text-slate-600 dark:text-slate-300">Campaign preview</span>
           </div>
           <div className="flex items-center gap-2">
             {canWrite ? (
-              <Button
-                asChild
-                variant="outline"
-                className="h-8 rounded-full px-3 text-xs"
-              >
+              <Button asChild variant="outline" className="h-8 rounded-full px-3 text-xs">
                 <Link href={`/workspace/${slug}/campaigns/${campaign.id}/edit`}>
                   <Pencil className="mr-1.5 size-3" />
                   Edit
@@ -762,9 +666,7 @@ function CampaignDetailPanel({
               <h2 className="font-heading text-3xl font-semibold tracking-[-0.04em] text-slate-950 dark:text-white">
                 {campaign.campaignName}
               </h2>
-              <p className="mt-3 text-sm leading-relaxed text-slate-600 dark:text-slate-300">
-                {campaign.campaignNote}
-              </p>
+              <p className="mt-3 text-sm leading-relaxed text-slate-600 dark:text-slate-300">{campaign.campaignNote}</p>
             </div>
 
             <div className={cn("rounded-2xl p-4", toneBgSubtle[campaign.tone])}>
@@ -778,17 +680,8 @@ function CampaignDetailPanel({
                   </p>
                 </div>
                 <div>
-                  <p className="text-[0.65rem] font-semibold uppercase tracking-[0.16em] text-slate-500">
-                    Match score
-                  </p>
-                  <p
-                    className={cn(
-                      "mt-1 text-lg font-bold",
-                      toneText[campaign.tone],
-                    )}
-                  >
-                    {campaign.matchScore}
-                  </p>
+                  <p className="text-[0.65rem] font-semibold uppercase tracking-[0.16em] text-slate-500">Match score</p>
+                  <p className={cn("mt-1 text-lg font-bold", toneText[campaign.tone])}>{campaign.matchScore}</p>
                 </div>
               </div>
             </div>
@@ -822,9 +715,7 @@ function CampaignDetailPanel({
                 <div className="flex items-center gap-1.5 text-[0.65rem] font-semibold uppercase tracking-[0.16em] text-slate-500">
                   <Users className="size-3" /> Creators
                 </div>
-                <p className="mt-1.5 text-sm text-slate-900 dark:text-white">
-                  {campaign.influencerCount} needed
-                </p>
+                <p className="mt-1.5 text-sm text-slate-900 dark:text-white">{campaign.influencerCount} needed</p>
               </div>
             </div>
 
@@ -832,9 +723,7 @@ function CampaignDetailPanel({
               <div className="border-t border-slate-200/70 pt-5 dark:border-white/10">
                 <div className="mb-3 flex items-center justify-between gap-3">
                   <div>
-                    <h4 className="text-sm font-semibold text-slate-950 dark:text-white">
-                      Creator interest
-                    </h4>
+                    <h4 className="text-sm font-semibold text-slate-950 dark:text-white">Creator interest</h4>
                     <p className="mt-1 text-xs leading-5 text-slate-500 dark:text-slate-400">
                       Review creators who sent interest for this campaign.
                     </p>
@@ -873,22 +762,18 @@ function CampaignDetailPanel({
                   </div>
                 ) : (
                   <div className="rounded-[1.15rem] border border-dashed border-slate-200/80 bg-slate-50/70 p-4 text-sm leading-6 text-slate-500 dark:border-white/10 dark:bg-white/[0.03] dark:text-slate-300">
-                    No creators have sent interest yet. New interest will appear
-                    here with profile links and review actions.
+                    No creators have sent interest yet. New interest will appear here with profile links and review
+                    actions.
                   </div>
                 )}
               </div>
             ) : null}
 
             <div className="border-t border-slate-200/70 pt-5 dark:border-white/10">
-              <h4 className="mb-3 text-sm font-semibold text-slate-950 dark:text-white">
-                Do&apos;s and don&apos;ts
-              </h4>
+              <h4 className="mb-3 text-sm font-semibold text-slate-950 dark:text-white">Do&apos;s and don&apos;ts</h4>
               <div className="space-y-4">
                 <div>
-                  <p className="mb-2 text-xs font-semibold text-emerald-600 dark:text-emerald-400">
-                    Do&apos;s
-                  </p>
+                  <p className="mb-2 text-xs font-semibold text-emerald-600 dark:text-emerald-400">Do&apos;s</p>
                   <ul className="space-y-1.5 text-sm text-slate-600 dark:text-slate-300">
                     {campaign.dos.map((item) => (
                       <li key={item} className="flex gap-2">
@@ -899,9 +784,7 @@ function CampaignDetailPanel({
                   </ul>
                 </div>
                 <div>
-                  <p className="mb-2 text-xs font-semibold text-rose-600 dark:text-rose-400">
-                    Don&apos;ts
-                  </p>
+                  <p className="mb-2 text-xs font-semibold text-rose-600 dark:text-rose-400">Don&apos;ts</p>
                   <ul className="space-y-1.5 text-sm text-slate-600 dark:text-slate-300">
                     {campaign.donts.map((item) => (
                       <li key={item} className="flex gap-2">
@@ -916,16 +799,10 @@ function CampaignDetailPanel({
 
             {campaign.freeProduct ? (
               <div className="border-t border-slate-200/70 pt-5 dark:border-white/10">
-                <h4 className="mb-3 text-sm font-semibold text-slate-950 dark:text-white">
-                  Free product
-                </h4>
+                <h4 className="mb-3 text-sm font-semibold text-slate-950 dark:text-white">Free product</h4>
                 <div className="rounded-xl border border-slate-200 p-4 dark:border-white/10">
-                  <p className="font-medium text-slate-900 dark:text-white">
-                    {campaign.freeProduct.name}
-                  </p>
-                  <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">
-                    {campaign.freeProduct.description}
-                  </p>
+                  <p className="font-medium text-slate-900 dark:text-white">{campaign.freeProduct.name}</p>
+                  <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">{campaign.freeProduct.description}</p>
                 </div>
               </div>
             ) : null}
@@ -945,17 +822,13 @@ function CampaignDetailPanel({
         <DialogContent>
           <DialogHeader>
             <DialogTitle>
-              {pendingReview?.action === "accept"
-                ? "Accept this creator?"
-                : "Decline this creator?"}
+              {pendingReview?.action === "accept" ? "Accept this creator?" : "Decline this creator?"}
             </DialogTitle>
             <DialogDescription>
               {pendingReview ? (
                 <>
-                  You are about to {pendingReview.action}{" "}
-                  {getApplicationCreatorName(pendingReview.application)} for
-                  this campaign. This will update the campaign application and
-                  notify the creator.
+                  You are about to {pendingReview.action} {getApplicationCreatorName(pendingReview.application)} for
+                  this campaign. This will update the campaign application and notify the creator.
                 </>
               ) : null}
             </DialogDescription>
@@ -997,47 +870,33 @@ function CampaignDetailPanel({
   );
 }
 
-function WorkspaceReadyView({
-  user,
-  slug,
-  accessToken,
-}: {
-  user: CurrentUser;
-  slug: string;
-  accessToken: string;
-}) {
+function WorkspaceReadyView({ user, slug, accessToken }: { user: CurrentUser; slug: string; accessToken: string }) {
   const router = useRouter();
   const searchParams = useSearchParams();
   const experience = useMemo(() => buildWorkspaceExperience(user), [user]);
   const isAgency = experience.canManageMultipleBrands;
   const [filter, setFilter] = useState<CampaignFilter>("ALL");
   const [sort, setSort] = useState<CampaignSort>("default");
-  const [previewCampaignId, setPreviewCampaignId] = useState<string | null>(
-    null,
-  );
-  const [managedBrands, setManagedBrands] = useState<StoredAgencyBrand[]>(
-    () => (user.systemRole === "AGENCY" ? readStoredAgencyBrands(slug) : []),
+  const [previewCampaignId, setPreviewCampaignId] = useState<string | null>(null);
+  const [managedBrands, setManagedBrands] = useState<StoredAgencyBrand[]>(() =>
+    user.systemRole === "AGENCY" ? readStoredAgencyBrands(slug) : [],
   );
   const [isBrandDialogOpen, setIsBrandDialogOpen] = useState(false);
-  const [storedCampaigns, setStoredCampaigns] = useState<
-    WorkspaceCampaignRecord[]
-  >(() => readStoredWorkspaceCampaigns(slug));
+  const [storedCampaigns, setStoredCampaigns] = useState<WorkspaceCampaignRecord[]>(() =>
+    readStoredWorkspaceCampaigns(slug),
+  );
   const workspaceId = useMemo(() => resolveWorkspaceId(user), [user]);
 
-  const { data: serverCampaigns = [], isLoading: isCampaignsLoading } =
-    useListWorkspaceCampaignsQuery(
-      { workspaceId: workspaceId ?? "" },
-      { skip: !workspaceId },
-    );
+  const { data: serverCampaigns = [], isLoading: isCampaignsLoading } = useListWorkspaceCampaignsQuery(
+    { workspaceId: workspaceId ?? "" },
+    { skip: !workspaceId },
+  );
 
-  const [publishCampaign, { isLoading: isPublishingCampaign }] =
-    usePublishCampaignMutation();
+  const [publishCampaign, { isLoading: isPublishingCampaign }] = usePublishCampaignMutation();
 
   // Phase 6: resolve workspace role and derive write capability
   const workspaceRole = resolveWorkspaceRole(user);
-  const canWrite = CAMPAIGN_WRITE_ROLES.includes(
-    workspaceRole as (typeof CAMPAIGN_WRITE_ROLES)[number],
-  );
+  const canWrite = CAMPAIGN_WRITE_ROLES.includes(workspaceRole as (typeof CAMPAIGN_WRITE_ROLES)[number]);
 
   const mappedServerCampaigns = useMemo(
     () => serverCampaigns.map(fromCampaignRecordToWorkspaceCampaign),
@@ -1045,10 +904,7 @@ function WorkspaceReadyView({
   );
 
   const baseBrands = useMemo(
-    () =>
-      isAgency
-        ? mergeWorkspaceBrands(experience.brands, managedBrands)
-        : experience.brands,
+    () => (isAgency ? mergeWorkspaceBrands(experience.brands, managedBrands) : experience.brands),
     [experience.brands, isAgency, managedBrands],
   );
 
@@ -1081,8 +937,7 @@ function WorkspaceReadyView({
     return brands[0]?.id ?? "";
   }, [brands, requestedBrandId, selectedBrandId]);
 
-  const activeBrand =
-    brands.find((brand) => brand.id === activeBrandId) ?? brands[0] ?? null;
+  const activeBrand = brands.find((brand) => brand.id === activeBrandId) ?? brands[0] ?? null;
 
   const brandCampaigns = useMemo(() => {
     if (!activeBrand) return [];
@@ -1090,31 +945,22 @@ function WorkspaceReadyView({
   }, [activeBrand, campaigns]);
 
   const visibleCampaigns = useMemo(() => {
-    const filtered = brandCampaigns.filter((campaign) =>
-      filter === "ALL" ? true : campaign.status === filter,
-    );
+    const filtered = brandCampaigns.filter((campaign) => (filter === "ALL" ? true : campaign.status === filter));
 
     if (sort === "match") {
-      return [...filtered].sort(
-        (left, right) => right.matchScore - left.matchScore,
-      );
+      return [...filtered].sort((left, right) => right.matchScore - left.matchScore);
     }
 
     if (sort === "creators") {
-      return [...filtered].sort(
-        (left, right) => right.influencerCount - left.influencerCount,
-      );
+      return [...filtered].sort((left, right) => right.influencerCount - left.influencerCount);
     }
 
     return filtered;
   }, [brandCampaigns, filter, sort]);
 
-  const previewCampaign =
-    campaigns.find((campaign) => campaign.id === previewCampaignId) ?? null;
+  const previewCampaign = campaigns.find((campaign) => campaign.id === previewCampaignId) ?? null;
 
-  const campaignSectionTitle = isAgency
-    ? `${activeBrand?.name ?? "Brand"} campaign board`
-    : "Campaign board";
+  const campaignSectionTitle = isAgency ? `${activeBrand?.name ?? "Brand"} campaign board` : "Campaign board";
 
   const campaignSectionDescription = isAgency
     ? "Use the active brand view to sort by match or creator volume, then open the fuller campaign cards for quick reviews."
@@ -1153,9 +999,7 @@ function WorkspaceReadyView({
   }
 
   async function handleLaunch(campaignId: string) {
-    const storedCampaign = readStoredWorkspaceCampaigns(slug).find(
-      (campaign) => campaign.id === campaignId,
-    );
+    const storedCampaign = readStoredWorkspaceCampaigns(slug).find((campaign) => campaign.id === campaignId);
 
     if (storedCampaign) {
       updateWorkspaceCampaignStatus(slug, storedCampaign, "Live");
@@ -1202,13 +1046,9 @@ function WorkspaceReadyView({
             <section className="flex-1 overflow-hidden rounded-[1.75rem] border border-slate-200/70 bg-white/84 shadow-sm backdrop-blur-xl dark:border-white/10 dark:bg-white/[0.04]">
               <div className="flex items-center justify-between gap-3 px-4 pb-2 pt-4">
                 <div>
-                  <p className="text-[0.68rem] font-semibold uppercase tracking-[0.16em] text-slate-500">
-                    Brands
-                  </p>
+                  <p className="text-[0.68rem] font-semibold uppercase tracking-[0.16em] text-slate-500">Brands</p>
                   {isAgency ? (
-                    <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
-                      {brands.length} managed
-                    </p>
+                    <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">{brands.length} managed</p>
                   ) : null}
                 </div>
                 {isAgency && canWrite ? (
@@ -1228,9 +1068,7 @@ function WorkspaceReadyView({
               <div className="px-3 pb-4 overflow-auto h-full [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
                 <div className="space-y-2">
                   {brands.map((brand) => {
-                    const brandCampaignCount = campaigns.filter(
-                      (c) => c.brandId === brand.id,
-                    ).length;
+                    const brandCampaignCount = campaigns.filter((c) => c.brandId === brand.id).length;
 
                     return (
                       <button
@@ -1244,12 +1082,7 @@ function WorkspaceReadyView({
                         )}
                       >
                         <div className="flex items-center gap-2.5">
-                          <div
-                            className={cn(
-                              "size-2.5 shrink-0 rounded-full",
-                              toneColors[brand.tone],
-                            )}
-                          />
+                          <div className={cn("size-2.5 shrink-0 rounded-full", toneColors[brand.tone])} />
                           <p
                             className={cn(
                               "truncate text-sm font-semibold",
@@ -1349,9 +1182,7 @@ function WorkspaceReadyView({
                 {campaignSectionTitle}
               </h1>
               <p className="mt-1 text-sm leading-6 text-slate-600 dark:text-slate-300">
-                {isCampaignsLoading
-                  ? "Loading live campaigns from the workspace..."
-                  : campaignSectionDescription}
+                {isCampaignsLoading ? "Loading live campaigns from the workspace..." : campaignSectionDescription}
               </p>
             </div>
             <div className="flex shrink-0 gap-2">
@@ -1378,9 +1209,7 @@ function WorkspaceReadyView({
                   asChild
                   className="rounded-full bg-slate-950 text-white hover:bg-slate-800 dark:bg-white dark:text-slate-950"
                 >
-                  <Link
-                    href={`/workspace/${slug}/campaigns/new${activeBrand ? `?brandId=${activeBrand.id}` : ""}`}
-                  >
+                  <Link href={`/workspace/${slug}/campaigns/new${activeBrand ? `?brandId=${activeBrand.id}` : ""}`}>
                     Create campaign
                   </Link>
                 </Button>
@@ -1396,11 +1225,7 @@ function WorkspaceReadyView({
             onFilterChange={setFilter}
             onSortChange={setSort}
             onPreviewCampaign={setPreviewCampaignId}
-            emptyLabel={
-              isCampaignsLoading
-                ? "Loading campaigns..."
-                : "No campaigns match this filter"
-            }
+            emptyLabel={isCampaignsLoading ? "Loading campaigns..." : "No campaigns match this filter"}
             emptyDescription={
               isCampaignsLoading
                 ? "We are pulling the latest campaigns from the server."
@@ -1480,10 +1305,7 @@ export function WorkspacePage({ slug }: { slug: string }) {
         if (active) {
           setState({
             status: "error",
-            message:
-              error instanceof Error
-                ? error.message
-                : "We could not open workspace right now.",
+            message: error instanceof Error ? error.message : "We could not open workspace right now.",
           });
         }
       }
@@ -1513,10 +1335,7 @@ export function WorkspacePage({ slug }: { slug: string }) {
         title="Workspace opens after sign-in."
         description="Brand and agency workspaces depend on an authenticated session."
         actions={
-          <Button
-            asChild
-            className="rounded-full bg-white text-slate-950 hover:bg-cyan-50"
-          >
+          <Button asChild className="rounded-full bg-white text-slate-950 hover:bg-cyan-50">
             <Link href="/login">Sign in</Link>
           </Button>
         }
@@ -1531,10 +1350,7 @@ export function WorkspacePage({ slug }: { slug: string }) {
         title="Workspace is hidden for creators right now."
         description="We are routing creators back to Discover until the creator workspace is ready."
         actions={
-          <Button
-            asChild
-            className="rounded-full bg-white text-slate-950 hover:bg-cyan-50"
-          >
+          <Button asChild className="rounded-full bg-white text-slate-950 hover:bg-cyan-50">
             <Link href={getProductHomeHref()}>Open Discover</Link>
           </Button>
         }
@@ -1549,10 +1365,7 @@ export function WorkspacePage({ slug }: { slug: string }) {
         title="That workspace slug does not match this account."
         description={`The right workspace for this account is ${state.workspaceName}.`}
         actions={
-          <Button
-            asChild
-            className="rounded-full bg-white text-slate-950 hover:bg-cyan-50"
-          >
+          <Button asChild className="rounded-full bg-white text-slate-950 hover:bg-cyan-50">
             <Link href={state.expectedHref}>Open correct workspace</Link>
           </Button>
         }
@@ -1578,11 +1391,5 @@ export function WorkspacePage({ slug }: { slug: string }) {
     );
   }
 
-  return (
-    <WorkspaceReadyView
-      user={state.user}
-      slug={slug}
-      accessToken={state.session.accessToken}
-    />
-  );
+  return <WorkspaceReadyView user={state.user} slug={slug} accessToken={state.session.accessToken} />;
 }

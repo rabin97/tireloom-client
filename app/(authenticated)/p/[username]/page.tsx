@@ -4,20 +4,10 @@ import { notFound, redirect } from "next/navigation";
 import { ApiError } from "@/features/auth/api";
 import { resolveCurrentUserSessionSafe } from "@/features/auth/client-session";
 import { getSessionSafe } from "@/lib/session";
-import {
-  getUnifiedProfile,
-  getUnifiedProfileSummary,
-  type ProfileViewQuery,
-} from "@/features/profile-unified/api";
-import {
-  ProfileStatePage,
-  UnifiedProfilePage,
-} from "@/features/profile-unified/components";
+import { getUnifiedProfile, getUnifiedProfileSummary, type ProfileViewQuery } from "@/features/profile-unified/api";
+import { ProfileStatePage, UnifiedProfilePage } from "@/features/profile-unified/components";
 import { resolveProfilePermissions } from "@/features/profile-unified/permissions";
-import {
-  buildSummaryMetadata,
-  buildUnifiedProfileViewModel,
-} from "@/features/profile-unified/view-model";
+import { buildSummaryMetadata, buildUnifiedProfileViewModel } from "@/features/profile-unified/view-model";
 import { normalizeProfileHandle } from "@/features/profile/profile-routing";
 
 type UnifiedProfileRouteProps = {
@@ -35,9 +25,7 @@ function firstSearchParam(value: string | string[] | undefined) {
   return value;
 }
 
-async function readRouteQuery(
-  searchParams?: UnifiedProfileRouteProps["searchParams"],
-): Promise<ProfileViewQuery> {
+async function readRouteQuery(searchParams?: UnifiedProfileRouteProps["searchParams"]): Promise<ProfileViewQuery> {
   const resolved = searchParams ? await searchParams : {};
 
   return {
@@ -59,14 +47,11 @@ function fallbackMetadata(username: string): Metadata {
 
   return {
     title: `${displayName} | Tierloom Profile`,
-    description:
-      "View this creator, brand, or agency profile on Tierloom.",
+    description: "View this creator, brand, or agency profile on Tierloom.",
   };
 }
 
-export async function generateMetadata({
-  params,
-}: UnifiedProfileRouteProps): Promise<Metadata> {
+export async function generateMetadata({ params }: UnifiedProfileRouteProps): Promise<Metadata> {
   const { username } = await params;
   const normalizedUsername = normalizeProfileHandle(username);
 
@@ -81,10 +66,7 @@ export async function generateMetadata({
   }
 
   try {
-    const summary = await getUnifiedProfileSummary(
-      session.accessToken,
-      normalizedUsername,
-    );
+    const summary = await getUnifiedProfileSummary(session.accessToken, normalizedUsername);
     const metadata = buildSummaryMetadata(summary);
 
     return {
@@ -108,10 +90,18 @@ export async function generateMetadata({
   }
 }
 
-export default async function UnifiedProfileRoute({
-  params,
-  searchParams,
-}: UnifiedProfileRouteProps) {
+export default async function UnifiedProfileRedirectRoute({ params }: UnifiedProfileRouteProps) {
+  const { username } = await params;
+  const normalizedUsername = normalizeProfileHandle(username);
+
+  if (!normalizedUsername) {
+    notFound();
+  }
+
+  redirect(`/profile-new/${encodeURIComponent(normalizedUsername)}`);
+}
+
+export async function UnifiedProfileLegacyRoute({ params, searchParams }: UnifiedProfileRouteProps) {
   const { username } = await params;
   const normalizedUsername = normalizeProfileHandle(username);
 
@@ -122,7 +112,7 @@ export default async function UnifiedProfileRoute({
   const current = await resolveCurrentUserSessionSafe();
 
   if (!current) {
-    redirect(`/login?next=${encodeURIComponent(`/p/${normalizedUsername}`)}`);
+    redirect(`/login?next=${encodeURIComponent(`/profile-new/${normalizedUsername}`)}`);
   }
 
   let profile;

@@ -8,7 +8,7 @@ export function normalizeProfileHandle(value: unknown) {
 
 export function buildPublicProfileHref(value: unknown) {
   const username = normalizeProfileHandle(value);
-  return username ? `/p/${encodeURIComponent(username)}` : "/discover";
+  return username ? `/profile-new/${encodeURIComponent(username)}` : "/discover";
 }
 
 export function buildInboxRecipientHref(value: unknown, recipientId?: unknown) {

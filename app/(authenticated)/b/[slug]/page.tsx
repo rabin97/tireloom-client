@@ -17,9 +17,7 @@ function formatDisplayName(slug: string) {
     .join(" ");
 }
 
-export async function generateMetadata({
-  params,
-}: BrandPublicProfilePageProps): Promise<Metadata> {
+export async function generateMetadata({ params }: BrandPublicProfilePageProps): Promise<Metadata> {
   const { slug } = await params;
 
   return {
@@ -29,9 +27,7 @@ export async function generateMetadata({
   };
 }
 
-export default async function BrandPublicProfilePage({
-  params,
-}: BrandPublicProfilePageProps) {
+export default async function BrandPublicProfilePage({ params }: BrandPublicProfilePageProps) {
   const { slug } = await params;
   const normalizedSlug = slug.toLowerCase();
 
@@ -39,5 +35,5 @@ export default async function BrandPublicProfilePage({
     notFound();
   }
 
-  redirect(`/p/${encodeURIComponent(normalizedSlug)}`);
+  redirect(`/profile-new/${encodeURIComponent(normalizedSlug)}`);
 }

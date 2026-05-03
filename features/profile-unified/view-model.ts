@@ -169,14 +169,11 @@ function normalizeExternalHref(value: unknown) {
 }
 
 function userDisplayName(user: ProfileApiResponse["user"]) {
-  return (
-    compact([user.firstName, user.lastName]).join(" ") ||
-    `@${user.username}`
-  );
+  return compact([user.firstName, user.lastName]).join(" ") || `@${user.username}`;
 }
 
 function profileEditorHref(username: string, section: string) {
-  return `/profile-new?section=${encodeURIComponent(section)}&from=${encodeURIComponent(`/p/${username}`)}`;
+  return `/profile-new/${encodeURIComponent(username)}?section=${encodeURIComponent(section)}&from=${encodeURIComponent(`/profile-new/${username}`)}`;
 }
 
 function createOwnerActions(username: string): ProfileAction[] {
@@ -223,24 +220,19 @@ function createPublicActions(
     {
       id: "follow",
       label: viewerContext.isFollowing ? "Following" : "Follow",
-      href: `/p/${encodeURIComponent(username)}?action=follow`,
+      href: `/profile-new/${encodeURIComponent(username)}?action=follow`,
       tone: "secondary",
     },
     {
       id: "save",
       label: viewerContext.isSaved ? "Saved" : "Save",
-      href: `/p/${encodeURIComponent(username)}?action=save`,
+      href: `/profile-new/${encodeURIComponent(username)}?action=save`,
       tone: "ghost",
     },
   ];
 }
 
-function publicStat(
-  id: string,
-  label: string,
-  value: string,
-  hint?: string,
-): ProfileStat | null {
+function publicStat(id: string, label: string, value: string, hint?: string): ProfileStat | null {
   if (!value) {
     return null;
   }
@@ -248,12 +240,7 @@ function publicStat(
   return { id, label, value, hint, visibility: "public" };
 }
 
-function ownerStat(
-  id: string,
-  label: string,
-  value: string,
-  hint?: string,
-): ProfileStat | null {
+function ownerStat(id: string, label: string, value: string, hint?: string): ProfileStat | null {
   if (!value) {
     return null;
   }
@@ -291,10 +278,7 @@ function buildTabs(view: Omit<ProfileViewModel, "tabs">): ProfileTab[] {
   return tabs;
 }
 
-function visibleStats(
-  stats: Array<ProfileStat | null>,
-  permissions: ProfilePermissionContext,
-) {
+function visibleStats(stats: Array<ProfileStat | null>, permissions: ProfilePermissionContext) {
   return stats.filter((stat): stat is ProfileStat => {
     if (!stat) {
       return false;
@@ -313,13 +297,7 @@ function createBaseView(
   permissions: ProfilePermissionContext,
 ): Pick<
   ProfileViewModel,
-  | "profileType"
-  | "mode"
-  | "ownerUserId"
-  | "permissions"
-  | "viewerContext"
-  | "primaryActions"
-  | "ownerActions"
+  "profileType" | "mode" | "ownerUserId" | "permissions" | "viewerContext" | "primaryActions" | "ownerActions"
 > {
   const username = response.user.username;
 
@@ -346,12 +324,8 @@ function socialProfileLinks(profile: UnknownRecord): ProfileLink[] {
       label: handle ? `${platform} · ${handle}` : platform,
       href: normalizeExternalHref(item.profileUrl),
       meta: [
-        formatCompactNumber(item.followersCount)
-          ? `${formatCompactNumber(item.followersCount)} followers`
-          : "",
-        formatPercent(item.engagementRate)
-          ? `${formatPercent(item.engagementRate)} engagement`
-          : "",
+        formatCompactNumber(item.followersCount) ? `${formatCompactNumber(item.followersCount)} followers` : "",
+        formatPercent(item.engagementRate) ? `${formatPercent(item.engagementRate)} engagement` : "",
       ]
         .filter(Boolean)
         .join(" · "),
@@ -406,12 +380,8 @@ function mediaItems(profile: UnknownRecord) {
     const meta = compact([
       platform,
       publishedAt,
-      formatCompactNumber(item.views)
-        ? `${formatCompactNumber(item.views)} views`
-        : "",
-      formatPercent(item.engagementRate)
-        ? `${formatPercent(item.engagementRate)} engagement`
-        : "",
+      formatCompactNumber(item.views) ? `${formatCompactNumber(item.views)} views` : "",
+      formatPercent(item.engagementRate) ? `${formatPercent(item.engagementRate)} engagement` : "",
     ]).join(" · ");
 
     return {
@@ -444,22 +414,16 @@ function creatorExperience(profile: UnknownRecord): ProfileExperienceItem[] {
 function creatorCredentials(profile: UnknownRecord): ProfileCredentialItem[] {
   const educations = asRecordArray(profile.educations).map((item) => ({
     id: firstString(item.id, item.institution),
-    title:
-      compact([asString(item.degree), asString(item.field)]).join(" · ") ||
-      "Education",
+    title: compact([asString(item.degree), asString(item.field)]).join(" · ") || "Education",
     issuer: asString(item.institution),
-    period: compact([formatYear(item.startYear), formatYear(item.endYear)]).join(
-      " - ",
-    ),
+    period: compact([formatYear(item.startYear), formatYear(item.endYear)]).join(" - "),
     href: "",
   }));
   const certifications = asRecordArray(profile.certifications).map((item) => ({
     id: firstString(item.id, item.name),
     title: firstString(item.name, "Certification"),
     issuer: asString(item.issuer),
-    period: compact([formatDate(item.issueDate), formatDate(item.expiryDate)]).join(
-      " - ",
-    ),
+    period: compact([formatDate(item.issueDate), formatDate(item.expiryDate)]).join(" - "),
     href: normalizeExternalHref(item.credentialUrl),
   }));
 
@@ -468,9 +432,7 @@ function creatorCredentials(profile: UnknownRecord): ProfileCredentialItem[] {
 
 function creatorAchievements(profile: UnknownRecord): ProfileCollaborationItem[] {
   const badges = asRecordArray(profile.badges).map((item) => {
-    const badgeDefinition = isRecord(item.badgeDefinition)
-      ? item.badgeDefinition
-      : {};
+    const badgeDefinition = isRecord(item.badgeDefinition) ? item.badgeDefinition : {};
 
     return {
       id: firstString(item.id, badgeDefinition.name),
@@ -483,8 +445,7 @@ function creatorAchievements(profile: UnknownRecord): ProfileCollaborationItem[]
   const endorsements = asRecordArray(profile.endorsementsReceived).map((item) => {
     const giver = isRecord(item.giver) ? item.giver : {};
     const giverName =
-      compact([asString(giver.firstName), asString(giver.lastName)]).join(" ") ||
-      asString(giver.username);
+      compact([asString(giver.firstName), asString(giver.lastName)]).join(" ") || asString(giver.username);
 
     return {
       id: firstString(item.id, giverName),
@@ -525,10 +486,7 @@ function creatorOnboardingPrompts(profile: UnknownRecord, response: ProfileApiRe
   return prompts;
 }
 
-function buildCreatorView(
-  response: ProfileApiResponse,
-  permissions: ProfilePermissionContext,
-): ProfileViewModel {
+function buildCreatorView(response: ProfileApiResponse, permissions: ProfilePermissionContext): ProfileViewModel {
   const profile: UnknownRecord = response.profile ?? {};
   const displayName = userDisplayName(response.user);
   const username = response.user.username;
@@ -556,33 +514,25 @@ function buildCreatorView(
       tagline:
         firstString(
           profile.tagline,
-          asString(profile.primaryPlatform)
-            ? formatEnumLabel(asString(profile.primaryPlatform))
-            : "",
-        ) ||
-        asStringArray(profile.niches).map(formatEnumLabel).slice(0, 3).join(" · "),
+          asString(profile.primaryPlatform) ? formatEnumLabel(asString(profile.primaryPlatform)) : "",
+        ) || asStringArray(profile.niches).map(formatEnumLabel).slice(0, 3).join(" · "),
       description: asString(profile.bio),
       avatarUrl: asString(response.user.avatarUrl),
       coverImageUrl: firstString(profile.coverImageUrl, response.user.coverImageUrl),
       location: formatLocation(profile.city, profile.state, profile.country),
       websiteUrl: "",
       verified: Boolean(response.user.isVerified),
-      availabilityLabel:
-        profile.availabilityStatus
-          ? formatEnumLabel(asString(profile.availabilityStatus))
-          : asBoolean(profile.isOpenToWork)
-            ? "Open to work"
-            : "Selective",
+      availabilityLabel: profile.availabilityStatus
+        ? formatEnumLabel(asString(profile.availabilityStatus))
+        : asBoolean(profile.isOpenToWork)
+          ? "Open to work"
+          : "Selective",
       trustChips: compact([
         ...asStringArray(profile.trustChips),
-        asString(profile.careerTier)
-          ? `${formatEnumLabel(asString(profile.careerTier))} creator`
-          : "",
+        asString(profile.careerTier) ? `${formatEnumLabel(asString(profile.careerTier))} creator` : "",
       ]).slice(0, 8),
     },
-    onboardingPrompts: permissions.isOwnProfile
-      ? creatorOnboardingPrompts(profile, response)
-      : [],
+    onboardingPrompts: permissions.isOwnProfile ? creatorOnboardingPrompts(profile, response) : [],
     about: {
       title: "About",
       body: asString(profile.bio),
@@ -608,32 +558,20 @@ function buildCreatorView(
     stats: visibleStats(
       [
         publicStat("followers", "Followers", totalFollowers),
-        publicStat(
-          "engagement",
-          "Avg engagement",
-          formatPercent(profile.avgEngagementRate),
-        ),
-        publicStat(
-          "campaigns",
-          "Completed campaigns",
-          formatCompactNumber(profile.completedCampaigns),
-        ),
+        publicStat("engagement", "Avg engagement", formatPercent(profile.avgEngagementRate)),
+        publicStat("campaigns", "Completed campaigns", formatCompactNumber(profile.completedCampaigns)),
         publicStat(
           "rating",
           "Rating",
           asNumber(profile.avgRating)?.toFixed(1) ?? "",
-          formatCompactNumber(profile.reviewCount)
-            ? `${formatCompactNumber(profile.reviewCount)} reviews`
-            : undefined,
+          formatCompactNumber(profile.reviewCount) ? `${formatCompactNumber(profile.reviewCount)} reviews` : undefined,
         ),
         publicStat("response", "Response rate", formatPercent(profile.responseRate)),
         ownerStat("score", "Profile readiness", formatPercent(profile.profileScore)),
         ownerStat(
           "media-kit-views",
           "Media kit views",
-          isRecord(profile.mediaKit)
-            ? formatCompactNumber(profile.mediaKit.viewCount)
-            : "",
+          isRecord(profile.mediaKit) ? formatCompactNumber(profile.mediaKit.viewCount) : "",
         ),
       ],
       permissions,
@@ -684,10 +622,7 @@ function brandCampaigns(profile: UnknownRecord): ProfileCollaborationItem[] {
   }));
 }
 
-function buildBrandView(
-  response: ProfileApiResponse,
-  permissions: ProfilePermissionContext,
-): ProfileViewModel {
+function buildBrandView(response: ProfileApiResponse, permissions: ProfilePermissionContext): ProfileViewModel {
   const profile: UnknownRecord = response.profile ?? {};
   const username = response.user.username;
   const displayName = firstString(profile.companyName, userDisplayName(response.user));
@@ -702,16 +637,13 @@ function buildBrandView(
       username,
       headline: displayName,
       tagline:
-        firstString(profile.tagline) ||
-        asStringArray(profile.industry).map(formatEnumLabel).slice(0, 3).join(" · "),
+        firstString(profile.tagline) || asStringArray(profile.industry).map(formatEnumLabel).slice(0, 3).join(" · "),
       description: asString(profile.description),
       avatarUrl: firstString(profile.logoUrl, response.user.avatarUrl),
       coverImageUrl: firstString(profile.coverImageUrl, response.user.coverImageUrl),
       location: formatLocation(profile.headquarters, profile.country),
       websiteUrl: normalizeExternalHref(profile.websiteUrl),
-      verified:
-        Boolean(response.user.isVerified) ||
-        asString(profile.verificationStatus) === "VERIFIED",
+      verified: Boolean(response.user.isVerified) || asString(profile.verificationStatus) === "VERIFIED",
       availabilityLabel: profile.partnershipStatus
         ? formatEnumLabel(asString(profile.partnershipStatus))
         : "Partnership profile",
@@ -720,9 +652,7 @@ function buildBrandView(
         ...asStringArray(profile.industry).map(formatEnumLabel),
       ]).slice(0, 8),
     },
-    onboardingPrompts: permissions.isOwnProfile
-      ? brandOnboardingPrompts(profile, response)
-      : [],
+    onboardingPrompts: permissions.isOwnProfile ? brandOnboardingPrompts(profile, response) : [],
     about: {
       title: "Company",
       body: asString(profile.description),
@@ -750,9 +680,7 @@ function buildBrandView(
           "rating",
           "Rating",
           asNumber(profile.avgRating)?.toFixed(1) ?? "",
-          formatCompactNumber(profile.reviewCount)
-            ? `${formatCompactNumber(profile.reviewCount)} reviews`
-            : undefined,
+          formatCompactNumber(profile.reviewCount) ? `${formatCompactNumber(profile.reviewCount)} reviews` : undefined,
         ),
         ownerStat("total-spend", "Total spend", formatCurrency(profile.totalSpend, profile.currency)),
       ],
@@ -773,10 +701,26 @@ function buildBrandView(
       campaignPreferences: visibleStats(
         [
           publicStat("avg-budget", "Average budget", formatCurrency(profile.avgCampaignBudget, profile.currency)),
-          publicStat("payment", "Payment method", profile.preferredPaymentMethod ? formatEnumLabel(asString(profile.preferredPaymentMethod)) : ""),
-          publicStat("target-niches", "Target niches", asStringArray(profile.targetNiches).map(formatEnumLabel).join(", ")),
-          publicStat("platforms", "Preferred platforms", asStringArray(profile.preferredPlatforms).map(formatEnumLabel).join(", ")),
-          publicStat("creator-tiers", "Creator tiers", asStringArray(profile.preferredCreatorTiers).map(formatEnumLabel).join(", ")),
+          publicStat(
+            "payment",
+            "Payment method",
+            profile.preferredPaymentMethod ? formatEnumLabel(asString(profile.preferredPaymentMethod)) : "",
+          ),
+          publicStat(
+            "target-niches",
+            "Target niches",
+            asStringArray(profile.targetNiches).map(formatEnumLabel).join(", "),
+          ),
+          publicStat(
+            "platforms",
+            "Preferred platforms",
+            asStringArray(profile.preferredPlatforms).map(formatEnumLabel).join(", "),
+          ),
+          publicStat(
+            "creator-tiers",
+            "Creator tiers",
+            asStringArray(profile.preferredCreatorTiers).map(formatEnumLabel).join(", "),
+          ),
           publicStat("audience-markets", "Audience markets", asStringArray(profile.targetAudienceCountries).join(", ")),
         ],
         permissions,
@@ -841,19 +785,12 @@ function agencyClients(profile: UnknownRecord): ProfileCollaborationItem[] {
     id: firstString(item.id, item.name),
     title: firstString(item.name, "Client"),
     description: asString(item.outcome),
-    meta: compact([
-      asString(item.year),
-      asString(item.industry),
-      asString(item.engagementType),
-    ]).join(" · "),
+    meta: compact([asString(item.year), asString(item.industry), asString(item.engagementType)]).join(" · "),
     tags: [],
   }));
 }
 
-function buildAgencyView(
-  response: ProfileApiResponse,
-  permissions: ProfilePermissionContext,
-): ProfileViewModel {
+function buildAgencyView(response: ProfileApiResponse, permissions: ProfilePermissionContext): ProfileViewModel {
   const profile: UnknownRecord = response.profile ?? {};
   const username = response.user.username;
   const displayName = firstString(profile.agencyName, userDisplayName(response.user));
@@ -876,9 +813,7 @@ function buildAgencyView(
       coverImageUrl: firstString(profile.coverImageUrl, response.user.coverImageUrl),
       location: formatLocation(profile.city, profile.country),
       websiteUrl: normalizeExternalHref(profile.websiteUrl),
-      verified:
-        Boolean(response.user.isVerified) ||
-        asString(profile.verificationStatus) === "VERIFIED",
+      verified: Boolean(response.user.isVerified) || asString(profile.verificationStatus) === "VERIFIED",
       availabilityLabel: profile.partnershipStatus
         ? formatEnumLabel(asString(profile.partnershipStatus))
         : "Agency profile",
@@ -887,9 +822,7 @@ function buildAgencyView(
         ...asStringArray(profile.specializations).map(formatEnumLabel),
       ]).slice(0, 8),
     },
-    onboardingPrompts: permissions.isOwnProfile
-      ? agencyOnboardingPrompts(profile, response)
-      : [],
+    onboardingPrompts: permissions.isOwnProfile ? agencyOnboardingPrompts(profile, response) : [],
     about: {
       title: "Agency",
       body: asString(profile.description),
@@ -917,9 +850,7 @@ function buildAgencyView(
           "rating",
           "Rating",
           asNumber(profile.avgRating)?.toFixed(1) ?? "",
-          formatCompactNumber(profile.reviewCount)
-            ? `${formatCompactNumber(profile.reviewCount)} reviews`
-            : undefined,
+          formatCompactNumber(profile.reviewCount) ? `${formatCompactNumber(profile.reviewCount)} reviews` : undefined,
         ),
       ],
       permissions,
@@ -980,8 +911,7 @@ export function buildSummaryMetadata(summary: ProfileSummaryApiResponse) {
       ? firstString(profile.headline, profile.tagline)
       : firstString(profile.tagline, profile.description);
   const description =
-    headline ||
-    `View ${name}'s ${profileTypeLabel(summary.profileType).toLowerCase()} profile on Tierloom.`;
+    headline || `View ${name}'s ${profileTypeLabel(summary.profileType).toLowerCase()} profile on Tierloom.`;
   const imageUrl = firstString(
     profile.coverImageUrl,
     profile.logoUrl,

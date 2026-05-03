@@ -19,15 +19,8 @@ import { startTransition, useEffect, useState, type ReactNode } from "react";
 import { Controller, useForm, useWatch } from "react-hook-form";
 
 import { Button } from "@/components/ui/button";
-import {
-  ApiError,
-  fetchCurrentUser,
-  onboardCreator,
-} from "@/features/auth/api";
-import {
-  resolveCurrentUserSession,
-  signOutEverywhere,
-} from "@/features/auth/client-session";
+import { ApiError, fetchCurrentUser, onboardCreator } from "@/features/auth/api";
+import { resolveCurrentUserSession, signOutEverywhere } from "@/features/auth/client-session";
 import {
   AuthInput,
   AuthSelect,
@@ -39,30 +32,12 @@ import {
   FormSection,
   TagsInput,
 } from "@/features/auth/components/auth-form-primitives";
-import {
-  CONTENT_CATEGORIES,
-  CURRENCIES,
-  MEDIA_TYPES,
-  PLATFORM_TYPES,
-} from "@/features/auth/constants";
-import {
-  creatorOnboardingSchema,
-  type CreatorOnboardingValues,
-} from "@/features/auth/schemas";
+import { CONTENT_CATEGORIES, CURRENCIES, MEDIA_TYPES, PLATFORM_TYPES } from "@/features/auth/constants";
+import { creatorOnboardingSchema, type CreatorOnboardingValues } from "@/features/auth/schemas";
 import type { AuthSession, CurrentUser } from "@/features/auth/types";
-import {
-  buildCreatorDefaults,
-  formatEnumLabel,
-  getProductHomeHref,
-  toCreatorPayload,
-} from "@/features/auth/utils";
-import {
-  mapCurrentUserToPublicCreatorProfile,
-} from "@/features/profile/data";
-import {
-  creatorWorkSampleSchema,
-  type CreatorWorkSampleValues,
-} from "@/features/profile/schemas";
+import { buildCreatorDefaults, formatEnumLabel, getProductHomeHref, toCreatorPayload } from "@/features/auth/utils";
+import { mapCurrentUserToPublicCreatorProfile } from "@/features/profile/data";
+import { creatorWorkSampleSchema, type CreatorWorkSampleValues } from "@/features/profile/schemas";
 import {
   getCreatorShowcaseDraft,
   setCreatorShowcaseDraft,
@@ -79,14 +54,7 @@ type StudioState =
   | { status: "error"; message: string }
   | { status: "ready"; session: AuthSession; user: CurrentUser };
 
-const languageSuggestions = [
-  "English",
-  "Hindi",
-  "Bengali",
-  "Spanish",
-  "French",
-  "Arabic",
-] as const;
+const languageSuggestions = ["English", "Hindi", "Bengali", "Spanish", "French", "Arabic"] as const;
 
 const skillSuggestions = [
   "UGC",
@@ -99,16 +67,7 @@ const skillSuggestions = [
   "Campaign Strategy",
 ] as const;
 
-const tagSuggestions = [
-  "saas",
-  "education",
-  "fintech",
-  "fashion",
-  "travel",
-  "launch",
-  "ugc",
-  "community",
-] as const;
+const tagSuggestions = ["saas", "education", "fintech", "fashion", "travel", "launch", "ugc", "community"] as const;
 
 const sampleFormatSuggestions = [
   "Reels",
@@ -131,11 +90,7 @@ const proofTagSuggestions = [
 function buildInitialShowcaseDraft(user: CurrentUser): CreatorShowcaseDraft {
   const stored = getCreatorShowcaseDraft(user.id);
 
-  if (
-    stored.signatureOffer ||
-    stored.dreamCollabs.length ||
-    stored.workSamples.length
-  ) {
+  if (stored.signatureOffer || stored.dreamCollabs.length || stored.workSamples.length) {
     return stored;
   }
 
@@ -144,8 +99,7 @@ function buildInitialShowcaseDraft(user: CurrentUser): CreatorShowcaseDraft {
       user.creatorProfile?.headline ||
       user.creatorProfile?.tagline ||
       "A creator identity that blends proof, trust, and commercial clarity.",
-    dreamCollabs:
-      user.creatorProfile?.niches.slice(0, 3).map(formatEnumLabel) ?? [],
+    dreamCollabs: user.creatorProfile?.niches.slice(0, 3).map(formatEnumLabel) ?? [],
     workSamples: [],
   };
 }
@@ -188,9 +142,7 @@ function ProfileStudioState({
               <h1 className="font-heading max-w-2xl text-5xl font-semibold tracking-[-0.055em] text-slate-950 dark:text-white sm:text-6xl">
                 {title}
               </h1>
-              <p className="max-w-2xl text-lg leading-8 text-slate-600 dark:text-slate-300">
-                {description}
-              </p>
+              <p className="max-w-2xl text-lg leading-8 text-slate-600 dark:text-slate-300">{description}</p>
             </div>
             <div className="flex flex-wrap gap-3">{actions}</div>
           </section>
@@ -214,10 +166,7 @@ function ProfileStudioState({
                 title: "Keep one foot in the public page while editing privately.",
               },
             ].map((item) => (
-              <article
-                key={item.label}
-                className="rounded-[1.7rem] app-deep-card p-5"
-              >
+              <article key={item.label} className="rounded-[1.7rem] app-deep-card p-5">
                 <p className="text-[0.72rem] font-semibold uppercase tracking-[0.22em] text-cyan-700/80 dark:text-cyan-100/80">
                   {item.label}
                 </p>
@@ -252,15 +201,11 @@ function CreatorProfileStudioWorkspace({
     tone: "success" | "error";
     description: string;
   } | null>(null);
-  const [showcaseDraft, setShowcaseDraft] = useState<CreatorShowcaseDraft>(
-    () => buildInitialShowcaseDraft(user),
-  );
+  const [showcaseDraft, setShowcaseDraft] = useState<CreatorShowcaseDraft>(() => buildInitialShowcaseDraft(user));
 
   const profileForm = useForm<CreatorOnboardingValues>({
     resolver: zodResolver(creatorOnboardingSchema as never),
-    defaultValues: buildCreatorDefaults(
-      user.creatorProfile,
-    ) as CreatorOnboardingValues,
+    defaultValues: buildCreatorDefaults(user.creatorProfile) as CreatorOnboardingValues,
   });
 
   const workSampleForm = useForm<CreatorWorkSampleValues>({
@@ -346,15 +291,11 @@ function CreatorProfileStudioWorkspace({
   ];
 
   const readinessScore = Math.round(
-    (readinessChecks.filter((item) => item.complete).length /
-      readinessChecks.length) *
-      100,
+    (readinessChecks.filter((item) => item.complete).length / readinessChecks.length) * 100,
   );
 
   const strategicSuggestions = [
-    !watchedHeadline?.trim()
-      ? "Tighten the headline so a buyer can understand the value within one glance."
-      : null,
+    !watchedHeadline?.trim() ? "Tighten the headline so a buyer can understand the value within one glance." : null,
     !watchedPrimaryPlatform
       ? "Set the strongest publishing surface so the public page has clear platform gravity."
       : null,
@@ -375,16 +316,9 @@ function CreatorProfileStudioWorkspace({
         primaryPlatform: watchedPrimaryPlatform
           ? formatEnumLabel(watchedPrimaryPlatform)
           : publicProfile.primaryPlatform,
-        niches:
-          watchedNiches?.length
-            ? watchedNiches.slice(0, 3).map(formatEnumLabel)
-            : publicProfile.niches,
-        languages:
-          watchedLanguages?.length
-            ? watchedLanguages.slice(0, 3)
-            : publicProfile.languages,
-        skills:
-          watchedSkills?.length ? watchedSkills.slice(0, 4) : publicProfile.skills,
+        niches: watchedNiches?.length ? watchedNiches.slice(0, 3).map(formatEnumLabel) : publicProfile.niches,
+        languages: watchedLanguages?.length ? watchedLanguages.slice(0, 3) : publicProfile.languages,
+        skills: watchedSkills?.length ? watchedSkills.slice(0, 4) : publicProfile.skills,
       }
     : null;
 
@@ -396,13 +330,10 @@ function CreatorProfileStudioWorkspace({
       const nextUser = await fetchCurrentUser(session.accessToken);
 
       onUserRefresh(nextUser);
-      profileForm.reset(
-        buildCreatorDefaults(nextUser.creatorProfile) as CreatorOnboardingValues,
-      );
+      profileForm.reset(buildCreatorDefaults(nextUser.creatorProfile) as CreatorOnboardingValues);
       setProfileMessage({
         tone: "success",
-        description:
-          "Profile updates saved. Your public creator identity is now stronger and more current.",
+        description: "Profile updates saved. Your public creator identity is now stronger and more current.",
       });
     } catch (error) {
       if (error instanceof ApiError) {
@@ -434,8 +365,7 @@ function CreatorProfileStudioWorkspace({
     setShowcaseDraft(saveShowcaseDraft(user.id, nextDraft));
     setShowcaseMessage({
       tone: "success",
-      description:
-        "Showcase direction saved. Your proof rack is now curated for future public storytelling.",
+      description: "Showcase direction saved. Your proof rack is now curated for future public storytelling.",
     });
   }
 
@@ -501,23 +431,16 @@ function CreatorProfileStudioWorkspace({
                   <p className="font-heading text-xl font-semibold tracking-tight text-slate-950 dark:text-white">
                     Tierloom
                   </p>
-                  <p className="text-xs tracking-[0.08em] text-slate-500 dark:text-slate-400">
-                    creator profile studio
-                  </p>
+                  <p className="text-xs tracking-[0.08em] text-slate-500 dark:text-slate-400">creator profile studio</p>
                 </div>
               </Link>
 
               <div className="hidden items-center gap-2 rounded-full border border-slate-200/60 dark:border-white/8 bg-white/76 dark:bg-white/[0.03] p-1 lg:flex">
-                {["Studio", "Public identity", "Proof rack", "Strategy"].map(
-                  (item) => (
-                    <span
-                      key={item}
-                      className="rounded-full px-3 py-2 text-sm text-slate-600 dark:text-slate-300"
-                    >
-                      {item}
-                    </span>
-                  ),
-                )}
+                {["Studio", "Public identity", "Proof rack", "Strategy"].map((item) => (
+                  <span key={item} className="rounded-full px-3 py-2 text-sm text-slate-600 dark:text-slate-300">
+                    {item}
+                  </span>
+                ))}
               </div>
             </div>
 
@@ -528,7 +451,7 @@ function CreatorProfileStudioWorkspace({
                 variant="ghost"
                 className="rounded-full border border-slate-200/70 dark:border-white/10 bg-white/80 dark:bg-white/[0.04] text-slate-950 dark:text-white hover:bg-white/[0.08] hover:text-slate-950 dark:hover:text-white"
               >
-                <Link href={`/p/${user.username}`}>View public page</Link>
+                <Link href={`/profile-new/${user.username}`}>View public page</Link>
               </Button>
               <Button
                 asChild
@@ -573,9 +496,8 @@ function CreatorProfileStudioWorkspace({
                 Shape the private studio behind the public identity.
               </h1>
               <p className="max-w-3xl text-lg leading-8 text-slate-600 dark:text-slate-300">
-                This is where the creator gets to refine narrative, format fit,
-                commercial posture, and curated proof so the public page feels
-                less like a profile and more like a high-trust operating surface.
+                This is where the creator gets to refine narrative, format fit, commercial posture, and curated proof so
+                the public page feels less like a profile and more like a high-trust operating surface.
               </p>
             </div>
 
@@ -594,10 +516,7 @@ function CreatorProfileStudioWorkspace({
                 },
                 {
                   label: "Commercial clarity",
-                  value:
-                    watchedMinRate || watchedMaxRate
-                      ? "Pricing posture visible"
-                      : "Rates still hidden",
+                  value: watchedMinRate || watchedMaxRate ? "Pricing posture visible" : "Rates still hidden",
                 },
               ].map((item) => (
                 <article
@@ -641,9 +560,7 @@ function CreatorProfileStudioWorkspace({
                     <p className="font-heading text-3xl font-semibold tracking-[-0.04em] text-slate-950 dark:text-white">
                       {publicPreview.displayName}
                     </p>
-                    <p className="text-sm leading-6 text-cyan-700 dark:text-cyan-100">
-                      {publicPreview.tagline}
-                    </p>
+                    <p className="text-sm leading-6 text-cyan-700 dark:text-cyan-100">{publicPreview.tagline}</p>
                   </div>
 
                   <p className="font-heading text-2xl font-semibold leading-[1.08] tracking-[-0.04em] text-slate-100">
@@ -725,43 +642,31 @@ function CreatorProfileStudioWorkspace({
 
               <div className="relative space-y-6">
                 <div className="space-y-2">
-                  <p className="text-sm font-semibold uppercase tracking-[0.24em] text-slate-500">
-                    Core profile
-                  </p>
+                  <p className="text-sm font-semibold uppercase tracking-[0.24em] text-slate-500">Core profile</p>
                   <h2 className="font-heading text-4xl font-semibold tracking-[-0.05em] text-slate-950">
                     Update the identity fields that drive trust, fit, and discovery.
                   </h2>
                   <p className="max-w-3xl text-sm leading-7 text-slate-600">
-                    This section updates the creator profile itself, so changes here
-                    strengthen onboarding data, public identity, and future matching surfaces.
+                    This section updates the creator profile itself, so changes here strengthen onboarding data, public
+                    identity, and future matching surfaces.
                   </p>
                 </div>
 
                 {profileMessage ? (
                   <FormNotice
                     tone={profileMessage.tone}
-                    title={
-                      profileMessage.tone === "success"
-                        ? "Profile saved"
-                        : "Profile save blocked"
-                    }
+                    title={profileMessage.tone === "success" ? "Profile saved" : "Profile save blocked"}
                     description={profileMessage.description}
                   />
                 ) : null}
 
-                <form
-                  className="space-y-5"
-                  onSubmit={profileForm.handleSubmit(handleProfileSave)}
-                >
+                <form className="space-y-5" onSubmit={profileForm.handleSubmit(handleProfileSave)}>
                   <FormSection
                     title="Public identity"
                     description="These fields drive the public narrative shown on cards, profile pages, and trust surfaces."
                   >
                     <div className="grid gap-5 sm:grid-cols-2">
-                      <Field
-                        label="Tagline"
-                        error={profileForm.formState.errors.tagline?.message}
-                      >
+                      <Field label="Tagline" error={profileForm.formState.errors.tagline?.message}>
                         <AuthInput
                           {...profileForm.register("tagline")}
                           placeholder="AI educator | SaaS creator"
@@ -769,10 +674,7 @@ function CreatorProfileStudioWorkspace({
                         />
                       </Field>
 
-                      <Field
-                        label="Headline"
-                        error={profileForm.formState.errors.headline?.message}
-                      >
+                      <Field label="Headline" error={profileForm.formState.errors.headline?.message}>
                         <AuthInput
                           {...profileForm.register("headline")}
                           placeholder="Helping B2B brands earn trust with educational content"
@@ -782,11 +684,7 @@ function CreatorProfileStudioWorkspace({
                     </div>
 
                     <div className="mt-5">
-                      <Field
-                        label="Bio"
-                        optional
-                        error={profileForm.formState.errors.bio?.message}
-                      >
+                      <Field label="Bio" optional error={profileForm.formState.errors.bio?.message}>
                         <AuthTextarea
                           {...profileForm.register("bio")}
                           placeholder="Explain what you make, how you work, and why partnerships feel strong with you."
@@ -796,33 +694,21 @@ function CreatorProfileStudioWorkspace({
                     </div>
 
                     <div className="mt-5 grid gap-5 sm:grid-cols-3">
-                      <Field
-                        label="City"
-                        optional
-                        error={profileForm.formState.errors.city?.message}
-                      >
+                      <Field label="City" optional error={profileForm.formState.errors.city?.message}>
                         <AuthInput
                           {...profileForm.register("city")}
                           placeholder="Bangalore"
                           error={Boolean(profileForm.formState.errors.city)}
                         />
                       </Field>
-                      <Field
-                        label="State"
-                        optional
-                        error={profileForm.formState.errors.state?.message}
-                      >
+                      <Field label="State" optional error={profileForm.formState.errors.state?.message}>
                         <AuthInput
                           {...profileForm.register("state")}
                           placeholder="Karnataka"
                           error={Boolean(profileForm.formState.errors.state)}
                         />
                       </Field>
-                      <Field
-                        label="Country"
-                        optional
-                        error={profileForm.formState.errors.country?.message}
-                      >
+                      <Field label="Country" optional error={profileForm.formState.errors.country?.message}>
                         <AuthInput
                           {...profileForm.register("country")}
                           placeholder="India"
@@ -854,11 +740,7 @@ function CreatorProfileStudioWorkspace({
                         </AuthSelect>
                       </Field>
 
-                      <Field
-                        label="Content style"
-                        optional
-                        error={profileForm.formState.errors.contentStyle?.message}
-                      >
+                      <Field label="Content style" optional error={profileForm.formState.errors.contentStyle?.message}>
                         <AuthInput
                           {...profileForm.register("contentStyle")}
                           placeholder="Educational, operator-led, concise"
@@ -868,10 +750,7 @@ function CreatorProfileStudioWorkspace({
                     </div>
 
                     <div className="mt-5 space-y-5">
-                      <Field
-                        label="Niches"
-                        error={profileForm.formState.errors.niches?.message as string | undefined}
-                      >
+                      <Field label="Niches" error={profileForm.formState.errors.niches?.message as string | undefined}>
                         <Controller
                           control={profileForm.control}
                           name="niches"
@@ -933,11 +812,7 @@ function CreatorProfileStudioWorkspace({
                     description="Add the pricing and capability cues that make the profile feel easy to book, not vague."
                   >
                     <div className="grid gap-5 sm:grid-cols-3">
-                      <Field
-                        label="Min rate"
-                        optional
-                        error={profileForm.formState.errors.minRate?.message}
-                      >
+                      <Field label="Min rate" optional error={profileForm.formState.errors.minRate?.message}>
                         <AuthInput
                           {...profileForm.register("minRate")}
                           placeholder="15000"
@@ -945,11 +820,7 @@ function CreatorProfileStudioWorkspace({
                           error={Boolean(profileForm.formState.errors.minRate)}
                         />
                       </Field>
-                      <Field
-                        label="Max rate"
-                        optional
-                        error={profileForm.formState.errors.maxRate?.message}
-                      >
+                      <Field label="Max rate" optional error={profileForm.formState.errors.maxRate?.message}>
                         <AuthInput
                           {...profileForm.register("maxRate")}
                           placeholder="45000"
@@ -975,10 +846,7 @@ function CreatorProfileStudioWorkspace({
                     </div>
 
                     <div className="mt-5 space-y-5">
-                      <Field
-                        label="Skills"
-                        error={profileForm.formState.errors.skills?.message as string | undefined}
-                      >
+                      <Field label="Skills" error={profileForm.formState.errors.skills?.message as string | undefined}>
                         <Controller
                           control={profileForm.control}
                           name="skills"
@@ -1039,9 +907,7 @@ function CreatorProfileStudioWorkspace({
                       className="h-12 rounded-full bg-slate-950 px-6 text-base text-white shadow-[0_18px_40px_rgba(15,23,42,0.16)] hover:bg-slate-800"
                       disabled={profileForm.formState.isSubmitting}
                     >
-                      {profileForm.formState.isSubmitting
-                        ? "Saving profile…"
-                        : "Save creator profile"}
+                      {profileForm.formState.isSubmitting ? "Saving profile…" : "Save creator profile"}
                     </Button>
                   </div>
                 </form>
@@ -1059,9 +925,8 @@ function CreatorProfileStudioWorkspace({
                     Curate proof blocks that make past work feel memorable and trustworthy.
                   </h2>
                   <p className="max-w-3xl text-sm leading-7 text-slate-600 dark:text-slate-300">
-                    This is the layer that turns raw work history into a presentable proof rack.
-                    It is less about dumping links and more about framing what mattered, why it worked,
-                    and how the creator collaborates.
+                    This is the layer that turns raw work history into a presentable proof rack. It is less about
+                    dumping links and more about framing what mattered, why it worked, and how the creator collaborates.
                   </p>
                 </div>
 
@@ -1069,11 +934,7 @@ function CreatorProfileStudioWorkspace({
                   <div className="max-w-2xl">
                     <FormNotice
                       tone={showcaseMessage.tone}
-                      title={
-                        showcaseMessage.tone === "success"
-                          ? "Showcase saved"
-                          : "Showcase needs attention"
-                      }
+                      title={showcaseMessage.tone === "success" ? "Showcase saved" : "Showcase needs attention"}
                       description={showcaseMessage.description}
                     />
                   </div>
@@ -1143,26 +1004,16 @@ function CreatorProfileStudioWorkspace({
                       </h3>
                     </div>
 
-                    <form
-                      className="space-y-4"
-                      onSubmit={workSampleForm.handleSubmit(handleAddWorkSample)}
-                    >
+                    <form className="space-y-4" onSubmit={workSampleForm.handleSubmit(handleAddWorkSample)}>
                       <div className="grid gap-4 sm:grid-cols-2">
-                        <Field
-                          label="Title"
-                          error={workSampleForm.formState.errors.title?.message}
-                        >
+                        <Field label="Title" error={workSampleForm.formState.errors.title?.message}>
                           <AuthInput
                             {...workSampleForm.register("title")}
                             placeholder="SaaS launch creator campaign"
                             error={Boolean(workSampleForm.formState.errors.title)}
                           />
                         </Field>
-                        <Field
-                          label="Client"
-                          optional
-                          error={workSampleForm.formState.errors.client?.message}
-                        >
+                        <Field label="Client" optional error={workSampleForm.formState.errors.client?.message}>
                           <AuthInput
                             {...workSampleForm.register("client")}
                             placeholder="Tierloom Labs"
@@ -1172,11 +1023,7 @@ function CreatorProfileStudioWorkspace({
                       </div>
 
                       <div className="grid gap-4 sm:grid-cols-[0.32fr_0.68fr]">
-                        <Field
-                          label="Year"
-                          optional
-                          error={workSampleForm.formState.errors.year?.message}
-                        >
+                        <Field label="Year" optional error={workSampleForm.formState.errors.year?.message}>
                           <AuthInput
                             {...workSampleForm.register("year")}
                             inputMode="numeric"
@@ -1184,11 +1031,7 @@ function CreatorProfileStudioWorkspace({
                             error={Boolean(workSampleForm.formState.errors.year)}
                           />
                         </Field>
-                        <Field
-                          label="Outcome"
-                          optional
-                          error={workSampleForm.formState.errors.outcome?.message}
-                        >
+                        <Field label="Outcome" optional error={workSampleForm.formState.errors.outcome?.message}>
                           <AuthInput
                             {...workSampleForm.register("outcome")}
                             placeholder="Lifted qualified inbound and clarified brand trust"
@@ -1197,10 +1040,7 @@ function CreatorProfileStudioWorkspace({
                         </Field>
                       </div>
 
-                      <Field
-                        label="Summary"
-                        error={workSampleForm.formState.errors.summary?.message}
-                      >
+                      <Field label="Summary" error={workSampleForm.formState.errors.summary?.message}>
                         <AuthTextarea
                           {...workSampleForm.register("summary")}
                           className="min-h-[120px]"
@@ -1325,9 +1165,7 @@ function CreatorProfileStudioWorkspace({
                             </button>
                           </div>
 
-                          <p className="mt-4 text-sm leading-7 text-slate-600 dark:text-slate-300">
-                            {sample.summary}
-                          </p>
+                          <p className="mt-4 text-sm leading-7 text-slate-600 dark:text-slate-300">{sample.summary}</p>
 
                           {sample.outcome ? (
                             <p className="mt-4 text-sm font-semibold uppercase tracking-[0.14em] text-cyan-700 dark:text-cyan-100">
@@ -1368,9 +1206,8 @@ function CreatorProfileStudioWorkspace({
                         Start with one memorable case study.
                       </h4>
                       <p className="mt-3 max-w-2xl mx-auto text-sm leading-7 text-slate-600 dark:text-slate-300">
-                        Pick the work that best explains your creator value, then
-                        frame the role, outcome, and collaboration style so the
-                        public proof story feels intentional.
+                        Pick the work that best explains your creator value, then frame the role, outcome, and
+                        collaboration style so the public proof story feels intentional.
                       </p>
                     </div>
                   )}
@@ -1459,7 +1296,7 @@ function CreatorProfileStudioWorkspace({
                 {[
                   {
                     title: "Public identity",
-                    href: `/p/${user.username}`,
+                    href: `/profile-new/${user.username}`,
                   },
                   {
                     title: "Pulse home",
@@ -1477,9 +1314,7 @@ function CreatorProfileStudioWorkspace({
                     className="flex h-auto w-full items-center justify-between rounded-[1.4rem] border border-slate-200/70 dark:border-white/10 bg-slate-100/90 dark:bg-slate-950/30 px-4 py-4 text-left text-slate-950 dark:text-white hover:bg-white/[0.08] hover:text-slate-950 dark:hover:text-white"
                   >
                     <Link href={item.href}>
-                      <span className="font-heading text-2xl font-semibold tracking-[-0.04em]">
-                        {item.title}
-                      </span>
+                      <span className="font-heading text-2xl font-semibold tracking-[-0.04em]">{item.title}</span>
                       <ArrowRight className="size-4" />
                     </Link>
                   </Button>
@@ -1528,9 +1363,7 @@ export function CreatorProfileStudioPage() {
           setState({
             status: "error",
             message:
-              error instanceof ApiError
-                ? error.message
-                : "We could not open the creator profile studio right now.",
+              error instanceof ApiError ? error.message : "We could not open the creator profile studio right now.",
           });
         }
       }
@@ -1637,22 +1470,12 @@ export function CreatorProfileStudioPage() {
   );
 }
 
-function PreviewMetric({
-  label,
-  value,
-  icon,
-}: {
-  label: string;
-  value: string;
-  icon: ReactNode;
-}) {
+function PreviewMetric({ label, value, icon }: { label: string; value: string; icon: ReactNode }) {
   return (
     <div className="rounded-[1.4rem] border border-slate-200/70 dark:border-white/10 bg-white/76 dark:bg-white/[0.03] p-4">
       <div className="flex items-center gap-2 text-cyan-700 dark:text-cyan-100">
         {icon}
-        <p className="text-xs font-semibold uppercase tracking-[0.2em] text-slate-500 dark:text-slate-400">
-          {label}
-        </p>
+        <p className="text-xs font-semibold uppercase tracking-[0.2em] text-slate-500 dark:text-slate-400">{label}</p>
       </div>
       <p className="mt-3 text-sm leading-6 text-slate-950 dark:text-white">{value}</p>
     </div>

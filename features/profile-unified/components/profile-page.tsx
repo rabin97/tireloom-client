@@ -84,15 +84,7 @@ function ProfileActionButton({ action }: { action: ProfileAction }) {
   );
 }
 
-function SectionHeader({
-  eyebrow,
-  title,
-  action,
-}: {
-  eyebrow?: string;
-  title: string;
-  action?: ProfileAction;
-}) {
+function SectionHeader({ eyebrow, title, action }: { eyebrow?: string; title: string; action?: ProfileAction }) {
   return (
     <div className="mb-4 flex items-start justify-between gap-4">
       <div className="min-w-0">
@@ -101,9 +93,7 @@ function SectionHeader({
             {eyebrow}
           </p>
         ) : null}
-        <h2 className="mt-1 text-xl font-semibold tracking-tight text-slate-950 dark:text-white">
-          {title}
-        </h2>
+        <h2 className="mt-1 text-xl font-semibold tracking-tight text-slate-950 dark:text-white">{title}</h2>
       </div>
       {action ? <ProfileActionButton action={action} /> : null}
     </div>
@@ -120,10 +110,7 @@ function EmptyState({ label }: { label: string }) {
 
 export function ProfileTabs({ tabs }: { tabs: ProfileTab[] }) {
   return (
-    <nav
-      className="flex min-w-0 gap-1 overflow-x-auto py-2"
-      aria-label="Profile sections"
-    >
+    <nav className="flex min-w-0 gap-1 overflow-x-auto py-2" aria-label="Profile sections">
       {tabs.map((tab) => (
         <Link
           key={tab.id}
@@ -168,21 +155,14 @@ export function ProfileHero({ profile }: { profile: ProfileViewModel }) {
       id="top"
       className="scroll-mt-28 overflow-hidden rounded-lg border border-slate-200 bg-white shadow-sm dark:border-white/10 dark:bg-white/[0.04]"
     >
-      <div
-        className="h-40 bg-cover bg-center sm:h-56"
-        style={{ backgroundImage: `url(${coverImageUrl})` }}
-      />
+      <div className="h-40 bg-cover bg-center sm:h-56" style={{ backgroundImage: `url(${coverImageUrl})` }} />
       <div className="px-4 pb-5 sm:px-6">
         <div className="-mt-12 flex flex-col gap-4 sm:-mt-14 sm:flex-row sm:items-end sm:justify-between">
           <div className="min-w-0">
             <div className="flex size-24 items-center justify-center overflow-hidden rounded-full border-4 border-white bg-slate-900 text-2xl font-semibold text-white shadow-md dark:border-[#0a1220] sm:size-28">
               {hero.avatarUrl ? (
                 // eslint-disable-next-line @next/next/no-img-element
-                <img
-                  src={hero.avatarUrl}
-                  alt={`${hero.displayName} avatar`}
-                  className="size-full object-cover"
-                />
+                <img src={hero.avatarUrl} alt={`${hero.displayName} avatar`} className="size-full object-cover" />
               ) : (
                 initials(hero.displayName)
               )}
@@ -278,13 +258,9 @@ export function StatsCards({ stats }: { stats: ProfileStat[] }) {
             <p className="text-xs font-medium uppercase tracking-[0.1em] text-slate-500 dark:text-slate-400">
               {stat.label}
             </p>
-            <p className="mt-2 break-words text-2xl font-semibold text-slate-950 dark:text-white">
-              {stat.value}
-            </p>
+            <p className="mt-2 break-words text-2xl font-semibold text-slate-950 dark:text-white">{stat.value}</p>
             {stat.hint ? (
-              <p className="mt-1 break-words text-xs text-slate-500 dark:text-slate-400">
-                {stat.hint}
-              </p>
+              <p className="mt-1 break-words text-xs text-slate-500 dark:text-slate-400">{stat.hint}</p>
             ) : null}
           </div>
         ))}
@@ -293,11 +269,7 @@ export function StatsCards({ stats }: { stats: ProfileStat[] }) {
   );
 }
 
-export function AboutSection({
-  profile,
-}: {
-  profile: ProfileViewModel;
-}) {
+export function AboutSection({ profile }: { profile: ProfileViewModel }) {
   return (
     <section
       id="about"
@@ -310,16 +282,14 @@ export function AboutSection({
             ? {
                 id: "edit-about",
                 label: "Edit",
-                href: `/profile-new?section=about&from=${encodeURIComponent(`/p/${profile.hero.username}`)}`,
+                href: `/profile-new/${encodeURIComponent(profile.hero.username)}?section=about&from=${encodeURIComponent(`/profile-new/${profile.hero.username}`)}`,
                 tone: "ghost",
               }
             : undefined
         }
       />
       {profile.about.body ? (
-        <p className="break-words text-sm leading-6 text-slate-600 dark:text-slate-300">
-          {profile.about.body}
-        </p>
+        <p className="break-words text-sm leading-6 text-slate-600 dark:text-slate-300">{profile.about.body}</p>
       ) : (
         <EmptyState label="No public about details yet." />
       )}
@@ -342,9 +312,7 @@ export function AboutSection({
               <p className="text-xs font-semibold uppercase tracking-[0.1em] text-slate-500 dark:text-slate-400">
                 {detail.label}
               </p>
-              <p className="mt-1 break-words text-sm font-medium text-slate-900 dark:text-white">
-                {detail.value}
-              </p>
+              <p className="mt-1 break-words text-sm font-medium text-slate-900 dark:text-white">{detail.value}</p>
             </div>
           ))}
         </div>
@@ -371,19 +339,11 @@ function MediaCard({ item }: { item: ProfileMediaItem }) {
         )}
       </div>
       <div className="mt-3">
-        <p className="break-words text-sm font-semibold text-slate-950 dark:text-white">
-          {item.title}
-        </p>
+        <p className="break-words text-sm font-semibold text-slate-950 dark:text-white">{item.title}</p>
         {item.description ? (
-          <p className="mt-1 line-clamp-2 break-words text-sm text-slate-600 dark:text-slate-300">
-            {item.description}
-          </p>
+          <p className="mt-1 line-clamp-2 break-words text-sm text-slate-600 dark:text-slate-300">{item.description}</p>
         ) : null}
-        {item.meta ? (
-          <p className="mt-2 break-words text-xs text-slate-500 dark:text-slate-400">
-            {item.meta}
-          </p>
-        ) : null}
+        {item.meta ? <p className="mt-2 break-words text-xs text-slate-500 dark:text-slate-400">{item.meta}</p> : null}
       </div>
     </>
   );
@@ -411,21 +371,15 @@ function CollaborationCard({ item }: { item: ProfileCollaborationItem }) {
     <article className="rounded-lg border border-slate-200 bg-white p-4 shadow-sm dark:border-white/10 dark:bg-white/[0.04]">
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
-          <p className="break-words text-sm font-semibold text-slate-950 dark:text-white">
-            {item.title}
-          </p>
+          <p className="break-words text-sm font-semibold text-slate-950 dark:text-white">{item.title}</p>
           {item.meta ? (
-            <p className="mt-1 break-words text-xs font-medium text-slate-500 dark:text-slate-400">
-              {item.meta}
-            </p>
+            <p className="mt-1 break-words text-xs font-medium text-slate-500 dark:text-slate-400">{item.meta}</p>
           ) : null}
         </div>
         <BriefcaseBusiness className="mt-0.5 size-4 shrink-0 text-slate-400" />
       </div>
       {item.description ? (
-        <p className="mt-3 break-words text-sm leading-6 text-slate-600 dark:text-slate-300">
-          {item.description}
-        </p>
+        <p className="mt-3 break-words text-sm leading-6 text-slate-600 dark:text-slate-300">{item.description}</p>
       ) : null}
       {item.tags.length ? (
         <div className="mt-3 flex flex-wrap gap-2">
@@ -457,7 +411,7 @@ export function FeaturedContent({ profile }: { profile: ProfileViewModel }) {
             ? {
                 id: "add-featured",
                 label: "Add",
-                href: `/profile-new?section=featured&from=${encodeURIComponent(`/p/${profile.hero.username}`)}`,
+                href: `/profile-new/${encodeURIComponent(profile.hero.username)}?section=featured&from=${encodeURIComponent(`/profile-new/${profile.hero.username}`)}`,
                 tone: "secondary",
               }
             : undefined
@@ -497,7 +451,7 @@ export function BrandSection({ profile }: { profile: ProfileViewModel }) {
             ? {
                 id: "edit-brand-fit",
                 label: "Edit",
-                href: `/profile-new?section=brand&from=${encodeURIComponent(`/p/${profile.hero.username}`)}`,
+                href: `/profile-new/${encodeURIComponent(profile.hero.username)}?section=brand&from=${encodeURIComponent(`/profile-new/${profile.hero.username}`)}`,
                 tone: "ghost",
               }
             : undefined
@@ -513,9 +467,7 @@ export function BrandSection({ profile }: { profile: ProfileViewModel }) {
               <p className="text-xs font-semibold uppercase tracking-[0.1em] text-slate-500 dark:text-slate-400">
                 {stat.label}
               </p>
-              <p className="mt-2 break-words text-sm font-medium text-slate-900 dark:text-white">
-                {stat.value}
-              </p>
+              <p className="mt-2 break-words text-sm font-medium text-slate-900 dark:text-white">{stat.value}</p>
             </div>
           ))}
         </div>
@@ -548,7 +500,7 @@ export function AgencySection({ profile }: { profile: ProfileViewModel }) {
             ? {
                 id: "edit-agency-services",
                 label: "Edit",
-                href: `/profile-new?section=agency&from=${encodeURIComponent(`/p/${profile.hero.username}`)}`,
+                href: `/profile-new/${encodeURIComponent(profile.hero.username)}?section=agency&from=${encodeURIComponent(`/profile-new/${profile.hero.username}`)}`,
                 tone: "ghost",
               }
             : undefined
@@ -601,19 +553,11 @@ export function ActivityFeed({ profile }: { profile: ProfileViewModel }) {
               key={item.id}
               className="rounded-lg border border-slate-200 bg-white p-4 shadow-sm dark:border-white/10 dark:bg-white/[0.04]"
             >
-              <p className="break-words text-sm font-semibold text-slate-950 dark:text-white">
-                {item.title}
-              </p>
+              <p className="break-words text-sm font-semibold text-slate-950 dark:text-white">{item.title}</p>
               {item.body ? (
-                <p className="mt-2 break-words text-sm leading-6 text-slate-600 dark:text-slate-300">
-                  {item.body}
-                </p>
+                <p className="mt-2 break-words text-sm leading-6 text-slate-600 dark:text-slate-300">{item.body}</p>
               ) : null}
-              {item.meta ? (
-                <p className="mt-2 text-xs text-slate-500 dark:text-slate-400">
-                  {item.meta}
-                </p>
-              ) : null}
+              {item.meta ? <p className="mt-2 text-xs text-slate-500 dark:text-slate-400">{item.meta}</p> : null}
             </article>
           ))}
         </div>
@@ -639,7 +583,7 @@ export function ExperienceSection({ profile }: { profile: ProfileViewModel }) {
             ? {
                 id: "add-experience",
                 label: "Add",
-                href: `/profile-new?section=experience&from=${encodeURIComponent(`/p/${profile.hero.username}`)}`,
+                href: `/profile-new/${encodeURIComponent(profile.hero.username)}?section=experience&from=${encodeURIComponent(`/profile-new/${profile.hero.username}`)}`,
                 tone: "secondary",
               }
             : undefined
@@ -651,9 +595,7 @@ export function ExperienceSection({ profile }: { profile: ProfileViewModel }) {
             key={item.id}
             className="rounded-lg border border-slate-200 bg-white p-4 shadow-sm dark:border-white/10 dark:bg-white/[0.04]"
           >
-            <p className="break-words text-sm font-semibold text-slate-950 dark:text-white">
-              {item.title}
-            </p>
+            <p className="break-words text-sm font-semibold text-slate-950 dark:text-white">{item.title}</p>
             <p className="mt-1 break-words text-sm font-medium text-slate-700 dark:text-slate-200">
               {item.organization}
             </p>
@@ -674,9 +616,7 @@ export function ExperienceSection({ profile }: { profile: ProfileViewModel }) {
           >
             <div className="flex items-start justify-between gap-3">
               <div className="min-w-0">
-                <p className="break-words text-sm font-semibold text-slate-950 dark:text-white">
-                  {item.title}
-                </p>
+                <p className="break-words text-sm font-semibold text-slate-950 dark:text-white">{item.title}</p>
                 <p className="mt-1 break-words text-sm text-slate-600 dark:text-slate-300">
                   {[item.issuer, item.period].filter(Boolean).join(" · ")}
                 </p>
@@ -736,16 +676,14 @@ function OwnerWorkspacePanel({ profile }: { profile: ProfileViewModel }) {
     <section className="rounded-lg border border-amber-200 bg-amber-50 p-4 shadow-sm dark:border-amber-300/20 dark:bg-amber-300/10">
       <div className="flex items-center gap-2">
         <LockKeyhole className="size-4 text-amber-700 dark:text-amber-200" />
-        <h2 className="text-sm font-semibold text-amber-950 dark:text-amber-100">
-          Owner workspace
-        </h2>
+        <h2 className="text-sm font-semibold text-amber-950 dark:text-amber-100">Owner workspace</h2>
       </div>
       {profile.onboardingPrompts.length ? (
         <div className="mt-4 space-y-2">
           {profile.onboardingPrompts.slice(0, 4).map((prompt) => (
             <Link
               key={prompt}
-              href={`/profile-new?from=${encodeURIComponent(`/p/${profile.hero.username}`)}`}
+              href={`/profile-new/${encodeURIComponent(profile.hero.username)}?from=${encodeURIComponent(`/profile-new/${profile.hero.username}`)}`}
               className="flex items-center gap-2 rounded-md bg-white/70 px-3 py-2 text-sm font-medium text-amber-950 transition hover:bg-white dark:bg-white/[0.06] dark:text-amber-50 dark:hover:bg-white/[0.1]"
             >
               <Plus className="size-4 shrink-0" />
@@ -754,9 +692,7 @@ function OwnerWorkspacePanel({ profile }: { profile: ProfileViewModel }) {
           ))}
         </div>
       ) : (
-        <p className="mt-3 text-sm text-amber-900 dark:text-amber-100">
-          Profile workspace is ready.
-        </p>
+        <p className="mt-3 text-sm text-amber-900 dark:text-amber-100">Profile workspace is ready.</p>
       )}
       <div className="mt-4 grid gap-2">
         {profile.ownerActions.slice(2).map((action) => (
@@ -800,10 +736,7 @@ export function ProfilePageSkeleton() {
       <div className="border-b border-slate-200 bg-white/95 dark:border-white/10 dark:bg-[#0a1220]/95">
         <div className="mx-auto flex max-w-[1180px] gap-2 px-4 py-3 sm:px-6 lg:px-8">
           {[1, 2, 3, 4].map((item) => (
-            <div
-              key={item}
-              className="h-8 w-20 animate-pulse rounded-md bg-slate-200 dark:bg-white/[0.08]"
-            />
+            <div key={item} className="h-8 w-20 animate-pulse rounded-md bg-slate-200 dark:bg-white/[0.08]" />
           ))}
         </div>
       </div>
@@ -864,16 +797,11 @@ export function ProfileStatePage({
           <LockKeyhole className="size-5" />
         </div>
         <h1 className="mt-4 text-2xl font-semibold tracking-tight">{title}</h1>
-        <p className="mt-2 text-sm leading-6 text-slate-600 dark:text-slate-300">
-          {description}
-        </p>
+        <p className="mt-2 text-sm leading-6 text-slate-600 dark:text-slate-300">{description}</p>
         {children ? (
           <div className="mt-6 flex justify-center">{children}</div>
         ) : (
-          <Button
-            asChild
-            className="mt-6 rounded-md bg-[#0a66c2] px-4 text-white hover:bg-[#084f97]"
-          >
+          <Button asChild className="mt-6 rounded-md bg-[#0a66c2] px-4 text-white hover:bg-[#084f97]">
             <Link href={actionHref}>{actionLabel}</Link>
           </Button>
         )}

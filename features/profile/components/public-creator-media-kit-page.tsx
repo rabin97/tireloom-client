@@ -1,13 +1,6 @@
 "use client";
 
-import {
-  ArrowRight,
-  BadgeCheck,
-  CalendarClock,
-  Globe2,
-  MapPin,
-  Sparkles,
-} from "lucide-react";
+import { ArrowRight, BadgeCheck, CalendarClock, Globe2, MapPin, Sparkles } from "lucide-react";
 import Image, { type ImageLoaderProps } from "next/image";
 import Link from "next/link";
 import { startTransition, useEffect, useMemo, useState } from "react";
@@ -87,33 +80,19 @@ function PortraitPanel({ kit }: { kit: CreatorMediaKit }) {
         ) : null}
 
         <div className="relative mt-auto rounded-[1.7rem] border border-white/18 bg-slate-950/58 p-4 text-white backdrop-blur-xl">
-          <p className="text-[0.68rem] font-semibold uppercase tracking-[0.24em] text-cyan-100/82">
-            Media kit notes
-          </p>
+          <p className="text-[0.68rem] font-semibold uppercase tracking-[0.24em] text-cyan-100/82">Media kit notes</p>
           <div className="mt-3 grid gap-3 sm:grid-cols-3">
             <div>
-              <p className="text-[0.68rem] uppercase tracking-[0.2em] text-white/55">
-                Available
-              </p>
-              <p className="mt-1 text-sm leading-6 text-white/92">
-                {kit.availabilityLabel}
-              </p>
+              <p className="text-[0.68rem] uppercase tracking-[0.2em] text-white/55">Available</p>
+              <p className="mt-1 text-sm leading-6 text-white/92">{kit.availabilityLabel}</p>
             </div>
             <div>
-              <p className="text-[0.68rem] uppercase tracking-[0.2em] text-white/55">
-                Response
-              </p>
-              <p className="mt-1 text-sm leading-6 text-white/92">
-                {kit.responseTimeLabel}
-              </p>
+              <p className="text-[0.68rem] uppercase tracking-[0.2em] text-white/55">Response</p>
+              <p className="mt-1 text-sm leading-6 text-white/92">{kit.responseTimeLabel}</p>
             </div>
             <div>
-              <p className="text-[0.68rem] uppercase tracking-[0.2em] text-white/55">
-                Updated
-              </p>
-              <p className="mt-1 text-sm leading-6 text-white/92">
-                {kit.lastUpdatedLabel}
-              </p>
+              <p className="text-[0.68rem] uppercase tracking-[0.2em] text-white/55">Updated</p>
+              <p className="mt-1 text-sm leading-6 text-white/92">{kit.lastUpdatedLabel}</p>
             </div>
           </div>
         </div>
@@ -142,9 +121,7 @@ function StatsStrip({ kit }: { kit: CreatorMediaKit }) {
               <p className="font-heading mt-5 text-4xl font-semibold tracking-[-0.05em] text-slate-950 dark:text-white">
                 {stat.value}
               </p>
-              <p className="mt-2 text-sm leading-6 text-slate-600 dark:text-slate-300">
-                {stat.detail}
-              </p>
+              <p className="mt-2 text-sm leading-6 text-slate-600 dark:text-slate-300">{stat.detail}</p>
             </article>
           );
         })}
@@ -170,10 +147,7 @@ function AudienceTable({ kit }: { kit: CreatorMediaKit }) {
         <table className="w-full border-collapse text-left">
           <tbody>
             {kit.audienceRows.map((row) => (
-              <tr
-                key={row.label}
-                className="border-b border-slate-200/70 last:border-b-0 dark:border-white/10"
-              >
+              <tr key={row.label} className="border-b border-slate-200/70 last:border-b-0 dark:border-white/10">
                 <th className="px-4 py-4 text-sm font-medium text-slate-700 dark:text-slate-200 sm:px-5">
                   {row.label}
                 </th>
@@ -186,9 +160,7 @@ function AudienceTable({ kit }: { kit: CreatorMediaKit }) {
         </table>
       </div>
 
-      <p className="mt-4 text-sm leading-6 text-slate-500 dark:text-slate-400">
-        {kit.audienceFootnote}
-      </p>
+      <p className="mt-4 text-sm leading-6 text-slate-500 dark:text-slate-400">{kit.audienceFootnote}</p>
     </section>
   );
 }
@@ -210,17 +182,10 @@ function RateCardTable({ kit }: { kit: CreatorMediaKit }) {
         <table className="w-full border-collapse text-left">
           <tbody>
             {kit.rateCard.map((row) => (
-              <tr
-                key={row.label}
-                className="border-b border-slate-200/70 last:border-b-0 dark:border-white/10"
-              >
+              <tr key={row.label} className="border-b border-slate-200/70 last:border-b-0 dark:border-white/10">
                 <td className="px-4 py-4 sm:px-5">
-                  <p className="text-sm font-semibold text-slate-900 dark:text-white">
-                    {row.label}
-                  </p>
-                  <p className="mt-1 text-sm leading-6 text-slate-600 dark:text-slate-300">
-                    {row.detail}
-                  </p>
+                  <p className="text-sm font-semibold text-slate-900 dark:text-white">{row.label}</p>
+                  <p className="mt-1 text-sm leading-6 text-slate-600 dark:text-slate-300">{row.detail}</p>
                 </td>
                 <td className="px-4 py-4 text-right font-heading text-xl font-semibold tracking-[-0.04em] text-slate-950 dark:text-white sm:px-5">
                   {row.price}
@@ -234,13 +199,7 @@ function RateCardTable({ kit }: { kit: CreatorMediaKit }) {
   );
 }
 
-function ProofCard({
-  proof,
-  index,
-}: {
-  proof: CreatorMediaKit["proofCases"][number];
-  index: number;
-}) {
+function ProofCard({ proof, index }: { proof: CreatorMediaKit["proofCases"][number]; index: number }) {
   return (
     <article className="app-deep-card group overflow-hidden rounded-[2rem] border border-slate-200/70 p-4 transition-transform duration-300 hover:-translate-y-1 dark:border-white/10">
       <div className="relative aspect-[16/10] overflow-hidden rounded-[1.5rem] border border-slate-200/70 dark:border-white/10">
@@ -272,13 +231,9 @@ function ProofCard({
         <h3 className="font-heading mt-3 text-[1.9rem] font-semibold leading-[1.02] tracking-[-0.04em] text-slate-950 dark:text-white">
           {proof.title}
         </h3>
-        <p className="mt-3 text-base leading-7 text-slate-600 dark:text-slate-300">
-          {proof.summary}
-        </p>
+        <p className="mt-3 text-base leading-7 text-slate-600 dark:text-slate-300">{proof.summary}</p>
         <div className="mt-5 flex items-center justify-between gap-4">
-          <p className="text-sm font-semibold text-cyan-700 dark:text-cyan-100">
-            {proof.result}
-          </p>
+          <p className="text-sm font-semibold text-cyan-700 dark:text-cyan-100">{proof.result}</p>
           <div className="flex flex-wrap justify-end gap-2">
             {proof.tags.slice(0, 3).map((tag) => (
               <span
@@ -295,18 +250,12 @@ function ProofCard({
   );
 }
 
-export function PublicCreatorMediaKitPage({
-  username,
-}: PublicCreatorMediaKitPageProps) {
-  const fallbackKit = useMemo(
-    () => createFallbackCreatorMediaKit(username),
-    [username],
-  );
+export function PublicCreatorMediaKitPage({ username }: PublicCreatorMediaKitPageProps) {
+  const fallbackKit = useMemo(() => createFallbackCreatorMediaKit(username), [username]);
   const [kit, setKit] = useState<CreatorMediaKit>(fallbackKit);
   const [isSessionBacked, setIsSessionBacked] = useState(false);
   const displayedKit = kit.username === username ? kit : fallbackKit;
-  const sessionBackedForThisProfile =
-    isSessionBacked && kit.username === username;
+  const sessionBackedForThisProfile = isSessionBacked && kit.username === username;
 
   useEffect(() => {
     let active = true;
@@ -318,13 +267,8 @@ export function PublicCreatorMediaKitPage({
         return;
       }
 
-      const profile = await creatorProfileApi.getCreatorProfile(
-        current.session.accessToken,
-      );
-      const studioData = mapCreatorProfileToProfileNewData(
-        profile,
-        current.user,
-      );
+      const profile = await creatorProfileApi.getCreatorProfile(current.session.accessToken);
+      const studioData = mapCreatorProfileToProfileNewData(profile, current.user);
       const nextKit = mapCurrentUserToCreatorMediaKit(current.user, studioData);
 
       if (!nextKit || !active) {
@@ -363,9 +307,7 @@ export function PublicCreatorMediaKitPage({
                   <p className="font-heading text-xl font-semibold tracking-tight text-slate-950 dark:text-white">
                     Tierloom
                   </p>
-                  <p className="text-xs tracking-[0.08em] text-slate-500 dark:text-slate-400">
-                    creator media kit
-                  </p>
+                  <p className="text-xs tracking-[0.08em] text-slate-500 dark:text-slate-400">creator media kit</p>
                 </div>
               </Link>
 
@@ -389,7 +331,7 @@ export function PublicCreatorMediaKitPage({
                 variant="ghost"
                 className="rounded-full border border-slate-200/70 bg-white/80 px-4 text-slate-950 hover:bg-white dark:border-white/10 dark:bg-white/[0.04] dark:text-white dark:hover:bg-white/[0.08]"
               >
-                <Link href={`/p/${displayedKit.username}`}>Open public profile</Link>
+                <Link href={`/profile-new/${displayedKit.username}`}>Open public profile</Link>
               </Button>
               {sessionBackedForThisProfile ? (
                 <Button
@@ -435,9 +377,7 @@ export function PublicCreatorMediaKitPage({
 
                 <h1 className="font-heading text-[clamp(3.9rem,11vw,7rem)] font-semibold leading-[0.84] tracking-[-0.08em] text-slate-950 dark:text-white">
                   <span className="block">{displayedKit.firstName}</span>
-                  <span className="block text-cyan-700 dark:text-cyan-200">
-                    {displayedKit.lastName || "Media Kit"}
-                  </span>
+                  <span className="block text-cyan-700 dark:text-cyan-200">{displayedKit.lastName || "Media Kit"}</span>
                 </h1>
 
                 <p className="max-w-4xl font-heading text-[1.95rem] font-semibold leading-[1.08] tracking-[-0.05em] text-slate-800 dark:text-slate-100 sm:text-[2.35rem]">
@@ -464,20 +404,14 @@ export function PublicCreatorMediaKitPage({
                 <div className="rounded-[1.6rem] border border-slate-200/70 bg-white/86 p-4 backdrop-blur-md dark:border-white/10 dark:bg-white/[0.05]">
                   <div className="flex items-center gap-2 text-cyan-700 dark:text-cyan-100">
                     <MapPin className="size-4" />
-                    <p className="text-[0.68rem] font-semibold uppercase tracking-[0.22em]">
-                      Based in
-                    </p>
+                    <p className="text-[0.68rem] font-semibold uppercase tracking-[0.22em]">Based in</p>
                   </div>
-                  <p className="mt-3 text-sm leading-6 text-slate-700 dark:text-slate-200">
-                    {displayedKit.location}
-                  </p>
+                  <p className="mt-3 text-sm leading-6 text-slate-700 dark:text-slate-200">{displayedKit.location}</p>
                 </div>
                 <div className="rounded-[1.6rem] border border-slate-200/70 bg-white/86 p-4 backdrop-blur-md dark:border-white/10 dark:bg-white/[0.05]">
                   <div className="flex items-center gap-2 text-cyan-700 dark:text-cyan-100">
                     <Globe2 className="size-4" />
-                    <p className="text-[0.68rem] font-semibold uppercase tracking-[0.22em]">
-                      Primary platform
-                    </p>
+                    <p className="text-[0.68rem] font-semibold uppercase tracking-[0.22em]">Primary platform</p>
                   </div>
                   <p className="mt-3 text-sm leading-6 text-slate-700 dark:text-slate-200">
                     {displayedKit.primaryPlatform}
@@ -486,9 +420,7 @@ export function PublicCreatorMediaKitPage({
                 <div className="rounded-[1.6rem] border border-slate-200/70 bg-white/86 p-4 backdrop-blur-md dark:border-white/10 dark:bg-white/[0.05]">
                   <div className="flex items-center gap-2 text-cyan-700 dark:text-cyan-100">
                     <CalendarClock className="size-4" />
-                    <p className="text-[0.68rem] font-semibold uppercase tracking-[0.22em]">
-                      Response window
-                    </p>
+                    <p className="text-[0.68rem] font-semibold uppercase tracking-[0.22em]">Response window</p>
                   </div>
                   <p className="mt-3 text-sm leading-6 text-slate-700 dark:text-slate-200">
                     {displayedKit.responseTimeLabel}
@@ -531,9 +463,7 @@ export function PublicCreatorMediaKitPage({
                       <Sparkles className="size-4" />
                     </div>
                     <div>
-                      <p className="text-sm font-semibold text-slate-900 dark:text-white">
-                        Focus areas right now
-                      </p>
+                      <p className="text-sm font-semibold text-slate-900 dark:text-white">Focus areas right now</p>
                       <p className="mt-2 text-sm leading-7 text-slate-600 dark:text-slate-300">
                         {displayedKit.focusAreas.join(" • ")}
                       </p>
@@ -585,9 +515,7 @@ export function PublicCreatorMediaKitPage({
               <h3 className="font-heading mt-5 text-2xl font-semibold tracking-[-0.03em] text-slate-950 dark:text-white">
                 {principle.title}
               </h3>
-              <p className="mt-3 text-base leading-7 text-slate-600 dark:text-slate-300">
-                {principle.body}
-              </p>
+              <p className="mt-3 text-base leading-7 text-slate-600 dark:text-slate-300">{principle.body}</p>
             </article>
           ))}
         </section>
@@ -603,9 +531,7 @@ export function PublicCreatorMediaKitPage({
               <h2 className="font-heading mt-4 text-4xl font-semibold tracking-[-0.04em] text-slate-950 dark:text-white sm:text-5xl">
                 Clear enough to shortlist, flexible enough to tailor.
               </h2>
-              <p className="mt-4 text-lg leading-8 text-slate-600 dark:text-slate-300">
-                {displayedKit.closingNote}
-              </p>
+              <p className="mt-4 text-lg leading-8 text-slate-600 dark:text-slate-300">{displayedKit.closingNote}</p>
             </div>
 
             <div className="flex flex-col gap-3 sm:flex-row">
@@ -613,7 +539,7 @@ export function PublicCreatorMediaKitPage({
                 asChild
                 className="rounded-full bg-slate-950 px-5 text-white hover:bg-slate-800 dark:bg-white dark:text-slate-950 dark:hover:bg-slate-100"
               >
-                <Link href={`/p/${displayedKit.username}`}>
+                <Link href={`/profile-new/${displayedKit.username}`}>
                   Open public identity
                   <ArrowRight className="size-4" />
                 </Link>

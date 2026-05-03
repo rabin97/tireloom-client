@@ -1,12 +1,12 @@
 # Graph Report - /Users/rabinkarmakar/Desktop/projects/Tierloom/client  (2026-05-03)
 
 ## Corpus Check
-- 180 files · ~215,456 words
+- 181 files · ~215,957 words
 - Verdict: corpus is large enough that graph structure adds value.
 
 ## Summary
-- 919 nodes · 1541 edges · 109 communities detected
-- Extraction: 84% EXTRACTED · 16% INFERRED · 0% AMBIGUOUS · INFERRED: 242 edges (avg confidence: 0.8)
+- 924 nodes · 1551 edges · 109 communities detected
+- Extraction: 84% EXTRACTED · 16% INFERRED · 0% AMBIGUOUS · INFERRED: 247 edges (avg confidence: 0.8)
 - Token cost: 0 input · 0 output
 
 ## Community Hubs (Navigation)
@@ -127,18 +127,18 @@
 4. `buildBrandView()` - 24 edges
 5. `buildAgencyView()` - 22 edges
 6. `trimOptional()` - 20 edges
-7. `generateMetadata()` - 18 edges
-8. `resolveCurrentUserSession()` - 18 edges
+7. `resolveCurrentUserSession()` - 19 edges
+8. `generateMetadata()` - 18 edges
 9. `Boolean()` - 16 edges
 10. `fetchCurrentUser()` - 14 edges
 
 ## Surprising Connections (you probably didn't know these)
 - `resolveCurrentUserSession()` --calls--> `bootstrap()`  [INFERRED]
-  /Users/rabinkarmakar/Desktop/projects/Tierloom/client/features/auth/client-session.ts → /Users/rabinkarmakar/Desktop/projects/Tierloom/client/features/pulse/components/pulse-page.tsx
-- `resolveCurrentUserSession()` --calls--> `bootstrap()`  [INFERRED]
   /Users/rabinkarmakar/Desktop/projects/Tierloom/client/features/auth/client-session.ts → /Users/rabinkarmakar/Desktop/projects/Tierloom/client/features/profile/components/agency-profile-studio-page.tsx
 - `resolveCurrentUserSession()` --calls--> `bootstrap()`  [INFERRED]
   /Users/rabinkarmakar/Desktop/projects/Tierloom/client/features/auth/client-session.ts → /Users/rabinkarmakar/Desktop/projects/Tierloom/client/features/profile/components/creator-profile-studio-page.tsx
+- `getOwnedWorkspace()` --calls--> `resolveWorkspaceId()`  [INFERRED]
+  /Users/rabinkarmakar/Desktop/projects/Tierloom/client/features/auth/utils.ts → /Users/rabinkarmakar/Desktop/projects/Tierloom/client/features/workspace/components/workspace-page.tsx
 - `buildCampaignFormDefaults()` --calls--> `Boolean()`  [INFERRED]
   /Users/rabinkarmakar/Desktop/projects/Tierloom/client/features/workspace/components/workspace-campaign-editor-page.tsx → /Users/rabinkarmakar/Desktop/projects/Tierloom/client/features/profile-new/components/hero-identity-canvas.tsx
 - `genId()` --calls--> `addItem()`  [INFERRED]
@@ -147,8 +147,8 @@
 ## Communities
 
 ### Community 0 - "Community 0"
-Cohesion: 0.05
-Nodes (53): baseQueryWithReauth(), refreshAuthSession(), resolveAuthSession(), resolveCurrentUserSession(), resolveCurrentUserSessionSafe(), signOutEverywhere(), withFreshSessionUser(), AuthenticatedLayout() (+45 more)
+Cohesion: 0.04
+Nodes (60): baseQueryWithReauth(), refreshAuthSession(), resolveAuthSession(), resolveCurrentUserSession(), resolveCurrentUserSessionSafe(), signOutEverywhere(), withFreshSessionUser(), onSubmit() (+52 more)
 
 ### Community 1 - "Community 1"
 Cohesion: 0.04
@@ -156,43 +156,43 @@ Nodes (25): apiFetch(), archiveConversation(), createOrGetConversation(), getMes
 
 ### Community 2 - "Community 2"
 Cohesion: 0.06
-Nodes (31): serverSignIn(), onSubmit(), bootstrap(), handleSave(), ApiError, buildProfileQuery(), fetchCurrentUser(), getUnifiedProfile() (+23 more)
+Nodes (35): serverSignIn(), onSubmit(), bootstrap(), handleSave(), ApiError, buildProfileQuery(), fetchCurrentUser(), getUnifiedProfile() (+27 more)
 
 ### Community 3 - "Community 3"
-Cohesion: 0.06
-Nodes (31): onboardAgencyBrand(), parseBudget(), closeDialog(), handleContinue(), handleCreateBrand(), hasDuplicateBrandName(), isValidUrl(), resetDialog() (+23 more)
+Cohesion: 0.13
+Nodes (44): Boolean(), agencyClients(), agencyOnboardingPrompts(), agencyServices(), asBoolean(), asNumber(), asRecordArray(), asString() (+36 more)
 
 ### Community 4 - "Community 4"
-Cohesion: 0.13
-Nodes (45): Boolean(), agencyClients(), agencyOnboardingPrompts(), agencyServices(), asBoolean(), asNumber(), asRecordArray(), asString() (+37 more)
-
-### Community 5 - "Community 5"
 Cohesion: 0.05
 Nodes (15): handleAdd(), handleAdd(), addEntry(), handleAdd(), addEntry(), addItem(), addTag(), characterCount() (+7 more)
 
-### Community 6 - "Community 6"
+### Community 5 - "Community 5"
 Cohesion: 0.12
 Nodes (38): addHiddenTag(), coerceEnumArray(), coerceEnumValue(), ensureRequired(), formatCertificationDate(), formatDateRange(), formatLocation(), formatMonthYear() (+30 more)
 
-### Community 7 - "Community 7"
+### Community 6 - "Community 6"
 Cohesion: 0.07
 Nodes (18): formatComposerUploadError(), handleCreatePost(), handleRepostPost(), handleSharePost(), handleTogglePostLike(), resetComposerDraft(), updatePost(), updatePostsByRepostTarget() (+10 more)
 
-### Community 8 - "Community 8"
+### Community 7 - "Community 7"
 Cohesion: 0.15
 Nodes (37): asArray(), asBoolean(), asNumber(), asString(), asStringArray(), buildPublicMediaUrlFromKey(), buildTimestampLabel(), createPostId() (+29 more)
 
-### Community 9 - "Community 9"
+### Community 8 - "Community 8"
 Cohesion: 0.12
 Nodes (31): connectSocialProfile(), createCareerEntry(), createCertification(), createEducationEntry(), createPortfolioItem(), createWorkHighlight(), deleteCareerEntry(), deleteCertification() (+23 more)
 
-### Community 10 - "Community 10"
+### Community 9 - "Community 9"
 Cohesion: 0.13
 Nodes (26): actorName(), agencyFocus(), brandFocus(), buildAgencyConversations(), buildBrandConversations(), buildCreatorConversations(), buildInboxExperience(), contextCard() (+18 more)
 
+### Community 10 - "Community 10"
+Cohesion: 0.09
+Nodes (16): buildCampaignStorageKey(), buildWorkspaceCampaignFromForm(), clearWorkspaceCampaignDraft(), readStoredWorkspaceCampaigns(), updateWorkspaceCampaignStatus(), upsertWorkspaceCampaign(), writeStoredWorkspaceCampaigns(), bootstrap() (+8 more)
+
 ### Community 11 - "Community 11"
-Cohesion: 0.1
-Nodes (17): bootstrap(), commit(), getErrorMessage(), handleCareerSave(), handleContextSave(), handleCredentialsSave(), handleHeroImageUpload(), handleHeroSave() (+9 more)
+Cohesion: 0.09
+Nodes (21): onboardAgencyBrand(), parseBudget(), closeDialog(), handleContinue(), handleCreateBrand(), hasDuplicateBrandName(), isValidUrl(), resetDialog() (+13 more)
 
 ### Community 12 - "Community 12"
 Cohesion: 0.22
@@ -200,31 +200,31 @@ Nodes (24): buildModes(), daysUntil(), formatApplicationWindow(), formatBudget()
 
 ### Community 13 - "Community 13"
 Cohesion: 0.16
-Nodes (21): createBrandCampaign(), createBrandSocialLink(), deleteBrandCampaign(), deleteBrandSocialLink(), getBrandProfile(), getBrandProfileById(), listBrandCampaigns(), listBrandSocialLinks() (+13 more)
+Nodes (22): createBrandCampaign(), createBrandSocialLink(), deleteBrandCampaign(), deleteBrandSocialLink(), getBrandProfile(), getBrandProfileById(), listBrandCampaigns(), listBrandSocialLinks() (+14 more)
 
 ### Community 14 - "Community 14"
 Cohesion: 0.16
 Nodes (21): createAgencyClient(), createAgencyService(), deleteAgencyClient(), deleteAgencyService(), getAgencyProfile(), getAgencyProfileById(), listAgencyClients(), listAgencyServices() (+13 more)
 
 ### Community 15 - "Community 15"
-Cohesion: 0.18
-Nodes (12): buildCampaignStorageKey(), buildWorkspaceCampaignFromForm(), clearWorkspaceCampaignDraft(), readStoredWorkspaceCampaigns(), updateWorkspaceCampaignStatus(), upsertWorkspaceCampaign(), writeStoredWorkspaceCampaigns(), buildCampaignFormDefaults() (+4 more)
+Cohesion: 0.21
+Nodes (19): buildAboutColumns(), buildAudienceRows(), buildFallbackProofCases(), buildInitials(), buildPrinciples(), buildRateCard(), buildStatBlocks(), createFallbackCreatorMediaKit() (+11 more)
 
 ### Community 16 - "Community 16"
-Cohesion: 0.26
-Nodes (18): buildAboutColumns(), buildAudienceRows(), buildFallbackProofCases(), buildInitials(), buildPrinciples(), buildRateCard(), buildStatBlocks(), createFallbackCreatorMediaKit() (+10 more)
-
-### Community 17 - "Community 17"
 Cohesion: 0.15
 Nodes (12): bootstrap(), buildInitialShowcaseDraft(), handleAddWorkSample(), handleShowcaseSave(), removeWorkSample(), saveShowcaseDraft(), slugifyWorkSampleTitle(), addItem() (+4 more)
 
-### Community 18 - "Community 18"
+### Community 17 - "Community 17"
 Cohesion: 0.19
 Nodes (10): CallbackNotice(), extractErrorMessage(), formatReason(), getPlatformPresentation(), getSyncTone(), getVerificationTone(), handleConnect(), handleDisconnect() (+2 more)
 
+### Community 18 - "Community 18"
+Cohesion: 0.23
+Nodes (13): bootstrap(), commit(), getErrorMessage(), handleCareerSave(), handleContextSave(), handleCredentialsSave(), handleHeroImageUpload(), handleHeroSave() (+5 more)
+
 ### Community 19 - "Community 19"
 Cohesion: 0.22
-Nodes (1): bootstrap()
+Nodes (2): createReadonlyCurrentUser(), mapPublicCreatorProfile()
 
 ### Community 20 - "Community 20"
 Cohesion: 0.61
@@ -713,12 +713,12 @@ Nodes (0):
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `Boolean()` connect `Community 4` to `Community 2`, `Community 7`, `Community 8`, `Community 10`, `Community 12`, `Community 15`, `Community 21`?**
-  _High betweenness centrality (0.155) - this node is a cross-community bridge._
-- **Why does `formatEnumLabel()` connect `Community 10` to `Community 2`, `Community 3`, `Community 4`, `Community 6`, `Community 16`?**
-  _High betweenness centrality (0.130) - this node is a cross-community bridge._
-- **Why does `fetchCurrentUser()` connect `Community 2` to `Community 0`, `Community 10`, `Community 11`?**
-  _High betweenness centrality (0.124) - this node is a cross-community bridge._
+- **Why does `Boolean()` connect `Community 3` to `Community 2`, `Community 6`, `Community 7`, `Community 9`, `Community 10`, `Community 12`, `Community 21`?**
+  _High betweenness centrality (0.154) - this node is a cross-community bridge._
+- **Why does `formatEnumLabel()` connect `Community 9` to `Community 2`, `Community 3`, `Community 11`, `Community 13`, `Community 15`?**
+  _High betweenness centrality (0.128) - this node is a cross-community bridge._
+- **Why does `resolveCurrentUserSession()` connect `Community 0` to `Community 1`, `Community 2`, `Community 10`, `Community 15`, `Community 16`?**
+  _High betweenness centrality (0.127) - this node is a cross-community bridge._
 - **Are the 2 inferred relationships involving `buildCreatorView()` (e.g. with `formatEnumLabel()` and `Boolean()`) actually correct?**
   _`buildCreatorView()` has 2 INFERRED edges - model-reasoned connections that need verification._
 - **Are the 2 inferred relationships involving `normalizeServerPost()` (e.g. with `handleRepostPost()` and `handleCreatePost()`) actually correct?**

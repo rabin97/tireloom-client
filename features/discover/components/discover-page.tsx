@@ -653,7 +653,9 @@ function ProfileRail({
               size="sm"
               className="flex-1 rounded-md border border-slate-200 bg-white text-slate-950 shadow-none hover:bg-slate-50 dark:border-white/10 dark:bg-white/[0.04] dark:text-white dark:hover:bg-white/[0.08]"
             >
-              <Link href="/profile">View profile</Link>
+              <Link href={`/profile-new/${encodeURIComponent(user.username)}`}>
+                View profile
+              </Link>
             </Button>
             <Button
               asChild
