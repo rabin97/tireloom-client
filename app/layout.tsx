@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Script from "next/script";
 import "./globals.css";
 import { ThemeProvider } from "@/components/theme-provider";
+import { Toaster } from "@/components/ui/sonner";
 import StoreProvider from "@/redux/app/StoreProvider";
 
 const themeInitScript = `
@@ -40,6 +41,7 @@ export default function RootLayout({
           <StoreProvider>
             {children}
           </StoreProvider>
+          <Toaster />
         </ThemeProvider>
       </body>
     </html>

@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import { toast } from "sonner";
 
 import { ApiError, fetchCurrentUser, updateCurrentUser } from "@/features/auth/api";
 import type { AuthSession, CurrentUser } from "@/features/auth/types";
@@ -241,6 +242,9 @@ export function CreatorProfileGateway({ session, user, username, viewOnly = fals
       setIsProfileFollowing(result.isFollowing);
     } catch {
       setIsProfileFollowing(previous);
+      toast.error("Follow failed", {
+        description: "Please try again later.",
+      });
     } finally {
       setIsProfileFollowPending(false);
     }

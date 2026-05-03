@@ -29,6 +29,7 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import ReactPlayer from "react-player";
+import { toast } from "sonner";
 import {
   startTransition,
   useEffect,
@@ -3019,6 +3020,9 @@ function DiscoverReadyPage({
       }));
     } catch {
       setFollowOverrides((current) => ({ ...current, [key]: previous }));
+      toast.error("Follow failed", {
+        description: "Please try again later.",
+      });
     } finally {
       setPendingFollowKeys((current) =>
         current.filter((pendingKey) => pendingKey !== key),
