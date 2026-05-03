@@ -1,11 +1,11 @@
 "use client";
 
 import { ArrowUpRight, GraduationCap, Pencil, PlaySquare, Plus, Save, Target, X } from "lucide-react";
-import Link from "next/link";
 import { useState } from "react";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { ComingSoonLock } from "@/features/profile-new/components/coming-soon-lock";
 import type { ContextSectionData } from "@/features/profile-new/types";
 
 const inputCls =
@@ -79,7 +79,7 @@ function TagEditor({
   );
 }
 
-export function ContextRail({ data, isOwner, username, onSave }: ContextRailProps) {
+export function ContextRail({ data, isOwner, onSave }: ContextRailProps) {
   const [isEditing, setIsEditing] = useState(false);
   const [draft, setDraft] = useState<ContextSectionData>(data);
 
@@ -205,28 +205,28 @@ export function ContextRail({ data, isOwner, username, onSave }: ContextRailProp
       {/* Media Kit Entry */}
       <section className="glass-panel group relative overflow-hidden rounded-sm border border-cyan-100/50 shadow-sm">
         <div className="absolute inset-0 -z-10 bg-gradient-to-br from-cyan-50/50 to-blue-50/50 dark:from-cyan-950/20 dark:to-blue-900/20" />
-        <div className="p-6">
-          <div className="mb-4 flex size-10 items-center justify-center rounded-2xl bg-gradient-to-br from-cyan-500 to-blue-600 text-white shadow-md transition-transform group-hover:scale-105">
-            <PlaySquare className="size-5" />
-          </div>
-          <h3 className="font-heading text-lg font-semibold text-slate-900 dark:text-white">
-            Creator Media Kit
-          </h3>
-          <p className="mb-5 mt-1 text-sm text-slate-600 dark:text-slate-300">
-            Full platform analytics, past campaign metrics, and detailed pricing formats.
-          </p>
-          <Button
-            asChild
-            className="w-full justify-between rounded-xl border border-slate-200 bg-white text-slate-900 shadow-sm hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-white"
-          >
-            <Link href={username ? `/kit/${username}` : "/register"}>
+        <ComingSoonLock className="min-h-0 rounded-sm">
+          <div className="p-6">
+            <div className="mb-4 flex size-10 items-center justify-center rounded-2xl bg-gradient-to-br from-cyan-500 to-blue-600 text-white shadow-md">
+              <PlaySquare className="size-5" />
+            </div>
+            <h3 className="font-heading text-lg font-semibold text-slate-900 dark:text-white">
+              Creator Media Kit
+            </h3>
+            <p className="mb-5 mt-1 text-sm text-slate-600 dark:text-slate-300">
+              Full platform analytics, past campaign metrics, and detailed pricing formats.
+            </p>
+            <Button
+              disabled
+              className="w-full justify-between rounded-xl border border-slate-200 bg-white text-slate-900 shadow-sm disabled:cursor-not-allowed disabled:opacity-55 dark:border-slate-700 dark:bg-slate-800 dark:text-white"
+            >
               Open media kit <ArrowUpRight className="size-4" />
-            </Link>
-          </Button>
-          <p className="mt-3 text-center text-[10px] font-bold uppercase tracking-wider text-slate-400">
-            Updated 2 days ago
-          </p>
-        </div>
+            </Button>
+            <p className="mt-3 text-center text-[10px] font-bold uppercase tracking-wider text-slate-400">
+              Updated 2 days ago
+            </p>
+          </div>
+        </ComingSoonLock>
       </section>
 
       {/* Context note (visitor-facing) */}

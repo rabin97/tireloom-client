@@ -5,6 +5,7 @@ import { useState } from "react";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { ComingSoonLock } from "@/features/profile-new/components/coming-soon-lock";
 import type { CareerEntry } from "@/features/profile-new/types";
 import { genId } from "@/features/profile-new/utils";
 
@@ -103,6 +104,7 @@ export function CareerArc({ entries, isOwner, onSave }: CareerArcProps) {
 
   return (
     <section>
+      <ComingSoonLock>
       <div className="mb-6 flex items-center justify-between px-1">
         <div>
           <h2 className="font-heading text-2xl font-bold text-slate-900 dark:text-white">
@@ -218,6 +220,7 @@ export function CareerArc({ entries, isOwner, onSave }: CareerArcProps) {
           </div>
         </div>
       )}
+      </ComingSoonLock>
     </section>
   );
 }
