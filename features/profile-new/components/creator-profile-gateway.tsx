@@ -25,6 +25,11 @@ import {
   type ProfileNewData,
   type ProofItem,
 } from "@/features/profile-new/types";
+import {
+  WORK_HIGHLIGHT_COVER_IMAGE_MAX_MB,
+  WORK_HIGHLIGHT_COVER_IMAGE_MAX_BYTES,
+  WORK_HIGHLIGHT_COVER_IMAGE_TYPES,
+} from "@/features/profile-new/upload-constraints";
 import { UserApi } from "@/redux/features/auth/authApi";
 import {
   useFollowUserMutation,
@@ -267,6 +272,25 @@ export function CreatorProfileGateway({ session, user, username, viewOnly = fals
     });
   }
 
+  async function handleProofCoverUpload(file: File) {
+    if (viewOnly || state.status !== "ready" || state.isSaving) {
+      throw new Error("Image upload is unavailable right now.");
+    }
+
+    return creatorProfileApi.uploadCreatorProfileImage(
+      session.accessToken,
+      file,
+      {
+        allowedContentTypes: WORK_HIGHLIGHT_COVER_IMAGE_TYPES,
+        fallbackFileName: "work-highlight-cover.jpg",
+        invalidTypeMessage:
+          "Choose a PNG, JPG, GIF, WebP, or AVIF image for the cover.",
+        maxBytes: WORK_HIGHLIGHT_COVER_IMAGE_MAX_BYTES,
+        tooLargeMessage: `Cover image must be ${WORK_HIGHLIGHT_COVER_IMAGE_MAX_MB} MB or smaller.`,
+      },
+    );
+  }
+
   function handleContextSave(nextContext: ProfileNewData["context"]) {
     void commit(async () => {
       await creatorProfileApi.updateCreatorContext(session.accessToken, toCreatorContextPayload(nextContext));
@@ -461,7 +485,12 @@ export function CreatorProfileGateway({ session, user, username, viewOnly = fals
               displayName={data.hero.fullName}
               showPostAction={isOwner}
             />
-            <FeaturedProofRack items={data.proofItems} isOwner={isOwner} onSave={handleProofSave} />
+            <FeaturedProofRack
+              items={data.proofItems}
+              isOwner={isOwner}
+              onSave={handleProofSave}
+              onCoverUpload={handleProofCoverUpload}
+            />
             <PortfolioGallery items={data.portfolioItems} isOwner={isOwner} onSave={handlePortfolioSave} />
             <CareerArc entries={data.careerEntries} isOwner={isOwner} onSave={handleCareerSave} />
             <EducationCertifications entries={data.credentials} isOwner={isOwner} onSave={handleCredentialsSave} />

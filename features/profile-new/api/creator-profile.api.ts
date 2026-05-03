@@ -209,6 +209,14 @@ export type PresignedProfileImageUpload = {
   contentType: string;
 };
 
+export type UploadCreatorProfileImageOptions = {
+  allowedContentTypes?: readonly string[];
+  fallbackFileName?: string;
+  invalidTypeMessage?: string;
+  maxBytes?: number;
+  tooLargeMessage?: string;
+};
+
 // ── Request payload types ─────────────────────────────────────────────────────
 
 export type UpdateCreatorHeroPayload = {
@@ -315,7 +323,7 @@ export type CreateWorkHighlightPayload = {
   platform?: string;
   summary: string;
   result?: string;
-  coverUrl?: string;
+  coverUrl?: string | null;
   tags?: string[];
   sortOrder?: number;
 };
@@ -432,13 +440,49 @@ export function getPublicCreatorProfile(username: string) {
   );
 }
 
-export async function uploadCreatorProfileImage(token: string, file: File) {
-  const contentType = file.type || "image/jpeg";
+export async function uploadCreatorProfileImage(
+  token: string,
+  file: File,
+  options: UploadCreatorProfileImageOptions = {},
+) {
+  const contentType = file.type.toLowerCase();
 
   if (!contentType.startsWith("image/")) {
     throw new ApiError({
       statusCode: 400,
-      message: "Choose an image file for your profile photo or cover.",
+      message:
+        options.invalidTypeMessage ??
+        "Choose an image file for your profile photo or cover.",
+    });
+  }
+
+  if (
+    options.allowedContentTypes?.length &&
+    !options.allowedContentTypes
+      .map((type) => type.toLowerCase())
+      .includes(contentType)
+  ) {
+    throw new ApiError({
+      statusCode: 400,
+      message:
+        options.invalidTypeMessage ??
+        "Choose a supported image file for your profile photo or cover.",
+    });
+  }
+
+  if (file.size <= 0) {
+    throw new ApiError({
+      statusCode: 400,
+      message: "Choose an image file with content before uploading.",
+    });
+  }
+
+  if (options.maxBytes && file.size > options.maxBytes) {
+    throw new ApiError({
+      statusCode: 400,
+      message:
+        options.tooLargeMessage ??
+        "Choose a smaller image file before uploading.",
     });
   }
 
@@ -448,13 +492,22 @@ export async function uploadCreatorProfileImage(token: string, file: File) {
     {
       method: "POST",
       body: JSON.stringify({
-        fileName: file.name || "profile-image.jpg",
+        fileName: file.name || options.fallbackFileName || "profile-image.jpg",
         contentType,
         contentLength: file.size,
         mediaKind: "PHOTO",
       }),
     },
   );
+
+  if (presigned.maxBytes && file.size > presigned.maxBytes) {
+    throw new ApiError({
+      statusCode: 400,
+      message:
+        options.tooLargeMessage ??
+        "Choose a smaller image file before uploading.",
+    });
+  }
 
   const uploadResponse = await fetch(presigned.uploadUrl, {
     method: presigned.method,

@@ -7,6 +7,8 @@ import DOMPurify from "dompurify";
 import {
   ArrowUpRight,
   CheckCircle2,
+  ImagePlus,
+  Loader2,
   Pencil,
   Plus,
   Save,
@@ -15,7 +17,7 @@ import {
   X,
 } from "lucide-react";
 import Image from "next/image";
-import { useEffect, useId, useState } from "react";
+import { useEffect, useId, useRef, useState, type ChangeEvent } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { z } from "zod";
 
@@ -43,6 +45,12 @@ import {
   InputGroupText,
 } from "@/components/ui/input-group";
 import type { ProofItem } from "@/features/profile-new/types";
+import {
+  WORK_HIGHLIGHT_COVER_IMAGE_ACCEPT,
+  WORK_HIGHLIGHT_COVER_IMAGE_MAX_BYTES,
+  WORK_HIGHLIGHT_COVER_IMAGE_MAX_MB,
+  WORK_HIGHLIGHT_COVER_IMAGE_TYPES,
+} from "@/features/profile-new/upload-constraints";
 import { genId } from "@/features/profile-new/utils";
 import { cn } from "@/lib/utils";
 
@@ -82,6 +90,7 @@ type FeaturedProofRackProps = {
   items: ProofItem[];
   isOwner: boolean;
   onSave: (items: ProofItem[]) => void;
+  onCoverUpload?: (file: File) => Promise<string>;
 };
 
 const emptyDraft: Omit<ProofItem, "id"> = {
@@ -131,6 +140,38 @@ function isHttpUrl(value: string) {
   } catch {
     return false;
   }
+}
+
+function isAllowedCoverImageType(contentType: string) {
+  return (WORK_HIGHLIGHT_COVER_IMAGE_TYPES as readonly string[]).includes(
+    contentType.toLowerCase(),
+  );
+}
+
+function getCoverImageFileError(file: File) {
+  const contentType = file.type.toLowerCase();
+
+  if (!contentType || !isAllowedCoverImageType(contentType)) {
+    return "Choose a PNG, JPG, GIF, WebP, or AVIF image.";
+  }
+
+  if (file.size <= 0) {
+    return "Choose an image file with content before uploading.";
+  }
+
+  if (file.size > WORK_HIGHLIGHT_COVER_IMAGE_MAX_BYTES) {
+    return `Cover image must be ${WORK_HIGHLIGHT_COVER_IMAGE_MAX_MB} MB or smaller.`;
+  }
+
+  return null;
+}
+
+function getUploadErrorMessage(error: unknown) {
+  if (error instanceof Error) {
+    return error.message;
+  }
+
+  return "We could not upload that image. Please try another file.";
 }
 
 function cleanTags(tags: string[]) {
@@ -293,16 +334,23 @@ function ProofForm({
   initial,
   onConfirm,
   onCancel,
+  onCoverUpload,
 }: {
   initial: Omit<ProofItem, "id">;
   onConfirm: (data: Omit<ProofItem, "id">) => void;
   onCancel: () => void;
+  onCoverUpload?: (file: File) => Promise<string>;
 }) {
   const formId = useId();
+  const coverFileInputRef = useRef<HTMLInputElement>(null);
   const [defaultValues] = useState<ProofFormValues>(
     () => sanitizeProofForm(initial) as ProofFormValues,
   );
   const [tagInput, setTagInput] = useState("");
+  const [coverUploadError, setCoverUploadError] = useState<string | null>(
+    null,
+  );
+  const [isCoverUploading, setIsCoverUploading] = useState(false);
   const form = useForm<ProofFormValues>({
     resolver: zodResolver(proofFormSchema as never),
     defaultValues,
@@ -326,7 +374,75 @@ function ProofForm({
     onChange(currentTags.filter((t) => t !== tag));
   }
 
+  async function handleCoverImageChange(
+    event: ChangeEvent<HTMLInputElement>,
+    onChange: (value: string) => void,
+  ) {
+    const file = event.target.files?.[0];
+    event.target.value = "";
+
+    if (!file) {
+      return;
+    }
+
+    const validationError = getCoverImageFileError(file);
+
+    if (validationError) {
+      setCoverUploadError(validationError);
+      form.setError("coverUrl", {
+        type: "validate",
+        message: validationError,
+      });
+      return;
+    }
+
+    if (!onCoverUpload) {
+      const message = "Image upload is unavailable right now.";
+      setCoverUploadError(message);
+      form.setError("coverUrl", {
+        type: "validate",
+        message,
+      });
+      return;
+    }
+
+    setIsCoverUploading(true);
+    setCoverUploadError(null);
+    form.clearErrors("coverUrl");
+
+    try {
+      const uploadedUrl = await onCoverUpload(file);
+      onChange(sanitizePlainText(uploadedUrl).slice(0, COVER_URL_MAX_LENGTH));
+      form.clearErrors("coverUrl");
+    } catch (error) {
+      const message = getUploadErrorMessage(error);
+      setCoverUploadError(message);
+      form.setError("coverUrl", {
+        type: "validate",
+        message,
+      });
+    } finally {
+      setIsCoverUploading(false);
+    }
+  }
+
+  function removeCoverImage(onChange: (value: string) => void) {
+    setCoverUploadError(null);
+    form.clearErrors("coverUrl");
+    onChange("");
+  }
+
   function onSubmit(values: ProofFormValues) {
+    if (isCoverUploading) {
+      const message = "Wait for the cover image upload to finish.";
+      setCoverUploadError(message);
+      form.setError("coverUrl", {
+        type: "validate",
+        message,
+      });
+      return;
+    }
+
     onConfirm(sanitizeProofForm(values));
   }
 
@@ -478,20 +594,98 @@ function ProofForm({
           name="coverUrl"
           control={form.control}
           render={({ field, fieldState }) => (
-            <Field data-invalid={fieldState.invalid}>
-              <FieldLabel htmlFor={`${formId}-cover-url`}>
-                Cover image URL
+            <Field
+              data-invalid={fieldState.invalid || Boolean(coverUploadError)}
+            >
+              <FieldLabel htmlFor={`${formId}-cover-file`}>
+                Cover image
               </FieldLabel>
-              <Input
-                {...field}
-                id={`${formId}-cover-url`}
-                className={cn(inputCls, fieldState.invalid && invalidInputCls)}
-                placeholder="Paste an image URL for the thumbnail..."
-                maxLength={COVER_URL_MAX_LENGTH}
-                aria-invalid={fieldState.invalid}
-                autoComplete="off"
+              <input
+                ref={coverFileInputRef}
+                id={`${formId}-cover-file`}
+                type="file"
+                accept={WORK_HIGHLIGHT_COVER_IMAGE_ACCEPT}
+                className="sr-only"
+                disabled={isCoverUploading}
+                onBlur={field.onBlur}
+                onChange={(event) => {
+                  void handleCoverImageChange(event, field.onChange);
+                }}
               />
-              {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
+              <div
+                className={cn(
+                  "flex flex-col gap-4 rounded-xl border border-dashed border-slate-200 bg-white p-4 transition dark:border-slate-700 dark:bg-slate-900 sm:flex-row sm:items-center",
+                  (fieldState.invalid || coverUploadError) &&
+                    "border-rose-300 bg-rose-50/50 dark:border-rose-500/50 dark:bg-rose-950/20",
+                )}
+              >
+                {field.value ? (
+                  <div className="relative size-24 shrink-0 overflow-hidden rounded-xl bg-slate-100 dark:bg-slate-800">
+                    <Image
+                      fill
+                      src={field.value}
+                      alt="Work highlight cover"
+                      sizes="96px"
+                      className="object-cover"
+                    />
+                  </div>
+                ) : (
+                  <div className="flex size-24 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-slate-50 dark:border-slate-700 dark:bg-slate-800">
+                    <ImagePlus className="size-6 text-slate-400" />
+                  </div>
+                )}
+                <div className="min-w-0 flex-1">
+                  <p className="text-sm font-semibold text-slate-800 dark:text-slate-100">
+                    {field.value
+                      ? "Cover image uploaded"
+                      : "Upload cover image"}
+                  </p>
+                  <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
+                    PNG, JPG, GIF, WebP, or AVIF.{" "}
+                    {WORK_HIGHLIGHT_COVER_IMAGE_MAX_MB} MB max.
+                  </p>
+                </div>
+                <div className="flex shrink-0 flex-wrap gap-2">
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="outline"
+                    disabled={isCoverUploading}
+                    onClick={() => coverFileInputRef.current?.click()}
+                    className="rounded-full"
+                  >
+                    {isCoverUploading ? (
+                      <Loader2 className="mr-1 size-3.5 animate-spin" />
+                    ) : (
+                      <ImagePlus className="mr-1 size-3.5" />
+                    )}
+                    {isCoverUploading
+                      ? "Uploading..."
+                      : field.value
+                        ? "Replace"
+                        : "Upload"}
+                  </Button>
+                  {field.value ? (
+                    <Button
+                      type="button"
+                      size="sm"
+                      variant="ghost"
+                      disabled={isCoverUploading}
+                      onClick={() => removeCoverImage(field.onChange)}
+                      className="rounded-full text-slate-500 hover:text-rose-600"
+                    >
+                      <X className="mr-1 size-3.5" />
+                      Remove
+                    </Button>
+                  ) : null}
+                </div>
+              </div>
+              {fieldState.invalid ? (
+                <FieldError errors={[fieldState.error]} />
+              ) : null}
+              {!fieldState.invalid && coverUploadError ? (
+                <FieldError>{coverUploadError}</FieldError>
+              ) : null}
             </Field>
           )}
         />
@@ -557,7 +751,7 @@ function ProofForm({
           <Button
             type="submit"
             size="sm"
-            disabled={form.formState.isSubmitting}
+            disabled={form.formState.isSubmitting || isCoverUploading}
             className="rounded-full bg-slate-900 text-white hover:bg-slate-800"
           >
             <Save className="mr-1 size-3.5" /> Save proof
@@ -685,6 +879,7 @@ export function FeaturedProofRack({
   items,
   isOwner,
   onSave,
+  onCoverUpload,
 }: FeaturedProofRackProps) {
   const [adding, setAdding] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
@@ -763,6 +958,7 @@ export function FeaturedProofRack({
             initial={emptyDraft}
             onConfirm={addItem}
             onCancel={() => setAdding(false)}
+            onCoverUpload={onCoverUpload}
           />
         </div>
       )}
@@ -788,6 +984,7 @@ export function FeaturedProofRack({
                 }}
                 onConfirm={(data) => updateItem(item.id, data)}
                 onCancel={() => setEditingId(null)}
+                onCoverUpload={onCoverUpload}
               />
             ) : (
               <div className="group relative flex h-full flex-col overflow-hidden rounded-[1.75rem] border border-slate-200/70 bg-white/90 shadow-[0_18px_50px_rgba(15,23,42,0.08)]  hover:border-cyan-200 hover:shadow-[0_24px_70px_rgba(15,23,42,0.12)] dark:border-slate-800 dark:bg-slate-900/95 dark:shadow-[0_24px_70px_rgba(2,6,23,0.35)]">

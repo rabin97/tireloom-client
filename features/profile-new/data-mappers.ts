@@ -628,7 +628,7 @@ export function toWorkHighlightPayload(
     platform: trimOptional(item.platform),
     summary: item.summary,
     result: trimOptional(item.result),
-    coverUrl: trimOptional(item.coverUrl),
+    coverUrl: trimOptional(item.coverUrl) ?? null,
     tags: cleanStringArray(item.tags),
     sortOrder,
   };
