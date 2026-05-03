@@ -65,6 +65,7 @@ import {
   type DiscoverPost,
 } from "@/features/discover/data";
 import { normalizeServerPost } from "@/features/discover/feed";
+import { resolveProfileCoverImageUrl } from "@/features/profile/cover-image";
 import { buildPublicProfileHref } from "@/features/profile/profile-routing";
 import {
   buildDiscoverPostShareUrl,
@@ -579,11 +580,15 @@ function ProfileRail({
   const location = currentActorLocation(user);
   const roleLabel = currentActorRoleLabel(user.systemRole);
   const bio = currentActorTagline(user);
+  const coverImageUrl = resolveProfileCoverImageUrl(user.coverImageUrl);
 
   return (
     <div className="sticky top-20">
       <section className="overflow-hidden rounded-sm border border-slate-200/80 bg-white shadow-sm dark:border-white/[0.08] dark:bg-[#0f1a2e]">
-        <div className={cn("h-20 bg-gradient-to-r", tone.accent)} />
+        <div
+          className="h-20 bg-cover bg-center"
+          style={{ backgroundImage: `url(${coverImageUrl})` }}
+        />
         <div className="px-4 pb-4">
           <div className="-mt-8 flex items-end justify-between gap-3">
             <ActorAvatar

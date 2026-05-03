@@ -35,6 +35,7 @@ function withFreshSessionUser(
       firstName: user.firstName,
       lastName: user.lastName,
       avatarUrl: user.avatarUrl,
+      coverImageUrl: user.coverImageUrl ?? null,
       systemRole: user.systemRole,
     },
   };

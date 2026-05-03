@@ -20,9 +20,11 @@ import { useRef, useState, type ChangeEvent } from "react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+import { resolveProfileCoverImageUrl } from "@/features/profile/cover-image";
 import { VerifiedBadge } from "@/features/profile-new/components/verified-badge";
 import { TierBadge } from "@/features/profile-new/components/tier-badge";
 import type { HeroSectionData } from "@/features/profile-new/types";
+import Image from "next/image";
 
 const inputCls =
   "w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-cyan-400 focus:outline-none focus:ring-2 focus:ring-cyan-400/20 dark:bg-slate-900 dark:border-slate-700 dark:text-white dark:placeholder:text-slate-500";
@@ -196,6 +198,7 @@ export function HeroIdentityCanvas({
   }
 
   const displayData = isEditing ? draft : data;
+  const coverImageUrl = resolveProfileCoverImageUrl(displayData.coverUrl);
   const fullNameError = getFullNameError(draft.fullName);
   const headlineError = getOptionalLengthError(
     draft.headline,
@@ -244,9 +247,10 @@ export function HeroIdentityCanvas({
     <section className="app-deep-card overflow-hidden rounded-sm shadow-sm">
       {/* Cover Image */}
       <div className="group relative h-36 w-full overflow-hidden bg-slate-900 sm:h-44 md:h-48">
-        <div className="absolute inset-0 z-10 bg-gradient-to-t from-slate-900/60 to-transparent" />
-        <img
-          src={displayData.coverUrl || "https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?q=80&w=2564&auto=format&fit=crop"}
+        <Image
+          width={1200}
+          height={400}
+          src={coverImageUrl}
           alt="Profile cover"
           className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
         />

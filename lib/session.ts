@@ -23,7 +23,7 @@ const privateKey = await crypto.subtle.importKey(
   ['sign']
 );
 
-function toSessionUser(user: Pick<AuthUser, 'id' | 'email' | 'username' | 'firstName' | 'lastName' | 'avatarUrl' | 'systemRole'>): AuthUser {
+function toSessionUser(user: Pick<AuthUser, 'id' | 'email' | 'username' | 'firstName' | 'lastName' | 'avatarUrl' | 'coverImageUrl' | 'systemRole'>): AuthUser {
   return {
     id: user.id,
     email: user.email,
@@ -31,6 +31,7 @@ function toSessionUser(user: Pick<AuthUser, 'id' | 'email' | 'username' | 'first
     firstName: user.firstName,
     lastName: user.lastName,
     avatarUrl: user.avatarUrl,
+    coverImageUrl: user.coverImageUrl ?? null,
     systemRole: user.systemRole,
   };
 }

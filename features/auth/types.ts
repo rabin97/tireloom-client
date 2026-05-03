@@ -31,6 +31,7 @@ export type AuthUser = {
   firstName: string;
   lastName: string;
   avatarUrl: string | null;
+  coverImageUrl?: string | null;
   systemRole: SystemRole;
 };
 

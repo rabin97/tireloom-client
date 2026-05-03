@@ -22,6 +22,7 @@ import type { ReactNode } from "react";
 
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+import { resolveProfileCoverImageUrl } from "@/features/profile/cover-image";
 import type {
   ProfileAction,
   ProfileCollaborationItem,
@@ -160,6 +161,7 @@ export function ProfileHero({ profile }: { profile: ProfileViewModel }) {
   const hero = profile.hero;
   const roleLabel = profileTypeLabel(profile.profileType);
   const actions = profile.primaryActions;
+  const coverImageUrl = resolveProfileCoverImageUrl(hero.coverImageUrl);
 
   return (
     <section
@@ -167,15 +169,8 @@ export function ProfileHero({ profile }: { profile: ProfileViewModel }) {
       className="scroll-mt-28 overflow-hidden rounded-lg border border-slate-200 bg-white shadow-sm dark:border-white/10 dark:bg-white/[0.04]"
     >
       <div
-        className={cn(
-          "h-40 bg-[linear-gradient(135deg,#e0f2fe_0%,#f8fafc_46%,#fef3c7_100%)] bg-cover bg-center sm:h-56",
-          hero.coverImageUrl ? "" : "grid-surface",
-        )}
-        style={
-          hero.coverImageUrl
-            ? { backgroundImage: `url(${hero.coverImageUrl})` }
-            : undefined
-        }
+        className="h-40 bg-cover bg-center sm:h-56"
+        style={{ backgroundImage: `url(${coverImageUrl})` }}
       />
       <div className="px-4 pb-5 sm:px-6">
         <div className="-mt-12 flex flex-col gap-4 sm:-mt-14 sm:flex-row sm:items-end sm:justify-between">

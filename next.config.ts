@@ -11,6 +11,10 @@ const nextConfig: NextConfig = {
         protocol: "https",
         hostname: "images.unsplash.com",
       },
+      {
+        protocol: "https",
+        hostname: "tireloom-dev.s3.ap-south-1.amazonaws.com",
+      }
     ],
   },
 };
