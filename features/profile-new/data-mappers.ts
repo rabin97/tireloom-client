@@ -495,7 +495,7 @@ export function mapCreatorProfileToProfileNewData(
           : "unavailable",
     availabilityNote: creator.availabilityNote ?? "",
     trustChips: creator.trustChips,
-    isVerified: creator.socialProfiles.some((item) => item.isActive),
+    isVerified: false,
     tier: creator.careerTier ? creatorTierToUiMap[creator.careerTier] : "MID",
     metrics: buildCreatorHeroMetrics(creator),
   };

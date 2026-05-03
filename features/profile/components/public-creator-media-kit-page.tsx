@@ -16,7 +16,6 @@ import {
 import { creatorProfileApi } from "@/features/profile-new/api";
 import { TierBadge } from "@/features/profile-new/components/tier-badge";
 import { mapCreatorProfileToProfileNewData } from "@/features/profile-new/data-mappers";
-import { VerifiedBadge } from "@/features/profile-new/components/verified-badge";
 
 type PublicCreatorMediaKitPageProps = {
   username: string;
@@ -60,11 +59,6 @@ function PortraitPanel({ kit }: { kit: CreatorMediaKit }) {
           </div>
 
           <div className="flex items-center gap-2">
-            {kit.isVerified ? (
-              <span className="flex size-11 items-center justify-center rounded-[1.1rem] border border-white/20 bg-white/18 backdrop-blur-md">
-                <VerifiedBadge size={24} />
-              </span>
-            ) : null}
             <span className="rounded-[1.1rem] border border-white/20 bg-white/18 px-3 py-2 backdrop-blur-md">
               <TierBadge tier={kit.tier} size={30} />
             </span>

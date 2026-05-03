@@ -22,7 +22,6 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { resolveProfileCoverImageUrl } from "@/features/profile/cover-image";
-import { VerifiedBadge } from "@/features/profile-new/components/verified-badge";
 import { TierBadge } from "@/features/profile-new/components/tier-badge";
 import type {
   HeroMetricData,
@@ -339,12 +338,6 @@ export function HeroIdentityCanvas({
               </AvatarFallback>
             </Avatar>
 
-            {displayData.isVerified && (
-              <div className="absolute bottom-2 right-2">
-                <VerifiedBadge size={26} />
-              </div>
-            )}
-
             {isOwner && (
               <>
                 <input
@@ -578,7 +571,6 @@ export function HeroIdentityCanvas({
               <div className="space-y-1">
                 <h1 className="font-heading flex items-center gap-2 text-2xl font-bold text-slate-900 dark:text-white">
                   {displayData.fullName}
-                  {displayData.isVerified && <VerifiedBadge size={28} />}
                 </h1>
                 {shouldShowHeadline ? (
                   <p className="text-base font-medium text-slate-700 dark:text-slate-200">
