@@ -25,6 +25,7 @@ export type DiscoverPostMetric = {
 export type DiscoverComment = {
   id: string;
   authorName: string;
+  authorAvatarUrl?: string;
   authorRoleLabel: string;
   body: string;
   timestampLabel: string;

@@ -514,6 +514,7 @@ function normalizeComment(
     return null;
   }
 
+  const author = isRecord(input.author) ? input.author : null;
   const authorName =
     asString(input.authorName) ?? asString(input.name) ?? "Tierloom member";
   const body =
@@ -526,6 +527,13 @@ function normalizeComment(
   return {
     id: asString(input.id) ?? `server-comment-${index}`,
     authorName,
+    authorAvatarUrl: resolveDisplayMediaUrl(
+      input.authorAvatarUrl,
+      input.avatarUrl,
+      author?.avatarUrl,
+      author?.imageUrl,
+      author?.profileImageUrl,
+    ),
     authorRoleLabel:
       asString(input.authorRoleLabel) ??
       resolveRoleLabel(resolveRole(input.authorRole ?? input.role)),

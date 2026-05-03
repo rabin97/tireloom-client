@@ -65,7 +65,6 @@ import {
   type DiscoverPost,
 } from "@/features/discover/data";
 import { normalizeServerPost } from "@/features/discover/feed";
-import { creatorProfileApi } from "@/features/profile-new/api";
 import { buildPublicProfileHref } from "@/features/profile/profile-routing";
 import {
   buildDiscoverPostShareUrl,
@@ -92,11 +91,6 @@ type SpotlightItem = {
   role: SpotlightRole;
   metricLabel: string;
   metricValue: string;
-};
-
-type AuthorImageProfile = {
-  avatarUrl?: string;
-  coverImageUrl?: string;
 };
 
 type DiscoverViewer = AuthUser &
@@ -592,14 +586,15 @@ function ProfileRail({
         <div className={cn("h-20 bg-gradient-to-r", tone.accent)} />
         <div className="px-4 pb-4">
           <div className="-mt-8 flex items-end justify-between gap-3">
-            <div
-              className={cn(
-                "flex size-16 items-center justify-center rounded-full border-[3px] border-white bg-gradient-to-br text-lg font-semibold text-slate-950 shadow-md dark:border-[#0f1a2e]",
+            <ActorAvatar
+              name={name}
+              avatarUrl={user.avatarUrl ?? undefined}
+              className="size-16 border-[3px] border-white bg-white shadow-md dark:border-[#0f1a2e]"
+              fallbackClassName={cn(
+                "bg-gradient-to-br text-lg font-semibold text-slate-950",
                 tone.accent,
               )}
-            >
-              {getInitials(name)}
-            </div>
+            />
             <span
               className={cn(
                 "rounded-full border px-2.5 py-0.5 text-[0.65rem] font-semibold uppercase tracking-[0.12em]",
@@ -779,14 +774,15 @@ function PostComposerTrigger({
       {/* Post composer trigger card */}
       <section className="rounded-sm border border-slate-200/80 bg-white p-4 shadow-sm dark:border-white/[0.08] dark:bg-[#0f1a2e]">
         <div className="flex items-center gap-3">
-          <div
-            className={cn(
-              "flex size-10 shrink-0 items-center justify-center rounded-full bg-gradient-to-br text-sm font-semibold text-slate-950",
+          <ActorAvatar
+            name={name}
+            avatarUrl={user.avatarUrl ?? undefined}
+            className="size-10 bg-white"
+            fallbackClassName={cn(
+              "bg-gradient-to-br text-sm font-semibold text-slate-950",
               tone.accent,
             )}
-          >
-            {getInitials(name)}
-          </div>
+          />
           <DialogTrigger asChild>
             <button
               type="button"
@@ -856,14 +852,15 @@ function PostComposerTrigger({
       <DialogContent className="max-w-2xl gap-0 p-0 dark:border-white/10 dark:bg-slate-950">
         <DialogHeader className="border-b border-slate-200/60 px-6 pt-5 pb-4 dark:border-white/10">
           <div className="flex items-center gap-3">
-            <div
-              className={cn(
-                "flex size-11 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br text-sm font-semibold text-slate-950",
+            <ActorAvatar
+              name={name}
+              avatarUrl={user.avatarUrl ?? undefined}
+              className="size-11 bg-white"
+              fallbackClassName={cn(
+                "bg-gradient-to-br text-sm font-semibold text-slate-950",
                 tone.accent,
               )}
-            >
-              {getInitials(name)}
-            </div>
+            />
             <div>
               <DialogTitle className="text-base">{name}</DialogTitle>
               <DialogDescription className="mt-0.5 text-xs">
@@ -1445,6 +1442,7 @@ function buildInlineCommentItems(
   return safeComments.map((comment, index) => ({
     ...comment,
     authorName: safeText(comment.authorName, "Tierloom member"),
+    authorAvatarUrl: safeText(comment.authorAvatarUrl, "") || undefined,
     authorRoleLabel: safeText(comment.authorRoleLabel, "Member"),
     body: safeText(comment.body, ""),
     timestampLabel: safeText(comment.timestampLabel, "Just now"),
@@ -1458,6 +1456,7 @@ function createLocalInlineComment(
   authorName: string,
   authorRoleLabel: string,
   body: string,
+  authorAvatarUrl?: string,
 ): InlineCommentItem {
   return {
     id:
@@ -1465,6 +1464,7 @@ function createLocalInlineComment(
         ? crypto.randomUUID()
         : `inline-comment-${Date.now()}`,
     authorName,
+    authorAvatarUrl,
     authorRoleLabel,
     body,
     timestampLabel: "Just now",
@@ -1526,6 +1526,7 @@ function InlineCommentArea({
           postId={post.id}
           currentUserId={currentUserId}
           currentUserName={meName}
+          currentUserAvatarUrl={currentUser.avatarUrl ?? undefined}
           autoFocusComposer={autoFocusServerComposer}
           initialReplyTargetId={serverReplyTargetId}
           onComposerAutoFocusHandled={onServerComposerFocusHandled}
@@ -1544,7 +1545,12 @@ function InlineCommentArea({
     }
 
     setInlineComments((current) => [
-      createLocalInlineComment(meName, meRoleLabel, trimmed),
+      createLocalInlineComment(
+        meName,
+        meRoleLabel,
+        trimmed,
+        currentUser.avatarUrl ?? undefined,
+      ),
       ...current,
     ]);
     setDraft("");
@@ -1554,9 +1560,12 @@ function InlineCommentArea({
   return (
     <div className="min-w-0 border-t border-slate-200/70 bg-white px-4 py-3 font-sans text-[0.9rem] text-slate-700 dark:border-white/10 dark:bg-[#0f1a2e] dark:text-slate-200 sm:px-5">
       <div className="flex items-start gap-2.5">
-        <div className="flex size-8 shrink-0 items-center justify-center rounded-full border border-slate-200 bg-slate-100 text-[0.72rem] font-semibold text-slate-700 dark:border-white/10 dark:bg-white/[0.06] dark:text-white sm:size-9 sm:text-[0.76rem]">
-          {getInitials(meName)}
-        </div>
+        <ActorAvatar
+          name={meName}
+          avatarUrl={currentUser.avatarUrl ?? undefined}
+          className="size-8 border border-slate-200 bg-slate-100 dark:border-white/10 sm:size-9"
+          fallbackClassName="bg-slate-100 text-[0.72rem] font-semibold text-slate-700 dark:bg-white/[0.06] dark:text-white sm:text-[0.76rem]"
+        />
 
         {usesServerComments ? (
           <button
@@ -1600,6 +1609,7 @@ function InlineCommentArea({
               <InlineCommentRow
                 comment={comment}
                 currentUserName={meName}
+                currentUserAvatarUrl={currentUser.avatarUrl ?? undefined}
                 currentUserRoleLabel={meRoleLabel}
                 usesServerComments={usesServerComments}
                 onAdjustCommentCount={onAdjustCommentCount}
@@ -1628,6 +1638,7 @@ function InlineCommentArea({
 function InlineCommentRow({
   comment,
   currentUserName,
+  currentUserAvatarUrl,
   currentUserRoleLabel,
   usesServerComments,
   onAdjustCommentCount,
@@ -1635,6 +1646,7 @@ function InlineCommentRow({
 }: {
   comment: InlineCommentItem;
   currentUserName: string;
+  currentUserAvatarUrl?: string;
   currentUserRoleLabel: string;
   usesServerComments: boolean;
   onAdjustCommentCount: (delta: number) => void;
@@ -1647,6 +1659,7 @@ function InlineCommentRow({
   const [replyDraft, setReplyDraft] = useState("");
   const [replies, setReplies] = useState<InlineCommentItem[]>(comment.replies);
   const authorName = safeText(comment.authorName, "Tierloom member");
+  const authorAvatarUrl = safeText(comment.authorAvatarUrl, "");
   const authorRoleLabel = safeText(comment.authorRoleLabel, "Member");
   const timestampLabel = safeText(comment.timestampLabel, "Just now");
   const preview = createCommentPreviewText(
@@ -1662,7 +1675,12 @@ function InlineCommentRow({
 
     setReplies((current) => [
       ...current,
-      createLocalInlineComment(currentUserName, currentUserRoleLabel, trimmed),
+      createLocalInlineComment(
+        currentUserName,
+        currentUserRoleLabel,
+        trimmed,
+        currentUserAvatarUrl,
+      ),
     ]);
     setReplyDraft("");
     setReplyOpen(false);
@@ -1671,9 +1689,12 @@ function InlineCommentRow({
 
   return (
     <div className="flex items-start gap-2.5">
-      <div className="flex size-8 shrink-0 items-center justify-center rounded-full border border-slate-200 bg-slate-100 text-[0.72rem] font-semibold text-slate-700 dark:border-white/10 dark:bg-white/[0.06] dark:text-white sm:size-9 sm:text-[0.76rem]">
-        {getInitials(authorName)}
-      </div>
+      <ActorAvatar
+        name={authorName}
+        avatarUrl={authorAvatarUrl || undefined}
+        className="size-8 border border-slate-200 bg-slate-100 dark:border-white/10 sm:size-9"
+        fallbackClassName="bg-slate-100 text-[0.72rem] font-semibold text-slate-700 dark:bg-white/[0.06] dark:text-white sm:text-[0.76rem]"
+      />
       <div className="min-w-0 flex-1">
         <div className="rounded-2xl bg-slate-100/80 px-3 py-2.5 dark:bg-white/[0.06]">
           <div className="flex items-start justify-between gap-2.5">
@@ -1759,9 +1780,12 @@ function InlineCommentRow({
 
         {!usesServerComments && replyOpen ? (
           <div className="mt-2.5 flex items-start gap-2.5">
-            <div className="flex size-8 shrink-0 items-center justify-center rounded-full border border-slate-200 bg-slate-100 text-[0.7rem] font-semibold text-slate-700 dark:border-white/10 dark:bg-white/[0.06] dark:text-white">
-              {getInitials(currentUserName)}
-            </div>
+            <ActorAvatar
+              name={currentUserName}
+              avatarUrl={currentUserAvatarUrl}
+              className="size-8 border border-slate-200 bg-slate-100 dark:border-white/10"
+              fallbackClassName="bg-slate-100 text-[0.7rem] font-semibold text-slate-700 dark:bg-white/[0.06] dark:text-white"
+            />
             <div className="min-w-0 flex-1 rounded-xl border border-slate-200/80 bg-slate-50/70 p-2.5 dark:border-white/10 dark:bg-white/[0.03]">
               <div>
                 <textarea
@@ -1806,6 +1830,7 @@ function InlineCommentRow({
                 key={reply.id}
                 comment={reply}
                 currentUserName={currentUserName}
+                currentUserAvatarUrl={currentUserAvatarUrl}
                 currentUserRoleLabel={currentUserRoleLabel}
                 usesServerComments={false}
                 onAdjustCommentCount={onAdjustCommentCount}
@@ -2422,9 +2447,6 @@ function DiscoverReadyPage({
   const [isCompactFeed, setIsCompactFeed] = useState(false);
   const [visibleCount, setVisibleCount] = useState(6);
   const [feedCursor, setFeedCursor] = useState<string | undefined>(undefined);
-  const [authorImageProfiles, setAuthorImageProfiles] = useState<
-    Record<string, AuthorImageProfile | null>
-  >({});
   const isSinglePostView = Boolean(singlePostId);
   const {
     data: feedData,
@@ -2491,24 +2513,6 @@ function DiscoverReadyPage({
         : posts,
     [creatorFilter, posts],
   );
-  const activePostsWithAuthorImages = useMemo(
-    () =>
-      activePosts.map((post) => {
-        const handle = normalizeActorHandle(post.actorHandle);
-        const profile = authorImageProfiles[handle];
-
-        if (!profile) {
-          return post;
-        }
-
-        return {
-          ...post,
-          actorAvatarUrl: post.actorAvatarUrl ?? profile.avatarUrl,
-          actorCoverImageUrl: post.actorCoverImageUrl ?? profile.coverImageUrl,
-        };
-      }),
-    [activePosts, authorImageProfiles],
-  );
   const postsById = useMemo(
     () => new Map(posts.map((post) => [post.id, post])),
     [posts],
@@ -2545,73 +2549,14 @@ function DiscoverReadyPage({
       : `We could not load ${isSinglePostView ? "this post" : "Discover"} right now. Please try again.`;
 
   const visiblePosts = isCompactFeed
-    ? activePostsWithAuthorImages.slice(0, visibleCount)
-    : activePostsWithAuthorImages;
+    ? activePosts.slice(0, visibleCount)
+    : activePosts;
   const circleCount = new Set(posts.map((post) => post.actorHandle)).size + 24;
   const shouldShowLoadMore =
     !isSinglePostView &&
     ((isCompactFeed && visibleCount < activePosts.length) ||
       Boolean(feedData?.hasMore) ||
       isFeedFetching);
-
-  useEffect(() => {
-    const missingCreatorHandles = Array.from(
-      new Set(
-        activePosts
-          .filter((post) => resolveDiscoverRole(post.role) === "CREATOR")
-          .map((post) => normalizeActorHandle(post.actorHandle))
-          .filter((handle) => handle && !(handle in authorImageProfiles)),
-      ),
-    );
-
-    if (!missingCreatorHandles.length) {
-      return;
-    }
-
-    let active = true;
-
-    setAuthorImageProfiles((current) => {
-      const next = { ...current };
-      for (const handle of missingCreatorHandles) {
-        next[handle] = null;
-      }
-      return next;
-    });
-
-    void Promise.all(
-      missingCreatorHandles.map(async (handle) => {
-        try {
-          const profile =
-            await creatorProfileApi.getPublicCreatorProfile(handle);
-          return {
-            handle,
-            profile: {
-              avatarUrl: profile.avatarUrl ?? undefined,
-              coverImageUrl: profile.creatorProfile?.coverImageUrl ?? undefined,
-            } satisfies AuthorImageProfile,
-          };
-        } catch {
-          return { handle, profile: null };
-        }
-      }),
-    ).then((results) => {
-      if (!active) {
-        return;
-      }
-
-      setAuthorImageProfiles((current) => {
-        const next = { ...current };
-        for (const { handle, profile } of results) {
-          next[handle] = profile;
-        }
-        return next;
-      });
-    });
-
-    return () => {
-      active = false;
-    };
-  }, [activePosts, authorImageProfiles]);
 
   useEffect(() => {
     if (

@@ -48,6 +48,7 @@ export type CreateCommentInput = {
   postId: string;
   body: string;
   parentId?: string;
+  authorAvatarUrl?: string | null;
 };
 
 export type EditCommentInput = {

@@ -128,7 +128,7 @@ export const DiscoverCommentsApi = createApi({
           authorId: '',
           authorName: 'You',
           authorHandle: '',
-          authorAvatarUrl: null,
+          authorAvatarUrl: arg.authorAvatarUrl ?? null,
           authorRoleLabel: '',
           body: arg.body,
           isEdited: false,

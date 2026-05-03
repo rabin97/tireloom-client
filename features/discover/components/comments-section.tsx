@@ -1,7 +1,6 @@
 "use client";
 
 import { ChevronDown, Send, Trash2 } from "lucide-react";
-import Image from "next/image";
 import {
   useCallback,
   useEffect,
@@ -35,6 +34,7 @@ type Props = {
   postId: string;
   currentUserId: string | null;
   currentUserName?: string;
+  currentUserAvatarUrl?: string | null;
   autoFocusComposer?: boolean;
   initialReplyTargetId?: string | null;
   onComposerAutoFocusHandled?: () => void;
@@ -47,6 +47,7 @@ export function CommentsSection({
   postId,
   currentUserId,
   currentUserName,
+  currentUserAvatarUrl,
   autoFocusComposer = false,
   initialReplyTargetId = null,
   onComposerAutoFocusHandled,
@@ -86,14 +87,26 @@ export function CommentsSection({
       const body = composerBody.trim();
       if (!body) return;
       try {
-        await createComment({ postId, body, sort }).unwrap();
+        await createComment({
+          postId,
+          body,
+          sort,
+          authorAvatarUrl: currentUserAvatarUrl ?? null,
+        }).unwrap();
         setComposerBody("");
         onCommentCreated?.();
       } catch {
         // Error surface handled by consumer toast; we leave body in place.
       }
     },
-    [composerBody, createComment, onCommentCreated, postId, sort],
+    [
+      composerBody,
+      createComment,
+      currentUserAvatarUrl,
+      onCommentCreated,
+      postId,
+      sort,
+    ],
   );
 
   const handleReplyTargetChange = useCallback(
@@ -128,7 +141,10 @@ export function CommentsSection({
           className="rounded-xl border border-slate-200/80 bg-slate-50/70 p-3 dark:border-white/10 dark:bg-white/[0.03]"
         >
           <div className="flex items-start gap-2.5">
-            <InitialAvatar name={composerName} />
+            <CommentUserAvatar
+              name={composerName}
+              avatarUrl={currentUserAvatarUrl}
+            />
             <div className="min-w-0 flex-1">
               <textarea
                 ref={composerRef}
@@ -168,6 +184,7 @@ export function CommentsSection({
                 postId={postId}
                 currentUserId={currentUserId}
                 currentUserName={composerName}
+                currentUserAvatarUrl={currentUserAvatarUrl}
                 depth={0}
                 sort={sort}
                 initialReplies={top.replies}
@@ -232,11 +249,23 @@ function SortToggle({
   );
 }
 
-function InitialAvatar({ name }: { name: string }) {
+function CommentUserAvatar({
+  name,
+  avatarUrl,
+}: {
+  name: string;
+  avatarUrl?: string | null;
+}) {
   return (
-    <div className="flex size-9 shrink-0 items-center justify-center rounded-full border border-slate-200 bg-slate-100 text-[0.76rem] font-semibold text-slate-700 dark:border-white/10 dark:bg-white/[0.06] dark:text-white">
-      {getNameInitials(name)}
-    </div>
+    <Avatar
+      size="lg"
+      className="border border-slate-200 bg-slate-100 after:border-slate-200 dark:border-white/10 dark:bg-white/[0.06] dark:after:border-white/10"
+    >
+      {avatarUrl ? <AvatarImage src={avatarUrl} alt={name} /> : null}
+      <AvatarFallback className="bg-slate-100 text-[0.76rem] font-semibold text-slate-700 dark:bg-white/[0.06] dark:text-white">
+        {getNameInitials(name) || "?"}
+      </AvatarFallback>
+    </Avatar>
   );
 }
 
@@ -264,6 +293,7 @@ type NodeProps = {
   postId: string;
   currentUserId: string | null;
   currentUserName?: string;
+  currentUserAvatarUrl?: string | null;
   depth: number;
   sort: CommentSort;
   /** For top-level nodes, inline replies supplied by the list endpoint. */
@@ -282,6 +312,7 @@ function CommentNode({
   postId,
   currentUserId,
   currentUserName,
+  currentUserAvatarUrl,
   depth,
   sort,
   initialReplies,
@@ -460,6 +491,7 @@ function CommentNode({
               parentId={comment.id}
               sort={sort}
               currentUserName={currentUserName}
+              currentUserAvatarUrl={currentUserAvatarUrl}
               onCommentCreated={onCommentCreated}
               onDone={() => {
                 setReplyOpen(false);
@@ -480,6 +512,7 @@ function CommentNode({
                 postId={postId}
                 currentUserId={currentUserId}
                 currentUserName={currentUserName}
+                currentUserAvatarUrl={currentUserAvatarUrl}
                 depth={depth + 1}
                 sort={sort}
                 activeReplyTargetId={activeReplyTargetId}
@@ -502,6 +535,7 @@ function CommentNode({
               postId={postId}
               currentUserId={currentUserId}
               currentUserName={currentUserName}
+              currentUserAvatarUrl={currentUserAvatarUrl}
               depth={depth + 1}
               sort={sort}
               alreadyShown={inlineReplies.map((r) => r.id)}
@@ -528,6 +562,7 @@ function ReplyComposer({
   parentId,
   sort,
   currentUserName,
+  currentUserAvatarUrl,
   onCommentCreated,
   onDone,
 }: {
@@ -535,6 +570,7 @@ function ReplyComposer({
   parentId: string;
   sort: CommentSort;
   currentUserName?: string;
+  currentUserAvatarUrl?: string | null;
   onCommentCreated?: () => void;
   onDone: () => void;
 }) {
@@ -551,7 +587,13 @@ function ReplyComposer({
         const trimmed = body.trim();
         if (!trimmed) return;
         try {
-          await createComment({ postId, parentId, body: trimmed, sort }).unwrap();
+          await createComment({
+            postId,
+            parentId,
+            body: trimmed,
+            sort,
+            authorAvatarUrl: currentUserAvatarUrl ?? null,
+          }).unwrap();
           setBody("");
           onCommentCreated?.();
           onDone();
@@ -561,7 +603,10 @@ function ReplyComposer({
       }}
     >
       <div className="flex items-start gap-2.5">
-        <InitialAvatar name={composerName} />
+        <CommentUserAvatar
+          name={composerName}
+          avatarUrl={currentUserAvatarUrl}
+        />
         <div className="min-w-0 flex-1">
           <textarea
             ref={ref}
@@ -681,6 +726,7 @@ function ExpandRepliesBlock({
   postId,
   currentUserId,
   currentUserName,
+  currentUserAvatarUrl,
   depth,
   sort,
   alreadyShown,
@@ -697,6 +743,7 @@ function ExpandRepliesBlock({
   postId: string;
   currentUserId: string | null;
   currentUserName?: string;
+  currentUserAvatarUrl?: string | null;
   depth: number;
   sort: CommentSort;
   alreadyShown: string[];
@@ -747,6 +794,7 @@ function ExpandRepliesBlock({
           postId={postId}
           currentUserId={currentUserId}
           currentUserName={currentUserName}
+          currentUserAvatarUrl={currentUserAvatarUrl}
           depth={depth}
           sort={sort}
           activeReplyTargetId={activeReplyTargetId}
@@ -883,14 +931,7 @@ function CommentAvatar({ comment }: { comment: DiscoverCommentDto }) {
       className="after:border-slate-200 dark:after:border-white/10"
     >
       {comment.authorAvatarUrl ? (
-        <AvatarImage asChild>
-          <Image
-            src={comment.authorAvatarUrl}
-            alt={comment.authorName}
-            width={32}
-            height={32}
-          />
-        </AvatarImage>
+        <AvatarImage src={comment.authorAvatarUrl} alt={comment.authorName} />
       ) : null}
       <AvatarFallback className="bg-slate-100 font-semibold text-slate-700 dark:bg-white/[0.06] dark:text-white">
         {initials || "?"}
