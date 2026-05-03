@@ -389,7 +389,7 @@ export function PublicCreatorMediaKitPage({
                 variant="ghost"
                 className="rounded-full border border-slate-200/70 bg-white/80 px-4 text-slate-950 hover:bg-white dark:border-white/10 dark:bg-white/[0.04] dark:text-white dark:hover:bg-white/[0.08]"
               >
-                <Link href={`/u/${displayedKit.username}`}>Open public profile</Link>
+                <Link href={`/p/${displayedKit.username}`}>Open public profile</Link>
               </Button>
               {sessionBackedForThisProfile ? (
                 <Button
@@ -613,7 +613,7 @@ export function PublicCreatorMediaKitPage({
                 asChild
                 className="rounded-full bg-slate-950 px-5 text-white hover:bg-slate-800 dark:bg-white dark:text-slate-950 dark:hover:bg-slate-100"
               >
-                <Link href={`/u/${displayedKit.username}`}>
+                <Link href={`/p/${displayedKit.username}`}>
                   Open public identity
                   <ArrowRight className="size-4" />
                 </Link>

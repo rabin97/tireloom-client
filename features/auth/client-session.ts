@@ -3,6 +3,7 @@ import type { AuthSession, CurrentUser } from "@/features/auth/types";
 import {
   deleteSessionSafe,
   GetSession,
+  getSessionSafe,
   refreshSessionSafe,
 } from "@/lib/session";
 
@@ -21,6 +22,24 @@ export async function refreshAuthSession(): Promise<AuthSession | null> {
   return session;
 }
 
+function withFreshSessionUser(
+  session: AuthSession,
+  user: CurrentUser,
+): AuthSession {
+  return {
+    ...session,
+    user: {
+      id: user.id,
+      email: user.email,
+      username: user.username,
+      firstName: user.firstName,
+      lastName: user.lastName,
+      avatarUrl: user.avatarUrl,
+      systemRole: user.systemRole,
+    },
+  };
+}
+
 export async function resolveCurrentUserSession(): Promise<{
   session: AuthSession;
   user: CurrentUser;
@@ -33,7 +52,7 @@ export async function resolveCurrentUserSession(): Promise<{
 
   try {
     const user = await fetchCurrentUser(session.accessToken);
-    return { session, user };
+    return { session: withFreshSessionUser(session, user), user };
   } catch (error) {
     if (!(error instanceof ApiError) || error.statusCode !== 401) {
       throw error;
@@ -48,7 +67,7 @@ export async function resolveCurrentUserSession(): Promise<{
 
   try {
     const user = await fetchCurrentUser(session.accessToken);
-    return { session, user };
+    return { session: withFreshSessionUser(session, user), user };
   } catch (error) {
     if (error instanceof ApiError && error.statusCode === 401) {
       await deleteSessionSafe();
@@ -56,6 +75,45 @@ export async function resolveCurrentUserSession(): Promise<{
     }
 
     throw error;
+  }
+}
+
+export async function resolveCurrentUserSessionSafe(): Promise<{
+  session: AuthSession;
+  user: CurrentUser;
+} | null> {
+  let session = ((await getSessionSafe()) ??
+    (await refreshSessionSafe())) as AuthSession | null;
+
+  if (!session) {
+    return null;
+  }
+
+  try {
+    const user = await fetchCurrentUser(session.accessToken);
+    return { session: withFreshSessionUser(session, user), user };
+  } catch (error) {
+    if (!(error instanceof ApiError) || error.statusCode !== 401) {
+      return null;
+    }
+  }
+
+  session = await refreshAuthSession();
+
+  if (!session) {
+    return null;
+  }
+
+  try {
+    const user = await fetchCurrentUser(session.accessToken);
+    return { session: withFreshSessionUser(session, user), user };
+  } catch (error) {
+    if (error instanceof ApiError && error.statusCode === 401) {
+      await deleteSessionSafe();
+      return null;
+    }
+
+    return null;
   }
 }
 

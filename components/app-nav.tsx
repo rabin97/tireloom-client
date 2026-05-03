@@ -26,6 +26,7 @@ type AppNavProps = {
   roleLabel?: string;
   systemRole?: SystemRole;
   workspaceHref?: string;
+  profileHref?: string;
   accessToken?: string;
 };
 
@@ -34,6 +35,7 @@ export function AppNav({
   roleLabel,
   systemRole,
   workspaceHref = "/workspace",
+  profileHref = "/profile-new",
   accessToken,
 }: AppNavProps) {
   const pathname = usePathname();
@@ -49,7 +51,7 @@ export function AppNav({
     ...(systemRole === "BRAND" || systemRole === "AGENCY"
       ? [{ id: "workspace", label: "Workspace", href: workspaceHref, icon: Briefcase }]
       : []),
-    { id: "profile", label: "Profile", href: "/profile-new", icon: User },
+    { id: "profile", label: "Profile", href: profileHref, icon: User },
   ];
 
   function isActive(href: string) {

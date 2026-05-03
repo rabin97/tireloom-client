@@ -219,7 +219,7 @@ export function ContextRail({ data, isOwner, username, onSave }: ContextRailProp
             asChild
             className="w-full justify-between rounded-xl border border-slate-200 bg-white text-slate-900 shadow-sm hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-white"
           >
-            <Link href={username ? `/u/${username}/media-kit` : "/register"}>
+            <Link href={username ? `/kit/${username}` : "/register"}>
               Open media kit <ArrowUpRight className="size-4" />
             </Link>
           </Button>

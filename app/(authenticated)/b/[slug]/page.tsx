@@ -1,8 +1,7 @@
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 
 import { WORKSPACE_SLUG_REGEX } from "@/features/auth/constants";
-import { PublicBrandProfilePage } from "@/features/profile/components/public-brand-profile-page";
 
 type BrandPublicProfilePageProps = {
   params: Promise<{
@@ -40,5 +39,5 @@ export default async function BrandPublicProfilePage({
     notFound();
   }
 
-  return <PublicBrandProfilePage slug={normalizedSlug} />;
+  redirect(`/p/${encodeURIComponent(normalizedSlug)}`);
 }

@@ -23,6 +23,7 @@ export default async function AuthenticatedLayout({ children }: { children: Reac
         identity={`@${session.user.username}`}
         roleLabel={roleLabelMap[session.user.systemRole] ?? session.user.systemRole}
         systemRole={session.user.systemRole}
+        profileHref={`/p/${encodeURIComponent(session.user.username)}`}
         accessToken={session.accessToken}
       />
       {children}

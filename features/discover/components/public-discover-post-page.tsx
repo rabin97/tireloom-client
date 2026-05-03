@@ -19,6 +19,7 @@ import ReactPlayer from "react-player";
 import { useEffect, useRef, useState } from "react";
 import type { ReactNode } from "react";
 
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import type { SystemRole } from "@/features/auth/types";
 import type { DiscoverPost } from "@/features/discover/data";
@@ -80,12 +81,37 @@ function getInitials(name: string) {
     .join("");
 }
 
+function ActorAvatar({
+  name,
+  avatarUrl,
+  className,
+  fallbackClassName,
+}: {
+  name: string;
+  avatarUrl?: string;
+  className?: string;
+  fallbackClassName?: string;
+}) {
+  return (
+    <Avatar className={className}>
+      {avatarUrl ? (
+        <AvatarImage src={avatarUrl} alt={`${name} profile picture`} />
+      ) : null}
+      <AvatarFallback className={fallbackClassName}>
+        {getInitials(name)}
+      </AvatarFallback>
+    </Avatar>
+  );
+}
+
 function safeText(value: unknown, fallback: string) {
   return typeof value === "string" && value.trim() ? value.trim() : fallback;
 }
 
 function resolveDiscoverRole(role: unknown): SystemRole {
-  return role === "BRAND" || role === "AGENCY" || role === "CREATOR" ? role : "CREATOR";
+  return role === "BRAND" || role === "AGENCY" || role === "CREATOR"
+    ? role
+    : "CREATOR";
 }
 
 function currentActorTone(role: SystemRole) {
@@ -150,7 +176,10 @@ function resolveVideoSource(post: DiscoverPost) {
     return post.mediaUrl;
   }
 
-  if (looksLikeMediaSource(post.mediaMeta) || looksLikeVideoUrl(post.mediaMeta)) {
+  if (
+    looksLikeMediaSource(post.mediaMeta) ||
+    looksLikeVideoUrl(post.mediaMeta)
+  ) {
     return post.mediaMeta;
   }
 
@@ -283,13 +312,7 @@ function PublicPostMedia({ post }: { post: DiscoverPost }) {
   return null;
 }
 
-function EngagementPill({
-  icon,
-  label,
-}: {
-  icon: ReactNode;
-  label: string;
-}) {
+function EngagementPill({ icon, label }: { icon: ReactNode; label: string }) {
   return (
     <span className="inline-flex items-center gap-1.5 rounded-full border border-slate-200/80 bg-white px-3 py-1.5 text-xs font-semibold text-slate-600 dark:border-white/10 dark:bg-white/[0.04] dark:text-slate-300">
       {icon}
@@ -310,11 +333,15 @@ export function PublicDiscoverPostPage({
   const tone = resolveToneStyle(post.tone, role);
   const actorName = safeText(post.actorName, "Tierloom creator");
   const actorProfileHref = buildPublicProfileHref(post.actorHandle);
+  const actorAvatarUrl = safeText(post.actorAvatarUrl, "");
+  const actorCoverImageUrl = safeText(post.actorCoverImageUrl, "");
   const actorRoleLabel = safeText(post.actorRoleLabel, "Creator");
   const timestampLabel = safeText(post.timestampLabel, "Just now");
   const title = safeText(post.title, "Creator post");
   const body = safeText(post.body, "");
-  const tags = Array.isArray(post.tags) ? post.tags.filter(Boolean).slice(0, 5) : [];
+  const tags = Array.isArray(post.tags)
+    ? post.tags.filter(Boolean).slice(0, 5)
+    : [];
   const [copied, setCopied] = useState(false);
   const copiedTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const engagement = resolvePostEngagement(post);
@@ -350,7 +377,6 @@ export function PublicDiscoverPostPage({
     copiedTimeoutRef.current = setTimeout(() => {
       setCopied(false);
     }, 1800);
-
   }
 
   async function handleNativeShare() {
@@ -417,7 +443,24 @@ export function PublicDiscoverPostPage({
         </div>
 
         <article className="min-w-0 overflow-hidden rounded-sm border border-slate-200/80 bg-white font-sans text-slate-900 shadow-[0_20px_60px_rgba(15,23,42,0.08)] dark:border-white/[0.08] dark:bg-[#0f1a2e] dark:text-slate-100">
-          <div className={cn("h-1.5 bg-gradient-to-r", tone.accent)} />
+          {actorCoverImageUrl ? (
+            <Link
+              href={actorProfileHref}
+              aria-label={`View ${actorName}'s profile cover`}
+              className="group/cover relative block h-28 overflow-hidden bg-slate-100 dark:bg-slate-900 sm:h-32"
+            >
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={actorCoverImageUrl}
+                alt=""
+                className="absolute inset-0 h-full w-full object-cover transition duration-500 group-hover/cover:scale-[1.02]"
+                loading="lazy"
+              />
+              <div className="absolute inset-0 bg-gradient-to-t from-slate-950/35 via-transparent to-transparent" />
+            </Link>
+          ) : (
+            <div className={cn("h-1.5 bg-gradient-to-r", tone.accent)} />
+          )}
 
           <div className="px-5 py-5 sm:px-6">
             <div className="flex items-start gap-3">
@@ -425,11 +468,20 @@ export function PublicDiscoverPostPage({
                 href={actorProfileHref}
                 aria-label={`View ${actorName}'s profile`}
                 className={cn(
-                  "flex size-12 shrink-0 items-center justify-center overflow-hidden rounded-full bg-gradient-to-br text-sm font-semibold text-slate-950 ring-1 ring-slate-200/70 transition hover:scale-[1.03] focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 dark:ring-white/10",
-                  tone.accent,
+                  "shrink-0 rounded-full transition hover:scale-[1.03] focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-500",
+                  actorCoverImageUrl &&
+                    "-mt-11 ring-4 ring-white dark:ring-[#0f1a2e]",
                 )}
               >
-                {getInitials(actorName)}
+                <ActorAvatar
+                  name={actorName}
+                  avatarUrl={actorAvatarUrl}
+                  className="size-12 bg-white"
+                  fallbackClassName={cn(
+                    "bg-gradient-to-br text-sm font-semibold text-slate-950",
+                    tone.accent,
+                  )}
+                />
               </Link>
 
               <div className="min-w-0 flex-1">
@@ -498,7 +550,9 @@ export function PublicDiscoverPostPage({
 
           <div className="flex flex-wrap items-center gap-2 border-t border-slate-200/70 bg-slate-50/70 px-5 py-4 dark:border-white/10 dark:bg-white/[0.03] sm:px-6">
             <EngagementPill
-              icon={<ThumbsUp className="size-3.5 text-sky-600 dark:text-sky-400" />}
+              icon={
+                <ThumbsUp className="size-3.5 text-sky-600 dark:text-sky-400" />
+              }
               label={`${formatCount(engagement.likes)} likes`}
             />
             <EngagementPill
@@ -508,11 +562,15 @@ export function PublicDiscoverPostPage({
               label={`${formatCount(engagement.comments)} comments`}
             />
             <EngagementPill
-              icon={<Repeat2 className="size-3.5 text-emerald-600 dark:text-emerald-400" />}
+              icon={
+                <Repeat2 className="size-3.5 text-emerald-600 dark:text-emerald-400" />
+              }
               label={`${formatCount(engagement.reposts)} reposts`}
             />
             <EngagementPill
-              icon={<Heart className="size-3.5 text-rose-500 dark:text-rose-300" />}
+              icon={
+                <Heart className="size-3.5 text-rose-500 dark:text-rose-300" />
+              }
               label={`${formatCount(engagement.shares)} shares`}
             />
           </div>

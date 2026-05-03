@@ -10,10 +10,8 @@ import type {
   DiscoverRepostContext,
 } from "@/features/discover/data";
 
-const DISCOVER_MEDIA_BASE_URL = process.env.NEXT_PUBLIC_DISCOVER_MEDIA_BASE_URL?.trim().replace(
-  /\/+$/,
-  "",
-);
+const DISCOVER_MEDIA_BASE_URL =
+  process.env.NEXT_PUBLIC_DISCOVER_MEDIA_BASE_URL?.trim().replace(/\/+$/, "");
 
 export type DiscoverFeedPage = {
   posts: DiscoverPost[];
@@ -92,18 +90,19 @@ function stripAwsSignature(value: string) {
 
   try {
     const url = new URL(trimmed);
-    const searchKeys = [
-      ...url.searchParams.keys(),
-    ].map((key) => key.toLowerCase());
-    const hasAwsSignature = searchKeys.some((key) =>
-      key === "x-amz-algorithm" ||
-      key === "x-amz-signature" ||
-      key === "x-amz-credential" ||
-      key === "x-amz-date" ||
-      key === "x-amz-expires" ||
-      key === "awsaccesskeyid" ||
-      key === "signature" ||
-      key === "expires"
+    const searchKeys = [...url.searchParams.keys()].map((key) =>
+      key.toLowerCase(),
+    );
+    const hasAwsSignature = searchKeys.some(
+      (key) =>
+        key === "x-amz-algorithm" ||
+        key === "x-amz-signature" ||
+        key === "x-amz-credential" ||
+        key === "x-amz-date" ||
+        key === "x-amz-expires" ||
+        key === "awsaccesskeyid" ||
+        key === "signature" ||
+        key === "expires",
     );
 
     if (hasAwsSignature) {
@@ -160,7 +159,10 @@ function resolveDisplayMediaUrl(...values: unknown[]) {
 function normalizeMediaUrls(values: unknown[]) {
   return values
     .map((value) => resolveDisplayMediaUrl(value))
-    .filter((value, index, array): value is string => Boolean(value) && array.indexOf(value) === index);
+    .filter(
+      (value, index, array): value is string =>
+        Boolean(value) && array.indexOf(value) === index,
+    );
 }
 
 function buildTimestampLabel(value?: string) {
@@ -180,7 +182,11 @@ function buildTimestampLabel(value?: string) {
 function resolveRole(value: unknown): SystemRole {
   const normalized = asString(value)?.toUpperCase();
 
-  if (normalized === "BRAND" || normalized === "AGENCY" || normalized === "CREATOR") {
+  if (
+    normalized === "BRAND" ||
+    normalized === "AGENCY" ||
+    normalized === "CREATOR"
+  ) {
     return normalized;
   }
 
@@ -251,11 +257,19 @@ function resolveMediaKind(input: Record<string, unknown>) {
     return "text" as const;
   }
 
-  if (rawKind.includes("ugc") || rawKind.includes("video") || rawKind.includes("reel")) {
+  if (
+    rawKind.includes("ugc") ||
+    rawKind.includes("video") ||
+    rawKind.includes("reel")
+  ) {
     return "video" as const;
   }
 
-  if (rawKind.includes("image") || rawKind.includes("photo") || rawKind.includes("carousel")) {
+  if (
+    rawKind.includes("image") ||
+    rawKind.includes("photo") ||
+    rawKind.includes("carousel")
+  ) {
     return "photo" as const;
   }
 
@@ -271,7 +285,11 @@ function resolveMediaKind(input: Record<string, unknown>) {
     return "research" as const;
   }
 
-  if (rawKind.includes("text") || rawKind.includes("note") || rawKind.includes("thread")) {
+  if (
+    rawKind.includes("text") ||
+    rawKind.includes("note") ||
+    rawKind.includes("thread")
+  ) {
     return "text" as const;
   }
 
@@ -376,6 +394,45 @@ function resolveVisualSource(
   };
 }
 
+function resolveActorAvatarUrl(
+  input: Record<string, unknown>,
+  author: Record<string, unknown> | null,
+) {
+  return resolveDisplayMediaUrl(
+    input.actorAvatarUrl,
+    input.authorAvatarUrl,
+    input.avatarUrl,
+    author?.avatarUrl,
+    author?.imageUrl,
+  );
+}
+
+function resolveActorCoverImageUrl(
+  input: Record<string, unknown>,
+  author: Record<string, unknown> | null,
+) {
+  const creatorProfile = isRecord(author?.creatorProfile)
+    ? author.creatorProfile
+    : null;
+  const brandProfile = isRecord(author?.brandProfile)
+    ? author.brandProfile
+    : null;
+  const agencyProfile = isRecord(author?.agencyProfile)
+    ? author.agencyProfile
+    : null;
+
+  return resolveDisplayMediaUrl(
+    input.actorCoverImageUrl,
+    input.authorCoverImageUrl,
+    input.profileCoverImageUrl,
+    input.backgroundImageUrl,
+    author?.coverImageUrl,
+    creatorProfile?.coverImageUrl,
+    brandProfile?.coverImageUrl,
+    agencyProfile?.coverImageUrl,
+  );
+}
+
 function resolveEngagement(input: Record<string, unknown>) {
   const engagement = isRecord(input.engagement) ? input.engagement : null;
   const count = (...values: unknown[]) => {
@@ -391,15 +448,27 @@ function resolveEngagement(input: Record<string, unknown>) {
   };
 
   return {
-    likes: count(engagement?.likes, engagement?.backs, input.likeCount, input.backCount),
+    likes: count(
+      engagement?.likes,
+      engagement?.backs,
+      input.likeCount,
+      input.backCount,
+    ),
     comments: count(engagement?.comments, input.commentCount, input.comments),
-    reposts: count(engagement?.reposts, engagement?.echoes, input.repostCount, input.echoCount),
+    reposts: count(
+      engagement?.reposts,
+      engagement?.echoes,
+      input.repostCount,
+      input.echoCount,
+    ),
     shares: count(engagement?.shares, input.shareCount),
     signals: count(engagement?.signals, input.saveCount, input.signalCount),
   };
 }
 
-function resolveViewerState(input: Record<string, unknown>): DiscoverPost["viewerState"] {
+function resolveViewerState(
+  input: Record<string, unknown>,
+): DiscoverPost["viewerState"] {
   const viewerState = isRecord(input.viewerState) ? input.viewerState : null;
   const viewer = isRecord(input.viewer) ? input.viewer : null;
 
@@ -437,13 +506,18 @@ function resolveViewerState(input: Record<string, unknown>): DiscoverPost["viewe
   };
 }
 
-function normalizeComment(input: unknown, index: number): DiscoverComment | null {
+function normalizeComment(
+  input: unknown,
+  index: number,
+): DiscoverComment | null {
   if (!isRecord(input)) {
     return null;
   }
 
-  const authorName = asString(input.authorName) ?? asString(input.name) ?? "Tierloom member";
-  const body = asString(input.body) ?? asString(input.content) ?? asString(input.text);
+  const authorName =
+    asString(input.authorName) ?? asString(input.name) ?? "Tierloom member";
+  const body =
+    asString(input.body) ?? asString(input.content) ?? asString(input.text);
 
   if (!body) {
     return null;
@@ -453,9 +527,12 @@ function normalizeComment(input: unknown, index: number): DiscoverComment | null
     id: asString(input.id) ?? `server-comment-${index}`,
     authorName,
     authorRoleLabel:
-      asString(input.authorRoleLabel) ?? resolveRoleLabel(resolveRole(input.authorRole ?? input.role)),
+      asString(input.authorRoleLabel) ??
+      resolveRoleLabel(resolveRole(input.authorRole ?? input.role)),
     body,
-    timestampLabel: buildTimestampLabel(asString(input.createdAt) ?? asString(input.timestamp)),
+    timestampLabel: buildTimestampLabel(
+      asString(input.createdAt) ?? asString(input.timestamp),
+    ),
   };
 }
 
@@ -485,7 +562,9 @@ function normalizeMetrics(input: Record<string, unknown>) {
     .slice(0, 4);
 }
 
-function normalizeRepostOriginal(input: unknown): DiscoverRepostContext["original"] {
+function normalizeRepostOriginal(
+  input: unknown,
+): DiscoverRepostContext["original"] {
   if (!isRecord(input)) {
     return null;
   }
@@ -524,7 +603,9 @@ function normalizeRepostOriginal(input: unknown): DiscoverRepostContext["origina
       asString(input.actorHandle) ??
       asString(input.authorHandle) ??
       asString(author?.handle) ??
-      (asString(author?.username) ? `@${asString(author?.username)}` : undefined),
+      (asString(author?.username)
+        ? `@${asString(author?.username)}`
+        : undefined),
     body:
       asString(input.body) ??
       asString(input.description) ??
@@ -540,10 +621,7 @@ function normalizeRepostOriginal(input: unknown): DiscoverRepostContext["origina
             ? "Text post"
             : "Post"),
     mediaKind,
-    mediaTitle:
-      asString(input.mediaTitle) ??
-      asString(media?.title) ??
-      title,
+    mediaTitle: asString(input.mediaTitle) ?? asString(media?.title) ?? title,
     mediaMeta:
       asString(input.mediaMeta) ??
       asString(media?.label) ??
@@ -574,11 +652,11 @@ function normalizeRepostOriginal(input: unknown): DiscoverRepostContext["origina
   };
 }
 
-function normalizeRepostContext(input: Record<string, unknown>): DiscoverRepostContext | undefined {
+function normalizeRepostContext(
+  input: Record<string, unknown>,
+): DiscoverRepostContext | undefined {
   const repost = isRecord(input.repost) ? input.repost : null;
-  const kind =
-    asString(repost?.kind) ??
-    asString(input.repostKind);
+  const kind = asString(repost?.kind) ?? asString(input.repostKind);
   const original =
     normalizeRepostOriginal(repost?.original) ??
     normalizeRepostOriginal(input.originalPost) ??
@@ -598,15 +676,21 @@ function createPostId(prefix: string, index: number) {
   return `${prefix}-${index + 1}`;
 }
 
-export function normalizeServerPost(input: unknown, index: number): DiscoverPost | null {
+export function normalizeServerPost(
+  input: unknown,
+  index: number,
+): DiscoverPost | null {
   if (!isRecord(input)) {
     return null;
   }
 
   if (asString(input.actorName) && asString(input.title)) {
-    const role = resolveRole(input.role ?? input.authorRole ?? input.systemRole);
+    const role = resolveRole(
+      input.role ?? input.authorRole ?? input.systemRole,
+    );
     const mediaKind = resolveMediaKind(input);
     const media = isRecord(input.media) ? input.media : null;
+    const author = isRecord(input.author) ? input.author : null;
     const visual = resolveVisualSource(input, mediaKind);
 
     return {
@@ -615,26 +699,33 @@ export function normalizeServerPost(input: unknown, index: number): DiscoverPost
       role,
       actorName: asString(input.actorName) ?? "Tierloom creator",
       actorHandle: asString(input.actorHandle) ?? "@tierloom",
-      actorTagline: asString(input.actorTagline) ?? "Publishing creator proof in public",
+      actorAvatarUrl: resolveActorAvatarUrl(input, author),
+      actorCoverImageUrl: resolveActorCoverImageUrl(input, author),
+      actorTagline:
+        asString(input.actorTagline) ?? "Publishing creator proof in public",
       actorRoleLabel: asString(input.actorRoleLabel) ?? resolveRoleLabel(role),
       location: asString(input.location) ?? "Creator workspace",
       timestampLabel:
         asString(input.timestampLabel) ??
-        buildTimestampLabel(asString(input.createdAt) ?? asString(input.publishedAt)),
+        buildTimestampLabel(
+          asString(input.createdAt) ?? asString(input.publishedAt),
+        ),
       tone: resolveTone(input.tone, role),
       formatLabel: asString(input.formatLabel) ?? "Post",
       typeLabel: asString(input.typeLabel) ?? "Creator post",
       title: asString(input.title) ?? "Untitled post",
       body: asString(input.body) ?? "",
       mediaKind,
-      mediaTitle: asString(input.mediaTitle) ?? asString(input.title) ?? "Post preview",
+      mediaTitle:
+        asString(input.mediaTitle) ?? asString(input.title) ?? "Post preview",
       mediaMeta: asString(input.mediaMeta) ?? "",
       mediaMetric: asString(input.mediaMetric) ?? "",
       mediaUrl: visual.mediaUrl,
       previewImageUrl: visual.previewImageUrl,
       durationLabel: visual.durationLabel,
       mediaAspectRatio: visual.mediaAspectRatio,
-      documentPageCount: asNumber(input.documentPageCount) ?? asNumber(input.pageCount),
+      documentPageCount:
+        asNumber(input.documentPageCount) ?? asNumber(input.pageCount),
       mediaImages: normalizeMediaUrls([
         ...asStringArray(input.mediaImages),
         ...asStringArray(input.mediaImageUrls),
@@ -677,14 +768,22 @@ export function normalizeServerPost(input: unknown, index: number): DiscoverPost
   const title =
     asString(input.title) ??
     asString(input.headline) ??
-    (body ? `${body.slice(0, 96)}${body.length > 96 ? "..." : ""}` : "Creator post");
+    (body
+      ? `${body.slice(0, 96)}${body.length > 96 ? "..." : ""}`
+      : "Creator post");
   const location =
     asString(input.location) ??
-    [asString(input.city), asString(input.country)].filter(Boolean).join(", ") ??
+    [asString(input.city), asString(input.country)]
+      .filter(Boolean)
+      .join(", ") ??
     "Creator workspace";
   const tags = [
-    ...asArray(input.tags).map((item) => asString(item)).filter((item): item is string => Boolean(item)),
-    ...asArray(input.niches).map((item) => asString(item)).filter((item): item is string => Boolean(item)),
+    ...asArray(input.tags)
+      .map((item) => asString(item))
+      .filter((item): item is string => Boolean(item)),
+    ...asArray(input.niches)
+      .map((item) => asString(item))
+      .filter((item): item is string => Boolean(item)),
   ].slice(0, 5);
 
   return {
@@ -702,6 +801,8 @@ export function normalizeServerPost(input: unknown, index: number): DiscoverPost
       asString(input.authorHandle) ??
       asString(author?.handle) ??
       `@${asString(input.username) ?? asString(author?.username) ?? "tierloom"}`,
+    actorAvatarUrl: resolveActorAvatarUrl(input, author),
+    actorCoverImageUrl: resolveActorCoverImageUrl(input, author),
     actorTagline:
       asString(input.actorTagline) ??
       asString(input.tagline) ??
@@ -713,7 +814,9 @@ export function normalizeServerPost(input: unknown, index: number): DiscoverPost
       asString(input.authorRoleLabel) ??
       resolveRoleLabel(role),
     location: location || "Creator workspace",
-    timestampLabel: buildTimestampLabel(asString(input.createdAt) ?? asString(input.publishedAt)),
+    timestampLabel: buildTimestampLabel(
+      asString(input.createdAt) ?? asString(input.publishedAt),
+    ),
     tone: resolveTone(input.tone, role),
     formatLabel:
       asString(input.formatLabel) ??
@@ -733,10 +836,7 @@ export function normalizeServerPost(input: unknown, index: number): DiscoverPost
     title,
     body,
     mediaKind,
-    mediaTitle:
-      asString(input.mediaTitle) ??
-      asString(media?.title) ??
-      title,
+    mediaTitle: asString(input.mediaTitle) ?? asString(media?.title) ?? title,
     mediaMeta:
       asString(input.mediaMeta) ??
       asString(media?.label) ??
@@ -791,7 +891,9 @@ function extractFeedItems(payload: unknown) {
     return [];
   }
 
-  const envelope = payload as Envelope<unknown[] | { items?: unknown[]; posts?: unknown[] }>;
+  const envelope = payload as Envelope<
+    unknown[] | { items?: unknown[]; posts?: unknown[] }
+  >;
 
   if (Array.isArray(envelope.data)) {
     return envelope.data;
@@ -834,10 +936,14 @@ function extractFeedMeta(payload: unknown) {
   const directNextCursor =
     asString(payload.nextCursor) ??
     asString(payload.nextToken) ??
-    (isRecord(payload.pageInfo) ? asString(payload.pageInfo.nextCursor) : undefined);
+    (isRecord(payload.pageInfo)
+      ? asString(payload.pageInfo.nextCursor)
+      : undefined);
   const directHasMore =
     asBoolean(payload.hasMore) ??
-    (isRecord(payload.pageInfo) ? asBoolean(payload.pageInfo.hasMore) : undefined);
+    (isRecord(payload.pageInfo)
+      ? asBoolean(payload.pageInfo.hasMore)
+      : undefined);
   const directMessage = asString(payload.message);
 
   if (isRecord(payload.data)) {
@@ -849,17 +955,23 @@ function extractFeedMeta(payload: unknown) {
         directNextCursor ??
         asString(nested.nextCursor) ??
         asString(nested.nextToken) ??
-        (isRecord(nested.pageInfo) ? asString(nested.pageInfo.nextCursor) : undefined) ??
+        (isRecord(nested.pageInfo)
+          ? asString(nested.pageInfo.nextCursor)
+          : undefined) ??
         null,
       hasMore:
         directHasMore ??
         asBoolean(nested.hasMore) ??
-        (isRecord(nested.pageInfo) ? asBoolean(nested.pageInfo.hasMore) : undefined) ??
+        (isRecord(nested.pageInfo)
+          ? asBoolean(nested.pageInfo.hasMore)
+          : undefined) ??
         Boolean(
           directNextCursor ??
-            asString(nested.nextCursor) ??
-            asString(nested.nextToken) ??
-            (isRecord(nested.pageInfo) ? asString(nested.pageInfo.nextCursor) : undefined),
+          asString(nested.nextCursor) ??
+          asString(nested.nextToken) ??
+          (isRecord(nested.pageInfo)
+            ? asString(nested.pageInfo.nextCursor)
+            : undefined),
         ),
     };
   }
@@ -892,13 +1004,17 @@ export function parseDiscoverFeedPayload(payload: unknown): DiscoverFeedPage {
 
   return {
     posts,
-    message: posts.length ? meta.message || "Live discovery feed connected." : meta.message,
+    message: posts.length
+      ? meta.message || "Live discovery feed connected."
+      : meta.message,
     nextCursor: meta.nextCursor,
     hasMore: meta.hasMore,
   };
 }
 
-export async function fetchPublicDiscoverPost(postId: string): Promise<DiscoverPost> {
+export async function fetchPublicDiscoverPost(
+  postId: string,
+): Promise<DiscoverPost> {
   const response = await fetch(
     `${API_BASE_URL}/discovery/public/posts/${encodeURIComponent(postId)}`,
     {
@@ -952,12 +1068,12 @@ export async function fetchDiscoverFeed(
   const response = await fetch(
     `${API_BASE_URL}/discovery/feed${query ? `?${query}` : ""}`,
     {
-    method: "GET",
-    cache: "no-store",
-    headers: {
-      Authorization: `Bearer ${token}`,
-      "Content-Type": "application/json",
-    },
+      method: "GET",
+      cache: "no-store",
+      headers: {
+        Authorization: `Bearer ${token}`,
+        "Content-Type": "application/json",
+      },
     },
   );
 

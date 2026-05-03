@@ -1,8 +1,6 @@
 import type { Metadata } from "next";
+import { redirect } from "next/navigation";
 
-import { getSessionSafe, refreshSessionSafe } from "@/lib/session";
-import { ProfileNewGateway } from "@/features/profile-new/components/profile-new-gateway";
-import { PublicCreatorProfilePage } from "@/features/profile-new/components/public-creator-profile-page";
 import { normalizeProfileHandle } from "@/features/profile/profile-routing";
 
 type PublicCreatorRouteProps = {
@@ -37,12 +35,10 @@ export default async function PublicCreatorRoute({
 }: PublicCreatorRouteProps) {
   const { username } = await params;
   const normalizedUsername = normalizeProfileHandle(username);
-  const session = (await getSessionSafe()) ?? (await refreshSessionSafe());
-  const currentUsername = normalizeProfileHandle(session?.user.username);
 
-  if (currentUsername && currentUsername === normalizedUsername) {
-    return <ProfileNewGateway />;
+  if (!normalizedUsername) {
+    redirect("/discover");
   }
 
-  return <PublicCreatorProfilePage username={normalizedUsername} />;
+  redirect(`/p/${encodeURIComponent(normalizedUsername)}`);
 }

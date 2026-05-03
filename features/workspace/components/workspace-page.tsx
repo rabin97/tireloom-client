@@ -554,7 +554,7 @@ function ApplicationCard({
   return (
     <article className="rounded-[1.15rem] border border-slate-200/70 bg-white/84 p-3 shadow-sm dark:border-white/10 dark:bg-white/[0.04]">
       <Link
-        href={`/u/${user.username}`}
+        href={`/p/${user.username}`}
         className="block rounded-xl p-1 transition hover:bg-slate-50 dark:hover:bg-white/[0.05]"
       >
         <div className="flex gap-3">

@@ -59,6 +59,8 @@ export type DiscoverPost = {
   dataSource?: "server" | "local";
   actorName: string;
   actorHandle: string;
+  actorAvatarUrl?: string;
+  actorCoverImageUrl?: string;
   actorTagline: string;
   actorRoleLabel: string;
   location: string;

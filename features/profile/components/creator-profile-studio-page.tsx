@@ -528,7 +528,7 @@ function CreatorProfileStudioWorkspace({
                 variant="ghost"
                 className="rounded-full border border-slate-200/70 dark:border-white/10 bg-white/80 dark:bg-white/[0.04] text-slate-950 dark:text-white hover:bg-white/[0.08] hover:text-slate-950 dark:hover:text-white"
               >
-                <Link href={`/u/${user.username}`}>View public page</Link>
+                <Link href={`/p/${user.username}`}>View public page</Link>
               </Button>
               <Button
                 asChild
@@ -1459,7 +1459,7 @@ function CreatorProfileStudioWorkspace({
                 {[
                   {
                     title: "Public identity",
-                    href: `/u/${user.username}`,
+                    href: `/p/${user.username}`,
                   },
                   {
                     title: "Pulse home",

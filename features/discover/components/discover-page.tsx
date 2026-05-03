@@ -39,6 +39,7 @@ import {
 } from "react";
 
 import { Button } from "@/components/ui/button";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { CommentsSection } from "./comments-section";
 import {
   type CarouselApi,
@@ -64,6 +65,7 @@ import {
   type DiscoverPost,
 } from "@/features/discover/data";
 import { normalizeServerPost } from "@/features/discover/feed";
+import { creatorProfileApi } from "@/features/profile-new/api";
 import { buildPublicProfileHref } from "@/features/profile/profile-routing";
 import {
   buildDiscoverPostShareUrl,
@@ -92,6 +94,11 @@ type SpotlightItem = {
   metricValue: string;
 };
 
+type AuthorImageProfile = {
+  avatarUrl?: string;
+  coverImageUrl?: string;
+};
+
 const toneStyles = {
   cyan: {
     accent: "from-cyan-300 via-sky-500 to-teal-300",
@@ -99,8 +106,7 @@ const toneStyles = {
       "border-cyan-300/18 bg-cyan-300/10 text-cyan-700 dark:border-cyan-300/16 dark:bg-cyan-300/12 dark:text-cyan-50",
     media:
       "border-cyan-200/80 bg-[linear-gradient(180deg,rgba(255,255,255,0.98),rgba(236,254,255,0.92))] dark:border-cyan-300/14 dark:bg-[linear-gradient(180deg,rgba(7,20,38,0.95),rgba(4,11,21,0.98))]",
-    soft:
-      "border-cyan-200/70 bg-cyan-50/80 text-cyan-700 dark:border-cyan-300/12 dark:bg-cyan-300/10 dark:text-cyan-50",
+    soft: "border-cyan-200/70 bg-cyan-50/80 text-cyan-700 dark:border-cyan-300/12 dark:bg-cyan-300/10 dark:text-cyan-50",
   },
   amber: {
     accent: "from-amber-300 via-orange-400 to-yellow-300",
@@ -108,8 +114,7 @@ const toneStyles = {
       "border-amber-300/18 bg-amber-300/10 text-amber-700 dark:border-amber-300/16 dark:bg-amber-300/12 dark:text-amber-50",
     media:
       "border-amber-200/80 bg-[linear-gradient(180deg,rgba(255,255,255,0.98),rgba(255,247,237,0.92))] dark:border-amber-300/14 dark:bg-[linear-gradient(180deg,rgba(33,20,8,0.95),rgba(20,12,4,0.98))]",
-    soft:
-      "border-amber-200/70 bg-amber-50/80 text-amber-700 dark:border-amber-300/12 dark:bg-amber-300/10 dark:text-amber-50",
+    soft: "border-amber-200/70 bg-amber-50/80 text-amber-700 dark:border-amber-300/12 dark:bg-amber-300/10 dark:text-amber-50",
   },
   emerald: {
     accent: "from-emerald-300 via-teal-400 to-cyan-300",
@@ -117,8 +122,7 @@ const toneStyles = {
       "border-emerald-300/18 bg-emerald-300/10 text-emerald-700 dark:border-emerald-300/16 dark:bg-emerald-300/12 dark:text-emerald-50",
     media:
       "border-emerald-200/80 bg-[linear-gradient(180deg,rgba(255,255,255,0.98),rgba(236,253,245,0.92))] dark:border-emerald-300/14 dark:bg-[linear-gradient(180deg,rgba(7,24,17,0.95),rgba(4,13,9,0.98))]",
-    soft:
-      "border-emerald-200/70 bg-emerald-50/80 text-emerald-700 dark:border-emerald-300/12 dark:bg-emerald-300/10 dark:text-emerald-50",
+    soft: "border-emerald-200/70 bg-emerald-50/80 text-emerald-700 dark:border-emerald-300/12 dark:bg-emerald-300/10 dark:text-emerald-50",
   },
   violet: {
     accent: "from-violet-300 via-fuchsia-400 to-sky-300",
@@ -126,8 +130,7 @@ const toneStyles = {
       "border-violet-300/18 bg-violet-300/10 text-violet-700 dark:border-violet-300/16 dark:bg-violet-300/12 dark:text-violet-50",
     media:
       "border-violet-200/80 bg-[linear-gradient(180deg,rgba(255,255,255,0.98),rgba(245,243,255,0.92))] dark:border-violet-300/14 dark:bg-[linear-gradient(180deg,rgba(20,12,34,0.95),rgba(10,6,20,0.98))]",
-    soft:
-      "border-violet-200/70 bg-violet-50/80 text-violet-700 dark:border-violet-300/12 dark:bg-violet-300/10 dark:text-violet-50",
+    soft: "border-violet-200/70 bg-violet-50/80 text-violet-700 dark:border-violet-300/12 dark:bg-violet-300/10 dark:text-violet-50",
   },
   rose: {
     accent: "from-rose-300 via-orange-300 to-amber-200",
@@ -135,8 +138,7 @@ const toneStyles = {
       "border-rose-300/18 bg-rose-300/10 text-rose-700 dark:border-rose-300/16 dark:bg-rose-300/12 dark:text-rose-50",
     media:
       "border-rose-200/80 bg-[linear-gradient(180deg,rgba(255,255,255,0.98),rgba(255,241,242,0.92))] dark:border-rose-300/14 dark:bg-[linear-gradient(180deg,rgba(32,12,22,0.95),rgba(18,6,12,0.98))]",
-    soft:
-      "border-rose-200/70 bg-rose-50/80 text-rose-700 dark:border-rose-300/12 dark:bg-rose-300/10 dark:text-rose-50",
+    soft: "border-rose-200/70 bg-rose-50/80 text-rose-700 dark:border-rose-300/12 dark:bg-rose-300/10 dark:text-rose-50",
   },
 } as const;
 
@@ -180,6 +182,29 @@ function getInitials(name: string) {
     .slice(0, 2)
     .map((part) => part[0]?.toUpperCase())
     .join("");
+}
+
+function ActorAvatar({
+  name,
+  avatarUrl,
+  className,
+  fallbackClassName,
+}: {
+  name: string;
+  avatarUrl?: string;
+  className?: string;
+  fallbackClassName?: string;
+}) {
+  return (
+    <Avatar className={className}>
+      {avatarUrl ? (
+        <AvatarImage src={avatarUrl} alt={`${name} profile picture`} />
+      ) : null}
+      <AvatarFallback className={fallbackClassName}>
+        {getInitials(name)}
+      </AvatarFallback>
+    </Avatar>
+  );
 }
 
 function currentActorName(user: CurrentUser) {
@@ -275,7 +300,9 @@ function currentActorRoleLabel(role: SystemRole) {
 }
 
 function resolveDiscoverRole(role: unknown): SystemRole {
-  return role === "BRAND" || role === "AGENCY" || role === "CREATOR" ? role : "CREATOR";
+  return role === "BRAND" || role === "AGENCY" || role === "CREATOR"
+    ? role
+    : "CREATOR";
 }
 
 function resolveDiscoverToneStyle(tone: unknown, role: SystemRole) {
@@ -304,7 +331,10 @@ function isRecordValue(value: unknown): value is Record<string, unknown> {
 
 function safeStringArray(value: unknown) {
   return Array.isArray(value)
-    ? value.filter((item): item is string => typeof item === "string" && Boolean(item.trim()))
+    ? value.filter(
+        (item): item is string =>
+          typeof item === "string" && Boolean(item.trim()),
+      )
     : [];
 }
 
@@ -314,7 +344,9 @@ function safeCount(value: unknown) {
     : 0;
 }
 
-function resolvePostEngagement(engagement: DiscoverPost["engagement"] | undefined) {
+function resolvePostEngagement(
+  engagement: DiscoverPost["engagement"] | undefined,
+) {
   const legacy = engagement as
     | (DiscoverPost["engagement"] & { backs?: number; echoes?: number })
     | undefined;
@@ -328,7 +360,9 @@ function resolvePostEngagement(engagement: DiscoverPost["engagement"] | undefine
   };
 }
 
-function resolvePostViewerState(viewerState: DiscoverPost["viewerState"] | undefined) {
+function resolvePostViewerState(
+  viewerState: DiscoverPost["viewerState"] | undefined,
+) {
   const legacy = viewerState as
     | (DiscoverPost["viewerState"] & { backed?: boolean; echoed?: boolean })
     | undefined;
@@ -355,7 +389,8 @@ function normalizeActorHandle(handle: unknown) {
 function isCurrentUserRepost(post: DiscoverPost, user: CurrentUser) {
   return Boolean(
     post.repost &&
-      normalizeActorHandle(post.actorHandle) === normalizeActorHandle(user.username),
+    normalizeActorHandle(post.actorHandle) ===
+      normalizeActorHandle(user.username),
   );
 }
 
@@ -368,7 +403,10 @@ function withDiscoverPostDefaults(post: DiscoverPost): DiscoverPost {
     role,
     actorName: safeText(post.actorName, "Tierloom creator"),
     actorHandle: safeText(post.actorHandle, `@${post.id || "tierloom"}`),
-    actorTagline: safeText(post.actorTagline, "Publishing creator proof in public"),
+    actorTagline: safeText(
+      post.actorTagline,
+      "Publishing creator proof in public",
+    ),
     actorRoleLabel: safeText(post.actorRoleLabel, currentActorRoleLabel(role)),
     location: safeText(post.location, "Creator workspace"),
     timestampLabel: safeText(post.timestampLabel, "Just now"),
@@ -416,7 +454,11 @@ function getPostScore(post: DiscoverPost) {
   );
 }
 
-function buildSpotlights(posts: DiscoverPost[], role: SpotlightRole, limit = 3) {
+function buildSpotlights(
+  posts: DiscoverPost[],
+  role: SpotlightRole,
+  limit = 3,
+) {
   const map = new Map<string, SpotlightItem & { score: number }>();
 
   for (const post of posts) {
@@ -432,7 +474,10 @@ function buildSpotlights(posts: DiscoverPost[], role: SpotlightRole, limit = 3) 
       map.set(actorHandle, {
         handle: actorHandle,
         name: safeText(post.actorName, "Tierloom creator"),
-        tagline: safeText(post.actorTagline, "Publishing creator proof in public"),
+        tagline: safeText(
+          post.actorTagline,
+          "Publishing creator proof in public",
+        ),
         role,
         metricLabel: "Signal score",
         metricValue: formatCount(score),
@@ -482,22 +527,29 @@ export function DiscoverStatePage({
             {[
               {
                 label: "Feed-first",
-                title: "Posts sit in the center so proof and conversations read like a real network.",
+                title:
+                  "Posts sit in the center so proof and conversations read like a real network.",
               },
               {
                 label: "Profile rail",
-                title: "Your profile stays visible on the left so connection context is always nearby.",
+                title:
+                  "Your profile stays visible on the left so connection context is always nearby.",
               },
               {
                 label: "Right insights",
-                title: "Top creators, brands, and opportunity signals stay scannable on the side.",
+                title:
+                  "Top creators, brands, and opportunity signals stay scannable on the side.",
               },
               {
                 label: "Tierloom actions",
-                title: "Like, comment, repost, share, and proof stay native to the product.",
+                title:
+                  "Like, comment, repost, share, and proof stay native to the product.",
               },
             ].map((item) => (
-              <article key={item.label} className="rounded-[1.7rem] app-deep-card p-5">
+              <article
+                key={item.label}
+                className="rounded-[1.7rem] app-deep-card p-5"
+              >
                 <p className="text-[0.72rem] font-semibold uppercase tracking-[0.22em] text-cyan-700/80 dark:text-cyan-100/80">
                   {item.label}
                 </p>
@@ -512,8 +564,6 @@ export function DiscoverStatePage({
     </main>
   );
 }
-
-
 
 function ProfileRail({
   user,
@@ -554,8 +604,12 @@ function ProfileRail({
 
           <div className="mt-3 space-y-1">
             <div>
-              <h2 className="text-base font-semibold text-slate-950 dark:text-white">{name}</h2>
-              <p className="text-xs text-slate-500 dark:text-slate-400">@{user.username}</p>
+              <h2 className="text-base font-semibold text-slate-950 dark:text-white">
+                {name}
+              </h2>
+              <p className="text-xs text-slate-500 dark:text-slate-400">
+                @{user.username}
+              </p>
             </div>
             <p className="line-clamp-2 text-xs leading-5 text-slate-600 dark:text-slate-300">
               {bio}
@@ -568,14 +622,20 @@ function ProfileRail({
 
           <div className="mt-3 grid grid-cols-2 divide-x divide-slate-200/70 rounded-lg border border-slate-200/70 bg-slate-50/60 dark:divide-white/[0.07] dark:border-white/[0.07] dark:bg-white/[0.03]">
             <div className="px-3 py-2 text-center">
-              <p className="text-[0.7rem] text-slate-500 dark:text-slate-400">Circle</p>
+              <p className="text-[0.7rem] text-slate-500 dark:text-slate-400">
+                Circle
+              </p>
               <p className="mt-0.5 text-sm font-semibold text-cyan-700 dark:text-cyan-400">
                 {formatCount(circleCount)}
               </p>
             </div>
             <div className="px-3 py-2 text-center">
-              <p className="text-[0.7rem] text-slate-500 dark:text-slate-400">Profile views</p>
-              <p className="mt-0.5 text-sm font-semibold text-slate-950 dark:text-white">—</p>
+              <p className="text-[0.7rem] text-slate-500 dark:text-slate-400">
+                Profile views
+              </p>
+              <p className="mt-0.5 text-sm font-semibold text-slate-950 dark:text-white">
+                —
+              </p>
             </div>
           </div>
 
@@ -609,7 +669,10 @@ type ComposerUpload = {
   preview: string | null;
 };
 
-function resolveUploadContentType(file: File, mediaType: ComposerConcreteMediaType) {
+function resolveUploadContentType(
+  file: File,
+  mediaType: ComposerConcreteMediaType,
+) {
   if (file.type) {
     return file.type;
   }
@@ -674,7 +737,8 @@ function PostComposerTrigger({
 }) {
   const tone = toneStyles[currentActorTone(user.systemRole)];
   const name = currentActorName(user);
-  const [activeCategoryId, setActiveCategoryId] = useState<ComposerCategoryId>("announcement");
+  const [activeCategoryId, setActiveCategoryId] =
+    useState<ComposerCategoryId>("announcement");
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   // Only treat the upload as active when the type still matches
@@ -737,11 +801,31 @@ function PostComposerTrigger({
 
         <div className="mt-3 flex gap-2 overflow-x-auto border-t border-slate-200/70 pt-3 pb-0.5 dark:border-white/[0.07]">
           {[
-            { label: "Photo", icon: ImageIcon, mediaType: "image" as ComposerMediaType },
-            { label: "Video", icon: Video, mediaType: "video" as ComposerMediaType },
-            { label: "Document", icon: FileStack, mediaType: "pdf" as ComposerMediaType },
-            { label: "Announcement", icon: Megaphone, mediaType: null as ComposerMediaType },
-            { label: "UGC", icon: Sparkles, mediaType: "video" as ComposerMediaType },
+            {
+              label: "Photo",
+              icon: ImageIcon,
+              mediaType: "image" as ComposerMediaType,
+            },
+            {
+              label: "Video",
+              icon: Video,
+              mediaType: "video" as ComposerMediaType,
+            },
+            {
+              label: "Document",
+              icon: FileStack,
+              mediaType: "pdf" as ComposerMediaType,
+            },
+            {
+              label: "Announcement",
+              icon: Megaphone,
+              mediaType: null as ComposerMediaType,
+            },
+            {
+              label: "UGC",
+              icon: Sparkles,
+              mediaType: "video" as ComposerMediaType,
+            },
           ].map((action) => {
             const Icon = action.icon;
             return (
@@ -830,14 +914,28 @@ function PostComposerTrigger({
               Attach media
             </p>
             <div className="flex flex-wrap gap-2">
-              {(
-                [
-                  { type: null as ComposerMediaType, label: "Text only", icon: AlignLeft },
-                  { type: "image" as ComposerMediaType, label: "Image", icon: ImageIcon },
-                  { type: "video" as ComposerMediaType, label: "Video", icon: Video },
-                  { type: "pdf" as ComposerMediaType, label: "PDF", icon: FileStack },
-                ]
-              ).map(({ type, label, icon: Icon }) => (
+              {[
+                {
+                  type: null as ComposerMediaType,
+                  label: "Text only",
+                  icon: AlignLeft,
+                },
+                {
+                  type: "image" as ComposerMediaType,
+                  label: "Image",
+                  icon: ImageIcon,
+                },
+                {
+                  type: "video" as ComposerMediaType,
+                  label: "Video",
+                  icon: Video,
+                },
+                {
+                  type: "pdf" as ComposerMediaType,
+                  label: "PDF",
+                  icon: FileStack,
+                },
+              ].map(({ type, label, icon: Icon }) => (
                 <button
                   key={label}
                   type="button"
@@ -888,7 +986,8 @@ function PostComposerTrigger({
 
                 {activeMediaUpload ? (
                   <div className="flex items-center gap-3 rounded-xl border border-slate-200/70 bg-slate-100/90 p-3 dark:border-white/10 dark:bg-white/4">
-                    {composerMediaType === "image" && activeMediaUpload.preview ? (
+                    {composerMediaType === "image" &&
+                    activeMediaUpload.preview ? (
                       // eslint-disable-next-line @next/next/no-img-element
                       <img
                         src={activeMediaUpload.preview}
@@ -909,7 +1008,8 @@ function PostComposerTrigger({
                         {activeMediaUpload.file.name}
                       </p>
                       <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
-                        {(activeMediaUpload.file.size / 1024 / 1024).toFixed(2)} MB
+                        {(activeMediaUpload.file.size / 1024 / 1024).toFixed(2)}{" "}
+                        MB
                       </p>
                     </div>
                     <button
@@ -983,7 +1083,6 @@ function PostComposerTrigger({
   );
 }
 
-
 function looksLikeVideoUrl(value?: string) {
   if (!value) {
     return false;
@@ -1001,8 +1100,8 @@ function looksLikeMediaSource(value?: string) {
 }
 
 function resolvePhotoSource(post: DiscoverPost) {
-  const source = [post.previewImageUrl, post.mediaUrl, post.mediaMeta].find((value) =>
-    looksLikeMediaSource(value),
+  const source = [post.previewImageUrl, post.mediaUrl, post.mediaMeta].find(
+    (value) => looksLikeMediaSource(value),
   );
 
   return source;
@@ -1013,7 +1112,10 @@ function resolveVideoSource(post: DiscoverPost) {
     return post.mediaUrl;
   }
 
-  if (looksLikeMediaSource(post.mediaMeta) || looksLikeVideoUrl(post.mediaMeta)) {
+  if (
+    looksLikeMediaSource(post.mediaMeta) ||
+    looksLikeVideoUrl(post.mediaMeta)
+  ) {
     return post.mediaMeta;
   }
 
@@ -1265,7 +1367,13 @@ function PostMediaSurface({ post }: { post: DiscoverPost }) {
   if (post.mediaKind === "photo") {
     const images = resolvePostImages(post);
     if (!images.length) return null;
-    return <ImageCarousel images={images} alt={post.mediaTitle} aspectClass={aspectRatioClass} />;
+    return (
+      <ImageCarousel
+        images={images}
+        alt={post.mediaTitle}
+        aspectClass={aspectRatioClass}
+      />
+    );
   }
 
   // research / text / announcement render nothing — title + description carry the card
@@ -1321,7 +1429,9 @@ type InlineCommentItem = DiscoverComment & {
   replies: InlineCommentItem[];
 };
 
-function buildInlineCommentItems(comments?: DiscoverComment[]): InlineCommentItem[] {
+function buildInlineCommentItems(
+  comments?: DiscoverComment[],
+): InlineCommentItem[] {
   const safeComments = Array.isArray(comments) ? comments : [];
 
   return safeComments.map((comment, index) => ({
@@ -1389,8 +1499,8 @@ function InlineCommentArea({
   const meName = currentActorName(currentUser);
   const meRoleLabel = currentActorRoleLabel(currentUser.systemRole);
   const [draft, setDraft] = useState("");
-  const [inlineComments, setInlineComments] = useState<InlineCommentItem[]>(() =>
-    buildInlineCommentItems(post.comments),
+  const [inlineComments, setInlineComments] = useState<InlineCommentItem[]>(
+    () => buildInlineCommentItems(post.comments),
   );
   const visiblePreviewCount = 1;
   const engagement = resolvePostEngagement(post.engagement);
@@ -1436,9 +1546,7 @@ function InlineCommentArea({
   return (
     <div className="min-w-0 border-t border-slate-200/70 bg-white px-4 py-3 font-sans text-[0.9rem] text-slate-700 dark:border-white/10 dark:bg-[#0f1a2e] dark:text-slate-200 sm:px-5">
       <div className="flex items-start gap-2.5">
-        <div
-          className="flex size-8 shrink-0 items-center justify-center rounded-full border border-slate-200 bg-slate-100 text-[0.72rem] font-semibold text-slate-700 dark:border-white/10 dark:bg-white/[0.06] dark:text-white sm:size-9 sm:text-[0.76rem]"
-        >
+        <div className="flex size-8 shrink-0 items-center justify-center rounded-full border border-slate-200 bg-slate-100 text-[0.72rem] font-semibold text-slate-700 dark:border-white/10 dark:bg-white/[0.06] dark:text-white sm:size-9 sm:text-[0.76rem]">
           {getInitials(meName)}
         </div>
 
@@ -1533,7 +1641,10 @@ function InlineCommentRow({
   const authorName = safeText(comment.authorName, "Tierloom member");
   const authorRoleLabel = safeText(comment.authorRoleLabel, "Member");
   const timestampLabel = safeText(comment.timestampLabel, "Just now");
-  const preview = createCommentPreviewText(safeText(comment.body, ""), expanded);
+  const preview = createCommentPreviewText(
+    safeText(comment.body, ""),
+    expanded,
+  );
 
   const handleLocalReply = () => {
     const trimmed = replyDraft.trim();
@@ -1552,9 +1663,7 @@ function InlineCommentRow({
 
   return (
     <div className="flex items-start gap-2.5">
-      <div
-        className="flex size-8 shrink-0 items-center justify-center rounded-full border border-slate-200 bg-slate-100 text-[0.72rem] font-semibold text-slate-700 dark:border-white/10 dark:bg-white/[0.06] dark:text-white sm:size-9 sm:text-[0.76rem]"
-      >
+      <div className="flex size-8 shrink-0 items-center justify-center rounded-full border border-slate-200 bg-slate-100 text-[0.72rem] font-semibold text-slate-700 dark:border-white/10 dark:bg-white/[0.06] dark:text-white sm:size-9 sm:text-[0.76rem]">
         {getInitials(authorName)}
       </div>
       <div className="min-w-0 flex-1">
@@ -1606,7 +1715,9 @@ function InlineCommentRow({
                 onClick={() => {
                   setLiked((current) => {
                     const next = !current;
-                    setLikeCount((count) => Math.max(0, count + (next ? 1 : -1)));
+                    setLikeCount((count) =>
+                      Math.max(0, count + (next ? 1 : -1)),
+                    );
                     return next;
                   });
                 }}
@@ -1728,18 +1839,27 @@ function DiscoverPostCard({
 }) {
   const [bodyExpanded, setBodyExpanded] = useState(false);
   const [bodyHasOverflow, setBodyHasOverflow] = useState(false);
-  const [serverReplyTargetId, setServerReplyTargetId] = useState<string | null>(null);
+  const [serverReplyTargetId, setServerReplyTargetId] = useState<string | null>(
+    null,
+  );
   const [autoFocusServerComposer, setAutoFocusServerComposer] = useState(false);
   const [shareCopied, setShareCopied] = useState(false);
   const bodyRef = useRef<HTMLParagraphElement | null>(null);
-  const shareCopiedTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const shareCopiedTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(
+    null,
+  );
   const role = resolveDiscoverRole(post.role);
   const tone = resolveDiscoverToneStyle(post.tone, role);
   const RoleIcon = roleIcons[role];
   const roleChipClass = roleChipClasses[role];
   const actorName = safeText(post.actorName, "Tierloom creator");
   const actorProfileHref = buildPublicProfileHref(post.actorHandle);
-  const actorRoleLabel = safeText(post.actorRoleLabel, currentActorRoleLabel(role));
+  const actorAvatarUrl = safeText(post.actorAvatarUrl, "");
+  const actorCoverImageUrl = safeText(post.actorCoverImageUrl, "");
+  const actorRoleLabel = safeText(
+    post.actorRoleLabel,
+    currentActorRoleLabel(role),
+  );
   const timestampLabel = safeText(post.timestampLabel, "Just now");
   const signalActionLabel = safeText(post.signalActionLabel, "Save proof");
   const engagement = resolvePostEngagement(post.engagement);
@@ -1748,8 +1868,10 @@ function DiscoverPostCard({
   const usesServerComments = post.dataSource === "server";
   const repostOriginal = post.repost?.original ?? null;
   const isQuoteRepost = post.repost?.kind === "QUOTE";
-  const simpleRepostOriginal = post.repost && !isQuoteRepost ? repostOriginal : null;
-  const repostSourceType = repostOriginal?.type === "campaign" ? "campaign" : "post";
+  const simpleRepostOriginal =
+    post.repost && !isQuoteRepost ? repostOriginal : null;
+  const repostSourceType =
+    repostOriginal?.type === "campaign" ? "campaign" : "post";
   const repostSourceOwner = repostOriginal?.actorName?.trim();
   const repostSourceLabel =
     repostSourceOwner && repostSourceOwner !== actorName
@@ -1763,23 +1885,25 @@ function DiscoverPostCard({
     : safeText(post.title, "Creator post");
   const body = simpleRepostOriginal
     ? safeText(simpleRepostOriginal.body, "")
-    : safeText(post.body, isQuoteRepost ? "" : "This post is still being prepared.");
-  const mediaPost: DiscoverPost =
-    simpleRepostOriginal?.mediaKind
-      ? {
-          ...post,
-          mediaKind: simpleRepostOriginal.mediaKind,
-          mediaTitle: safeText(simpleRepostOriginal.mediaTitle, title),
-          mediaMeta: safeText(simpleRepostOriginal.mediaMeta, ""),
-          mediaMetric: safeText(simpleRepostOriginal.mediaMetric, ""),
-          mediaUrl: simpleRepostOriginal.mediaUrl,
-          previewImageUrl: simpleRepostOriginal.previewImageUrl,
-          durationLabel: simpleRepostOriginal.durationLabel,
-          mediaAspectRatio: simpleRepostOriginal.mediaAspectRatio,
-          documentPageCount: simpleRepostOriginal.documentPageCount,
-          mediaImages: simpleRepostOriginal.mediaImages,
-        }
-      : post;
+    : safeText(
+        post.body,
+        isQuoteRepost ? "" : "This post is still being prepared.",
+      );
+  const mediaPost: DiscoverPost = simpleRepostOriginal?.mediaKind
+    ? {
+        ...post,
+        mediaKind: simpleRepostOriginal.mediaKind,
+        mediaTitle: safeText(simpleRepostOriginal.mediaTitle, title),
+        mediaMeta: safeText(simpleRepostOriginal.mediaMeta, ""),
+        mediaMetric: safeText(simpleRepostOriginal.mediaMetric, ""),
+        mediaUrl: simpleRepostOriginal.mediaUrl,
+        previewImageUrl: simpleRepostOriginal.previewImageUrl,
+        durationLabel: simpleRepostOriginal.durationLabel,
+        mediaAspectRatio: simpleRepostOriginal.mediaAspectRatio,
+        documentPageCount: simpleRepostOriginal.documentPageCount,
+        mediaImages: simpleRepostOriginal.mediaImages,
+      }
+    : post;
 
   const handleCommentClick = () => {
     onOpenComments();
@@ -1885,16 +2009,42 @@ function DiscoverPostCard({
         </div>
       ) : null}
 
+      {actorCoverImageUrl ? (
+        <Link
+          href={actorProfileHref}
+          aria-label={`View ${actorName}'s profile cover`}
+          className="group/cover relative block h-24 overflow-hidden bg-slate-100 dark:bg-slate-900 sm:h-28"
+        >
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src={actorCoverImageUrl}
+            alt=""
+            className="absolute inset-0 h-full w-full object-cover transition duration-500 group-hover/cover:scale-[1.02]"
+            loading="lazy"
+          />
+          <div className="absolute inset-0 bg-gradient-to-t from-slate-950/35 via-transparent to-transparent" />
+        </Link>
+      ) : null}
+
       <div className="flex items-start gap-3 px-5 pt-5">
         <Link
           href={actorProfileHref}
           aria-label={`View ${actorName}'s profile`}
           className={cn(
-            "flex size-12 shrink-0 items-center justify-center overflow-hidden rounded-full bg-gradient-to-br text-sm font-semibold text-slate-950 ring-1 ring-slate-200/70 transition hover:scale-[1.03] focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 dark:ring-white/10",
-            tone.accent,
+            "shrink-0 rounded-full transition hover:scale-[1.03] focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-500",
+            actorCoverImageUrl &&
+              "-mt-11 ring-4 ring-white dark:ring-[#0f1a2e]",
           )}
         >
-          {getInitials(actorName)}
+          <ActorAvatar
+            name={actorName}
+            avatarUrl={actorAvatarUrl}
+            className="size-12 bg-white"
+            fallbackClassName={cn(
+              "bg-gradient-to-br text-sm font-semibold text-slate-950",
+              tone.accent,
+            )}
+          />
         </Link>
 
         <div className="min-w-0 flex-1">
@@ -1985,11 +2135,21 @@ function DiscoverPostCard({
       ) : null}
 
       <div className="mt-3 flex flex-wrap items-center gap-1.5 px-5">
-          <span className={cn("max-w-full whitespace-normal break-words rounded-full border px-2.5 py-0.5 text-[0.7rem] font-medium", tone.badge)}>
-            {simpleRepostOriginal?.formatLabel ?? mediaKindLabel}
-          </span>
+        <span
+          className={cn(
+            "max-w-full whitespace-normal break-words rounded-full border px-2.5 py-0.5 text-[0.7rem] font-medium",
+            tone.badge,
+          )}
+        >
+          {simpleRepostOriginal?.formatLabel ?? mediaKindLabel}
+        </span>
         {nicheTag ? (
-          <span className={cn("max-w-full whitespace-normal break-words rounded-full border px-2.5 py-0.5 text-[0.7rem] font-medium", tone.soft)}>
+          <span
+            className={cn(
+              "max-w-full whitespace-normal break-words rounded-full border px-2.5 py-0.5 text-[0.7rem] font-medium",
+              tone.soft,
+            )}
+          >
             {nicheTag}
           </span>
         ) : null}
@@ -2032,7 +2192,11 @@ function DiscoverPostCard({
       <div className="mt-1 grid grid-cols-4 gap-0.5 border-t border-slate-200/70 px-1 py-0.5 dark:border-white/10">
         <FeedActionButton
           label="Like"
-          icon={<ThumbsUp className={cn("size-4", viewerState.liked && "fill-current")} />}
+          icon={
+            <ThumbsUp
+              className={cn("size-4", viewerState.liked && "fill-current")}
+            />
+          }
           active={viewerState.liked}
           activeColor="text-sky-600 dark:text-sky-400"
           onClick={onToggleLike}
@@ -2052,7 +2216,13 @@ function DiscoverPostCard({
         />
         <FeedActionButton
           label={shareCopied ? "Copied" : "Share"}
-          icon={shareCopied ? <Copy className="size-4" /> : <Send className="size-4" />}
+          icon={
+            shareCopied ? (
+              <Copy className="size-4" />
+            ) : (
+              <Send className="size-4" />
+            )
+          }
           active={shareCopied}
           activeColor="text-cyan-600 dark:text-cyan-400"
           onClick={() => void handleShareClick()}
@@ -2077,12 +2247,7 @@ function DiscoverPostCard({
   );
 }
 
-
-function InsightRail({
-  posts,
-}: {
-  posts: DiscoverPost[];
-}) {
+function InsightRail({ posts }: { posts: DiscoverPost[] }) {
   const trendingPosts = [...posts]
     .sort((a, b) => getPostScore(b) - getPostScore(a))
     .slice(0, 5);
@@ -2094,49 +2259,54 @@ function InsightRail({
       {/* Trending posts */}
       <section className="rounded-sm border border-slate-200/80 bg-white p-4 shadow-sm dark:border-white/[0.08] dark:bg-[#0f1a2e]">
         <div className="flex items-center justify-between">
-          <h2 className="text-sm font-semibold text-slate-950 dark:text-white">Trending now</h2>
+          <h2 className="text-sm font-semibold text-slate-950 dark:text-white">
+            Trending now
+          </h2>
           <span className="text-[0.68rem] font-medium text-cyan-600 dark:text-cyan-400">
             Live
           </span>
         </div>
         <div className="mt-3 space-y-2">
-          {trendingPosts.length ? trendingPosts.map((post, index) => {
-            const engagement = resolvePostEngagement(post.engagement);
+          {trendingPosts.length ? (
+            trendingPosts.map((post, index) => {
+              const engagement = resolvePostEngagement(post.engagement);
 
-            return (
-              <div
-                key={post.id}
-                className="group rounded-lg p-2.5 transition hover:bg-slate-50 dark:hover:bg-white/[0.03]"
-              >
-                <div className="flex items-start gap-2.5">
-                  <span className="mt-0.5 min-w-[1.1rem] text-[0.68rem] font-semibold text-slate-400 dark:text-slate-500">
-                    {index + 1}
-                  </span>
-                  <div className="min-w-0">
-                    <p className="line-clamp-2 text-[0.8rem] font-medium leading-5 text-slate-800 dark:text-slate-200">
-                      {safeText(post.title, "Creator post")}
-                    </p>
-                    <div className="mt-1.5 flex items-center gap-3 text-[0.68rem] text-slate-400 dark:text-slate-500">
-                      <span className="flex items-center gap-1">
-                        <Heart className="size-2.5" />
-                        {formatCount(engagement.likes)}
-                      </span>
-                      <span className="flex items-center gap-1">
-                        <MessageSquareMore className="size-2.5" />
-                        {formatCount(engagement.comments)}
-                      </span>
-                      <span className="flex items-center gap-1">
-                        <Share2 className="size-2.5" />
-                        {formatCount(engagement.shares)}
-                      </span>
+              return (
+                <div
+                  key={post.id}
+                  className="group rounded-lg p-2.5 transition hover:bg-slate-50 dark:hover:bg-white/[0.03]"
+                >
+                  <div className="flex items-start gap-2.5">
+                    <span className="mt-0.5 min-w-[1.1rem] text-[0.68rem] font-semibold text-slate-400 dark:text-slate-500">
+                      {index + 1}
+                    </span>
+                    <div className="min-w-0">
+                      <p className="line-clamp-2 text-[0.8rem] font-medium leading-5 text-slate-800 dark:text-slate-200">
+                        {safeText(post.title, "Creator post")}
+                      </p>
+                      <div className="mt-1.5 flex items-center gap-3 text-[0.68rem] text-slate-400 dark:text-slate-500">
+                        <span className="flex items-center gap-1">
+                          <Heart className="size-2.5" />
+                          {formatCount(engagement.likes)}
+                        </span>
+                        <span className="flex items-center gap-1">
+                          <MessageSquareMore className="size-2.5" />
+                          {formatCount(engagement.comments)}
+                        </span>
+                        <span className="flex items-center gap-1">
+                          <Share2 className="size-2.5" />
+                          {formatCount(engagement.shares)}
+                        </span>
+                      </div>
                     </div>
                   </div>
                 </div>
-              </div>
-            );
-          }) : (
+              );
+            })
+          ) : (
             <p className="rounded-lg border border-slate-200/70 bg-slate-50/80 px-3 py-4 text-sm leading-6 text-slate-500 dark:border-white/10 dark:bg-white/[0.03] dark:text-slate-400">
-              Trending modules will populate once live discover posts start landing.
+              Trending modules will populate once live discover posts start
+              landing.
             </p>
           )}
         </div>
@@ -2145,7 +2315,9 @@ function InsightRail({
       {/* Trending creators carousel */}
       <section className="rounded-sm border border-slate-200/80 bg-white p-4 shadow-sm dark:border-white/[0.08] dark:bg-[#0f1a2e] ">
         <div className="flex items-center justify-between">
-          <h2 className="text-sm font-semibold text-slate-950 dark:text-white">People to follow</h2>
+          <h2 className="text-sm font-semibold text-slate-950 dark:text-white">
+            People to follow
+          </h2>
           <span className="text-[0.68rem] font-medium text-cyan-600 dark:text-cyan-400">
             Derived from feed
           </span>
@@ -2157,7 +2329,10 @@ function InsightRail({
                 {trendingCreators.map((creator) => {
                   const tone = toneStyles[currentActorTone(creator.role)];
                   return (
-                    <CarouselItem key={creator.handle} className="pl-3 basis-[90%]">
+                    <CarouselItem
+                      key={creator.handle}
+                      className="pl-3 basis-[90%]"
+                    >
                       <div className="rounded-xl border border-slate-200/80 bg-slate-50/60 p-3.5 dark:border-white/[0.07] dark:bg-white/[0.03]">
                         <div className="flex items-center gap-3">
                           <div
@@ -2176,7 +2351,10 @@ function InsightRail({
                               {creator.handle}
                             </p>
                           </div>
-                          <Button size="sm" className="h-7 shrink-0 rounded-full bg-cyan-600 px-3 text-[0.72rem] text-white hover:bg-cyan-700 dark:bg-cyan-500 dark:hover:bg-cyan-600">
+                          <Button
+                            size="sm"
+                            className="h-7 shrink-0 rounded-full bg-cyan-600 px-3 text-[0.72rem] text-white hover:bg-cyan-700 dark:bg-cyan-500 dark:hover:bg-cyan-600"
+                          >
                             Follow
                           </Button>
                         </div>
@@ -2195,7 +2373,8 @@ function InsightRail({
             </Carousel>
           ) : (
             <p className="rounded-lg border border-slate-200/70 bg-slate-50/80 px-3 py-4 text-sm leading-6 text-slate-500 dark:border-white/10 dark:bg-white/[0.03] dark:text-slate-400">
-              Creator suggestions will appear once the live feed has enough active authors.
+              Creator suggestions will appear once the live feed has enough
+              active authors.
             </p>
           )}
         </div>
@@ -2216,18 +2395,28 @@ function DiscoverReadyPage({
   const creatorFilter = normalizeActorHandle(creatorHandle);
   const creatorFilterLabel = creatorFilter ? `@${creatorFilter}` : "";
   const [localPosts, setLocalPosts] = useState<DiscoverPost[]>([]);
-  const [postOverrides, setPostOverrides] = useState<Record<string, DiscoverPost>>({});
+  const [postOverrides, setPostOverrides] = useState<
+    Record<string, DiscoverPost>
+  >({});
   const [composerTitle, setComposerTitle] = useState("");
   const [composerBody, setComposerBody] = useState("");
-  const [composerMediaType, setComposerMediaType] = useState<ComposerMediaType>(null);
-  const [composerUpload, setComposerUpload] = useState<ComposerUpload | null>(null);
-  const [composerSubmitError, setComposerSubmitError] = useState<string | null>(null);
+  const [composerMediaType, setComposerMediaType] =
+    useState<ComposerMediaType>(null);
+  const [composerUpload, setComposerUpload] = useState<ComposerUpload | null>(
+    null,
+  );
+  const [composerSubmitError, setComposerSubmitError] = useState<string | null>(
+    null,
+  );
   const [isComposerSubmitting, setIsComposerSubmitting] = useState(false);
   const [followedActors, setFollowedActors] = useState<string[]>([]);
   const [composerOpen, setComposerOpen] = useState(false);
   const [isCompactFeed, setIsCompactFeed] = useState(false);
   const [visibleCount, setVisibleCount] = useState(6);
   const [feedCursor, setFeedCursor] = useState<string | undefined>(undefined);
+  const [authorImageProfiles, setAuthorImageProfiles] = useState<
+    Record<string, AuthorImageProfile | null>
+  >({});
   const isSinglePostView = Boolean(singlePostId);
   const {
     data: feedData,
@@ -2236,13 +2425,16 @@ function DiscoverReadyPage({
     isFetching: isFeedFetching,
     isLoading: isFeedLoading,
     refetch: refetchFeed,
-  } = useGetDiscoverFeedQuery({
-    cursor: feedCursor,
-    creator: creatorFilter || undefined,
-    limit: DISCOVER_FEED_PAGE_SIZE,
-  }, {
-    skip: isSinglePostView,
-  });
+  } = useGetDiscoverFeedQuery(
+    {
+      cursor: feedCursor,
+      creator: creatorFilter || undefined,
+      limit: DISCOVER_FEED_PAGE_SIZE,
+    },
+    {
+      skip: isSinglePostView,
+    },
+  );
   const {
     data: singlePostData,
     error: singlePostError,
@@ -2285,9 +2477,29 @@ function DiscoverReadyPage({
   const activePosts = useMemo(
     () =>
       creatorFilter
-        ? posts.filter((post) => normalizeActorHandle(post.actorHandle) === creatorFilter)
+        ? posts.filter(
+            (post) => normalizeActorHandle(post.actorHandle) === creatorFilter,
+          )
         : posts,
     [creatorFilter, posts],
+  );
+  const activePostsWithAuthorImages = useMemo(
+    () =>
+      activePosts.map((post) => {
+        const handle = normalizeActorHandle(post.actorHandle);
+        const profile = authorImageProfiles[handle];
+
+        if (!profile) {
+          return post;
+        }
+
+        return {
+          ...post,
+          actorAvatarUrl: post.actorAvatarUrl ?? profile.avatarUrl,
+          actorCoverImageUrl: post.actorCoverImageUrl ?? profile.coverImageUrl,
+        };
+      }),
+    [activePosts, authorImageProfiles],
   );
   const postsById = useMemo(
     () => new Map(posts.map((post) => [post.id, post])),
@@ -2314,8 +2526,8 @@ function DiscoverReadyPage({
     ? "Loading this shared Discover post."
     : creatorFilterLabel
       ? `Showing Discover posts from ${creatorFilterLabel}.`
-    : feedData?.message ||
-      "The discover feed is live. New posts will keep loading as you scroll.";
+      : feedData?.message ||
+        "The discover feed is live. New posts will keep loading as you scroll.";
   const feedErrorMessage =
     typeof activeError === "object" &&
     activeError !== null &&
@@ -2324,7 +2536,9 @@ function DiscoverReadyPage({
       ? `We could not load ${isSinglePostView ? "this post" : "Discover"} right now (status ${(activeError as { status?: number | string }).status}).`
       : `We could not load ${isSinglePostView ? "this post" : "Discover"} right now. Please try again.`;
 
-  const visiblePosts = isCompactFeed ? activePosts.slice(0, visibleCount) : activePosts;
+  const visiblePosts = isCompactFeed
+    ? activePostsWithAuthorImages.slice(0, visibleCount)
+    : activePostsWithAuthorImages;
   const circleCount = new Set(posts.map((post) => post.actorHandle)).size + 24;
   const shouldShowLoadMore =
     !isSinglePostView &&
@@ -2333,7 +2547,69 @@ function DiscoverReadyPage({
       isFeedFetching);
 
   useEffect(() => {
-    if (typeof window === "undefined" || typeof window.matchMedia !== "function") {
+    const missingCreatorHandles = Array.from(
+      new Set(
+        activePosts
+          .filter((post) => resolveDiscoverRole(post.role) === "CREATOR")
+          .map((post) => normalizeActorHandle(post.actorHandle))
+          .filter((handle) => handle && !(handle in authorImageProfiles)),
+      ),
+    );
+
+    if (!missingCreatorHandles.length) {
+      return;
+    }
+
+    let active = true;
+
+    setAuthorImageProfiles((current) => {
+      const next = { ...current };
+      for (const handle of missingCreatorHandles) {
+        next[handle] = null;
+      }
+      return next;
+    });
+
+    void Promise.all(
+      missingCreatorHandles.map(async (handle) => {
+        try {
+          const profile =
+            await creatorProfileApi.getPublicCreatorProfile(handle);
+          return {
+            handle,
+            profile: {
+              avatarUrl: profile.avatarUrl ?? undefined,
+              coverImageUrl: profile.creatorProfile?.coverImageUrl ?? undefined,
+            } satisfies AuthorImageProfile,
+          };
+        } catch {
+          return { handle, profile: null };
+        }
+      }),
+    ).then((results) => {
+      if (!active) {
+        return;
+      }
+
+      setAuthorImageProfiles((current) => {
+        const next = { ...current };
+        for (const { handle, profile } of results) {
+          next[handle] = profile;
+        }
+        return next;
+      });
+    });
+
+    return () => {
+      active = false;
+    };
+  }, [activePosts, authorImageProfiles]);
+
+  useEffect(() => {
+    if (
+      typeof window === "undefined" ||
+      typeof window.matchMedia !== "function"
+    ) {
       return;
     }
 
@@ -2370,7 +2646,9 @@ function DiscoverReadyPage({
         }
 
         if (isCompactFeed && visibleCount < activePosts.length) {
-          setVisibleCount((current) => Math.min(activePosts.length, current + 4));
+          setVisibleCount((current) =>
+            Math.min(activePosts.length, current + 4),
+          );
           return;
         }
 
@@ -2403,7 +2681,10 @@ function DiscoverReadyPage({
     visibleCount,
   ]);
 
-  function updatePost(postId: string, updater: (post: DiscoverPost) => DiscoverPost) {
+  function updatePost(
+    postId: string,
+    updater: (post: DiscoverPost) => DiscoverPost,
+  ) {
     const basePost = postsById.get(postId);
 
     if (!basePost) {
@@ -2422,7 +2703,9 @@ function DiscoverReadyPage({
     targetPostId: string,
     updater: (post: DiscoverPost) => DiscoverPost,
   ) {
-    const targetPosts = posts.filter((post) => getRepostTargetId(post) === targetPostId);
+    const targetPosts = posts.filter(
+      (post) => getRepostTargetId(post) === targetPostId,
+    );
 
     if (!targetPosts.length) {
       return;
@@ -2493,7 +2776,9 @@ function DiscoverReadyPage({
   async function handleSharePost(post: DiscoverPost) {
     const previousEngagement = resolvePostEngagement(post.engagement);
     const origin =
-      typeof window !== "undefined" ? window.location.origin : "http://localhost:3000";
+      typeof window !== "undefined"
+        ? window.location.origin
+        : "http://localhost:3000";
     const shareUrl = buildDiscoverPostShareUrl({
       postId: post.id,
       origin,
@@ -2534,7 +2819,9 @@ function DiscoverReadyPage({
 
   async function handleRepostPost(post: DiscoverPost) {
     const targetPostId = getRepostTargetId(post);
-    const targetPosts = posts.filter((item) => getRepostTargetId(item) === targetPostId);
+    const targetPosts = posts.filter(
+      (item) => getRepostTargetId(item) === targetPostId,
+    );
     const previousById = new Map(
       targetPosts.map((item) => [
         item.id,
@@ -2566,8 +2853,13 @@ function DiscoverReadyPage({
     }));
 
     try {
-      const result = await repostPost({ postId: targetPostId, kind: "SIMPLE" }).unwrap();
-      const resultEngagement = isRecordValue(result.engagement) ? result.engagement : null;
+      const result = await repostPost({
+        postId: targetPostId,
+        kind: "SIMPLE",
+      }).unwrap();
+      const resultEngagement = isRecordValue(result.engagement)
+        ? result.engagement
+        : null;
       const serverCount = isRecordValue(result)
         ? safeCount(result.repostCount ?? resultEngagement?.reposts)
         : 0;
@@ -2585,7 +2877,8 @@ function DiscoverReadyPage({
       if (
         isRecordValue(result) &&
         result.id !== post.id &&
-        (typeof result.title === "string" || typeof result.actorName === "string")
+        (typeof result.title === "string" ||
+          typeof result.actorName === "string")
       ) {
         const normalized = normalizeServerPost(result, 0);
 
@@ -2689,7 +2982,9 @@ function DiscoverReadyPage({
       (activeUpload ? `Shared ${activeUpload.file.name} on Discover.` : "");
 
     if (!body && !activeUpload) {
-      setComposerSubmitError("Add a short note or attach a file before posting.");
+      setComposerSubmitError(
+        "Add a short note or attach a file before posting.",
+      );
       return false;
     }
 
@@ -2754,7 +3049,9 @@ function DiscoverReadyPage({
         });
 
         if (!uploadResponse.ok) {
-          throw new Error("S3 rejected the upload. Check the bucket CORS and permissions.");
+          throw new Error(
+            "S3 rejected the upload. Check the bucket CORS and permissions.",
+          );
         }
 
         uploadedMedia = {
@@ -2780,6 +3077,7 @@ function DiscoverReadyPage({
       role: user.systemRole,
       actorName: currentActorName(user),
       actorHandle: `@${user.username}`,
+      actorAvatarUrl: user.avatarUrl ?? undefined,
       actorTagline: currentActorTagline(user),
       actorRoleLabel: currentActorRoleLabel(user.systemRole),
       location: currentActorLocation(user),
@@ -2796,7 +3094,7 @@ function DiscoverReadyPage({
       mediaUrl: activeUpload?.preview ?? undefined,
       previewImageUrl:
         composerMediaType === "image"
-          ? activeUpload?.preview ?? undefined
+          ? (activeUpload?.preview ?? undefined)
           : undefined,
       highlights: [],
       tags: [],
@@ -2815,7 +3113,10 @@ function DiscoverReadyPage({
     };
 
     startTransition(() => {
-      setLocalPosts((current) => [withDiscoverPostDefaults(optimisticPost), ...current]);
+      setLocalPosts((current) => [
+        withDiscoverPostDefaults(optimisticPost),
+        ...current,
+      ]);
     });
 
     try {
@@ -2874,7 +3175,9 @@ function DiscoverReadyPage({
         delete next[tempId];
         return next;
       });
-      setComposerSubmitError("The upload finished, but the post could not be saved.");
+      setComposerSubmitError(
+        "The upload finished, but the post could not be saved.",
+      );
       setIsComposerSubmitting(false);
       return false;
     }
@@ -2894,10 +3197,7 @@ function DiscoverReadyPage({
       <div className="relative mx-auto w-full max-w-7xl px-4 pb-14 pt-6 sm:px-6 lg:px-8">
         <section className="grid gap-5 md:grid-cols-[16rem_minmax(0,1fr)] lg:grid-cols-[17rem_minmax(0,1fr)_20rem] lg:items-start">
           <aside className="order-2 hidden self-start md:order-1 md:block md:sticky md:top-20">
-            <ProfileRail
-              user={user}
-              circleCount={circleCount}
-            />
+            <ProfileRail user={user} circleCount={circleCount} />
           </aside>
 
           <section className="order-1 min-w-0 space-y-2 lg:order-2">
@@ -2941,7 +3241,9 @@ function DiscoverReadyPage({
                       key={post.id}
                       post={post}
                       isFollowing={followedActors.includes(post.actorHandle)}
-                      isReposted={repostedTargetIds.has(getRepostTargetId(post))}
+                      isReposted={repostedTargetIds.has(
+                        getRepostTargetId(post),
+                      )}
                       currentUser={user}
                       currentUserId={user.id}
                       onToggleFollow={() => toggleFollow(post.actorHandle)}
@@ -2966,7 +3268,10 @@ function DiscoverReadyPage({
                           ...current,
                           engagement: {
                             ...current.engagement,
-                            comments: Math.max(0, current.engagement.comments + delta),
+                            comments: Math.max(
+                              0,
+                              current.engagement.comments + delta,
+                            ),
                           },
                         }))
                       }
@@ -2978,7 +3283,9 @@ function DiscoverReadyPage({
                             ...current,
                             engagement: {
                               ...current.engagement,
-                              signals: current.engagement.signals + (nextSignaled ? 1 : -1),
+                              signals:
+                                current.engagement.signals +
+                                (nextSignaled ? 1 : -1),
                             },
                             viewerState: {
                               ...current.viewerState,
@@ -3062,7 +3369,9 @@ function DiscoverReadyPage({
                       ref={loadMoreRef}
                       className="mt-5 rounded-sm border border-slate-200/70 bg-white px-4 py-3 text-center text-sm text-slate-500 shadow-sm dark:border-white/10 dark:bg-[#0f1a2e] dark:text-slate-400"
                     >
-                      {isFeedFetching ? "Looking for more posts..." : "Scroll to keep checking..."}
+                      {isFeedFetching
+                        ? "Looking for more posts..."
+                        : "Scroll to keep checking..."}
                     </div>
                   ) : null}
                 </div>
