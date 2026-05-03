@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 
-import { resolveCurrentUserSession } from "@/features/auth/client-session";
+import { GetSession } from "@/lib/session";
 
 export const metadata: Metadata = {
   title: "Profile | Tierloom",
@@ -33,12 +33,12 @@ function appendSearchParams(href: string, searchParams: Record<string, string | 
 }
 
 export default async function ProfileNewRoute({ searchParams }: ProfileNewRouteProps) {
-  const current = await resolveCurrentUserSession();
+  const session = await GetSession();
 
-  if (!current) {
+  if (!session) {
     redirect("/login");
   }
 
-  const href = `/profile-new/${encodeURIComponent(current.user.username)}`;
+  const href = `/profile-new/${encodeURIComponent(session.user.username)}`;
   redirect(appendSearchParams(href, searchParams ? await searchParams : {}));
 }
