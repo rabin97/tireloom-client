@@ -14,6 +14,8 @@ import {
 } from "@/features/profile-new/data-mappers";
 import { syncById } from "@/features/profile-new/sync";
 import type { BrandProfileData } from "@/features/profile-new/brand-types";
+import { UserApi } from "@/redux/features/auth/authApi";
+import { useAppDispatch } from "@/redux/hooks";
 
 import { BrandContextRail } from "./brand-context-rail";
 import { BrandSocialPresence } from "./brand-social-presence";
@@ -42,6 +44,7 @@ export function BrandProfileGateway({
   session,
 }: BrandProfileGatewayProps) {
   const [state, setState] = useState<GatewayState>({ status: "loading" });
+  const dispatch = useAppDispatch();
 
   useEffect(() => {
     let active = true;
@@ -96,6 +99,7 @@ export function BrandProfileGateway({
         errorMessage: null,
         isSaving: false,
       });
+      dispatch(UserApi.util.invalidateTags(["CurrentUser"]));
     } catch (error) {
       setState((current) =>
         current.status === "ready"

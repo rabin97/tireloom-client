@@ -18,11 +18,11 @@ function firstSearchParam(value: string | string[] | undefined) {
 }
 
 export default async function DiscoverRoute({ searchParams }: DiscoverRouteProps) {
-  const current = await GetSession();
+  const session = await GetSession();
   const params = searchParams ? await searchParams : {};
   const creatorHandle = firstSearchParam(params.creator ?? params.actor ?? params.handle);
 
-  if (!current) redirect("/login");
+  if (!session) redirect("/login");
 
-  return <DiscoverPage user={current.user} creatorHandle={creatorHandle} />;
+  return <DiscoverPage creatorHandle={creatorHandle} />;
 }

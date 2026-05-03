@@ -24,6 +24,8 @@ import {
   type ProfileNewData,
   type ProofItem,
 } from "@/features/profile-new/types";
+import { UserApi } from "@/redux/features/auth/authApi";
+import { useAppDispatch } from "@/redux/hooks";
 
 import { ActivitySection } from "./activity-section";
 import { CareerArc } from "./career-arc";
@@ -92,6 +94,7 @@ function createReadonlyCurrentUser(
 
 export function CreatorProfileGateway({ session, user, username, viewOnly = false }: CreatorProfileGatewayProps) {
   const [state, setState] = useState<GatewayState>({ status: "loading" });
+  const dispatch = useAppDispatch();
 
   const loadProfile = useCallback(async () => {
     if (viewOnly && username) {
@@ -176,6 +179,7 @@ export function CreatorProfileGateway({ session, user, username, viewOnly = fals
         errorMessage: null,
         isSaving: false,
       });
+      dispatch(UserApi.util.invalidateTags(["CurrentUser"]));
     } catch (error) {
       setState((current) =>
         current.status === "ready"

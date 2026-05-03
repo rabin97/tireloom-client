@@ -81,6 +81,7 @@ import {
   useSharePostMutation,
   useTogglePostLikeMutation,
 } from "@/redux/features/discover/postsApi";
+import { useGetCurrentUserQuery } from "@/redux/features/auth/authApi";
 import { cn } from "@/lib/utils";
 
 type SpotlightRole = Extract<SystemRole, "CREATOR" | "BRAND" | "AGENCY">;
@@ -2049,32 +2050,13 @@ function DiscoverPostCard({
         </div>
       ) : null}
 
-      {actorCoverImageUrl ? (
-        <Link
-          href={actorProfileHref}
-          aria-label={`View ${actorName}'s profile cover`}
-          className="group/cover relative block h-24 overflow-hidden bg-slate-100 dark:bg-slate-900 sm:h-28"
-        >
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src={actorCoverImageUrl}
-            alt=""
-            className="absolute inset-0 h-full w-full object-cover transition duration-500 group-hover/cover:scale-[1.02]"
-            loading="lazy"
-          />
-          <div className="absolute inset-0 bg-gradient-to-t from-slate-950/35 via-transparent to-transparent" />
-        </Link>
-      ) : null}
+      
 
       <div className="flex items-start gap-3 px-5 pt-5">
         <Link
           href={actorProfileHref}
           aria-label={`View ${actorName}'s profile`}
-          className={cn(
-            "shrink-0 rounded-full transition hover:scale-[1.03] focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-500",
-            actorCoverImageUrl &&
-              "-mt-11 ring-4 ring-white dark:ring-[#0f1a2e]",
-          )}
+          className={"shrink-0 rounded-full transition hover:scale-[1.03] focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-500"}
         >
           <ActorAvatar
             name={actorName}
@@ -2094,15 +2076,15 @@ function DiscoverPostCard({
               className="group/profile block min-w-0 rounded-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-500"
             >
               <div className="flex flex-wrap items-center gap-1.5">
-                <p className="truncate text-[0.95rem] font-semibold leading-5 text-slate-950 transition group-hover/profile:text-sky-600 dark:text-white dark:group-hover/profile:text-sky-300">
+                <p className="truncate text-[0.95rem] font-semibold leading-5 text-slate-950 transition group-hover/profile:text-sky-600 group-hover/profile:underline  dark:text-white dark:group-hover/profile:text-sky-300">
                   {actorName}
                 </p>
                 {post.verified ? (
                   <BadgeCheck className="size-4 shrink-0 text-sky-600 dark:text-sky-400" />
                 ) : null}
-                <span className="text-xs text-slate-500 dark:text-slate-400">
+                {/* <span className="text-xs text-slate-500 dark:text-slate-400">
                   • {post.connectionLabel ?? "2nd"}
-                </span>
+                </span> */}
               </div>
               <p className="mt-0.5 flex flex-wrap items-center gap-1.5 text-[0.78rem] leading-5 text-slate-600 dark:text-slate-300">
                 <RoleIcon className="size-3.5 text-slate-500 dark:text-slate-400" />
@@ -3349,14 +3331,70 @@ function DiscoverReadyPage({
 }
 
 export function DiscoverPage({
-  user,
   singlePostId,
   creatorHandle,
 }: {
-  user: DiscoverViewer;
   singlePostId?: string;
   creatorHandle?: string;
 }) {
+  const {
+    data: user,
+    error,
+    isError,
+    isLoading,
+    isFetching,
+    refetch,
+  } = useGetCurrentUserQuery(undefined, {
+    refetchOnMountOrArgChange: 600,
+  });
+
+  if (isLoading || (!user && isFetching)) {
+    return (
+      <DiscoverStatePage
+        eyebrow="Discovery network"
+        title="Opening Discover..."
+        description="We are loading your current profile before opening the feed."
+        actions={null}
+      />
+    );
+  }
+
+  if (isError || !user) {
+    const status =
+      typeof error === "object" && error !== null && "status" in error
+        ? (error as { status?: number | string }).status
+        : undefined;
+    const isAuthError = status === 401 || status === 403;
+
+    return (
+      <DiscoverStatePage
+        eyebrow="Profile unavailable"
+        title="We could not load your profile."
+        description={
+          isAuthError
+            ? "Your session needs a quick refresh before Discover can show your profile details."
+            : "Discover needs your current profile before it can render the profile rail and composer."
+        }
+        actions={
+          <div className="flex flex-wrap gap-3">
+            <Button
+              type="button"
+              className="rounded-full bg-slate-950 text-white hover:bg-slate-800 dark:bg-white dark:text-slate-950 dark:hover:bg-slate-100"
+              onClick={() => void refetch()}
+            >
+              Try again
+            </Button>
+            {isAuthError ? (
+              <Button asChild variant="outline" className="rounded-full">
+                <Link href="/login?session=expired">Sign in</Link>
+              </Button>
+            ) : null}
+          </div>
+        }
+      />
+    );
+  }
+
   return (
     <DiscoverReadyPage
       key={`${user.id}:${singlePostId ?? "feed"}:${creatorHandle ?? "all"}`}

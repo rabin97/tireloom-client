@@ -14,6 +14,8 @@ import {
 } from "@/features/profile-new/data-mappers";
 import { syncById } from "@/features/profile-new/sync";
 import type { AgencyProfileData } from "@/features/profile-new/agency-types";
+import { UserApi } from "@/redux/features/auth/authApi";
+import { useAppDispatch } from "@/redux/hooks";
 
 import { AgencyContextRail } from "./agency-context-rail";
 import { ClientShowcase } from "./client-showcase";
@@ -41,6 +43,7 @@ export function AgencyProfileGateway({
   session,
 }: AgencyProfileGatewayProps) {
   const [state, setState] = useState<GatewayState>({ status: "loading" });
+  const dispatch = useAppDispatch();
 
   useEffect(() => {
     let active = true;
@@ -95,6 +98,7 @@ export function AgencyProfileGateway({
         errorMessage: null,
         isSaving: false,
       });
+      dispatch(UserApi.util.invalidateTags(["CurrentUser"]));
     } catch (error) {
       setState((current) =>
         current.status === "ready"

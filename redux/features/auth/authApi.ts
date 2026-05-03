@@ -38,6 +38,7 @@ export const UserApi = createApi({
   reducerPath: 'userApi',
   baseQuery: baseQueryWithReauth,
   tagTypes: ['CurrentUser'],
+  keepUnusedDataFor: 600,
   endpoints: (builder) => ({
     getCurrentUser: builder.query<CurrentUser, void>({
       query: () => '/user/me',
