@@ -30,6 +30,7 @@ import ReactPlayer from "react-player";
 import { toast } from "sonner";
 import {
   startTransition,
+  useCallback,
   useEffect,
   useMemo,
   useRef,
@@ -72,6 +73,8 @@ import {
 } from "@/features/discover/share";
 import {
   DISCOVER_FEED_PAGE_SIZE,
+  type DiscoverPostImpressionEvent,
+  type DiscoverPostImpressionSource,
   type DiscoverInsightsPayload,
   type DiscoverSuggestedPerson,
   useCreatePostMutation,
@@ -82,6 +85,7 @@ import {
   useRepostPostMutation,
   useSharePostMutation,
   useTogglePostLikeMutation,
+  useTrackPostImpressionsMutation,
 } from "@/redux/features/discover/postsApi";
 import { useGetCurrentUserQuery } from "@/redux/features/auth/authApi";
 import {
@@ -89,6 +93,7 @@ import {
   useUnfollowUserMutation,
 } from "@/redux/features/social/socialApi";
 import { cn } from "@/lib/utils";
+import { usePostImpressionTracker } from "@/features/discover/use-post-impression-tracker";
 
 type DiscoverViewer = AuthUser &
   Partial<
@@ -1837,6 +1842,7 @@ function DiscoverPostCard({
   onRepost,
   onShare,
   onAdjustCommentCount,
+  onImpressionNode,
 }: {
   post: DiscoverPost;
   isFollowing: boolean;
@@ -1852,6 +1858,14 @@ function DiscoverPostCard({
   onShare: () => Promise<boolean>;
   onAdjustCommentCount: (delta: number) => void;
   onToggleProof: () => void;
+  onImpressionNode?: (
+    target: {
+      postId: string;
+      actorId?: string;
+      dataSource?: DiscoverPost["dataSource"];
+    },
+    node: HTMLElement | null,
+  ) => void;
 }) {
   const [bodyExpanded, setBodyExpanded] = useState(false);
   const [bodyHasOverflow, setBodyHasOverflow] = useState(false);
@@ -1861,6 +1875,7 @@ function DiscoverPostCard({
   const [autoFocusServerComposer, setAutoFocusServerComposer] = useState(false);
   const [shareCopied, setShareCopied] = useState(false);
   const bodyRef = useRef<HTMLParagraphElement | null>(null);
+  const articleRef = useRef<HTMLElement | null>(null);
   const shareCopiedTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(
     null,
   );
@@ -2015,8 +2030,33 @@ function DiscoverPostCard({
     };
   }, []);
 
+  useEffect(() => {
+    onImpressionNode?.(
+      {
+        postId: post.id,
+        actorId: post.actorId,
+        dataSource: post.dataSource,
+      },
+      articleRef.current,
+    );
+
+    return () => {
+      onImpressionNode?.(
+        {
+          postId: post.id,
+          actorId: post.actorId,
+          dataSource: post.dataSource,
+        },
+        null,
+      );
+    };
+  }, [onImpressionNode, post.actorId, post.dataSource, post.id]);
+
   return (
-    <article className="min-w-0 overflow-hidden rounded-sm border border-slate-200/80 bg-white font-sans text-slate-900 shadow-[0_16px_40px_rgba(15,23,42,0.06)] dark:border-white/[0.08] dark:bg-[#0f1a2e] dark:text-slate-100">
+    <article
+      ref={articleRef}
+      className="min-w-0 overflow-hidden rounded-sm border border-slate-200/80 bg-white font-sans text-slate-900 shadow-[0_16px_40px_rgba(15,23,42,0.06)] dark:border-white/[0.08] dark:bg-[#0f1a2e] dark:text-slate-100"
+    >
       {repostContextLabel ? (
         <div className="flex items-center gap-2 border-b border-slate-100 px-5 py-2 text-[0.74rem] font-medium text-slate-500 dark:border-white/[0.06] dark:text-slate-400">
           <Repeat2 className="size-3.5 shrink-0" />
@@ -2544,9 +2584,33 @@ function DiscoverReadyPage({
   const [togglePostLike] = useTogglePostLikeMutation();
   const [sharePost] = useSharePostMutation();
   const [repostPost] = useRepostPostMutation();
+  const [trackPostImpressions] = useTrackPostImpressionsMutation();
   const [followUser] = useFollowUserMutation();
   const [unfollowUser] = useUnfollowUserMutation();
   const loadMoreRef = useRef<HTMLDivElement | null>(null);
+  const impressionSource = useMemo<DiscoverPostImpressionSource>(() => {
+    if (isSinglePostView) {
+      return "single_post";
+    }
+
+    return creatorFilter ? "creator_filter" : "feed";
+  }, [creatorFilter, isSinglePostView]);
+  const flushPostImpressions = useCallback(
+    async (events: DiscoverPostImpressionEvent[]) => {
+      if (!events.length) {
+        return;
+      }
+
+      await trackPostImpressions({ events }).unwrap();
+    },
+    [trackPostImpressions],
+  );
+  const registerPostImpressionNode = usePostImpressionTracker({
+    enabled: true,
+    currentUserId: user.id,
+    source: impressionSource,
+    onFlush: flushPostImpressions,
+  });
   const remotePosts = useMemo(
     () =>
       isSinglePostView
@@ -3373,6 +3437,7 @@ function DiscoverReadyPage({
                           },
                         }))
                       }
+                      onImpressionNode={registerPostImpressionNode}
                       onToggleProof={() =>
                         updatePost(post.id, (current) => {
                           const nextSignaled = !current.viewerState.signaled;

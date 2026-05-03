@@ -112,6 +112,27 @@ export type RepostPostInput = {
   body?: string;
 };
 
+export type DiscoverPostImpressionSource =
+  | 'feed'
+  | 'single_post'
+  | 'creator_filter';
+
+export type DiscoverPostImpressionEvent = {
+  eventId: string;
+  postId: string;
+  source: DiscoverPostImpressionSource;
+  visibleMs: number;
+  seenAt: string;
+};
+
+export type TrackPostImpressionsInput = {
+  events: DiscoverPostImpressionEvent[];
+};
+
+export type TrackPostImpressionsPayload = {
+  acceptedCount?: number;
+};
+
 export type PresignedUploadResponse = {
   uploadUrl: string;
   publicUrl: string;
@@ -259,6 +280,19 @@ export const DiscoverPostsApi = createApi({
         unwrapEnvelope(res),
       invalidatesTags: [DISCOVER_FEED_TAG, DISCOVER_INSIGHTS_TAG],
     }),
+    trackPostImpressions: builder.mutation<
+      TrackPostImpressionsPayload,
+      TrackPostImpressionsInput
+    >({
+      query: (body) => ({
+        url: '/discovery/impressions/batch',
+        method: 'POST',
+        body,
+      }),
+      transformResponse: (
+        res: Envelope<TrackPostImpressionsPayload> | TrackPostImpressionsPayload,
+      ) => unwrapEnvelope(res),
+    }),
   }),
 });
 
@@ -271,4 +305,5 @@ export const {
   useTogglePostLikeMutation,
   useSharePostMutation,
   useRepostPostMutation,
+  useTrackPostImpressionsMutation,
 } = DiscoverPostsApi;
