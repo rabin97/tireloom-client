@@ -1,5 +1,12 @@
-import { createApi } from '@reduxjs/toolkit/query/react';
+import {
+  createApi,
+  type FetchBaseQueryError,
+} from '@reduxjs/toolkit/query/react';
 import { publicBaseQuery, baseQueryWithReauth } from '@/redux/store/api';
+import {
+  SIGNUP_DISABLED_ROLE_MESSAGE,
+  isSignupRoleAllowed,
+} from '@/features/auth/constants';
 import type {
   SignInRequest,
   RegisterRequest,
@@ -24,12 +31,37 @@ export const AuthApi = createApi({
       }),
     }),
     register: builder.mutation<RegisterResult, RegisterRequest>({
-      query: (data) => ({
-        url: '/user/register',
-        method: 'POST',
-        body: data,
-      }),
-      transformResponse: (res: Envelope<RegisterResult>) => res.data,
+      async queryFn(data, _api, _extraOptions, baseQuery) {
+        if (!isSignupRoleAllowed(data.systemRole)) {
+          return {
+            error: {
+              status: 403,
+              data: {
+                message: SIGNUP_DISABLED_ROLE_MESSAGE,
+                errors: {
+                  systemRole: SIGNUP_DISABLED_ROLE_MESSAGE,
+                },
+              },
+            } satisfies FetchBaseQueryError,
+          };
+        }
+
+        const result = await baseQuery(
+          {
+            url: '/user/register',
+            method: 'POST',
+            body: data,
+          },
+        );
+
+        if (result.error) {
+          return { error: result.error as FetchBaseQueryError };
+        }
+
+        return {
+          data: (result.data as Envelope<RegisterResult>).data,
+        };
+      },
     }),
   }),
 });

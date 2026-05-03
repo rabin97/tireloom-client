@@ -3,7 +3,7 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { startTransition, useState } from "react";
+import { type FormEvent, startTransition, useState } from "react";
 import { useForm, useWatch } from "react-hook-form";
 
 import { Button } from "@/components/ui/button";
@@ -14,6 +14,11 @@ import {
   FormNotice,
 } from "@/features/auth/components/auth-form-primitives";
 import { AuthRoleExperiencePanel } from "@/features/auth/components/auth-role-experience-panel";
+import {
+  SIGNUP_DISABLED_ROLES,
+  SIGNUP_DISABLED_ROLE_MESSAGE,
+  isSignupRoleAllowed,
+} from "@/features/auth/constants";
 import {
   type RegisterFormValues,
   registerSchema,
@@ -69,7 +74,21 @@ export function RegisterForm() {
   });
   const selectedRoleValue = (selectedRole ?? "CREATOR") as RegisterFormValues["role"];
 
+  function blockNonCreatorSignup() {
+    form.setError("role", {
+      type: "manual",
+      message: SIGNUP_DISABLED_ROLE_MESSAGE,
+    });
+    setSubmissionError(SIGNUP_DISABLED_ROLE_MESSAGE);
+  }
+
   function handleRoleSelect(nextValue: RegisterFormValues["role"]) {
+    if (!isSignupRoleAllowed(nextValue)) {
+      blockNonCreatorSignup();
+      return;
+    }
+
+    form.clearErrors("role");
     form.setValue("role", nextValue, {
       shouldDirty: true,
       shouldValidate: true,
@@ -78,6 +97,11 @@ export function RegisterForm() {
 
   async function onSubmit(values: RegisterFormValues) {
     setSubmissionError(null);
+
+    if (!isSignupRoleAllowed(values.role)) {
+      blockNonCreatorSignup();
+      return;
+    }
 
     try {
       await register({
@@ -138,6 +162,16 @@ export function RegisterForm() {
     }
   }
 
+  function handleFormSubmit(event: FormEvent<HTMLFormElement>) {
+    if (!isSignupRoleAllowed(selectedRoleValue)) {
+      event.preventDefault();
+      blockNonCreatorSignup();
+      return;
+    }
+
+    void form.handleSubmit(onSubmit)(event);
+  }
+
   return (
     <div className="space-y-3">
       <div className="space-y-1.5">
@@ -161,12 +195,14 @@ export function RegisterForm() {
         />
       ) : null}
 
-      <form className="space-y-3" onSubmit={form.handleSubmit(onSubmit)}>
+      <form className="space-y-3" onSubmit={handleFormSubmit}>
         <AuthRoleExperiencePanel
           value={selectedRoleValue}
           onChange={handleRoleSelect}
           error={form.formState.errors.role?.message}
           disabled={form.formState.isSubmitting}
+          disabledRoles={SIGNUP_DISABLED_ROLES}
+          disabledRoleMessage={SIGNUP_DISABLED_ROLE_MESSAGE}
           sectionEyebrow="Role"
           sectionDescription="Pick your workspace lane."
           fieldLabel="Join Tierloom as"
@@ -284,7 +320,9 @@ export function RegisterForm() {
           type="submit"
           size="lg"
           className="h-11 w-full rounded-full bg-slate-950 text-base text-white shadow-[0_18px_40px_rgba(15,23,42,0.16)] hover:bg-slate-800"
-          disabled={form.formState.isSubmitting}
+          disabled={
+            form.formState.isSubmitting || !isSignupRoleAllowed(selectedRoleValue)
+          }
         >
           {form.formState.isSubmitting
             ? "Creating account and starting onboarding..."

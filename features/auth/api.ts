@@ -1,4 +1,8 @@
-import { API_BASE_URL } from "@/features/auth/constants";
+import {
+  API_BASE_URL,
+  SIGNUP_DISABLED_ROLE_MESSAGE,
+  isSignupRoleAllowed,
+} from "@/features/auth/constants";
 import type {
   ApiEnvelope,
   ApiErrorShape,
@@ -87,6 +91,16 @@ export function registerUser(payload: {
   systemRole: string;
   acceptTermsAndConditions: boolean;
 }) {
+  if (!isSignupRoleAllowed(payload.systemRole)) {
+    throw new ApiError({
+      statusCode: 403,
+      message: SIGNUP_DISABLED_ROLE_MESSAGE,
+      fieldErrors: {
+        systemRole: SIGNUP_DISABLED_ROLE_MESSAGE,
+      },
+    });
+  }
+
   return request<RegisterResult>("/user/register", {
     method: "POST",
     body: JSON.stringify(payload),

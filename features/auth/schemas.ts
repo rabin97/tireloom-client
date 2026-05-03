@@ -10,9 +10,11 @@ import {
   PASSWORD_REGEX,
   PAYMENT_METHODS,
   PLATFORM_TYPES,
+  SIGNUP_DISABLED_ROLE_MESSAGE,
   SYSTEM_ROLES,
   USERNAME_REGEX,
   WORKSPACE_SLUG_REGEX,
+  isSignupRoleAllowed,
 } from "@/features/auth/constants";
 
 const optionalTrimmedString = (max: number) =>
@@ -47,7 +49,10 @@ const optionalNumberString = z
 
 export const registerSchema = z
   .object({
-    role: z.enum(SYSTEM_ROLES),
+    role: z.enum(SYSTEM_ROLES).refine(
+      (role) => isSignupRoleAllowed(role),
+      SIGNUP_DISABLED_ROLE_MESSAGE,
+    ),
     firstName: z
       .string()
       .trim()

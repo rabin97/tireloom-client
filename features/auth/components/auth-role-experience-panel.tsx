@@ -1,6 +1,6 @@
 "use client";
 
-import { Building2, Sparkles, Users } from "lucide-react";
+import { Building2, Lock, Sparkles, Users } from "lucide-react";
 
 import { ROLE_OPTIONS } from "@/features/auth/constants";
 import type { SystemRole } from "@/features/auth/types";
@@ -25,6 +25,8 @@ type AuthRoleExperiencePanelProps = {
   sectionDescription: string;
   fieldLabel: string;
   copyByRole: Record<SystemRole, RoleExperienceCopy>;
+  disabledRoles?: readonly SystemRole[];
+  disabledRoleMessage?: string;
 };
 
 export function AuthRoleExperiencePanel({
@@ -36,6 +38,8 @@ export function AuthRoleExperiencePanel({
   sectionDescription,
   fieldLabel,
   copyByRole,
+  disabledRoles = [],
+  disabledRoleMessage,
 }: AuthRoleExperiencePanelProps) {
   const selectedRoleOption =
     ROLE_OPTIONS.find((option) => option.value === value) ?? ROLE_OPTIONS[0];
@@ -72,26 +76,42 @@ export function AuthRoleExperiencePanel({
           {ROLE_OPTIONS.map((option) => {
             const Icon = roleIcons[option.value];
             const selected = option.value === value;
+            const roleDisabled = disabled || disabledRoles.includes(option.value);
+            const selectionDisabled = disabledRoles.includes(option.value);
 
             return (
               <label
                 key={option.value}
+                aria-disabled={roleDisabled}
+                onClick={(event) => {
+                  if (roleDisabled) {
+                    event.preventDefault();
+                  }
+                }}
+                title={selectionDisabled ? disabledRoleMessage : undefined}
                 className={cn(
                   "group relative cursor-pointer overflow-hidden rounded-full border px-3 py-2.5 transition duration-200",
                   selected
                     ? "border-slate-950 bg-slate-950 text-white shadow-[0_18px_36px_rgba(15,23,42,0.16)]"
                     : "border-slate-200/80 bg-white/88 text-slate-950 shadow-[inset_0_1px_0_rgba(255,255,255,0.82)] hover:-translate-y-0.5 hover:border-slate-300 hover:bg-white",
-                  disabled && "cursor-not-allowed opacity-60",
+                  roleDisabled && "cursor-not-allowed opacity-60",
+                  selectionDisabled &&
+                    !selected &&
+                    "bg-slate-50/90 text-slate-500 hover:translate-y-0 hover:border-slate-200/80 hover:bg-slate-50/90",
                 )}
               >
                 <input
                   type="radio"
                   className="sr-only"
                   checked={selected}
-                  disabled={disabled}
+                  disabled={roleDisabled}
                   name="system-role"
                   value={option.value}
-                  onChange={() => onChange(option.value)}
+                  onChange={() => {
+                    if (!roleDisabled) {
+                      onChange(option.value);
+                    }
+                  }}
                 />
                 <div
                   className={cn(
@@ -116,17 +136,27 @@ export function AuthRoleExperiencePanel({
                     </span>
                     <span className="sr-only">
                       {copyByRole[option.value].railDescription}
+                      {selectionDisabled && disabledRoleMessage
+                        ? ` ${disabledRoleMessage}`
+                        : ""}
                     </span>
                   </span>
                 </div>
-                <span
-                  className={cn(
-                    "absolute right-3 top-3 size-3 rounded-full border transition",
-                    selected
-                      ? "border-cyan-300 bg-cyan-300 shadow-[0_0_0_4px_rgba(103,232,249,0.18)]"
-                      : "border-slate-300 bg-white",
-                  )}
-                />
+                {selectionDisabled ? (
+                  <Lock
+                    aria-hidden="true"
+                    className="absolute right-3 top-3 size-3.5 text-slate-400"
+                  />
+                ) : (
+                  <span
+                    className={cn(
+                      "absolute right-3 top-3 size-3 rounded-full border transition",
+                      selected
+                        ? "border-cyan-300 bg-cyan-300 shadow-[0_0_0_4px_rgba(103,232,249,0.18)]"
+                        : "border-slate-300 bg-white",
+                    )}
+                  />
+                )}
               </label>
             );
           })}
