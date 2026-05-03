@@ -116,6 +116,70 @@ function formatCompactNumber(value: number) {
   }).format(value);
 }
 
+function toMetricNumber(value: unknown) {
+  let number = 0;
+
+  if (typeof value === "number" && Number.isFinite(value)) {
+    number = value;
+  } else if (typeof value === "bigint") {
+    number = Number(value);
+  } else if (typeof value === "string") {
+    const parsed = Number(value);
+    number = Number.isFinite(parsed) ? parsed : 0;
+  }
+
+  return number > 0 ? number : 0;
+}
+
+function formatMetricPercent(value: number) {
+  return `${new Intl.NumberFormat("en", {
+    maximumFractionDigits: value >= 10 ? 0 : 1,
+  }).format(value)}%`;
+}
+
+function buildCreatorHeroMetrics(
+  profile: CreatorProfileFull,
+): NonNullable<HeroSectionData["metrics"]> {
+  const totalReach = toMetricNumber(profile.totalReach);
+  const totalFollowers = toMetricNumber(profile.totalFollowers);
+  const engagementRate = toMetricNumber(profile.avgEngagementRate);
+  const reviewCount = toMetricNumber(profile.reviewCount);
+  const completedCampaigns = toMetricNumber(profile.completedCampaigns);
+  const reachValue = totalReach > 0 ? totalReach : totalFollowers;
+  const avgRating = reviewCount > 0 ? toMetricNumber(profile.avgRating) : 0;
+
+  return [
+    {
+      id: "reach",
+      label: "Reach",
+      value: formatCompactNumber(reachValue),
+      sub: totalReach > 0 ? "Verified reach" : "Verified followers",
+    },
+    {
+      id: "engagement",
+      label: "Engagement",
+      value: formatMetricPercent(engagementRate),
+      sub: "Average cross-platform",
+    },
+    {
+      id: "rating",
+      label: "Rating",
+      value: `${new Intl.NumberFormat("en", {
+        maximumFractionDigits: 1,
+      }).format(avgRating)}/5`,
+      sub: `${formatCompactNumber(reviewCount)} ${
+        reviewCount === 1 ? "review" : "reviews"
+      }`,
+    },
+    {
+      id: "completed",
+      label: "Completed",
+      value: formatCompactNumber(completedCampaigns),
+      sub: "Campaigns on Tierloom",
+    },
+  ];
+}
+
 function addHiddenTag(tags: string[], prefix: string, value: string) {
   const next = tags.filter((tag) => !tag.startsWith(prefix));
   const trimmed = value.trim();
@@ -433,6 +497,7 @@ export function mapCreatorProfileToProfileNewData(
     trustChips: creator.trustChips,
     isVerified: creator.socialProfiles.some((item) => item.isActive),
     tier: creator.careerTier ? creatorTierToUiMap[creator.careerTier] : "MID",
+    metrics: buildCreatorHeroMetrics(creator),
   };
 
   const context: ContextSectionData = {

@@ -82,15 +82,21 @@ import {
   useTogglePostLikeMutation,
 } from "@/redux/features/discover/postsApi";
 import { useGetCurrentUserQuery } from "@/redux/features/auth/authApi";
+import {
+  useFollowUserMutation,
+  useUnfollowUserMutation,
+} from "@/redux/features/social/socialApi";
 import { cn } from "@/lib/utils";
 
 type SpotlightRole = Extract<SystemRole, "CREATOR" | "BRAND" | "AGENCY">;
 
 type SpotlightItem = {
+  actorId?: string;
   handle: string;
   name: string;
   tagline: string;
   role: SpotlightRole;
+  isFollowing: boolean;
   metricLabel: string;
   metricValue: string;
 };
@@ -374,6 +380,10 @@ function resolvePostViewerState(
   return {
     liked: Boolean(viewerState?.liked ?? legacy?.backed),
     reposted: Boolean(viewerState?.reposted ?? legacy?.echoed),
+    following: Boolean(
+      viewerState?.following ??
+        (viewerState as { isFollowing?: boolean } | undefined)?.isFollowing,
+    ),
     signaled: Boolean(viewerState?.signaled),
     saved: Boolean(viewerState?.saved),
     commentsOpen: Boolean(viewerState?.commentsOpen),
@@ -398,12 +408,33 @@ function isCurrentUserRepost(post: DiscoverPost, user: DiscoverViewer) {
   );
 }
 
+function getActorFollowKey(actorId: unknown, actorHandle: unknown) {
+  if (typeof actorId === "string" && actorId.trim()) {
+    return actorId.trim();
+  }
+
+  const handle = normalizeActorHandle(actorHandle);
+  return handle || "";
+}
+
+function isCurrentUserActor(post: DiscoverPost, user: DiscoverViewer) {
+  return Boolean(
+    (post.actorId && post.actorId === user.id) ||
+      normalizeActorHandle(post.actorHandle) ===
+        normalizeActorHandle(user.username),
+  );
+}
+
 function withDiscoverPostDefaults(post: DiscoverPost): DiscoverPost {
   const role = resolveDiscoverRole(post.role);
 
   return {
     ...post,
     id: safeText(post.id, safeText(post.actorHandle, "discover-post")),
+    actorId:
+      typeof post.actorId === "string" && post.actorId.trim()
+        ? post.actorId.trim()
+        : undefined,
     role,
     actorName: safeText(post.actorName, "Tierloom creator"),
     actorHandle: safeText(post.actorHandle, `@${post.id || "tierloom"}`),
@@ -476,6 +507,7 @@ function buildSpotlights(
 
     if (!existing || score > existing.score) {
       map.set(actorHandle, {
+        actorId: post.actorId,
         handle: actorHandle,
         name: safeText(post.actorName, "Tierloom creator"),
         tagline: safeText(
@@ -483,6 +515,7 @@ function buildSpotlights(
           "Publishing creator proof in public",
         ),
         role,
+        isFollowing: resolvePostViewerState(post.viewerState).following,
         metricLabel: "Signal score",
         metricValue: formatCount(score),
         score,
@@ -1855,6 +1888,8 @@ function InlineCommentRow({
 function DiscoverPostCard({
   post,
   isFollowing,
+  isFollowPending,
+  canFollow,
   isReposted,
   currentUser,
   currentUserId,
@@ -1867,6 +1902,8 @@ function DiscoverPostCard({
 }: {
   post: DiscoverPost;
   isFollowing: boolean;
+  isFollowPending: boolean;
+  canFollow: boolean;
   isReposted: boolean;
   currentUser: DiscoverViewer;
   currentUserId: string | null;
@@ -1896,7 +1933,6 @@ function DiscoverPostCard({
   const actorName = safeText(post.actorName, "Tierloom creator");
   const actorProfileHref = buildPublicProfileHref(post.actorHandle);
   const actorAvatarUrl = safeText(post.actorAvatarUrl, "");
-  const actorCoverImageUrl = safeText(post.actorCoverImageUrl, "");
   const actorRoleLabel = safeText(
     post.actorRoleLabel,
     currentActorRoleLabel(role),
@@ -2107,16 +2143,28 @@ function DiscoverPostCard({
               </p>
             </Link>
 
-            <Button
-              type="button"
-              size="sm"
-              variant="ghost"
-              className="cursor-pointer rounded-full px-2.5 text-sky-600 hover:bg-sky-50 hover:text-sky-700 dark:text-sky-400 dark:hover:bg-sky-400/10 sm:px-3"
-              onClick={onToggleFollow}
-            >
-              <Plus className="size-4" />
-              {isFollowing ? "Following" : "Follow"}
-            </Button>
+            {canFollow ? (
+              <Button
+                type="button"
+                size="sm"
+                variant="ghost"
+                className={cn(
+                  "cursor-pointer rounded-full px-2.5 sm:px-3",
+                  isFollowing
+                    ? "text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-white/[0.08] dark:hover:text-white"
+                    : "text-sky-600 hover:bg-sky-50 hover:text-sky-700 dark:text-sky-400 dark:hover:bg-sky-400/10",
+                )}
+                disabled={isFollowPending}
+                onClick={onToggleFollow}
+              >
+                {isFollowing ? (
+                  <UsersRound className="size-4" />
+                ) : (
+                  <Plus className="size-4" />
+                )}
+                {isFollowing ? "Following" : "Follow"}
+              </Button>
+            ) : null}
           </div>
         </div>
       </div>
@@ -2269,12 +2317,48 @@ function DiscoverPostCard({
   );
 }
 
-function InsightRail({ posts }: { posts: DiscoverPost[] }) {
+function InsightRail({
+  posts,
+  currentUser,
+  followOverrides,
+  pendingFollowKeys,
+  onToggleFollow,
+}: {
+  posts: DiscoverPost[];
+  currentUser: DiscoverViewer;
+  followOverrides: Record<string, boolean>;
+  pendingFollowKeys: string[];
+  onToggleFollow: (target: {
+    actorId?: string;
+    actorHandle: string;
+    fallbackFollowing?: boolean;
+  }) => void;
+}) {
   const trendingPosts = [...posts]
     .sort((a, b) => getPostScore(b) - getPostScore(a))
     .slice(0, 5);
 
   const trendingCreators = buildSpotlights(posts, "CREATOR", 6);
+
+  function resolveFollowing(creator: SpotlightItem) {
+    const key = getActorFollowKey(creator.actorId, creator.handle);
+
+    return key ? (followOverrides[key] ?? creator.isFollowing) : false;
+  }
+
+  function isPending(creator: SpotlightItem) {
+    const key = getActorFollowKey(creator.actorId, creator.handle);
+    return Boolean(key && pendingFollowKeys.includes(key));
+  }
+
+  function canFollow(creator: SpotlightItem) {
+    return Boolean(
+      creator.actorId &&
+        creator.actorId !== currentUser.id &&
+        normalizeActorHandle(creator.handle) !==
+          normalizeActorHandle(currentUser.username),
+    );
+  }
 
   return (
     <div className="sticky top-20 space-y-4">
@@ -2350,6 +2434,8 @@ function InsightRail({ posts }: { posts: DiscoverPost[] }) {
               <CarouselContent className="-ml-3">
                 {trendingCreators.map((creator) => {
                   const tone = toneStyles[currentActorTone(creator.role)];
+                  const following = resolveFollowing(creator);
+                  const followable = canFollow(creator);
                   return (
                     <CarouselItem
                       key={creator.handle}
@@ -2373,12 +2459,27 @@ function InsightRail({ posts }: { posts: DiscoverPost[] }) {
                               {creator.handle}
                             </p>
                           </div>
-                          <Button
-                            size="sm"
-                            className="h-7 shrink-0 rounded-full bg-cyan-600 px-3 text-[0.72rem] text-white hover:bg-cyan-700 dark:bg-cyan-500 dark:hover:bg-cyan-600"
-                          >
-                            Follow
-                          </Button>
+                          {followable ? (
+                            <Button
+                              size="sm"
+                              className={cn(
+                                "h-7 shrink-0 rounded-full px-3 text-[0.72rem]",
+                                following
+                                  ? "border border-slate-200 bg-white text-slate-700 shadow-none hover:bg-slate-50 dark:border-white/10 dark:bg-white/[0.04] dark:text-slate-200 dark:hover:bg-white/[0.08]"
+                                  : "bg-cyan-600 text-white hover:bg-cyan-700 dark:bg-cyan-500 dark:hover:bg-cyan-600",
+                              )}
+                              disabled={isPending(creator)}
+                              onClick={() =>
+                                onToggleFollow({
+                                  actorId: creator.actorId,
+                                  actorHandle: creator.handle,
+                                  fallbackFollowing: creator.isFollowing,
+                                })
+                              }
+                            >
+                              {following ? "Following" : "Follow"}
+                            </Button>
+                          ) : null}
                         </div>
                         <p className="mt-2 line-clamp-2 text-[0.72rem] leading-4 text-slate-500 dark:text-slate-400">
                           {creator.tagline}
@@ -2431,7 +2532,10 @@ function DiscoverReadyPage({
     null,
   );
   const [isComposerSubmitting, setIsComposerSubmitting] = useState(false);
-  const [followedActors, setFollowedActors] = useState<string[]>([]);
+  const [followOverrides, setFollowOverrides] = useState<
+    Record<string, boolean>
+  >({});
+  const [pendingFollowKeys, setPendingFollowKeys] = useState<string[]>([]);
   const [composerOpen, setComposerOpen] = useState(false);
   const [isCompactFeed, setIsCompactFeed] = useState(false);
   const [visibleCount, setVisibleCount] = useState(6);
@@ -2468,6 +2572,8 @@ function DiscoverReadyPage({
   const [togglePostLike] = useTogglePostLikeMutation();
   const [sharePost] = useSharePostMutation();
   const [repostPost] = useRepostPostMutation();
+  const [followUser] = useFollowUserMutation();
+  const [unfollowUser] = useUnfollowUserMutation();
   const loadMoreRef = useRef<HTMLDivElement | null>(null);
   const remotePosts = useMemo(
     () =>
@@ -2546,6 +2652,25 @@ function DiscoverReadyPage({
     ((isCompactFeed && visibleCount < activePosts.length) ||
       Boolean(feedData?.hasMore) ||
       isFeedFetching);
+
+  function resolveFollowOverride(
+    actorId: unknown,
+    actorHandle: unknown,
+    fallbackFollowing = false,
+  ) {
+    const key = getActorFollowKey(actorId, actorHandle);
+
+    return key ? (followOverrides[key] ?? fallbackFollowing) : false;
+  }
+
+  function isFollowPending(actorId: unknown, actorHandle: unknown) {
+    const key = getActorFollowKey(actorId, actorHandle);
+    return Boolean(key && pendingFollowKeys.includes(key));
+  }
+
+  function canFollowPostActor(post: DiscoverPost) {
+    return Boolean(post.actorId && !isCurrentUserActor(post, user));
+  }
 
   useEffect(() => {
     if (
@@ -2856,12 +2981,49 @@ function DiscoverReadyPage({
     }
   }
 
-  function toggleFollow(actorHandle: string) {
-    setFollowedActors((current) =>
-      current.includes(actorHandle)
-        ? current.filter((handle) => handle !== actorHandle)
-        : [...current, actorHandle],
+  async function handleToggleFollow(target: {
+    actorId?: string;
+    actorHandle: string;
+    fallbackFollowing?: boolean;
+  }) {
+    const key = getActorFollowKey(target.actorId, target.actorHandle);
+
+    if (
+      !key ||
+      !target.actorId ||
+      target.actorId === user.id ||
+      normalizeActorHandle(target.actorHandle) ===
+        normalizeActorHandle(user.username) ||
+      pendingFollowKeys.includes(key)
+    ) {
+      return;
+    }
+
+    const previous =
+      followOverrides[key] ?? Boolean(target.fallbackFollowing);
+    const next = !previous;
+
+    setFollowOverrides((current) => ({ ...current, [key]: next }));
+    setPendingFollowKeys((current) =>
+      current.includes(key) ? current : [...current, key],
     );
+
+    try {
+      const result = next
+        ? await followUser(target.actorId).unwrap()
+        : await unfollowUser(target.actorId).unwrap();
+
+      setFollowOverrides((current) => ({
+        ...current,
+        [key]: result.isFollowing,
+      }));
+    } catch {
+      setFollowOverrides((current) => ({ ...current, [key]: previous }));
+    } finally {
+      setPendingFollowKeys((current) =>
+        current.filter((pendingKey) => pendingKey !== key),
+      );
+    }
   }
 
   function updateComposerMediaType(type: ComposerMediaType) {
@@ -3015,6 +3177,7 @@ function DiscoverReadyPage({
 
     const optimisticPost: DiscoverPost = {
       id: tempId,
+      actorId: user.id,
       dataSource: "local",
       role: user.systemRole,
       actorName: currentActorName(user),
@@ -3048,6 +3211,7 @@ function DiscoverReadyPage({
       viewerState: {
         liked: false,
         reposted: false,
+        following: false,
         signaled: false,
         saved: false,
         commentsOpen: false,
@@ -3182,13 +3346,30 @@ function DiscoverReadyPage({
                     <DiscoverPostCard
                       key={post.id}
                       post={post}
-                      isFollowing={followedActors.includes(post.actorHandle)}
+                      isFollowing={resolveFollowOverride(
+                        post.actorId,
+                        post.actorHandle,
+                        resolvePostViewerState(post.viewerState).following,
+                      )}
+                      isFollowPending={isFollowPending(
+                        post.actorId,
+                        post.actorHandle,
+                      )}
+                      canFollow={canFollowPostActor(post)}
                       isReposted={repostedTargetIds.has(
                         getRepostTargetId(post),
                       )}
                       currentUser={user}
                       currentUserId={user.id}
-                      onToggleFollow={() => toggleFollow(post.actorHandle)}
+                      onToggleFollow={() =>
+                        void handleToggleFollow({
+                          actorId: post.actorId,
+                          actorHandle: post.actorHandle,
+                          fallbackFollowing: resolvePostViewerState(
+                            post.viewerState,
+                          ).following,
+                        })
+                      }
                       onToggleLike={() => void handleTogglePostLike(post)}
                       onOpenComments={() =>
                         updatePost(post.id, (current) =>
@@ -3322,7 +3503,13 @@ function DiscoverReadyPage({
           </section>
 
           <aside className="order-3 hidden lg:block lg:order-3">
-            <InsightRail posts={visiblePosts} />
+            <InsightRail
+              posts={visiblePosts}
+              currentUser={user}
+              followOverrides={followOverrides}
+              pendingFollowKeys={pendingFollowKeys}
+              onToggleFollow={(target) => void handleToggleFollow(target)}
+            />
           </aside>
         </section>
       </div>

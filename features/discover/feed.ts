@@ -491,6 +491,14 @@ function resolveViewerState(
       asBoolean(input.viewerHasEchoed) ??
       asBoolean(input.reposted) ??
       false,
+    following:
+      asBoolean(viewerState?.following) ??
+      asBoolean(viewerState?.isFollowing) ??
+      asBoolean(viewer?.following) ??
+      asBoolean(viewer?.isFollowing) ??
+      asBoolean(input.viewerIsFollowing) ??
+      asBoolean(input.isFollowing) ??
+      false,
     signaled:
       asBoolean(viewerState?.signaled) ??
       asBoolean(viewer?.signaled) ??
@@ -703,6 +711,10 @@ export function normalizeServerPost(
 
     return {
       id: asString(input.id) ?? createPostId("server-post", index),
+      actorId:
+        asString(input.actorId) ??
+        asString(input.authorId) ??
+        asString(author?.id),
       dataSource: "server",
       role,
       actorName: asString(input.actorName) ?? "Tierloom creator",
@@ -796,6 +808,10 @@ export function normalizeServerPost(
 
   return {
     id: asString(input.id) ?? createPostId("server-post", index),
+    actorId:
+      asString(input.actorId) ??
+      asString(input.authorId) ??
+      asString(author?.id),
     dataSource: "server",
     role,
     actorName:

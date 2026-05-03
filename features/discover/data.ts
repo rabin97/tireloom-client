@@ -56,6 +56,7 @@ export type DiscoverRepostContext = {
 
 export type DiscoverPost = {
   id: string;
+  actorId?: string;
   role: SystemRole;
   dataSource?: "server" | "local";
   actorName: string;
@@ -102,6 +103,7 @@ export type DiscoverPost = {
   viewerState: {
     liked: boolean;
     reposted: boolean;
+    following: boolean;
     signaled: boolean;
     saved: boolean;
     commentsOpen: boolean;

@@ -167,6 +167,13 @@ export type CreatorProfileFull = {
   minRate: number | null;
   maxRate: number | null;
   currency: string | null;
+  totalFollowers: number | string | bigint | null;
+  totalReach: number | string | bigint | null;
+  avgEngagementRate: number | string | null;
+  totalCampaigns: number | null;
+  completedCampaigns: number | null;
+  avgRating: number | string | null;
+  reviewCount: number | null;
   skills: string[];
   tags: string[];
   socialProfiles: CreatorSocialProfile[];

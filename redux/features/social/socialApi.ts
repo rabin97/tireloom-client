@@ -76,6 +76,17 @@ export interface SyncResult {
   recent: RecentItem[];
 }
 
+export interface FollowState {
+  targetUserId: string;
+  isFollowing: boolean;
+  followerCount: number;
+  followingCount: number;
+}
+
+type Envelope<T> = {
+  data: T;
+};
+
 type NumericInput = number | string | null | undefined;
 
 function normalizeNumericValue(value: NumericInput): number | null {
@@ -113,6 +124,12 @@ function normalizeRecentItem(item: RecentItem): RecentItem {
     reach: normalizeNumericValue(item.reach) ?? undefined,
     engagement: normalizeNumericValue(item.engagement) ?? undefined,
   };
+}
+
+function unwrapEnvelope<T>(res: Envelope<T> | T): T {
+  return typeof res === 'object' && res !== null && 'data' in res
+    ? (res as Envelope<T>).data
+    : (res as T);
 }
 
 export const SocialApi = createApi({
@@ -154,6 +171,22 @@ export const SocialApi = createApi({
       }),
       invalidatesTags: ['SocialConnections'],
     }),
+
+    followUser: builder.mutation<FollowState, string>({
+      query: (targetUserId) => ({
+        url: `/users/${targetUserId}/follow`,
+        method: 'POST',
+      }),
+      transformResponse: (res: Envelope<FollowState> | FollowState) => unwrapEnvelope(res),
+    }),
+
+    unfollowUser: builder.mutation<FollowState, string>({
+      query: (targetUserId) => ({
+        url: `/users/${targetUserId}/follow`,
+        method: 'DELETE',
+      }),
+      transformResponse: (res: Envelope<FollowState> | FollowState) => unwrapEnvelope(res),
+    }),
   }),
 });
 
@@ -162,4 +195,6 @@ export const {
   useBeginConnectMutation,
   useSyncConnectionMutation,
   useDisconnectConnectionMutation,
+  useFollowUserMutation,
+  useUnfollowUserMutation,
 } = SocialApi;

@@ -1,5 +1,12 @@
 export type CreatorTier = "NANO" | "MICRO" | "MID" | "MACRO" | "MEGA";
 
+export type HeroMetricData = {
+  id: "reach" | "engagement" | "rating" | "completed";
+  label: string;
+  value: string;
+  sub: string;
+};
+
 export type HeroSectionData = {
   coverUrl: string;
   avatarUrl: string;
@@ -14,6 +21,7 @@ export type HeroSectionData = {
   trustChips: string[];
   isVerified: boolean;
   tier: CreatorTier;
+  metrics?: HeroMetricData[];
 };
 
 export type ContextSectionData = {

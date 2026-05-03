@@ -223,12 +223,6 @@ function createPublicActions(
       href: `/profile-new/${encodeURIComponent(username)}?action=follow`,
       tone: "secondary",
     },
-    {
-      id: "save",
-      label: viewerContext.isSaved ? "Saved" : "Save",
-      href: `/profile-new/${encodeURIComponent(username)}?action=save`,
-      tone: "ghost",
-    },
   ];
 }
 

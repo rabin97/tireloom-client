@@ -25,6 +25,10 @@ import {
   type ProofItem,
 } from "@/features/profile-new/types";
 import { UserApi } from "@/redux/features/auth/authApi";
+import {
+  useFollowUserMutation,
+  useUnfollowUserMutation,
+} from "@/redux/features/social/socialApi";
 import { useAppDispatch } from "@/redux/hooks";
 
 import { ActivitySection } from "./activity-section";
@@ -94,7 +98,11 @@ function createReadonlyCurrentUser(
 
 export function CreatorProfileGateway({ session, user, username, viewOnly = false }: CreatorProfileGatewayProps) {
   const [state, setState] = useState<GatewayState>({ status: "loading" });
+  const [isProfileFollowing, setIsProfileFollowing] = useState(false);
+  const [isProfileFollowPending, setIsProfileFollowPending] = useState(false);
   const dispatch = useAppDispatch();
+  const [followUser] = useFollowUserMutation();
+  const [unfollowUser] = useUnfollowUserMutation();
 
   const loadProfile = useCallback(async () => {
     if (viewOnly && username) {
@@ -113,6 +121,7 @@ export function CreatorProfileGateway({ session, user, username, viewOnly = fals
       return {
         data: mapCreatorProfileToProfileNewData(profile, profileUser),
         profileUser,
+        isFollowing: false,
       };
     }
 
@@ -125,6 +134,7 @@ export function CreatorProfileGateway({ session, user, username, viewOnly = fals
     return {
       data: mapCreatorProfileToProfileNewData(profile, profileUser),
       profileUser,
+      isFollowing: false,
     };
   }, [session.accessToken, user, username, viewOnly]);
 
@@ -133,9 +143,10 @@ export function CreatorProfileGateway({ session, user, username, viewOnly = fals
 
     async function bootstrap() {
       try {
-        const { data, profileUser } = await loadProfile();
+        const { data, profileUser, isFollowing } = await loadProfile();
 
         if (active) {
+          setIsProfileFollowing(isFollowing);
           setState({
             status: "ready",
             data,
@@ -171,7 +182,8 @@ export function CreatorProfileGateway({ session, user, username, viewOnly = fals
 
     try {
       await change();
-      const { data, profileUser } = await reloadProfile();
+      const { data, profileUser, isFollowing } = await reloadProfile();
+      setIsProfileFollowing(isFollowing);
       setState({
         status: "ready",
         data,
@@ -207,6 +219,31 @@ export function CreatorProfileGateway({ session, user, username, viewOnly = fals
 
       await creatorProfileApi.updateCreatorHero(session.accessToken, toCreatorHeroPayload(nextHero));
     });
+  }
+
+  async function handleProfileFollowToggle() {
+    if (state.status !== "ready" || isOwner || isProfileFollowPending) {
+      return;
+    }
+
+    const targetUserId = state.profileUser.id;
+    const previous = isProfileFollowing;
+    const next = !previous;
+
+    setIsProfileFollowing(next);
+    setIsProfileFollowPending(true);
+
+    try {
+      const result = next
+        ? await followUser(targetUserId).unwrap()
+        : await unfollowUser(targetUserId).unwrap();
+
+      setIsProfileFollowing(result.isFollowing);
+    } catch {
+      setIsProfileFollowing(previous);
+    } finally {
+      setIsProfileFollowPending(false);
+    }
   }
 
   function handleHeroImageUpload(field: "coverUrl" | "avatarUrl", file: File) {
@@ -409,6 +446,9 @@ export function CreatorProfileGateway({ session, user, username, viewOnly = fals
               data={data.hero}
               isOwner={isOwner}
               messageHref={messageHref}
+              isFollowing={isProfileFollowing}
+              isFollowPending={isProfileFollowPending}
+              onToggleFollow={isOwner ? undefined : handleProfileFollowToggle}
               onSave={handleHeroSave}
               onImageUpload={handleHeroImageUpload}
             />

@@ -10,7 +10,8 @@ import {
   Pencil,
   Plus,
   Share,
-  Bookmark,
+  UserPlus,
+  UsersRound,
   X,
   Save,
 } from "lucide-react";
@@ -23,7 +24,10 @@ import { cn } from "@/lib/utils";
 import { resolveProfileCoverImageUrl } from "@/features/profile/cover-image";
 import { VerifiedBadge } from "@/features/profile-new/components/verified-badge";
 import { TierBadge } from "@/features/profile-new/components/tier-badge";
-import type { HeroSectionData } from "@/features/profile-new/types";
+import type {
+  HeroMetricData,
+  HeroSectionData,
+} from "@/features/profile-new/types";
 import Image from "next/image";
 
 const inputCls =
@@ -51,6 +55,9 @@ type HeroIdentityCanvasProps = {
   data: HeroSectionData;
   isOwner: boolean;
   messageHref?: string;
+  isFollowing?: boolean;
+  isFollowPending?: boolean;
+  onToggleFollow?: () => void;
   onSave: (data: HeroSectionData) => void;
   onImageUpload?: (
     field: "coverUrl" | "avatarUrl",
@@ -119,10 +126,25 @@ function MessageButtonContents() {
   );
 }
 
+function MetricIcon({ id }: { id: HeroMetricData["id"] }) {
+  if (id === "reach") {
+    return <Globe className="size-3.5" />;
+  }
+
+  if (id === "completed") {
+    return <CheckCircle2 className="size-3.5" />;
+  }
+
+  return null;
+}
+
 export function HeroIdentityCanvas({
   data,
   isOwner,
   messageHref,
+  isFollowing = false,
+  isFollowPending = false,
+  onToggleFollow,
   onSave,
   onImageUpload,
 }: HeroIdentityCanvasProps) {
@@ -198,6 +220,7 @@ export function HeroIdentityCanvas({
   }
 
   const displayData = isEditing ? draft : data;
+  const metrics = displayData.metrics ?? [];
   const coverImageUrl = resolveProfileCoverImageUrl(displayData.coverUrl);
   const fullNameError = getFullNameError(draft.fullName);
   const headlineError = getOptionalLengthError(
@@ -239,6 +262,30 @@ export function HeroIdentityCanvas({
     return (
       <Button size="sm" className={cn("text-sm", className)}>
         <MessageButtonContents />
+      </Button>
+    );
+  }
+
+  function renderFollowButton(className: string) {
+    if (isOwner || !onToggleFollow) {
+      return null;
+    }
+
+    return (
+      <Button
+        type="button"
+        size="sm"
+        variant={isFollowing ? "outline" : "default"}
+        disabled={isFollowPending}
+        onClick={onToggleFollow}
+        className={cn("text-sm", className)}
+      >
+        {isFollowing ? (
+          <UsersRound className="mr-1.5 size-3.5" />
+        ) : (
+          <UserPlus className="mr-1.5 size-3.5" />
+        )}
+        {isFollowing ? "Following" : "Follow"}
       </Button>
     );
   }
@@ -331,9 +378,11 @@ export function HeroIdentityCanvas({
               <Button variant="outline" size="sm" className="rounded-full text-sm shadow-sm">
                 <Share className="mr-1.5 size-3.5" /> Share
               </Button>
-              <Button variant="outline" size="sm" className="rounded-full text-sm shadow-sm">
-                <Bookmark className="mr-1.5 size-3.5" /> Save
-              </Button>
+              {renderFollowButton(
+                isFollowing
+                  ? "rounded-full shadow-sm"
+                  : "rounded-full bg-slate-950 text-white shadow-md hover:bg-slate-800 dark:bg-white dark:text-slate-950 dark:hover:bg-slate-100",
+              )}
               {renderMessageButton(
                 "rounded-full bg-cyan-600 text-white shadow-md hover:bg-cyan-700",
               )}
@@ -591,12 +640,14 @@ export function HeroIdentityCanvas({
 
             {/* Mobile actions */}
             <div className="flex items-center gap-2 overflow-x-auto pb-2 pt-2 sm:hidden">
+              {renderFollowButton(
+                isFollowing
+                  ? "shrink-0 rounded-full shadow-sm"
+                  : "shrink-0 rounded-full bg-slate-950 text-white shadow-md hover:bg-slate-800 dark:bg-white dark:text-slate-950 dark:hover:bg-slate-100",
+              )}
               {renderMessageButton(
                 "shrink-0 rounded-full bg-cyan-600 text-white shadow-md hover:bg-cyan-700",
               )}
-              <Button variant="outline" size="sm" className="shrink-0 rounded-full text-sm shadow-sm">
-                <Bookmark className="mr-1.5 size-3.5" /> Save
-              </Button>
             </div>
 
             {/* Bio */}
@@ -610,32 +661,29 @@ export function HeroIdentityCanvas({
       </div>
 
       {/* Metrics strip */}
-      <div className="border-t border-slate-100 bg-slate-50/50 px-6 py-5 dark:bg-slate-900/50 sm:px-8">
-        <div className="grid grid-cols-2 gap-4 divide-x divide-slate-200/60 dark:divide-slate-800 sm:grid-cols-4">
-          {[
-            { icon: Globe, label: "Reach", value: "1.2M", sub: "Verified followers" },
-            { icon: null, label: "Engagement", value: "4.8%", sub: "Average cross-platform" },
-            { icon: null, label: "Rating", value: "4.9/5", sub: "From 24 past deals" },
-            { icon: CheckCircle2, label: "Completed", value: "42", sub: "Campaigns on Tierloom" },
-          ].map((stat) => (
-            <div key={stat.label} className="px-2 first:pl-0 sm:px-4">
-              <div className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-slate-500">
-                {stat.icon && <stat.icon className="size-3.5" />}
-                {stat.label}
+      {metrics.length > 0 && (
+        <div className="border-t border-slate-100 bg-slate-50/50 px-6 py-5 dark:bg-slate-900/50 sm:px-8">
+          <div className="grid grid-cols-2 gap-4 divide-x divide-slate-200/60 dark:divide-slate-800 sm:grid-cols-4">
+            {metrics.map((stat) => (
+              <div key={stat.id} className="px-2 first:pl-0 sm:px-4">
+                <div className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-slate-500">
+                  <MetricIcon id={stat.id} />
+                  {stat.label}
+                </div>
+                <div className="mt-1 text-2xl font-bold tracking-tight text-slate-900 dark:text-white">
+                  {stat.value}
+                </div>
+                <div className="mt-1 text-xs text-slate-400">{stat.sub}</div>
               </div>
-              <div className="mt-1 text-2xl font-bold tracking-tight text-slate-900 dark:text-white">
-                {stat.value}
-              </div>
-              <div className="mt-1 text-xs text-slate-400">{stat.sub}</div>
-            </div>
-          ))}
+            ))}
+          </div>
+          {isOwner && (
+            <p className="mt-4 text-xs text-slate-400">
+              Reach, engagement and campaign stats are pulled from connected social accounts and completed deals on Tierloom.
+            </p>
+          )}
         </div>
-        {isOwner && (
-          <p className="mt-4 text-xs text-slate-400">
-            Reach, engagement and campaign stats are pulled from connected social accounts and completed deals on Tierloom.
-          </p>
-        )}
-      </div>
+      )}
     </section>
   );
 }
