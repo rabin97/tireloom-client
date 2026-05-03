@@ -1,12 +1,12 @@
 # Graph Report - /Users/rabinkarmakar/Desktop/projects/Tierloom/client  (2026-05-03)
 
 ## Corpus Check
-- 182 files · ~217,991 words
+- 182 files · ~218,318 words
 - Verdict: corpus is large enough that graph structure adds value.
 
 ## Summary
-- 939 nodes · 1574 edges · 112 communities detected
-- Extraction: 84% EXTRACTED · 16% INFERRED · 0% AMBIGUOUS · INFERRED: 251 edges (avg confidence: 0.8)
+- 939 nodes · 1575 edges · 112 communities detected
+- Extraction: 84% EXTRACTED · 16% INFERRED · 0% AMBIGUOUS · INFERRED: 252 edges (avg confidence: 0.8)
 - Token cost: 0 input · 0 output
 
 ## Community Hubs (Navigation)
@@ -133,7 +133,7 @@
 7. `resolveCurrentUserSession()` - 19 edges
 8. `Boolean()` - 19 edges
 9. `generateMetadata()` - 18 edges
-10. `mapCurrentUserToCreatorMediaKit()` - 14 edges
+10. `GetSession()` - 15 edges
 
 ## Surprising Connections (you probably didn't know these)
 - `resolveCurrentUserSession()` --calls--> `bootstrap()`  [INFERRED]

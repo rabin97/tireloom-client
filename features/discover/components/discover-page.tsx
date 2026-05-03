@@ -10,7 +10,6 @@ import {
   Copy,
   FileStack,
   Globe2,
-  Heart,
   Image as ImageIcon,
   MapPin,
   Megaphone,
@@ -18,7 +17,6 @@ import {
   Plus,
   Repeat2,
   Send,
-  Share2,
   Sparkles,
   Target,
   ThumbsUp,
@@ -74,8 +72,11 @@ import {
 } from "@/features/discover/share";
 import {
   DISCOVER_FEED_PAGE_SIZE,
+  type DiscoverInsightsPayload,
+  type DiscoverSuggestedPerson,
   useCreatePostMutation,
   useCreatePresignedUploadMutation,
+  useGetDiscoverInsightsQuery,
   useGetDiscoverPostQuery,
   useGetDiscoverFeedQuery,
   useRepostPostMutation,
@@ -88,19 +89,6 @@ import {
   useUnfollowUserMutation,
 } from "@/redux/features/social/socialApi";
 import { cn } from "@/lib/utils";
-
-type SpotlightRole = Extract<SystemRole, "CREATOR" | "BRAND" | "AGENCY">;
-
-type SpotlightItem = {
-  actorId?: string;
-  handle: string;
-  name: string;
-  tagline: string;
-  role: SpotlightRole;
-  isFollowing: boolean;
-  metricLabel: string;
-  metricValue: string;
-};
 
 type DiscoverViewer = AuthUser &
   Partial<
@@ -476,57 +464,6 @@ function createCommentPreviewText(body: string, expanded: boolean) {
     text: `${body.slice(0, maxLength).trimEnd()}...`,
     truncated: true,
   };
-}
-
-function getPostScore(post: DiscoverPost) {
-  const engagement = resolvePostEngagement(post.engagement);
-
-  return (
-    engagement.likes +
-    engagement.comments * 2 +
-    engagement.reposts * 2 +
-    engagement.shares * 3 +
-    engagement.signals * 2
-  );
-}
-
-function buildSpotlights(
-  posts: DiscoverPost[],
-  role: SpotlightRole,
-  limit = 3,
-) {
-  const map = new Map<string, SpotlightItem & { score: number }>();
-
-  for (const post of posts) {
-    if (resolveDiscoverRole(post.role) !== role) {
-      continue;
-    }
-
-    const score = getPostScore(post);
-    const actorHandle = safeText(post.actorHandle, `@${post.id}`);
-    const existing = map.get(actorHandle);
-
-    if (!existing || score > existing.score) {
-      map.set(actorHandle, {
-        actorId: post.actorId,
-        handle: actorHandle,
-        name: safeText(post.actorName, "Tierloom creator"),
-        tagline: safeText(
-          post.actorTagline,
-          "Publishing creator proof in public",
-        ),
-        role,
-        isFollowing: resolvePostViewerState(post.viewerState).following,
-        metricLabel: "Signal score",
-        metricValue: formatCount(score),
-        score,
-      });
-    }
-  }
-
-  return [...map.values()]
-    .sort((left, right) => right.score - left.score)
-    .slice(0, limit);
 }
 
 export function DiscoverStatePage({
@@ -2319,13 +2256,17 @@ function DiscoverPostCard({
 }
 
 function InsightRail({
-  posts,
+  insights,
+  isLoading,
+  isError,
   currentUser,
   followOverrides,
   pendingFollowKeys,
   onToggleFollow,
 }: {
-  posts: DiscoverPost[];
+  insights?: DiscoverInsightsPayload;
+  isLoading: boolean;
+  isError: boolean;
   currentUser: DiscoverViewer;
   followOverrides: Record<string, boolean>;
   pendingFollowKeys: string[];
@@ -2335,24 +2276,21 @@ function InsightRail({
     fallbackFollowing?: boolean;
   }) => void;
 }) {
-  const trendingPosts = [...posts]
-    .sort((a, b) => getPostScore(b) - getPostScore(a))
-    .slice(0, 5);
+  const trendingPosts = insights?.trendingPosts ?? [];
+  const trendingCreators = insights?.peopleToFollow ?? [];
 
-  const trendingCreators = buildSpotlights(posts, "CREATOR", 6);
-
-  function resolveFollowing(creator: SpotlightItem) {
+  function resolveFollowing(creator: DiscoverSuggestedPerson) {
     const key = getActorFollowKey(creator.actorId, creator.handle);
 
     return key ? (followOverrides[key] ?? creator.isFollowing) : false;
   }
 
-  function isPending(creator: SpotlightItem) {
+  function isPending(creator: DiscoverSuggestedPerson) {
     const key = getActorFollowKey(creator.actorId, creator.handle);
     return Boolean(key && pendingFollowKeys.includes(key));
   }
 
-  function canFollow(creator: SpotlightItem) {
+  function canFollow(creator: DiscoverSuggestedPerson) {
     return Boolean(
       creator.actorId &&
         creator.actorId !== currentUser.id &&
@@ -2364,56 +2302,72 @@ function InsightRail({
   return (
     <div className="sticky top-20 space-y-4">
       {/* Trending posts */}
-      <section className="rounded-sm border border-slate-200/80 bg-white p-4 shadow-sm dark:border-white/[0.08] dark:bg-[#0f1a2e]">
-        <div className="flex items-center justify-between">
+      <section className="border border-slate-200/80 bg-white p-4 shadow-sm dark:border-white/[0.08] dark:bg-[#0f1a2e]">
+        <div className="flex items-center">
           <h2 className="text-sm font-semibold text-slate-950 dark:text-white">
             Trending now
           </h2>
-          <span className="text-[0.68rem] font-medium text-cyan-600 dark:text-cyan-400">
-            Live
-          </span>
         </div>
-        <div className="mt-3 space-y-2">
-          {trendingPosts.length ? (
-            trendingPosts.map((post, index) => {
-              const engagement = resolvePostEngagement(post.engagement);
-
-              return (
-                <div
-                  key={post.id}
-                  className="group rounded-lg p-2.5 transition hover:bg-slate-50 dark:hover:bg-white/[0.03]"
-                >
-                  <div className="flex items-start gap-2.5">
-                    <span className="mt-0.5 min-w-[1.1rem] text-[0.68rem] font-semibold text-slate-400 dark:text-slate-500">
-                      {index + 1}
-                    </span>
-                    <div className="min-w-0">
-                      <p className="line-clamp-2 text-[0.8rem] font-medium leading-5 text-slate-800 dark:text-slate-200">
-                        {safeText(post.title, "Creator post")}
-                      </p>
-                      <div className="mt-1.5 flex items-center gap-3 text-[0.68rem] text-slate-400 dark:text-slate-500">
-                        <span className="flex items-center gap-1">
-                          <Heart className="size-2.5" />
-                          {formatCount(engagement.likes)}
-                        </span>
-                        <span className="flex items-center gap-1">
-                          <MessageSquareMore className="size-2.5" />
-                          {formatCount(engagement.comments)}
-                        </span>
-                        <span className="flex items-center gap-1">
-                          <Share2 className="size-2.5" />
-                          {formatCount(engagement.shares)}
-                        </span>
-                      </div>
-                    </div>
+        <div className="mt-3">
+          {isLoading ? (
+            <div className="divide-y divide-slate-200/80 dark:divide-white/[0.08]">
+              {Array.from({ length: 3 }, (_, index) => (
+                <div key={index} className="flex items-start gap-3 py-3">
+                  <div className="size-9 shrink-0 rounded-full bg-slate-100 dark:bg-white/[0.06]" />
+                  <div className="min-w-0 flex-1 space-y-2 pt-0.5">
+                    <div className="h-3 w-3/4 bg-slate-100 dark:bg-white/[0.06]" />
+                    <div className="h-3 w-full bg-slate-100 dark:bg-white/[0.06]" />
+                    <div className="h-3 w-2/3 bg-slate-100 dark:bg-white/[0.06]" />
                   </div>
                 </div>
-              );
-            })
+              ))}
+            </div>
+          ) : trendingPosts.length ? (
+            <div className="divide-y divide-slate-200/80 dark:divide-white/[0.08]">
+              {trendingPosts.map((post) => {
+                const title = safeText(post.title, "Creator post");
+                const description = safeText(
+                  post.description,
+                  safeText(post.body, ""),
+                );
+                const tone = toneStyles[currentActorTone(post.role)];
+
+                return (
+                  <Link
+                    key={post.id}
+                    href={`/discover/${encodeURIComponent(post.id)}`}
+                    className="group flex items-start gap-3 py-3 first:pt-1 last:pb-0"
+                  >
+                    <ActorAvatar
+                      name={post.actorName}
+                      avatarUrl={
+                        post.authorAvatarUrl ?? post.avatarUrl ?? undefined
+                      }
+                      className="size-9 shrink-0"
+                      fallbackClassName={cn(
+                        "text-xs font-semibold",
+                        tone.soft,
+                      )}
+                    />
+                    <div className="min-w-0 flex-1">
+                      <h3 className="line-clamp-1 text-[0.82rem] font-semibold leading-5 text-slate-900 transition group-hover:text-cyan-700 dark:text-white dark:group-hover:text-cyan-300">
+                        {title}
+                      </h3>
+                      {description ? (
+                        <p className="mt-1 line-clamp-2 text-[0.72rem] leading-5 text-slate-500 dark:text-slate-400">
+                          {description}
+                        </p>
+                      ) : null}
+                    </div>
+                  </Link>
+                );
+              })}
+            </div>
           ) : (
-            <p className="rounded-lg border border-slate-200/70 bg-slate-50/80 px-3 py-4 text-sm leading-6 text-slate-500 dark:border-white/10 dark:bg-white/[0.03] dark:text-slate-400">
-              Trending modules will populate once live discover posts start
-              landing.
+            <p className="border-t border-slate-200/80 py-4 text-sm leading-6 text-slate-500 dark:border-white/[0.08] dark:text-slate-400">
+              {isError
+                ? "Trending insights are warming up. Please try again shortly."
+                : "Trending modules will populate once live discover posts start landing."}
             </p>
           )}
         </div>
@@ -2426,11 +2380,15 @@ function InsightRail({
             People to follow
           </h2>
           <span className="text-[0.68rem] font-medium text-cyan-600 dark:text-cyan-400">
-            Derived from feed
+            From trending
           </span>
         </div>
         <div className="mt-4">
-          {trendingCreators.length ? (
+          {isLoading ? (
+            <p className="rounded-lg border border-slate-200/70 bg-slate-50/80 px-3 py-4 text-sm leading-6 text-slate-500 dark:border-white/10 dark:bg-white/[0.03] dark:text-slate-400">
+              Loading creator suggestions...
+            </p>
+          ) : trendingCreators.length ? (
             <Carousel opts={{ align: "start", loop: true }}>
               <CarouselContent className="-ml-3">
                 {trendingCreators.map((creator) => {
@@ -2557,6 +2515,19 @@ function DiscoverReadyPage({
     },
     {
       skip: isSinglePostView,
+    },
+  );
+  const {
+    data: insightsData,
+    isError: isInsightsError,
+    isLoading: isInsightsLoading,
+  } = useGetDiscoverInsightsQuery(
+    { postLimit: 5, peopleLimit: 6 },
+    {
+      pollingInterval: 15 * 60 * 1000,
+      refetchOnMountOrArgChange: 15 * 60,
+      refetchOnFocus: false,
+      refetchOnReconnect: false,
     },
   );
   const {
@@ -3508,7 +3479,9 @@ function DiscoverReadyPage({
 
           <aside className="order-3 hidden lg:block lg:order-3">
             <InsightRail
-              posts={visiblePosts}
+              insights={insightsData}
+              isLoading={isInsightsLoading}
+              isError={isInsightsError}
               currentUser={user}
               followOverrides={followOverrides}
               pendingFollowKeys={pendingFollowKeys}

@@ -5,9 +5,10 @@ import { normalizeServerPost, parseDiscoverFeedPayload } from '@/features/discov
 import { baseQueryWithReauth } from '@/redux/store/api';
 
 type Envelope<T> = { data?: T };
-type DiscoverFeedTag = 'DiscoverFeed';
+type DiscoverFeedTag = 'DiscoverFeed' | 'DiscoverInsights';
 
 const DISCOVER_FEED_TAG: DiscoverFeedTag = 'DiscoverFeed';
+const DISCOVER_INSIGHTS_TAG: DiscoverFeedTag = 'DiscoverInsights';
 export const DISCOVER_FEED_PAGE_SIZE = 10;
 
 export type DiscoverPostServerDto = Record<string, unknown>;
@@ -15,6 +16,53 @@ export type DiscoverFeedQueryArgs = {
   cursor?: string;
   creator?: string;
   limit?: number;
+};
+
+export type DiscoverInsightsQueryArgs = {
+  postLimit?: number;
+  peopleLimit?: number;
+};
+
+export type DiscoverTrendingPost = {
+  id: string;
+  title: string;
+  description: string;
+  body: string | null;
+  mediaKind: DiscoverPost['mediaKind'];
+  mediaTitle: string | null;
+  mediaUrl: string | null;
+  actorId: string;
+  actorHandle: string;
+  actorName: string;
+  role: DiscoverPost['role'];
+  authorAvatarUrl: string | null;
+  avatarUrl: string | null;
+  likeCount: number;
+  commentCount: number;
+  shareCount: number;
+  repostCount: number;
+  trendingScore: number;
+};
+
+export type DiscoverSuggestedPerson = {
+  actorId: string;
+  handle: string;
+  name: string;
+  tagline: string;
+  role: Extract<DiscoverPost['role'], 'CREATOR' | 'BRAND' | 'AGENCY'>;
+  avatarUrl: string | null;
+  metricLabel: string;
+  metricValue: string;
+  trendingScore: number;
+  isFollowing: boolean;
+};
+
+export type DiscoverInsightsPayload = {
+  trendingPosts: DiscoverTrendingPost[];
+  peopleToFollow: DiscoverSuggestedPerson[];
+  lastRefreshedAt: string | null;
+  cacheTtlSeconds: number;
+  windowDays: number;
 };
 
 export type CreateDiscoverPostInput = {
@@ -86,7 +134,7 @@ function unwrapEnvelope<T>(res: Envelope<T> | T): T {
 export const DiscoverPostsApi = createApi({
   reducerPath: 'discoverPostsApi',
   baseQuery: baseQueryWithReauth,
-  tagTypes: [DISCOVER_FEED_TAG],
+  tagTypes: [DISCOVER_FEED_TAG, DISCOVER_INSIGHTS_TAG],
   endpoints: (builder) => ({
     getDiscoverFeed: builder.query<DiscoverFeedPage, DiscoverFeedQueryArgs | void>({
       query: (args) => {
@@ -126,6 +174,23 @@ export const DiscoverPostsApi = createApi({
         currentArg?.limit !== previousArg?.limit ||
         currentArg?.creator !== previousArg?.creator,
     }),
+    getDiscoverInsights: builder.query<
+      DiscoverInsightsPayload,
+      DiscoverInsightsQueryArgs | void
+    >({
+      query: (args) => ({
+        url: '/discovery/insights',
+        params: {
+          postLimit: args?.postLimit ?? 5,
+          peopleLimit: args?.peopleLimit ?? 6,
+        },
+      }),
+      transformResponse: (
+        res: Envelope<DiscoverInsightsPayload> | DiscoverInsightsPayload,
+      ) => unwrapEnvelope(res),
+      keepUnusedDataFor: 15 * 60,
+      providesTags: [DISCOVER_INSIGHTS_TAG],
+    }),
     createPresignedUpload: builder.mutation<
       PresignedUploadResponse,
       CreatePresignedUploadInput
@@ -146,7 +211,7 @@ export const DiscoverPostsApi = createApi({
       }),
       transformResponse: (res: Envelope<DiscoverPostServerDto> | DiscoverPostServerDto) =>
         unwrapEnvelope(res),
-      invalidatesTags: [DISCOVER_FEED_TAG],
+      invalidatesTags: [DISCOVER_FEED_TAG, DISCOVER_INSIGHTS_TAG],
     }),
     getDiscoverPost: builder.query<DiscoverPost, string>({
       query: (postId) => ({
@@ -192,13 +257,14 @@ export const DiscoverPostsApi = createApi({
       }),
       transformResponse: (res: Envelope<DiscoverPostServerDto> | DiscoverPostServerDto) =>
         unwrapEnvelope(res),
-      invalidatesTags: [DISCOVER_FEED_TAG],
+      invalidatesTags: [DISCOVER_FEED_TAG, DISCOVER_INSIGHTS_TAG],
     }),
   }),
 });
 
 export const {
   useGetDiscoverFeedQuery,
+  useGetDiscoverInsightsQuery,
   useGetDiscoverPostQuery,
   useCreatePostMutation,
   useCreatePresignedUploadMutation,
