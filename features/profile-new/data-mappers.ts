@@ -21,6 +21,7 @@ import type {
   CreateCertificationPayload,
   CreateEducationPayload,
   CreatePortfolioItemPayload,
+  CreateWorkHighlightPayload,
   CreatorCertification as CreatorCertificationApi,
   CreatorPortfolioItem,
   CreatorProfileFull,
@@ -358,16 +359,6 @@ function resolvePortfolioMediaUrl(
   return resolved;
 }
 
-function resolveProofMediaUrl(coverUrl: string, existingMediaUrl?: string | null) {
-  const resolved = trimOptional(coverUrl) ?? trimOptional(existingMediaUrl);
-
-  if (!resolved) {
-    throw new Error("Add a cover image URL before saving a proof case.");
-  }
-
-  return resolved;
-}
-
 function creatorMediaTypeToPortfolioType(mediaType: CreatorMediaType): PortfolioEntry["type"] {
   switch (mediaType) {
     case "VIDEO":
@@ -398,25 +389,6 @@ function portfolioTypeToCreatorMediaType(type: PortfolioEntry["type"]): CreatorM
   }
 }
 
-function portfolioMetricSummary(item: CreatorPortfolioItem) {
-  const parts: string[] = [];
-
-  if (item.views) {
-    parts.push(`${formatCompactNumber(item.views)} views`);
-  }
-  if (item.likes) {
-    parts.push(`${formatCompactNumber(item.likes)} likes`);
-  }
-  if (item.comments) {
-    parts.push(`${formatCompactNumber(item.comments)} comments`);
-  }
-  if (item.engagementRate !== null && item.engagementRate !== undefined) {
-    parts.push(`${item.engagementRate}% engagement`);
-  }
-
-  return parts.join(" • ");
-}
-
 function formatCertificationDate(entry: CreatorCertificationApi) {
   if (entry.issueDate && entry.expiryDate) {
     return `${formatMonthYear(entry.issueDate)} - ${formatMonthYear(entry.expiryDate)}`;
@@ -438,7 +410,6 @@ export function mapCreatorProfileToProfileNewData(
   user: CurrentUser,
 ): ProfileNewData {
   const creator = profile as CreatorProfileWithAvatar;
-  const featuredItems = profile.portfolioItems.filter((item) => item.isFeatured);
   const galleryItems = profile.portfolioItems.filter((item) => !item.isFeatured);
   const displayName =
     `${user.firstName} ${user.lastName}`.trim() || user.username;
@@ -446,7 +417,8 @@ export function mapCreatorProfileToProfileNewData(
   const hero: HeroSectionData = {
     coverUrl: creator.coverImageUrl ?? "",
     avatarUrl: creator.avatarUrl ?? user.avatarUrl ?? "",
-    headline: creator.headline ?? displayName,
+    fullName: displayName,
+    headline: creator.headline ?? "",
     tagline: creator.tagline ?? "",
     bio: creator.bio ?? "",
     location: formatLocation(creator.city, creator.state, creator.country),
@@ -474,15 +446,15 @@ export function mapCreatorProfileToProfileNewData(
     currency: creator.currency ?? "USD",
   };
 
-  const proofItems: ProofItem[] = featuredItems.map((item) => ({
+  const proofItems: ProofItem[] = profile.workHighlights.map((item) => ({
     id: item.id,
     title: item.title,
-    client: item.brandName ?? "",
-    platform: item.platform ? formatEnumLabel(item.platform) : "",
-    summary: item.description ?? "",
-    result: readHiddenTag(item.tags, HIDDEN_RESULT_TAG) || portfolioMetricSummary(item),
-    tags: stripHiddenTags(item.tags),
-    coverUrl: item.thumbnailUrl ?? item.mediaUrl,
+    client: item.client ?? "",
+    platform: item.platform ?? "",
+    summary: item.summary,
+    result: item.result ?? "",
+    tags: item.tags,
+    coverUrl: item.coverUrl ?? "",
   }));
 
   const careerEntries: CareerEntry[] = creator.careerExperiences.map((entry) => ({
@@ -581,26 +553,19 @@ export function toCreatorContextPayload(data: ContextSectionData): UpdateCreator
   };
 }
 
-export function toCreatorProofPayload(
+export function toWorkHighlightPayload(
   item: ProofItem,
-  existing?: CreatorPortfolioItem,
-): CreatePortfolioItemPayload {
-  const tags = addHiddenTag(
-    cleanStringArray(stripHiddenTags(item.tags)),
-    HIDDEN_RESULT_TAG,
-    item.result,
-  );
-
+  sortOrder: number,
+): CreateWorkHighlightPayload {
   return {
     title: ensureRequired(item.title, "Proof title"),
-    description: trimOptional(item.summary),
-    mediaType: "IMAGE",
-    mediaUrl: resolveProofMediaUrl(item.coverUrl, existing?.mediaUrl),
-    thumbnailUrl: trimOptional(item.coverUrl),
-    platform: coerceEnumValue(item.platform, PLATFORM_TYPES) as CreatorPlatformType | undefined,
-    brandName: trimOptional(item.client),
-    isFeatured: true,
-    tags,
+    client: trimOptional(item.client),
+    platform: trimOptional(item.platform),
+    summary: item.summary,
+    result: trimOptional(item.result),
+    coverUrl: trimOptional(item.coverUrl),
+    tags: cleanStringArray(item.tags),
+    sortOrder,
   };
 }
 

@@ -12,14 +12,12 @@ import {
   Share,
   Bookmark,
   X,
-  Zap,
   Save,
 } from "lucide-react";
 import Link from "next/link";
 import { useRef, useState, type ChangeEvent } from "react";
 
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { VerifiedBadge } from "@/features/profile-new/components/verified-badge";
@@ -30,6 +28,22 @@ const inputCls =
   "w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-cyan-400 focus:outline-none focus:ring-2 focus:ring-cyan-400/20 dark:bg-slate-900 dark:border-slate-700 dark:text-white dark:placeholder:text-slate-500";
 const labelCls =
   "block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1.5";
+
+const NAME_PART_MIN_LENGTH = 2;
+const NAME_PART_MAX_LENGTH = 50;
+const FULL_NAME_MIN_LENGTH = NAME_PART_MIN_LENGTH * 2 + 1;
+const FULL_NAME_MAX_LENGTH = NAME_PART_MAX_LENGTH * 2 + 1;
+const OPTIONAL_TEXT_MIN_LENGTH = 2;
+const HEADLINE_MAX_LENGTH = 160;
+const BIO_MAX_LENGTH = 2000;
+const LOCATION_MAX_LENGTH = 120;
+const LANGUAGE_MAX_LENGTH = 40;
+
+const availabilityLabels = {
+  open: "Open for work",
+  selective: "Selective availability",
+  unavailable: "Unavailable",
+} satisfies Record<HeroSectionData["availability"], string>;
 
 type HeroIdentityCanvasProps = {
   data: HeroSectionData;
@@ -42,12 +56,57 @@ type HeroIdentityCanvasProps = {
   ) => Promise<void> | void;
 };
 
-function getInitials(headline: string) {
-  const words = headline.trim().split(" ");
+function getInitials(name: string) {
+  const words = name.trim().split(/\s+/);
   return words
     .slice(0, 2)
     .map((w) => w[0]?.toUpperCase() ?? "")
     .join("");
+}
+
+function getFullNameError(fullName: string) {
+  const parts = fullName.trim().split(/\s+/).filter(Boolean);
+
+  if (parts.length < 2) {
+    return "Enter a first and last name.";
+  }
+
+  const firstName = parts.slice(0, -1).join(" ");
+  const lastName = parts.at(-1) ?? "";
+
+  if (
+    firstName.length < NAME_PART_MIN_LENGTH ||
+    lastName.length < NAME_PART_MIN_LENGTH
+  ) {
+    return "First and last name must be at least 2 characters.";
+  }
+
+  if (
+    firstName.length > NAME_PART_MAX_LENGTH ||
+    lastName.length > NAME_PART_MAX_LENGTH
+  ) {
+    return "First and last name must be 50 characters or fewer.";
+  }
+
+  return null;
+}
+
+function getOptionalLengthError(value: string, label: string, maxLength: number) {
+  const trimmed = value.trim();
+
+  if (!trimmed) {
+    return null;
+  }
+
+  if (trimmed.length < OPTIONAL_TEXT_MIN_LENGTH) {
+    return `${label} must be at least 2 characters.`;
+  }
+
+  if (trimmed.length > maxLength) {
+    return `${label} must be ${maxLength} characters or fewer.`;
+  }
+
+  return null;
 }
 
 function MessageButtonContents() {
@@ -67,9 +126,10 @@ export function HeroIdentityCanvas({
 }: HeroIdentityCanvasProps) {
   const [isEditing, setIsEditing] = useState(false);
   const [draft, setDraft] = useState<HeroSectionData>(data);
-  const [newChip, setNewChip] = useState("");
   const [newLanguage, setNewLanguage] = useState("");
-  const [uploadingField, setUploadingField] = useState<"coverUrl" | "avatarUrl" | null>(null);
+  const [uploadingField, setUploadingField] = useState<
+    "coverUrl" | "avatarUrl" | null
+  >(null);
   const coverFileRef = useRef<HTMLInputElement>(null);
   const avatarFileRef = useRef<HTMLInputElement>(null);
 
@@ -84,6 +144,15 @@ export function HeroIdentityCanvas({
   }
 
   function handleSave() {
+    if (
+      getFullNameError(draft.fullName) ||
+      getOptionalLengthError(draft.headline, "Headline", HEADLINE_MAX_LENGTH) ||
+      getOptionalLengthError(draft.location, "Location", LOCATION_MAX_LENGTH) ||
+      draft.bio.length > BIO_MAX_LENGTH
+    ) {
+      return;
+    }
+
     onSave(draft);
     setIsEditing(false);
   }
@@ -115,17 +184,6 @@ export function HeroIdentityCanvas({
     reader.readAsDataURL(file);
   }
 
-  function addChip() {
-    const val = newChip.trim();
-    if (!val || draft.trustChips.includes(val)) return;
-    setDraft((d) => ({ ...d, trustChips: [...d.trustChips, val] }));
-    setNewChip("");
-  }
-
-  function removeChip(chip: string) {
-    setDraft((d) => ({ ...d, trustChips: d.trustChips.filter((c) => c !== chip) }));
-  }
-
   function addLanguage() {
     const val = newLanguage.trim();
     if (!val || draft.languages.includes(val)) return;
@@ -138,11 +196,36 @@ export function HeroIdentityCanvas({
   }
 
   const displayData = isEditing ? draft : data;
+  const fullNameError = getFullNameError(draft.fullName);
+  const headlineError = getOptionalLengthError(
+    draft.headline,
+    "Headline",
+    HEADLINE_MAX_LENGTH,
+  );
+  const locationError = getOptionalLengthError(
+    draft.location,
+    "Location",
+    LOCATION_MAX_LENGTH,
+  );
+  const canSaveDraft =
+    !fullNameError &&
+    !headlineError &&
+    !locationError &&
+    draft.bio.length <= BIO_MAX_LENGTH &&
+    draft.location.length <= LOCATION_MAX_LENGTH;
+  const displayHeadline = displayData.headline.trim();
+  const shouldShowHeadline =
+    Boolean(displayHeadline) &&
+    displayHeadline.toLowerCase() !== displayData.fullName.trim().toLowerCase();
 
   function renderMessageButton(className: string) {
+    if (isOwner) {
+      return null;
+    }
+
     if (messageHref) {
       return (
-        <Button asChild size="sm" className={className}>
+        <Button asChild size="sm" className={cn("text-sm", className)}>
           <Link href={messageHref}>
             <MessageButtonContents />
           </Link>
@@ -151,7 +234,7 @@ export function HeroIdentityCanvas({
     }
 
     return (
-      <Button size="sm" className={className}>
+      <Button size="sm" className={cn("text-sm", className)}>
         <MessageButtonContents />
       </Button>
     );
@@ -182,7 +265,7 @@ export function HeroIdentityCanvas({
               variant="secondary"
               disabled={uploadingField === "coverUrl"}
               onClick={() => coverFileRef.current?.click()}
-              className="absolute right-4 top-4 z-20 flex border-white/10 bg-white/20 text-white backdrop-blur-md hover:bg-white/30"
+              className="absolute right-4 top-4 z-20 flex border-white/10 bg-white/20 text-sm text-white backdrop-blur-md hover:bg-white/30"
             >
               <ImageIcon className="mr-1.5 size-3.5" />
               {uploadingField === "coverUrl" ? "Uploading..." : "Edit Cover"}
@@ -200,8 +283,8 @@ export function HeroIdentityCanvas({
                 src={displayData.avatarUrl || ""}
                 alt="Profile avatar"
               />
-              <AvatarFallback className="bg-gradient-to-br from-cyan-400 to-blue-600 text-2xl font-bold text-white sm:text-3xl">
-                {getInitials(displayData.headline)}
+              <AvatarFallback className="bg-gradient-to-br from-cyan-400 to-blue-600 text-2xl font-bold text-white">
+                {getInitials(displayData.fullName || displayData.headline)}
               </AvatarFallback>
             </Avatar>
 
@@ -225,7 +308,11 @@ export function HeroIdentityCanvas({
                   disabled={uploadingField === "avatarUrl"}
                   onClick={() => avatarFileRef.current?.click()}
                   className="absolute bottom-1 left-1 flex size-9 items-center justify-center rounded-full bg-slate-900/75 text-white shadow transition hover:bg-slate-900 disabled:opacity-60 sm:inset-0 sm:size-auto sm:bg-slate-900/0 sm:opacity-0 sm:hover:bg-slate-900/40 sm:hover:opacity-100"
-                  aria-label={uploadingField === "avatarUrl" ? "Uploading avatar" : "Edit avatar"}
+                  aria-label={
+                    uploadingField === "avatarUrl"
+                      ? "Uploading avatar"
+                      : "Edit avatar"
+                  }
                 >
                   <Camera className="size-7 text-white drop-shadow" />
                 </button>
@@ -237,10 +324,10 @@ export function HeroIdentityCanvas({
           <div className="flex flex-col items-end gap-3">
             <TierBadge tier={displayData.tier} size={36} showLabel />
             <div className="hidden items-center gap-2 sm:flex">
-              <Button variant="outline" size="sm" className="rounded-full shadow-sm">
+              <Button variant="outline" size="sm" className="rounded-full text-sm shadow-sm">
                 <Share className="mr-1.5 size-3.5" /> Share
               </Button>
-              <Button variant="outline" size="sm" className="rounded-full shadow-sm">
+              <Button variant="outline" size="sm" className="rounded-full text-sm shadow-sm">
                 <Bookmark className="mr-1.5 size-3.5" /> Save
               </Button>
               {renderMessageButton(
@@ -259,22 +346,61 @@ export function HeroIdentityCanvas({
               </p>
               <div className="space-y-4">
                 <div>
-                  <label className={labelCls}>Headline</label>
+                  <label className={labelCls}>Full name</label>
                   <input
-                    className={inputCls}
-                    placeholder="Your professional headline…"
-                    value={draft.headline}
-                    onChange={(e) => setDraft((d) => ({ ...d, headline: e.target.value }))}
+                    className={cn(
+                      inputCls,
+                      fullNameError &&
+                        "border-rose-300 focus:border-rose-400 focus:ring-rose-400/20",
+                    )}
+                    placeholder="First and last name"
+                    value={draft.fullName}
+                    required
+                    minLength={FULL_NAME_MIN_LENGTH}
+                    maxLength={FULL_NAME_MAX_LENGTH}
+                    aria-invalid={Boolean(fullNameError)}
+                    aria-describedby={
+                      fullNameError ? "profile-full-name-error" : undefined
+                    }
+                    onChange={(e) =>
+                      setDraft((d) => ({ ...d, fullName: e.target.value }))
+                    }
                   />
+                  {fullNameError ? (
+                    <p
+                      id="profile-full-name-error"
+                      className="mt-1 text-xs text-rose-600"
+                    >
+                      {fullNameError}
+                    </p>
+                  ) : null}
                 </div>
                 <div>
-                  <label className={labelCls}>Tagline</label>
+                  <label className={labelCls}>Headline</label>
                   <input
-                    className={inputCls}
-                    placeholder="A short, punchy description…"
-                    value={draft.tagline}
-                    onChange={(e) => setDraft((d) => ({ ...d, tagline: e.target.value }))}
+                    className={cn(
+                      inputCls,
+                      headlineError &&
+                        "border-rose-300 focus:border-rose-400 focus:ring-rose-400/20",
+                    )}
+                    placeholder="Your professional headline…"
+                    value={draft.headline}
+                    minLength={OPTIONAL_TEXT_MIN_LENGTH}
+                    maxLength={HEADLINE_MAX_LENGTH}
+                    aria-invalid={Boolean(headlineError)}
+                    aria-describedby={
+                      headlineError ? "profile-headline-error" : undefined
+                    }
+                    onChange={(e) => setDraft((d) => ({ ...d, headline: e.target.value }))}
                   />
+                  {headlineError ? (
+                    <p
+                      id="profile-headline-error"
+                      className="mt-1 text-xs text-rose-600"
+                    >
+                      {headlineError}
+                    </p>
+                  ) : null}
                 </div>
                 <div>
                   <label className={labelCls}>Bio</label>
@@ -282,6 +408,7 @@ export function HeroIdentityCanvas({
                     className={cn(inputCls, "min-h-24 resize-y")}
                     placeholder="Tell brands and agencies who you are…"
                     value={draft.bio}
+                    maxLength={BIO_MAX_LENGTH}
                     onChange={(e) => setDraft((d) => ({ ...d, bio: e.target.value }))}
                   />
                 </div>
@@ -289,11 +416,29 @@ export function HeroIdentityCanvas({
                   <div>
                     <label className={labelCls}>Location</label>
                     <input
-                      className={inputCls}
+                      className={cn(
+                        inputCls,
+                        locationError &&
+                          "border-rose-300 focus:border-rose-400 focus:ring-rose-400/20",
+                      )}
                       placeholder="City, Country"
                       value={draft.location}
+                      minLength={OPTIONAL_TEXT_MIN_LENGTH}
+                      maxLength={LOCATION_MAX_LENGTH}
+                      aria-invalid={Boolean(locationError)}
+                      aria-describedby={
+                        locationError ? "profile-location-error" : undefined
+                      }
                       onChange={(e) => setDraft((d) => ({ ...d, location: e.target.value }))}
                     />
+                    {locationError ? (
+                      <p
+                        id="profile-location-error"
+                        className="mt-1 text-xs text-rose-600"
+                      >
+                        {locationError}
+                      </p>
+                    ) : null}
                   </div>
                   <div>
                     <label className={labelCls}>Availability</label>
@@ -313,15 +458,6 @@ export function HeroIdentityCanvas({
                     </select>
                   </div>
                 </div>
-                <div>
-                  <label className={labelCls}>Availability Note</label>
-                  <input
-                    className={inputCls}
-                    placeholder="e.g. Available Q3 & Q4…"
-                    value={draft.availabilityNote}
-                    onChange={(e) => setDraft((d) => ({ ...d, availabilityNote: e.target.value }))}
-                  />
-                </div>
 
                 {/* Languages */}
                 <div>
@@ -333,7 +469,11 @@ export function HeroIdentityCanvas({
                         className="inline-flex items-center gap-1 rounded-full border border-slate-200 bg-white px-3 py-1 text-xs font-medium text-slate-700"
                       >
                         {lang}
-                        <button onClick={() => removeLanguage(lang)} className="text-slate-400 hover:text-rose-500">
+                        <button
+                          type="button"
+                          onClick={() => removeLanguage(lang)}
+                          className="text-slate-400 hover:text-rose-500"
+                        >
                           <X className="size-3" />
                         </button>
                       </span>
@@ -344,6 +484,7 @@ export function HeroIdentityCanvas({
                       className={inputCls}
                       placeholder="Add a language…"
                       value={newLanguage}
+                      maxLength={LANGUAGE_MAX_LENGTH}
                       onChange={(e) => setNewLanguage(e.target.value)}
                       onKeyDown={(e) => e.key === "Enter" && (e.preventDefault(), addLanguage())}
                     />
@@ -356,46 +497,13 @@ export function HeroIdentityCanvas({
                     </button>
                   </div>
                 </div>
-
-                {/* Trust chips */}
-                <div>
-                  <label className={labelCls}>Trust signals</label>
-                  <div className="mb-2 flex flex-wrap gap-2">
-                    {draft.trustChips.map((chip) => (
-                      <span
-                        key={chip}
-                        className="inline-flex items-center gap-1 rounded-full border border-slate-200 bg-white px-3 py-1 text-xs font-medium text-slate-700"
-                      >
-                        {chip}
-                        <button onClick={() => removeChip(chip)} className="text-slate-400 hover:text-rose-500">
-                          <X className="size-3" />
-                        </button>
-                      </span>
-                    ))}
-                  </div>
-                  <div className="flex gap-2">
-                    <input
-                      className={inputCls}
-                      placeholder="e.g. Media kit ready…"
-                      value={newChip}
-                      onChange={(e) => setNewChip(e.target.value)}
-                      onKeyDown={(e) => e.key === "Enter" && (e.preventDefault(), addChip())}
-                    />
-                    <button
-                      type="button"
-                      onClick={addChip}
-                      className="shrink-0 rounded-xl border border-slate-200 bg-white p-2 text-slate-500 hover:bg-slate-50"
-                    >
-                      <Plus className="size-4" />
-                    </button>
-                  </div>
-                </div>
               </div>
             </div>
 
             <div className="flex gap-3">
               <Button
                 onClick={handleSave}
+                disabled={!canSaveDraft}
                 className="rounded-full bg-slate-900 text-white hover:bg-slate-800"
               >
                 <Save className="mr-1.5 size-4" />
@@ -415,16 +523,15 @@ export function HeroIdentityCanvas({
           <div className="space-y-4">
             <div className="flex items-start justify-between gap-3">
               <div className="space-y-1">
-                <h1 className="font-heading flex items-center gap-2 text-3xl font-bold text-slate-900 dark:text-white sm:text-4xl">
-                  {displayData.headline.split(" ").slice(0, 3).join(" ")}
+                <h1 className="font-heading flex items-center gap-2 text-2xl font-bold text-slate-900 dark:text-white">
+                  {displayData.fullName}
                   {displayData.isVerified && <VerifiedBadge size={28} />}
                 </h1>
-                <p className="text-lg font-medium text-slate-700 dark:text-slate-200 sm:text-xl">
-                  {displayData.headline}
-                </p>
-                <p className="mt-1 text-sm font-medium text-slate-500 dark:text-slate-400">
-                  {displayData.tagline}
-                </p>
+                {shouldShowHeadline ? (
+                  <p className="text-base font-medium text-slate-700 dark:text-slate-200">
+                    {displayHeadline}
+                  </p>
+                ) : null}
               </div>
               {isOwner && (
                 <button
@@ -472,25 +579,10 @@ export function HeroIdentityCanvas({
                           : "bg-amber-500",
                       )}
                     />
-                    {displayData.availabilityNote || "Available"}
+                    {availabilityLabels[displayData.availability]}
                   </div>
                 </>
               )}
-            </div>
-
-            {/* Trust chips */}
-            <div className="flex flex-wrap items-center gap-2 pt-1">
-              {displayData.trustChips.map((chip) => (
-                <Badge
-                  key={chip}
-                  variant="outline"
-                  className="rounded-full border-slate-200 bg-slate-50 text-slate-600"
-                >
-                  {chip === "Media kit ready" && <CheckCircle2 className="mr-1.5 size-3 text-emerald-500" />}
-                  {chip === "Fast responder" && <Zap className="mr-1.5 size-3 text-amber-500" />}
-                  {chip}
-                </Badge>
-              ))}
             </div>
 
             {/* Mobile actions */}
@@ -498,7 +590,7 @@ export function HeroIdentityCanvas({
               {renderMessageButton(
                 "shrink-0 rounded-full bg-cyan-600 text-white shadow-md hover:bg-cyan-700",
               )}
-              <Button variant="outline" size="sm" className="shrink-0 rounded-full shadow-sm">
+              <Button variant="outline" size="sm" className="shrink-0 rounded-full text-sm shadow-sm">
                 <Bookmark className="mr-1.5 size-3.5" /> Save
               </Button>
             </div>
@@ -535,7 +627,7 @@ export function HeroIdentityCanvas({
           ))}
         </div>
         {isOwner && (
-          <p className="mt-4 text-[11px] text-slate-400">
+          <p className="mt-4 text-xs text-slate-400">
             Reach, engagement and campaign stats are pulled from connected social accounts and completed deals on Tierloom.
           </p>
         )}

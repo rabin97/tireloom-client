@@ -2,7 +2,11 @@
 
 import { useEffect, useState } from "react";
 
-import { ApiError, fetchCurrentUser } from "@/features/auth/api";
+import {
+  ApiError,
+  fetchCurrentUser,
+  updateCurrentUser,
+} from "@/features/auth/api";
 import type { AuthSession, CurrentUser } from "@/features/auth/types";
 import { creatorProfileApi } from "@/features/profile-new/api";
 import {
@@ -13,7 +17,7 @@ import {
   toCreatorEducationPayload,
   toCreatorHeroPayload,
   toCreatorPortfolioPayload,
-  toCreatorProofPayload,
+  toWorkHighlightPayload,
 } from "@/features/profile-new/data-mappers";
 import { syncById } from "@/features/profile-new/sync";
 import {
@@ -48,6 +52,19 @@ function getErrorMessage(error: unknown) {
   }
 
   return "We could not save your profile changes right now.";
+}
+
+function normalizeFullName(value: string) {
+  return value.trim().replace(/\s+/g, " ");
+}
+
+function splitFullName(value: string) {
+  const parts = normalizeFullName(value).split(" ").filter(Boolean);
+
+  return {
+    firstName: parts.slice(0, -1).join(" "),
+    lastName: parts.at(-1) ?? "",
+  };
 }
 
 export function CreatorProfileGateway({
@@ -131,7 +148,23 @@ export function CreatorProfileGateway({
   }
 
   function handleHeroSave(nextHero: ProfileNewData["hero"]) {
+    if (state.status !== "ready") {
+      return;
+    }
+
+    const previousFullName = state.data.hero.fullName;
+
     void commit(async () => {
+      if (
+        normalizeFullName(nextHero.fullName) !==
+        normalizeFullName(previousFullName)
+      ) {
+        await updateCurrentUser(
+          session.accessToken,
+          splitFullName(nextHero.fullName),
+        );
+      }
+
       await creatorProfileApi.updateCreatorHero(
         session.accessToken,
         toCreatorHeroPayload(nextHero),
@@ -178,30 +211,24 @@ export function CreatorProfileGateway({
 
     const previousItems = state.data.proofItems;
     void commit(async () => {
-      const profile = await creatorProfileApi.getCreatorProfile(session.accessToken);
-
       await syncById({
         previous: previousItems,
         next: nextItems,
-        create: async (item) => {
-          await creatorProfileApi.createPortfolioItem(
+        create: async (item, index) => {
+          await creatorProfileApi.createWorkHighlight(
             session.accessToken,
-            toCreatorProofPayload(item),
+            toWorkHighlightPayload(item, index),
           );
         },
-        update: async (previousItem, item) => {
-          const existing = profile.portfolioItems.find(
-            (portfolioItem) => portfolioItem.id === previousItem.id,
-          );
-
-          await creatorProfileApi.updatePortfolioItem(
+        update: async (previousItem, item, index) => {
+          await creatorProfileApi.updateWorkHighlight(
             session.accessToken,
             previousItem.id,
-            toCreatorProofPayload(item, existing),
+            toWorkHighlightPayload(item, index),
           );
         },
         remove: async (item) => {
-          await creatorProfileApi.deletePortfolioItem(session.accessToken, item.id);
+          await creatorProfileApi.deleteWorkHighlight(session.accessToken, item.id);
         },
       });
     });
@@ -386,7 +413,7 @@ export function CreatorProfileGateway({
             />
             <ActivitySection
               username={user.username}
-              displayName={data.hero.headline.split(" ").slice(0, 3).join(" ")}
+              displayName={data.hero.fullName}
             />
             <FeaturedProofRack
               items={data.proofItems}

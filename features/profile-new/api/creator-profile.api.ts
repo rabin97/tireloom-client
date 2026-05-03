@@ -129,6 +129,20 @@ export type CreatorCertification = {
   credentialUrl: string | null;
 };
 
+export type CreatorWorkHighlight = {
+  id: string;
+  title: string;
+  client: string | null;
+  platform: string | null;
+  summary: string;
+  result: string | null;
+  coverUrl: string | null;
+  tags: string[];
+  sortOrder: number;
+  createdAt: string;
+  updatedAt: string;
+};
+
 export type CreatorProfileFull = {
   id: string;
   userId: string;
@@ -157,6 +171,7 @@ export type CreatorProfileFull = {
   tags: string[];
   socialProfiles: CreatorSocialProfile[];
   portfolioItems: CreatorPortfolioItem[];
+  workHighlights: CreatorWorkHighlight[];
   careerExperiences: CreatorCareerEntry[];
   educations: CreatorEducationEntry[];
   certifications: CreatorCertification[];
@@ -286,6 +301,19 @@ export type UpdateSocialProfilePayload = {
   isPrimary?: boolean;
   isActive?: boolean;
 };
+
+export type CreateWorkHighlightPayload = {
+  title: string;
+  client?: string;
+  platform?: string;
+  summary: string;
+  result?: string;
+  coverUrl?: string;
+  tags?: string[];
+  sortOrder?: number;
+};
+
+export type UpdateWorkHighlightPayload = Partial<CreateWorkHighlightPayload>;
 
 // ── Internal request helper ───────────────────────────────────────────────────
 
@@ -629,6 +657,43 @@ export function updateSocialProfile(
 
 export function deleteSocialProfile(token: string, id: string) {
   return req<{ id: string }>(`/influencer/me/social/${id}`, token, {
+    method: "DELETE",
+  });
+}
+
+// ── Work highlights ───────────────────────────────────────────────────────────
+
+export function listWorkHighlights(token: string) {
+  return req<CreatorWorkHighlight[]>("/influencer/me/work-highlights", token);
+}
+
+export function createWorkHighlight(
+  token: string,
+  payload: CreateWorkHighlightPayload,
+) {
+  return req<CreatorWorkHighlight>("/influencer/me/work-highlights", token, {
+    method: "POST",
+    body: JSON.stringify(payload),
+  });
+}
+
+export function updateWorkHighlight(
+  token: string,
+  id: string,
+  payload: UpdateWorkHighlightPayload,
+) {
+  return req<CreatorWorkHighlight>(
+    `/influencer/me/work-highlights/${id}`,
+    token,
+    {
+      method: "PATCH",
+      body: JSON.stringify(payload),
+    },
+  );
+}
+
+export function deleteWorkHighlight(token: string, id: string) {
+  return req<{ id: string }>(`/influencer/me/work-highlights/${id}`, token, {
     method: "DELETE",
   });
 }

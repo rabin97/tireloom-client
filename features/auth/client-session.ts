@@ -1,3 +1,4 @@
+
 import { ApiError, fetchCurrentUser } from "@/features/auth/api";
 import type { AuthSession, CurrentUser } from "@/features/auth/types";
 import {
@@ -15,7 +16,6 @@ export async function refreshAuthSession(): Promise<AuthSession | null> {
   const session = (await refreshSessionSafe()) as AuthSession | null;
 
   if (!session) {
-    await deleteSessionSafe();
     return null;
   }
 
@@ -70,7 +70,6 @@ export async function resolveCurrentUserSession(): Promise<{
     return { session: withFreshSessionUser(session, user), user };
   } catch (error) {
     if (error instanceof ApiError && error.statusCode === 401) {
-      await deleteSessionSafe();
       return null;
     }
 
@@ -109,7 +108,6 @@ export async function resolveCurrentUserSessionSafe(): Promise<{
     return { session: withFreshSessionUser(session, user), user };
   } catch (error) {
     if (error instanceof ApiError && error.statusCode === 401) {
-      await deleteSessionSafe();
       return null;
     }
 

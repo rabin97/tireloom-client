@@ -108,6 +108,23 @@ export function fetchCurrentUser(token: string) {
   });
 }
 
+export function updateCurrentUser(
+  token: string,
+  payload: {
+    firstName?: string;
+    lastName?: string;
+  },
+) {
+  return request<Pick<CurrentUser, "id" | "firstName" | "lastName">>(
+    "/user/me",
+    {
+      method: "PATCH",
+      token,
+      body: JSON.stringify(payload),
+    },
+  );
+}
+
 export function onboardCreator(
   token: string,
   payload: Record<string, unknown>,

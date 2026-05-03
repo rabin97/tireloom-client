@@ -3,6 +3,7 @@ export type CreatorTier = "NANO" | "MICRO" | "MID" | "MACRO" | "MEGA";
 export type HeroSectionData = {
   coverUrl: string;
   avatarUrl: string;
+  fullName: string;
   headline: string;
   tagline: string;
   bio: string;

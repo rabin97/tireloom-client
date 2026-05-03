@@ -1,7 +1,7 @@
 import { DiscoverPage } from "@/features/discover/components/discover-page";
-import { resolveCurrentUserSession } from "@/features/auth/client-session";
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
+import { GetSession } from "@/lib/session";
 
 export const metadata: Metadata = {
   title: "Discover | Tierloom",
@@ -18,8 +18,7 @@ function firstSearchParam(value: string | string[] | undefined) {
 }
 
 export default async function DiscoverRoute({ searchParams }: DiscoverRouteProps) {
-  const current = await resolveCurrentUserSession();
-  console.log("🚀 ~ DiscoverRoute ~ current:", current)
+  const current = await GetSession();
   const params = searchParams ? await searchParams : {};
   const creatorHandle = firstSearchParam(params.creator ?? params.actor ?? params.handle);
 

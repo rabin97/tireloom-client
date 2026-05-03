@@ -31,7 +31,7 @@ type PublicCreatorProfilePageProps = {
 type PublicState =
   | { status: "loading" }
   | { status: "error"; message: string }
-  | { status: "ready"; data: ProfileNewData; username: string };
+  | { status: "ready"; data: ProfileNewData; username: string; userId: string };
 
 function createReadonlyCurrentUser(
   user: Awaited<ReturnType<typeof creatorProfileApi.getPublicCreatorProfile>>,
@@ -107,6 +107,7 @@ export function PublicCreatorProfilePage({
           status: "ready",
           data,
           username: user.username,
+          userId: user.id,
         });
       } catch (error) {
         if (!active) {
@@ -166,12 +167,12 @@ export function PublicCreatorProfilePage({
             <HeroIdentityCanvas
               data={data.hero}
               isOwner={false}
-              messageHref={buildInboxRecipientHref(state.username)}
+              messageHref={buildInboxRecipientHref(state.username, state.userId)}
               onSave={noopHeroSave}
             />
             <ActivitySection
               username={state.username}
-              displayName={data.hero.headline.split(" ").slice(0, 3).join(" ")}
+              displayName={data.hero.fullName}
               showPostAction={false}
             />
             <FeaturedProofRack

@@ -11,7 +11,18 @@ export function buildPublicProfileHref(value: unknown) {
   return username ? `/p/${encodeURIComponent(username)}` : "/discover";
 }
 
-export function buildInboxRecipientHref(value: unknown) {
+export function buildInboxRecipientHref(value: unknown, recipientId?: unknown) {
   const username = normalizeProfileHandle(value);
-  return username ? `/inbox?to=${encodeURIComponent(username)}` : "/inbox";
+
+  if (!username) {
+    return "/inbox";
+  }
+
+  const params = new URLSearchParams({ to: username });
+
+  if (typeof recipientId === "string" && recipientId.trim()) {
+    params.set("recipientId", recipientId.trim());
+  }
+
+  return `/inbox?${params.toString()}`;
 }

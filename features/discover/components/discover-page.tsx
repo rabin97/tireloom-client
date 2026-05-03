@@ -58,7 +58,7 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
-import type { CurrentUser, SystemRole } from "@/features/auth/types";
+import type { AuthUser, CurrentUser, SystemRole } from "@/features/auth/types";
 import { getProductHomeHref } from "@/features/auth/utils";
 import {
   type DiscoverComment,
@@ -98,6 +98,14 @@ type AuthorImageProfile = {
   avatarUrl?: string;
   coverImageUrl?: string;
 };
+
+type DiscoverViewer = AuthUser &
+  Partial<
+    Pick<
+      CurrentUser,
+      "creatorProfile" | "brandProfile" | "agencyProfile" | "ownedWorkspaces"
+    >
+  >;
 
 const toneStyles = {
   cyan: {
@@ -207,11 +215,11 @@ function ActorAvatar({
   );
 }
 
-function currentActorName(user: CurrentUser) {
+function currentActorName(user: DiscoverViewer) {
   if (user.systemRole === "BRAND") {
     return (
       user.brandProfile?.companyName ||
-      user.ownedWorkspaces[0]?.name ||
+      user.ownedWorkspaces?.[0]?.name ||
       `${user.firstName} ${user.lastName}`
     );
   }
@@ -219,7 +227,7 @@ function currentActorName(user: CurrentUser) {
   if (user.systemRole === "AGENCY") {
     return (
       user.agencyProfile?.agencyName ||
-      user.ownedWorkspaces[0]?.name ||
+      user.ownedWorkspaces?.[0]?.name ||
       `${user.firstName} ${user.lastName}`
     );
   }
@@ -227,7 +235,7 @@ function currentActorName(user: CurrentUser) {
   return `${user.firstName} ${user.lastName}`;
 }
 
-function currentActorTagline(user: CurrentUser) {
+function currentActorTagline(user: DiscoverViewer) {
   if (user.systemRole === "BRAND") {
     return (
       user.brandProfile?.tagline ||
@@ -251,7 +259,7 @@ function currentActorTagline(user: CurrentUser) {
   );
 }
 
-function currentActorLocation(user: CurrentUser) {
+function currentActorLocation(user: DiscoverViewer) {
   if (user.systemRole === "BRAND") {
     return (
       [user.brandProfile?.headquarters, user.brandProfile?.country]
@@ -386,7 +394,7 @@ function normalizeActorHandle(handle: unknown) {
     : "";
 }
 
-function isCurrentUserRepost(post: DiscoverPost, user: CurrentUser) {
+function isCurrentUserRepost(post: DiscoverPost, user: DiscoverViewer) {
   return Boolean(
     post.repost &&
     normalizeActorHandle(post.actorHandle) ===
@@ -569,7 +577,7 @@ function ProfileRail({
   user,
   circleCount,
 }: {
-  user: CurrentUser;
+  user: DiscoverViewer;
   circleCount: number;
 }) {
   const tone = toneStyles[currentActorTone(user.systemRole)];
@@ -719,7 +727,7 @@ function PostComposerTrigger({
   onCreatePost,
   onResetDraft,
 }: {
-  user: CurrentUser;
+  user: DiscoverViewer;
   open: boolean;
   onOpenChange: (open: boolean) => void;
   composerTitle: string;
@@ -1481,7 +1489,7 @@ function InlineCommentArea({
   onOpenServerComments,
 }: {
   post: DiscoverPost;
-  currentUser: CurrentUser;
+  currentUser: DiscoverViewer;
   currentUserId: string | null;
   usesServerComments: boolean;
   expanded: boolean;
@@ -1827,7 +1835,7 @@ function DiscoverPostCard({
   post: DiscoverPost;
   isFollowing: boolean;
   isReposted: boolean;
-  currentUser: CurrentUser;
+  currentUser: DiscoverViewer;
   currentUserId: string | null;
   onToggleFollow: () => void;
   onToggleLike: () => void;
@@ -2388,7 +2396,7 @@ function DiscoverReadyPage({
   singlePostId,
   creatorHandle,
 }: {
-  user: CurrentUser;
+  user: DiscoverViewer;
   singlePostId?: string;
   creatorHandle?: string;
 }) {
@@ -3393,7 +3401,7 @@ export function DiscoverPage({
   singlePostId,
   creatorHandle,
 }: {
-  user: CurrentUser;
+  user: DiscoverViewer;
   singlePostId?: string;
   creatorHandle?: string;
 }) {

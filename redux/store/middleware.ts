@@ -2,6 +2,7 @@ import type { Middleware } from '@reduxjs/toolkit';
 import { AuthApi, UserApi } from '../features/auth/authApi';
 import { DiscoverCommentsApi } from '../features/discover/commentsApi';
 import { DiscoverPostsApi } from '../features/discover/postsApi';
+import { InboxApi } from '../features/inbox/inboxApi';
 import { SocialApi } from '../features/social/socialApi';
 import { CampaignApi } from '../features/campaigns/campaignApi';
 
@@ -10,6 +11,7 @@ export const apiMiddlewares: Middleware[] = [
   UserApi.middleware,
   DiscoverCommentsApi.middleware,
   DiscoverPostsApi.middleware,
+  InboxApi.middleware,
   SocialApi.middleware,
   CampaignApi.middleware,
 ];

@@ -3,13 +3,11 @@
 import {
   Archive,
   ChevronLeft,
-  LogOut,
   Search,
   Send,
   Volume2,
   VolumeX,
 } from "lucide-react";
-import { useRouter } from "next/navigation";
 import {
   memo,
   startTransition,
@@ -28,21 +26,15 @@ import type { Socket } from "socket.io-client";
 
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
-import { ApiError } from "@/features/auth/api";
-import { signOutEverywhere } from "@/features/auth/client-session";
-import type { AuthSession, CurrentUser } from "@/features/auth/types";
+import type { AuthSession, AuthUser } from "@/features/auth/types";
 import {
   archiveConversation,
-  createOrGetConversation,
   getMessages,
-  listMessageableUsers,
-  listConversations,
   markReadHttp,
   muteConversation,
   sendMessageHttp,
   type ApiConversation,
   type ApiMessage,
-  type ApiMessageableUser,
   type ApiUser,
 } from "@/features/inbox/api";
 import {
@@ -59,28 +51,16 @@ import {
   formatMessageTime,
 } from "@/features/inbox/data";
 import { normalizeProfileHandle } from "@/features/profile/profile-routing";
-import { clearTokens } from "@/redux/features/auth/authSlice";
-import { useAppDispatch } from "@/redux/hooks";
+import {
+  useCreateInboxConversationMutation,
+  useGetInboxConversationsQuery,
+  useGetInboxRecipientProfileQuery,
+} from "@/redux/features/inbox/inboxApi";
 import { cn } from "@/lib/utils";
 
 // ── Types ───────────────────────────────────────────────────────
 
-type InboxState =
-  | { status: "loading" }
-  | { status: "unauthenticated" }
-  | { status: "error"; message: string }
-  | {
-      status: "ready";
-      session: AuthSession;
-      user: CurrentUser;
-      conversations: ApiConversation[];
-      people: ApiMessageableUser[];
-    };
-
-export type InboxInitialState = Exclude<
-  InboxState,
-  { status: "loading" } | { status: "unauthenticated" }
->;
+type InboxViewer = AuthUser;
 
 const filters = [
   { id: "ALL", label: "All" },
@@ -113,14 +93,6 @@ export type InboxConversation = {
   messagesLoaded: boolean;
 };
 
-type InboxDirectoryPerson = {
-  id: string;
-  name: string;
-  handle: string;
-  role: string;
-  tagline: string;
-};
-
 type InboxStoreState = {
   activeConversationId: string;
   conversations: InboxConversation[];
@@ -128,6 +100,7 @@ type InboxStoreState = {
 
 type InboxAction =
   | { type: "select"; conversationId: string }
+  | { type: "set_conversations"; conversations: InboxConversation[] }
   | { type: "upsert_conversation"; conversation: InboxConversation }
   | { type: "remove_message"; conversationId: string; messageId: string }
   | { type: "send"; conversationId: string; message: InboxMessage }
@@ -160,6 +133,10 @@ function createLocalId() {
   return `msg-${Date.now()}-${Math.random().toString(16).slice(2)}`;
 }
 
+function createLocalTimestamp() {
+  return Date.now();
+}
+
 function getParticipantName(user: ApiUser): string {
   if (user.systemRole === "BRAND") {
     return user.brandProfile?.companyName ?? `${user.firstName} ${user.lastName}`;
@@ -170,41 +147,20 @@ function getParticipantName(user: ApiUser): string {
   return `${user.firstName} ${user.lastName}`;
 }
 
-function getParticipantTagline(user: ApiUser): string {
-  if (user.systemRole === "BRAND") {
-    return user.brandProfile?.tagline ?? "Brand team on Tierloom";
-  }
-  if (user.systemRole === "AGENCY") {
-    return user.agencyProfile?.tagline ?? "Agency team on Tierloom";
-  }
-  return user.creatorProfile?.tagline ?? "Creator on Tierloom";
-}
-
-function mapDirectoryUser(user: ApiMessageableUser): InboxDirectoryPerson {
-  return {
-    id: user.id,
-    name: getParticipantName(user),
-    handle: `@${user.username}`,
-    role: user.systemRole,
-    tagline: getParticipantTagline(user),
-  };
-}
-
 function mapApiConversation(
   conv: ApiConversation,
   currentUserId: string,
-  fallbackPerson?: InboxDirectoryPerson,
 ): InboxConversation {
   const otherParticipant = conv.participants?.find((p) => p.userId !== currentUserId);
   const otherUser = otherParticipant?.user;
 
   const name = otherUser
     ? getParticipantName(otherUser)
-    : fallbackPerson?.name ?? "Unknown";
+    : "Unknown";
   const handle = otherUser
     ? `@${otherUser.username}`
-    : fallbackPerson?.handle ?? "@unknown";
-  const role = otherUser?.systemRole ?? fallbackPerson?.role ?? "CREATOR";
+    : "@unknown";
+  const role = otherUser?.systemRole ?? "CREATOR";
 
   const lastMsg = conv.messages?.[0];
   const preview = lastMsg?.content ?? "";
@@ -216,7 +172,7 @@ function mapApiConversation(
 
   return {
     id: conv.id,
-    receiverId: otherParticipant?.userId ?? fallbackPerson?.id ?? "",
+    receiverId: otherParticipant?.userId ?? "",
     participantName: name,
     participantHandle: handle,
     participantRole: role,
@@ -255,6 +211,36 @@ function inboxReducer(
           c.id === action.conversationId ? { ...c, unreadCount: 0 } : c,
         ),
       };
+
+    case "set_conversations": {
+      const previousById = new Map(
+        state.conversations.map((conversation) => [conversation.id, conversation]),
+      );
+      const conversations = action.conversations.map((conversation) => {
+        const previous = previousById.get(conversation.id);
+
+        if (!previous) {
+          return conversation;
+        }
+
+        return {
+          ...conversation,
+          messages: previous.messages,
+          messagesLoaded: previous.messagesLoaded,
+        };
+      });
+      const activeConversationStillExists = conversations.some(
+        (conversation) => conversation.id === state.activeConversationId,
+      );
+
+      return {
+        ...state,
+        activeConversationId: activeConversationStillExists
+          ? state.activeConversationId
+          : conversations[0]?.id ?? "",
+        conversations,
+      };
+    }
 
     case "upsert_conversation": {
       const remaining = state.conversations.filter(
@@ -375,14 +361,6 @@ function matchQuery(conversation: InboxConversation, query: string) {
   return haystack.includes(query.toLowerCase());
 }
 
-function matchPersonQuery(person: InboxDirectoryPerson, query: string) {
-  if (!query) return true;
-  const haystack = [person.name, person.handle, person.tagline, person.role]
-    .join(" ")
-    .toLowerCase();
-  return haystack.includes(query.toLowerCase());
-}
-
 function sortConversations(conversations: InboxConversation[]) {
   return [...conversations].sort((a, b) => b.lastActivityAt - a.lastActivityAt);
 }
@@ -393,10 +371,22 @@ function getRoleLabel(role: string) {
   return "Creator inbox";
 }
 
-function getRolePillLabel(role: string) {
-  if (role === "BRAND") return "Brand";
-  if (role === "AGENCY") return "Agency";
-  return "Creator";
+function getQueryErrorMessage(error: unknown) {
+  if (error && typeof error === "object" && "data" in error) {
+    const data = (error as { data?: { message?: unknown } }).data;
+    if (typeof data?.message === "string") {
+      return data.message;
+    }
+  }
+
+  if (error && typeof error === "object" && "message" in error) {
+    const message = (error as { message?: unknown }).message;
+    if (typeof message === "string") {
+      return message;
+    }
+  }
+
+  return "We couldn't open the inbox right now. Please try again in a moment.";
 }
 
 // ── State page (loading / error / unauth) ────────────────────────
@@ -550,80 +540,6 @@ const ChatItem = memo(function ChatItem({
         </p>
       </div>
     </button>
-  );
-});
-
-const PeopleList = memo(function PeopleList({
-  people,
-  conversationLookup,
-  loadingPersonId,
-  onSelectPerson,
-}: {
-  people: InboxDirectoryPerson[];
-  conversationLookup: Map<string, InboxConversation>;
-  loadingPersonId: string | null;
-  onSelectPerson: (person: InboxDirectoryPerson) => void;
-}) {
-  if (!people.length) {
-    return null;
-  }
-
-  return (
-    <div className="border-b border-slate-200 px-2 py-3 dark:border-white/10">
-      <div className="mb-2 px-2">
-        <p className="text-[0.7rem] font-semibold uppercase tracking-[0.18em] text-slate-500 dark:text-slate-400">
-          Start a conversation
-        </p>
-      </div>
-
-      <div className="max-h-60 space-y-1 overflow-y-auto">
-        {people.map((person) => {
-          const existingConversation = conversationLookup.get(person.id);
-          const isLoading = loadingPersonId === person.id;
-
-          return (
-            <button
-              key={person.id}
-              type="button"
-              onClick={() => onSelectPerson(person)}
-              disabled={isLoading}
-              className="flex w-full items-center gap-3 rounded-xl px-3 py-2 text-left transition hover:bg-slate-50 disabled:cursor-wait disabled:opacity-70 dark:hover:bg-white/[0.04]"
-            >
-              <Avatar size="default" className="border border-slate-200 dark:border-white/10">
-                <AvatarFallback className="font-semibold text-slate-900 dark:text-white">
-                  {getInitials(person.name)}
-                </AvatarFallback>
-              </Avatar>
-
-              <div className="min-w-0 flex-1">
-                <div className="flex items-center gap-2">
-                  <p className="truncate text-sm font-semibold text-slate-950 dark:text-white">
-                    {person.name}
-                  </p>
-                  <span className="rounded-full border border-slate-200 px-2 py-0.5 text-[0.62rem] uppercase tracking-[0.12em] text-slate-500 dark:border-white/10 dark:text-slate-400">
-                    {getRolePillLabel(person.role)}
-                  </span>
-                </div>
-                <p className="truncate text-xs text-slate-500 dark:text-slate-400">
-                  {person.handle}
-                </p>
-                <p className="truncate text-xs text-slate-600 dark:text-slate-300">
-                  {person.tagline}
-                </p>
-              </div>
-
-              <span className="shrink-0 text-[0.72rem] font-medium text-cyan-700 dark:text-cyan-400">
-                {isLoading
-                  ? "Opening..."
-                  : existingConversation
-                    ? "Open"
-                    : "Message"}
-              </span>
-            </button>
-          );
-        })}
-      </div>
-    </div>
   );
 });
 
@@ -895,68 +811,73 @@ function ChatWindow({
 function InboxLayout({
   user,
   session,
-  initialConversations,
-  initialPeople,
   initialRecipientHandle,
+  initialRecipientId,
 }: {
-  user: CurrentUser;
+  user: InboxViewer;
   session: AuthSession;
-  initialConversations: ApiConversation[];
-  initialPeople: ApiMessageableUser[];
   initialRecipientHandle?: string;
+  initialRecipientId?: string;
 }) {
   const [query, setQuery] = useState("");
   const [activeFilter, setActiveFilter] = useState<InboxFilter>("ALL");
   const [draft, setDraft] = useState("");
   const [showThreadOnMobile, setShowThreadOnMobile] = useState(false);
-  const [openingPersonId, setOpeningPersonId] = useState<string | null>(null);
   const deferredQuery = useDeferredValue(query.trim());
   const requestedRecipientHandle = normalizeProfileHandle(initialRecipientHandle);
-  const initialMappedConversations = useMemo(
-    () => initialConversations.map((c) => mapApiConversation(c, user.id)),
-    [initialConversations, user.id],
+  const requestedRecipientId =
+    typeof initialRecipientId === "string" ? initialRecipientId.trim() : "";
+  const {
+    data: apiConversations = [],
+    error: conversationsError,
+    isError: isConversationsError,
+    isFetching: isFetchingConversations,
+    isLoading: isLoadingConversations,
+    refetch: refetchConversations,
+  } = useGetInboxConversationsQuery();
+  const [createConversation, { isLoading: isOpeningRecipient }] =
+    useCreateInboxConversationMutation();
+  const mappedConversations = useMemo(
+    () => apiConversations.map((c) => mapApiConversation(c, user.id)),
+    [apiConversations, user.id],
   );
-  const initialActiveConversationId = useMemo(() => {
-    if (requestedRecipientHandle) {
-      const requestedConversation = initialMappedConversations.find(
-        (conversation) =>
-          normalizeProfileHandle(conversation.participantHandle) ===
-          requestedRecipientHandle,
-      );
-
-      if (requestedConversation) {
-        return requestedConversation.id;
-      }
-    }
-
-    return initialMappedConversations[0]?.id ?? "";
-  }, [initialMappedConversations, requestedRecipientHandle]);
 
   const [store, dispatch] = useReducer(inboxReducer, {
-    activeConversationId: initialActiveConversationId,
-    conversations: initialMappedConversations,
+    activeConversationId: "",
+    conversations: [],
   });
+
+  useEffect(() => {
+    dispatch({ type: "set_conversations", conversations: mappedConversations });
+  }, [mappedConversations]);
 
   const ordered = sortConversations(store.conversations);
   const filtered = ordered.filter(
     (c) => matchFilter(c, activeFilter) && matchQuery(c, deferredQuery),
   );
-  const people = useMemo(
-    () => initialPeople.map(mapDirectoryUser),
-    [initialPeople],
-  );
-  const peopleById = useMemo(
-    () =>
-      new Map(
-        ordered.map((conversation) => [conversation.receiverId, conversation] as const),
-      ),
-    [ordered],
-  );
-  const filteredPeople = people.filter((person) =>
-    matchPersonQuery(person, deferredQuery),
-  );
   const activeConversation =
     ordered.find((c) => c.id === store.activeConversationId) ?? null;
+  const requestedExistingConversation = requestedRecipientHandle
+    ? ordered.find(
+        (conversation) =>
+          normalizeProfileHandle(conversation.participantHandle) ===
+          requestedRecipientHandle,
+      )
+    : null;
+  const shouldResolveRecipientProfile = Boolean(
+    requestedRecipientHandle &&
+      !requestedRecipientId &&
+      !requestedExistingConversation,
+  );
+  const {
+    data: requestedRecipientProfile,
+    isError: isRecipientProfileError,
+    isFetching: isResolvingRecipientProfile,
+  } = useGetInboxRecipientProfileQuery(requestedRecipientHandle, {
+    skip: !shouldResolveRecipientProfile,
+  });
+  const resolvedRecipientId =
+    requestedRecipientId || requestedRecipientProfile?.user.id || "";
 
   // ── Auto-select first visible when filter changes ─────────────
   useEffect(() => {
@@ -979,7 +900,6 @@ function InboxLayout({
   useEffect(() => {
     const s = getInboxSocket(session.accessToken);
     socketRef.current = s;
-    const token = session.accessToken;
 
     const handleConnectError = (error: Error) => {
       console.error("[inbox] socket connect error:", error.message);
@@ -996,20 +916,7 @@ function InboxLayout({
       );
 
       if (!known) {
-        // Receiver got a message for a conversation not yet in state (new chat)
-        // Refresh the conversation list and upsert it
-        try {
-          const all = await listConversations(token);
-          const conv = all.find((c) => c.id === conversationId);
-          if (conv) {
-            dispatch({
-              type: "upsert_conversation",
-              conversation: mapApiConversation(conv, user.id),
-            });
-          }
-        } catch {
-          // silently ignore — user can refresh manually
-        }
+        void refetchConversations();
         return;
       }
 
@@ -1028,7 +935,7 @@ function InboxLayout({
       }
       disconnectInboxSocket();
     };
-  }, [user.id, session.accessToken]);
+  }, [refetchConversations, user.id, session.accessToken]);
 
   // ── Load messages when active conversation changes ────────────
   const prevConvIdRef = useRef<string | null>(null);
@@ -1104,9 +1011,9 @@ function InboxLayout({
     });
   }, []);
 
-  const openPersonConversation = useCallback(async (person: InboxDirectoryPerson) => {
+  const openRecipientConversation = useCallback(async (recipientId: string) => {
     const existingConversation = store.conversations.find(
-      (conversation) => conversation.receiverId === person.id,
+      (conversation) => conversation.receiverId === recipientId,
     );
 
     if (existingConversation) {
@@ -1114,18 +1021,9 @@ function InboxLayout({
       return;
     }
 
-    setOpeningPersonId(person.id);
-
     try {
-      const conversation = await createOrGetConversation(
-        session.accessToken,
-        person.id,
-      );
-      const mappedConversation = mapApiConversation(
-        conversation,
-        user.id,
-        person,
-      );
+      const conversation = await createConversation({ participantId: recipientId }).unwrap();
+      const mappedConversation = mapApiConversation(conversation, user.id);
 
       dispatch({
         type: "upsert_conversation",
@@ -1134,32 +1032,57 @@ function InboxLayout({
       openConversation(mappedConversation.id);
     } catch (error) {
       console.error("[inbox] create conversation failed:", error);
-    } finally {
-      setOpeningPersonId(null);
     }
-  }, [openConversation, session.accessToken, store.conversations, user.id]);
+  }, [createConversation, openConversation, store.conversations, user.id]);
 
   useEffect(() => {
     if (
-      !requestedRecipientHandle ||
-      initialRecipientOpenedRef.current === requestedRecipientHandle
+      !requestedRecipientHandle &&
+      !resolvedRecipientId
     ) {
       return;
     }
 
-    const person = people.find(
-      (candidate) =>
-        normalizeProfileHandle(candidate.handle) === requestedRecipientHandle,
-    );
+    const recipientKey = resolvedRecipientId || requestedRecipientHandle;
 
-    if (!person || person.id === user.id) {
-      initialRecipientOpenedRef.current = requestedRecipientHandle;
+    if (initialRecipientOpenedRef.current === recipientKey) {
       return;
     }
 
-    initialRecipientOpenedRef.current = requestedRecipientHandle;
-    void openPersonConversation(person);
-  }, [openPersonConversation, people, requestedRecipientHandle, user.id]);
+    if (requestedExistingConversation) {
+      initialRecipientOpenedRef.current = recipientKey;
+      openConversation(requestedExistingConversation.id);
+      return;
+    }
+
+    if (shouldResolveRecipientProfile && isResolvingRecipientProfile) {
+      return;
+    }
+
+    if (
+      !resolvedRecipientId ||
+      resolvedRecipientId === user.id ||
+      isRecipientProfileError ||
+      isOpeningRecipient
+    ) {
+      initialRecipientOpenedRef.current = recipientKey;
+      return;
+    }
+
+    initialRecipientOpenedRef.current = recipientKey;
+    void openRecipientConversation(resolvedRecipientId);
+  }, [
+    isOpeningRecipient,
+    isRecipientProfileError,
+    isResolvingRecipientProfile,
+    openConversation,
+    openRecipientConversation,
+    requestedExistingConversation,
+    requestedRecipientHandle,
+    resolvedRecipientId,
+    shouldResolveRecipientProfile,
+    user.id,
+  ]);
 
   async function sendMessage() {
     if (!activeConversation) return;
@@ -1168,7 +1091,7 @@ function InboxLayout({
     if (!body) return;
 
     const localId = createLocalId();
-    const now = Date.now();
+    const now = createLocalTimestamp();
 
     // Optimistic update
     dispatch({
@@ -1238,6 +1161,22 @@ function InboxLayout({
 
   const activeCount = ordered.filter((c) => !c.isArchived).length;
   const roleLabel = getRoleLabel(user.systemRole);
+  const showInitialLoading = isLoadingConversations && !store.conversations.length;
+
+  if (isConversationsError && !store.conversations.length) {
+    return (
+      <StatePage
+        eyebrow="Inbox"
+        title="The message room hit a snag."
+        description={getQueryErrorMessage(conversationsError)}
+        actions={
+          <Button type="button" onClick={() => void refetchConversations()}>
+            Try again
+          </Button>
+        }
+      />
+    );
+  }
 
   return (
     <main
@@ -1307,14 +1246,13 @@ function InboxLayout({
                 </div>
               </div>
 
-              <PeopleList
-                people={filteredPeople}
-                conversationLookup={peopleById}
-                loadingPersonId={openingPersonId}
-                onSelectPerson={openPersonConversation}
-              />
-
-              {filtered.length ? (
+              {showInitialLoading ? (
+                <div className="flex flex-1 items-center justify-center p-6 text-center">
+                  <p className="text-sm text-slate-500 dark:text-slate-400">
+                    Loading conversations...
+                  </p>
+                </div>
+              ) : filtered.length ? (
                 <ChatList
                   conversations={filtered}
                   activeConversationId={activeConversation?.id ?? ""}
@@ -1327,7 +1265,9 @@ function InboxLayout({
                       No conversations found
                     </p>
                     <p className="mt-2 text-sm leading-6 text-slate-600 dark:text-slate-300">
-                      Try a different filter or search term.
+                      {isFetchingConversations
+                        ? "Refreshing conversations..."
+                        : "Try a different filter or search term."}
                     </p>
                   </div>
                 </div>
@@ -1360,49 +1300,20 @@ function InboxLayout({
 // ── InboxPage (root) ──────────────────────────────────────────────
 
 export function InboxPage({
-  initialState,
+  session,
   initialRecipientHandle,
+  initialRecipientId,
 }: {
-  initialState: InboxInitialState;
+  session: AuthSession;
   initialRecipientHandle?: string;
+  initialRecipientId?: string;
 }) {
-  const router = useRouter();
-  const dispatch = useAppDispatch();
-
-  async function handleSignOut() {
-    dispatch(clearTokens());
-    await signOutEverywhere();
-    router.replace("/login");
-  }
-
-  if (initialState.status === "error") {
-    return (
-      <StatePage
-        eyebrow="Inbox"
-        title="The message room hit a snag."
-        description={initialState.message}
-        actions={
-          <>
-            <Button type="button" onClick={() => router.refresh()}>
-              Try again
-            </Button>
-            <Button type="button" variant="outline" onClick={handleSignOut}>
-              <LogOut className="size-4" />
-              Sign out
-            </Button>
-          </>
-        }
-      />
-    );
-  }
-
   return (
     <InboxLayout
-      user={initialState.user}
-      session={initialState.session}
-      initialConversations={initialState.conversations}
-      initialPeople={initialState.people}
+      user={session.user}
+      session={session}
       initialRecipientHandle={initialRecipientHandle}
+      initialRecipientId={initialRecipientId}
     />
   );
 }

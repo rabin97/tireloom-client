@@ -2,6 +2,7 @@ import { combineReducers } from '@reduxjs/toolkit';
 import { AuthApi, UserApi } from '../features/auth/authApi';
 import { DiscoverCommentsApi } from '../features/discover/commentsApi';
 import { DiscoverPostsApi } from '../features/discover/postsApi';
+import { InboxApi } from '../features/inbox/inboxApi';
 import { SocialApi } from '../features/social/socialApi';
 import { CampaignApi } from '../features/campaigns/campaignApi';
 import authReducer from '../features/auth/authSlice';
@@ -12,6 +13,7 @@ const rootReducer = combineReducers({
   [UserApi.reducerPath]: UserApi.reducer,
   [DiscoverCommentsApi.reducerPath]: DiscoverCommentsApi.reducer,
   [DiscoverPostsApi.reducerPath]: DiscoverPostsApi.reducer,
+  [InboxApi.reducerPath]: InboxApi.reducer,
   [SocialApi.reducerPath]: SocialApi.reducer,
   [CampaignApi.reducerPath]: CampaignApi.reducer,
 });

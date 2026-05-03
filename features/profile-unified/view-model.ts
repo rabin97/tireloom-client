@@ -210,13 +210,14 @@ function createOwnerActions(username: string): ProfileAction[] {
 
 function createPublicActions(
   username: string,
+  ownerUserId: string,
   viewerContext: ProfileApiResponse["viewerContext"],
 ): ProfileAction[] {
   return [
     {
       id: "message",
       label: "Message",
-      href: buildInboxRecipientHref(username),
+      href: buildInboxRecipientHref(username, ownerUserId),
       tone: "primary",
     },
     {
@@ -330,7 +331,7 @@ function createBaseView(
     viewerContext: response.viewerContext,
     primaryActions: permissions.isOwnProfile
       ? createOwnerActions(username).slice(0, 2)
-      : createPublicActions(username, response.viewerContext),
+      : createPublicActions(username, response.user.id, response.viewerContext),
     ownerActions: permissions.isOwnProfile ? createOwnerActions(username) : [],
   };
 }
