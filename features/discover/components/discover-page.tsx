@@ -2499,7 +2499,7 @@ function DiscoverPostCard({
                         type="button"
                         role="menuitem"
                         disabled={isDeleting}
-                        className="flex w-full cursor-pointer items-center gap-2 px-3 py-2 text-left text-sm text-red-600 hover:bg-red-50 hover:text-red-700 disabled:cursor-not-allowed disabled:opacity-60 dark:text-red-300 dark:hover:bg-red-500/10 dark:hover:text-red-200"
+                        className="flex w-full cursor-pointer items-center gap-2 px-3 py-2 text-left text-sm text-slate-700 hover:bg-slate-50 hover:text-slate-950 dark:text-slate-200 dark:hover:bg-white/[0.06] dark:hover:text-white"
                         onClick={handleDeleteClick}
                       >
                         <Trash2 className="size-4" />
@@ -2672,7 +2672,7 @@ function DiscoverPostCard({
               </Button>
               <Button
                 type="button"
-                variant="destructive"
+                variant="default"
                 disabled={isDeleting}
                 onClick={() => void handleConfirmDelete()}
               >
