@@ -14,19 +14,22 @@ import {
   MapPin,
   Megaphone,
   MessageSquareMore,
+  MoreHorizontal,
   Plus,
   Repeat2,
   Send,
+  Share2,
   Sparkles,
   Target,
   ThumbsUp,
+  Trash2,
   Upload,
   UsersRound,
   Video,
   X,
 } from "lucide-react";
 import Link from "next/link";
-import ReactPlayer from "react-player";
+import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import {
   startTransition,
@@ -79,6 +82,7 @@ import {
   type DiscoverSuggestedPerson,
   useCreatePostMutation,
   useCreatePresignedUploadMutation,
+  useDeletePostMutation,
   useGetDiscoverInsightsQuery,
   useGetDiscoverPostQuery,
   useGetDiscoverFeedQuery,
@@ -654,7 +658,112 @@ type ComposerUpload = {
   type: ComposerConcreteMediaType;
   file: File;
   preview: string | null;
+  aspectRatio?: string;
+  width?: number;
+  height?: number;
 };
+
+function normalizeMediaAspectRatio(width: number, height: number) {
+  if (!width || !height) {
+    return undefined;
+  }
+
+  const ratio = width / height;
+
+  if (ratio <= 0.68) {
+    return "9/16";
+  }
+
+  if (ratio <= 0.9) {
+    return "4/5";
+  }
+
+  if (ratio <= 1.15) {
+    return "1/1";
+  }
+
+  return "16/9";
+}
+
+function readUploadMediaMetrics(
+  file: File,
+  mediaType: ComposerConcreteMediaType,
+  previewUrl: string | null,
+): Promise<Pick<ComposerUpload, "aspectRatio" | "width" | "height">> {
+  if (
+    mediaType === "pdf" ||
+    typeof window === "undefined" ||
+    !previewUrl
+  ) {
+    return Promise.resolve({});
+  }
+
+  return new Promise((resolve) => {
+    let settled = false;
+
+    function finish(
+      metrics: Pick<ComposerUpload, "aspectRatio" | "width" | "height">,
+    ) {
+      if (settled) {
+        return;
+      }
+
+      settled = true;
+      window.clearTimeout(timeout);
+      resolve(metrics);
+    }
+
+    const timeout = window.setTimeout(() => finish({}), 1800);
+
+    if (mediaType === "image") {
+      const image = new window.Image();
+
+      image.onload = () => {
+        const width = image.naturalWidth;
+        const height = image.naturalHeight;
+        finish({
+          width,
+          height,
+          aspectRatio: normalizeMediaAspectRatio(width, height),
+        });
+      };
+      image.onerror = () => finish({});
+      image.src = previewUrl;
+      return;
+    }
+
+    const video = document.createElement("video");
+    video.preload = "metadata";
+    video.muted = true;
+    video.playsInline = true;
+    video.onloadedmetadata = () => {
+      const width = video.videoWidth;
+      const height = video.videoHeight;
+      finish({
+        width,
+        height,
+        aspectRatio: normalizeMediaAspectRatio(width, height),
+      });
+    };
+    video.onerror = () => finish({});
+    video.src = previewUrl;
+  });
+}
+
+function fallbackComposerAspectRatio(
+  categoryId: ComposerCategoryId,
+  mediaType: ComposerMediaType,
+) {
+  if (mediaType === "video" && categoryId === "ugc_video") {
+    return "9/16";
+  }
+
+  if (mediaType === "image") {
+    return "1/1";
+  }
+
+  return undefined;
+}
 
 function resolveUploadContentType(
   file: File,
@@ -793,26 +902,31 @@ function PostComposerTrigger({
               label: "Photo",
               icon: ImageIcon,
               mediaType: "image" as ComposerMediaType,
+              categoryId: "collab_recap" as ComposerCategoryId,
             },
             {
               label: "Video",
               icon: Video,
               mediaType: "video" as ComposerMediaType,
+              categoryId: "ugc_video" as ComposerCategoryId,
             },
             {
               label: "Document",
               icon: FileStack,
               mediaType: "pdf" as ComposerMediaType,
+              categoryId: "collab_recap" as ComposerCategoryId,
             },
             {
               label: "Announcement",
               icon: Megaphone,
               mediaType: null as ComposerMediaType,
+              categoryId: "announcement" as ComposerCategoryId,
             },
             {
               label: "UGC",
               icon: Sparkles,
               mediaType: "video" as ComposerMediaType,
+              categoryId: "ugc_video" as ComposerCategoryId,
             },
           ].map((action) => {
             const Icon = action.icon;
@@ -820,7 +934,10 @@ function PostComposerTrigger({
               <DialogTrigger key={action.label} asChild>
                 <button
                   type="button"
-                  onClick={() => onMediaTypeChange(action.mediaType)}
+                  onClick={() => {
+                    setActiveCategoryId(action.categoryId);
+                    onMediaTypeChange(action.mediaType);
+                  }}
                   className="flex shrink-0 items-center gap-1.5 rounded-full border border-slate-200/70 bg-white/80 px-3 py-1.5 text-xs font-medium text-slate-600 transition hover:bg-white hover:text-slate-950 dark:border-white/10 dark:bg-white/[0.04] dark:text-slate-300 dark:hover:bg-white/[0.08] dark:hover:text-white"
                 >
                   <Icon className="size-3.5" />
@@ -956,20 +1073,29 @@ function PostComposerTrigger({
                         ? "video/*"
                         : "application/pdf"
                   }
-                  onChange={(e) => {
-                    const file = e.target.files?.[0];
+                  onChange={async (e) => {
+                    const input = e.currentTarget;
+                    const file = input.files?.[0];
                     if (file) {
                       if (composerMediaType === null) {
                         return;
                       }
 
+                      const preview = URL.createObjectURL(file);
+                      const metrics = await readUploadMediaMetrics(
+                        file,
+                        composerMediaType,
+                        preview,
+                      );
+
                       onUploadChange({
                         type: composerMediaType,
                         file,
-                        preview: URL.createObjectURL(file),
+                        preview,
+                        ...metrics,
                       });
                     }
-                    e.target.value = "";
+                    input.value = "";
                   }}
                 />
 
@@ -997,7 +1123,12 @@ function PostComposerTrigger({
                         {activeMediaUpload.file.name}
                       </p>
                       <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
-                        {(activeMediaUpload.file.size / 1024 / 1024).toFixed(2)}{" "}
+                        {activeMediaUpload.aspectRatio
+                          ? `${activeMediaUpload.aspectRatio} · `
+                          : ""}
+                        {(activeMediaUpload.file.size / 1024 / 1024).toFixed(
+                          2,
+                        )}{" "}
                         MB
                       </p>
                     </div>
@@ -1123,20 +1254,113 @@ function resolveDocumentSource(post: DiscoverPost) {
   return undefined;
 }
 
+type MediaPresentation = "reel" | "portrait" | "square" | "landscape";
+
+function parseMediaAspectRatio(value?: string) {
+  const normalized = value?.trim().toLowerCase();
+
+  if (!normalized) {
+    return null;
+  }
+
+  const pair = normalized.match(
+    /^(\d+(?:\.\d+)?)\s*(?:\/|:|x)\s*(\d+(?:\.\d+)?)$/,
+  );
+
+  if (pair) {
+    const width = Number(pair[1]);
+    const height = Number(pair[2]);
+
+    return width > 0 && height > 0 ? width / height : null;
+  }
+
+  const decimal = Number(normalized);
+  return Number.isFinite(decimal) && decimal > 0 ? decimal : null;
+}
+
+function resolveMediaPresentation(post: DiscoverPost): MediaPresentation {
+  const ratio = parseMediaAspectRatio(post.mediaAspectRatio);
+
+  if (ratio) {
+    if (ratio <= 0.68) {
+      return "reel";
+    }
+
+    if (ratio <= 0.9) {
+      return "portrait";
+    }
+
+    if (ratio <= 1.15) {
+      return "square";
+    }
+
+    return "landscape";
+  }
+
+  const mediaContext = [
+    post.formatLabel,
+    post.typeLabel,
+    post.mediaTitle,
+    post.mediaMeta,
+  ]
+    .filter(Boolean)
+    .join(" ")
+    .toLowerCase();
+
+  if (
+    post.mediaKind === "video" &&
+    /\b(reel|short|ugc|story|tiktok|portrait|vertical)\b/.test(mediaContext)
+  ) {
+    return "reel";
+  }
+
+  if (post.mediaKind === "photo") {
+    return "square";
+  }
+
+  return "landscape";
+}
+
 function resolveAspectRatioClass(post: DiscoverPost) {
-  if (post.mediaAspectRatio === "9/16") {
+  const presentation = resolveMediaPresentation(post);
+
+  if (presentation === "reel") {
     return "aspect-[9/16]";
   }
 
-  if (post.mediaAspectRatio === "4/5") {
+  if (presentation === "portrait") {
     return "aspect-[4/5]";
   }
 
-  if (post.mediaAspectRatio === "1/1") {
+  if (presentation === "square") {
     return "aspect-square";
   }
 
   return "aspect-[16/9]";
+}
+
+function resolveMediaFrameClass(post: DiscoverPost) {
+  const presentation = resolveMediaPresentation(post);
+
+  if (presentation === "reel") {
+    return "mx-auto w-full max-w-[22rem] sm:max-w-[24rem]";
+  }
+
+  if (presentation === "portrait") {
+    return "mx-auto w-full max-w-[30rem]";
+  }
+
+  if (presentation === "square") {
+    return "mx-auto w-full max-w-[36rem]";
+  }
+
+  return "w-full";
+}
+
+function resolveImageObjectClass(post: DiscoverPost) {
+  const presentation = resolveMediaPresentation(post);
+
+  return presentation === "landscape" ? "object-contain" : "object-cover";
 }
 
 function PdfPageCarousel({
@@ -1176,7 +1400,7 @@ function PdfPageCarousel({
     <Carousel
       setApi={setApi}
       opts={{ align: "start", loop: false }}
-      className="rounded-[1.25rem] border border-slate-200/70 bg-white p-3 dark:border-white/10 dark:bg-slate-950"
+      className="mx-auto w-full max-w-[38rem] rounded-xl border border-slate-200/70 bg-white p-3 dark:border-white/10 dark:bg-slate-950"
     >
       <div className="mb-3 flex items-center justify-between gap-3 px-1">
         <div className="flex items-center gap-2">
@@ -1216,7 +1440,7 @@ function PdfPageCarousel({
               <div className="overflow-hidden rounded-[1rem] border border-slate-200/70 bg-white dark:border-white/10 dark:bg-slate-950">
                 <iframe
                   src={pageUrl}
-                  className="h-[28rem] w-full"
+                  className="h-[32rem] max-h-[70vh] w-full"
                   title={`${post.mediaTitle} page ${page}`}
                   loading="lazy"
                 />
@@ -1242,10 +1466,14 @@ function ImageCarousel({
   images,
   alt,
   aspectClass,
+  frameClassName,
+  imageClassName,
 }: {
   images: string[];
   alt: string;
   aspectClass: string;
+  frameClassName?: string;
+  imageClassName?: string;
 }) {
   const [api, setApi] = useState<CarouselApi>();
   const [current, setCurrent] = useState(1);
@@ -1264,13 +1492,18 @@ function ImageCarousel({
 
   if (images.length === 1) {
     return (
-      <div className="overflow-hidden rounded-xl border border-slate-200/70 bg-slate-50 dark:border-white/10 dark:bg-slate-950">
+      <div
+        className={cn(
+          "overflow-hidden rounded-xl border border-slate-200/70 bg-slate-50 dark:border-white/10 dark:bg-slate-950",
+          frameClassName,
+        )}
+      >
         <div className={cn("relative w-full", aspectClass)}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             src={images[0]}
             alt={alt}
-            className="absolute inset-0 h-full w-full object-contain"
+            className={cn("absolute inset-0 h-full w-full", imageClassName)}
             loading="lazy"
           />
         </div>
@@ -1282,7 +1515,10 @@ function ImageCarousel({
     <Carousel
       setApi={setApi}
       opts={{ align: "start", loop: false }}
-      className="relative overflow-hidden rounded-xl border border-slate-200/70 bg-slate-50 dark:border-white/10 dark:bg-slate-950"
+      className={cn(
+        "relative overflow-hidden rounded-xl border border-slate-200/70 bg-slate-50 dark:border-white/10 dark:bg-slate-950",
+        frameClassName,
+      )}
     >
       <CarouselContent className="-ml-0">
         {images.map((src, index) => (
@@ -1292,7 +1528,7 @@ function ImageCarousel({
               <img
                 src={src}
                 alt={`${alt} ${index + 1}`}
-                className="absolute inset-0 h-full w-full object-contain"
+                className={cn("absolute inset-0 h-full w-full", imageClassName)}
                 loading="lazy"
               />
             </div>
@@ -1319,28 +1555,54 @@ function ImageCarousel({
 function PostMediaSurface({ post }: { post: DiscoverPost }) {
   const videoSource = resolveVideoSource(post);
   const documentSource = resolveDocumentSource(post);
-  const aspectRatioClass = resolveAspectRatioClass(post);
+  const [detectedVideo, setDetectedVideo] = useState<{
+    postId: string;
+    source?: string;
+    aspectRatio: string;
+  } | null>(null);
+  const detectedVideoAspectRatio =
+    detectedVideo?.postId === post.id && detectedVideo.source === videoSource
+      ? detectedVideo.aspectRatio
+      : null;
+  const displayPost = detectedVideoAspectRatio
+    ? { ...post, mediaAspectRatio: detectedVideoAspectRatio }
+    : post;
+  const aspectRatioClass = resolveAspectRatioClass(displayPost);
+  const frameClassName = resolveMediaFrameClass(displayPost);
 
   if (post.mediaKind === "video") {
     if (!videoSource) return null;
-    const isReel = post.mediaAspectRatio === "9/16";
     return (
-      <div className={cn("flex w-full", isReel ? "justify-center" : "")}>
+      <div className={frameClassName}>
         <div
           className={cn(
-            "overflow-hidden rounded-xl border border-slate-200/70 bg-slate-950 dark:border-white/10",
-            isReel ? "w-full max-w-[20rem]" : "w-full",
+            "overflow-hidden rounded-xl border border-slate-200/70 bg-slate-950 shadow-[0_18px_40px_rgba(15,23,42,0.12)] dark:border-white/10",
+            aspectRatioClass,
           )}
         >
-          <div className={cn("relative w-full", aspectRatioClass)}>
-            <ReactPlayer
+          <div className="relative h-full w-full">
+            <video
               src={videoSource}
               controls
-              width="100%"
-              height="100%"
               playsInline
-              light={false}
-              className="discover-react-player absolute inset-0"
+              preload="metadata"
+              poster={post.previewImageUrl}
+              className="absolute inset-0 h-full w-full bg-slate-950 object-contain"
+              onLoadedMetadata={(event) => {
+                const video = event.currentTarget;
+                const aspectRatio = normalizeMediaAspectRatio(
+                  video.videoWidth,
+                  video.videoHeight,
+                );
+
+                if (aspectRatio) {
+                  setDetectedVideo({
+                    postId: post.id,
+                    source: videoSource,
+                    aspectRatio,
+                  });
+                }
+              }}
             />
           </div>
         </div>
@@ -1361,6 +1623,8 @@ function PostMediaSurface({ post }: { post: DiscoverPost }) {
         images={images}
         alt={post.mediaTitle}
         aspectClass={aspectRatioClass}
+        frameClassName={frameClassName}
+        imageClassName={resolveImageObjectClass(displayPost)}
       />
     );
   }
@@ -1680,7 +1944,7 @@ function InlineCommentRow({
         fallbackClassName="bg-slate-100 text-[0.72rem] font-semibold text-slate-700 dark:bg-white/[0.06] dark:text-white sm:text-[0.76rem]"
       />
       <div className="min-w-0 flex-1">
-        <div className="rounded-2xl bg-slate-100/80 px-3 py-2.5 dark:bg-white/[0.06]">
+        <div className="rounded-sm bg-slate-100/80 px-3 py-2.5 dark:bg-white/[0.06]">
           <div className="flex items-start justify-between gap-2.5">
             <div className="min-w-0">
               <div className="flex flex-wrap items-center gap-2">
@@ -1834,6 +2098,8 @@ function DiscoverPostCard({
   isFollowPending,
   canFollow,
   isReposted,
+  canManage,
+  isDeleting,
   currentUser,
   currentUserId,
   onToggleFollow,
@@ -1841,6 +2107,7 @@ function DiscoverPostCard({
   onOpenComments,
   onRepost,
   onShare,
+  onDelete,
   onAdjustCommentCount,
   onImpressionNode,
 }: {
@@ -1849,6 +2116,8 @@ function DiscoverPostCard({
   isFollowPending: boolean;
   canFollow: boolean;
   isReposted: boolean;
+  canManage: boolean;
+  isDeleting: boolean;
   currentUser: DiscoverViewer;
   currentUserId: string | null;
   onToggleFollow: () => void;
@@ -1856,6 +2125,7 @@ function DiscoverPostCard({
   onOpenComments: () => void;
   onRepost: () => void;
   onShare: () => Promise<boolean>;
+  onDelete: () => Promise<boolean>;
   onAdjustCommentCount: (delta: number) => void;
   onToggleProof: () => void;
   onImpressionNode?: (
@@ -1874,8 +2144,11 @@ function DiscoverPostCard({
   );
   const [autoFocusServerComposer, setAutoFocusServerComposer] = useState(false);
   const [shareCopied, setShareCopied] = useState(false);
+  const [actionMenuOpen, setActionMenuOpen] = useState(false);
+  const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
   const bodyRef = useRef<HTMLParagraphElement | null>(null);
   const articleRef = useRef<HTMLElement | null>(null);
+  const actionMenuRef = useRef<HTMLDivElement | null>(null);
   const shareCopiedTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(
     null,
   );
@@ -1983,6 +2256,24 @@ function DiscoverPostCard({
     }, 1800);
   };
 
+  const handleActionShareClick = async () => {
+    setActionMenuOpen(false);
+    await handleShareClick();
+  };
+
+  const handleDeleteClick = () => {
+    setActionMenuOpen(false);
+    setDeleteDialogOpen(true);
+  };
+
+  const handleConfirmDelete = async () => {
+    const deleted = await onDelete();
+
+    if (deleted) {
+      setDeleteDialogOpen(false);
+    }
+  };
+
   const tags = safeStringArray(post.tags);
   const mediaKindLabel = safeText(post.formatLabel, "Post");
   const nicheTag = tags[0];
@@ -2029,6 +2320,36 @@ function DiscoverPostCard({
       }
     };
   }, []);
+
+  useEffect(() => {
+    if (!actionMenuOpen) {
+      return;
+    }
+
+    const handlePointerDown = (event: PointerEvent) => {
+      const menuNode = actionMenuRef.current;
+
+      if (menuNode?.contains(event.target as Node)) {
+        return;
+      }
+
+      setActionMenuOpen(false);
+    };
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setActionMenuOpen(false);
+      }
+    };
+
+    document.addEventListener("pointerdown", handlePointerDown);
+    document.addEventListener("keydown", handleKeyDown);
+
+    return () => {
+      document.removeEventListener("pointerdown", handlePointerDown);
+      document.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [actionMenuOpen]);
 
   useEffect(() => {
     onImpressionNode?.(
@@ -2121,28 +2442,74 @@ function DiscoverPostCard({
               </p>
             </Link>
 
-            {canFollow ? (
-              <Button
-                type="button"
-                size="sm"
-                variant="ghost"
-                className={cn(
-                  "cursor-pointer rounded-full px-2.5 sm:px-3",
-                  isFollowing
-                    ? "text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-white/[0.08] dark:hover:text-white"
-                    : "text-sky-600 hover:bg-sky-50 hover:text-sky-700 dark:text-sky-400 dark:hover:bg-sky-400/10",
-                )}
-                disabled={isFollowPending}
-                onClick={onToggleFollow}
-              >
-                {isFollowing ? (
-                  <UsersRound className="size-4" />
-                ) : (
-                  <Plus className="size-4" />
-                )}
-                {isFollowing ? "Following" : "Follow"}
-              </Button>
-            ) : null}
+            <div className="flex shrink-0 items-center gap-1">
+              {canFollow ? (
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="ghost"
+                  className={cn(
+                    "cursor-pointer rounded-full px-2.5 sm:px-3",
+                    isFollowing
+                      ? "text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-white/[0.08] dark:hover:text-white"
+                      : "text-sky-600 hover:bg-sky-50 hover:text-sky-700 dark:text-sky-400 dark:hover:bg-sky-400/10",
+                  )}
+                  disabled={isFollowPending}
+                  onClick={onToggleFollow}
+                >
+                  {isFollowing ? (
+                    <UsersRound className="size-4" />
+                  ) : (
+                    <Plus className="size-4" />
+                  )}
+                  {isFollowing ? "Following" : "Follow"}
+                </Button>
+              ) : null}
+
+              {canManage ? (
+                <div ref={actionMenuRef} className="relative">
+                  <Button
+                    type="button"
+                    size="icon-sm"
+                    variant="ghost"
+                    aria-label="Post options"
+                    aria-expanded={actionMenuOpen}
+                    aria-haspopup="menu"
+                    className="cursor-pointer rounded-full text-slate-500 hover:bg-slate-100 hover:text-slate-950 dark:text-slate-300 dark:hover:bg-white/[0.08] dark:hover:text-white"
+                    onClick={() => setActionMenuOpen((open) => !open)}
+                  >
+                    <MoreHorizontal className="size-4" />
+                  </Button>
+
+                  {actionMenuOpen ? (
+                    <div
+                      role="menu"
+                      className="absolute right-0 top-full z-30 mt-1 w-44 overflow-hidden rounded-sm border border-slate-200/80 bg-white py-1 shadow-xl shadow-slate-950/10 dark:border-white/10 dark:bg-slate-950 dark:shadow-black/30"
+                    >
+                      <button
+                        type="button"
+                        role="menuitem"
+                        className="flex w-full cursor-pointer items-center gap-2 px-3 py-2 text-left text-sm text-slate-700 hover:bg-slate-50 hover:text-slate-950 dark:text-slate-200 dark:hover:bg-white/[0.06] dark:hover:text-white"
+                        onClick={() => void handleActionShareClick()}
+                      >
+                        <Share2 className="size-4" />
+                        {shareCopied ? "Copied link" : "Share post"}
+                      </button>
+                      <button
+                        type="button"
+                        role="menuitem"
+                        disabled={isDeleting}
+                        className="flex w-full cursor-pointer items-center gap-2 px-3 py-2 text-left text-sm text-red-600 hover:bg-red-50 hover:text-red-700 disabled:cursor-not-allowed disabled:opacity-60 dark:text-red-300 dark:hover:bg-red-500/10 dark:hover:text-red-200"
+                        onClick={handleDeleteClick}
+                      >
+                        <Trash2 className="size-4" />
+                        {isDeleting ? "Deleting..." : "Delete post"}
+                      </button>
+                    </div>
+                  ) : null}
+                </div>
+              ) : null}
+            </div>
           </div>
         </div>
       </div>
@@ -2276,6 +2643,46 @@ function DiscoverPostCard({
           onClick={() => void handleShareClick()}
         />
       </div>
+
+      {canManage ? (
+        <Dialog
+          open={deleteDialogOpen}
+          onOpenChange={(open) => {
+            if (!isDeleting) {
+              setDeleteDialogOpen(open);
+            }
+          }}
+        >
+          <DialogContent className="max-w-md gap-0 p-0 dark:border-white/10 dark:bg-slate-950">
+            <DialogHeader className="border-b border-slate-200/70 pb-4 dark:border-white/10">
+              <DialogTitle className="text-base">Delete post?</DialogTitle>
+              <DialogDescription>
+                This removes the post from Discover. This action cannot be
+                undone.
+              </DialogDescription>
+            </DialogHeader>
+            <DialogFooter className="border-t border-slate-200/70 dark:border-white/10">
+              <Button
+                type="button"
+                variant="ghost"
+                disabled={isDeleting}
+                onClick={() => setDeleteDialogOpen(false)}
+              >
+                Cancel
+              </Button>
+              <Button
+                type="button"
+                variant="destructive"
+                disabled={isDeleting}
+                onClick={() => void handleConfirmDelete()}
+              >
+                <Trash2 className="size-4" />
+                {isDeleting ? "Deleting..." : "Delete"}
+              </Button>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
+      ) : null}
 
       <InlineCommentArea
         post={post}
@@ -2514,12 +2921,17 @@ function DiscoverReadyPage({
   singlePostId?: string;
   creatorHandle?: string;
 }) {
+  const router = useRouter();
   const creatorFilter = normalizeActorHandle(creatorHandle);
   const creatorFilterLabel = creatorFilter ? `@${creatorFilter}` : "";
   const [localPosts, setLocalPosts] = useState<DiscoverPost[]>([]);
   const [postOverrides, setPostOverrides] = useState<
     Record<string, DiscoverPost>
   >({});
+  const [deletedPostIds, setDeletedPostIds] = useState<string[]>([]);
+  const [pendingDeletePostIds, setPendingDeletePostIds] = useState<string[]>(
+    [],
+  );
   const [composerTitle, setComposerTitle] = useState("");
   const [composerBody, setComposerBody] = useState("");
   const [composerMediaType, setComposerMediaType] =
@@ -2583,6 +2995,7 @@ function DiscoverReadyPage({
   const [createPresignedUpload] = useCreatePresignedUploadMutation();
   const [togglePostLike] = useTogglePostLikeMutation();
   const [sharePost] = useSharePostMutation();
+  const [deletePost] = useDeletePostMutation();
   const [repostPost] = useRepostPostMutation();
   const [trackPostImpressions] = useTrackPostImpressionsMutation();
   const [followUser] = useFollowUserMutation();
@@ -2629,12 +3042,16 @@ function DiscoverReadyPage({
       }
     }
 
-    return [...merged.values()].map((post) =>
-      postOverrides[post.id]
-        ? withDiscoverPostDefaults(postOverrides[post.id])
-        : post,
-    );
-  }, [localPosts, postOverrides, remotePosts]);
+    const deletedIds = new Set(deletedPostIds);
+
+    return [...merged.values()]
+      .filter((post) => !deletedIds.has(post.id))
+      .map((post) =>
+        postOverrides[post.id]
+          ? withDiscoverPostDefaults(postOverrides[post.id])
+          : post,
+      );
+  }, [deletedPostIds, localPosts, postOverrides, remotePosts]);
   const activePosts = useMemo(
     () =>
       creatorFilter
@@ -2920,6 +3337,77 @@ function DiscoverReadyPage({
     return true;
   }
 
+  async function handleDeletePost(post: DiscoverPost) {
+    if (!isCurrentUserActor(post, user) || pendingDeletePostIds.includes(post.id)) {
+      return false;
+    }
+
+    const removedLocalPosts = localPosts.filter((item) => item.id === post.id);
+    const previousOverride = postOverrides[post.id];
+
+    setPendingDeletePostIds((current) =>
+      current.includes(post.id) ? current : [...current, post.id],
+    );
+    setDeletedPostIds((current) =>
+      current.includes(post.id) ? current : [...current, post.id],
+    );
+    setLocalPosts((current) => current.filter((item) => item.id !== post.id));
+    setPostOverrides((current) => {
+      if (!(post.id in current)) {
+        return current;
+      }
+
+      const next = { ...current };
+      delete next[post.id];
+      return next;
+    });
+
+    try {
+      if (post.dataSource === "server") {
+        await deletePost(post.id).unwrap();
+      }
+
+      toast.success("Post deleted", {
+        description: "Your Discover post has been removed.",
+      });
+
+      if (isSinglePostView) {
+        router.replace("/discover");
+      }
+
+      return true;
+    } catch {
+      setDeletedPostIds((current) => current.filter((id) => id !== post.id));
+
+      if (removedLocalPosts.length) {
+        setLocalPosts((current) => {
+          const seen = new Set(current.map((item) => item.id));
+          return [
+            ...removedLocalPosts.filter((item) => !seen.has(item.id)),
+            ...current,
+          ];
+        });
+      }
+
+      if (previousOverride) {
+        setPostOverrides((current) => ({
+          ...current,
+          [post.id]: previousOverride,
+        }));
+      }
+
+      toast.error("Delete failed", {
+        description: "Please try again later.",
+      });
+
+      return false;
+    } finally {
+      setPendingDeletePostIds((current) =>
+        current.filter((id) => id !== post.id),
+      );
+    }
+  }
+
   async function handleRepostPost(post: DiscoverPost) {
     const targetPostId = getRepostTargetId(post);
     const targetPosts = posts.filter(
@@ -3160,6 +3648,9 @@ function DiscoverReadyPage({
 
     const serverModes =
       composerMediaType === "video" ? ["VIDEO", "MOMENTUM"] : ["MOMENTUM"];
+    const mediaAspectRatio =
+      activeUpload?.aspectRatio ??
+      fallbackComposerAspectRatio(categoryId, composerMediaType);
 
     setIsComposerSubmitting(true);
     setComposerSubmitError(null);
@@ -3240,6 +3731,7 @@ function DiscoverReadyPage({
         composerMediaType === "image"
           ? (activeUpload?.preview ?? undefined)
           : undefined,
+      mediaAspectRatio,
       highlights: [],
       tags: [],
       signalActionLabel: "Signal",
@@ -3278,6 +3770,7 @@ function DiscoverReadyPage({
         mediaKind: serverMediaKind,
         mediaTitle: title || uploadedMedia?.fileName,
         mediaMeta: uploadedMedia?.fileName,
+        mediaAspectRatio,
         mediaKey: uploadedMedia?.key,
         modes: serverModes,
       }).unwrap();
@@ -3398,6 +3891,8 @@ function DiscoverReadyPage({
                       isReposted={repostedTargetIds.has(
                         getRepostTargetId(post),
                       )}
+                      canManage={isCurrentUserActor(post, user)}
+                      isDeleting={pendingDeletePostIds.includes(post.id)}
                       currentUser={user}
                       currentUserId={user.id}
                       onToggleFollow={() =>
@@ -3425,6 +3920,7 @@ function DiscoverReadyPage({
                       }
                       onRepost={() => void handleRepostPost(post)}
                       onShare={() => handleSharePost(post)}
+                      onDelete={() => handleDeletePost(post)}
                       onAdjustCommentCount={(delta) =>
                         updatePost(post.id, (current) => ({
                           ...current,

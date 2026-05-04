@@ -78,6 +78,7 @@ export type CreateDiscoverPostInput = {
   mediaTitle?: string;
   mediaMeta?: string;
   mediaMetric?: string;
+  mediaAspectRatio?: string;
   mediaKey?: string;
   mediaUrl?: string;
   highlights?: string[];
@@ -102,6 +103,10 @@ export type SharePostPayload = {
   id: string;
   shareCount: number;
   alreadyShared?: boolean;
+};
+
+export type DeletePostPayload = {
+  id: string;
 };
 
 export type RepostKind = 'SIMPLE' | 'QUOTE';
@@ -267,6 +272,15 @@ export const DiscoverPostsApi = createApi({
       transformResponse: (res: Envelope<SharePostPayload> | SharePostPayload) =>
         unwrapEnvelope(res),
     }),
+    deletePost: builder.mutation<DeletePostPayload, string>({
+      query: (postId) => ({
+        url: `/discovery/posts/${postId}`,
+        method: 'DELETE',
+      }),
+      transformResponse: (res: Envelope<DeletePostPayload> | DeletePostPayload) =>
+        unwrapEnvelope(res),
+      invalidatesTags: [DISCOVER_FEED_TAG, DISCOVER_INSIGHTS_TAG],
+    }),
     repostPost: builder.mutation<DiscoverPostServerDto, RepostPostInput>({
       query: ({ postId, kind = 'SIMPLE', body }) => ({
         url: `/discovery/posts/${postId}/repost`,
@@ -304,6 +318,7 @@ export const {
   useCreatePresignedUploadMutation,
   useTogglePostLikeMutation,
   useSharePostMutation,
+  useDeletePostMutation,
   useRepostPostMutation,
   useTrackPostImpressionsMutation,
 } = DiscoverPostsApi;
