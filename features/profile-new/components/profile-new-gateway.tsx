@@ -1,6 +1,7 @@
 "use client";
 
 import type { AuthSession, CurrentUser } from "@/features/auth/types";
+import type { ProfileApiResponse } from "@/features/profile-unified/types";
 
 import { AgencyProfileGateway } from "./agency-profile-gateway";
 import { BrandProfileGateway } from "./brand-profile-gateway";
@@ -11,11 +12,12 @@ type ProfileNewGatewayProps = {
   user: CurrentUser;
   username?: string;
   viewOnly?: boolean;
+  viewedProfile?: ProfileApiResponse;
 };
 
-export function ProfileNewGateway({ session, user, username, viewOnly = false }: ProfileNewGatewayProps) {
+export function ProfileNewGateway({ session, user, username, viewOnly = false, viewedProfile }: ProfileNewGatewayProps) {
   if (viewOnly) {
-    return <CreatorProfileGateway session={session} user={user} username={username} viewOnly />;
+    return <CreatorProfileGateway session={session} user={user} username={username} viewOnly viewedProfile={viewedProfile} />;
   }
 
   if (user.systemRole === "BRAND") {

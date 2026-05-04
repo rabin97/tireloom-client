@@ -33,6 +33,26 @@ export type AuthUser = {
   avatarUrl: string | null;
   coverImageUrl?: string | null;
   systemRole: SystemRole;
+  followerCount?: number | string | null;
+  followersCount?: number | string | null;
+  followingCount?: number | string | null;
+  profileViews?: number | string | null;
+  profileViewCount?: number | string | null;
+  totalProfileViews?: number | string | null;
+  profileViewState?: ProfileViewState | null;
+};
+
+export type ProfileViewState = {
+  profileId: string | null;
+  profileType: SystemRole | null;
+  totalViews: number | string | null;
+  uniqueViewers: number | string | null;
+  repeatViewers: number | string | null;
+  uniqueViewersToday: number | string | null;
+  uniqueViewersLast7Days: number | string | null;
+  uniqueViewersLast30Days: number | string | null;
+  firstViewedAt: string | null;
+  lastViewedAt: string | null;
 };
 
 export type RegisterResult = AuthUser & {

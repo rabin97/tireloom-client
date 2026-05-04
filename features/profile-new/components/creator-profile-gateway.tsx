@@ -6,6 +6,7 @@ import { toast } from "sonner";
 import { ApiError, fetchCurrentUser, updateCurrentUser } from "@/features/auth/api";
 import type { AuthSession, CurrentUser } from "@/features/auth/types";
 import { creatorProfileApi } from "@/features/profile-new/api";
+import type { CreatorProfileFull } from "@/features/profile-new/api/creator-profile.api";
 import { buildInboxRecipientHref } from "@/features/profile/profile-routing";
 import {
   mapCreatorProfileToProfileNewData,
@@ -30,6 +31,8 @@ import {
   WORK_HIGHLIGHT_COVER_IMAGE_MAX_BYTES,
   WORK_HIGHLIGHT_COVER_IMAGE_TYPES,
 } from "@/features/profile-new/upload-constraints";
+import { getUnifiedProfile } from "@/features/profile-unified/api";
+import type { ProfileApiResponse, ProfileUser } from "@/features/profile-unified/types";
 import { UserApi } from "@/redux/features/auth/authApi";
 import {
   useFollowUserMutation,
@@ -61,6 +64,7 @@ type CreatorProfileGatewayProps = {
   user: CurrentUser;
   username?: string;
   viewOnly?: boolean;
+  viewedProfile?: ProfileApiResponse;
 };
 
 function getErrorMessage(error: unknown) {
@@ -84,17 +88,16 @@ function splitFullName(value: string) {
   };
 }
 
-function createReadonlyCurrentUser(
-  publicUser: Awaited<ReturnType<typeof creatorProfileApi.getPublicCreatorProfile>>,
-): CurrentUser {
+function createReadonlyCurrentUser(profileUser: ProfileUser): CurrentUser {
   return {
-    id: publicUser.id,
+    id: profileUser.id,
     email: "",
-    username: publicUser.username,
-    firstName: publicUser.firstName,
-    lastName: publicUser.lastName,
-    avatarUrl: publicUser.avatarUrl,
-    systemRole: "CREATOR",
+    username: profileUser.username,
+    firstName: profileUser.firstName,
+    lastName: profileUser.lastName,
+    avatarUrl: profileUser.avatarUrl,
+    coverImageUrl: profileUser.coverImageUrl ?? null,
+    systemRole: profileUser.systemRole,
     creatorProfile: null,
     brandProfile: null,
     agencyProfile: null,
@@ -102,7 +105,31 @@ function createReadonlyCurrentUser(
   };
 }
 
-export function CreatorProfileGateway({ session, user, username, viewOnly = false }: CreatorProfileGatewayProps) {
+function mapTrackedCreatorProfile(response: ProfileApiResponse) {
+  if (response.profileType !== "CREATOR" || !response.profile) {
+    throw new Error("This creator profile is not available publicly yet.");
+  }
+
+  const profileUser = createReadonlyCurrentUser(response.user);
+  const profile = {
+    ...(response.profile as unknown as CreatorProfileFull),
+    avatarUrl: response.user.avatarUrl,
+  };
+
+  return {
+    data: mapCreatorProfileToProfileNewData(profile, profileUser),
+    profileUser,
+    isFollowing: response.viewerContext.isFollowing,
+  };
+}
+
+export function CreatorProfileGateway({
+  session,
+  user,
+  username,
+  viewOnly = false,
+  viewedProfile,
+}: CreatorProfileGatewayProps) {
   const [state, setState] = useState<GatewayState>({ status: "loading" });
   const [isProfileFollowing, setIsProfileFollowing] = useState(false);
   const [isProfileFollowPending, setIsProfileFollowPending] = useState(false);
@@ -112,23 +139,9 @@ export function CreatorProfileGateway({ session, user, username, viewOnly = fals
 
   const loadProfile = useCallback(async () => {
     if (viewOnly && username) {
-      const publicUser = await creatorProfileApi.getPublicCreatorProfile(username);
-
-      if (publicUser.systemRole !== "CREATOR" || !publicUser.creatorProfile) {
-        throw new Error("This creator profile is not available publicly yet.");
-      }
-
-      const profileUser = createReadonlyCurrentUser(publicUser);
-      const profile = {
-        ...publicUser.creatorProfile,
-        avatarUrl: publicUser.avatarUrl,
-      };
-
-      return {
-        data: mapCreatorProfileToProfileNewData(profile, profileUser),
-        profileUser,
-        isFollowing: false,
-      };
+      return mapTrackedCreatorProfile(
+        viewedProfile ?? (await getUnifiedProfile(session.accessToken, username)),
+      );
     }
 
     const [profile, freshUser] = await Promise.all([
@@ -142,7 +155,7 @@ export function CreatorProfileGateway({ session, user, username, viewOnly = fals
       profileUser,
       isFollowing: false,
     };
-  }, [session.accessToken, user, username, viewOnly]);
+  }, [session.accessToken, user, username, viewOnly, viewedProfile]);
 
   useEffect(() => {
     let active = true;

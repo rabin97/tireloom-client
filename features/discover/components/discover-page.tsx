@@ -347,9 +347,34 @@ function safeStringArray(value: unknown) {
 }
 
 function safeCount(value: unknown) {
-  return typeof value === "number" && Number.isFinite(value)
-    ? Math.max(0, Math.trunc(value))
-    : 0;
+  let count = 0;
+
+  if (typeof value === "number" && Number.isFinite(value)) {
+    count = value;
+  } else if (typeof value === "bigint") {
+    count = Number(value);
+  } else if (typeof value === "string") {
+    const parsed = Number(value);
+    count = Number.isFinite(parsed) ? parsed : 0;
+  }
+
+  return count > 0 ? Math.trunc(count) : 0;
+}
+
+function resolveUserCircleCount(user: DiscoverViewer) {
+  const followers = safeCount(user.followerCount ?? user.followersCount);
+  const following = safeCount(user.followingCount);
+
+  return followers + following;
+}
+
+function resolveUserProfileViews(user: DiscoverViewer) {
+  return safeCount(
+    user.profileViewState?.totalViews ??
+      user.profileViews ??
+      user.profileViewCount ??
+      user.totalProfileViews,
+  );
 }
 
 function resolvePostEngagement(
@@ -552,9 +577,11 @@ export function DiscoverStatePage({
 function ProfileRail({
   user,
   circleCount,
+  profileViewsCount,
 }: {
   user: DiscoverViewer;
   circleCount: number;
+  profileViewsCount: number;
 }) {
   const tone = toneStyles[currentActorTone(user.systemRole)];
   const name = currentActorName(user);
@@ -623,7 +650,7 @@ function ProfileRail({
                 Profile views
               </p>
               <p className="mt-0.5 text-sm font-semibold text-slate-950 dark:text-white">
-                —
+                {formatCount(profileViewsCount)}
               </p>
             </div>
           </div>
@@ -643,7 +670,7 @@ function ProfileRail({
               size="sm"
               className="flex-1 rounded-md bg-cyan-600 text-white hover:bg-cyan-700 dark:bg-cyan-500 dark:hover:bg-cyan-600"
             >
-              <Link href={getProductHomeHref()}>Open Pulse</Link>
+              <Link href={getProductHomeHref()}>Campaigns</Link>
             </Button>
           </div>
         </div>
@@ -3099,7 +3126,8 @@ function DiscoverReadyPage({
   const visiblePosts = isCompactFeed
     ? activePosts.slice(0, visibleCount)
     : activePosts;
-  const circleCount = new Set(posts.map((post) => post.actorHandle)).size + 24;
+  const circleCount = resolveUserCircleCount(user);
+  const profileViewsCount = resolveUserProfileViews(user);
   const shouldShowLoadMore =
     !isSinglePostView &&
     ((isCompactFeed && visibleCount < activePosts.length) ||
@@ -3835,7 +3863,11 @@ function DiscoverReadyPage({
       <div className="relative mx-auto w-full max-w-7xl px-4 pb-14 pt-6 sm:px-6 lg:px-8">
         <section className="grid gap-5 md:grid-cols-[16rem_minmax(0,1fr)] lg:grid-cols-[17rem_minmax(0,1fr)_20rem] lg:items-start">
           <aside className="order-2 hidden self-start md:order-1 md:block md:sticky md:top-20">
-            <ProfileRail user={user} circleCount={circleCount} />
+            <ProfileRail
+              user={user}
+              circleCount={circleCount}
+              profileViewsCount={profileViewsCount}
+            />
           </aside>
 
           <section className="order-1 min-w-0 space-y-2 lg:order-2">

@@ -79,7 +79,7 @@ export function getOnboardingHref(role: SystemRole) {
 }
 
 export function getProductHomeHref() {
-  return "/discover";
+  return "/campaigns";
 }
 
 export function getWorkspaceContext(user: CurrentUser): WorkspaceContext {
