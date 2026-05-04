@@ -77,6 +77,7 @@ export type WorkspaceSummary = {
 
 export type CreatorProfile = {
   id: string;
+  coverImageUrl?: string | null;
   bio?: string | null;
   tagline?: string | null;
   headline?: string | null;

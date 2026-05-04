@@ -259,6 +259,18 @@ function currentActorTagline(user: DiscoverViewer) {
   );
 }
 
+function currentActorCoverImageUrl(user: DiscoverViewer) {
+  if (user.systemRole === "BRAND") {
+    return user.brandProfile?.coverImageUrl || user.coverImageUrl;
+  }
+
+  if (user.systemRole === "AGENCY") {
+    return user.agencyProfile?.coverImageUrl || user.coverImageUrl;
+  }
+
+  return user.creatorProfile?.coverImageUrl || user.coverImageUrl;
+}
+
 function currentActorLocation(user: DiscoverViewer) {
   if (user.systemRole === "BRAND") {
     return (
@@ -583,12 +595,13 @@ function ProfileRail({
   circleCount: number;
   profileViewsCount: number;
 }) {
+  console.log("🚀 ~ ProfileRail ~ user:", user)
   const tone = toneStyles[currentActorTone(user.systemRole)];
   const name = currentActorName(user);
   const location = currentActorLocation(user);
   const roleLabel = currentActorRoleLabel(user.systemRole);
   const bio = currentActorTagline(user);
-  const coverImageUrl = resolveProfileCoverImageUrl(user.coverImageUrl);
+  const coverImageUrl = resolveProfileCoverImageUrl(currentActorCoverImageUrl(user));
 
   return (
     <div className="sticky top-20">
