@@ -2556,12 +2556,7 @@ function DiscoverPostCard({
 
       <div className="mt-3 px-5">
         <h3 className="text-[1rem] font-semibold leading-6 text-slate-950 dark:text-white">
-          <Link
-            href={actorProfileHref}
-            className="rounded-sm transition hover:text-sky-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 dark:hover:text-sky-300"
-          >
             {title}
-          </Link>
         </h3>
         {body ? (
           <div className="mt-1.5 text-[0.9rem] leading-6 text-slate-700 dark:text-slate-200">
@@ -2616,9 +2611,6 @@ function DiscoverPostCard({
             {tag}
           </span>
         ))}
-        <span className="max-w-full whitespace-normal break-words rounded-full border border-slate-200/70 bg-white px-2.5 py-0.5 text-[0.7rem] font-medium text-slate-700 dark:border-white/10 dark:bg-white/[0.04] dark:text-slate-200">
-          Next action: {signalActionLabel}
-        </span>
       </div>
 
       <div className="mt-3 flex flex-wrap items-center justify-between gap-3 px-5 text-[0.78rem] text-slate-500 dark:text-slate-400">
