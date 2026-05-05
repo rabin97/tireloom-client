@@ -114,6 +114,7 @@ type InboxAction =
 const CHAT_ROW_HEIGHT = 108;
 const CHAT_OVERSCAN = 5;
 const MESSAGE_INPUT_MAX_LINES = 6;
+const EMPTY_API_CONVERSATIONS: ApiConversation[] = [];
 
 // ── Helpers ─────────────────────────────────────────────────────
 
@@ -196,6 +197,26 @@ function mapApiMessage(msg: ApiMessage, currentUserId: string): InboxMessage {
   };
 }
 
+function hasSameConversationSnapshot(
+  current: InboxConversation,
+  next: InboxConversation,
+) {
+  return (
+    current.id === next.id &&
+    current.receiverId === next.receiverId &&
+    current.participantName === next.participantName &&
+    current.participantHandle === next.participantHandle &&
+    current.participantRole === next.participantRole &&
+    current.preview === next.preview &&
+    current.lastActivityAt === next.lastActivityAt &&
+    current.unreadCount === next.unreadCount &&
+    current.isArchived === next.isArchived &&
+    current.isMuted === next.isMuted &&
+    current.messages === next.messages &&
+    current.messagesLoaded === next.messagesLoaded
+  );
+}
+
 // ── Reducer ─────────────────────────────────────────────────────
 
 function inboxReducer(
@@ -223,21 +244,34 @@ function inboxReducer(
           return conversation;
         }
 
-        return {
+        const next = {
           ...conversation,
           messages: previous.messages,
           messagesLoaded: previous.messagesLoaded,
         };
+
+        return hasSameConversationSnapshot(previous, next) ? previous : next;
       });
       const activeConversationStillExists = conversations.some(
         (conversation) => conversation.id === state.activeConversationId,
       );
+      const activeConversationId = activeConversationStillExists
+        ? state.activeConversationId
+        : conversations[0]?.id ?? "";
+
+      if (
+        activeConversationId === state.activeConversationId &&
+        conversations.length === state.conversations.length &&
+        conversations.every(
+          (conversation, index) => conversation === state.conversations[index],
+        )
+      ) {
+        return state;
+      }
 
       return {
         ...state,
-        activeConversationId: activeConversationStillExists
-          ? state.activeConversationId
-          : conversations[0]?.id ?? "",
+        activeConversationId,
         conversations,
       };
     }
@@ -828,7 +862,7 @@ function InboxLayout({
   const requestedRecipientId =
     typeof initialRecipientId === "string" ? initialRecipientId.trim() : "";
   const {
-    data: apiConversations = [],
+    data: apiConversations = EMPTY_API_CONVERSATIONS,
     error: conversationsError,
     isError: isConversationsError,
     isFetching: isFetchingConversations,
@@ -851,9 +885,16 @@ function InboxLayout({
     dispatch({ type: "set_conversations", conversations: mappedConversations });
   }, [mappedConversations]);
 
-  const ordered = sortConversations(store.conversations);
-  const filtered = ordered.filter(
-    (c) => matchFilter(c, activeFilter) && matchQuery(c, deferredQuery),
+  const ordered = useMemo(
+    () => sortConversations(store.conversations),
+    [store.conversations],
+  );
+  const filtered = useMemo(
+    () =>
+      ordered.filter(
+        (c) => matchFilter(c, activeFilter) && matchQuery(c, deferredQuery),
+      ),
+    [activeFilter, deferredQuery, ordered],
   );
   const activeConversation =
     ordered.find((c) => c.id === store.activeConversationId) ?? null;

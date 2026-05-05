@@ -3,6 +3,7 @@ import { AuthApi, UserApi } from '../features/auth/authApi';
 import { DiscoverCommentsApi } from '../features/discover/commentsApi';
 import { DiscoverPostsApi } from '../features/discover/postsApi';
 import { InboxApi } from '../features/inbox/inboxApi';
+import { NotificationsApi } from '../features/notifications/notificationsApi';
 import { SocialApi } from '../features/social/socialApi';
 import { CampaignApi } from '../features/campaigns/campaignApi';
 
@@ -12,6 +13,7 @@ export const apiMiddlewares: Middleware[] = [
   DiscoverCommentsApi.middleware,
   DiscoverPostsApi.middleware,
   InboxApi.middleware,
+  NotificationsApi.middleware,
   SocialApi.middleware,
   CampaignApi.middleware,
 ];

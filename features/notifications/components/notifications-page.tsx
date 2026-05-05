@@ -15,33 +15,30 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import {
-  startTransition,
   useCallback,
   useEffect,
-  useRef,
   useState,
   type ReactNode,
 } from "react";
 
 import { Button } from "@/components/ui/button";
-import { resolveCurrentUserSession } from "@/features/auth/client-session";
-import type { AuthSession, CurrentUser } from "@/features/auth/types";
+import type { AuthUser } from "@/features/auth/types";
 import { cn } from "@/lib/utils";
 import {
-  listNotifications,
-  markAllNotificationsRead,
-  markNotificationRead,
-} from "../api";
+  NotificationsApi,
+  useListNotificationsQuery,
+  useMarkAllNotificationsReadMutation,
+  useMarkNotificationReadMutation,
+} from "@/redux/features/notifications/notificationsApi";
+import { useAppDispatch } from "@/redux/hooks";
 import type { ApiNotification } from "../types";
 import { disconnectNotificationSocket, getNotificationSocket, onNotification } from "../ws";
 
-type PageState =
-  | { status: "loading" }
-  | { status: "unauthenticated" }
-  | { status: "error"; message: string }
-  | { status: "ready"; session: AuthSession; user: CurrentUser };
+type NotificationSession = {
+  accessToken: string;
+  user: AuthUser;
+};
 
 type NotificationFilter = "ALL" | "UNREAD" | "ACTION";
 
@@ -130,6 +127,23 @@ function formatRelativeTime(dateStr: string): string {
   const days = Math.floor(hours / 24);
   if (days === 1) return "Yesterday";
   return `${days}d ago`;
+}
+
+function getNotificationErrorMessage(error: unknown) {
+  if (error && typeof error === "object" && "data" in error) {
+    const data = (error as { data?: unknown }).data;
+    if (data && typeof data === "object" && "message" in data) {
+      const message = (data as { message?: unknown }).message;
+      if (typeof message === "string") return message;
+    }
+  }
+
+  if (error && typeof error === "object" && "error" in error) {
+    const message = (error as { error?: unknown }).error;
+    if (typeof message === "string") return message;
+  }
+
+  return "We could not open notifications right now.";
 }
 
 // ── State page ───────────────────────────────────────────────────
@@ -262,95 +276,74 @@ function NotificationCard({
 
 // ── Main page ────────────────────────────────────────────────────
 
-export function NotificationsPage() {
-  const router = useRouter();
-  const [state, setState] = useState<PageState>({ status: "loading" });
-  const [notifications, setNotifications] = useState<ApiNotification[]>([]);
+export function NotificationsPage({
+  session,
+}: {
+  session: NotificationSession;
+}) {
+  const dispatch = useAppDispatch();
+  const {
+    data: notifications = [],
+    error,
+    isError,
+    isLoading,
+    refetch,
+  } = useListNotificationsQuery();
+  const [markNotificationRead] = useMarkNotificationReadMutation();
+  const [markAllNotificationsRead, { isLoading: isMarkingAllRead }] =
+    useMarkAllNotificationsReadMutation();
   const [activeFilter, setActiveFilter] = useState<NotificationFilter>("ALL");
-  const tokenRef = useRef<string | null>(null);
 
   const handleMarkRead = useCallback(
-    async (id: string) => {
-      if (!tokenRef.current) return;
-      setNotifications((prev) =>
-        prev.map((n) =>
-          n.id === id ? { ...n, isRead: true, readAt: new Date().toISOString() } : n,
-        ),
-      );
-      await markNotificationRead(tokenRef.current, id).catch(() => null);
+    (id: string) => {
+      void markNotificationRead(id);
     },
-    [],
+    [markNotificationRead],
   );
 
-  const handleMarkAllRead = useCallback(async () => {
-    if (!tokenRef.current) return;
-    setNotifications((prev) =>
-      prev.map((n) => ({ ...n, isRead: true, readAt: new Date().toISOString() })),
-    );
-    await markAllNotificationsRead(tokenRef.current).catch(() => null);
-  }, []);
+  const handleMarkAllRead = useCallback(() => {
+    void markAllNotificationsRead();
+  }, [markAllNotificationsRead]);
 
   useEffect(() => {
     let active = true;
 
-    async function bootstrap() {
-      try {
-        const current = await resolveCurrentUserSession();
+    const sock = getNotificationSocket(session.accessToken);
+    const unsub = onNotification(sock, (notification) => {
+      if (!active) return;
 
-        if (!current) {
-          if (active) setState({ status: "unauthenticated" });
-          return;
-        }
+      dispatch(
+        NotificationsApi.util.updateQueryData(
+          "listNotifications",
+          undefined,
+          (draft) => {
+            if (draft.some((item) => item.id === notification.id)) return;
+            draft.unshift(notification);
+          },
+        ),
+      );
 
-        tokenRef.current = current.session.accessToken;
-
-        const data = await listNotifications(current.session.accessToken);
-
-        if (!active) return;
-
-        setState({
-          status: "ready",
-          session: current.session,
-          user: current.user,
-        });
-        setNotifications(data);
-
-        // Real-time: prepend new notifications as they arrive
-        const sock = getNotificationSocket(current.session.accessToken);
-        const unsub = onNotification(sock, (n) => {
-          if (!active) return;
-          setNotifications((prev) => [n, ...prev]);
-        });
-
-        return () => {
-          active = false;
-          unsub();
-          disconnectNotificationSocket();
-        };
-      } catch (error) {
-        if (active) {
-          setState({
-            status: "error",
-            message:
-              error instanceof Error
-                ? error.message
-                : "We could not open notifications right now.",
-          });
-        }
+      if (!notification.isRead) {
+        dispatch(
+          NotificationsApi.util.updateQueryData(
+            "getUnreadNotificationCount",
+            undefined,
+            (draft) => draft + 1,
+          ),
+        );
       }
-    }
-
-    const cleanup = bootstrap();
+    });
 
     return () => {
       active = false;
-      cleanup.then((fn) => fn?.());
+      unsub();
+      disconnectNotificationSocket();
     };
-  }, []);
+  }, [dispatch, session.accessToken]);
 
   // ── Loading / error states ───────────────────────────────────
 
-  if (state.status === "loading") {
+  if (isLoading) {
     return (
       <NotificationsStatePage
         title="Opening notifications..."
@@ -360,32 +353,15 @@ export function NotificationsPage() {
     );
   }
 
-  if (state.status === "unauthenticated") {
-    return (
-      <NotificationsStatePage
-        title="Notifications open after sign-in."
-        description="Alerts depend on your role, workspace, and campaign context."
-        actions={
-          <Button
-            className="rounded-full bg-slate-950 text-white hover:bg-slate-800 dark:bg-white dark:text-slate-950 dark:hover:bg-slate-100"
-            onClick={() => router.push("/login")}
-          >
-            Sign in
-          </Button>
-        }
-      />
-    );
-  }
-
-  if (state.status === "error") {
+  if (isError) {
     return (
       <NotificationsStatePage
         title="We could not open notifications."
-        description={state.message}
+        description={getNotificationErrorMessage(error)}
         actions={
           <Button
             className="rounded-full bg-slate-950 text-white hover:bg-slate-800 dark:bg-white dark:text-slate-950 dark:hover:bg-slate-100"
-            onClick={() => window.location.reload()}
+            onClick={() => refetch()}
           >
             Try again
           </Button>
@@ -438,7 +414,7 @@ export function NotificationsPage() {
                 Campaign movement, replies, trust signals, and workflow updates
                 for{" "}
                 <span className="font-semibold text-slate-950 dark:text-white">
-                  {roleLabel(state.user.systemRole)}
+                  {roleLabel(session.user.systemRole)}
                 </span>
                 .
               </p>
@@ -449,7 +425,7 @@ export function NotificationsPage() {
               variant="ghost"
               className="h-9 rounded-full border border-slate-200/70 bg-white/84 px-3 text-sm text-slate-950 hover:bg-white dark:border-white/10 dark:bg-white/[0.05] dark:text-white dark:hover:bg-white/[0.1]"
               onClick={handleMarkAllRead}
-              disabled={!unreadCount}
+              disabled={!unreadCount || isMarkingAllRead}
             >
               <CheckCheck className="size-4" />
               Mark all read

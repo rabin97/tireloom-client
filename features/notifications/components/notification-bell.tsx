@@ -3,42 +3,55 @@
 import { Bell } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
+import { useEffect } from "react";
 
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
-import { getUnreadCount } from "../api";
-import { disconnectNotificationSocket, getNotificationSocket, onNotification } from "../ws";
+import {
+  NotificationsApi,
+  useGetUnreadNotificationCountQuery,
+} from "@/redux/features/notifications/notificationsApi";
+import { useAppDispatch } from "@/redux/hooks";
+import { getNotificationSocket, onNotification } from "../ws";
 
 export function NotificationBell({ token }: { token: string }) {
   const pathname = usePathname();
-  const [count, setCount] = useState(0);
+  const dispatch = useAppDispatch();
+  const { data: unreadCount = 0 } = useGetUnreadNotificationCountQuery();
   const isActive = pathname.startsWith("/notifications");
-
-  // Reset badge when user opens the notifications page
-  useEffect(() => {
-    if (isActive) setCount(0);
-  }, [isActive]);
+  const count = isActive ? 0 : unreadCount;
 
   useEffect(() => {
     let active = true;
 
-    getUnreadCount(token)
-      .then((n) => { if (active) setCount(n); })
-      .catch(() => null);
-
     const sock = getNotificationSocket(token);
-    const unsub = onNotification(sock, () => {
+    const unsub = onNotification(sock, (notification) => {
       if (!active || isActive) return;
-      setCount((prev) => prev + 1);
+
+      dispatch(
+        NotificationsApi.util.updateQueryData(
+          "getUnreadNotificationCount",
+          undefined,
+          (draft) => draft + 1,
+        ),
+      );
+      dispatch(
+        NotificationsApi.util.updateQueryData(
+          "listNotifications",
+          undefined,
+          (draft) => {
+            if (draft.some((item) => item.id === notification.id)) return;
+            draft.unshift(notification);
+          },
+        ),
+      );
     });
 
     return () => {
       active = false;
       unsub();
     };
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [token]);
+  }, [dispatch, isActive, token]);
 
   return (
     <Button
