@@ -61,13 +61,9 @@ async function attemptTokenRefresh(
     {
       url: "/auth/refresh",
       method: "POST",
-      // Send the refresh token ONLY in the Authorization header.
-      // Remove the body line if your NestJS guard reads from the header.
-      // If your guard reads from the body instead, swap them.
-      headers: {
-        Authorization: `Bearer ${refreshToken}`,
-        "Content-Type": "application/json",
-      },
+      // RefreshStrategy on the server uses ExtractJwt.fromBodyField('refreshToken'),
+      // so the token must be in the JSON body — NOT the Authorization header.
+      body: { refreshToken },
     },
     api,
     extraOptions,
@@ -108,7 +104,7 @@ const baseApiQuery = fetchBaseQuery({
   prepareHeaders: async (headers, { endpoint }) => {
     const session = await GetSession();
 
-    if (session?.accessToken && endpoint !== "/auth/refresh") {
+    if (session?.accessToken) {
       headers.set("Authorization", `Bearer ${session.accessToken}`);
     }
 
