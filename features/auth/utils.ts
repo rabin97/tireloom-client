@@ -226,11 +226,11 @@ export function buildAgencyDefaults(
 
 export function getOwnedWorkspace(user: CurrentUser, role: SystemRole) {
   if (role === "BRAND") {
-    return user.ownedWorkspaces.find((workspace) => workspace.brandProfileId);
+    return user?.ownedWorkspaces?.find((workspace) => workspace.brandProfileId);
   }
 
   if (role === "AGENCY") {
-    return user.ownedWorkspaces.find((workspace) => workspace.agencyProfileId);
+    return user?.ownedWorkspaces?.find((workspace) => workspace.agencyProfileId);
   }
 
   return undefined;

@@ -6,6 +6,7 @@ import { LoginForm } from "@/features/auth/components/login-form";
 type LoginPageProps = {
   searchParams: Promise<{
     email?: string;
+    redirectTo?: string;   // ← added: where to send the user after sign-in
   }>;
 };
 
@@ -45,23 +46,23 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
             </div>
           </div>
 
-            <div className="grid gap-4 lg:gap-3">
-              <div
-                className="overflow-hidden rounded-[1.7rem] border border-slate-200/70 bg-cover bg-center shadow-[0_18px_48px_rgba(15,23,42,0.08)]"
-                style={{
+          <div className="grid gap-4 lg:gap-3">
+            <div
+              className="overflow-hidden rounded-[1.7rem] border border-slate-200/70 bg-cover bg-center shadow-[0_18px_48px_rgba(15,23,42,0.08)]"
+              style={{
                 backgroundImage:
                   "linear-gradient(180deg, rgba(255,255,255,0.25), rgba(255,255,255,0.78)), url(https://images.unsplash.com/photo-1516321318423-f06f85e504b3?w=900&auto=format&fit=crop&q=80)",
               }}
-              >
-                <div className="p-5">
-                  <p className="text-[0.72rem] font-semibold uppercase tracking-[0.22em] text-slate-500">
-                    Approvals
-                  </p>
-                  <p className="font-heading mt-3 text-base font-semibold text-slate-950">
-                    Feedback stays close to the work.
-                  </p>
-                </div>
+            >
+              <div className="p-5">
+                <p className="text-[0.72rem] font-semibold uppercase tracking-[0.22em] text-slate-500">
+                  Approvals
+                </p>
+                <p className="font-heading mt-3 text-base font-semibold text-slate-950">
+                  Feedback stays close to the work.
+                </p>
               </div>
+            </div>
 
             <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-1">
               <div className="rounded-[1.5rem] border border-slate-200/70 bg-white/75 p-4 shadow-[0_14px_36px_rgba(15,23,42,0.06)] backdrop-blur-xl">
@@ -94,6 +95,7 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
       <LoginForm
         initialEmail={params.email ?? ""}
         showResumeNotice={Boolean(params.email)}
+        redirectTo={params.redirectTo}  
       />
     </AuthShell>
   );

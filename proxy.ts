@@ -15,7 +15,6 @@ export async function proxy(req: NextRequest) {
   );
 
   const session = await GetSession();
-  console.log("🚀 ~ proxy ~ session:", session)
   const isAuthenticated = !!session?.user;
 
   const role = session?.user.systemRole?.toLowerCase();

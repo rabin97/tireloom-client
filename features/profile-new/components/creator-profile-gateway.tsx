@@ -47,6 +47,7 @@ import { EducationCertifications } from "./education-certifications";
 import { FeaturedProofRack } from "./featured-proof-rack";
 import { HeroIdentityCanvas } from "./hero-identity-canvas";
 import { PortfolioGallery } from "./portfolio-gallery";
+import { SessionPayload } from "@/lib/session-verify";
 
 type GatewayState =
   | { status: "loading" }
@@ -60,7 +61,7 @@ type GatewayState =
     };
 
 type CreatorProfileGatewayProps = {
-  session: AuthSession;
+  session: SessionPayload;
   user: CurrentUser;
   username?: string;
   viewOnly?: boolean;

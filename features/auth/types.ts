@@ -65,6 +65,9 @@ export type AuthSession = {
   accessToken: string;
   refreshToken: string;
   user: AuthUser;
+  creatorProfile: CreatorProfile | null;
+  brandProfile: BrandProfile | null;
+  agencyProfile?: AgencyProfile | null;
 };
 
 export type WorkspaceSummary = {
@@ -150,7 +153,7 @@ export type CurrentUser = AuthUser & {
   creatorProfile?: CreatorProfile | null;
   brandProfile?: BrandProfile | null;
   agencyProfile?: AgencyProfile | null;
-  ownedWorkspaces: WorkspaceSummary[];
+  ownedWorkspaces?: WorkspaceSummary[];
 };
 
 export type SubmitState<T = unknown> = {

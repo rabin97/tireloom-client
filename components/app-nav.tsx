@@ -32,9 +32,10 @@ import {
   SheetTitle,
   SheetTrigger,
 } from "@/components/ui/sheet";
-import { signOutEverywhere } from "@/features/auth/client-session";
 import type { SystemRole } from "@/features/auth/types";
 import { cn } from "@/lib/utils";
+import { useSignOutMutation } from "@/redux/features/auth/authApi";
+import { DeleteSessionCookie } from "@/lib/session";
 
 type AppNavProps = {
   identity?: string;
@@ -116,16 +117,21 @@ export function AppNav({
     return pathname.startsWith(href);
   }
 
-  function handleSignOut() {
-    startSignOutTransition(async () => {
-      try {
-        await signOutEverywhere();
-      } finally {
-        router.replace("/login");
-        router.refresh();
-      }
-    });
-  }
+  const [signOut] = useSignOutMutation();
+
+ async function handleSignOut() {
+  startSignOutTransition(async () => {
+    try {
+      await signOut().unwrap(); // calls POST /auth/sign-out, sends token via baseQueryWithReauth
+    } catch {
+      // best-effort — even if backend call fails, clear session locally
+    } finally {
+      await DeleteSessionCookie(); // server action deletes httpOnly cookie
+      router.replace('/login');
+      router.refresh();
+    }
+  });
+}
 
   return (
     <header className="sticky top-0 z-50 border-b border-slate-200 bg-white/[0.97] backdrop-blur-md dark:border-white/[0.07] dark:bg-[#0a1220]/[0.97]">

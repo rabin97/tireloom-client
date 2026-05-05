@@ -94,7 +94,7 @@ async function tryRefreshSession(): Promise<SessionPayload | null> {
     const refreshToken = decoded.refreshToken;
     if (!refreshToken) return null;
 
-    const res = await fetch(`${process.env.NEXT_PUBLIC_API_BASE_URL}/auth/refresh`, {
+    const res = await fetch(`${process.env.API_URL}/auth/refresh`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ refreshToken }),
@@ -105,7 +105,7 @@ async function tryRefreshSession(): Promise<SessionPayload | null> {
 
     const result = await res.json() as { accessToken: string; refreshToken: string };
 
-    const meRes = await fetch(`${process.env.NEXT_PUBLIC_API_BASE_URL}/user/me`, {
+    const meRes = await fetch(`${process.env.API_URL}/user/me`, {
       method: 'GET',
       headers: { Authorization: `Bearer ${result.accessToken}` },
       cache: 'no-store',
@@ -131,26 +131,15 @@ async function tryRefreshSession(): Promise<SessionPayload | null> {
   }
 }
 
-export async function refreshSessionSafe(): Promise<SessionPayload | null> {
-  return tryRefreshSession();
-}
-
 export async function DeleteSession() {
   (await cookies()).delete('session');
   redirect('/login');
 }
 
-export async function getSessionSafe(): Promise<SessionPayload | null> {
-  const sessionCookie = (await cookies()).get('session')?.value;
-  if (!sessionCookie) return null;
-
-  const result = await verifySessionToken(sessionCookie);
-  return result.status === 'valid' ? result.payload : null;
-}
-
-export async function deleteSessionSafe() {
+export async function DeleteSessionCookie() {
   (await cookies()).delete('session');
 }
+
 
 export async function updateSessionOnboarding(completed: boolean) {
   const sessionCookie = (await cookies()).get('session')?.value;

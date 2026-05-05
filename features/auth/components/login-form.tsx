@@ -25,9 +25,11 @@ import { type LoginFormValues, loginSchema } from "@/features/auth/schemas";
 export function LoginForm({
   initialEmail = "",
   showResumeNotice = false,
+  redirectTo,                        
 }: {
   initialEmail?: string;
   showResumeNotice?: boolean;
+  redirectTo?: string;               // ← where to go after successful sign-in
 }) {
   const [submissionError, setSubmissionError] = useState<string | null>(null);
   const [showPassword, setShowPassword] = useState(false);
@@ -47,8 +49,13 @@ export function LoginForm({
     setSubmissionError(null);
     setStatusMessage("Checking your credentials and loading your account.");
 
-    const result = await serverSignIn(values);
+    // Pass redirectTo so serverSignIn knows where to send the user after
+    // a successful sign-in (e.g. they were on /discover, session expired,
+    // got sent to /login?redirectTo=/discover, should go back after login).
+    const result = await serverSignIn(values, redirectTo);
 
+    // If we get here, sign-in failed — success always redirects server-side
+    // and never returns to this function.
     if (!result.success) {
       setSubmissionError(result.message);
       setStatusMessage("Sign-in failed. Review the message and try again.");
@@ -66,6 +73,7 @@ export function LoginForm({
 
   return (
     <div className="space-y-4">
+      {/* Screen reader live region — announces status to assistive technology */}
       <p className="sr-only" aria-live="polite">
         {statusMessage}
       </p>
@@ -73,18 +81,17 @@ export function LoginForm({
       <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
         <div className="space-y-2.5">
           <div className="flex justify-between">
-
-          <div className="inline-flex items-center gap-2 rounded-full border border-slate-200/80 bg-white/85 px-3 py-2 text-xs font-semibold uppercase tracking-[0.18em] text-slate-600 shadow-[0_10px_24px_rgba(15,23,42,0.06)]">
-            <ShieldCheck className="size-3.5 text-cyan-600" />
-            Secure sign-in
-          </div>
-           <Link
-          className="inline-flex items-center gap-2 self-start rounded-full border border-slate-200/80 bg-white/85 px-4 py-2 text-sm font-semibold text-slate-950 shadow-[0_12px_24px_rgba(15,23,42,0.06)] transition hover:-translate-y-0.5 hover:bg-white"
-          href="/register"
-        >
-          New account
-          <ArrowRight className="size-4" />
-        </Link>
+            <div className="inline-flex items-center gap-2 rounded-full border border-slate-200/80 bg-white/85 px-3 py-2 text-xs font-semibold uppercase tracking-[0.18em] text-slate-600 shadow-[0_10px_24px_rgba(15,23,42,0.06)]">
+              <ShieldCheck className="size-3.5 text-cyan-600" />
+              Secure sign-in
+            </div>
+            <Link
+              className="inline-flex items-center gap-2 self-start rounded-full border border-slate-200/80 bg-white/85 px-4 py-2 text-sm font-semibold text-slate-950 shadow-[0_12px_24px_rgba(15,23,42,0.06)] transition hover:-translate-y-0.5 hover:bg-white"
+              href="/register"
+            >
+              New account
+              <ArrowRight className="size-4" />
+            </Link>
           </div>
           <div className="space-y-2">
             <h2 className="font-heading max-w-md text-3xl font-semibold tracking-[-0.05em] text-slate-950 sm:text-[2rem]">
@@ -95,8 +102,6 @@ export function LoginForm({
             </p>
           </div>
         </div>
-
-
       </div>
 
       {showResumeNotice ? (
@@ -192,7 +197,6 @@ export function LoginForm({
               </>
             )}
           </Button>
-
         </section>
       </form>
 
@@ -200,8 +204,8 @@ export function LoginForm({
         New to Tierloom?{" "}
         <Link className="font-semibold text-slate-950" href="/register">
           Create an account
-        </Link>
-        {" "}to start your first workspace.
+        </Link>{" "}
+        to start your first workspace.
       </p>
     </div>
   );

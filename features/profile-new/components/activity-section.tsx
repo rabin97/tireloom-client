@@ -184,7 +184,7 @@ export function ActivitySection({
     refetch,
   } = useGetDiscoverFeedQuery({
     creator: normalizedUsername || undefined,
-    limit: 12,
+    limit: 4,
   });
   const recentPosts = useMemo(
     () =>
@@ -243,9 +243,9 @@ export function ActivitySection({
               <Link
                 key={post.id}
                 href={`/discover/${encodeURIComponent(post.id)}`}
-                className="group flex h-full min-h-72 flex-col overflow-hidden rounded-[1.1rem] border border-slate-200/70 bg-white/90 transition hover:-translate-y-0.5 hover:border-cyan-200 hover:bg-white hover:shadow-md dark:border-slate-800 dark:bg-slate-900/50 dark:hover:border-cyan-400/30"
+                className="group flex h-full min-h-72 flex-col overflow-hidden rounded-sm border border-slate-200/70 bg-white/90 transition hover:-translate-y-0.5 hover:border-cyan-200 hover:bg-white hover:shadow-md dark:border-slate-800 dark:bg-slate-900/50 dark:hover:border-cyan-400/30"
               >
-                <div className="relative aspect-[4/3] overflow-hidden">
+                <div className="relative aspect-4/3 overflow-hidden">
                   <ActivityMedia post={post} />
                 </div>
                 <div className="flex flex-1 flex-col p-4">
