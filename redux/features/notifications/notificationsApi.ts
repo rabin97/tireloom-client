@@ -41,6 +41,7 @@ export const NotificationsApi = createApi({
       }),
       async onQueryStarted(id, { dispatch, queryFulfilled }) {
         const now = new Date().toISOString();
+        let wasUnread = false;
         const listPatch = dispatch(
           NotificationsApi.util.updateQueryData(
             "listNotifications",
@@ -48,25 +49,28 @@ export const NotificationsApi = createApi({
             (draft) => {
               const notification = draft.find((item) => item.id === id);
               if (notification && !notification.isRead) {
+                wasUnread = true;
                 notification.isRead = true;
                 notification.readAt = now;
               }
             },
           ),
         );
-        const countPatch = dispatch(
-          NotificationsApi.util.updateQueryData(
-            "getUnreadNotificationCount",
-            undefined,
-            (draft) => Math.max(0, draft - 1),
-          ),
-        );
+        const countPatch = wasUnread
+          ? dispatch(
+              NotificationsApi.util.updateQueryData(
+                "getUnreadNotificationCount",
+                undefined,
+                (draft) => Math.max(0, draft - 1),
+              ),
+            )
+          : null;
 
         try {
           await queryFulfilled;
         } catch {
           listPatch.undo();
-          countPatch.undo();
+          countPatch?.undo();
         }
       },
       invalidatesTags: [NOTIFICATIONS_TAG, UNREAD_COUNT_TAG],
