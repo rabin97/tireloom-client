@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 
 import { WORKSPACE_SLUG_REGEX } from "@/features/auth/constants";
+import { getProductHomeHref, getWorkspaceContext } from "@/features/auth/utils";
 import { WorkspacePage } from "@/features/workspace/components/workspace-page";
+import { GetSession } from "@/lib/session";
 
 type WorkspaceRouteProps = {
   params: Promise<{
@@ -41,5 +43,27 @@ export default async function WorkspaceRoute({
     notFound();
   }
 
-  return <WorkspacePage slug={normalizedSlug} />;
+  const session = await GetSession();
+
+  if (!session?.accessToken) {
+    redirect("/login");
+  }
+
+  if (session.user.systemRole === "CREATOR") {
+    redirect(getProductHomeHref());
+  }
+
+  const workspace = getWorkspaceContext(session.user);
+
+  if (workspace.slug !== normalizedSlug) {
+    redirect(workspace.href);
+  }
+
+  return (
+    <WorkspacePage
+      slug={normalizedSlug}
+      initialAccessToken={session.accessToken}
+      initialUser={session.user}
+    />
+  );
 }

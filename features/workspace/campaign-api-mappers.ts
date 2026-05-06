@@ -14,6 +14,10 @@ import type { WorkspaceCampaignRecord } from "./data";
 export function toCreateCampaignPayload(
   values: WorkspaceCampaignFormValues,
 ): CreateCampaignPayload {
+  const productImageUrl = sanitizeUploadedProductImageUrl(
+    values.freeProductImageUrl,
+  );
+
   return {
     title: values.campaignName.trim(),
     type: mapCampaignType(values.campaignType),
@@ -37,7 +41,7 @@ export function toCreateCampaignPayload(
     hasProduct: values.includeFreeProduct,
     productName: values.freeProductName?.trim() || undefined,
     productDescription: values.freeProductDescription?.trim() || undefined,
-    productImageUrl: values.freeProductImageUrl?.trim() || undefined,
+    productImageUrl,
     deliverablesDescription: JSON.stringify({
       dos: values.dos,
       donts: values.donts,
@@ -48,9 +52,7 @@ export function toCreateCampaignPayload(
       productDescription: values.includeFreeProduct
         ? values.freeProductDescription?.trim() || undefined
         : undefined,
-      productImageUrl: values.includeFreeProduct
-        ? values.freeProductImageUrl?.trim() || undefined
-        : undefined,
+      productImageUrl: values.includeFreeProduct ? productImageUrl : undefined,
     }),
     matchScore: values.matchScore,
   };
@@ -190,6 +192,15 @@ export function fromCampaignRecordToWorkspaceCampaign(
 
 function mapCampaignType(type: "Paid" | "Barter"): CampaignType {
   return type === "Paid" ? "SPONSORED_POST" : "AFFILIATE";
+}
+
+function sanitizeUploadedProductImageUrl(value?: string) {
+  const imageUrl = value?.trim();
+  if (!imageUrl || imageUrl.startsWith("data:")) {
+    return undefined;
+  }
+
+  return imageUrl;
 }
 
 function mapGender(

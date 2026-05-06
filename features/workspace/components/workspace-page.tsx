@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { startTransition, useEffect, useMemo, useState, type ReactNode } from "react";
+import { startTransition, useMemo, useState, type ReactNode } from "react";
 import {
   Building2,
   CheckCircle2,
@@ -28,7 +28,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import type { AuthSession, CurrentUser } from "@/features/auth/types";
+import type { CurrentUser } from "@/features/auth/types";
 import { getOwnedWorkspace, getProductHomeHref, getWorkspaceContext, slugify } from "@/features/auth/utils";
 
 // Workspace roles that may create, edit, and publish campaigns
@@ -65,11 +65,8 @@ import {
 } from "@/redux/features/campaigns/campaignApi";
 import type { CampaignApplicationRecord } from "@/redux/features/campaigns/campaignTypes";
 import { cn } from "@/lib/utils";
-import { fetchCurrentUser } from "@/features/auth/api";
-import { GetSession } from "@/lib/session";
 
 type WorkspaceState =
-  | { status: "loading" }
   | { status: "unauthenticated" }
   | { status: "creator-blocked" }
   | {
@@ -78,8 +75,7 @@ type WorkspaceState =
       expectedSlug: string;
       workspaceName: string;
     }
-  | { status: "error"; message: string }
-  | { status: "ready"; session: AuthSession; user: CurrentUser };
+  | { status: "ready"; accessToken: string; user: CurrentUser };
 
 type CampaignFilter = "ALL" | "Draft" | "Live";
 type CampaignSort = "default" | "match" | "creators";
@@ -1257,78 +1253,47 @@ function WorkspaceReadyView({ user, slug, accessToken }: { user: CurrentUser; sl
   );
 }
 
-export function WorkspacePage({ slug }: { slug: string }) {
-  const router = useRouter();
-  const [state, setState] = useState<WorkspaceState>({ status: "loading" });
-
-  useEffect(() => {
-    let active = true;
-
-    async function bootstrap() {
-      try {
-        const session = await GetSession();
-        const resolved = await fetchCurrentUser(session?.accessToken ?? "");
-
-        if (!resolved) {
-          if (active) setState({ status: "unauthenticated" });
-          return;
-        }
-
-        if (resolved.user.systemRole === "CREATOR") {
-          if (active) setState({ status: "creator-blocked" });
-          startTransition(() => {
-            router.replace(getProductHomeHref());
-          });
-          return;
-        }
-
-        const workspace = getWorkspaceContext(resolved.user);
-
-        if (workspace.slug !== slug) {
-          if (active) {
-            setState({
-              status: "wrong-workspace",
-              expectedHref: workspace.href,
-              expectedSlug: workspace.slug,
-              workspaceName: workspace.name,
-            });
-          }
-          return;
-        }
-
-        if (active) {
-          setState({
-            status: "ready",
-            session: resolved.session,
-            user: resolved.user,
-          });
-        }
-      } catch (error) {
-        if (active) {
-          setState({
-            status: "error",
-            message: error instanceof Error ? error.message : "We could not open workspace right now.",
-          });
-        }
-      }
-    }
-
-    void bootstrap();
-    return () => {
-      active = false;
-    };
-  }, [router, slug]);
-
-  if (state.status === "loading") {
-    return (
-      <WorkspaceAccessState
-        eyebrow="Workspace"
-        title="Opening workspace..."
-        description="Loading workspace..."
-        actions={null}
-      />
-    );
+function resolveWorkspaceState(
+  initialUser: CurrentUser | null,
+  initialAccessToken: string | null,
+  slug: string,
+): WorkspaceState {
+  if (!initialUser || !initialAccessToken) {
+    return { status: "unauthenticated" };
   }
+
+  if (initialUser.systemRole === "CREATOR") {
+    return { status: "creator-blocked" };
+  }
+
+  const workspace = getWorkspaceContext(initialUser);
+
+  if (workspace.slug !== slug) {
+    return {
+      status: "wrong-workspace",
+      expectedHref: workspace.href,
+      expectedSlug: workspace.slug,
+      workspaceName: workspace.name,
+    };
+  }
+
+  return {
+    status: "ready",
+    accessToken: initialAccessToken,
+    user: initialUser,
+  };
+}
+
+export function WorkspacePage({
+  slug,
+  initialAccessToken,
+  initialUser,
+}: {
+  slug: string;
+  initialAccessToken: string | null;
+  initialUser: CurrentUser | null;
+}) {
+  const state = resolveWorkspaceState(initialUser, initialAccessToken, slug);
 
   if (state.status === "unauthenticated") {
     return (
@@ -1375,23 +1340,5 @@ export function WorkspacePage({ slug }: { slug: string }) {
     );
   }
 
-  if (state.status === "error") {
-    return (
-      <WorkspaceAccessState
-        eyebrow="Workspace"
-        title="We could not open workspace."
-        description={state.message}
-        actions={
-          <Button
-            className="rounded-full bg-white text-slate-950 hover:bg-cyan-50"
-            onClick={() => window.location.reload()}
-          >
-            Try again
-          </Button>
-        }
-      />
-    );
-  }
-
-  return <WorkspaceReadyView user={state.user} slug={slug} accessToken={state.session.accessToken} />;
+  return <WorkspaceReadyView user={state.user} slug={slug} accessToken={state.accessToken} />;
 }

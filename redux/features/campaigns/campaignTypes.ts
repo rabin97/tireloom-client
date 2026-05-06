@@ -145,6 +145,23 @@ export type PaginatedCampaignResult = {
   meta: PaginatedMeta;
 };
 
+export type PresignedCampaignProductImageUpload = {
+  uploadUrl: string;
+  publicUrl: string;
+  key: string;
+  method: "PUT";
+  headers: Record<string, string>;
+  expiresIn: number;
+  maxBytes: number;
+  contentType: string;
+};
+
+export type CreateCampaignProductImageUploadPayload = {
+  fileName: string;
+  contentType: string;
+  contentLength: number;
+};
+
 export type CreateCampaignPayload = {
   title: string;
   type: CampaignType;
