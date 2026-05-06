@@ -1,5 +1,6 @@
 "use client";
 
+import LinkExtension from "@tiptap/extension-link";
 import Placeholder from "@tiptap/extension-placeholder";
 import { Plugin, PluginKey } from "@tiptap/pm/state";
 import { EditorContent, Extension, useEditor } from "@tiptap/react";
@@ -858,6 +859,21 @@ const MarkdownPaste = Extension.create({
                         const text = event.clipboardData?.getData("text/plain");
                         const html = event.clipboardData?.getData("text/html");
 
+                        // If the text is just a valid URL, force it to be pasted as a raw link
+                        // This prevents rich text (like page titles) from overriding the raw URL
+                        if (text) {
+                            try {
+                                const url = new URL(text.trim());
+                                if (url.protocol === "http:" || url.protocol === "https:") {
+                                    // Let Tiptap handle the raw text insertion which the Link extension will autolink
+                                    this.editor.commands.insertContent(text.trim());
+                                    return true;
+                                }
+                            } catch {
+                                // Not a valid URL, proceed to next checks
+                            }
+                        }
+
                         // If clipboard already carries HTML (e.g. copy from browser), let Tiptap handle it
                         if (html && html.trim()) return false;
 
@@ -921,6 +937,13 @@ function PostComposerTrigger({
     const editor = useEditor({
         extensions: [
             StarterKit,
+            LinkExtension.configure({
+                openOnClick: false,
+                autolink: true,
+                HTMLAttributes: {
+                    class: "text-blue-500 hover:underline dark:text-blue-400",
+                },
+            }),
             Placeholder.configure({
                 placeholder: "Share an update, win, collab, or idea…",
             }),

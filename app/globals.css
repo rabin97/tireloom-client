@@ -619,5 +619,20 @@
     margin: 0.8em 0;
   }
 
+  .prose-composer a, .discover-post-body a {
+    color: #3b82f6; /* blue-500 */
+    text-decoration: none;
+    transition: opacity 0.2s ease-in-out;
+  }
+
+  .prose-composer a:hover, .discover-post-body a:hover {
+    text-decoration: underline;
+    opacity: 0.9;
+  }
+
+  .dark .prose-composer a, .dark .discover-post-body a {
+    color: #60a5fa; /* blue-400 */
+  }
+
   .prose-composer p, .discover-post-body p { margin: 0.15em 0; }
 }
