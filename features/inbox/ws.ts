@@ -134,3 +134,21 @@ export function onTyping(
   s.on("typing", handler);
   return () => s.off("typing", handler);
 }
+
+// ── Offer card events ──────────────────────────────────────────
+
+export type WsOfferCardUpdatePayload = {
+  conversationId: string;
+  offerId: string;
+  status: string;
+  round?: number;
+  deliveryDeadline?: string;
+};
+
+export function onOfferCardUpdate(
+  s: Socket,
+  handler: (payload: WsOfferCardUpdatePayload) => void,
+): () => void {
+  s.on("offer_card_update", handler);
+  return () => s.off("offer_card_update", handler);
+}

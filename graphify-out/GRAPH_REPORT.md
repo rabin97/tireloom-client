@@ -1,7 +1,7 @@
 # Graph Report - /Users/rabinkarmakar/Desktop/projects/Tierloom/client  (2026-05-07)
 
 ## Corpus Check
-- 205 files · ~240,573 words
+- 205 files · ~240,941 words
 - Verdict: corpus is large enough that graph structure adds value.
 
 ## Summary
@@ -787,11 +787,11 @@ Nodes (0):
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `Boolean()` connect `Community 3` to `Community 2`, `Community 6`, `Community 7`, `Community 9`, `Community 12`, `Community 13`, `Community 19`?**
-  _High betweenness centrality (0.155) - this node is a cross-community bridge._
+  _High betweenness centrality (0.206) - this node is a cross-community bridge._
 - **Why does `formatEnumLabel()` connect `Community 12` to `Community 2`, `Community 6`, `Community 7`, `Community 14`, `Community 16`?**
-  _High betweenness centrality (0.138) - this node is a cross-community bridge._
-- **Why does `unwrap()` connect `Community 4` to `Community 2`, `Community 3`, `Community 6`?**
-  _High betweenness centrality (0.101) - this node is a cross-community bridge._
+  _High betweenness centrality (0.123) - this node is a cross-community bridge._
+- **Why does `fetchCurrentUser()` connect `Community 6` to `Community 1`, `Community 12`, `Community 5`?**
+  _High betweenness centrality (0.116) - this node is a cross-community bridge._
 - **Are the 35 inferred relationships involving `unwrap()` (e.g. with `handleMarkReview()` and `handleResolve()`) actually correct?**
   _`unwrap()` has 35 INFERRED edges - model-reasoned connections that need verification._
 - **Are the 2 inferred relationships involving `buildCreatorView()` (e.g. with `formatEnumLabel()` and `Boolean()`) actually correct?**
