@@ -532,16 +532,20 @@ function normalizeComment(
     return null;
   }
 
+  const authorAvatarUrl = resolveDisplayMediaUrl(
+    input.authorAvatarUrl,
+    input.avatarUrl,
+    author?.avatarUrl,
+    author?.imageUrl,
+    author?.profileImageUrl,
+  );
+
   return {
     id: asString(input.id) ?? `server-comment-${index}`,
+    authorId: asString(input.authorId) ?? asString(author?.id) ?? "unknown",
     authorName,
-    authorAvatarUrl: resolveDisplayMediaUrl(
-      input.authorAvatarUrl,
-      input.avatarUrl,
-      author?.avatarUrl,
-      author?.imageUrl,
-      author?.profileImageUrl,
-    ),
+    authorHandle: asString(input.authorHandle) ?? asString(author?.handle) ?? "@tierloom",
+    authorAvatarUrl,
     authorRoleLabel:
       asString(input.authorRoleLabel) ??
       resolveRoleLabel(resolveRole(input.authorRole ?? input.role)),
@@ -549,6 +553,8 @@ function normalizeComment(
     timestampLabel: buildTimestampLabel(
       asString(input.createdAt) ?? asString(input.timestamp),
     ),
+    liked: asBoolean(input.viewerHasLiked) ?? asBoolean(input.liked) ?? false,
+    likeCount: asNumber(input.likeCount) ?? asNumber(input.likes) ?? 0,
   };
 }
 

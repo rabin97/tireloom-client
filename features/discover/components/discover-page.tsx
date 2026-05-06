@@ -12,6 +12,7 @@ import {
     BadgeCheck,
     Building2,
     Copy,
+    Edit2,
     FileStack,
     Globe2,
     Image as ImageIcon,
@@ -22,6 +23,7 @@ import {
     PenLine,
     Plus,
     Repeat2,
+    Reply,
     Send,
     Share2,
     Sparkles,
@@ -1800,20 +1802,23 @@ function buildInlineCommentItems(
     return safeComments.map((comment, index) => ({
         ...comment,
         authorName: safeText(comment.authorName, "Tierloom member"),
+        authorHandle: safeText(comment.authorHandle, "@tierloom"),
         authorAvatarUrl: safeText(comment.authorAvatarUrl, "") || undefined,
         authorRoleLabel: safeText(comment.authorRoleLabel, "Member"),
         body: safeText(comment.body, ""),
         timestampLabel: safeText(comment.timestampLabel, "Just now"),
-        liked: false,
-        likeCount: Math.max(0, safeComments.length - index - 1),
+        liked: comment.liked ?? false,
+        likeCount: comment.likeCount ?? Math.max(0, safeComments.length - index - 1),
         replies: [],
     }));
 }
 
 function createLocalInlineComment(
     authorName: string,
+    authorHandle: string,
     authorRoleLabel: string,
     body: string,
+    authorId: string,
     authorAvatarUrl?: string,
 ): InlineCommentItem {
     return {
@@ -1822,6 +1827,8 @@ function createLocalInlineComment(
                 ? crypto.randomUUID()
                 : `inline-comment-${Date.now()}`,
         authorName,
+        authorHandle,
+        authorId,
         authorAvatarUrl,
         authorRoleLabel,
         body,
@@ -1910,8 +1917,10 @@ function InlineCommentArea({
         setInlineComments((current) => [
             createLocalInlineComment(
                 meName,
+                currentUser.username || meName,
                 meRoleLabel,
                 trimmed,
+                currentUserId || "local",
                 currentUser.avatarUrl ?? undefined,
             ),
             ...current,
@@ -1980,6 +1989,7 @@ function InlineCommentArea({
                                     currentUser.avatarUrl ?? undefined
                                 }
                                 currentUserRoleLabel={meRoleLabel}
+                                currentUserId={currentUserId}
                                 usesServerComments={usesServerComments}
                                 onAdjustCommentCount={onAdjustCommentCount}
                                 onRequestServerReply={(commentId) =>
@@ -2009,6 +2019,7 @@ function InlineCommentArea({
 function InlineCommentRow({
     comment,
     currentUserName,
+    currentUserId,
     currentUserAvatarUrl,
     currentUserRoleLabel,
     usesServerComments,
@@ -2017,6 +2028,7 @@ function InlineCommentRow({
 }: {
     comment: InlineCommentItem;
     currentUserName: string;
+    currentUserId: string | null;
     currentUserAvatarUrl?: string;
     currentUserRoleLabel: string;
     usesServerComments: boolean;
@@ -2031,6 +2043,23 @@ function InlineCommentRow({
     const [replies, setReplies] = useState<InlineCommentItem[]>(
         comment.replies,
     );
+    const [menuOpen, setMenuOpen] = useState(false);
+    const menuRef = useRef<HTMLDivElement | null>(null);
+
+    // Close menu when clicking outside
+    useEffect(() => {
+        if (!menuOpen) return;
+        const handleClickOutside = (e: MouseEvent) => {
+            if (menuRef.current && !menuRef.current.contains(e.target as Node)) {
+                setMenuOpen(false);
+            }
+        };
+        document.addEventListener("mousedown", handleClickOutside);
+        return () =>
+            document.removeEventListener("mousedown", handleClickOutside);
+    }, [menuOpen]);
+
+    const isAuthor = currentUserId && comment.authorId === currentUserId;
     const authorName = safeText(comment.authorName, "Tierloom member");
     const authorAvatarUrl = safeText(comment.authorAvatarUrl, "");
     const authorRoleLabel = safeText(comment.authorRoleLabel, "Member");
@@ -2050,8 +2079,10 @@ function InlineCommentRow({
             ...current,
             createLocalInlineComment(
                 currentUserName,
+                currentUserName, // fallback
                 currentUserRoleLabel,
                 trimmed,
+                "local",
                 currentUserAvatarUrl,
             ),
         ]);
@@ -2062,20 +2093,25 @@ function InlineCommentRow({
 
     return (
         <div className="flex items-start gap-2.5">
-            <ActorAvatar
-                name={authorName}
-                avatarUrl={authorAvatarUrl || undefined}
-                className="size-8 border border-slate-200 bg-slate-100 dark:border-white/10 sm:size-9"
-                fallbackClassName="bg-slate-100 text-[0.72rem] font-semibold text-slate-700 dark:bg-white/[0.06] dark:text-white sm:text-[0.76rem]"
-            />
+            <Link href={buildPublicProfileHref(comment.authorHandle)}>
+                <ActorAvatar
+                    name={authorName}
+                    avatarUrl={authorAvatarUrl || undefined}
+                    className="size-8 border border-slate-200 bg-slate-100 dark:border-white/10 sm:size-9"
+                    fallbackClassName="bg-slate-100 text-[0.72rem] font-semibold text-slate-700 dark:bg-white/[0.06] dark:text-white sm:text-[0.76rem]"
+                />
+            </Link>
             <div className="min-w-0 flex-1">
                 <div className="rounded-sm bg-slate-100/80 px-3 py-2.5 dark:bg-white/[0.06]">
                     <div className="flex items-start justify-between gap-2.5">
                         <div className="min-w-0">
                             <div className="flex flex-wrap items-center gap-2">
-                                <p className="truncate text-[0.89rem] font-semibold text-slate-950 dark:text-white">
+                                <Link 
+                                    href={buildPublicProfileHref(comment.authorHandle)}
+                                    className="truncate text-[0.89rem] font-semibold text-slate-950 hover:underline dark:text-white"
+                                >
                                     {authorName}
-                                </p>
+                                </Link>
                                 {authorRoleLabel ? (
                                     <span className="rounded-full bg-white px-1.5 py-0.5 text-[0.66rem] font-medium text-slate-600 ring-1 ring-slate-200/70 dark:bg-white/[0.08] dark:text-slate-300 dark:ring-white/10">
                                         {authorRoleLabel}
@@ -2102,61 +2138,102 @@ function InlineCommentRow({
                 </div>
 
                 <div className="mt-1.5 flex items-center gap-2.5 px-2 text-[0.78rem] font-semibold text-slate-600 dark:text-slate-300">
-                    {usesServerComments ? (
-                        <button
-                            type="button"
-                            onClick={() => onRequestServerReply(comment.id)}
-                            className="transition hover:text-slate-900 motion-safe:active:scale-95 dark:hover:text-white"
-                        >
-                            Reply
-                        </button>
-                    ) : (
-                        <>
+                    <button
+                        type="button"
+                        onClick={() => {
+                            setLiked((current) => {
+                                const next = !current;
+                                setLikeCount((count) =>
+                                    Math.max(
+                                        0,
+                                        count + (next ? 1 : -1),
+                                    ),
+                                );
+                                return next;
+                            });
+                        }}
+                        className={cn(
+                            "transition motion-safe:active:scale-95",
+                            liked
+                                ? "text-sky-600 dark:text-sky-400"
+                                : "hover:text-slate-900 dark:hover:text-white",
+                        )}
+                        title="Like"
+                    >
+                        <ThumbsUp className="size-3.5" />
+                    </button>
+                    {likeCount ? (
+                        <span className="text-[0.76rem] font-medium text-slate-400 dark:text-slate-500">
+                            {formatCount(likeCount)}
+                        </span>
+                    ) : null}
+                    <button
+                        type="button"
+                        onClick={() => {
+                            if (usesServerComments) {
+                                onRequestServerReply(comment.id);
+                            } else {
+                                setReplyOpen((current) => !current);
+                            }
+                        }}
+                        className="flex items-center gap-1 transition hover:text-slate-900 motion-safe:active:scale-95 dark:hover:text-white"
+                        title="Reply"
+                    >
+                        <Reply className="size-3.5" />
+                    </button>
+
+                    {isAuthor ? (
+                        <div className="relative" ref={menuRef}>
                             <button
                                 type="button"
-                                onClick={() => {
-                                    setLiked((current) => {
-                                        const next = !current;
-                                        setLikeCount((count) =>
-                                            Math.max(
-                                                0,
-                                                count + (next ? 1 : -1),
-                                            ),
-                                        );
-                                        return next;
-                                    });
-                                }}
-                                className={cn(
-                                    "transition motion-safe:active:scale-95",
-                                    liked
-                                        ? "text-sky-600 dark:text-sky-400"
-                                        : "hover:text-slate-900 dark:hover:text-white",
-                                )}
+                                onClick={() => setMenuOpen((v) => !v)}
+                                className="flex items-center gap-1 transition hover:text-slate-900 dark:hover:text-white"
+                                title="More"
                             >
-                                Like
+                                <MoreHorizontal className="size-3.5" />
                             </button>
-                            {likeCount ? (
-                                <span className="text-[0.76rem] font-medium text-slate-400 dark:text-slate-500">
-                                    {formatCount(likeCount)}
-                                </span>
-                            ) : null}
-                            <span
-                                aria-hidden
-                                className="text-slate-300 dark:text-slate-600"
-                            >
-                                |
-                            </span>
-                            <button
-                                type="button"
-                                onClick={() =>
-                                    setReplyOpen((current) => !current)
-                                }
-                                className="transition hover:text-slate-900 motion-safe:active:scale-95 dark:hover:text-white"
-                            >
-                                Reply
-                            </button>
-                        </>
-                    )}
+                            {menuOpen && (
+                                <div className="absolute left-0 bottom-full z-10 mb-1 min-w-[100px] overflow-hidden rounded-lg border border-slate-200 bg-white shadow-lg dark:border-white/10 dark:bg-slate-900">
+                                    <button
+                                        type="button"
+                                        onClick={() => {
+                                            if (usesServerComments) {
+                                                onRequestServerReply(
+                                                    comment.id,
+                                                );
+                                            } else {
+                                                // Handle local edit if needed
+                                            }
+                                            setMenuOpen(false);
+                                        }}
+                                        className="flex w-full items-center gap-2 px-3 py-2 text-left text-xs hover:bg-slate-50 dark:hover:bg-white/5"
+                                    >
+                                        <Edit2 className="size-3" />
+                                        Edit
+                                    </button>
+                                    <button
+                                        type="button"
+                                        onClick={() => {
+                                            setMenuOpen(false);
+                                            // Handle local delete if needed
+                                            if (!usesServerComments) {
+                                                // For local UI demonstration
+                                                onAdjustCommentCount(-1);
+                                            } else {
+                                                onRequestServerReply(
+                                                    comment.id,
+                                                );
+                                            }
+                                        }}
+                                        className="flex w-full items-center gap-2 px-3 py-2 text-left text-xs text-rose-500 hover:bg-slate-50 dark:hover:bg-white/5"
+                                    >
+                                        <Trash2 className="size-3" />
+                                        Delete
+                                    </button>
+                                </div>
+                            )}
+                        </div>
+                    ) : null}
                 </div>
 
                 {!usesServerComments && replyOpen ? (
@@ -2217,8 +2294,7 @@ function InlineCommentRow({
                                 currentUserRoleLabel={currentUserRoleLabel}
                                 usesServerComments={false}
                                 onAdjustCommentCount={onAdjustCommentCount}
-                                onRequestServerReply={onRequestServerReply}
-                            />
+                                onRequestServerReply={onRequestServerReply} currentUserId={null}                            />
                         ))}
                     </div>
                 ) : null}
