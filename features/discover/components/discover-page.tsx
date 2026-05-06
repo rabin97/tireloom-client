@@ -47,6 +47,7 @@ import { toast } from "sonner";
 
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
+import { FacebookIcon, TwitterIcon, WhatsAppIcon } from "@/components/icons/social-icons";
 import {
     Carousel,
     CarouselContent,
@@ -2218,6 +2219,7 @@ function DiscoverPostCard({
     onOpenComments,
     onRepost,
     onShare,
+    shareUrl,
     onDelete,
     onAdjustCommentCount,
     onImpressionNode,
@@ -2236,6 +2238,7 @@ function DiscoverPostCard({
     onOpenComments: () => void;
     onRepost: () => void;
     onShare: () => Promise<boolean>;
+    shareUrl: string;
     onDelete: () => Promise<boolean>;
     onAdjustCommentCount: (delta: number) => void;
     onToggleProof: () => void;
@@ -2256,6 +2259,7 @@ function DiscoverPostCard({
     const [autoFocusServerComposer, setAutoFocusServerComposer] =
         useState(false);
     const [shareCopied, setShareCopied] = useState(false);
+    const [isShareOpen, setIsShareOpen] = useState(false);
     const [actionMenuOpen, setActionMenuOpen] = useState(false);
     const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
     const bodyRef = useRef<HTMLDivElement | null>(null);
@@ -2351,6 +2355,10 @@ function DiscoverPostCard({
     };
 
     const handleShareClick = async () => {
+        setIsShareOpen(true);
+    };
+
+    const handleCopyLink = async () => {
         const copied = await onShare();
 
         if (!copied) {
@@ -2772,6 +2780,72 @@ function DiscoverPostCard({
                     onClick={() => void handleShareClick()}
                 />
             </div>
+
+            <Dialog open={isShareOpen} onOpenChange={setIsShareOpen}>
+                <DialogContent className="max-w-sm gap-0 p-0 dark:border-white/10 dark:bg-slate-950 rounded-2xl">
+                    <DialogHeader className="border-b border-slate-200/70 p-5 dark:border-white/10">
+                        <DialogTitle className="text-lg font-semibold flex items-center gap-2">
+                            <Share2 className="size-5 text-slate-500" />
+                            Share Post
+                        </DialogTitle>
+                    </DialogHeader>
+                    <div className="p-5 space-y-6">
+                        <div className="flex justify-center gap-6">
+                            <a
+                                href={`https://api.whatsapp.com/send?text=${encodeURIComponent("Check out this post on Tierloom: " + shareUrl)}`}
+                                target="_blank"
+                                rel="noreferrer"
+                                className="group flex flex-col items-center gap-2"
+                            >
+                                <div className="flex size-12 items-center justify-center rounded-full bg-[#25D366]/10 text-[#25D366] transition-transform group-hover:scale-110">
+                                    <WhatsAppIcon className="size-6" />
+                                </div>
+                                <span className="text-[0.65rem] font-semibold text-slate-500 uppercase tracking-wider dark:text-slate-400">WhatsApp</span>
+                            </a>
+                            <a
+                                href={`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(shareUrl)}`}
+                                target="_blank"
+                                rel="noreferrer"
+                                className="group flex flex-col items-center gap-2"
+                            >
+                                <div className="flex size-12 items-center justify-center rounded-full bg-[#1877F2]/10 text-[#1877F2] transition-transform group-hover:scale-110">
+                                    <FacebookIcon className="size-6" />
+                                </div>
+                                <span className="text-[0.65rem] font-semibold text-slate-500 uppercase tracking-wider dark:text-slate-400">Facebook</span>
+                            </a>
+                            <a
+                                href={`https://twitter.com/intent/tweet?url=${encodeURIComponent(shareUrl)}&text=${encodeURIComponent("Check out this post on Tierloom!")}`}
+                                target="_blank"
+                                rel="noreferrer"
+                                className="group flex flex-col items-center gap-2"
+                            >
+                                <div className="flex size-12 items-center justify-center rounded-full bg-slate-900/10 text-slate-900 dark:bg-white/10 dark:text-white transition-transform group-hover:scale-110">
+                                    <TwitterIcon className="size-6" />
+                                </div>
+                                <span className="text-[0.65rem] font-semibold text-slate-500 uppercase tracking-wider dark:text-slate-400">X / Twitter</span>
+                            </a>
+                        </div>
+
+                        <div className="space-y-2.5">
+                            <p className="text-xs font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500">Or copy link</p>
+                            <div className="flex items-center gap-2 rounded-xl border border-slate-200/70 bg-slate-50/50 p-1.5 dark:border-white/10 dark:bg-white/[0.02]">
+                                <span className="flex-1 overflow-hidden text-ellipsis whitespace-nowrap pl-2.5 text-xs text-slate-500 dark:text-slate-400">
+                                    {shareUrl}
+                                </span>
+                                <Button
+                                    size="sm"
+                                    onClick={() => void handleCopyLink()}
+                                    className="h-8 shrink-0 rounded-lg px-3 text-xs"
+                                    variant={shareCopied ? "outline" : "default"}
+                                >
+                                    {shareCopied ? <BadgeCheck className="size-3.5 mr-1.5 text-emerald-500" /> : <Copy className="size-3.5 mr-1.5" />}
+                                    {shareCopied ? "Copied" : "Copy"}
+                                </Button>
+                            </div>
+                        </div>
+                    </div>
+                </DialogContent>
+            </Dialog>
 
             {canManage ? (
                 <Dialog
@@ -4015,6 +4089,8 @@ function DiscoverReadyPage({
         return true;
     }
 
+    const currentOrigin = typeof window !== "undefined" ? window.location.origin : "http://localhost:3000";
+
     return (
         <main className="app-shell">
             <div className="app-shell-overlay" />
@@ -4072,6 +4148,11 @@ function DiscoverReadyPage({
                                         <DiscoverPostCard
                                             key={post.id}
                                             post={post}
+                                            shareUrl={buildDiscoverPostShareUrl({
+                                                postId: post.id,
+                                                origin: currentOrigin,
+                                                referrer: user.username || user.id,
+                                            })}
                                             isFollowing={resolveFollowOverride(
                                                 post.actorId,
                                                 post.actorHandle,
