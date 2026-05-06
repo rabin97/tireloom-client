@@ -6,6 +6,7 @@ import { InboxApi } from '../features/inbox/inboxApi';
 import { NotificationsApi } from '../features/notifications/notificationsApi';
 import { SocialApi } from '../features/social/socialApi';
 import { CampaignApi } from '../features/campaigns/campaignApi';
+import { OfferApi } from '../features/offers/offerApi';
 
 export const apiMiddlewares: Middleware[] = [
   AuthApi.middleware,
@@ -16,4 +17,5 @@ export const apiMiddlewares: Middleware[] = [
   NotificationsApi.middleware,
   SocialApi.middleware,
   CampaignApi.middleware,
+  OfferApi.middleware,
 ];

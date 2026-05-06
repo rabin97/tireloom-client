@@ -28,7 +28,6 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { resolveCurrentUserSession } from "@/features/auth/client-session";
 import type { AuthSession, CurrentUser } from "@/features/auth/types";
 import { getOwnedWorkspace, getProductHomeHref, getWorkspaceContext, slugify } from "@/features/auth/utils";
 
@@ -66,6 +65,8 @@ import {
 } from "@/redux/features/campaigns/campaignApi";
 import type { CampaignApplicationRecord } from "@/redux/features/campaigns/campaignTypes";
 import { cn } from "@/lib/utils";
+import { fetchCurrentUser } from "@/features/auth/api";
+import { GetSession } from "@/lib/session";
 
 type WorkspaceState =
   | { status: "loading" }
@@ -1265,7 +1266,8 @@ export function WorkspacePage({ slug }: { slug: string }) {
 
     async function bootstrap() {
       try {
-        const resolved = await resolveCurrentUserSession();
+        const session = await GetSession();
+        const resolved = await fetchCurrentUser(session?.accessToken ?? "");
 
         if (!resolved) {
           if (active) setState({ status: "unauthenticated" });
