@@ -18,6 +18,7 @@ import {
     Megaphone,
     MessageSquareMore,
     MoreHorizontal,
+    PenLine,
     Plus,
     Repeat2,
     Send,
@@ -928,7 +929,7 @@ function PostComposerTrigger({
         immediatelyRender: false,
         editorProps: {
             attributes: {
-                class: "min-h-[140px] w-full px-2 py-2 text-sm leading-7 text-slate-950 dark:text-white focus:outline-none prose-composer",
+                class: "h-[240px] overflow-y-auto scrollbar-hide w-full px-2 py-1.5 text-sm leading-7 text-slate-950 dark:text-white focus:outline-none prose-composer",
             },
         },
         onUpdate: ({ editor }) => {
@@ -1033,56 +1034,46 @@ function PostComposerTrigger({
             </section>
 
             {/* Post creation modal */}
-            <DialogContent className="max-w-2xl gap-0 p-0 dark:border-white/10 dark:bg-slate-950">
-                <DialogHeader className="border-b border-slate-200/60 px-6 pt-5 pb-4 dark:border-white/10">
-                    <div className="flex items-center gap-3">
-                        <ActorAvatar
-                            name={name}
-                            avatarUrl={user.avatarUrl ?? undefined}
-                            className="size-11 bg-white"
-                            fallbackClassName={cn(
-                                "bg-gradient-to-br text-sm font-semibold text-slate-950",
-                                tone.accent,
-                            )}
-                        />
+            <DialogContent className="max-w-2xl h-[680px] flex flex-col gap-0 p-0 overflow-hidden dark:border-white/10 dark:bg-slate-950">
+                <DialogHeader className="border-b border-slate-200/50 px-6 py-4 dark:border-white/5 bg-white/50 dark:bg-slate-900/50 backdrop-blur-sm">
+                    <div className="flex items-center gap-2.5">
+                        <div className="flex size-8 items-center justify-center rounded-lg bg-cyan-500/10 text-cyan-600 dark:bg-cyan-400/10 dark:text-cyan-400">
+                            <PenLine className="size-4.5" />
+                        </div>
                         <div>
-                            <DialogTitle className="text-base">
-                                {name}
+                            <DialogTitle className="text-sm font-bold text-slate-950 dark:text-white">
+                                New Post
                             </DialogTitle>
-                            <DialogDescription className="mt-0.5 text-xs">
-                                @{user.username} ·{" "}
-                                {currentActorRoleLabel(user.systemRole)}
-                            </DialogDescription>
+                            <p className="text-[0.65rem] font-medium text-slate-500 dark:text-slate-400">
+                                Share your thoughts with the community
+                            </p>
                         </div>
                     </div>
                 </DialogHeader>
 
-                <div className="space-y-4 px-6 py-5">
-                    {/* Post category pills */}
-                    <div className="space-y-2">
-                        <p className="text-[0.68rem] font-semibold uppercase tracking-[0.2em] text-slate-500 dark:text-slate-400">
-                            Post type
+                <div className="flex-1 overflow-y-auto space-y-3.5 px-5 py-4 scrollbar-hide">
+                    {/* Category Selection Row */}
+                    <div className="space-y-1.5 pb-1">
+                        <p className="text-[0.6rem] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">
+                            Post Category
                         </p>
-                        <div className="flex flex-wrap gap-2">
+                        <div className="flex flex-wrap gap-1.5">
                             {composerCategories.map((category) => {
                                 const Icon = category.icon;
-                                const isActive =
-                                    activeCategoryId === category.id;
+                                const isActive = activeCategoryId === category.id;
                                 return (
                                     <button
                                         key={category.id}
                                         type="button"
-                                        onClick={() =>
-                                            setActiveCategoryId(category.id)
-                                        }
+                                        onClick={() => setActiveCategoryId(category.id)}
                                         className={cn(
-                                            "flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-medium transition",
+                                            "flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-[0.65rem] font-medium transition-all",
                                             isActive
-                                                ? "border-cyan-300/30 bg-cyan-300/12 text-cyan-700 dark:text-cyan-100"
-                                                : "border-slate-200/70 bg-white/84 text-slate-600 hover:bg-white hover:text-slate-950 dark:border-white/10 dark:bg-white/[0.04] dark:text-slate-300 dark:hover:bg-white/[0.08] dark:hover:text-white",
+                                                ? "border-cyan-500/20 bg-cyan-500/10 text-cyan-700 dark:text-cyan-100"
+                                                : "border-slate-200/60 bg-white text-slate-500 hover:border-slate-300 hover:text-slate-950 dark:border-white/5 dark:bg-white/[0.03] dark:text-slate-400 dark:hover:text-white"
                                         )}
                                     >
-                                        <Icon className="size-3.5" />
+                                        <Icon className="size-3" />
                                         {category.label}
                                     </button>
                                 );
@@ -1090,66 +1081,54 @@ function PostComposerTrigger({
                         </div>
                     </div>
 
-                    {/* Title */}
+                    {/* Headline */}
                     <input
                         value={composerTitle}
                         onChange={(event) => onTitleChange(event.target.value)}
-                        className="h-11 w-full rounded-xl border border-slate-200/70 bg-slate-100/90 px-4 text-sm text-slate-950 outline-none transition placeholder:text-slate-400 focus:border-cyan-300/40 focus:bg-white dark:border-white/10 dark:bg-white/[0.04] dark:text-white dark:focus:border-cyan-400/30 dark:focus:bg-white/[0.07]"
+                        className="h-10 w-full rounded-xl border border-slate-200/70 bg-slate-50/50 px-4 text-sm font-semibold text-slate-950 outline-none transition placeholder:text-slate-400 focus:border-cyan-500/30 focus:bg-white dark:border-white/10 dark:bg-white/[0.02] dark:text-white dark:focus:border-cyan-400/20 dark:focus:bg-white/[0.04]"
                         placeholder="Headline (optional)"
                     />
 
-                    {/* Body — Tiptap rich text editor */}
-                    <div className="rounded-xl border border-slate-200/70 bg-slate-100/90 px-4 py-3 transition focus-within:border-cyan-300/40 focus-within:bg-white dark:border-white/10 dark:bg-white/[0.04] dark:focus-within:border-cyan-400/30 dark:focus-within:bg-white/[0.07]">
-                        <EditorContent editor={editor} />
+                    {/* Editor */}
+                    <div className="rounded-xl border border-slate-200/70 bg-slate-50/50 transition-all focus-within:border-cyan-500/30 focus-within:bg-white dark:border-white/10 dark:bg-white/[0.02] dark:focus-within:border-cyan-400/20 dark:focus-within:bg-white/[0.04]">
+                        <div className="p-1">
+                            <EditorContent editor={editor} />
+                        </div>
                     </div>
 
-                    {/* Content type selector */}
-                    <div className="space-y-3">
-                        <p className="text-[0.68rem] font-semibold uppercase tracking-[0.2em] text-slate-500 dark:text-slate-400">
-                            Attach media
+                    {/* Media Type Selection */}
+                    <div className="space-y-1.5">
+                        <p className="text-[0.6rem] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">
+                            Attach Media
                         </p>
-                        <div className="flex flex-wrap gap-2">
+                        <div className="flex flex-wrap gap-1.5">
                             {[
-                                {
-                                    type: null as ComposerMediaType,
-                                    label: "Text only",
-                                    icon: AlignLeft,
-                                },
-                                {
-                                    type: "image" as ComposerMediaType,
-                                    label: "Image",
-                                    icon: ImageIcon,
-                                },
-                                {
-                                    type: "video" as ComposerMediaType,
-                                    label: "Video",
-                                    icon: Video,
-                                },
-                                {
-                                    type: "pdf" as ComposerMediaType,
-                                    label: "PDF",
-                                    icon: FileStack,
-                                },
+                                { type: null, label: "Text only", icon: AlignLeft },
+                                { type: "image", label: "Image", icon: ImageIcon },
+                                { type: "video", label: "Video", icon: Video },
+                                { type: "pdf", label: "PDF", icon: FileStack },
                             ].map(({ type, label, icon: Icon }) => (
                                 <button
                                     key={label}
                                     type="button"
-                                    onClick={() => onMediaTypeChange(type)}
+                                    onClick={() => onMediaTypeChange(type as ComposerMediaType)}
                                     className={cn(
-                                        "flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-medium transition",
+                                        "flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-[0.65rem] font-medium transition-all",
                                         composerMediaType === type
                                             ? "border-cyan-300/30 bg-cyan-300/12 text-cyan-700 dark:border-cyan-400/30 dark:bg-cyan-400/10 dark:text-cyan-100"
-                                            : "border-slate-200/70 bg-white/84 text-slate-600 hover:bg-white hover:text-slate-950 dark:border-white/10 dark:bg-white/[0.04] dark:text-slate-300 dark:hover:bg-white/[0.08] dark:hover:text-white",
+                                            : "border-slate-200/70 bg-white/84 text-slate-500 hover:bg-white hover:text-slate-950 dark:border-white/10 dark:bg-white/[0.04] dark:text-slate-300 dark:hover:bg-white/[0.08] dark:hover:text-white",
                                     )}
                                 >
-                                    <Icon className="size-3.5" />
+                                    <Icon className="size-3" />
                                     {label}
                                 </button>
                             ))}
                         </div>
+                    </div>
 
-                        {/* File upload area */}
-                        {composerMediaType !== null && (
+                    {/* Media Upload Section */}
+                    {composerMediaType !== null && (
+                        <div className="space-y-3 border-t border-slate-100 pt-3 dark:border-white/5">
                             <div>
                                 <input
                                     ref={fileInputRef}
@@ -1261,8 +1240,8 @@ function PostComposerTrigger({
                                     </button>
                                 )}
                             </div>
-                        )}
-                    </div>
+                        </div>
+                    )}
 
                     {submitError ? (
                         <p className="rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-sm text-rose-700 dark:border-rose-400/20 dark:bg-rose-400/10 dark:text-rose-100">
@@ -2660,9 +2639,11 @@ function DiscoverPostCard({
             </div>
 
             <div className="mt-3 px-5">
-                <h3 className="text-[1rem] font-semibold leading-6 text-slate-950 dark:text-white">
-                    {title}
-                </h3>
+                {title && (
+                    <h3 className="text-[1rem] font-semibold leading-6 text-slate-950 dark:text-white">
+                        {title}
+                    </h3>
+                )}
                 {body ? (
                     <div className="mt-1.5 text-[0.9rem] leading-6 text-slate-700 dark:text-slate-200">
                         <div
@@ -3970,10 +3951,7 @@ function DiscoverReadyPage({
 
         try {
             const serverPost = await createPost({
-                title:
-                    title ||
-                    uploadedMedia?.fileName ||
-                    body.slice(0, 96) + (body.length > 96 ? "..." : ""),
+                ...(title ? { title } : {}),
                 body,
                 format: formatEnumMap[categoryId],
                 formatLabel: formatLabelMap[categoryId],

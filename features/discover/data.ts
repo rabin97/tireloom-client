@@ -70,7 +70,7 @@ export type DiscoverPost = {
   tone: Tone;
   formatLabel: string;
   typeLabel: string;
-  title: string;
+  title?: string;
   body: string;
   mediaKind: MediaKind;
   mediaTitle: string;
