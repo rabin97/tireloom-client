@@ -19,7 +19,6 @@ function firstSearchParam(value: string | string[] | undefined) {
 
 export default async function DiscoverRoute({ searchParams }: DiscoverRouteProps) {
   const session = await GetSession();
-  console.log("🚀 ~ DiscoverRoute ~ session:", session)
   const params = searchParams ? await searchParams : {};
   const creatorHandle = firstSearchParam(params.creator ?? params.actor ?? params.handle);
 
