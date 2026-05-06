@@ -1,19 +1,8 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import type { CurrentUser } from "@/features/auth/types";
-import { resolveCurrentUserSession } from "@/features/auth/client-session";
 import { WalletPanel } from "./wallet-panel";
 
-export function WalletPageComponent() {
-  const [user, setUser] = useState<CurrentUser | null>(null);
-
-  useEffect(() => {
-    resolveCurrentUserSession().then((session) => {
-      if (session) setUser(session.user);
-    });
-  }, []);
-
+export function WalletPageComponent({ myId }: { myId?: string }) {
   return (
     <main className="app-shell">
       <div className="app-shell-overlay" />
@@ -25,7 +14,7 @@ export function WalletPageComponent() {
             Your balance, escrow holds, and recent transactions.
           </p>
         </div>
-        <WalletPanel myId={user?.id} />
+        <WalletPanel myId={myId} />
       </div>
     </main>
   );

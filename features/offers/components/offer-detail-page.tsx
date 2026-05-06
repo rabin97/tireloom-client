@@ -4,26 +4,17 @@ import { ArrowLeft, Loader2 } from "lucide-react";
 import Link from "next/link";
 
 import { useGetOfferQuery } from "@/redux/features/offers/offerApi";
-import { resolveCurrentUserSession } from "@/features/auth/client-session";
-import { useEffect, useState } from "react";
-import type { CurrentUser } from "@/features/auth/types";
 import { OfferCard } from "./offer-card";
 import { NegotiationThread } from "./negotiation-thread";
 import { StatusTimeline } from "./status-timeline";
 
 interface OfferDetailPageProps {
   offerId: string;
+  myId: string;
 }
 
-export function OfferDetailPage({ offerId }: OfferDetailPageProps) {
+export function OfferDetailPage({ offerId, myId }: OfferDetailPageProps) {
   const { data: offer, isLoading, isError } = useGetOfferQuery(offerId);
-  const [user, setUser] = useState<CurrentUser | null>(null);
-
-  useEffect(() => {
-    resolveCurrentUserSession().then((session) => {
-      if (session) setUser(session.user);
-    });
-  }, []);
 
   if (isLoading) {
     return (
@@ -69,12 +60,12 @@ export function OfferDetailPage({ offerId }: OfferDetailPageProps) {
           {/* Main column */}
           <div className="flex flex-col gap-6">
             {/* Offer card */}
-            <OfferCard offer={offer} myId={user?.id ?? ""} />
+            <OfferCard offer={offer} myId={myId} />
 
             {/* Negotiation thread — show for all negotiation-phase statuses */}
             {(["SENT", "NEGOTIATING", "ARCHIVED_STALEMATE"].includes(offer.status) ||
               (offer.discussions && offer.discussions.length > 0)) && (
-              <NegotiationThread offer={offer} myId={user?.id ?? ""} />
+              <NegotiationThread offer={offer} myId={myId} />
             )}
           </div>
 

@@ -53,9 +53,12 @@ Route groups use Next.js App Router. All `(authenticated)` pages are server comp
 ## Auth
 
 ### Session flow
-- Server components call `GetSession()` (Next-Auth server helper) to get `AuthUser` (basic fields + accessToken)
-- For full user data (with `ownedWorkspaces`, `brandProfile`, `agencyProfile`, `creatorProfile`), call `fetchCurrentUser(accessToken)` server-side
-- Client components use `resolveCurrentUserSession()` from `@/features/auth/client-session`
+- Server components call `GetSession()` from `@/lib/session` to get `SessionPayload` with `user`, `accessToken`, `refreshToken`, and onboarding state.
+- `GetSession().user` is the cookie-safe `AuthUser` shape. It has basic identity fields and embedded profile summaries, but it may not include full `CurrentUser` fields like `ownedWorkspaces`.
+- For full user data, call `fetchCurrentUser(accessToken)` server-side before passing data into client components.
+- Client components should not import `@/features/auth/client-session`; that helper is retired. Pass `SessionPayload`, `CurrentUser`, or minimal props such as `myId` from a server route/layout into the client component.
+- Older client components that still expect `AuthSession` should adapt `SessionPayload` with `authSessionFromPayload()` / `currentUserFromPayload()` from `@/features/auth/session-adapter`.
+- For sign-out buttons in client components, call the `DeleteSessionCookie()` server action from `@/lib/session`, then route to `/login`.
 
 ### Workspace routing fix
 `workspace/page.tsx` is an async server component — it calls `GetSession()`, role-checks, then calls `fetchCurrentUser()` to resolve the correct slug via `getWorkspaceHref()`. It always redirects; `WorkspaceEntryPage` is a static loading shell with no session imports.

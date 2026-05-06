@@ -32,9 +32,9 @@ import {
   onboardAgency,
 } from "@/features/auth/api";
 import {
-  resolveCurrentUserSession,
-  signOutEverywhere,
-} from "@/features/auth/client-session";
+  authSessionFromPayload,
+  currentUserFromPayload,
+} from "@/features/auth/session-adapter";
 import {
   AuthInput,
   AuthTextarea,
@@ -60,6 +60,8 @@ import {
 } from "@/features/auth/utils";
 import { cn } from "@/lib/utils";
 import { ModeToggle } from "@/components/mode-toggle";
+import { DeleteSessionCookie } from "@/lib/session";
+import type { SessionPayload } from "@/lib/session-verify";
 
 type StudioState =
   | { status: "loading" }
@@ -67,6 +69,27 @@ type StudioState =
   | { status: "wrong-role"; actualRole: string }
   | { status: "error"; message: string }
   | { status: "ready"; session: AuthSession; user: CurrentUser };
+
+type AgencyProfileStudioPageProps = {
+  initialSession?: SessionPayload | null;
+};
+
+function resolveAgencyStudioState(
+  initialSession?: SessionPayload | null,
+): StudioState {
+  const session = authSessionFromPayload(initialSession);
+  const user = currentUserFromPayload(initialSession);
+
+  if (!session || !user) {
+    return { status: "unauthenticated" };
+  }
+
+  if (user.systemRole !== "AGENCY") {
+    return { status: "wrong-role", actualRole: user.systemRole };
+  }
+
+  return { status: "ready", session, user };
+}
 
 const serviceSuggestions = [
   "Campaign Management",
@@ -565,7 +588,7 @@ function AgencyProfileStudioWorkspace({
                 size="sm"
                 className="rounded-full bg-white text-slate-950 hover:bg-violet-50"
                 onClick={async () => {
-                  await signOutEverywhere();
+                  await DeleteSessionCookie();
                   startTransition(() => {
                     router.replace("/login");
                   });
@@ -1042,55 +1065,12 @@ function AgencyProfileStudioWorkspace({
   );
 }
 
-export function AgencyProfileStudioPage() {
-  const router = useRouter();
-  const [state, setState] = useState<StudioState>({ status: "loading" });
-
-  useEffect(() => {
-    let active = true;
-
-    async function bootstrap() {
-      try {
-        const resolved = await resolveCurrentUserSession();
-
-        if (!resolved) {
-          startTransition(() => {
-            router.replace("/login");
-          });
-          return;
-        }
-
-        const { session, user } = resolved;
-
-        if (user.systemRole !== "AGENCY") {
-          if (active) {
-            setState({ status: "wrong-role", actualRole: user.systemRole });
-          }
-          return;
-        }
-
-        if (active) {
-          setState({ status: "ready", session, user });
-        }
-      } catch (error) {
-        if (active) {
-          setState({
-            status: "error",
-            message:
-              error instanceof ApiError
-                ? error.message
-                : "We could not open the agency profile studio right now.",
-          });
-        }
-      }
-    }
-
-    void bootstrap();
-
-    return () => {
-      active = false;
-    };
-  }, [router]);
+export function AgencyProfileStudioPage({
+  initialSession,
+}: AgencyProfileStudioPageProps) {
+  const [state, setState] = useState<StudioState>(() =>
+    resolveAgencyStudioState(initialSession),
+  );
 
   if (state.status === "loading") {
     return (

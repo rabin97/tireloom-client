@@ -18,7 +18,6 @@ import { startTransition, useEffect, useMemo, useState, type ReactNode } from "r
 import { Button } from "@/components/ui/button";
 import { ModeToggle } from "@/components/mode-toggle";
 import { ApiError, fetchCurrentUser } from "@/features/auth/api";
-import { resolveAuthSession } from "@/features/auth/client-session";
 import {
   generateFallbackPublicBrandProfile,
   mapCurrentUserToPublicBrandProfile,
@@ -28,6 +27,7 @@ import {
   type TargetingSignal,
 } from "@/features/profile/data";
 import { cn } from "@/lib/utils";
+import type { SessionPayload } from "@/lib/session-verify";
 
 const toneClasses = {
   cyan: "border-cyan-300/18 bg-cyan-300/10 text-cyan-700 dark:text-cyan-50",
@@ -68,7 +68,13 @@ function SignalPill({
   );
 }
 
-export function PublicBrandProfilePage({ slug }: { slug: string }) {
+export function PublicBrandProfilePage({
+  slug,
+  initialSession,
+}: {
+  slug: string;
+  initialSession?: SessionPayload | null;
+}) {
   const fallbackProfile = useMemo(
     () => generateFallbackPublicBrandProfile(slug),
     [slug],
@@ -85,14 +91,12 @@ export function PublicBrandProfilePage({ slug }: { slug: string }) {
     let active = true;
 
     async function enrichFromCurrentSession() {
-      const session = await resolveAuthSession();
-
-      if (!session) {
+      if (!initialSession?.accessToken) {
         return;
       }
 
       try {
-        const user = await fetchCurrentUser(session.accessToken);
+        const user = await fetchCurrentUser(initialSession.accessToken);
         const nextProfile = mapCurrentUserToPublicBrandProfile(user);
 
         if (!nextProfile || !active) {
@@ -119,7 +123,7 @@ export function PublicBrandProfilePage({ slug }: { slug: string }) {
     return () => {
       active = false;
     };
-  }, [slug]);
+  }, [initialSession, slug]);
 
   return (
     <main className="app-shell">
