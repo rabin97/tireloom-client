@@ -5,7 +5,6 @@ import Placeholder from "@tiptap/extension-placeholder";
 import { Plugin, PluginKey } from "@tiptap/pm/state";
 import { EditorContent, Extension, useEditor } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
-import { marked } from "marked";
 import {
     AlignLeft,
     ArrowRight,
@@ -35,6 +34,7 @@ import {
     Video,
     X,
 } from "lucide-react";
+import { marked } from "marked";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
@@ -48,9 +48,13 @@ import {
 } from "react";
 import { toast } from "sonner";
 
+import {
+    FacebookIcon,
+    TwitterIcon,
+    WhatsAppIcon,
+} from "@/components/icons/social-icons";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
-import { FacebookIcon, TwitterIcon, WhatsAppIcon } from "@/components/icons/social-icons";
 import {
     Carousel,
     CarouselContent,
@@ -69,7 +73,6 @@ import {
     DialogTrigger,
 } from "@/components/ui/dialog";
 import type { AuthUser, CurrentUser, SystemRole } from "@/features/auth/types";
-import { getProductHomeHref } from "@/features/auth/utils";
 import {
     type DiscoverComment,
     type DiscoverPost,
@@ -501,22 +504,6 @@ function withDiscoverPostDefaults(post: DiscoverPost): DiscoverPost {
     };
 }
 
-function createCommentPreviewText(body: string, expanded: boolean) {
-    const maxLength = 215;
-
-    if (expanded || body.length <= maxLength) {
-        return {
-            text: body,
-            truncated: false,
-        };
-    }
-
-    return {
-        text: `${body.slice(0, maxLength).trimEnd()}...`,
-        truncated: true,
-    };
-}
-
 export function DiscoverStatePage({
     eyebrow,
     title,
@@ -669,27 +656,6 @@ function ProfileRail({
                                 {formatCount(profileViewsCount)}
                             </p>
                         </div>
-                    </div>
-
-                    <div className="mt-3 flex gap-2">
-                        <Button
-                            asChild
-                            size="sm"
-                            className="flex-1 rounded-md border border-slate-200 bg-white text-slate-950 shadow-none hover:bg-slate-50 dark:border-white/10 dark:bg-white/[0.04] dark:text-white dark:hover:bg-white/[0.08]"
-                        >
-                            <Link
-                                href={`/profile-new/${encodeURIComponent(user.username)}`}
-                            >
-                                View profile
-                            </Link>
-                        </Button>
-                        <Button
-                            asChild
-                            size="sm"
-                            className="flex-1 rounded-md bg-cyan-600 text-white hover:bg-cyan-700 dark:bg-cyan-500 dark:hover:bg-cyan-600"
-                        >
-                            <Link href={getProductHomeHref()}>Campaigns</Link>
-                        </Button>
                     </div>
                 </div>
             </section>
@@ -866,9 +832,14 @@ const MarkdownPaste = Extension.create({
                         if (text) {
                             try {
                                 const url = new URL(text.trim());
-                                if (url.protocol === "http:" || url.protocol === "https:") {
+                                if (
+                                    url.protocol === "http:" ||
+                                    url.protocol === "https:"
+                                ) {
                                     // Let Tiptap handle the raw text insertion which the Link extension will autolink
-                                    this.editor.commands.insertContent(text.trim());
+                                    this.editor.commands.insertContent(
+                                        text.trim(),
+                                    );
                                     return true;
                                 }
                             } catch {
@@ -975,12 +946,12 @@ function PostComposerTrigger({
     return (
         <Dialog open={open} onOpenChange={onOpenChange}>
             {/* Post composer trigger card */}
-            <section className="rounded-sm border border-slate-200/80 bg-white p-4 shadow-sm dark:border-white/[0.08] dark:bg-[#0f1a2e]">
+            <section className="rounded-sm border border-slate-200/80 bg-white p-4 shadow-sm dark:border-white/8 dark:bg-[#0f1a2e]">
                 <div className="flex items-center gap-3">
                     <ActorAvatar
                         name={name}
                         avatarUrl={user.avatarUrl ?? undefined}
-                        className="size-10 bg-white"
+                        className="size-10 shrink-0 border border-slate-200 bg-white dark:border-white/10"
                         fallbackClassName={cn(
                             "bg-gradient-to-br text-sm font-semibold text-slate-950",
                             tone.accent,
@@ -1086,17 +1057,20 @@ function PostComposerTrigger({
                         <div className="flex flex-wrap gap-1.5">
                             {composerCategories.map((category) => {
                                 const Icon = category.icon;
-                                const isActive = activeCategoryId === category.id;
+                                const isActive =
+                                    activeCategoryId === category.id;
                                 return (
                                     <button
                                         key={category.id}
                                         type="button"
-                                        onClick={() => setActiveCategoryId(category.id)}
+                                        onClick={() =>
+                                            setActiveCategoryId(category.id)
+                                        }
                                         className={cn(
                                             "flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-[0.65rem] font-medium transition-all",
                                             isActive
                                                 ? "border-cyan-500/20 bg-cyan-500/10 text-cyan-700 dark:text-cyan-100"
-                                                : "border-slate-200/60 bg-white text-slate-500 hover:border-slate-300 hover:text-slate-950 dark:border-white/5 dark:bg-white/[0.03] dark:text-slate-400 dark:hover:text-white"
+                                                : "border-slate-200/60 bg-white text-slate-500 hover:border-slate-300 hover:text-slate-950 dark:border-white/5 dark:bg-white/[0.03] dark:text-slate-400 dark:hover:text-white",
                                         )}
                                     >
                                         <Icon className="size-3" />
@@ -1129,15 +1103,27 @@ function PostComposerTrigger({
                         </p>
                         <div className="flex flex-wrap gap-1.5">
                             {[
-                                { type: null, label: "Text only", icon: AlignLeft },
-                                { type: "image", label: "Image", icon: ImageIcon },
+                                {
+                                    type: null,
+                                    label: "Text only",
+                                    icon: AlignLeft,
+                                },
+                                {
+                                    type: "image",
+                                    label: "Image",
+                                    icon: ImageIcon,
+                                },
                                 { type: "video", label: "Video", icon: Video },
                                 { type: "pdf", label: "PDF", icon: FileStack },
                             ].map(({ type, label, icon: Icon }) => (
                                 <button
                                     key={label}
                                     type="button"
-                                    onClick={() => onMediaTypeChange(type as ComposerMediaType)}
+                                    onClick={() =>
+                                        onMediaTypeChange(
+                                            type as ComposerMediaType,
+                                        )
+                                    }
                                     className={cn(
                                         "flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-[0.65rem] font-medium transition-all",
                                         composerMediaType === type
@@ -1808,7 +1794,8 @@ function buildInlineCommentItems(
         body: safeText(comment.body, ""),
         timestampLabel: safeText(comment.timestampLabel, "Just now"),
         liked: comment.liked ?? false,
-        likeCount: comment.likeCount ?? Math.max(0, safeComments.length - index - 1),
+        likeCount:
+            comment.likeCount ?? Math.max(0, safeComments.length - index - 1),
         replies: [],
     }));
 }
@@ -1935,8 +1922,12 @@ function InlineCommentArea({
                 <ActorAvatar
                     name={meName}
                     avatarUrl={currentUser.avatarUrl ?? undefined}
-                    className="size-8 border border-slate-200 bg-slate-100 dark:border-white/10 sm:size-9"
-                    fallbackClassName="bg-slate-100 text-[0.72rem] font-semibold text-slate-700 dark:bg-white/[0.06] dark:text-white sm:text-[0.76rem]"
+                    className="size-8 shrink-0 border border-slate-200 dark:border-white/10 sm:size-9"
+                    fallbackClassName={cn(
+                        "bg-gradient-to-br font-semibold text-slate-950 sm:text-[0.76rem] text-[0.72rem]",
+                        toneStyles[currentActorTone(currentUser.systemRole)]
+                            .accent,
+                    )}
                 />
 
                 {usesServerComments ? (
@@ -2036,6 +2027,7 @@ function InlineCommentRow({
     onRequestServerReply: (commentId: string) => void;
 }) {
     const [expanded, setExpanded] = useState(false);
+    const [hasOverflow, setHasOverflow] = useState(false);
     const [liked, setLiked] = useState(comment.liked);
     const [likeCount, setLikeCount] = useState(comment.likeCount);
     const [replyOpen, setReplyOpen] = useState(false);
@@ -2045,12 +2037,16 @@ function InlineCommentRow({
     );
     const [menuOpen, setMenuOpen] = useState(false);
     const menuRef = useRef<HTMLDivElement | null>(null);
+    const contentRef = useRef<HTMLDivElement | null>(null);
 
     // Close menu when clicking outside
     useEffect(() => {
         if (!menuOpen) return;
         const handleClickOutside = (e: MouseEvent) => {
-            if (menuRef.current && !menuRef.current.contains(e.target as Node)) {
+            if (
+                menuRef.current &&
+                !menuRef.current.contains(e.target as Node)
+            ) {
                 setMenuOpen(false);
             }
         };
@@ -2059,15 +2055,30 @@ function InlineCommentRow({
             document.removeEventListener("mousedown", handleClickOutside);
     }, [menuOpen]);
 
+    // Measure overflow for truncation
+    useEffect(() => {
+        const element = contentRef.current;
+        if (!element) return;
+
+        const measure = () => {
+            if (expanded) {
+                setHasOverflow(false);
+                return;
+            }
+            setHasOverflow(element.scrollHeight > element.clientHeight + 1);
+        };
+
+        measure();
+        const observer = new ResizeObserver(measure);
+        observer.observe(element);
+        return () => observer.disconnect();
+    }, [comment.body, expanded]);
+
     const isAuthor = currentUserId && comment.authorId === currentUserId;
     const authorName = safeText(comment.authorName, "Tierloom member");
     const authorAvatarUrl = safeText(comment.authorAvatarUrl, "");
     const authorRoleLabel = safeText(comment.authorRoleLabel, "Member");
     const timestampLabel = safeText(comment.timestampLabel, "Just now");
-    const preview = createCommentPreviewText(
-        safeText(comment.body, ""),
-        expanded,
-    );
 
     const handleLocalReply = () => {
         const trimmed = replyDraft.trim();
@@ -2097,17 +2108,26 @@ function InlineCommentRow({
                 <ActorAvatar
                     name={authorName}
                     avatarUrl={authorAvatarUrl || undefined}
-                    className="size-8 border border-slate-200 bg-slate-100 dark:border-white/10 sm:size-9"
-                    fallbackClassName="bg-slate-100 text-[0.72rem] font-semibold text-slate-700 dark:bg-white/[0.06] dark:text-white sm:text-[0.76rem]"
+                    className="size-8 shrink-0 border border-slate-200 dark:border-white/10 sm:size-9"
+                    fallbackClassName={cn(
+                        "bg-gradient-to-br font-semibold text-slate-950 sm:text-[0.76rem] text-[0.72rem]",
+                        authorRoleLabel.toLowerCase().includes("brand")
+                            ? toneStyles.amber.accent
+                            : authorRoleLabel.toLowerCase().includes("agency")
+                              ? toneStyles.violet.accent
+                              : toneStyles.cyan.accent,
+                    )}
                 />
             </Link>
             <div className="min-w-0 flex-1">
-                <div className="rounded-sm bg-slate-100/80 px-3 py-2.5 dark:bg-white/[0.06]">
+                <div className="rounded-sm bg-slate-100/80 px-3 py-2.5 dark:bg-white/6">
                     <div className="flex items-start justify-between gap-2.5">
                         <div className="min-w-0">
                             <div className="flex flex-wrap items-center gap-2">
-                                <Link 
-                                    href={buildPublicProfileHref(comment.authorHandle)}
+                                <Link
+                                    href={buildPublicProfileHref(
+                                        comment.authorHandle,
+                                    )}
                                     className="truncate text-[0.89rem] font-semibold text-slate-950 hover:underline dark:text-white"
                                 >
                                     {authorName}
@@ -2123,14 +2143,27 @@ function InlineCommentRow({
                             {timestampLabel}
                         </span>
                     </div>
-                    <p className="mt-1 whitespace-pre-wrap text-[0.9rem] leading-[1.55] text-slate-800 dark:text-slate-100">
-                        {preview.text}
-                    </p>
-                    {!expanded && preview.truncated ? (
+                    <div className="mt-1 text-[0.9rem] leading-[1.55] text-slate-800 dark:text-slate-100">
+                        <div
+                            ref={contentRef}
+                            className={cn(
+                                "discover-post-body",
+                                !expanded && "line-clamp-4",
+                            )}
+                            {...(comment.body.trimStart().startsWith("<")
+                                ? {
+                                      dangerouslySetInnerHTML: {
+                                          __html: comment.body,
+                                      },
+                                  }
+                                : { children: comment.body })}
+                        />
+                    </div>
+                    {!expanded && hasOverflow ? (
                         <button
                             type="button"
                             onClick={() => setExpanded(true)}
-                            className="mt-0.5 text-[0.76rem] font-medium text-slate-600 underline underline-offset-2 dark:text-slate-300"
+                            className="mt-0.5 text-[0.76rem] font-medium text-slate-600 underline underline-offset-2 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white"
                         >
                             ...more
                         </button>
@@ -2144,10 +2177,7 @@ function InlineCommentRow({
                             setLiked((current) => {
                                 const next = !current;
                                 setLikeCount((count) =>
-                                    Math.max(
-                                        0,
-                                        count + (next ? 1 : -1),
-                                    ),
+                                    Math.max(0, count + (next ? 1 : -1)),
                                 );
                                 return next;
                             });
@@ -2241,8 +2271,19 @@ function InlineCommentRow({
                         <ActorAvatar
                             name={currentUserName}
                             avatarUrl={currentUserAvatarUrl}
-                            className="size-8 border border-slate-200 bg-slate-100 dark:border-white/10"
-                            fallbackClassName="bg-slate-100 text-[0.7rem] font-semibold text-slate-700 dark:bg-white/[0.06] dark:text-white"
+                            className="size-8 shrink-0 border border-slate-200 dark:border-white/10"
+                            fallbackClassName={cn(
+                                "bg-gradient-to-br text-[0.7rem] font-semibold text-slate-950",
+                                currentUserRoleLabel
+                                    .toLowerCase()
+                                    .includes("brand")
+                                    ? toneStyles.amber.accent
+                                    : currentUserRoleLabel
+                                            .toLowerCase()
+                                            .includes("agency")
+                                      ? toneStyles.violet.accent
+                                      : toneStyles.cyan.accent,
+                            )}
                         />
                         <div className="min-w-0 flex-1 rounded-xl border border-slate-200/80 bg-slate-50/70 p-2.5 dark:border-white/10 dark:bg-white/[0.03]">
                             <div>
@@ -2294,7 +2335,9 @@ function InlineCommentRow({
                                 currentUserRoleLabel={currentUserRoleLabel}
                                 usesServerComments={false}
                                 onAdjustCommentCount={onAdjustCommentCount}
-                                onRequestServerReply={onRequestServerReply} currentUserId={null}                            />
+                                onRequestServerReply={onRequestServerReply}
+                                currentUserId={null}
+                            />
                         ))}
                     </div>
                 ) : null}
@@ -2747,9 +2790,12 @@ function DiscoverPostCard({
 
             <div className="mt-3 px-5">
                 {title && (
-                    <h3 className="text-[1rem] font-semibold leading-6 text-slate-950 dark:text-white">
-                        {title}
-                    </h3>
+                    <div
+                        className="text-[1rem] font-semibold leading-6 text-slate-950 dark:text-white"
+                        {...(title.trimStart().startsWith("<")
+                            ? { dangerouslySetInnerHTML: { __html: title } }
+                            : { children: title })}
+                    />
                 )}
                 {body ? (
                     <div className="mt-1.5 text-[0.9rem] leading-6 text-slate-700 dark:text-slate-200">
@@ -2899,7 +2945,9 @@ function DiscoverPostCard({
                                 <div className="flex size-12 items-center justify-center rounded-full bg-[#25D366]/10 text-[#25D366] transition-transform group-hover:scale-110">
                                     <WhatsAppIcon className="size-6" />
                                 </div>
-                                <span className="text-[0.65rem] font-semibold text-slate-500 uppercase tracking-wider dark:text-slate-400">WhatsApp</span>
+                                <span className="text-[0.65rem] font-semibold text-slate-500 uppercase tracking-wider dark:text-slate-400">
+                                    WhatsApp
+                                </span>
                             </a>
                             <a
                                 href={`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(shareUrl)}`}
@@ -2910,7 +2958,9 @@ function DiscoverPostCard({
                                 <div className="flex size-12 items-center justify-center rounded-full bg-[#1877F2]/10 text-[#1877F2] transition-transform group-hover:scale-110">
                                     <FacebookIcon className="size-6" />
                                 </div>
-                                <span className="text-[0.65rem] font-semibold text-slate-500 uppercase tracking-wider dark:text-slate-400">Facebook</span>
+                                <span className="text-[0.65rem] font-semibold text-slate-500 uppercase tracking-wider dark:text-slate-400">
+                                    Facebook
+                                </span>
                             </a>
                             <a
                                 href={`https://twitter.com/intent/tweet?url=${encodeURIComponent(shareUrl)}&text=${encodeURIComponent("Check out this post on Tierloom!")}`}
@@ -2921,12 +2971,16 @@ function DiscoverPostCard({
                                 <div className="flex size-12 items-center justify-center rounded-full bg-slate-900/10 text-slate-900 dark:bg-white/10 dark:text-white transition-transform group-hover:scale-110">
                                     <TwitterIcon className="size-6" />
                                 </div>
-                                <span className="text-[0.65rem] font-semibold text-slate-500 uppercase tracking-wider dark:text-slate-400">X / Twitter</span>
+                                <span className="text-[0.65rem] font-semibold text-slate-500 uppercase tracking-wider dark:text-slate-400">
+                                    X / Twitter
+                                </span>
                             </a>
                         </div>
 
                         <div className="space-y-2.5">
-                            <p className="text-xs font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500">Or copy link</p>
+                            <p className="text-xs font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500">
+                                Or copy link
+                            </p>
                             <div className="flex items-center gap-2 rounded-xl border border-slate-200/70 bg-slate-50/50 p-1.5 dark:border-white/10 dark:bg-white/[0.02]">
                                 <span className="flex-1 overflow-hidden text-ellipsis whitespace-nowrap pl-2.5 text-xs text-slate-500 dark:text-slate-400">
                                     {shareUrl}
@@ -2935,9 +2989,15 @@ function DiscoverPostCard({
                                     size="sm"
                                     onClick={() => void handleCopyLink()}
                                     className="h-8 shrink-0 rounded-lg px-3 text-xs"
-                                    variant={shareCopied ? "outline" : "default"}
+                                    variant={
+                                        shareCopied ? "outline" : "default"
+                                    }
                                 >
-                                    {shareCopied ? <BadgeCheck className="size-3.5 mr-1.5 text-emerald-500" /> : <Copy className="size-3.5 mr-1.5" />}
+                                    {shareCopied ? (
+                                        <BadgeCheck className="size-3.5 mr-1.5 text-emerald-500" />
+                                    ) : (
+                                        <Copy className="size-3.5 mr-1.5" />
+                                    )}
                                     {shareCopied ? "Copied" : "Copy"}
                                 </Button>
                             </div>
@@ -3105,20 +3165,41 @@ function InsightRail({
                                                 post.avatarUrl ??
                                                 undefined
                                             }
-                                            className="size-9 shrink-0"
+                                            className="size-9 shrink-0 border border-slate-200 dark:border-white/10"
                                             fallbackClassName={cn(
-                                                "text-xs font-semibold",
-                                                tone.soft,
+                                                "bg-gradient-to-br text-[0.7rem] font-semibold text-slate-950",
+                                                tone.accent,
                                             )}
                                         />
                                         <div className="min-w-0 flex-1">
-                                            <h3 className="line-clamp-1 text-[0.82rem] font-semibold leading-5 text-slate-900 transition group-hover:text-cyan-700 dark:text-white dark:group-hover:text-cyan-300">
-                                                {title}
-                                            </h3>
+                                            <div
+                                                className="line-clamp-1 text-[0.82rem] font-semibold leading-5 text-slate-900 transition group-hover:text-cyan-700 dark:text-white dark:group-hover:text-cyan-300"
+                                                {...(title
+                                                    .trimStart()
+                                                    .startsWith("<")
+                                                    ? {
+                                                          dangerouslySetInnerHTML:
+                                                              { __html: title },
+                                                      }
+                                                    : { children: title })}
+                                            />
                                             {description ? (
-                                                <p className="mt-1 line-clamp-2 text-[0.72rem] leading-5 text-slate-500 dark:text-slate-400">
-                                                    {description}
-                                                </p>
+                                                <div
+                                                    className="mt-1 line-clamp-2 text-[0.72rem] leading-5 text-slate-500 dark:text-slate-400"
+                                                    {...(description
+                                                        .trimStart()
+                                                        .startsWith("<")
+                                                        ? {
+                                                              dangerouslySetInnerHTML:
+                                                                  {
+                                                                      __html: description,
+                                                                  },
+                                                          }
+                                                        : {
+                                                              children:
+                                                                  description,
+                                                          })}
+                                                />
                                             ) : null}
                                         </div>
                                     </Link>
@@ -3167,16 +3248,18 @@ function InsightRail({
                                         >
                                             <div className="rounded-xl border border-slate-200/80 bg-slate-50/60 p-3.5 dark:border-white/[0.07] dark:bg-white/[0.03]">
                                                 <div className="flex items-center gap-3">
-                                                    <div
-                                                        className={cn(
-                                                            "flex size-10 shrink-0 items-center justify-center rounded-full bg-gradient-to-br text-sm font-semibold text-slate-950",
+                                                    <ActorAvatar
+                                                        name={creator.name}
+                                                        avatarUrl={
+                                                            creator.avatarUrl ??
+                                                            undefined
+                                                        }
+                                                        className="size-10 shrink-0 border border-slate-200 dark:border-white/10"
+                                                        fallbackClassName={cn(
+                                                            "bg-gradient-to-br text-sm font-semibold text-slate-950",
                                                             tone.accent,
                                                         )}
-                                                    >
-                                                        {getInitials(
-                                                            creator.name,
-                                                        )}
-                                                    </div>
+                                                    />
                                                     <div className="min-w-0 flex-1">
                                                         <p className="truncate text-[0.82rem] font-semibold text-slate-950 dark:text-white">
                                                             {creator.name}
@@ -3961,12 +4044,11 @@ function DiscoverReadyPage({
             composerUpload?.type === composerMediaType ? composerUpload : null;
         // Strip HTML tags to check if body has actual text content
         const bodyPlainText = composerBody.replace(/<[^>]*>/g, "").trim();
-        const body =
-            bodyPlainText
-                ? composerBody
-                : activeUpload
-                  ? `Shared ${activeUpload.file.name} on Discover.`
-                  : "";
+        const body = bodyPlainText
+            ? composerBody
+            : activeUpload
+              ? `Shared ${activeUpload.file.name} on Discover.`
+              : "";
 
         if (!bodyPlainText && !activeUpload) {
             setComposerSubmitError(
@@ -4188,7 +4270,10 @@ function DiscoverReadyPage({
         return true;
     }
 
-    const currentOrigin = typeof window !== "undefined" ? window.location.origin : "http://localhost:3000";
+    const currentOrigin =
+        typeof window !== "undefined"
+            ? window.location.origin
+            : "http://localhost:3000";
 
     return (
         <main className="app-shell">
@@ -4247,11 +4332,15 @@ function DiscoverReadyPage({
                                         <DiscoverPostCard
                                             key={post.id}
                                             post={post}
-                                            shareUrl={buildDiscoverPostShareUrl({
-                                                postId: post.id,
-                                                origin: currentOrigin,
-                                                referrer: user.username || user.id,
-                                            })}
+                                            shareUrl={buildDiscoverPostShareUrl(
+                                                {
+                                                    postId: post.id,
+                                                    origin: currentOrigin,
+                                                    referrer:
+                                                        user.username ||
+                                                        user.id,
+                                                },
+                                            )}
                                             isFollowing={resolveFollowOverride(
                                                 post.actorId,
                                                 post.actorHandle,
