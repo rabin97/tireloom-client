@@ -530,10 +530,10 @@ const MessageBubble = memo(function MessageBubble({
     <div className={cn("flex", mine ? "justify-end" : "justify-start")}>
       <div
         className={cn(
-          "max-w-[85%] rounded-2xl border px-4 py-3 text-sm sm:max-w-[72%]",
+          "max-w-[85%] rounded-2xl px-4 py-3 text-sm sm:max-w-[72%]",
           mine
-            ? "border-slate-900 bg-slate-900 text-white dark:border-white dark:bg-white dark:text-slate-950"
-            : "border-slate-200 bg-white text-slate-900 dark:border-white/10 dark:bg-slate-900 dark:text-slate-100",
+            ? "rounded-tr-[1px] bg-slate-900 text-white dark:bg-white dark:text-slate-900"
+            : "rounded-tl-[1px] bg-slate-100 text-slate-900 dark:bg-white/[0.06] dark:text-white",
         )}
       >
         <p className="whitespace-pre-wrap leading-6">{message.body}</p>

@@ -90,8 +90,8 @@ function DiscussionEntry({
         </div>
 
         <div className={`rounded-2xl px-4 py-3 ${isMine
-          ? "rounded-tr-sm bg-slate-900 text-white dark:bg-white dark:text-slate-900"
-          : "rounded-tl-sm bg-slate-100 text-slate-900 dark:bg-white/[0.06] dark:text-white"
+          ? "rounded-tr-[1px] bg-slate-900 text-white dark:bg-white dark:text-slate-900"
+          : "rounded-tl-[1px] bg-slate-100 text-slate-900 dark:bg-white/[0.06] dark:text-white"
         }`}>
           {entry.amountOffer != null && (
             <p className="mb-1 text-base font-bold">
