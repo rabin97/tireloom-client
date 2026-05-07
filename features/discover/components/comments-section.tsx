@@ -1,6 +1,16 @@
 "use client";
 
-import { ChevronDown, Send, Trash2 } from "lucide-react";
+import { 
+  ChevronDown, 
+  Edit2, 
+  MessageSquareMore, 
+  MoreHorizontal,
+  Reply, 
+  Send, 
+  ThumbsUp, 
+  Trash2 
+} from "lucide-react";
+import Link from "next/link";
 import {
   useCallback,
   useEffect,
@@ -9,6 +19,7 @@ import {
   useState,
   type FormEvent,
 } from "react";
+import { buildPublicProfileHref } from "@/features/profile/profile-routing";
 
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
@@ -326,7 +337,21 @@ function CommentNode({
   const [replyOpen, setReplyOpen] = useState(false);
   const [childrenOpen, setChildrenOpen] = useState(false);
   const [editing, setEditing] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
   const rootRef = useRef<HTMLElement | null>(null);
+  const menuRef = useRef<HTMLDivElement | null>(null);
+
+  // Close menu when clicking outside
+  useEffect(() => {
+    if (!menuOpen) return;
+    const handleClickOutside = (e: MouseEvent) => {
+      if (menuRef.current && !menuRef.current.contains(e.target as Node)) {
+        setMenuOpen(false);
+      }
+    };
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
+  }, [menuOpen]);
 
   const [toggleLike] = useToggleCommentLikeMutation();
   const [deleteComment] = useDeleteCommentMutation();
@@ -361,7 +386,9 @@ function CommentNode({
       data-depth={depth}
     >
       <div className="flex flex-col items-center pt-0.5">
-        <CommentAvatar comment={comment} />
+        <Link href={buildPublicProfileHref(comment.authorHandle)}>
+          <CommentAvatar comment={comment} />
+        </Link>
         {/* Thread spine */}
         {(inlineReplies.length > 0 || hasMoreReplies) && showChildren ? (
           <div className="mt-2 w-px flex-1 bg-slate-200 dark:bg-white/10" />
@@ -373,20 +400,18 @@ function CommentNode({
           <div className="flex items-start justify-between gap-2.5">
             <div className="min-w-0">
               <div className="flex flex-wrap items-center gap-2">
-                <span className="text-[0.9rem] font-semibold text-slate-950 dark:text-white">
+                <Link 
+                  href={buildPublicProfileHref(comment.authorHandle)}
+                  className="text-[0.9rem] font-semibold text-slate-950 hover:underline dark:text-white"
+                >
                   {comment.authorName}
-                </span>
+                </Link>
                 {comment.authorRoleLabel ? (
                   <span className="rounded-full bg-white px-1.5 py-0.5 text-[0.66rem] font-medium text-slate-600 ring-1 ring-slate-200/70 dark:bg-white/[0.08] dark:text-slate-300 dark:ring-white/10">
                     {comment.authorRoleLabel}
                   </span>
                 ) : null}
               </div>
-              {authorHandle ? (
-                <p className="truncate text-[0.74rem] text-slate-500 dark:text-slate-400">
-                  {authorHandle}
-                </p>
-              ) : null}
             </div>
             <div className="flex shrink-0 items-center gap-1.5 pt-0.5 text-[0.74rem] text-slate-500 dark:text-slate-400">
               <time>{formatTimestamp(comment.createdAt)}</time>
@@ -420,16 +445,17 @@ function CommentNode({
                 )
               }
               className={
-                "transition " +
+                "flex items-center gap-1 transition " +
                 (comment.viewerHasLiked
                   ? "text-sky-600 dark:text-sky-400"
                   : "hover:text-slate-900 dark:hover:text-white")
               }
               aria-pressed={comment.viewerHasLiked}
+              title="Like"
             >
-              Like
+              <ThumbsUp className="size-3.5" />
               {comment.likeCount ? (
-                <span className="ml-1 text-[0.74rem] font-medium text-slate-400 dark:text-slate-500">
+                <span className="text-[0.74rem] font-medium text-slate-400 dark:text-slate-500">
                   {comment.likeCount}
                 </span>
               ) : null}
@@ -442,44 +468,61 @@ function CommentNode({
                   onReplyTargetChange(null);
                   setReplyOpen((v) => !v);
                 }}
-                className="transition hover:text-slate-900 dark:hover:text-white"
+                className="flex items-center gap-1 transition hover:text-slate-900 dark:hover:text-white"
+                title="Reply"
               >
-                Reply
+                <Reply className="size-3.5" />
               </button>
             ) : null}
 
             {isAuthor ? (
-              <>
+              <div className="relative" ref={menuRef}>
                 <button
                   type="button"
-                  onClick={() => setEditing(true)}
-                  className="hover:text-slate-900 dark:hover:text-white"
+                  onClick={() => setMenuOpen((v) => !v)}
+                  className="flex items-center gap-1 transition hover:text-slate-900 dark:hover:text-white"
+                  title="More"
                 >
-                  Edit
+                  <MoreHorizontal className="size-3.5" />
                 </button>
-                <button
-                  type="button"
-                  onClick={async () => {
-                    try {
-                      const result = await deleteComment({
-                        commentId: comment.id,
-                        postId,
-                        sort,
-                      }).unwrap();
-
-                      if (shouldDecrementCommentCount(result)) {
-                        onCommentDeleted?.();
-                      }
-                    } catch {
-                      // Error surface handled by consumer toast.
-                    }
-                  }}
-                  className="inline-flex items-center gap-1 hover:text-rose-500"
-                >
-                  <Trash2 className="h-3.5 w-3.5" />
-                  Delete
-                </button>
-              </>
+                {menuOpen && (
+                  <div className="absolute left-0 bottom-full z-10 mb-1 min-w-[100px] overflow-hidden rounded-lg border border-slate-200 bg-white shadow-lg dark:border-white/10 dark:bg-slate-900">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setEditing(true);
+                        setMenuOpen(false);
+                      }}
+                      className="flex w-full items-center gap-2 px-3 py-2 text-left text-xs hover:bg-slate-50 dark:hover:bg-white/5"
+                    >
+                      <Edit2 className="size-3" />
+                      Edit
+                    </button>
+                    <button
+                      type="button"
+                      onClick={async () => {
+                        setMenuOpen(false);
+                        try {
+                          const result = await deleteComment({
+                            commentId: comment.id,
+                            postId,
+                            sort,
+                          }).unwrap();
+                          if (shouldDecrementCommentCount(result)) {
+                            onCommentDeleted?.();
+                          }
+                        } catch {
+                          // error handled by mutation
+                        }
+                      }}
+                      className="flex w-full items-center gap-2 px-3 py-2 text-left text-xs text-rose-500 hover:bg-slate-50 dark:hover:bg-white/5"
+                    >
+                      <Trash2 className="size-3" />
+                      Delete
+                    </button>
+                  </div>
+                )}
+              </div>
             ) : null}
           </div>
         ) : null}

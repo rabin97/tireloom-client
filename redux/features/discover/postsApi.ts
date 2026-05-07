@@ -66,7 +66,7 @@ export type DiscoverInsightsPayload = {
 };
 
 export type CreateDiscoverPostInput = {
-  title: string;
+  title?: string;
   body: string;
   formatLabel: string;
   format?: string;

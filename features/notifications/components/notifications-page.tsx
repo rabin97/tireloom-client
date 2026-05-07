@@ -355,13 +355,19 @@ function NotificationRow({
         </div>
 
         <div className="mt-2 min-w-0">
-          <h2 className="text-sm font-semibold text-slate-950 dark:text-white">
-            {item.title}
-          </h2>
+          <div 
+            className="text-sm font-semibold text-slate-950 dark:text-white"
+            {...(item.title.trimStart().startsWith("<")
+              ? { dangerouslySetInnerHTML: { __html: item.title } }
+              : { children: item.title })}
+          />
           {item.body ? (
-            <p className="mt-1 max-w-2xl text-sm leading-6 text-slate-600 dark:text-slate-300">
-              {item.body}
-            </p>
+            <div 
+              className="mt-1 max-w-2xl text-sm leading-6 text-slate-600 dark:text-slate-300"
+              {...(item.body.trimStart().startsWith("<")
+                ? { dangerouslySetInnerHTML: { __html: item.body } }
+                : { children: item.body })}
+            />
           ) : null}
         </div>
       </div>
@@ -374,7 +380,7 @@ function NotificationRow({
         href={item.actionUrl}
         onClick={handleActivate}
         className={cn(
-          "block border-l-2 border-l-transparent px-4 py-4 transition-colors hover:bg-slate-50/80 dark:hover:bg-white/[0.03] sm:px-5",
+          "block border-l-2 border-l-transparent px-4 py-4 transition-colors hover:bg-slate-50/80 dark:hover:bg-white/3 sm:px-5",
           !item.isRead && toneClass.unreadRow,
         )}
       >
@@ -454,13 +460,19 @@ function LockedNotificationRow({ item }: { item: ApiNotification }) {
           </div>
 
           <div className="mt-2 min-w-0">
-            <h2 className="text-sm font-semibold text-slate-950 dark:text-white">
-              {item.title}
-            </h2>
+            <div 
+              className="text-sm font-semibold text-slate-950 dark:text-white"
+              {...(item.title.trimStart().startsWith("<")
+                ? { dangerouslySetInnerHTML: { __html: item.title } }
+                : { children: item.title })}
+            />
             {item.body ? (
-              <p className="mt-1 max-w-2xl text-sm leading-6 text-slate-500 dark:text-slate-400">
-                {item.body}
-              </p>
+              <div 
+                className="mt-1 max-w-2xl text-sm leading-6 text-slate-500 dark:text-slate-400"
+                {...(item.body.trimStart().startsWith("<")
+                  ? { dangerouslySetInnerHTML: { __html: item.body } }
+                  : { children: item.body })}
+              />
             ) : null}
           </div>
 

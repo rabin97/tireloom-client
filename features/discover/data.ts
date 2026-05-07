@@ -24,11 +24,15 @@ export type DiscoverPostMetric = {
 
 export type DiscoverComment = {
   id: string;
+  authorId: string;
   authorName: string;
+  authorHandle: string;
   authorAvatarUrl?: string;
   authorRoleLabel: string;
   body: string;
   timestampLabel: string;
+  liked?: boolean;
+  likeCount?: number;
 };
 
 export type DiscoverRepostContext = {
@@ -70,7 +74,7 @@ export type DiscoverPost = {
   tone: Tone;
   formatLabel: string;
   typeLabel: string;
-  title: string;
+  title?: string;
   body: string;
   mediaKind: MediaKind;
   mediaTitle: string;

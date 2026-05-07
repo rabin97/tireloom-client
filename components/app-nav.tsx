@@ -12,8 +12,11 @@ import {
   Menu,
   Megaphone,
   MessageSquareMore,
+  Moon,
+  MoreHorizontal,
   Settings,
   ShieldCheck,
+  Sun,
   User,
 } from "lucide-react";
 import Link from "next/link";
@@ -22,6 +25,8 @@ import { usePathname, useRouter } from "next/navigation";
 import { NotificationBell } from "@/features/notifications/components/notification-bell";
 
 import { ModeToggle } from "@/components/mode-toggle";
+import { useTheme } from "@/components/theme-provider";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import {
   Sheet,
@@ -44,6 +49,8 @@ type AppNavProps = {
   workspaceHref?: string;
   profileHref?: string;
   accessToken?: string;
+  avatarUrl?: string | null;
+  fullName?: string;
 };
 
 export function AppNav({
@@ -53,6 +60,8 @@ export function AppNav({
   workspaceHref = "/workspace",
   profileHref = "/profile-new",
   accessToken,
+  avatarUrl,
+  fullName,
 }: AppNavProps) {
   const pathname = usePathname();
   const router = useRouter();
@@ -87,7 +96,7 @@ export function AppNav({
           },
         ]
       : []),
-    { id: "profile", label: "Profile", href: profileHref, icon: User },
+    { id: "notifications", label: "Notifications", href: "/notifications", icon: Bell },
   ];
   const mobileMenuItems = [
     ...(accessToken
@@ -133,6 +142,48 @@ export function AppNav({
   });
 }
 
+function getInitials(name: string) {
+  return name
+    .split(" ")
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((part) => part[0]?.toUpperCase())
+    .join("");
+}
+
+const toneStyles = {
+  cyan: {
+    accent: "from-cyan-300 via-sky-500 to-teal-300",
+  },
+  amber: {
+    accent: "from-amber-300 via-orange-400 to-yellow-300",
+  },
+  violet: {
+    accent: "from-violet-300 via-fuchsia-400 to-sky-300",
+  },
+} as const;
+
+function currentActorTone(role?: SystemRole): keyof typeof toneStyles {
+  if (role === "BRAND") return "amber";
+  if (role === "AGENCY") return "violet";
+  return "cyan";
+}
+
+  const { theme, setTheme } = useTheme();
+  const [profileMenuOpen, setProfileMenuOpen] = React.useState(false);
+  const profileMenuRef = React.useRef<HTMLDivElement>(null);
+
+  React.useEffect(() => {
+    function handleClickOutside(event: MouseEvent) {
+      if (profileMenuRef.current && !profileMenuRef.current.contains(event.target as Node)) {
+        setProfileMenuOpen(false);
+      }
+    }
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
+  }, []);
+
+  const userTone = toneStyles[currentActorTone(systemRole)];
   return (
     <header className="sticky top-0 z-50 border-b border-slate-200 bg-white/[0.97] backdrop-blur-md dark:border-white/[0.07] dark:bg-[#0a1220]/[0.97]">
       <div className="mx-auto flex h-14 max-w-[1280px] items-center gap-1.5 px-2 sm:gap-2 sm:px-6 lg:gap-3 lg:px-8">
@@ -147,7 +198,7 @@ export function AppNav({
         </Link>
 
         <nav
-          className="flex min-w-0 flex-1 items-stretch justify-around sm:mx-auto sm:max-w-[14rem] sm:flex-[0_1_14rem] sm:justify-between lg:hidden"
+          className="flex min-w-0 flex-1 items-stretch justify-around sm:mx-auto sm:max-w-56 sm:flex-[0_1_14rem] sm:justify-between lg:hidden"
           aria-label="Primary"
         >
           {navItems.map((item) => {
@@ -294,40 +345,136 @@ export function AppNav({
         </nav>
 
         {/* Right actions */}
-        <div className="ml-auto hidden shrink-0 items-center gap-0.5 lg:flex">
-          {(identity || roleLabel) && (
-            <div className="mr-2 hidden flex-col items-end text-right sm:flex">
-              {identity && (
-                <span className="text-sm font-semibold text-slate-950 dark:text-white leading-tight">
-                  {identity}
-                </span>
-              )}
-              {roleLabel && (
-                <span className="text-[0.68rem] tracking-[0.06em] text-slate-500 dark:text-slate-400 leading-tight">
-                  {roleLabel}
-                </span>
-              )}
+        <div className="ml-auto hidden shrink-0 items-center gap-2 lg:flex">
+          {/* {accessToken && (
+            <div className="mr-1">
+              <NotificationBell token={accessToken} />
             </div>
-          )}
+          )} */}
 
-          <div className="hidden sm:block">
-            <ModeToggle />
+          {/* User Profile Dropdown */}
+          <div className="relative" ref={profileMenuRef}>
+            <button
+              type="button"
+              onClick={() => setProfileMenuOpen(!profileMenuOpen)}
+              className="flex items-center gap-2 rounded-full p-0.5 transition hover:bg-slate-100 dark:hover:bg-white/[0.08]"
+              aria-label="User menu"
+              aria-expanded={profileMenuOpen}
+            >
+              <Avatar className="size-9 border border-slate-200 dark:border-white/10">
+                {avatarUrl ? (
+                  <AvatarImage src={avatarUrl} alt={`${fullName || identity || "User"} profile picture`} />
+                ) : null}
+                <AvatarFallback 
+                  className={cn(
+                    "bg-gradient-to-br font-semibold text-slate-950",
+                    userTone.accent
+                  )}
+                >
+                  {getInitials(fullName || identity || "User")}
+                </AvatarFallback>
+              </Avatar>
+            </button>
+
+            {profileMenuOpen && (
+              <div 
+                className="absolute right-0 top-full z-50 mt-2 w-64 origin-top-right overflow-hidden rounded-sm border border-slate-200 bg-white shadow-xl ring-1 ring-black/5 dark:border-white/10 dark:bg-[#0f172a]"
+              >
+                {/* User Info Section */}
+                <div className="px-4 py-4 border-b border-slate-100 dark:border-white/6">
+                  <div className="flex items-center gap-3">
+                    <Avatar className="size-10">
+                      {avatarUrl ? (
+                        <AvatarImage src={avatarUrl} alt={`${fullName || identity || "User"} profile picture`} />
+                      ) : null}
+                      <AvatarFallback 
+                        className={cn(
+                          "bg-linear-to-br font-bold text-slate-950",
+                          userTone.accent
+                        )}
+                      >
+                        {getInitials(fullName || identity || "User")}
+                      </AvatarFallback>
+                    </Avatar>
+                    <div className="min-w-0 flex-1">
+                      <p className="text-sm font-semibold text-slate-950 dark:text-white truncate">
+                        {fullName || identity}
+                      </p>
+                      <p className="text-[0.72rem] text-slate-500 dark:text-slate-400 truncate">
+                        {identity}
+                      </p>
+                    </div>
+                  </div>
+                  
+                  <Link 
+                    href={profileHref}
+                    className="mt-4 flex h-8 w-full items-center justify-center rounded-md border border-slate-200 bg-white text-[0.8rem] font-medium text-slate-900 transition hover:bg-slate-50 dark:border-white/10 dark:bg-white/5 dark:text-white dark:hover:bg-white/10"
+                    onClick={() => setProfileMenuOpen(false)}
+                  >
+                    View Public Profile
+                  </Link>
+                </div>
+
+                {/* Preferences Section */}
+                <div className="py-1">
+                  <div className="flex items-center justify-between px-4 py-2">
+                    <div className="flex items-center gap-2.5">
+                      <div className="flex size-6 items-center justify-center rounded bg-slate-100 dark:bg-white/10">
+                        {theme === "dark" ? <Moon className="size-3" /> : <Sun className="size-3" />}
+                      </div>
+                      <span className="text-[0.8rem] font-medium text-slate-700 dark:text-slate-300">Theme</span>
+                    </div>
+                    <div className="flex rounded-md border border-slate-200 p-0.5 dark:border-white/10">
+                      <button
+                        type="button"
+                        onClick={() => setTheme("light")}
+                        className={cn(
+                          "px-2 py-1 text-[0.65rem] font-bold uppercase transition",
+                          theme === "light" ? "bg-slate-100 text-slate-950 dark:bg-white/10 dark:text-white" : "text-slate-500"
+                        )}
+                      >
+                        Light
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setTheme("dark")}
+                        className={cn(
+                          "px-2 py-1 text-[0.65rem] font-bold uppercase transition",
+                          theme === "dark" ? "bg-slate-100 text-slate-950 dark:bg-white/10 dark:text-white" : "text-slate-500"
+                        )}
+                      >
+                        Dark
+                      </button>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Role Status (Subtle) */}
+                <div className="px-4 py-2 border-t border-slate-100 dark:border-white/[0.06]">
+                  <div className="flex items-center justify-between">
+                    <span className="text-[0.7rem] font-medium text-slate-400">Account type</span>
+                    <span className="text-[0.7rem] font-bold text-slate-600 dark:text-slate-300 capitalize">{roleLabel}</span>
+                  </div>
+                </div>
+
+                {/* Account Actions */}
+                <div className="p-1 border-t border-slate-100 dark:border-white/[0.06]">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setProfileMenuOpen(false);
+                      handleSignOut();
+                    }}
+                    disabled={isSigningOut}
+                    className="flex w-full items-center gap-3 rounded-md px-3 py-2 text-[0.8rem] font-medium text-rose-500 transition hover:bg-rose-50 dark:text-rose-400 dark:hover:bg-rose-500/10"
+                  >
+                    <LogOut className="size-3.5" />
+                    <span>{isSigningOut ? "Signing out..." : "Sign out"}</span>
+                  </button>
+                </div>
+              </div>
+            )}
           </div>
-
-          {accessToken ? (
-            <NotificationBell token={accessToken} />
-          ) : null}
-
-          <Button
-            size="sm"
-            variant="ghost"
-            className="ml-1 rounded-md text-slate-600 hover:bg-slate-100 hover:text-slate-950 dark:text-slate-300 dark:hover:bg-white/[0.06] dark:hover:text-white"
-            onClick={handleSignOut}
-            disabled={isSigningOut}
-          >
-            <LogOut className="size-4" />
-            <span className="hidden sm:block">{isSigningOut ? "Signing out..." : "Sign out"}</span>
-          </Button>
         </div>
       </div>
     </header>
