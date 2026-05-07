@@ -141,5 +141,7 @@ export function buildWorkspaceCampaignFromForm(
     brandId: values.brandId,
     status,
     updatedAt,
+    applicationCount: 0,
+    canReviewApplications: false,
   };
 }

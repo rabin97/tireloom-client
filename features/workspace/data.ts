@@ -22,6 +22,8 @@ export type WorkspaceCampaignRecord = CreatorCampaign & {
   brandId: string;
   status: WorkspaceCampaignStatus;
   updatedAt: string;
+  applicationCount?: number;
+  canReviewApplications?: boolean;
 };
 
 export type WorkspaceRole = {

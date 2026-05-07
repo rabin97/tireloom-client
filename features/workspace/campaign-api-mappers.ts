@@ -185,6 +185,8 @@ export function fromCampaignRecordToWorkspaceCampaign(
     tone,
     status: mapWorkspaceCampaignStatus(campaign.status),
     updatedAt: formatUpdatedAt(campaign.updatedAt),
+    applicationCount: campaign.applicationCount ?? campaign._count?.applications ?? 0,
+    canReviewApplications: true,
   };
 }
 
