@@ -1,10 +1,11 @@
+import { X } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
 
 export function FeedSkeleton({ count = 3 }: { count?: number }) {
   return (
     <div className="space-y-4">
       {[...Array(count)].map((_, i) => (
-        <div key={i} className="rounded-[1.2rem] border border-slate-200/70 bg-white p-5 shadow-sm dark:border-white/10 dark:bg-[#0f1a2e]">
+        <div key={i} className="rounded-sm border border-slate-200/70 bg-white p-5 shadow-sm dark:border-white/10 dark:bg-[#0f1a2e]">
           <div className="flex gap-3">
             <Skeleton className="size-12 shrink-0 rounded-full" />
             <div className="w-full space-y-2">
@@ -32,7 +33,13 @@ export function FeedSkeleton({ count = 3 }: { count?: number }) {
   );
 }
 
-export function DiscoverSkeleton() {
+export function DiscoverSkeleton({ 
+  error,
+  onRetry 
+}: { 
+  error?: string | null;
+  onRetry?: () => void;
+}) {
   return (
     <main className="app-shell min-h-screen">
       <div className="app-shell-overlay" />
@@ -47,7 +54,7 @@ export function DiscoverSkeleton() {
           
           {/* Left Column: Profile Rail Skeleton */}
           <aside className="order-2 hidden self-start md:order-1 md:block md:sticky md:top-20">
-            <div className="overflow-hidden rounded-[1.2rem] border border-slate-200/70 bg-white shadow-sm dark:border-white/10 dark:bg-[#0f1a2e]">
+            <div className="overflow-hidden rounded-sm border border-slate-200/70 bg-white shadow-sm dark:border-white/10 dark:bg-[#0f1a2e]">
               <Skeleton className="h-20 w-full rounded-none" />
               <div className="px-4 pb-6 pt-0">
                 <div className="relative -mt-8 mb-4">
@@ -72,26 +79,50 @@ export function DiscoverSkeleton() {
             </div>
           </aside>
 
-          {/* Middle Column: Feed Skeleton */}
+          {/* Middle Column: Feed Skeleton or Error */}
           <section className="order-1 min-w-0 space-y-4 lg:order-2">
-            {/* Composer Trigger Skeleton */}
-            <div className="rounded-xl border border-slate-200/70 bg-white p-4 shadow-sm dark:border-white/10 dark:bg-[#0f1a2e]">
-              <div className="flex gap-3">
-                <Skeleton className="size-10 shrink-0 rounded-full" />
-                <Skeleton className="h-10 w-full rounded-full" />
-              </div>
-              <div className="mt-4 flex justify-between border-t border-slate-100 pt-3 dark:border-white/5">
-                <div className="flex gap-4">
-                  <Skeleton className="h-8 w-20 rounded-md" />
-                  <Skeleton className="h-8 w-20 rounded-md" />
-                  <Skeleton className="h-8 w-20 rounded-md" />
+            {error ? (
+              <div className="rounded-sm border border-slate-200/70 bg-white p-8 text-center shadow-sm dark:border-white/10 dark:bg-[#0f1a2e]">
+                <div className="mx-auto flex size-12 items-center justify-center rounded-full bg-rose-100 text-rose-600 dark:bg-rose-500/20 dark:text-rose-400">
+                  <X className="size-6" />
                 </div>
-                <Skeleton className="h-8 w-16 rounded-full" />
+                <h3 className="mt-4 text-lg font-bold text-slate-900 dark:text-white">
+                  Could not load profile
+                </h3>
+                <p className="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-400">
+                  {error}
+                </p>
+                {onRetry && (
+                  <button
+                    onClick={onRetry}
+                    className="mt-6 rounded-full bg-slate-900 px-6 py-2 text-sm font-bold text-white transition-colors hover:bg-slate-800 dark:bg-white dark:text-slate-900 dark:hover:bg-slate-100"
+                  >
+                    Try again
+                  </button>
+                )}
               </div>
-            </div>
+            ) : (
+              <>
+                {/* Composer Trigger Skeleton */}
+                <div className="rounded-xl border border-slate-200/70 bg-white p-4 shadow-sm dark:border-white/10 dark:bg-[#0f1a2e]">
+                  <div className="flex gap-3">
+                    <Skeleton className="size-10 shrink-0 rounded-full" />
+                    <Skeleton className="h-10 w-full rounded-full" />
+                  </div>
+                  <div className="mt-4 flex justify-between border-t border-slate-100 pt-3 dark:border-white/5">
+                    <div className="flex gap-4">
+                      <Skeleton className="h-8 w-20 rounded-md" />
+                      <Skeleton className="h-8 w-20 rounded-md" />
+                      <Skeleton className="h-8 w-20 rounded-md" />
+                    </div>
+                    <Skeleton className="h-8 w-16 rounded-full" />
+                  </div>
+                </div>
 
-            {/* Post Cards Skeletons */}
-            <FeedSkeleton count={3} />
+                {/* Post Cards Skeletons */}
+                <FeedSkeleton count={3} />
+              </>
+            )}
           </section>
 
 
@@ -99,7 +130,7 @@ export function DiscoverSkeleton() {
           <aside className="order-3 hidden lg:block">
             <div className="space-y-5 sticky top-20">
               {/* Trending Now */}
-              <div className="rounded-[1.2rem] border border-slate-200/70 bg-white p-5 shadow-sm dark:border-white/10 dark:bg-[#0f1a2e]">
+              <div className="rounded-sm border border-slate-200/70 bg-white p-5 shadow-sm dark:border-white/10 dark:bg-[#0f1a2e]">
                 <Skeleton className="mb-5 h-5 w-32" />
                 <div className="space-y-4">
                   {[1, 2, 3].map((i) => (
@@ -115,7 +146,7 @@ export function DiscoverSkeleton() {
               </div>
 
               {/* People to follow */}
-              <div className="rounded-[1.2rem] border border-slate-200/70 bg-white p-5 shadow-sm dark:border-white/10 dark:bg-[#0f1a2e]">
+              <div className="rounded-sm border border-slate-200/70 bg-white p-5 shadow-sm dark:border-white/10 dark:bg-[#0f1a2e]">
                 <div className="mb-5 flex items-center justify-between">
                   <Skeleton className="h-5 w-36" />
                   <Skeleton className="h-4 w-12" />

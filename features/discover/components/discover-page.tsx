@@ -115,6 +115,7 @@ type DiscoverViewer = AuthUser &
             | "brandProfile"
             | "agencyProfile"
             | "ownedWorkspaces"
+            | "subscription"
         >
     >;
 
@@ -664,6 +665,32 @@ function ProfileRail({
                     </div>
                 </div>
             </section>
+        </div>
+    );
+}
+
+function PremiumUpgradeCard() {
+    return (
+        <div className="mt-4 rounded-sm border border-slate-200/80 bg-white p-5 shadow-sm dark:border-white/[0.08] dark:bg-[#0f1a2e]">
+            <div className="flex items-center gap-2">
+                <div className="flex size-6 items-center justify-center rounded-full bg-cyan-100 text-cyan-600 dark:bg-cyan-500/20 dark:text-cyan-400">
+                    <Sparkles className="size-3.5" />
+                </div>
+                <h3 className="text-[0.88rem] font-bold text-slate-900 dark:text-white">
+                    Upgrade to Premium
+                </h3>
+            </div>
+            <p className="mt-2.5 text-[0.8rem] leading-[1.5] text-slate-600 dark:text-slate-400">
+                Get unlimited applications, saved profiles, and advanced
+                analytics to scale your growth.
+            </p>
+            <Button
+                className="mt-4 w-full rounded-full bg-cyan-600 text-[0.8rem] font-bold text-white hover:bg-cyan-700 dark:bg-cyan-500 dark:hover:bg-cyan-600"
+                size="sm"
+                asChild
+            >
+                <Link href="/settings/subscription">Upgrade Now</Link>
+            </Button>
         </div>
     );
 }
@@ -2698,7 +2725,7 @@ function DiscoverPostCard({
                             className="group/profile block min-w-0 rounded-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-500"
                         >
                             <div className="flex flex-wrap items-center gap-1.5">
-                                <p className="truncate text-[0.95rem] font-semibold leading-5 text-slate-950 transition group-hover/profile:text-sky-600 group-hover/profile:underline  dark:text-white dark:group-hover/profile:text-sky-300">
+                                <p className="truncate text-[0.95rem] font-semibold leading-5 text-slate-950 transition group-hover/profile:underline  dark:text-white dark:group-hover/profile:text-sky-300">
                                     {actorName}
                                 </p>
                                 {post.verified ? (
@@ -3203,26 +3230,38 @@ function InsightRail({
                                         >
                                             <div className="rounded-xl border border-slate-200/80 bg-slate-50/60 p-3.5 dark:border-white/[0.07] dark:bg-white/[0.03]">
                                                 <div className="flex items-center gap-3">
-                                                    <ActorAvatar
-                                                        name={creator.name}
-                                                        avatarUrl={
-                                                            creator.avatarUrl ??
-                                                            undefined
-                                                        }
-                                                        className="size-10 shrink-0 border border-slate-200 dark:border-white/10"
-                                                        fallbackClassName={cn(
-                                                            "bg-gradient-to-br text-sm font-semibold text-slate-950",
-                                                            tone.accent,
+                                                    <Link
+                                                        href={buildPublicProfileHref(
+                                                            creator.handle,
                                                         )}
-                                                    />
-                                                    <div className="min-w-0 flex-1">
-                                                        <p className="truncate text-[0.82rem] font-semibold text-slate-950 dark:text-white">
+                                                        className="shrink-0 transition-opacity hover:opacity-80"
+                                                    >
+                                                        <ActorAvatar
+                                                            name={creator.name}
+                                                            avatarUrl={
+                                                                creator.avatarUrl ??
+                                                                undefined
+                                                            }
+                                                            className="size-10 shrink-0 border border-slate-200 dark:border-white/10"
+                                                            fallbackClassName={cn(
+                                                                "bg-gradient-to-br text-sm font-semibold text-slate-950",
+                                                                tone.accent,
+                                                            )}
+                                                        />
+                                                    </Link>
+                                                    <Link
+                                                        href={buildPublicProfileHref(
+                                                            creator.handle,
+                                                        )}
+                                                        className="group/suggestion min-w-0 flex-1"
+                                                    >
+                                                        <p className="truncate text-[0.82rem] font-semibold text-slate-950 transition group-hover/suggestion:underline dark:text-white">
                                                             {creator.name}
                                                         </p>
                                                         <p className="text-[0.7rem] text-slate-500 dark:text-slate-400">
                                                             {creator.handle}
                                                         </p>
-                                                    </div>
+                                                    </Link>
                                                     {followable ? (
                                                         <Button
                                                             size="sm"
@@ -4245,6 +4284,9 @@ function DiscoverReadyPage({
                             circleCount={circleCount}
                             profileViewsCount={profileViewsCount}
                         />
+                        {user.subscription?.tier === "FREE" && (
+                            <PremiumUpgradeCard />
+                        )}
                     </aside>
 
                     <section className="order-1 min-w-0 space-y-2 lg:order-2">
@@ -4529,43 +4571,10 @@ export function DiscoverPage({
     }
 
     if (isError || !user) {
-        const status =
-            typeof error === "object" && error !== null && "status" in error
-                ? (error as { status?: number | string }).status
-                : undefined;
-        const isAuthError = status === 401 || status === 403;
-
         return (
-            <DiscoverStatePage
-                eyebrow="Profile unavailable"
-                title="We could not load your profile."
-                description={
-                    isAuthError
-                        ? "Your session needs a quick refresh before Discover can show your profile details."
-                        : "Discover needs your current profile before it can render the profile rail and composer."
-                }
-                actions={
-                    <div className="flex flex-wrap gap-3">
-                        <Button
-                            type="button"
-                            className="rounded-full bg-slate-950 text-white hover:bg-slate-800 dark:bg-white dark:text-slate-950 dark:hover:bg-slate-100"
-                            onClick={() => void refetch()}
-                        >
-                            Try again
-                        </Button>
-                        {isAuthError ? (
-                            <Button
-                                asChild
-                                variant="outline"
-                                className="rounded-full"
-                            >
-                                <Link href="/login?session=expired">
-                                    Sign in
-                                </Link>
-                            </Button>
-                        ) : null}
-                    </div>
-                }
+            <DiscoverSkeleton 
+                error="Discover needs your current profile before it can render the feed."
+                onRetry={() => void refetch()}
             />
         );
     }

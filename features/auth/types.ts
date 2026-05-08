@@ -150,11 +150,31 @@ export type AgencyProfile = {
   workspaceId?: string | null;
 };
 
+export type UserSubscription = {
+  id: string;
+  userId: string;
+  workspaceId: string | null;
+  tier: "FREE" | "PREMIUM" | "ENTERPRISE" | string;
+  status: "active" | "inactive" | string;
+  maxCampaigns: number;
+  maxApplications: number;
+  maxSavedProfiles: number;
+  maxTeamMembers: number;
+  canAccessAnalytics: boolean;
+  canInviteCreators: boolean;
+  canAccessEliteCampaigns: boolean;
+  canExportData: boolean;
+  canCustomizeMediaKit: boolean;
+  createdAt: string;
+  updatedAt: string;
+};
+
 export type CurrentUser = AuthUser & {
   creatorProfile?: CreatorProfile | null;
   brandProfile?: BrandProfile | null;
   agencyProfile?: AgencyProfile | null;
   ownedWorkspaces?: WorkspaceSummary[];
+  subscription?: UserSubscription | null;
 };
 
 export type SubmitState<T = unknown> = {
