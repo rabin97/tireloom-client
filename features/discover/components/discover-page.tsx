@@ -2020,6 +2020,7 @@ function InlineCommentRow({
     usesServerComments,
     onAdjustCommentCount,
     onRequestServerReply,
+    depth = 0,
 }: {
     comment: InlineCommentItem;
     currentUserName: string;
@@ -2029,6 +2030,7 @@ function InlineCommentRow({
     usesServerComments: boolean;
     onAdjustCommentCount: (delta: number) => void;
     onRequestServerReply: (commentId: string) => void;
+    depth?: number;
 }) {
     const [expanded, setExpanded] = useState(false);
     const [hasOverflow, setHasOverflow] = useState(false);
@@ -2107,12 +2109,13 @@ function InlineCommentRow({
     };
 
     return (
-        <div className="flex items-start gap-2.5">
-            <Link href={buildPublicProfileHref(comment.authorHandle)}>
+        <div className="flex gap-3 pt-3">
+            <div className="flex flex-col items-center">
+                <Link href={buildPublicProfileHref(comment.authorHandle)}>
                 <ActorAvatar
                     name={authorName}
                     avatarUrl={authorAvatarUrl || undefined}
-                    className="size-8 shrink-0 border border-slate-200 dark:border-white/10 sm:size-9"
+                    className="size-8 shrink-0 border border-slate-200 dark:border-white/10"
                     fallbackClassName={cn(
                         "bg-gradient-to-br font-semibold text-slate-950 sm:text-[0.76rem] text-[0.72rem]",
                         authorRoleLabel.toLowerCase().includes("brand")
@@ -2122,9 +2125,13 @@ function InlineCommentRow({
                               : toneStyles.cyan.accent,
                     )}
                 />
-            </Link>
+                </Link>
+                {replies.length > 0 && (
+                    <div className="mt-2 w-px flex-1 bg-slate-200 dark:bg-white/10" />
+                )}
+            </div>
             <div className="min-w-0 flex-1">
-                <div className="rounded-sm bg-slate-100/80 px-3 py-2.5 dark:bg-white/6">
+                <div className="py-0.5">
                     <div className="flex items-start justify-between gap-2.5">
                         <div className="min-w-0">
                             <div className="flex flex-wrap items-center gap-2">
@@ -2174,7 +2181,7 @@ function InlineCommentRow({
                     ) : null}
                 </div>
 
-                <div className="mt-1.5 flex items-center gap-2.5 px-2 text-[0.78rem] font-semibold text-slate-600 dark:text-slate-300">
+                <div className="mt-1.5 flex items-center gap-3 text-[0.78rem] font-semibold text-slate-600 dark:text-slate-300">
                     <button
                         type="button"
                         onClick={() => {
@@ -2187,17 +2194,20 @@ function InlineCommentRow({
                             });
                         }}
                         className={cn(
-                            "transition motion-safe:active:scale-95",
+                            "flex items-center gap-1.5 transition motion-safe:active:scale-95",
                             liked
                                 ? "text-sky-600 dark:text-sky-400"
                                 : "hover:text-slate-900 dark:hover:text-white",
                         )}
                         title="Like"
                     >
-                        <ThumbsUp className="size-3.5" />
+                        <ThumbsUp className={cn(
+                            "size-3.5",
+                            liked && "fill-current"
+                        )} />
                     </button>
                     {likeCount ? (
-                        <span className="text-[0.76rem] font-medium text-slate-400 dark:text-slate-500">
+                        <span className="text-[0.76rem] font-medium opacity-80">
                             {formatCount(likeCount)}
                         </span>
                     ) : null}
@@ -2329,19 +2339,27 @@ function InlineCommentRow({
                 ) : null}
 
                 {replies.length ? (
-                    <div className="mt-3 ml-3 space-y-3 border-l border-slate-200/70 pl-4 dark:border-white/10">
+                    <div className="relative mt-2 ml-4 border-l border-slate-200 dark:border-white/10">
                         {replies.map((reply) => (
-                            <InlineCommentRow
-                                key={reply.id}
-                                comment={reply}
-                                currentUserName={currentUserName}
-                                currentUserAvatarUrl={currentUserAvatarUrl}
-                                currentUserRoleLabel={currentUserRoleLabel}
-                                usesServerComments={false}
-                                onAdjustCommentCount={onAdjustCommentCount}
-                                onRequestServerReply={onRequestServerReply}
-                                currentUserId={null}
-                            />
+                            <div key={reply.id} className="relative">
+                                <div
+                                    className="absolute left-0 top-4 h-4 w-5 border-b border-slate-200 dark:border-white/10 rounded-bl-lg"
+                                    aria-hidden="true"
+                                />
+                                <div className="pl-5">
+                                    <InlineCommentRow
+                                        comment={reply}
+                                        currentUserName={currentUserName}
+                                        currentUserAvatarUrl={currentUserAvatarUrl}
+                                        currentUserRoleLabel={currentUserRoleLabel}
+                                        usesServerComments={false}
+                                        onAdjustCommentCount={onAdjustCommentCount}
+                                        onRequestServerReply={onRequestServerReply}
+                                        currentUserId={null}
+                                        depth={depth + 1}
+                                    />
+                                </div>
+                            </div>
                         ))}
                     </div>
                 ) : null}

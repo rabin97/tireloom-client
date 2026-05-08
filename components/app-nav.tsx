@@ -426,7 +426,7 @@ function currentActorTone(role?: SystemRole): keyof typeof toneStyles {
                         {fullName || identity}
                       </p>
                       {effectiveHeadline ? (
-                        <p className="mt-0.5 line-clamp-2 text-[0.72rem] leading-relaxed text-slate-500 dark:text-slate-400 break-words">
+                        <p className="mt-0.5 line-clamp-2 text-[0.72rem] leading-relaxed text-slate-500 dark:text-slate-400 wrap-break-word">
                           {effectiveHeadline}
                         </p>
                       ) : (
@@ -447,7 +447,7 @@ function currentActorTone(role?: SystemRole): keyof typeof toneStyles {
                 </div>
 
                 {/* Links Section */}
-                <div className="py-1 border-t border-slate-100 dark:border-white/[0.06]">
+                <div className="py-1 border-t border-slate-100 dark:border-white/6">
                   <Link 
                     href="/profile"
                     className="flex items-center gap-3 px-4 py-2 text-[0.8rem] font-medium text-slate-700 hover:bg-slate-50 dark:text-slate-300 dark:hover:bg-white/5"
@@ -472,7 +472,7 @@ function currentActorTone(role?: SystemRole): keyof typeof toneStyles {
                 </div>
 
                 {/* Account Actions */}
-                <div className="p-1 border-t border-slate-100 dark:border-white/[0.06]">
+                <div className="p-1 border-t border-slate-100 dark:border-white/6">
                   <button
                     type="button"
                     onClick={() => {

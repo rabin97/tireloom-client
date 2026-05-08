@@ -3,7 +3,6 @@
 import { 
   ChevronDown, 
   Edit2, 
-  MessageSquareMore, 
   MoreHorizontal,
   Reply, 
   Send, 
@@ -165,7 +164,7 @@ export function CommentsSection({
       {currentUserId ? (
         <form
           onSubmit={handleComposerSubmit}
-          className="rounded-xl border border-slate-200/80 bg-slate-50/70 p-3 dark:border-white/10 dark:bg-white/[0.03]"
+          className="rounded-xl border border-slate-200/60 p-3 dark:border-white/10"
         >
           <div className="flex items-start gap-2.5">
             <CommentUserAvatar
@@ -251,28 +250,73 @@ function SortToggle({
   sort: CommentSort;
   onChange: (next: CommentSort) => void;
 }) {
+  const [isOpen, setIsOpen] = useState(false);
+  const containerRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      if (containerRef.current && !containerRef.current.contains(event.target as Node)) {
+        setIsOpen(false);
+      }
+    };
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
+  }, []);
+
   const options: { value: CommentSort; label: string }[] = [
     { value: "top", label: "Most relevant" },
     { value: "new", label: "Newest first" },
     { value: "old", label: "Oldest first" },
   ];
 
+  const currentLabel = options.find((o) => o.value === sort)?.label;
+
   return (
-    <label className="relative inline-flex max-w-max items-center text-[0.82rem] font-semibold text-slate-700 dark:text-slate-200">
-      <select
-        value={sort}
-        onChange={(event) => onChange(event.target.value as CommentSort)}
-        className="appearance-none bg-transparent pr-5 text-[0.82rem] font-semibold text-slate-700 focus:outline-none dark:text-slate-200"
-        aria-label="Sort comments"
-      >
-        {options.map((opt) => (
-          <option key={opt.value} value={opt.value}>
-            {opt.label}
-          </option>
-        ))}
-      </select>
-      <ChevronDown className="pointer-events-none absolute right-0 size-4 text-slate-500 dark:text-slate-400" />
-    </label>
+    <div className="flex items-center gap-1">
+      <span className="text-[0.78rem] font-medium text-slate-500 dark:text-slate-400">
+        Sort by:
+      </span>
+      <div className="relative" ref={containerRef}>
+        <button
+          type="button"
+          onClick={() => setIsOpen(!isOpen)}
+          className="group flex items-center gap-1 rounded-md px-1.5 py-0.5 transition-colors hover:bg-slate-100 dark:hover:bg-white/5"
+          aria-haspopup="listbox"
+          aria-expanded={isOpen}
+        >
+          <span className="text-[0.78rem] font-bold text-slate-700 dark:text-slate-200">
+            {currentLabel}
+          </span>
+          <ChevronDown className={cn(
+            "size-3.5 text-slate-500 transition-all duration-200 group-hover:text-slate-700 dark:text-slate-400 dark:group-hover:text-slate-200",
+            isOpen && "rotate-180"
+          )} />
+        </button>
+
+        {isOpen && (
+          <div className="absolute right-0 top-full z-50 mt-1 min-w-[140px] overflow-hidden rounded-lg border border-slate-200 bg-white py-1 shadow-lg animate-in fade-in zoom-in-95 duration-100 dark:border-white/10 dark:bg-slate-900">
+            {options.map((opt) => (
+              <button
+                key={opt.value}
+                type="button"
+                onClick={() => {
+                  onChange(opt.value);
+                  setIsOpen(false);
+                }}
+                className={cn(
+                  "flex w-full items-center px-3 py-2 text-left text-[0.78rem] transition-colors",
+                  sort === opt.value
+                    ? "bg-slate-50 font-bold text-slate-900 dark:bg-white/5 dark:text-white"
+                    : "text-slate-600 hover:bg-slate-50 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-white/5 dark:hover:text-white"
+                )}
+              >
+                {opt.label}
+              </button>
+            ))}
+          </div>
+        )}
+      </div>
+    </div>
   );
 }
 
@@ -285,7 +329,7 @@ function CommentUserAvatar({
 }) {
   return (
     <Avatar
-      size="lg"
+      size="default"
       className="border border-slate-200 dark:border-white/10"
     >
       {avatarUrl ? <AvatarImage src={avatarUrl} alt={name} /> : null}
@@ -299,13 +343,7 @@ function CommentUserAvatar({
   );
 }
 
-function formatAuthorHandle(handle: string | null | undefined) {
-  if (!handle) {
-    return null;
-  }
 
-  return handle.startsWith("@") ? handle : `@${handle}`;
-}
 
 function getNameInitials(name: string) {
   return name
@@ -395,224 +433,230 @@ function CommentNode({
     rootRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
   }, [targetedReplyOpen]);
 
-  const authorHandle = formatAuthorHandle(comment.authorHandle);
+  // Inline reply previews always show; showChildren gates the expand-more block
+  const hasInlineReplies = inlineReplies.length > 0;
+  const hasVisibleChildren = hasInlineReplies || (hasMoreReplies && showChildren);
 
   return (
     <article
       ref={rootRef}
-      className="flex gap-2.5"
+      className="flex flex-col"
       data-comment-id={comment.id}
       data-depth={depth}
     >
-      <div className="flex flex-col items-center pt-0.5">
-        <Link href={buildPublicProfileHref(comment.authorHandle)}>
-          <CommentAvatar comment={comment} />
-        </Link>
-        {/* Thread spine */}
-        {(inlineReplies.length > 0 || hasMoreReplies) && showChildren ? (
-          <div className="mt-2 w-px flex-1 bg-slate-200 dark:bg-white/10" />
-        ) : null}
-      </div>
-
-      <div className="min-w-0 flex-1 pt-0.5">
-        <div className="rounded-2xl bg-slate-100/80 px-3 py-2.5 dark:bg-white/[0.06]">
-          <div className="flex items-start justify-between gap-2.5">
-            <div className="min-w-0">
-              <div className="flex flex-wrap items-center gap-2">
-                <Link 
-                  href={buildPublicProfileHref(comment.authorHandle)}
-                  className="text-[0.9rem] font-semibold text-slate-950 hover:underline dark:text-white"
-                >
-                  {comment.authorName}
-                </Link>
-                {comment.authorRoleLabel ? (
-                  <span className="rounded-full bg-white px-1.5 py-0.5 text-[0.66rem] font-medium text-slate-600 ring-1 ring-slate-200/70 dark:bg-white/[0.08] dark:text-slate-300 dark:ring-white/10">
-                    {comment.authorRoleLabel}
-                  </span>
-                ) : null}
-              </div>
-            </div>
-            <div className="flex shrink-0 items-center gap-1.5 pt-0.5 text-[0.74rem] text-slate-500 dark:text-slate-400">
-              <time>{formatTimestamp(comment.createdAt)}</time>
-              {comment.isEdited ? <span>Edited</span> : null}
-            </div>
-          </div>
-
-          {editing ? (
-            <EditForm
-              initial={comment.body}
-              onCancel={() => setEditing(false)}
-              onSaved={() => setEditing(false)}
-              commentId={comment.id}
-              postId={postId}
-              sort={sort}
-            />
-          ) : (
-            <p className="mt-1 whitespace-pre-wrap text-[0.92rem] leading-[1.55] text-slate-800 dark:text-slate-100">
-              {comment.body || (comment.isDeleted ? "[deleted]" : "")}
-            </p>
-          )}
+      {/* Main comment row */}
+      <div className="flex gap-3">
+        <div className="flex w-8 shrink-0 flex-col items-center pt-0.5">
+          <Link href={buildPublicProfileHref(comment.authorHandle)}>
+            <CommentAvatar comment={comment} />
+          </Link>
+          {/* Spine below avatar when replies or composer are visible */}
+          {hasVisibleChildren || showReplyComposer ? (
+            <div className="mt-1 w-px flex-1 bg-slate-200 dark:bg-white/10" />
+          ) : null}
         </div>
 
-        {!comment.isDeleted ? (
-          <div className="mt-1.5 flex flex-wrap items-center gap-3 px-2 text-[0.78rem] font-semibold text-slate-600 dark:text-slate-300">
-            <button
-              type="button"
-              onClick={() =>
-                toggleLike({ commentId: comment.id, postId, sort }).catch(
-                  () => {},
-                )
-              }
-              className={
-                "flex items-center gap-1 transition " +
-                (comment.viewerHasLiked
-                  ? "text-sky-600 dark:text-sky-400"
-                  : "hover:text-slate-900 dark:hover:text-white")
-              }
-              aria-pressed={comment.viewerHasLiked}
-              title="Like"
-            >
-              <ThumbsUp className="size-3.5" />
-              {comment.likeCount ? (
-                <span className="text-[0.74rem] font-medium text-slate-400 dark:text-slate-500">
-                  {comment.likeCount}
-                </span>
-              ) : null}
-            </button>
+        <div className="min-w-0 flex-1">
+          <div className="py-0.5">
+            <div className="flex items-start justify-between gap-2.5">
+              <div className="min-w-0">
+                <div className="flex flex-wrap items-center gap-2">
+                  <Link
+                    href={buildPublicProfileHref(comment.authorHandle)}
+                    className="text-[0.9rem] font-semibold text-slate-950 hover:underline dark:text-white"
+                  >
+                    {comment.authorName}
+                  </Link>
+                  {comment.authorRoleLabel ? (
+                    <span className="rounded-full bg-white px-1.5 py-0.5 text-[0.66rem] font-medium text-slate-600 ring-1 ring-slate-200/70 dark:bg-white/[0.08] dark:text-slate-300 dark:ring-white/10">
+                      {comment.authorRoleLabel}
+                    </span>
+                  ) : null}
+                </div>
+              </div>
+              <div className="flex shrink-0 items-center gap-1.5 pt-0.5 text-[0.74rem] text-slate-500 dark:text-slate-400">
+                <time>{formatTimestamp(comment.createdAt)}</time>
+                {comment.isEdited ? <span>Edited</span> : null}
+              </div>
+            </div>
 
-            {currentUserId ? (
+            {editing ? (
+              <EditForm
+                initial={comment.body}
+                onCancel={() => setEditing(false)}
+                onSaved={() => setEditing(false)}
+                commentId={comment.id}
+                postId={postId}
+                sort={sort}
+              />
+            ) : (
+              <p className="mt-1 whitespace-pre-wrap text-[0.92rem] leading-[1.55] text-slate-800 dark:text-slate-100">
+                {comment.body || (comment.isDeleted ? "[deleted]" : "")}
+              </p>
+            )}
+          </div>
+
+          {!comment.isDeleted ? (
+            <div className="mt-1.5 flex flex-wrap items-center gap-3 text-[0.78rem] font-semibold text-slate-600 dark:text-slate-300">
               <button
                 type="button"
-                onClick={() => {
-                  onReplyTargetChange(null);
-                  setReplyOpen((v) => !v);
-                }}
-                className="flex items-center gap-1 transition hover:text-slate-900 dark:hover:text-white"
-                title="Reply"
+                onClick={() =>
+                  toggleLike({ commentId: comment.id, postId, sort }).catch(() => {})
+                }
+                className={
+                  "flex items-center gap-1.5 transition " +
+                  (comment.viewerHasLiked
+                    ? "text-sky-600 dark:text-sky-400"
+                    : "hover:text-slate-900 dark:hover:text-white")
+                }
+                aria-pressed={comment.viewerHasLiked}
+                title="Like"
               >
-                <Reply className="size-3.5" />
+                <ThumbsUp className={cn("size-3.5", comment.viewerHasLiked && "fill-current")} />
+                {comment.likeCount ? (
+                  <span className="text-[0.74rem] font-medium opacity-80">{comment.likeCount}</span>
+                ) : null}
               </button>
-            ) : null}
 
-            {isAuthor ? (
-              <div className="relative" ref={menuRef}>
+              {currentUserId ? (
                 <button
                   type="button"
-                  onClick={() => setMenuOpen((v) => !v)}
+                  onClick={() => {
+                    onReplyTargetChange(null);
+                    setReplyOpen((v) => !v);
+                  }}
                   className="flex items-center gap-1 transition hover:text-slate-900 dark:hover:text-white"
-                  title="More"
+                  title="Reply"
                 >
-                  <MoreHorizontal className="size-3.5" />
+                  <Reply className="size-3.5" />
                 </button>
-                {menuOpen && (
-                  <div className="absolute left-0 bottom-full z-10 mb-1 min-w-[100px] overflow-hidden rounded-lg border border-slate-200 bg-white shadow-lg dark:border-white/10 dark:bg-slate-900">
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setEditing(true);
-                        setMenuOpen(false);
-                      }}
-                      className="flex w-full items-center gap-2 px-3 py-2 text-left text-xs hover:bg-slate-50 dark:hover:bg-white/5"
-                    >
-                      <Edit2 className="size-3" />
-                      Edit
-                    </button>
-                    <button
-                      type="button"
-                      onClick={async () => {
-                        setMenuOpen(false);
-                        try {
-                          const result = await deleteComment({
-                            commentId: comment.id,
-                            postId,
-                            sort,
-                          }).unwrap();
-                          if (shouldDecrementCommentCount(result)) {
-                            onCommentDeleted?.();
-                          }
-                        } catch {
-                          // error handled by mutation
-                        }
-                      }}
-                      className="flex w-full items-center gap-2 px-3 py-2 text-left text-xs text-rose-500 hover:bg-slate-50 dark:hover:bg-white/5"
-                    >
-                      <Trash2 className="size-3" />
-                      Delete
-                    </button>
-                  </div>
-                )}
-              </div>
-            ) : null}
-          </div>
-        ) : null}
+              ) : null}
 
-        {showReplyComposer ? (
-          <div className="mt-2.5">
-            <ReplyComposer
-              postId={postId}
-              parentId={comment.id}
-              sort={sort}
-              currentUserName={currentUserName}
-              currentUserAvatarUrl={currentUserAvatarUrl}
-              onCommentCreated={onCommentCreated}
-              onDone={() => {
-                setReplyOpen(false);
-                setChildrenOpen(true);
-                onReplyTargetChange(null);
-              }}
-            />
-          </div>
-        ) : null}
+              {isAuthor ? (
+                <div className="relative" ref={menuRef}>
+                  <button
+                    type="button"
+                    onClick={() => setMenuOpen((v) => !v)}
+                    className="flex items-center gap-1 transition hover:text-slate-900 dark:hover:text-white"
+                    title="More"
+                  >
+                    <MoreHorizontal className="size-3.5" />
+                  </button>
+                  {menuOpen && (
+                    <div className="absolute left-0 bottom-full z-10 mb-1 min-w-[100px] overflow-hidden rounded-lg border border-slate-200 bg-white shadow-lg dark:border-white/10 dark:bg-slate-900">
+                      <button
+                        type="button"
+                        onClick={() => { setEditing(true); setMenuOpen(false); }}
+                        className="flex w-full items-center gap-2 px-3 py-2 text-left text-xs hover:bg-slate-50 dark:hover:bg-white/5"
+                      >
+                        <Edit2 className="size-3" /> Edit
+                      </button>
+                      <button
+                        type="button"
+                        onClick={async () => {
+                          setMenuOpen(false);
+                          try {
+                            const result = await deleteComment({ commentId: comment.id, postId, sort }).unwrap();
+                            if (shouldDecrementCommentCount(result)) onCommentDeleted?.();
+                          } catch { /* handled */ }
+                        }}
+                        className="flex w-full items-center gap-2 px-3 py-2 text-left text-xs text-rose-500 hover:bg-slate-50 dark:hover:bg-white/5"
+                      >
+                        <Trash2 className="size-3" /> Delete
+                      </button>
+                    </div>
+                  )}
+                </div>
+              ) : null}
+            </div>
+          ) : null}
 
-        {/* Inline reply previews (for top-level nodes only). */}
-        {inlineReplies.length > 0 ? (
-          <div className="mt-3 ml-3 flex flex-col gap-3 border-l border-slate-200/70 pl-4 dark:border-white/10">
-            {inlineReplies.map((reply) => (
-              <CommentNode
-                key={reply.id}
-                comment={reply}
+          {showReplyComposer ? (
+            <div className="mt-2.5">
+              <ReplyComposer
                 postId={postId}
-                currentUserId={currentUserId}
+                parentId={comment.id}
+                sort={sort}
                 currentUserName={currentUserName}
                 currentUserAvatarUrl={currentUserAvatarUrl}
-                depth={depth + 1}
-                sort={sort}
-                activeReplyTargetId={activeReplyTargetId}
-                onReplyTargetChange={onReplyTargetChange}
-                onReplyTargetConsumed={onReplyTargetConsumed}
                 onCommentCreated={onCommentCreated}
-                onCommentDeleted={onCommentDeleted}
+                onDone={() => {
+                  setReplyOpen(false);
+                  setChildrenOpen(true);
+                  onReplyTargetChange(null);
+                }}
               />
-            ))}
-          </div>
-        ) : null}
+            </div>
+          ) : null}
+        </div>
+      </div>
 
-        {/* Expand-more-replies affordance */}
+      {/* Replies — rendered at article level so connectors align under parent avatar */}
+      {inlineReplies.length > 0 ? (
+        <>
+          {inlineReplies.map((reply, i) => {
+            const isLast = i === inlineReplies.length - 1 && !hasMoreReplies;
+            return (
+              <div key={reply.id} className="flex gap-3">
+                {/* Connector column: w-8 matches parent avatar width */}
+                <div className="relative w-8 shrink-0 self-stretch">
+                  {/* L-curve: vertical drop from spine + horizontal to reply */}
+                  <div
+                    className="absolute left-[15px] top-0 h-5 w-[17px] border-l border-b border-slate-200 dark:border-white/10 rounded-bl-lg"
+                    aria-hidden="true"
+                  />
+                  {/* Spine continuation below the curve (for non-last items) */}
+                  {!isLast && (
+                    <div className="absolute left-[15px] top-5 bottom-0 w-px bg-slate-200 dark:bg-white/10" />
+                  )}
+                </div>
+                <div className="min-w-0 flex-1 pt-1">
+                  <CommentNode
+                    comment={reply}
+                    postId={postId}
+                    currentUserId={currentUserId}
+                    currentUserName={currentUserName}
+                    currentUserAvatarUrl={currentUserAvatarUrl}
+                    depth={depth + 1}
+                    sort={sort}
+                    activeReplyTargetId={activeReplyTargetId}
+                    onReplyTargetChange={onReplyTargetChange}
+                    onReplyTargetConsumed={onReplyTargetConsumed}
+                    onCommentCreated={onCommentCreated}
+                    onCommentDeleted={onCommentDeleted}
+                  />
+                </div>
+              </div>
+            );
+          })}
+        </>
+      ) : null}
+
+      {/* Expand-more-replies affordance */}
       {hasMoreReplies || (directReplyCount > 0 && inlineReplies.length === 0) ? (
-          atDisplayCap ? (
-            <ContinueThreadLink commentId={comment.id} />
-          ) : (
-            <ExpandRepliesBlock
-              parentId={comment.id}
-              postId={postId}
-              currentUserId={currentUserId}
-              currentUserName={currentUserName}
-              currentUserAvatarUrl={currentUserAvatarUrl}
-              depth={depth + 1}
-              sort={sort}
-              alreadyShown={inlineReplies.map((r) => r.id)}
-              totalReplyCount={directReplyCount}
-              open={showChildren}
-              onOpen={() => setChildrenOpen(true)}
-              activeReplyTargetId={activeReplyTargetId}
-              onReplyTargetChange={onReplyTargetChange}
+        atDisplayCap ? (
+          <ContinueThreadLink commentId={comment.id} />
+        ) : (
+          <ExpandRepliesBlock
+            parentId={comment.id}
+            postId={postId}
+            currentUserId={currentUserId}
+            currentUserName={currentUserName}
+            currentUserAvatarUrl={currentUserAvatarUrl}
+            depth={depth + 1}
+            sort={sort}
+            alreadyShown={inlineReplies.map((r) => r.id)}
+            totalReplyCount={directReplyCount}
+            open={showChildren}
+            onOpen={() => setChildrenOpen(true)}
+            activeReplyTargetId={activeReplyTargetId}
+            onReplyTargetChange={onReplyTargetChange}
               onReplyTargetConsumed={onReplyTargetConsumed}
               onCommentCreated={onCommentCreated}
               onCommentDeleted={onCommentDeleted}
             />
           )
         ) : null}
-      </div>
     </article>
   );
 }
@@ -643,7 +687,7 @@ function ReplyComposer({
 
   return (
     <form
-      className="rounded-xl border border-slate-200/80 bg-slate-50/70 p-2.5 dark:border-white/10 dark:bg-white/[0.03]"
+      className="rounded-xl border border-slate-200/60 p-2.5 dark:border-white/10"
       onSubmit={async (e) => {
         e.preventDefault();
         const trimmed = body.trim();
@@ -848,39 +892,52 @@ function ExpandRepliesBlock({
   }
 
   return (
-    <div className="mt-3 ml-3 flex flex-col gap-3 border-l border-slate-200/70 pl-4 dark:border-white/10">
+    <div className="relative mt-2 ml-4 border-l border-slate-200 dark:border-white/10">
       {extras.map((reply) => (
-        <CommentNode
-          key={reply.id}
-          comment={reply}
-          postId={postId}
-          currentUserId={currentUserId}
-          currentUserName={currentUserName}
-          currentUserAvatarUrl={currentUserAvatarUrl}
-          depth={depth}
-          sort={sort}
-          activeReplyTargetId={activeReplyTargetId}
-          onReplyTargetChange={onReplyTargetChange}
-          onReplyTargetConsumed={onReplyTargetConsumed}
-          onCommentCreated={onCommentCreated}
-          onCommentDeleted={onCommentDeleted}
-        />
+        <div key={reply.id} className="relative">
+          <div
+            className="absolute left-0 top-4 h-4 w-5 border-b border-slate-200 dark:border-white/10 rounded-bl-lg"
+            aria-hidden="true"
+          />
+          <div className="pl-5">
+            <CommentNode
+              comment={reply}
+              postId={postId}
+              currentUserId={currentUserId}
+              currentUserName={currentUserName}
+              currentUserAvatarUrl={currentUserAvatarUrl}
+              depth={depth}
+              sort={sort}
+              activeReplyTargetId={activeReplyTargetId}
+              onReplyTargetChange={onReplyTargetChange}
+              onReplyTargetConsumed={onReplyTargetConsumed}
+              onCommentCreated={onCommentCreated}
+              onCommentDeleted={onCommentDeleted}
+            />
+          </div>
+        </div>
       ))}
       {isFetching ? (
-        <div className="text-xs text-slate-400">Loading replies…</div>
+        <div className="pl-5 py-2 text-xs text-slate-400">Loading replies…</div>
       ) : hiddenCount > 0 ? (
-        <button
-          type="button"
-          onClick={() => {
-            const next = data?.nextCursor ?? undefined;
-            setCursor(next);
-            if (next) trigger({ parentId, cursor: next });
-          }}
-          disabled={!data?.hasMore}
-          className="self-start text-[0.78rem] font-semibold text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white disabled:opacity-40"
-        >
-          Show {hiddenCount} more
-        </button>
+        <div className="relative">
+          <div
+            className="absolute left-0 top-3 h-3 w-5 border-b border-slate-200 dark:border-white/10 rounded-bl-lg"
+            aria-hidden="true"
+          />
+          <button
+            type="button"
+            onClick={() => {
+              const next = data?.nextCursor ?? undefined;
+              setCursor(next);
+              if (next) trigger({ parentId, cursor: next });
+            }}
+            disabled={!data?.hasMore}
+            className="pl-5 py-2 self-start text-[0.78rem] font-semibold text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white disabled:opacity-40"
+          >
+            Show {hiddenCount} more
+          </button>
+        </div>
       ) : null}
       {/* `cursor` is reserved for future "load next page" if we change the trigger pattern */}
       {cursor ? null : null}
@@ -990,7 +1047,7 @@ function CommentAvatar({ comment }: { comment: DiscoverCommentDto }) {
 
   return (
     <Avatar
-      size="lg"
+      size="default"
       className="border border-slate-200 dark:border-white/10"
     >
       {comment.authorAvatarUrl ? (
