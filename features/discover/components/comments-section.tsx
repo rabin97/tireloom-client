@@ -20,6 +20,7 @@ import {
   type FormEvent,
 } from "react";
 import { buildPublicProfileHref } from "@/features/profile/profile-routing";
+import { cn } from "@/lib/utils";
 
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
@@ -40,6 +41,21 @@ import type {
 
 /** Above this visual depth we render "Continue this thread" instead of nesting further. */
 const DISPLAY_DEPTH_CAP = 5;
+
+const toneStyles = {
+  cyan: {
+    accent: "from-cyan-300 via-sky-500 to-teal-300",
+    badge: "border-cyan-300/18 bg-cyan-300/10 text-cyan-700 dark:border-cyan-300/16 dark:bg-cyan-300/12 dark:text-cyan-50",
+  },
+  amber: {
+    accent: "from-amber-300 via-orange-400 to-yellow-300",
+    badge: "border-amber-300/18 bg-amber-300/10 text-amber-700 dark:border-amber-300/16 dark:bg-amber-300/12 dark:text-amber-50",
+  },
+  violet: {
+    accent: "from-violet-300 via-fuchsia-400 to-sky-300",
+    badge: "border-violet-300/18 bg-violet-300/10 text-violet-700 dark:border-violet-300/16 dark:bg-violet-300/12 dark:text-violet-50",
+  },
+} as const;
 
 type Props = {
   postId: string;
@@ -270,10 +286,13 @@ function CommentUserAvatar({
   return (
     <Avatar
       size="lg"
-      className="border border-slate-200 bg-slate-100 after:border-slate-200 dark:border-white/10 dark:bg-white/[0.06] dark:after:border-white/10"
+      className="border border-slate-200 dark:border-white/10"
     >
       {avatarUrl ? <AvatarImage src={avatarUrl} alt={name} /> : null}
-      <AvatarFallback className="bg-slate-100 text-[0.76rem] font-semibold text-slate-700 dark:bg-white/[0.06] dark:text-white">
+      <AvatarFallback className={cn(
+        "bg-gradient-to-br font-semibold text-slate-950 text-[0.76rem]",
+        toneStyles.cyan.accent
+      )}>
         {getNameInitials(name) || "?"}
       </AvatarFallback>
     </Avatar>
@@ -962,22 +981,26 @@ function ExpandedBranch({
 // ────────────────────────────────────────────────────────────────────
 
 function CommentAvatar({ comment }: { comment: DiscoverCommentDto }) {
-  const initials = comment.authorName
-    .split(" ")
-    .map((p) => p[0])
-    .slice(0, 2)
-    .join("")
-    .toUpperCase();
+  const role = (comment.authorRoleLabel || "").toLowerCase();
+  const accent = role.includes("brand")
+    ? toneStyles.amber.accent
+    : role.includes("agency")
+      ? toneStyles.violet.accent
+      : toneStyles.cyan.accent;
+
   return (
     <Avatar
       size="lg"
-      className="after:border-slate-200 dark:after:border-white/10"
+      className="border border-slate-200 dark:border-white/10"
     >
       {comment.authorAvatarUrl ? (
         <AvatarImage src={comment.authorAvatarUrl} alt={comment.authorName} />
       ) : null}
-      <AvatarFallback className="bg-slate-100 font-semibold text-slate-700 dark:bg-white/[0.06] dark:text-white">
-        {initials || "?"}
+      <AvatarFallback className={cn(
+        "bg-gradient-to-br font-semibold text-slate-950 text-[0.76rem]",
+        accent
+      )}>
+        {getNameInitials(comment.authorName) || "?"}
       </AvatarFallback>
     </Avatar>
   );

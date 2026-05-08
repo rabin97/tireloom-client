@@ -48,13 +48,9 @@ import {
 } from "react";
 import { toast } from "sonner";
 
-import {
-    FacebookIcon,
-    TwitterIcon,
-    WhatsAppIcon,
-} from "@/components/icons/social-icons";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
+import { SharePostDialog } from "./share-post-dialog";
 import {
     Carousel,
     CarouselContent,
@@ -183,9 +179,7 @@ function formatCount(value: number) {
     }
 
     return `${value}`;
-}
-
-function getInitials(name: string) {
+}function getInitials(name: string) {
     return name
         .split(" ")
         .filter(Boolean)
@@ -216,6 +210,7 @@ function ActorAvatar({
         </Avatar>
     );
 }
+
 
 function currentActorName(user: DiscoverViewer) {
     if (user.systemRole === "BRAND") {
@@ -602,15 +597,21 @@ function ProfileRail({
                 />
                 <div className="px-4 pb-4">
                     <div className="-mt-8 flex items-end justify-between gap-3">
-                        <ActorAvatar
-                            name={name}
-                            avatarUrl={user.avatarUrl ?? undefined}
-                            className="size-16 border-[3px] border-white bg-white shadow-md dark:border-[#0f1a2e]"
-                            fallbackClassName={cn(
-                                "bg-gradient-to-br text-lg font-semibold text-slate-950",
-                                tone.accent,
-                            )}
-                        />
+                        <Link
+                            href={buildPublicProfileHref(user.username)}
+                            className="shrink-0 transition-transform hover:scale-[1.03] focus:outline-none focus-visible:ring-2 "
+                            aria-label={`View ${name}'s profile`}
+                        >
+                            <ActorAvatar
+                                name={name}
+                                avatarUrl={user.avatarUrl ?? undefined}
+                                className="size-16 border-[3px] border-white bg-white shadow-md dark:border-[#0f1a2e]"
+                                fallbackClassName={cn(
+                                    "bg-gradient-to-br text-lg font-semibold text-slate-950",
+                                    tone.accent,
+                                )}
+                            />
+                        </Link>
                         <span
                             className={cn(
                                 "rounded-full border px-2.5 py-0.5 text-[0.65rem] font-semibold uppercase tracking-[0.12em]",
@@ -622,14 +623,17 @@ function ProfileRail({
                     </div>
 
                     <div className="mt-3 space-y-1">
-                        <div>
-                            <h2 className="text-base font-semibold text-slate-950 dark:text-white">
+                        <Link
+                            href={buildPublicProfileHref(user.username)}
+                            className="group/name block rounded-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-500"
+                        >
+                            <h2 className="text-base font-semibold text-slate-950 transition  group-hover/name:underline dark:text-white dark:group-hover/name:text-sky-400">
                                 {name}
                             </h2>
                             <p className="text-xs text-slate-500 dark:text-slate-400">
                                 @{user.username}
                             </p>
-                        </div>
+                        </Link>
                         <p className="line-clamp-2 text-xs leading-5 text-slate-600 dark:text-slate-300">
                             {bio}
                         </p>
@@ -2926,85 +2930,17 @@ function DiscoverPostCard({
                 />
             </div>
 
-            <Dialog open={isShareOpen} onOpenChange={setIsShareOpen}>
-                <DialogContent className="max-w-sm gap-0 p-0 dark:border-white/10 dark:bg-slate-950 rounded-2xl">
-                    <DialogHeader className="border-b border-slate-200/70 p-5 dark:border-white/10">
-                        <DialogTitle className="text-lg font-semibold flex items-center gap-2">
-                            <Share2 className="size-5 text-slate-500" />
-                            Share Post
-                        </DialogTitle>
-                    </DialogHeader>
-                    <div className="p-5 space-y-6">
-                        <div className="flex justify-center gap-6">
-                            <a
-                                href={`https://api.whatsapp.com/send?text=${encodeURIComponent("Check out this post on Tierloom: " + shareUrl)}`}
-                                target="_blank"
-                                rel="noreferrer"
-                                className="group flex flex-col items-center gap-2"
-                            >
-                                <div className="flex size-12 items-center justify-center rounded-full bg-[#25D366]/10 text-[#25D366] transition-transform group-hover:scale-110">
-                                    <WhatsAppIcon className="size-6" />
-                                </div>
-                                <span className="text-[0.65rem] font-semibold text-slate-500 uppercase tracking-wider dark:text-slate-400">
-                                    WhatsApp
-                                </span>
-                            </a>
-                            <a
-                                href={`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(shareUrl)}`}
-                                target="_blank"
-                                rel="noreferrer"
-                                className="group flex flex-col items-center gap-2"
-                            >
-                                <div className="flex size-12 items-center justify-center rounded-full bg-[#1877F2]/10 text-[#1877F2] transition-transform group-hover:scale-110">
-                                    <FacebookIcon className="size-6" />
-                                </div>
-                                <span className="text-[0.65rem] font-semibold text-slate-500 uppercase tracking-wider dark:text-slate-400">
-                                    Facebook
-                                </span>
-                            </a>
-                            <a
-                                href={`https://twitter.com/intent/tweet?url=${encodeURIComponent(shareUrl)}&text=${encodeURIComponent("Check out this post on Tierloom!")}`}
-                                target="_blank"
-                                rel="noreferrer"
-                                className="group flex flex-col items-center gap-2"
-                            >
-                                <div className="flex size-12 items-center justify-center rounded-full bg-slate-900/10 text-slate-900 dark:bg-white/10 dark:text-white transition-transform group-hover:scale-110">
-                                    <TwitterIcon className="size-6" />
-                                </div>
-                                <span className="text-[0.65rem] font-semibold text-slate-500 uppercase tracking-wider dark:text-slate-400">
-                                    X / Twitter
-                                </span>
-                            </a>
-                        </div>
-
-                        <div className="space-y-2.5">
-                            <p className="text-xs font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500">
-                                Or copy link
-                            </p>
-                            <div className="flex items-center gap-2 rounded-xl border border-slate-200/70 bg-slate-50/50 p-1.5 dark:border-white/10 dark:bg-white/[0.02]">
-                                <span className="flex-1 overflow-hidden text-ellipsis whitespace-nowrap pl-2.5 text-xs text-slate-500 dark:text-slate-400">
-                                    {shareUrl}
-                                </span>
-                                <Button
-                                    size="sm"
-                                    onClick={() => void handleCopyLink()}
-                                    className="h-8 shrink-0 rounded-lg px-3 text-xs"
-                                    variant={
-                                        shareCopied ? "outline" : "default"
-                                    }
-                                >
-                                    {shareCopied ? (
-                                        <BadgeCheck className="size-3.5 mr-1.5 text-emerald-500" />
-                                    ) : (
-                                        <Copy className="size-3.5 mr-1.5" />
-                                    )}
-                                    {shareCopied ? "Copied" : "Copy"}
-                                </Button>
-                            </div>
-                        </div>
-                    </div>
-                </DialogContent>
-            </Dialog>
+            <SharePostDialog
+                open={isShareOpen}
+                onOpenChange={setIsShareOpen}
+                post={post}
+                shareUrl={shareUrl}
+                onShare={handleCopyLink}
+                shareCopied={shareCopied}
+                actorName={actorName}
+                title={title}
+                body={body}
+            />
 
             {canManage ? (
                 <Dialog

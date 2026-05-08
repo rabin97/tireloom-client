@@ -18,6 +18,7 @@ import {
   ShieldCheck,
   Sun,
   User,
+  ChevronDown,
 } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
@@ -39,7 +40,7 @@ import {
 } from "@/components/ui/sheet";
 import type { SystemRole } from "@/features/auth/types";
 import { cn } from "@/lib/utils";
-import { useSignOutMutation } from "@/redux/features/auth/authApi";
+import { useSignOutMutation, useGetCurrentUserQuery } from "@/redux/features/auth/authApi";
 import { DeleteSessionCookie } from "@/lib/session";
 
 type AppNavProps = {
@@ -51,6 +52,7 @@ type AppNavProps = {
   accessToken?: string;
   avatarUrl?: string | null;
   fullName?: string;
+  headline?: string;
 };
 
 export function AppNav({
@@ -62,6 +64,7 @@ export function AppNav({
   accessToken,
   avatarUrl,
   fullName,
+  headline,
 }: AppNavProps) {
   const pathname = usePathname();
   const router = useRouter();
@@ -172,6 +175,19 @@ function currentActorTone(role?: SystemRole): keyof typeof toneStyles {
   const { theme, setTheme } = useTheme();
   const [profileMenuOpen, setProfileMenuOpen] = React.useState(false);
   const profileMenuRef = React.useRef<HTMLDivElement>(null);
+
+  // Fetch fresh user data to ensure the latest headline/profile data is shown
+  const { data: freshUser } = useGetCurrentUserQuery(undefined, {
+    skip: !accessToken,
+  });
+
+  const effectiveHeadline = freshUser 
+    ? (freshUser.headline || 
+       freshUser.creatorProfile?.headline || 
+       freshUser.creatorProfile?.tagline || 
+       freshUser.brandProfile?.tagline || 
+       freshUser.agencyProfile?.tagline)
+    : headline;
 
   React.useEffect(() => {
     function handleClickOutside(event: MouseEvent) {
@@ -357,7 +373,7 @@ function currentActorTone(role?: SystemRole): keyof typeof toneStyles {
             <button
               type="button"
               onClick={() => setProfileMenuOpen(!profileMenuOpen)}
-              className="flex items-center gap-2 rounded-full p-0.5 transition hover:bg-slate-100 dark:hover:bg-white/[0.08]"
+              className="group flex flex-col items-center gap-0 rounded-sm px-2 py-0.5 transition "
               aria-label="User menu"
               aria-expanded={profileMenuOpen}
             >
@@ -367,13 +383,22 @@ function currentActorTone(role?: SystemRole): keyof typeof toneStyles {
                 ) : null}
                 <AvatarFallback 
                   className={cn(
-                    "bg-gradient-to-br font-semibold text-slate-950",
+                    "bg-gradient-to-br text-[0.6rem] font-bold text-slate-950",
                     userTone.accent
                   )}
                 >
                   {getInitials(fullName || identity || "User")}
                 </AvatarFallback>
               </Avatar>
+              <div className="hidden items-center gap-0.5 lg:flex">
+                <span className="text-[0.68rem] font-bold text-slate-500 dark:text-slate-400 transition-colors">
+                  Me
+                </span>
+                <ChevronDown className={cn(
+                  "size-3 text-slate-400 transition-transform duration-200 group-hover:text-slate-600 dark:group-hover:text-slate-200",
+                  profileMenuOpen && "rotate-180"
+                )} />
+              </div>
             </button>
 
             {profileMenuOpen && (
@@ -400,9 +425,15 @@ function currentActorTone(role?: SystemRole): keyof typeof toneStyles {
                       <p className="text-sm font-semibold text-slate-950 dark:text-white truncate">
                         {fullName || identity}
                       </p>
-                      <p className="text-[0.72rem] text-slate-500 dark:text-slate-400 truncate">
-                        {identity}
-                      </p>
+                      {effectiveHeadline ? (
+                        <p className="mt-0.5 line-clamp-2 text-[0.72rem] leading-relaxed text-slate-500 dark:text-slate-400 break-words">
+                          {effectiveHeadline}
+                        </p>
+                      ) : (
+                        <p className="text-[0.72rem] text-slate-500 dark:text-slate-400 truncate">
+                          {identity}
+                        </p>
+                      )}
                     </div>
                   </div>
                   
@@ -411,50 +442,33 @@ function currentActorTone(role?: SystemRole): keyof typeof toneStyles {
                     className="mt-4 flex h-8 w-full items-center justify-center rounded-md border border-slate-200 bg-white text-[0.8rem] font-medium text-slate-900 transition hover:bg-slate-50 dark:border-white/10 dark:bg-white/5 dark:text-white dark:hover:bg-white/10"
                     onClick={() => setProfileMenuOpen(false)}
                   >
-                    View Public Profile
+                    View profile
                   </Link>
                 </div>
 
-                {/* Preferences Section */}
-                <div className="py-1">
-                  <div className="flex items-center justify-between px-4 py-2">
-                    <div className="flex items-center gap-2.5">
-                      <div className="flex size-6 items-center justify-center rounded bg-slate-100 dark:bg-white/10">
-                        {theme === "dark" ? <Moon className="size-3" /> : <Sun className="size-3" />}
-                      </div>
-                      <span className="text-[0.8rem] font-medium text-slate-700 dark:text-slate-300">Theme</span>
-                    </div>
-                    <div className="flex rounded-md border border-slate-200 p-0.5 dark:border-white/10">
-                      <button
-                        type="button"
-                        onClick={() => setTheme("light")}
-                        className={cn(
-                          "px-2 py-1 text-[0.65rem] font-bold uppercase transition",
-                          theme === "light" ? "bg-slate-100 text-slate-950 dark:bg-white/10 dark:text-white" : "text-slate-500"
-                        )}
-                      >
-                        Light
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => setTheme("dark")}
-                        className={cn(
-                          "px-2 py-1 text-[0.65rem] font-bold uppercase transition",
-                          theme === "dark" ? "bg-slate-100 text-slate-950 dark:bg-white/10 dark:text-white" : "text-slate-500"
-                        )}
-                      >
-                        Dark
-                      </button>
-                    </div>
-                  </div>
-                </div>
-
-                {/* Role Status (Subtle) */}
-                <div className="px-4 py-2 border-t border-slate-100 dark:border-white/[0.06]">
-                  <div className="flex items-center justify-between">
-                    <span className="text-[0.7rem] font-medium text-slate-400">Account type</span>
-                    <span className="text-[0.7rem] font-bold text-slate-600 dark:text-slate-300 capitalize">{roleLabel}</span>
-                  </div>
+                {/* Links Section */}
+                <div className="py-1 border-t border-slate-100 dark:border-white/[0.06]">
+                  <Link 
+                    href="/profile"
+                    className="flex items-center gap-3 px-4 py-2 text-[0.8rem] font-medium text-slate-700 hover:bg-slate-50 dark:text-slate-300 dark:hover:bg-white/5"
+                    onClick={() => setProfileMenuOpen(false)}
+                  >
+                    Settings
+                  </Link>
+                  <Link 
+                    href="/help"
+                    className="flex items-center gap-3 px-4 py-2 text-[0.8rem] font-medium text-slate-700 hover:bg-slate-50 dark:text-slate-300 dark:hover:bg-white/5"
+                    onClick={() => setProfileMenuOpen(false)}
+                  >
+                    Help
+                  </Link>
+                  <Link 
+                    href="/privacy-policy"
+                    className="flex items-center gap-3 px-4 py-2 text-[0.8rem] font-medium text-slate-700 hover:bg-slate-50 dark:text-slate-300 dark:hover:bg-white/5"
+                    onClick={() => setProfileMenuOpen(false)}
+                  >
+                    Privacy
+                  </Link>
                 </div>
 
                 {/* Account Actions */}
@@ -466,9 +480,8 @@ function currentActorTone(role?: SystemRole): keyof typeof toneStyles {
                       handleSignOut();
                     }}
                     disabled={isSigningOut}
-                    className="flex w-full items-center gap-3 rounded-md px-3 py-2 text-[0.8rem] font-medium text-rose-500 transition hover:bg-rose-50 dark:text-rose-400 dark:hover:bg-rose-500/10"
+                    className="flex w-full items-center gap-3 rounded-md px-3 py-2 text-[0.8rem] font-medium text-slate-600 transition hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-white/10"
                   >
-                    <LogOut className="size-3.5" />
                     <span>{isSigningOut ? "Signing out..." : "Sign out"}</span>
                   </button>
                 </div>

@@ -27,6 +27,7 @@ export default async function AuthenticatedLayout({ children }: { children: Reac
         accessToken={session.accessToken}
         avatarUrl={session.user.avatarUrl}
         fullName={`${session.user.firstName} ${session.user.lastName}`}
+        headline={session.user.headline ?? undefined}
       />
       {children}
     </>

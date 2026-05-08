@@ -40,6 +40,7 @@ export type AuthUser = {
   profileViewCount?: number | string | null;
   totalProfileViews?: number | string | null;
   profileViewState?: ProfileViewState | null;
+  headline?: string | null;
 };
 
 export type ProfileViewState = {
