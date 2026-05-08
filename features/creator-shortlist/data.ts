@@ -1,3 +1,5 @@
+// ─── Legacy UI types (used by existing components for dummy/fallback data) ────
+
 export type CreatorShortlistStatus =
   | "PRIORITY"
   | "NEGOTIATING"
@@ -29,6 +31,133 @@ export type CreatorShortlistItem = {
   lastContact: string;
 };
 
+// ─── API response types (from /shortlists endpoints) ──────────────────────────
+
+export type ShortlistFitLevel = "HIGH" | "STRONG" | "WATCH";
+export type ShortlistStatusType = "ACTIVE" | "ARCHIVED";
+
+export interface ApiShortlistCreator {
+  id: string;
+  country?: string | null;
+  niches: string[];
+  avgEngagementRate?: number | null;
+  totalFollowers?: number | null;
+  minRate?: number | null;
+  maxRate?: number | null;
+  responseRate?: number | null;
+  primaryPlatform?: string | null;
+  user: {
+    id: string;
+    firstName: string;
+    lastName: string;
+    username: string;
+    avatarUrl?: string | null;
+  };
+  socialProfiles: {
+    platform: string;
+    handle: string;
+    followersCount?: number | null;
+  }[];
+}
+
+export interface ApiShortlistEntry {
+  id: string;
+  shortlistId: string;
+  influencerId: string;
+  matchScore: number;
+  audienceMatch: number;
+  fitLevel: ShortlistFitLevel;
+  matchReason: string | null;
+  shortlistStatus: CreatorShortlistStatus;
+  notes: string | null;
+  lastContactAt: string | null;
+  signalBreakdown: unknown;
+  creatorProfile: ApiShortlistCreator;
+}
+
+export interface ApiCreatorShortlist {
+  id: string;
+  workspaceId: string;
+  campaignId: string;
+  campaign: { id: string; title: string; slug: string };
+  status: ShortlistStatusType;
+  generatedAt: string;
+  criteriaWeights: Record<string, number> | null;
+  shareToken?: string | null;
+  entries: ApiShortlistEntry[];
+}
+
+// ─── Normalise API → UI item ───────────────────────────────────────────────────
+
+export function fitLevelToUi(level: ShortlistFitLevel): CreatorShortlistFit {
+  if (level === "HIGH") return "High";
+  if (level === "STRONG") return "Strong";
+  return "Watch";
+}
+
+export function normaliseEntry(entry: ApiShortlistEntry): CreatorShortlistItem {
+  const { creatorProfile: cp } = entry;
+  const name = `${cp.user.firstName} ${cp.user.lastName}`.trim();
+  const username = cp.user.username;
+
+  const minRate = cp.minRate ?? 0;
+  const maxRate = cp.maxRate ?? 0;
+  const rateRange =
+    minRate > 0 && maxRate > 0
+      ? `$${formatCompact(minRate)} - $${formatCompact(maxRate)}`
+      : minRate > 0
+        ? `From $${formatCompact(minRate)}`
+        : "Rate on request";
+
+  const responseRate = cp.responseRate ?? 0;
+  const responseTime =
+    responseRate >= 90 ? "< 1h avg" : responseRate >= 70 ? "~2h avg" : "~4h avg";
+
+  const followers = Number(cp.totalFollowers ?? 0);
+  const engagement = cp.avgEngagementRate;
+  const engagementRate = engagement ? `${engagement.toFixed(1)}%` : "–";
+  const primaryPlatform =
+    cp.primaryPlatform ??
+    cp.socialProfiles?.[0]?.platform ??
+    "–";
+
+  const niche = cp.niches?.[0]
+    ? cp.niches[0].charAt(0) + cp.niches[0].slice(1).toLowerCase()
+    : "–";
+
+  return {
+    id: entry.id,
+    name,
+    username,
+    location: cp.country ?? "–",
+    headline: entry.matchReason ?? `${niche} creator`,
+    status: entry.shortlistStatus,
+    fit: fitLevelToUi(entry.fitLevel),
+    matchScore: entry.matchScore,
+    audienceMatch: entry.audienceMatch,
+    rateRange,
+    responseTime,
+    followers,
+    engagementRate,
+    primaryPlatform,
+    niche,
+    formats: [],
+    campaign: entry.shortlistId,
+    notes: entry.notes ?? "",
+    proof: "",
+    lastContact: entry.lastContactAt
+      ? new Date(entry.lastContactAt).toLocaleDateString("en-US", { month: "short", day: "numeric" })
+      : "–",
+  };
+}
+
+function formatCompact(n: number): string {
+  if (n >= 1000) return `${(n / 1000).toFixed(0)}k`;
+  return String(n);
+}
+
+// ─── Status filter config ──────────────────────────────────────────────────────
+
 export const creatorShortlistStatuses = [
   {
     value: "ALL",
@@ -58,6 +187,8 @@ export const creatorShortlistStatuses = [
 ] as const;
 
 export type CreatorShortlistFilter = (typeof creatorShortlistStatuses)[number]["value"];
+
+// ─── Dummy fallback data (kept for preview / empty states) ────────────────────
 
 export const dummyCreatorShortlist: CreatorShortlistItem[] = [
   {

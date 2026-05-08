@@ -20,6 +20,8 @@ import type {
   ResolveDisputePayload,
   Envelope,
   AuditLogRecord,
+  WorkspacePayoutsResponse,
+  WorkspacePayoutsParams,
 } from "./offerTypes";
 
 function unwrap<T>(res: Envelope<T> | T): T {
@@ -37,6 +39,7 @@ export const OfferApi = createApi({
     "OfferList",
     "Deliverable",
     "Wallet",
+    "WorkspacePayouts",
     "AdminDispute",
     "AuditLog",
   ],
@@ -239,6 +242,52 @@ export const OfferApi = createApi({
       providesTags: [{ type: "Wallet", id: "ME" }],
     }),
 
+    /**
+     * Cursor-paginated payout feed for the brand workspace.
+     *
+     * Infinite-scroll usage:
+     *   1. Fetch without a cursor to get page 1.
+     *   2. When the user scrolls to the bottom, refetch with
+     *      `cursor = response.nextCursor` to append the next page.
+     *
+     * RTK Query `serializeQueryArgs` ignores the cursor so all pages are
+     * accumulated under the same cache key. `merge` appends new payouts.
+     * `forceRefetch` ensures the cursor change actually fires a new request.
+     */
+    getWorkspacePayouts: builder.query<WorkspacePayoutsResponse, WorkspacePayoutsParams>({
+      query: (params) => ({
+        url: "/wallet/workspace-payouts",
+        params,
+      }),
+      transformResponse: (res: Envelope<WorkspacePayoutsResponse> | WorkspacePayoutsResponse) =>
+        unwrap(res),
+
+      // Cache key = everything except cursor so pages accumulate under one key
+      serializeQueryArgs: ({ queryArgs }) => {
+        const { cursor: _cursor, ...rest } = queryArgs;
+        return rest;
+      },
+
+      // Append new payouts when loading the next page
+      merge: (currentCache, newData) => {
+        // Summary is always overwritten with the freshest server-side totals
+        currentCache.summary = newData.summary;
+        currentCache.nextCursor = newData.nextCursor;
+        currentCache.hasMore = newData.hasMore;
+        // Deduplicate by id before appending (handles race conditions)
+        const existingIds = new Set(currentCache.payouts.map((p) => p.id));
+        const fresh = newData.payouts.filter((p) => !existingIds.has(p.id));
+        currentCache.payouts.push(...fresh);
+      },
+
+      // Trigger a real network request whenever the cursor changes
+      forceRefetch({ currentArg, previousArg }) {
+        return currentArg?.cursor !== previousArg?.cursor;
+      },
+
+      providesTags: [{ type: "WorkspacePayouts", id: "LIST" }],
+    }),
+
     // ── Admin ──────────────────────────────────────────────────────────────
 
     adminListDisputes: builder.query<AdminDisputeListResponse, AdminDisputeListParams | void>({
@@ -312,6 +361,7 @@ export const {
   useGetOfferAuditLogQuery,
   // Wallet
   useGetMyWalletQuery,
+  useGetWorkspacePayoutsQuery,
   // Admin
   useAdminListDisputesQuery,
   useAdminGetDisputeQuery,

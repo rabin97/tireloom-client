@@ -4,17 +4,16 @@ import Link from "next/link";
 import { useMemo, useState, type ReactNode } from "react";
 import {
   ArrowLeft,
+  ChevronRight,
   CheckCircle2,
-  CircleDollarSign,
   Clock3,
-  MapPin,
   Pencil,
-  Target,
+  Search,
   Users,
   XCircle,
 } from "lucide-react";
 
-import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -26,6 +25,8 @@ import {
 } from "@/components/ui/dialog";
 import type { CurrentUser } from "@/features/auth/types";
 import { getProductHomeHref, getWorkspaceContext } from "@/features/auth/utils";
+import { TierBadge } from "@/features/profile-new/components/tier-badge";
+import type { CreatorTier as ProfileCreatorTier } from "@/features/profile-new/types";
 import { fromCampaignRecordToWorkspaceCampaign } from "@/features/workspace/campaign-api-mappers";
 import { readStoredWorkspaceCampaigns } from "@/features/workspace/campaign-store";
 import type { WorkspaceCampaignRecord } from "@/features/workspace/data";
@@ -42,6 +43,7 @@ import { cn } from "@/lib/utils";
 const CAMPAIGN_WRITE_WORKSPACE_ROLES = ["OWNER", "ADMIN", "MANAGER"] as const;
 
 type ApplicationFilter = "ALL" | "PENDING" | "ACCEPTED" | "REJECTED";
+type ApplicationSort = "recent" | "reach" | "engagement" | "rating";
 
 type ApplicationsPageState =
   | { status: "unauthenticated" }
@@ -141,6 +143,12 @@ function formatCompactNumber(value?: number | string | null) {
   return numeric.toLocaleString();
 }
 
+function getMetricNumber(value?: number | string | null) {
+  if (value === undefined || value === null) return null;
+  const numeric = Number(value);
+  return Number.isFinite(numeric) && numeric > 0 ? numeric : null;
+}
+
 function formatApplicationDate(value: string) {
   return new Intl.DateTimeFormat("en", {
     month: "short",
@@ -148,48 +156,209 @@ function formatApplicationDate(value: string) {
   }).format(new Date(value));
 }
 
-function parseCampaignBudgetValue(campaign: WorkspaceCampaignRecord) {
-  if (!campaign.campaignBudget) return 0;
-  const normalized = campaign.campaignBudget.replace(/[^\d.]/g, "");
-  const value = Number(normalized);
-  return Number.isFinite(value) ? value : 0;
-}
-
-function formatCurrencyCompact(value: number) {
-  if (value <= 0) return "Not set";
-  if (value >= 1_000_000) return `$${(value / 1_000_000).toFixed(1).replace(".0", "")}M`;
-  if (value >= 1_000) return `$${Math.round(value / 1_000)}k`;
-  return `$${value.toLocaleString()}`;
-}
-
-function getDeliverablesSummary(campaign: WorkspaceCampaignRecord) {
-  const parts = [
-    campaign.deliverables.reels ? `${campaign.deliverables.reels} reels` : null,
-    campaign.deliverables.stories ? `${campaign.deliverables.stories} stories` : null,
-    campaign.deliverables.posts ? `${campaign.deliverables.posts} posts` : null,
-    campaign.deliverables.youtubeReviewSeconds
-      ? `${campaign.deliverables.youtubeReviewSeconds}s video`
-      : null,
-  ].filter(Boolean);
-
-  return parts.length ? parts.join(" + ") : "Deliverables to be confirmed";
-}
-
 function getApplicationCreatorName(application: CampaignApplicationRecord) {
   const { firstName, lastName, username } = application.creatorProfile.user;
   return `${firstName} ${lastName}`.trim() || `@${username}`;
 }
 
-function getApplicationStatusClasses(status: CampaignApplicationRecord["status"]) {
-  if (status === "ACCEPTED") {
-    return "border-emerald-300/25 bg-emerald-300/10 text-emerald-700 dark:text-emerald-100";
-  }
+function formatPercent(value?: number | null) {
+  if (value === undefined || value === null || !Number.isFinite(value)) return "Not synced";
+  return `${value.toFixed(value >= 10 ? 0 : 1)}%`;
+}
 
-  if (status === "REJECTED") {
-    return "border-rose-300/25 bg-rose-300/10 text-rose-700 dark:text-rose-100";
-  }
+function getEngagementRate(application: CampaignApplicationRecord) {
+  const primarySocial = application.creatorProfile.socialProfiles.find((profile) => profile.isPrimary) ??
+    application.creatorProfile.socialProfiles[0];
+  return application.creatorProfile.avgEngagementRate ?? primarySocial?.engagementRate ?? null;
+}
 
-  return "border-amber-300/25 bg-amber-300/10 text-amber-700 dark:text-amber-100";
+function getApplicationReachValue(application: CampaignApplicationRecord) {
+  const creator = application.creatorProfile;
+  const primarySocial = creator.socialProfiles.find((profile) => profile.isPrimary) ?? creator.socialProfiles[0];
+
+  return (
+    getMetricNumber(creator.totalReach) ??
+    getMetricNumber(creator.totalFollowers) ??
+    getMetricNumber(primarySocial?.reachEstimate) ??
+    getMetricNumber(primarySocial?.followersCount)
+  );
+}
+
+function formatRating(value?: number | null) {
+  if (value === undefined || value === null || !Number.isFinite(value) || value <= 0) return "New";
+  return value.toFixed(1).replace(".0", "");
+}
+
+function resolveCreatorAvatarUrl(application: CampaignApplicationRecord) {
+  return application.creatorProfile.avatarUrl ?? application.creatorProfile.user.avatarUrl ?? null;
+}
+
+function resolveCreatorCoverImageUrl(application: CampaignApplicationRecord) {
+  return application.creatorProfile.coverImageUrl ?? application.creatorProfile.user.coverImageUrl ?? null;
+}
+
+function toTitleCase(value: string) {
+  return value
+    .split(/[\s_-]+/)
+    .filter(Boolean)
+    .map((part) => part.charAt(0).toUpperCase() + part.slice(1).toLowerCase())
+    .join(" ");
+}
+
+function getReadableCampaignName(value?: string | null) {
+  if (!value) return "Loading campaign...";
+  return value
+    .replace(/\bof a newly product launch\b/i, "for a new product launch")
+    .replace(/\bnewly product launch\b/i, "new product launch");
+}
+
+function getProfileTier(tier?: string | null): ProfileCreatorTier {
+  switch (tier) {
+    case "NEWCOMER":
+      return "NANO";
+    case "RISING":
+      return "MICRO";
+    case "TRUSTED":
+      return "MID";
+    case "PRO":
+      return "MACRO";
+    case "ELITE":
+      return "MEGA";
+    case "NANO":
+    case "MICRO":
+    case "MID":
+    case "MACRO":
+    case "MEGA":
+      return tier;
+    default:
+      return "NANO";
+  }
+}
+
+function matchesApplicationSearch(application: CampaignApplicationRecord, query: string) {
+  if (!query.trim()) return true;
+  const creator = application.creatorProfile;
+  const user = creator.user;
+  const haystack = [
+    getApplicationCreatorName(application),
+    user.username,
+    creator.headline,
+    creator.tagline,
+    creator.city,
+    creator.country,
+    user.country,
+    creator.careerTier,
+    creator.primaryPlatform,
+    application.pitchMessage,
+    ...creator.niches,
+    ...creator.contentTypes,
+    ...creator.socialProfiles.flatMap((profile) => [profile.platform, profile.handle]),
+  ]
+    .filter(Boolean)
+    .join(" ")
+    .toLowerCase();
+
+  return haystack.includes(query.trim().toLowerCase());
+}
+
+function sortApplications(applications: CampaignApplicationRecord[], sort: ApplicationSort) {
+  return [...applications].sort((left, right) => {
+    if (sort === "reach") {
+      return (getApplicationReachValue(right) ?? -1) - (getApplicationReachValue(left) ?? -1);
+    }
+
+    if (sort === "engagement") {
+      return (getEngagementRate(right) ?? -1) - (getEngagementRate(left) ?? -1);
+    }
+
+    if (sort === "rating") {
+      return (right.creatorProfile.avgRating ?? -1) - (left.creatorProfile.avgRating ?? -1);
+    }
+
+    return new Date(right.createdAt).getTime() - new Date(left.createdAt).getTime();
+  });
+}
+
+function ApplicationMetric({
+  label,
+  value,
+  tone = "default",
+  note,
+}: {
+  label: string;
+  value: string;
+  tone?: "default" | "warning";
+  note?: string;
+}) {
+  const isUnsynced = value === "Not synced";
+
+  return (
+    <div
+      className={cn(
+        "rounded-sm px-3 py-2",
+        tone === "warning" ? "bg-amber-50 dark:bg-amber-300/10" : "bg-slate-50 dark:bg-white/[0.06]",
+      )}
+      title={note}
+    >
+      <div className="flex items-center justify-between gap-2">
+        <p className="text-[0.6rem] font-semibold uppercase tracking-[0.12em] text-slate-400">{label}</p>
+      </div>
+      <p
+        className={cn(
+          "mt-1 text-sm font-bold",
+          isUnsynced ? "text-slate-500 dark:text-slate-400" : "text-slate-950 dark:text-white",
+        )}
+      >
+        {value}
+      </p>
+      {note ? (
+        <p
+          className={cn(
+            "mt-0.5 truncate text-[0.62rem] font-medium",
+            isUnsynced ? "text-slate-400 dark:text-slate-500" : "text-amber-700 dark:text-amber-100",
+          )}
+        >
+          {isUnsynced ? "Needs reconnect" : note}
+        </p>
+      ) : null}
+    </div>
+  );
+}
+
+function CreatorTag({
+  children,
+  tone,
+}: {
+  children: ReactNode;
+  tone: "platform" | "niche" | "review";
+}) {
+  const toneClasses = {
+    platform: "bg-blue-50 text-blue-700 dark:bg-blue-300/10 dark:text-blue-100",
+    niche: "bg-emerald-50 text-emerald-700 dark:bg-emerald-300/10 dark:text-emerald-100",
+    review: "bg-amber-50 text-amber-700 dark:bg-amber-300/10 dark:text-amber-100",
+  }[tone];
+
+  return <span className={cn("rounded-full px-2.5 py-1 text-[0.68rem] font-medium", toneClasses)}>{children}</span>;
+}
+
+function CreatorTierIdentity({ tier }: { tier?: string | null }) {
+  return (
+    <div
+    className="absolute bottom-0 left-1/2 transform -translate-x-1/2 translate-y-1/2 "
+      // className="inline-flex items-center gap-2 rounded-2xl border border-slate-200/70 bg-white/82 px-2.5 py-1.5 shadow-sm dark:border-white/10 dark:bg-white/[0.04]"
+      title="Tierloom creator authenticity tier"
+    >
+      <TierBadge
+        tier={getProfileTier(tier)}
+        size={30}
+        showLabel={false}
+        className="[&>span]:text-[0.72rem] [&>span]:font-semibold"
+      />
+      {/* <span className="hidden text-[0.62rem] font-semibold uppercase tracking-[0.12em] text-slate-400 sm:inline">
+        Tierloom identity
+      </span> */}
+    </div>
+  );
 }
 
 function ApplicationCard({
@@ -205,86 +374,144 @@ function ApplicationCard({
   const user = creator.user;
   const displayName = getApplicationCreatorName(application);
   const location = [creator.city, creator.country || user.country].filter(Boolean).join(", ");
-  const primarySocial = creator.socialProfiles[0];
+  const primarySocial = creator.socialProfiles.find((profile) => profile.isPrimary) ?? creator.socialProfiles[0];
   const canReview = application.status === "PENDING" || application.status === "SHORTLISTED";
+  const avatarUrl = resolveCreatorAvatarUrl(application);
+  const coverImageUrl = resolveCreatorCoverImageUrl(application);
+  const title = creator.headline || creator.tagline || `${creator.careerTier.toLowerCase()} creator`;
+  const primaryHandle = primarySocial?.handle ? `@${primarySocial.handle.replace(/^@/, "")}` : `@${user.username}`;
+  const profileHref = `/profile-new/${encodeURIComponent(user.username)}`;
+  const reviewCount = creator.reviewCount ?? 0;
+  const reach = formatCompactNumber(getApplicationReachValue(application));
+  const engagementRate = getEngagementRate(application);
+  const engagement = formatPercent(engagementRate);
+  const isEngagementOutlier = typeof engagementRate === "number" && engagementRate >= 25;
+  const rating = formatRating(creator.avgRating);
 
   return (
-    <article className="rounded-[1.2rem] border border-slate-200/70 bg-white/86 p-4 shadow-sm backdrop-blur-xl dark:border-white/10 dark:bg-white/[0.04]">
-      <Link
-        href={`/profile-new/${encodeURIComponent(user.username)}`}
-        className="block rounded-xl transition hover:bg-slate-50/80 dark:hover:bg-white/[0.05]"
-      >
-        <div className="flex gap-3">
-          <Avatar className="size-12 border border-slate-200/70 bg-white text-slate-950 dark:border-white/10 dark:bg-white/[0.08] dark:text-white">
-            <AvatarFallback className="text-sm font-semibold">{getInitials(displayName)}</AvatarFallback>
-          </Avatar>
-          <div className="min-w-0 flex-1">
-            <div className="flex flex-wrap items-center gap-2">
-              <h3 className="truncate text-sm font-semibold text-slate-950 dark:text-white">{displayName}</h3>
-              <span
-                className={cn(
-                  "rounded-full border px-2 py-0.5 text-[0.62rem] font-semibold uppercase tracking-[0.14em]",
-                  getApplicationStatusClasses(application.status),
-                )}
-              >
-                {application.status.toLowerCase()}
-              </span>
+    <article className="rounded-[1.2rem] border border-slate-200/70 bg-white/92 p-4   dark:border-white/10 dark:bg-white/4">
+      <div className="flex gap-4">
+        {coverImageUrl ? (
+          <div className="hidden h-28 w-24 shrink-0 overflow-hidden rounded-[1rem] border border-slate-200/70 bg-slate-100 dark:border-white/10 dark:bg-white/5 sm:block">
+            <div
+              className="size-full bg-cover bg-center"
+              style={{ backgroundImage: `url(${coverImageUrl})` }}
+              aria-hidden="true"
+            />
+          </div>
+        ) : null}
+
+        <div className="min-w-0 flex-1">
+          <div className="flex items-start gap-3">
+            <Avatar className="size-14 border border-slate-200/70 bg-white text-slate-950 dark:border-white/10 dark:bg-slate-900 dark:text-white relative">
+              <AvatarImage src={avatarUrl ?? undefined} alt={displayName} />
+              <AvatarFallback className="text-sm font-semibold">{getInitials(displayName)}</AvatarFallback>
+            <div className="mt-2">
+                <CreatorTierIdentity tier={creator.careerTier} />
+              </div>
+            </Avatar>
+
+            <div className="min-w-0 flex-1">
+              <div className="flex flex-wrap items-center gap-2">
+                <Link href={profileHref} className="group inline-flex min-w-0 items-center gap-1.5">
+                  <h3 className="truncate text-base font-semibold text-slate-950 group-hover:text-cyan-700 dark:text-white dark:group-hover:text-cyan-100">
+                    {displayName}
+                  </h3>
+                </Link>
+              </div>
+              <p className="mt-0.5 truncate text-xs text-slate-500 dark:text-slate-400">{title}</p>
+              <p className="mt-0.5 truncate text-[0.68rem] font-medium text-slate-400 dark:text-slate-500">
+                {primaryHandle}
+                {location ? ` · ${location}` : ""}
+              </p>
             </div>
-            <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
-              @{user.username} • applied {formatApplicationDate(application.createdAt)}
+          </div>
+
+          <div className="mt-4 grid grid-cols-3 gap-2">
+            <ApplicationMetric
+              label="Reach"
+              value={reach}
+              note={reach === "Not synced" ? "Creator needs to reconnect a social account." : undefined}
+            />
+            <ApplicationMetric
+              label="Engagement"
+              value={engagement}
+              tone={isEngagementOutlier ? "warning" : "default"}
+              note={
+                engagement === "Not synced"
+                  ? "Creator needs to reconnect a social account."
+                  : isEngagementOutlier
+                    ? "High. Verify basis."
+                    : "Synced average"
+              }
+            />
+            <ApplicationMetric
+              label="Rating"
+              value={rating === "New" ? "New" : `★ ${rating}`}
+              note={rating === "New" ? "No completed reviews yet." : `${reviewCount} review${reviewCount === 1 ? "" : "s"}`}
+            />
+          </div>
+
+          <div className="mt-3 flex flex-wrap gap-2">
+            <CreatorTag tone="platform">
+              {toTitleCase(primarySocial?.platform ?? creator.primaryPlatform ?? "Platform")}
+            </CreatorTag>
+            {reviewCount > 0 ? (
+              <CreatorTag tone="review">
+                {reviewCount} review{reviewCount === 1 ? "" : "s"}
+              </CreatorTag>
+            ) : null}
+            {creator.niches.slice(0, 2).map((niche) => (
+              <CreatorTag key={niche} tone="niche">{toTitleCase(niche)}</CreatorTag>
+            ))}
+          </div>
+
+          {application.pitchMessage ? (
+            <p className="mt-3 line-clamp-2 rounded-xl border border-slate-200/70 bg-slate-50/80 px-3 py-2 text-xs leading-5 text-slate-600 dark:border-white/10 dark:bg-white/[0.03] dark:text-slate-300">
+              {application.pitchMessage}
             </p>
-            <p className="mt-2 line-clamp-2 text-sm leading-5 text-slate-600 dark:text-slate-300">
-              {creator.headline || creator.tagline || creator.bio || "Creator profile is ready for review."}
-            </p>
+          ) : null}
+
+          <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
+            <span className="text-[0.68rem] font-medium text-slate-400 dark:text-slate-500">
+              Applied {formatApplicationDate(application.createdAt)}
+            </span>
+            {canReview ? (
+              <div className="flex gap-2">
+                <Button
+                  type="button"
+                  className="h-8 rounded-full bg-emerald-600 px-3 text-xs text-white hover:bg-emerald-700"
+                  onClick={() => onReview(application, "accept")}
+                  disabled={isReviewing}
+                >
+                  <CheckCircle2 className="size-3.5" />
+                  Approve
+                </Button>
+                <Button
+                  type="button"
+                  variant="outline"
+                  className="h-8 rounded-full border-rose-200 px-3 text-xs text-rose-700 hover:bg-rose-50 dark:border-rose-300/20 dark:text-rose-100 dark:hover:bg-rose-400/10"
+                  onClick={() => onReview(application, "decline")}
+                  disabled={isReviewing}
+                >
+                  <XCircle className="size-3.5" />
+                  Decline
+                </Button>
+              </div>
+            ) : (
+              <Button
+                asChild
+                variant="outline"
+                className="h-8 rounded-full border-slate-200/70 bg-white px-3 text-xs text-slate-950 hover:bg-slate-50 dark:border-white/10 dark:bg-white/[0.05] dark:text-white"
+              >
+                <Link href={profileHref}>
+                  View profile
+                </Link>
+              </Button>
+            )}
           </div>
         </div>
-      </Link>
-
-      <div className="mt-4 grid gap-2 sm:grid-cols-2 xl:grid-cols-4">
-        <div className="rounded-xl bg-slate-100 px-3 py-2 text-xs text-slate-700 dark:bg-white/[0.07] dark:text-slate-200">
-          {creator.careerTier.toLowerCase()} tier
-        </div>
-        <div className="rounded-xl bg-slate-100 px-3 py-2 text-xs text-slate-700 dark:bg-white/[0.07] dark:text-slate-200">
-          {formatCompactNumber(creator.totalFollowers)} followers
-        </div>
-        <div className="rounded-xl bg-slate-100 px-3 py-2 text-xs text-slate-700 dark:bg-white/[0.07] dark:text-slate-200">
-          {primarySocial?.platform?.toLowerCase() ?? creator.primaryPlatform?.toLowerCase() ?? "platform"}
-        </div>
-        <div className="rounded-xl bg-slate-100 px-3 py-2 text-xs text-slate-700 dark:bg-white/[0.07] dark:text-slate-200">
-          {location || "Location open"}
-        </div>
       </div>
-
-      {application.pitchMessage ? (
-        <div className="mt-4 rounded-[1rem] border border-slate-200/70 bg-slate-50/80 p-3 dark:border-white/10 dark:bg-white/[0.03]">
-          <p className="text-[0.68rem] font-semibold uppercase tracking-[0.16em] text-slate-500">Pitch message</p>
-          <p className="mt-2 text-sm leading-6 text-slate-600 dark:text-slate-300">{application.pitchMessage}</p>
-        </div>
-      ) : null}
-
-      {canReview ? (
-        <div className="mt-4 grid grid-cols-2 gap-2">
-          <Button
-            type="button"
-            className="h-9 rounded-full bg-emerald-600 text-xs text-white hover:bg-emerald-700"
-            onClick={() => onReview(application, "accept")}
-            disabled={isReviewing}
-          >
-            <CheckCircle2 className="size-3.5" />
-            Accept
-          </Button>
-          <Button
-            type="button"
-            variant="outline"
-            className="h-9 rounded-full border-rose-200 text-xs text-rose-700 hover:bg-rose-50 dark:border-rose-300/20 dark:text-rose-100 dark:hover:bg-rose-400/10"
-            onClick={() => onReview(application, "decline")}
-            disabled={isReviewing}
-          >
-            <XCircle className="size-3.5" />
-            Decline
-          </Button>
-        </div>
-      ) : null}
     </article>
   );
 }
@@ -302,78 +529,6 @@ export function WorkspaceCampaignApplicationsPage({
     () => resolveApplicationsPageState(initialSession, slug),
     [initialSession, slug],
   );
-  const [filter, setFilter] = useState<ApplicationFilter>("ALL");
-  const [pendingReview, setPendingReview] = useState<{
-    application: CampaignApplicationRecord;
-    action: "accept" | "decline";
-  } | null>(null);
-  const [reviewError, setReviewError] = useState<string | null>(null);
-
-  const localCampaign = useMemo(
-    () => readStoredWorkspaceCampaigns(slug).find((campaign) => campaign.id === campaignId),
-    [campaignId, slug],
-  );
-
-  const {
-    data: serverCampaign,
-    isLoading: isCampaignLoading,
-    isError: isCampaignError,
-  } = useGetCampaignQuery(campaignId, {
-    skip: state.status !== "ready",
-  });
-
-  const campaign = useMemo(
-    () => (serverCampaign ? fromCampaignRecordToWorkspaceCampaign(serverCampaign) : localCampaign),
-    [localCampaign, serverCampaign],
-  );
-
-  const isLocalDraftOnly = Boolean(!serverCampaign && !isCampaignLoading && localCampaign && isCampaignError);
-
-  const { data: applications = [], isLoading: isApplicationsLoading } = useListCampaignApplicationsQuery(campaignId, {
-    skip: state.status !== "ready" || !serverCampaign || isLocalDraftOnly,
-  });
-
-  const [acceptApplication, { isLoading: isAcceptingApplication }] = useAcceptCampaignApplicationMutation();
-  const [rejectApplication, { isLoading: isRejectingApplication }] = useRejectCampaignApplicationMutation();
-  const isReviewingApplication = isAcceptingApplication || isRejectingApplication;
-
-  const filteredApplications = useMemo(() => {
-    if (filter === "ALL") return applications;
-    return applications.filter((application) => application.status === filter);
-  }, [applications, filter]);
-
-  const pendingCount = applications.filter((application) => application.status === "PENDING").length;
-  const acceptedCount = applications.filter((application) => application.status === "ACCEPTED").length;
-  const rejectedCount = applications.filter((application) => application.status === "REJECTED").length;
-  const shortlistCount = applications.filter((application) => application.status === "SHORTLISTED").length;
-
-  async function handleConfirmReview() {
-    if (!pendingReview) return;
-
-    setReviewError(null);
-
-    try {
-      if (pendingReview.action === "accept") {
-        await acceptApplication({
-          campaignId,
-          applicationId: pendingReview.application.id,
-        }).unwrap();
-      } else {
-        await rejectApplication({
-          campaignId,
-          applicationId: pendingReview.application.id,
-        }).unwrap();
-      }
-
-      setPendingReview(null);
-    } catch (error) {
-      setReviewError(
-        (error as { data?: { message?: string } })?.data?.message ??
-          "We could not update this application right now.",
-      );
-    }
-  }
-
   if (state.status === "unauthenticated") {
     return (
       <ApplicationsStatePage
@@ -434,6 +589,168 @@ export function WorkspaceCampaignApplicationsPage({
     );
   }
 
+  return (
+    <WorkspaceCampaignApplicationsPanel
+      slug={slug}
+      campaignId={campaignId}
+      workspaceHref={`/workspace/${slug}`}
+    />
+  );
+}
+
+export function WorkspaceCampaignApplicationsPanel({
+  slug,
+  campaignId,
+  initialCampaign,
+  embedded = false,
+  workspaceHref = `/workspace/${slug}`,
+  onBackToCampaigns,
+}: {
+  slug: string;
+  campaignId: string;
+  initialCampaign?: WorkspaceCampaignRecord | null;
+  embedded?: boolean;
+  workspaceHref?: string;
+  onBackToCampaigns?: () => void;
+}) {
+  const [filter, setFilter] = useState<ApplicationFilter>("ALL");
+  const [pendingReview, setPendingReview] = useState<{
+    application: CampaignApplicationRecord;
+    action: "accept" | "decline";
+  } | null>(null);
+  const [reviewError, setReviewError] = useState<string | null>(null);
+  const [searchQuery, setSearchQuery] = useState("");
+  const [sort, setSort] = useState<ApplicationSort>("recent");
+
+  const localCampaign = useMemo(
+    () =>
+      initialCampaign ??
+      readStoredWorkspaceCampaigns(slug).find((campaign) => campaign.id === campaignId),
+    [campaignId, initialCampaign, slug],
+  );
+
+  const {
+    data: serverCampaign,
+    isLoading: isCampaignLoading,
+    isError: isCampaignError,
+  } = useGetCampaignQuery(campaignId);
+
+  const campaign = useMemo(
+    () => (serverCampaign ? fromCampaignRecordToWorkspaceCampaign(serverCampaign) : localCampaign),
+    [localCampaign, serverCampaign],
+  );
+
+  const isLocalDraftOnly = Boolean(!serverCampaign && !isCampaignLoading && localCampaign && isCampaignError);
+
+  const {
+    data: applications = [],
+    isLoading: isApplicationsLoading,
+  } = useListCampaignApplicationsQuery(campaignId, {
+    skip: !serverCampaign || isLocalDraftOnly,
+  });
+
+  const [acceptApplication, { isLoading: isAcceptingApplication }] = useAcceptCampaignApplicationMutation();
+  const [rejectApplication, { isLoading: isRejectingApplication }] = useRejectCampaignApplicationMutation();
+  const isReviewingApplication = isAcceptingApplication || isRejectingApplication;
+
+  const filteredApplications = useMemo(() => {
+    const byStatus =
+      filter === "ALL" ? applications : applications.filter((application) => application.status === filter);
+    const bySearch = byStatus.filter((application) => matchesApplicationSearch(application, searchQuery));
+    return sortApplications(bySearch, sort);
+  }, [applications, filter, searchQuery, sort]);
+
+  const pendingCount = applications.filter((application) => application.status === "PENDING").length;
+  const acceptedCount = applications.filter((application) => application.status === "ACCEPTED").length;
+  const rejectedCount = applications.filter((application) => application.status === "REJECTED").length;
+
+  async function handleConfirmReview() {
+    if (!pendingReview) return;
+
+    setReviewError(null);
+
+    try {
+      if (pendingReview.action === "accept") {
+        await acceptApplication({
+          campaignId,
+          applicationId: pendingReview.application.id,
+        }).unwrap();
+      } else {
+        await rejectApplication({
+          campaignId,
+          applicationId: pendingReview.application.id,
+        }).unwrap();
+      }
+
+      setPendingReview(null);
+    } catch (error) {
+      setReviewError(
+        (error as { data?: { message?: string } })?.data?.message ??
+          "We could not update this application right now.",
+      );
+    }
+  }
+
+  const reviewDialog = (
+    <Dialog
+      open={Boolean(pendingReview)}
+      onOpenChange={(open) => {
+        if (!open && !isReviewingApplication) {
+          setPendingReview(null);
+          setReviewError(null);
+        }
+      }}
+    >
+      <DialogContent>
+        <DialogHeader>
+          <DialogTitle>
+            {pendingReview?.action === "accept" ? "Approve this creator?" : "Decline this creator?"}
+          </DialogTitle>
+          <DialogDescription>
+            {pendingReview ? (
+              <>
+                You are about to {pendingReview.action === "accept" ? "approve" : "decline"}{" "}
+                {getApplicationCreatorName(pendingReview.application)} for
+                this campaign. This updates the campaign application for this brief only.
+              </>
+            ) : null}
+          </DialogDescription>
+        </DialogHeader>
+        <DialogFooter>
+          <Button
+            type="button"
+            variant="outline"
+            className="rounded-full"
+            onClick={() => {
+              setPendingReview(null);
+              setReviewError(null);
+            }}
+            disabled={isReviewingApplication}
+          >
+            Cancel
+          </Button>
+          <Button
+            type="button"
+            className={cn(
+              "rounded-full text-white",
+              pendingReview?.action === "accept"
+                ? "bg-emerald-600 hover:bg-emerald-700"
+                : "bg-rose-600 hover:bg-rose-700",
+            )}
+            onClick={() => void handleConfirmReview()}
+            disabled={isReviewingApplication}
+          >
+            {isReviewingApplication
+              ? "Updating..."
+              : pendingReview?.action === "accept"
+                ? "Approve creator"
+                : "Decline creator"}
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
+
   if (!campaign && !isCampaignLoading) {
     return (
       <ApplicationsStatePage
@@ -449,281 +766,208 @@ export function WorkspaceCampaignApplicationsPage({
     );
   }
 
-  return (
-    <main className="app-shell min-h-screen bg-slate-50/50 pb-10 dark:bg-transparent">
-      <div className="app-shell-overlay" />
-      <div className="app-shell-grid" />
+  const readableCampaignName = getReadableCampaignName(campaign?.campaignName);
 
-      <div className="relative mx-auto w-full max-w-[1480px] px-4 py-6 sm:px-6 lg:px-8">
-        <div className="mb-6 flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
-          <div>
+  const content = (
+    <>
+      <div className="mb-6 flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
+        <div>
+          {embedded && onBackToCampaigns ? (
+            <Button
+              type="button"
+              variant="ghost"
+              className="mb-4 rounded-full border border-slate-200/70 bg-white/84 px-3 text-slate-700 hover:bg-white dark:border-white/10 dark:bg-white/[0.04] dark:text-slate-200"
+              onClick={onBackToCampaigns}
+            >
+              <ArrowLeft className="size-4" />
+              Choose campaign
+            </Button>
+          ) : (
             <Button
               asChild
               variant="ghost"
               className="mb-4 rounded-full border border-slate-200/70 bg-white/84 px-3 text-slate-700 hover:bg-white dark:border-white/10 dark:bg-white/[0.04] dark:text-slate-200"
             >
-              <Link href={`/workspace/${slug}`}>
+              <Link href={workspaceHref}>
                 <ArrowLeft className="size-4" />
                 Back to workspace
               </Link>
             </Button>
-            <p className="text-[0.68rem] font-semibold uppercase tracking-[0.16em] text-slate-500">
-              Campaign applications
-            </p>
-            <h1 className="font-heading mt-2 text-4xl font-semibold tracking-[-0.05em] text-slate-950 dark:text-white">
-              {campaign?.campaignName ?? "Loading campaign..."}
-            </h1>
-            <p className="mt-2 max-w-3xl text-sm leading-6 text-slate-600 dark:text-slate-300">
-              Review only the creators who applied to this campaign. Campaign details stay here for context, while
-              application decisions stay scoped to this one brief.
-            </p>
-          </div>
-
-          <div className="flex shrink-0 gap-2">
-            <Button
-              asChild
-              variant="outline"
-              className="rounded-full border-slate-200/70 bg-white/84 text-slate-950 hover:bg-white dark:border-white/10 dark:bg-white/[0.05] dark:text-white"
+          )}
+          <nav className="mb-4 flex flex-wrap items-center gap-1.5 text-xs font-medium text-slate-500 dark:text-slate-400" aria-label="Breadcrumb">
+            <Link href={workspaceHref} className="hover:text-slate-950 dark:hover:text-white">
+              Workspace
+            </Link>
+            <ChevronRight className="size-3.5" />
+            <button
+              type="button"
+              className="hover:text-slate-950 dark:hover:text-white"
+              onClick={onBackToCampaigns}
+              disabled={!onBackToCampaigns}
             >
-              <Link href={`/workspace/${slug}/campaigns/${campaignId}/edit`}>
-                <Pencil className="size-4" />
-                Edit campaign
-              </Link>
-            </Button>
-          </div>
+              Campaigns
+            </button>
+            <ChevronRight className="size-3.5" />
+            <span className="max-w-xs truncate text-slate-700 dark:text-slate-200">{readableCampaignName}</span>
+            <ChevronRight className="size-3.5" />
+            <span className="text-slate-950 dark:text-white">Applications</span>
+          </nav>
+          <p className="text-[0.68rem] font-semibold uppercase tracking-[0.16em] text-slate-500">
+            Campaign applications
+          </p>
+          <h1 className="font-heading mt-2 text-4xl font-semibold tracking-[-0.05em] text-slate-950 dark:text-white">
+            Applications
+          </h1>
+          <p className="mt-2 max-w-3xl text-sm leading-6 text-slate-600 dark:text-slate-300">
+            {readableCampaignName}
+          </p>
         </div>
 
-        <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
+        <Button
+          asChild
+          variant="outline"
+          className="w-fit rounded-full border-slate-200/70 bg-white/84 text-slate-950 hover:bg-white dark:border-white/10 dark:bg-white/[0.05] dark:text-white"
+        >
+          <Link href={`/workspace/${slug}/campaigns/${campaignId}/edit`}>
+            <Pencil className="size-4" />
+            Edit campaign
+          </Link>
+        </Button>
+      </div>
+
+      <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
           {[
             { label: "Total applications", value: applications.length.toString(), icon: Users },
             { label: "Pending review", value: pendingCount.toString(), icon: Clock3 },
-            { label: "Accepted", value: acceptedCount.toString(), icon: CheckCircle2 },
-            { label: "Rejected", value: rejectedCount.toString(), icon: XCircle },
+            { label: "Approved", value: acceptedCount.toString(), icon: CheckCircle2 },
+            { label: "Declined", value: rejectedCount.toString(), icon: XCircle },
           ].map((item) => (
-            <section
-              key={item.label}
-              className="rounded-[1.35rem] border border-slate-200/70 bg-white/84 p-5 shadow-sm backdrop-blur-xl dark:border-white/10 dark:bg-white/[0.04]"
-            >
-              <div className="flex items-center justify-between gap-3">
-                <p className="text-[0.68rem] font-semibold uppercase tracking-[0.16em] text-slate-500">{item.label}</p>
-                <item.icon className="size-4 text-slate-400" />
-              </div>
-              <p className="mt-4 text-3xl font-bold tracking-[-0.03em] text-slate-950 dark:text-white">{item.value}</p>
-            </section>
-          ))}
-        </div>
-
-        <div className="mt-5 grid gap-5 xl:grid-cols-[1.35fr_0.85fr]">
-          <section className="rounded-[1.7rem] border border-slate-200/70 bg-white/84 p-5 shadow-sm backdrop-blur-xl dark:border-white/10 dark:bg-white/[0.04]">
-            <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-              <div>
-                <h2 className="text-lg font-semibold text-slate-950 dark:text-white">Applications</h2>
-                <p className="mt-1 text-sm leading-6 text-slate-500 dark:text-slate-400">
-                  Every creator shown here applied to this campaign only.
-                </p>
-              </div>
-              <div className="flex rounded-full border border-slate-200/70 bg-white/84 p-1 shadow-sm dark:border-white/10 dark:bg-white/[0.04]">
-                {[
-                  { id: "ALL", label: "All", count: applications.length },
-                  { id: "PENDING", label: "Pending", count: pendingCount },
-                  { id: "ACCEPTED", label: "Accepted", count: acceptedCount },
-                  { id: "REJECTED", label: "Rejected", count: rejectedCount },
-                ].map((option) => (
-                  <button
-                    key={option.id}
-                    type="button"
-                    onClick={() => setFilter(option.id as ApplicationFilter)}
-                    className={cn(
-                      "rounded-full px-4 py-1.5 text-xs font-semibold transition-all",
-                      filter === option.id
-                        ? "bg-slate-950 text-white dark:bg-white dark:text-slate-950"
-                        : "text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-white",
-                    )}
-                  >
-                    {option.label} {option.count}
-                  </button>
-                ))}
-              </div>
+          <section
+            key={item.label}
+            className="rounded-[1.35rem] border border-slate-200/70 bg-white/84 p-5 shadow-sm backdrop-blur-xl dark:border-white/10 dark:bg-white/[0.04]"
+          >
+            <div className="flex items-center justify-between gap-3">
+              <p className="text-[0.68rem] font-semibold uppercase tracking-[0.16em] text-slate-500">{item.label}</p>
+              <item.icon className="size-4 text-slate-400" />
             </div>
-
-            {reviewError ? (
-              <p className="mt-4 rounded-xl border border-rose-200/70 bg-rose-50 px-3 py-2 text-xs leading-5 text-rose-700 dark:border-rose-300/16 dark:bg-rose-400/10 dark:text-rose-100">
-                {reviewError}
-              </p>
-            ) : null}
-
-            {isLocalDraftOnly ? (
-              <div className="mt-5 rounded-[1.2rem] border border-dashed border-slate-200/80 bg-slate-50/70 p-5 text-sm leading-6 text-slate-500 dark:border-white/10 dark:bg-white/[0.03] dark:text-slate-300">
-                This campaign exists as a local draft right now. Launch it from the workspace before collecting creator
-                applications.
-              </div>
-            ) : isApplicationsLoading || isCampaignLoading ? (
-              <div className="mt-5 rounded-[1.2rem] border border-slate-200/70 bg-slate-50/80 p-5 text-sm text-slate-500 dark:border-white/10 dark:bg-white/[0.04] dark:text-slate-300">
-                Loading campaign applications...
-              </div>
-            ) : filteredApplications.length ? (
-              <div className="mt-5 space-y-4">
-                {filteredApplications.map((application) => (
-                  <ApplicationCard
-                    key={application.id}
-                    application={application}
-                    onReview={(nextApplication, action) => {
-                      setReviewError(null);
-                      setPendingReview({
-                        application: nextApplication,
-                        action,
-                      });
-                    }}
-                    isReviewing={isReviewingApplication}
-                  />
-                ))}
-              </div>
-            ) : (
-              <div className="mt-5 rounded-[1.2rem] border border-dashed border-slate-200/80 bg-slate-50/70 p-5 text-sm leading-6 text-slate-500 dark:border-white/10 dark:bg-white/[0.03] dark:text-slate-300">
-                {applications.length
-                  ? "No applications match the current filter."
-                  : "No creators have applied to this campaign yet."}
-              </div>
-            )}
+            <p className="mt-4 text-3xl font-bold tracking-[-0.03em] text-slate-950 dark:text-white">{item.value}</p>
           </section>
-
-          <aside className="space-y-5">
-            <section className="rounded-[1.7rem] border border-slate-200/70 bg-slate-950 p-5 text-white shadow-sm dark:border-white/10">
-              <div className="flex flex-wrap gap-2">
-                <span className="rounded-full border border-white/12 bg-white/10 px-2.5 py-1 text-[0.65rem] font-semibold uppercase tracking-[0.16em]">
-                  {campaign?.status ?? "Draft"}
-                </span>
-                <span className="rounded-full border border-cyan-300/20 bg-cyan-300/10 px-2.5 py-1 text-[0.65rem] font-semibold uppercase tracking-[0.16em] text-cyan-100">
-                  {campaign?.visibility ?? "Open call"}
-                </span>
-              </div>
-              <h2 className="mt-4 text-lg font-semibold">Campaign context</h2>
-              <p className="mt-2 text-sm leading-6 text-slate-300">
-                {campaign?.campaignNote ?? "Loading campaign brief..."}
-              </p>
-              <div className="mt-6 space-y-4">
-                <div>
-                  <p className="mb-2 text-xs font-medium text-slate-300">Readiness</p>
-                  <div className="h-2 overflow-hidden rounded-full bg-white/12">
-                    <div
-                      className="h-full rounded-full bg-cyan-300"
-                      style={{ width: `${Math.max(18, campaign?.matchScore ?? 18)}%` }}
-                    />
-                  </div>
-                  <p className="mt-2 text-xs text-slate-400">
-                    Match score {campaign?.matchScore ?? 0} with {shortlistCount} shortlisted creator
-                    {shortlistCount === 1 ? "" : "s"}.
-                  </p>
-                </div>
-              </div>
-            </section>
-
-            <section className="rounded-[1.7rem] border border-slate-200/70 bg-white/84 p-5 shadow-sm backdrop-blur-xl dark:border-white/10 dark:bg-white/[0.04]">
-              <h2 className="text-lg font-semibold text-slate-950 dark:text-white">Brief snapshot</h2>
-              <div className="mt-4 space-y-4 text-sm">
-                <div className="flex items-start gap-3">
-                  <Users className="mt-0.5 size-4 text-slate-400" />
-                  <div>
-                    <p className="font-medium text-slate-950 dark:text-white">{campaign?.influencerCount ?? 0} creator slots</p>
-                    <p className="text-slate-500 dark:text-slate-400">Needed for this campaign.</p>
-                  </div>
-                </div>
-                <div className="flex items-start gap-3">
-                  <CircleDollarSign className="mt-0.5 size-4 text-slate-400" />
-                  <div>
-                    <p className="font-medium text-slate-950 dark:text-white">
-                      {campaign ? formatCurrencyCompact(parseCampaignBudgetValue(campaign)) : "Not set"}
-                    </p>
-                    <p className="text-slate-500 dark:text-slate-400">Budget signal from the campaign brief.</p>
-                  </div>
-                </div>
-                <div className="flex items-start gap-3">
-                  <MapPin className="mt-0.5 size-4 text-slate-400" />
-                  <div>
-                    <p className="font-medium text-slate-950 dark:text-white">
-                      {campaign?.influencerLocation || "Open nationwide"}
-                    </p>
-                    <p className="text-slate-500 dark:text-slate-400">Target creator location.</p>
-                  </div>
-                </div>
-                <div className="flex items-start gap-3">
-                  <Target className="mt-0.5 size-4 text-slate-400" />
-                  <div>
-                    <p className="font-medium text-slate-950 dark:text-white">
-                      {campaign ? `${campaign.ageGroup.min}-${campaign.ageGroup.max} years` : "Loading"}
-                    </p>
-                    <p className="text-slate-500 dark:text-slate-400">Audience age range.</p>
-                  </div>
-                </div>
-              </div>
-            </section>
-
-            <section className="rounded-[1.7rem] border border-slate-200/70 bg-white/84 p-5 shadow-sm backdrop-blur-xl dark:border-white/10 dark:bg-white/[0.04]">
-              <h2 className="text-lg font-semibold text-slate-950 dark:text-white">Deliverables</h2>
-              <p className="mt-3 text-sm leading-6 text-slate-600 dark:text-slate-300">
-                {campaign ? getDeliverablesSummary(campaign) : "Loading deliverables..."}
-              </p>
-            </section>
-          </aside>
-        </div>
+        ))}
       </div>
 
-      <Dialog
-        open={Boolean(pendingReview)}
-        onOpenChange={(open) => {
-          if (!open && !isReviewingApplication) {
-            setPendingReview(null);
-            setReviewError(null);
-          }
-        }}
-      >
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>
-              {pendingReview?.action === "accept" ? "Accept this creator?" : "Decline this creator?"}
-            </DialogTitle>
-            <DialogDescription>
-              {pendingReview ? (
-                <>
-                  You are about to {pendingReview.action} {getApplicationCreatorName(pendingReview.application)} for
-                  this campaign. This updates the campaign application for this brief only.
-                </>
-              ) : null}
-            </DialogDescription>
-          </DialogHeader>
-          <DialogFooter>
-            <Button
-              type="button"
-              variant="outline"
-              className="rounded-full"
-              onClick={() => {
-                setPendingReview(null);
-                setReviewError(null);
-              }}
-              disabled={isReviewingApplication}
+      <section className="mt-5 rounded-[1.7rem] border border-slate-200/70 bg-white/84 p-5 shadow-sm backdrop-blur-xl dark:border-white/10 dark:bg-white/[0.04]">
+        <div className="flex flex-col gap-4 xl:flex-row xl:items-end xl:justify-between">
+          <div>
+            <h2 className="text-lg font-semibold text-slate-950 dark:text-white">Application queue</h2>
+            <p className="mt-1 text-sm leading-6 text-slate-500 dark:text-slate-400">
+              Review reach, engagement, rating, and the creator&apos;s pitch.
+            </p>
+          </div>
+          <div className="flex flex-col gap-3 lg:flex-row lg:items-center">
+            <label className="relative block min-w-0 lg:w-64">
+              <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-slate-400" />
+              <input
+                value={searchQuery}
+                onChange={(event) => setSearchQuery(event.target.value)}
+                placeholder="Search creators"
+                className="h-10 w-full rounded-full border border-slate-200/70 bg-white/90 pl-9 pr-3 text-sm text-slate-950 outline-none transition placeholder:text-slate-400 focus:border-cyan-300 dark:border-white/10 dark:bg-white/[0.05] dark:text-white"
+              />
+            </label>
+            <select
+              value={sort}
+              onChange={(event) => setSort(event.target.value as ApplicationSort)}
+              className="h-10 rounded-full border border-slate-200/70 bg-white/90 px-3 text-sm font-medium text-slate-700 outline-none transition focus:border-cyan-300 dark:border-white/10 dark:bg-slate-950 dark:text-white"
+              aria-label="Sort applications"
             >
-              Cancel
-            </Button>
-            <Button
-              type="button"
-              className={cn(
-                "rounded-full text-white",
-                pendingReview?.action === "accept"
-                  ? "bg-emerald-600 hover:bg-emerald-700"
-                  : "bg-rose-600 hover:bg-rose-700",
-              )}
-              onClick={() => void handleConfirmReview()}
-              disabled={isReviewingApplication}
-            >
-              {isReviewingApplication
-                ? "Updating..."
-                : pendingReview?.action === "accept"
-                  ? "Accept creator"
-                  : "Decline creator"}
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+              <option value="recent">Recent first</option>
+              <option value="reach">Highest reach</option>
+              <option value="engagement">Highest engagement</option>
+              <option value="rating">Highest rating</option>
+            </select>
+            <div className="flex rounded-full border border-slate-200/70 bg-white/84 p-1 shadow-sm dark:border-white/10 dark:bg-white/[0.04]">
+              {[
+                { id: "ALL", label: "All", count: applications.length },
+                { id: "PENDING", label: "Pending", count: pendingCount },
+                { id: "ACCEPTED", label: "Approved", count: acceptedCount },
+                { id: "REJECTED", label: "Declined", count: rejectedCount },
+              ].map((option) => (
+                <button
+                  key={option.id}
+                  type="button"
+                  onClick={() => setFilter(option.id as ApplicationFilter)}
+                  className={cn(
+                    "rounded-full px-4 py-1.5 text-xs font-semibold transition-all",
+                    filter === option.id
+                      ? "bg-slate-950 text-white dark:bg-white dark:text-slate-950"
+                      : "text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-white",
+                  )}
+                >
+                  {option.label} {option.count}
+                </button>
+              ))}
+            </div>
+          </div>
+        </div>
+
+        {reviewError ? (
+          <p className="mt-4 rounded-xl border border-rose-200/70 bg-rose-50 px-3 py-2 text-xs leading-5 text-rose-700 dark:border-rose-300/16 dark:bg-rose-400/10 dark:text-rose-100">
+            {reviewError}
+          </p>
+        ) : null}
+
+        {isLocalDraftOnly ? (
+          <div className="mt-5 rounded-[1.2rem] border border-dashed border-slate-200/80 bg-slate-50/70 p-5 text-sm leading-6 text-slate-500 dark:border-white/10 dark:bg-white/[0.03] dark:text-slate-300">
+            This campaign exists as a local draft right now. Launch it before collecting creator applications.
+          </div>
+        ) : isApplicationsLoading || isCampaignLoading ? (
+          <div className="mt-5 rounded-[1.2rem] border border-slate-200/70 bg-slate-50/80 p-5 text-sm text-slate-500 dark:border-white/10 dark:bg-white/[0.04] dark:text-slate-300">
+            Loading campaign applications...
+          </div>
+        ) : filteredApplications.length ? (
+          <div className="mt-5 grid gap-3 xl:grid-cols-2">
+            {filteredApplications.map((application) => (
+              <ApplicationCard
+                key={application.id}
+                application={application}
+                onReview={(nextApplication, action) => {
+                  setReviewError(null);
+                  setPendingReview({
+                    application: nextApplication,
+                    action,
+                  });
+                }}
+                isReviewing={isReviewingApplication}
+              />
+            ))}
+          </div>
+        ) : (
+          <div className="mt-5 rounded-[1.2rem] border border-dashed border-slate-200/80 bg-slate-50/70 p-5 text-sm leading-6 text-slate-500 dark:border-white/10 dark:bg-white/[0.03] dark:text-slate-300">
+            {applications.length
+              ? "No applications match the current filter."
+              : "No creators have applied to this campaign yet."}
+          </div>
+        )}
+      </section>
+
+      {reviewDialog}
+    </>
+  );
+
+  if (embedded) {
+    return (
+      <section className="flex min-h-0 flex-1 flex-col overflow-auto pb-8 pr-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+        {content}
+      </section>
+    );
+  }
+
+  return (
+    <main className="app-shell min-h-screen bg-slate-50/50 pb-10 dark:bg-transparent">
+      <div className="app-shell-overlay" />
+      <div className="app-shell-grid" />
+      <div className="relative mx-auto w-full max-w-[1480px] px-4 py-6 sm:px-6 lg:px-8">
+        {content}
+      </div>
     </main>
   );
 }

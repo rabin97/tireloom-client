@@ -2,7 +2,7 @@
 
 import type { CreatorCampaign } from "@/features/campaigns/data";
 import type { WorkspaceCampaignFormValues } from "@/features/workspace/campaign-form-schema";
-import type { WorkspaceCampaignRecord, WorkspaceCampaignStatus } from "@/features/workspace/data";
+import type { WorkspaceCampaignRecord } from "@/features/workspace/data";
 
 function buildCampaignStorageKey(workspaceSlug: string) {
   return `tierloom.workspace.campaigns.${workspaceSlug}`;
@@ -21,10 +21,18 @@ export function readStoredWorkspaceCampaigns(workspaceSlug: string) {
     }
 
     const parsed = JSON.parse(raw) as WorkspaceCampaignRecord[];
-    return Array.isArray(parsed) ? parsed : [];
+    return Array.isArray(parsed) ? parsed.map(normalizeStoredCampaignDraft) : [];
   } catch {
     return [] as WorkspaceCampaignRecord[];
   }
+}
+
+function normalizeStoredCampaignDraft(campaign: WorkspaceCampaignRecord): WorkspaceCampaignRecord {
+  return {
+    ...campaign,
+    status: "Draft",
+    canReviewApplications: false,
+  };
 }
 
 export function writeStoredWorkspaceCampaigns(
@@ -37,7 +45,7 @@ export function writeStoredWorkspaceCampaigns(
 
   window.localStorage.setItem(
     buildCampaignStorageKey(workspaceSlug),
-    JSON.stringify(campaigns),
+    JSON.stringify(campaigns.map(normalizeStoredCampaignDraft)),
   );
 }
 
@@ -47,7 +55,7 @@ export function upsertWorkspaceCampaign(
 ) {
   const current = readStoredWorkspaceCampaigns(workspaceSlug);
   const next = current.filter((item) => item.id !== campaign.id);
-  next.unshift(campaign);
+  next.unshift(normalizeStoredCampaignDraft(campaign));
   writeStoredWorkspaceCampaigns(workspaceSlug, next);
 }
 
@@ -61,18 +69,6 @@ export function mergeWorkspaceCampaigns(
     ...storedCampaigns.filter((campaign) => !baseIds.has(campaign.id)),
     ...baseCampaigns,
   ];
-}
-
-export function updateWorkspaceCampaignStatus(
-  workspaceSlug: string,
-  campaign: WorkspaceCampaignRecord,
-  status: WorkspaceCampaignStatus,
-) {
-  upsertWorkspaceCampaign(workspaceSlug, {
-    ...campaign,
-    status,
-    updatedAt: status === "Live" ? "Went live just now" : "Saved just now",
-  });
 }
 
 export function clearWorkspaceCampaignDraft(
@@ -90,7 +86,6 @@ export function buildWorkspaceCampaignFromForm(
   values: WorkspaceCampaignFormValues,
   brandName: string,
   campaignId: string,
-  status: WorkspaceCampaignStatus,
   updatedAt: string,
 ): WorkspaceCampaignRecord {
   const baseCampaign: CreatorCampaign = {
@@ -139,7 +134,7 @@ export function buildWorkspaceCampaignFromForm(
   return {
     ...baseCampaign,
     brandId: values.brandId,
-    status,
+    status: "Draft",
     updatedAt,
     applicationCount: 0,
     canReviewApplications: false,

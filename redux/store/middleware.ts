@@ -7,6 +7,8 @@ import { NotificationsApi } from '../features/notifications/notificationsApi';
 import { SocialApi } from '../features/social/socialApi';
 import { CampaignApi } from '../features/campaigns/campaignApi';
 import { OfferApi } from '../features/offers/offerApi';
+import { WorkspaceApi } from '../features/workspace/workspaceApi';
+import { ShortlistApi } from '../features/shortlist/shortlistApi';
 
 export const apiMiddlewares: Middleware[] = [
   AuthApi.middleware,
@@ -18,4 +20,6 @@ export const apiMiddlewares: Middleware[] = [
   SocialApi.middleware,
   CampaignApi.middleware,
   OfferApi.middleware,
+  WorkspaceApi.middleware,
+  ShortlistApi.middleware,
 ];

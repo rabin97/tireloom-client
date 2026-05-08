@@ -225,23 +225,26 @@ function hasSameConversationSnapshot(c: InboxConversation, n: InboxConversation)
 
 // ── Countdown helper ─────────────────────────────────────────────
 
+function getCountdownLabel(iso: string) {
+  const ms = new Date(iso).getTime() - Date.now();
+  if (ms <= 0) return "Deadline passed";
+  const d = Math.floor(ms / 86400000);
+  const h = Math.floor((ms % 86400000) / 3600000);
+  return d > 0 ? `${d}d ${h}h left` : `${h}h left`;
+}
+
 function useCountdown(iso: string | null | undefined) {
-  const [label, setLabel] = useState<string | null>(null);
+  const [label, setLabel] = useState<string | null>(() => (iso ? getCountdownLabel(iso) : null));
   useEffect(() => {
-    if (!iso) { setLabel(null); return; }
+    if (!iso) return;
     function update() {
-      const ms = new Date(iso!).getTime() - Date.now();
-      if (ms <= 0) { setLabel("Deadline passed"); return; }
-      const d = Math.floor(ms / 86400000);
-      const h = Math.floor((ms % 86400000) / 3600000);
-      if (d > 0) setLabel(`${d}d ${h}h left`);
-      else setLabel(`${h}h left`);
+      setLabel(getCountdownLabel(iso));
     }
     update();
     const id = setInterval(update, 60_000);
     return () => clearInterval(id);
   }, [iso]);
-  return label;
+  return iso ? label : null;
 }
 
 // ── Reducer ──────────────────────────────────────────────────────
@@ -579,10 +582,10 @@ const ChatItem = memo(function ChatItem({
       type="button"
       onClick={onSelect}
       className={cn(
-        "flex h-[100px] w-full items-start gap-3 border-b border-slate-200 px-4 py-3 text-left transition last:border-b-0 dark:border-white/10",
+        "flex h-[100px] w-full items-start gap-3 border-b border-border px-4 py-3 text-left transition last:border-b-0",
         active
-          ? "bg-slate-100/90 dark:bg-white/[0.06]"
-          : "bg-white hover:bg-slate-50 dark:bg-slate-950 dark:hover:bg-white/[0.03]",
+          ? "bg-muted"
+          : "bg-card hover:bg-muted/60",
       )}
     >
       <Avatar size="default" className="border border-slate-200 dark:border-white/10">
@@ -653,7 +656,7 @@ function ChatList({
   return (
     <div
       ref={containerRef}
-      className="min-h-0 flex-1 overflow-y-auto bg-white dark:bg-slate-950"
+      className="min-h-0 flex-1 overflow-y-auto bg-card"
       onScroll={(e) => setScrollTop(e.currentTarget.scrollTop)}
     >
       <div style={{ height: totalHeight || 0, position: "relative" }}>
@@ -707,7 +710,7 @@ function MessageInput({
     el.style.overflowY = el.scrollHeight > maxHeight ? "auto" : "hidden";
   });
 
-  useEffect(() => { resizeComposer(); }, [resizeComposer, value]);
+  useEffect(() => { resizeComposer(); }, [value]);
 
   function handleKeyDown(event: KeyboardEvent<HTMLTextAreaElement>) {
     if (event.key === "Enter" && !event.shiftKey) {
@@ -717,8 +720,8 @@ function MessageInput({
   }
 
   return (
-    <div className="mt-auto border-t border-slate-200 bg-white p-4 dark:border-white/10 dark:bg-slate-950">
-      <div className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 dark:border-white/10 dark:bg-slate-900">
+    <div className="mt-auto border-t border-border bg-card p-4">
+      <div className="rounded-xl border border-border bg-muted/55 px-3 py-2">
         <textarea
           ref={textareaRef}
           rows={1}
@@ -828,7 +831,7 @@ function ChatWindow({
     else if (count > prevCount && wasNearBottomRef.current) scrollToBottom("smooth");
     lastConversationIdRef.current = conversation.id;
     lastMessageCountRef.current = count;
-  }, [conversation, scrollToBottom]);
+  }, [conversation]);
 
   // Find active FUNDS_HELD offer for countdown banner
   const activeOrderOffer = useMemo(() => {
@@ -864,7 +867,7 @@ function ChatWindow({
 
   if (!conversation) {
     return (
-      <section className="flex h-full min-h-[420px] flex-1 items-center justify-center bg-white dark:bg-slate-950">
+      <section className="flex h-full min-h-[420px] flex-1 items-center justify-center bg-card">
         <div className="max-w-sm px-6 text-center">
           <p className="text-lg font-semibold text-slate-950 dark:text-white">Select a conversation</p>
           <p className="mt-2 text-sm leading-6 text-slate-600 dark:text-slate-300">
@@ -880,9 +883,9 @@ function ChatWindow({
     conversation.participantRole === "CREATOR" || conversation.participantRole === "BRAND";
 
   return (
-    <section className="flex h-full min-h-[420px] min-w-0 flex-1 flex-col overflow-hidden bg-white dark:bg-slate-950">
+    <section className="flex h-full min-h-[420px] min-w-0 flex-1 flex-col overflow-hidden bg-card">
       {/* Header */}
-      <header className="border-b border-slate-200 bg-white dark:border-white/10 dark:bg-slate-950">
+      <header className="border-b border-border bg-card">
         <div className="flex items-start gap-3 p-4">
           <Button type="button" size="icon-sm" variant="ghost" className="lg:hidden" onClick={onBack}>
             <ChevronLeft className="size-4" />
@@ -930,7 +933,7 @@ function ChatWindow({
       {/* Messages */}
       <div
         ref={messagesRef}
-        className="min-h-0 flex-1 overflow-y-auto bg-slate-50/70 p-4 dark:bg-slate-950"
+        className="min-h-0 flex-1 overflow-y-auto bg-background/60 p-4"
       >
         <div className="space-y-4">
           {conversation.messagesLoaded ? (
@@ -1337,24 +1340,24 @@ function InboxLayout({
   return (
     <>
       <main
-        className="app-shell"
-        style={{ minHeight: 0, height: "calc(100dvh - 40px)", background: "transparent", overflow: "hidden" }}
+        className="app-shell text-foreground"
+        style={{ minHeight: 0, height: "calc(100dvh - 40px)", background: "var(--background)", overflow: "hidden" }}
       >
         <div className="app-shell-overlay" />
         <div className="app-shell-grid" />
 
         <div className="relative h-full overflow-hidden p-3 sm:p-4">
           <div className="mx-auto flex h-full max-w-7xl min-w-0">
-            <div className="grid min-h-0 min-w-0 flex-1 overflow-hidden rounded-t-sm border border-slate-200 bg-white shadow-[0_18px_48px_rgba(15,23,42,0.08)] dark:border-white/10 dark:bg-slate-950 dark:shadow-[0_24px_64px_rgba(2,6,23,0.28)] lg:grid-cols-[minmax(320px,0.92fr)_minmax(0,2.08fr)]">
+            <div className="grid min-h-0 min-w-0 flex-1 overflow-hidden rounded-t-sm border border-border bg-card text-card-foreground shadow-[0_18px_48px_rgba(15,23,42,0.08)] dark:shadow-[0_24px_64px_rgba(2,6,23,0.28)] lg:grid-cols-[minmax(320px,0.92fr)_minmax(0,2.08fr)]">
               {/* Sidebar */}
               <aside
                 className={cn(
-                  "min-h-0 min-w-0 overflow-hidden bg-white dark:bg-slate-950",
+                  "min-h-0 min-w-0 overflow-hidden bg-card",
                   showThreadOnMobile ? "hidden lg:flex" : "flex",
                   "flex-col",
                 )}
               >
-                <div className="border-b border-slate-200 p-4 dark:border-white/10">
+                <div className="border-b border-border p-4">
                   <div className="flex items-center justify-between gap-3">
                     <div>
                       <p className="text-xs uppercase tracking-[0.2em] text-slate-500 dark:text-slate-400">{roleLabel}</p>
@@ -1365,7 +1368,7 @@ function InboxLayout({
                     </span>
                   </div>
 
-                  <label className="mt-4 flex items-center gap-2 rounded-xl border border-slate-200 px-3 py-2 dark:border-white/10">
+                  <label className="mt-4 flex items-center gap-2 rounded-xl border border-border bg-background/40 px-3 py-2">
                     <Search className="size-4 text-slate-500 dark:text-slate-400" />
                     <input
                       type="search"
@@ -1386,7 +1389,7 @@ function InboxLayout({
                           "rounded-full border px-3 py-1.5 text-sm transition",
                           activeFilter === f.id
                             ? "border-slate-900 bg-slate-900 text-white dark:border-white dark:bg-white dark:text-slate-950"
-                            : "border-slate-200 text-slate-600 dark:border-white/10 dark:text-slate-300",
+                            : "border-border text-muted-foreground hover:bg-muted hover:text-foreground",
                         )}
                       >
                         {f.label}
@@ -1420,7 +1423,7 @@ function InboxLayout({
               {/* Chat panel */}
               <div
                 className={cn(
-                  "min-h-0 min-w-0 bg-white lg:border-l lg:border-slate-200 dark:bg-slate-950 dark:lg:border-white/10",
+                  "min-h-0 min-w-0 bg-card lg:border-l lg:border-border",
                   !showThreadOnMobile ? "hidden lg:block" : "block",
                 )}
               >

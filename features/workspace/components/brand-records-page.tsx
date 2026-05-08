@@ -20,6 +20,7 @@ import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
+import { WorkspaceSectionHeader } from "@/features/workspace/components/workspace-section-header";
 
 type BrandRecordStatus = "ACTIVE" | "WARM" | "AT_RISK" | "PAUSED";
 type BrandRecordFilter = BrandRecordStatus | "ALL";
@@ -385,23 +386,12 @@ export function BrandRecordsPage() {
   return (
     <section className="flex min-h-0 flex-1 overflow-auto pb-8 pr-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
       <div className="relative w-full pb-8">
-        <section className="rounded-[1.4rem] border border-slate-200/70 bg-white/82 p-4 shadow-[0_24px_70px_rgba(2,6,23,0.12)] backdrop-blur-2xl dark:border-white/10 dark:bg-white/[0.04] sm:p-5">
-          <div className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
-            <div className="min-w-0">
-              <div className="inline-flex items-center gap-2 rounded-full border border-cyan-300/18 bg-cyan-300/10 px-3 py-1.5 text-xs font-semibold text-cyan-700 dark:text-cyan-50">
-                <Building2 className="size-3.5" />
-                Brand records
-              </div>
-              <h1 className="font-heading mt-4 text-3xl font-semibold tracking-[-0.045em] text-slate-950 dark:text-white sm:text-4xl">
-                Keep every brand relationship readable.
-              </h1>
-              <p className="mt-2 max-w-2xl text-sm leading-6 text-slate-600 dark:text-slate-300">
-                Track brand health, owners, creator load, renewal windows, and
-                the next action needed to keep campaigns moving.
-              </p>
-            </div>
-
-            <div className="flex flex-wrap gap-2">
+        <WorkspaceSectionHeader
+          eyebrow="Brand records"
+          title="Keep every brand relationship readable."
+          description="Track brand health, owners, creator load, renewal windows, and the next action needed to keep campaigns moving."
+          actions={
+            <>
               <Button
                 variant="ghost"
                 className="h-9 rounded-full border border-slate-200/70 bg-white/84 px-3 text-xs text-slate-950 hover:bg-white dark:border-white/10 dark:bg-white/[0.06] dark:text-white dark:hover:bg-white/[0.1]"
@@ -413,9 +403,9 @@ export function BrandRecordsPage() {
                 <Sparkles className="size-4" />
                 Add brand
               </Button>
-            </div>
-          </div>
-        </section>
+            </>
+          }
+        />
 
         <section className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
           <BrandMetric

@@ -1,7 +1,5 @@
 import type { Metadata } from "next";
-
-import { WorkspaceCampaignApplicationsPage } from "@/features/workspace/components/workspace-campaign-applications-page";
-import { GetSession } from "@/lib/session";
+import { redirect } from "next/navigation";
 
 type WorkspaceCampaignApplicationsRouteProps = {
   params: Promise<{
@@ -20,13 +18,9 @@ export default async function WorkspaceCampaignApplicationsRoute({
   params,
 }: WorkspaceCampaignApplicationsRouteProps) {
   const { slug, campaignId } = await params;
-  const session = await GetSession();
+  const normalizedSlug = slug.toLowerCase();
 
-  return (
-    <WorkspaceCampaignApplicationsPage
-      slug={slug.toLowerCase()}
-      campaignId={campaignId}
-      initialSession={session}
-    />
+  redirect(
+    `/workspace/${encodeURIComponent(normalizedSlug)}?section=applications&campaignId=${encodeURIComponent(campaignId)}`,
   );
 }

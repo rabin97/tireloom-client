@@ -58,6 +58,49 @@ export function toCreateCampaignPayload(
   };
 }
 
+export function workspaceCampaignToFormValues(
+  campaign: WorkspaceCampaignRecord,
+): WorkspaceCampaignFormValues {
+  return {
+    brandId: campaign.brandId,
+    campaignName: campaign.campaignName,
+    influencerLocation: campaign.influencerLocation ?? "",
+    campaignType: campaign.campaignType,
+    contentType: campaign.contentType,
+    reels: campaign.deliverables.reels,
+    stories: campaign.deliverables.stories,
+    posts: campaign.deliverables.posts,
+    youtubeReviewSeconds: campaign.deliverables.youtubeReviewSeconds,
+    influencerCount: campaign.influencerCount,
+    minFollowers: campaign.minFollowers,
+    maxApplicants: campaign.maxApplicants,
+    includeFreeProduct: Boolean(campaign.freeProduct),
+    freeProductImageUrl: campaign.freeProduct?.imageUrl ?? "",
+    freeProductName: campaign.freeProduct?.name ?? "",
+    freeProductDescription: campaign.freeProduct?.description ?? "",
+    niche: campaign.niche ?? "",
+    campaignNote: campaign.campaignNote,
+    gender: toWorkspaceCampaignGender(campaign.gender),
+    ageMin: campaign.ageGroup.min,
+    ageMax: campaign.ageGroup.max,
+    dos: campaign.dos,
+    donts: campaign.donts,
+    campaignBudget: campaign.campaignBudget ?? "",
+    matchScore: campaign.matchScore,
+    applicationWindow: campaign.applicationWindow,
+    visibility: campaign.visibility,
+    tone: campaign.tone,
+  };
+}
+
+function toWorkspaceCampaignGender(value: string): WorkspaceCampaignFormValues["gender"] {
+  if (value === "Women" || value === "Men" || value === "Non-binary") {
+    return value;
+  }
+
+  return "All genders";
+}
+
 // ── API response → Form defaults (edit mode pre-population) ─────────────────
 
 const tonePalette: CampaignTone[] = ["cyan", "amber", "emerald", "violet", "rose"];
@@ -314,7 +357,11 @@ function mapCampaignTypeFromApi(type: CampaignType): "Paid" | "Barter" {
 function mapWorkspaceCampaignStatus(
   status: CampaignRecord["status"],
 ): WorkspaceCampaignRecord["status"] {
-  return status === "DRAFT" ? "Draft" : "Live";
+  if (status === "DRAFT") return "Draft";
+  if (status === "COMPLETED") return "Completed";
+  if (status === "CANCELLED") return "Cancelled";
+  if (status === "ARCHIVED") return "Expired";
+  return "Live";
 }
 
 function formatTargetCountries(targetCountries: string[]): string | undefined {

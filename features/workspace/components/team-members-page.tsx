@@ -25,6 +25,7 @@ import { useMemo, useState } from "react";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { WorkspaceSectionHeader } from "@/features/workspace/components/workspace-section-header";
 import { cn } from "@/lib/utils";
 
 type SystemRole = "CREATOR" | "BRAND" | "AGENCY" | "ADMIN" | "MODERATOR" | "VIEWER";
@@ -1282,23 +1283,12 @@ export function TeamMembersPage() {
   return (
     <section className="flex min-h-0 flex-1 overflow-auto pb-8 pr-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
       <div className="relative w-full pb-8">
-        <section className="rounded-[1.4rem] border border-slate-200/70 bg-white/82 p-4 shadow-[0_24px_70px_rgba(2,6,23,0.12)] backdrop-blur-2xl dark:border-white/10 dark:bg-white/[0.04] sm:p-5">
-          <div className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
-            <div className="min-w-0">
-              <div className="inline-flex items-center gap-2 rounded-full border border-cyan-300/18 bg-cyan-300/10 px-3 py-1.5 text-xs font-semibold text-cyan-700 dark:text-cyan-50">
-                <UsersRound className="size-3.5" />
-                Team members
-              </div>
-              <h1 className="font-heading mt-4 text-3xl font-semibold tracking-[-0.045em] text-slate-950 dark:text-white sm:text-4xl">
-                Balance access, ownership, and workload.
-              </h1>
-              <p className="mt-2 max-w-2xl text-sm leading-6 text-slate-600 dark:text-slate-300">
-                Review who can manage campaigns, creators, contracts, payouts,
-                and brand records before assigning more work.
-              </p>
-            </div>
-
-            <div className="flex flex-wrap gap-2">
+        <WorkspaceSectionHeader
+          eyebrow="Team members"
+          title="Balance access, ownership, and workload."
+          description="Review who can manage campaigns, creators, contracts, payouts, and brand records before assigning more work."
+          actions={
+            <>
               <Button
                 variant="ghost"
                 className="h-9 rounded-full border border-slate-200/70 bg-white/84 px-3 text-xs text-slate-950 hover:bg-white dark:border-white/10 dark:bg-white/[0.06] dark:text-white dark:hover:bg-white/[0.1]"
@@ -1310,9 +1300,9 @@ export function TeamMembersPage() {
                 <UserPlus className="size-4" />
                 Invite member
               </Button>
-            </div>
-          </div>
-        </section>
+            </>
+          }
+        />
 
         <section className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
           <TeamMetric

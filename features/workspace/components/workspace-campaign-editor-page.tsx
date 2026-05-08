@@ -367,7 +367,6 @@ export function WorkspaceCampaignEditorPage({
         values,
         brandName,
         draftId,
-        "Draft",
         "Auto-saved",
       );
       upsertWorkspaceCampaign(slug, draft);
@@ -402,7 +401,7 @@ export function WorkspaceCampaignEditorPage({
       .slice(0, 40)}`;
   }
 
-  function saveCampaignToLocalWorkspace(values: WorkspaceCampaignFormValues) {
+  function persistLocalCampaignDraft(values: WorkspaceCampaignFormValues, updatedAt: string) {
     const brandName =
       experience?.brands.find((brand) => brand.id === values.brandId)?.name ??
       "Brand";
@@ -410,11 +409,15 @@ export function WorkspaceCampaignEditorPage({
       values,
       brandName,
       buildCampaignIdentifier(values),
-      submitMode,
-      submitMode === "Live" ? "Went live just now" : "Saved just now",
+      updatedAt,
     );
 
     upsertWorkspaceCampaign(slug, draft);
+    return draft;
+  }
+
+  function saveCampaignToLocalWorkspace(values: WorkspaceCampaignFormValues) {
+    persistLocalCampaignDraft(values, "Saved locally");
     setIsDirtyGuardActive(false);
     router.push(`/workspace/${slug}?brandId=${values.brandId}`);
   }
@@ -556,12 +559,16 @@ export function WorkspaceCampaignEditorPage({
         return;
       }
     } catch (error) {
+      persistLocalCampaignDraft(values, "Saved locally after network issue");
       const message =
         error instanceof Error
           ? error.message
           : (error as { data?: { message?: string } })?.data?.message ??
             "We could not save this campaign right now.";
-      setSubmitFeedback({ type: "error", message });
+      setSubmitFeedback({
+        type: "error",
+        message: `${message} Your work is saved locally as a draft. Launch again from the workspace when the server is reachable.`,
+      });
     }
   }
 
@@ -653,6 +660,33 @@ export function WorkspaceCampaignEditorPage({
     );
   }
 
+  // ── Live campaign lock ─────────────────────────────────────────────────────
+  if (isEditing && serverCampaign && serverCampaign.status !== "DRAFT") {
+    return (
+      <EditorStatePage
+        eyebrow="Campaign is live"
+        title="This campaign cannot be edited."
+        description="Once a campaign goes live, its details are locked to keep things fair for every creator who has seen or applied to it. To make changes, archive this campaign and create a new one."
+        actions={
+          <>
+            <Button asChild className="rounded-full bg-white text-slate-950 hover:bg-cyan-50">
+              <Link href={`/workspace/${slug}/campaigns/${campaignId}/applications`}>
+                View applications
+              </Link>
+            </Button>
+            <Button
+              asChild
+              variant="ghost"
+              className="rounded-full border border-white/20 text-white hover:bg-white/10"
+            >
+              <Link href={`/workspace/${slug}`}>Back to workspace</Link>
+            </Button>
+          </>
+        }
+      />
+    );
+  }
+
   return (
     <main className="app-shell min-h-screen">
       <div className="app-shell-overlay" />
@@ -726,7 +760,8 @@ export function WorkspaceCampaignEditorPage({
               </h1>
               <p className="mt-2 max-w-2xl text-sm leading-7 text-slate-600 dark:text-slate-300">
                 Build the full campaign brief here, save it as a draft first, and launch it when
-                the targeting and deliverables are ready.
+                the targeting and deliverables are ready. Once a campaign goes live it is locked
+                and cannot be edited.
               </p>
             </div>
 

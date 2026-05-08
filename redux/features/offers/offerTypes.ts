@@ -319,6 +319,80 @@ export interface ResolveDisputePayload {
   creatorSharePct?: number;
 }
 
+// ── Workspace payout feed ─────────────────────────────────────────────────────
+
+/**
+ * Aggregated payout status as seen from the brand workspace.
+ * Maps multiple Offer statuses into four user-facing buckets:
+ *
+ *   SCHEDULED     → ACCEPTED | CONSENT_PENDING | PAYMENT_PENDING
+ *   HELD_IN_ESCROW → FUNDS_HELD
+ *   AWAITING_REVIEW → UNDER_REVIEW | REVISION_REQUESTED | DISPUTED
+ *   PAID          → COMPLETED
+ */
+export type WorkspacePayoutStatus =
+  | "ALL"
+  | "SCHEDULED"
+  | "HELD_IN_ESCROW"
+  | "AWAITING_REVIEW"
+  | "PAID";
+
+/**
+ * Direction of money movement from the brand's point of view:
+ *   HOLD     — funds locked in escrow (active or under review)
+ *   OUTBOUND — funds released to creator (completed payout)
+ */
+export type WorkspacePayoutDirection = "OUTBOUND" | "HOLD";
+
+export interface WorkspacePayoutRecord {
+  id: string;
+  offerId: string;
+  /** First line of the offer description, capped at 70 chars. */
+  title: string;
+  creatorName: string;
+  creatorHandle: string | null;
+  creatorAvatarUrl: string | null;
+  status: Exclude<WorkspacePayoutStatus, "ALL">;
+  direction: WorkspacePayoutDirection;
+  /** finalAmount if post-consent, else initialAmount. Always a number. */
+  dealValue: number;
+  /** brandTotalCost at payment time (0 before payment). */
+  brandTotalCost: number;
+  /** netPayout at payment time (0 before payment). */
+  netPayout: number;
+  currency: string;
+  dueDate: string | null;
+  lastUpdatedAt: string;
+  nextAction: string;
+  isDisputed: boolean;
+  offerUrl: string;
+}
+
+export interface WorkspacePayoutsSummary {
+  /** Sum of all active OfferHold.amount for this brand. */
+  totalEscrowAmount: number;
+  scheduledCount: number;
+  heldCount: number;
+  reviewCount: number;
+  paidCount: number;
+}
+
+export interface WorkspacePayoutsResponse {
+  summary: WorkspacePayoutsSummary;
+  payouts: WorkspacePayoutRecord[];
+  /** ISO timestamp of the last record — pass as `cursor` to fetch the next page. */
+  nextCursor: string | null;
+  hasMore: boolean;
+}
+
+export interface WorkspacePayoutsParams {
+  status?: WorkspacePayoutStatus;
+  /** ISO timestamp cursor from a previous response. */
+  cursor?: string;
+  limit?: number;
+  q?: string;
+}
+
 // ── Generic envelope ──────────────────────────────────────────────────────────
 
 export type Envelope<T> = {
