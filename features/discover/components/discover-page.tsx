@@ -110,7 +110,7 @@ import {
 } from "@/redux/features/social/socialApi";
 import { CommentsSection } from "./comments-section";
 
-type DiscoverViewer = AuthUser &
+export type DiscoverViewer = AuthUser &
     Partial<
         Pick<
             CurrentUser,
@@ -175,7 +175,7 @@ const composerCategories = [
     { id: "milestone", label: "Milestone", icon: Target },
 ] as const;
 
-type ComposerCategoryId = (typeof composerCategories)[number]["id"];
+export type ComposerCategoryId = (typeof composerCategories)[number]["id"];
 
 function formatCount(value: number) {
     if (value >= 1000) {
@@ -663,9 +663,9 @@ function ProfileRail({
     );
 }
 
-type ComposerMediaType = "image" | "video" | "pdf" | null;
+export type ComposerMediaType = "image" | "video" | "pdf" | null;
 type ComposerConcreteMediaType = Exclude<ComposerMediaType, null>;
-type ComposerUpload = {
+export type ComposerUpload = {
     type: ComposerConcreteMediaType;
     file: File;
     preview: string | null;
@@ -696,7 +696,7 @@ function normalizeMediaAspectRatio(width: number, height: number) {
     return "16/9";
 }
 
-function readUploadMediaMetrics(
+export function readUploadMediaMetrics(
     file: File,
     mediaType: ComposerConcreteMediaType,
     previewUrl: string | null,
@@ -757,7 +757,7 @@ function readUploadMediaMetrics(
     });
 }
 
-function fallbackComposerAspectRatio(
+export function fallbackComposerAspectRatio(
     categoryId: ComposerCategoryId,
     mediaType: ComposerMediaType,
 ) {
@@ -772,7 +772,7 @@ function fallbackComposerAspectRatio(
     return undefined;
 }
 
-function resolveUploadContentType(
+export function resolveUploadContentType(
     file: File,
     mediaType: ComposerConcreteMediaType,
 ) {
@@ -791,13 +791,13 @@ function resolveUploadContentType(
     return "video/mp4";
 }
 
-function revokeUploadPreview(upload: ComposerUpload | null) {
+export function revokeUploadPreview(upload: ComposerUpload | null) {
     if (upload?.preview) {
         URL.revokeObjectURL(upload.preview);
     }
 }
 
-function formatComposerUploadError(error: unknown) {
+export function formatComposerUploadError(error: unknown) {
     if (error instanceof Error) {
         return error.message;
     }
@@ -864,7 +864,7 @@ const MarkdownPaste = Extension.create({
     },
 });
 
-function PostComposerTrigger({
+export function PostComposerTrigger({
     user,
     open,
     onOpenChange,
@@ -2346,7 +2346,7 @@ function InlineCommentRow({
     );
 }
 
-function DiscoverPostCard({
+export function DiscoverPostCard({
     post,
     isFollowing,
     isFollowPending,
@@ -2422,7 +2422,6 @@ function DiscoverPostCard({
         currentActorRoleLabel(role),
     );
     const timestampLabel = safeText(post.timestampLabel, "Just now");
-    const signalActionLabel = safeText(post.signalActionLabel, "Save proof");
     const engagement = resolvePostEngagement(post.engagement);
     const viewerState = resolvePostViewerState(post.viewerState);
     const repostActive = isReposted || viewerState.reposted;

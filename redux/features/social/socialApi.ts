@@ -83,8 +83,32 @@ export interface FollowState {
   followingCount: number;
 }
 
+export interface SocialFollower {
+  id: string;
+  username: string | null;
+  displayName: string;
+  avatarUrl: string | null;
+  country: string | null;
+  systemRole: string | null;
+  isFollowing: boolean | null;
+}
+
 type Envelope<T> = {
   data: T;
+};
+
+type RawFollowerUser = Partial<SocialFollower> & {
+  firstName?: string | null;
+  lastName?: string | null;
+  name?: string | null;
+  brandProfile?: { companyName?: string | null; headquarters?: string | null } | null;
+  creatorProfile?: { city?: string | null; country?: string | null } | null;
+  agencyProfile?: { agencyName?: string | null; city?: string | null; country?: string | null } | null;
+};
+
+type RawFollowerEntry = RawFollowerUser & {
+  follower?: RawFollowerUser | null;
+  isFollowing?: boolean | null;
 };
 
 type NumericInput = number | string | null | undefined;
@@ -132,10 +156,39 @@ function unwrapEnvelope<T>(res: Envelope<T> | T): T {
     : (res as T);
 }
 
+function normalizeFollowerEntry(entry: RawFollowerEntry): SocialFollower {
+  const user = entry.follower ?? entry;
+  const nameParts = [user.firstName, user.lastName].filter(Boolean).join(' ').trim();
+  const creatorLocation = [user.creatorProfile?.city, user.creatorProfile?.country]
+    .filter(Boolean)
+    .join(', ');
+  const agencyLocation = [user.agencyProfile?.city, user.agencyProfile?.country]
+    .filter(Boolean)
+    .join(', ');
+  const displayName =
+    user.displayName ||
+    user.brandProfile?.companyName ||
+    user.agencyProfile?.agencyName ||
+    user.name ||
+    nameParts ||
+    user.username ||
+    'Tierloom user';
+
+  return {
+    id: String(user.id ?? ''),
+    username: user.username ?? null,
+    displayName,
+    avatarUrl: user.avatarUrl ?? null,
+    country: user.country || user.brandProfile?.headquarters || creatorLocation || agencyLocation || null,
+    systemRole: user.systemRole ?? null,
+    isFollowing: entry.isFollowing ?? user.isFollowing ?? null,
+  };
+}
+
 export const SocialApi = createApi({
   reducerPath: 'socialApi',
   baseQuery: baseQueryWithReauth,
-  tagTypes: ['SocialConnections'],
+  tagTypes: ['SocialConnections', 'Followers'],
   endpoints: (builder) => ({
     getConnections: builder.query<SocialConnection[], void>({
       query: () => '/social/connections',
@@ -178,6 +231,7 @@ export const SocialApi = createApi({
         method: 'POST',
       }),
       transformResponse: (res: Envelope<FollowState> | FollowState) => unwrapEnvelope(res),
+      invalidatesTags: (_result, _err, targetUserId) => [{ type: 'Followers', id: targetUserId }],
     }),
 
     unfollowUser: builder.mutation<FollowState, string>({
@@ -186,6 +240,14 @@ export const SocialApi = createApi({
         method: 'DELETE',
       }),
       transformResponse: (res: Envelope<FollowState> | FollowState) => unwrapEnvelope(res),
+      invalidatesTags: (_result, _err, targetUserId) => [{ type: 'Followers', id: targetUserId }],
+    }),
+
+    listFollowers: builder.query<SocialFollower[], string>({
+      query: (userId) => `/users/${userId}/followers`,
+      transformResponse: (res: Envelope<RawFollowerEntry[]> | RawFollowerEntry[]) =>
+        unwrapEnvelope(res).map(normalizeFollowerEntry).filter((item) => item.id),
+      providesTags: (_result, _err, userId) => [{ type: 'Followers', id: userId }],
     }),
   }),
 });
@@ -197,4 +259,5 @@ export const {
   useDisconnectConnectionMutation,
   useFollowUserMutation,
   useUnfollowUserMutation,
+  useListFollowersQuery,
 } = SocialApi;

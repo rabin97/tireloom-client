@@ -737,7 +737,8 @@ export function mapBrandProfileToProfileNewData(profile: BrandProfileFull): Bran
     targetAudienceMarkets: profile.targetAudienceCountries,
   };
 
-  const campaigns: BrandCampaignEntry[] = profile.campaignShowcases.map((item) => ({
+  const campaignShowcases = profile.campaignShowcase ?? profile.campaignShowcases ?? [];
+  const campaigns: BrandCampaignEntry[] = campaignShowcases.map((item) => ({
     id: item.id,
     year: item.year,
     title: item.title,
@@ -857,7 +858,8 @@ export function mapAgencyProfileToProfileNewData(
     tags: item.tags,
   }));
 
-  const clients: AgencyClientEntry[] = profile.clientShowcases.map((item) => ({
+  const clientShowcases = profile.clientShowcase ?? profile.clientShowcases ?? [];
+  const clients: AgencyClientEntry[] = clientShowcases.map((item) => ({
     id: item.id,
     name: item.name,
     industry: item.industry ?? "",

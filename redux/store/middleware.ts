@@ -9,6 +9,7 @@ import { CampaignApi } from '../features/campaigns/campaignApi';
 import { OfferApi } from '../features/offers/offerApi';
 import { WorkspaceApi } from '../features/workspace/workspaceApi';
 import { ShortlistApi } from '../features/shortlist/shortlistApi';
+import { BrandProfileApi } from '../features/brand/brandProfileApi';
 
 export const apiMiddlewares: Middleware[] = [
   AuthApi.middleware,
@@ -22,4 +23,5 @@ export const apiMiddlewares: Middleware[] = [
   OfferApi.middleware,
   WorkspaceApi.middleware,
   ShortlistApi.middleware,
+  BrandProfileApi.middleware,
 ];

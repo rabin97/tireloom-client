@@ -9,6 +9,7 @@ import { CampaignApi } from '../features/campaigns/campaignApi';
 import { OfferApi } from '../features/offers/offerApi';
 import { WorkspaceApi } from '../features/workspace/workspaceApi';
 import { ShortlistApi } from '../features/shortlist/shortlistApi';
+import { BrandProfileApi } from '../features/brand/brandProfileApi';
 import authReducer from '../features/auth/authSlice';
 
 const rootReducer = combineReducers({
@@ -24,6 +25,7 @@ const rootReducer = combineReducers({
   [OfferApi.reducerPath]: OfferApi.reducer,
   [WorkspaceApi.reducerPath]: WorkspaceApi.reducer,
   [ShortlistApi.reducerPath]: ShortlistApi.reducer,
+  [BrandProfileApi.reducerPath]: BrandProfileApi.reducer,
 });
 
 export type RootState = ReturnType<typeof rootReducer>;

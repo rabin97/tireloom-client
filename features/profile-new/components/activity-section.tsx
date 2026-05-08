@@ -187,11 +187,8 @@ export function ActivitySection({
     limit: 4,
   });
   const recentPosts = useMemo(
-    () =>
-      (data?.posts ?? [])
-        .filter((post) => normalizeHandle(post.actorHandle) === normalizedUsername)
-        .slice(0, 3),
-    [data?.posts, normalizedUsername],
+    () => (data?.posts ?? []).slice(0, 3),
+    [data?.posts],
   );
 
   return (

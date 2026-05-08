@@ -1,9 +1,8 @@
 "use client";
 
-import { Info, MessageSquareQuote, Pencil, Plus, Save, Star, Trash2, X } from "lucide-react";
+import { Info, MessageSquareQuote, Pencil, Plus, Save, Trash2 } from "lucide-react";
 import { useState } from "react";
 
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import type { SkillEntry } from "@/features/profile-new/types";
@@ -12,29 +11,6 @@ const inputCls =
   "w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-cyan-400 focus:outline-none focus:ring-2 focus:ring-cyan-400/20 dark:bg-slate-900 dark:border-slate-700 dark:text-white dark:placeholder:text-slate-500";
 const labelCls =
   "block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1.5";
-
-const REVIEWS = [
-  {
-    rating: 5,
-    quote:
-      "Elena completely transformed how we pitch our product. Her video not only drove 15k high-intent visitors in week one, but we still use fragments of her script for our ads.",
-    giverName: "Michael Chen",
-    giverRole: "CMO at Acme Corp",
-    context: "Product Launch Video Campaign",
-    avatar:
-      "https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?q=80&w=150&auto=format&fit=crop",
-  },
-  {
-    rating: 5,
-    quote:
-      "Probably the most professional creator I've ever worked with. Delivered early, took one round of feedback gracefully, and outperformed our internal benchmarks.",
-    giverName: "Sarah Jenkins",
-    giverRole: "Growth Lead at Converge",
-    context: "SaaS Explainer Series",
-    avatar:
-      "https://images.unsplash.com/photo-1494790108377-be9c29b29330?q=80&w=150&auto=format&fit=crop",
-  },
-];
 
 type ReviewsEndorsementsProps = {
   skills: SkillEntry[];
@@ -53,7 +29,7 @@ export function ReviewsEndorsements({ skills, isOwner, onSave }: ReviewsEndorsem
   }
 
   function saveSkills() {
-    onSave(skillDraft.filter((s) => s.name.trim()));
+    onSave(skillDraft.filter((skill) => skill.name.trim()));
     setIsEditingSkills(false);
   }
 
@@ -64,13 +40,13 @@ export function ReviewsEndorsements({ skills, isOwner, onSave }: ReviewsEndorsem
 
   function addSkill() {
     const name = newSkillName.trim();
-    if (!name || skillDraft.some((s) => s.name === name)) return;
-    setSkillDraft((d) => [...d, { name, count: 0 }]);
+    if (!name || skillDraft.some((skill) => skill.name === name)) return;
+    setSkillDraft((draft) => [...draft, { name, count: 0 }]);
     setNewSkillName("");
   }
 
   function removeSkill(name: string) {
-    setSkillDraft((d) => d.filter((s) => s.name !== name));
+    setSkillDraft((draft) => draft.filter((skill) => skill.name !== name));
   }
 
   return (
@@ -82,7 +58,6 @@ export function ReviewsEndorsements({ skills, isOwner, onSave }: ReviewsEndorsem
         <p className="mt-1 text-sm text-slate-500">Verified reviews and peer endorsements.</p>
       </div>
 
-      {/* Owner instruction for reviews */}
       {isOwner && (
         <div className="mb-6 flex items-start gap-3 rounded-2xl border border-amber-200/60 bg-amber-50/60 p-4 dark:border-amber-900/30 dark:bg-amber-950/20">
           <Info className="mt-0.5 size-5 shrink-0 text-amber-600 dark:text-amber-400" />
@@ -92,64 +67,25 @@ export function ReviewsEndorsements({ skills, isOwner, onSave }: ReviewsEndorsem
             </p>
             <p className="mt-1 text-sm text-amber-700/80 dark:text-amber-400/80">
               When a brand completes a campaign with you on Tierloom, they are prompted to leave a
-              review. Reviews are verified against deal records — they cannot be manually written or
-              requested. The skills and capabilities panel below is yours to curate.
+              review. Reviews are verified against deal records and cannot be manually written.
             </p>
           </div>
         </div>
       )}
 
       <div className="grid grid-cols-1 gap-8 md:grid-cols-12">
-        {/* Reviews column */}
         <div className="flex flex-col gap-4 md:col-span-8">
-          {REVIEWS.map((review, idx) => (
-            <div
-              key={idx}
-              className="app-panel rounded-sm border border-slate-200/60 p-6 dark:border-slate-800"
-            >
-              <div className="mb-4 flex items-start justify-between">
-                <div className="flex gap-1 text-amber-400">
-                  {[...Array(5)].map((_, i) => (
-                    <Star
-                      key={i}
-                      className={`size-4 ${i < review.rating ? "fill-current" : "text-slate-200 dark:text-slate-700"}`}
-                    />
-                  ))}
-                </div>
-                {review.context && (
-                  <Badge
-                    variant="outline"
-                    className="bg-slate-50 text-[10px] font-bold uppercase tracking-wider text-slate-500"
-                  >
-                    {review.context}
-                  </Badge>
-                )}
-              </div>
-
-              <div className="relative">
-                <MessageSquareQuote className="absolute -left-2 -top-1 -z-10 size-8 -scale-x-100 text-slate-100 dark:text-slate-800" />
-                <p className="relative z-10 mb-6 text-base font-medium leading-relaxed text-slate-800 dark:text-slate-200">
-                  &ldquo;{review.quote}&rdquo;
-                </p>
-              </div>
-
-              <div className="flex items-center gap-3 border-t border-slate-100 pt-4 dark:border-slate-800/60">
-                <Avatar className="size-10 border border-slate-200">
-                  <AvatarImage src={review.avatar} />
-                  <AvatarFallback>{review.giverName[0]}</AvatarFallback>
-                </Avatar>
-                <div>
-                  <p className="flex items-center gap-1 text-sm font-bold text-slate-900 dark:text-white">
-                    {review.giverName}
-                  </p>
-                  <p className="text-xs font-medium text-slate-500">{review.giverRole}</p>
-                </div>
-              </div>
-            </div>
-          ))}
+          <div className="app-panel rounded-sm border border-dashed border-slate-200/80 p-8 text-center dark:border-slate-800">
+            <MessageSquareQuote className="mx-auto mb-3 size-8 text-slate-300" />
+            <p className="text-sm font-semibold text-slate-800 dark:text-slate-200">
+              No verified reviews yet
+            </p>
+            <p className="mx-auto mt-2 max-w-md text-sm leading-6 text-slate-500">
+              Reviews will appear after completed Tierloom deals.
+            </p>
+          </div>
         </div>
 
-        {/* Skills & Endorsements column */}
         <div className="md:col-span-4">
           <div className="sticky top-28 app-deep-card rounded-sm border border-slate-200/60 p-6 dark:border-slate-800">
             <div className="mb-5 flex items-center justify-between">
@@ -189,10 +125,10 @@ export function ReviewsEndorsements({ skills, isOwner, onSave }: ReviewsEndorsem
                   <div className="flex gap-2">
                     <input
                       className={inputCls}
-                      placeholder="e.g. Script Writing…"
+                      placeholder="e.g. Script Writing..."
                       value={newSkillName}
-                      onChange={(e) => setNewSkillName(e.target.value)}
-                      onKeyDown={(e) => e.key === "Enter" && (e.preventDefault(), addSkill())}
+                      onChange={(event) => setNewSkillName(event.target.value)}
+                      onKeyDown={(event) => event.key === "Enter" && (event.preventDefault(), addSkill())}
                     />
                     <button
                       type="button"
@@ -218,23 +154,27 @@ export function ReviewsEndorsements({ skills, isOwner, onSave }: ReviewsEndorsem
               </div>
             ) : (
               <>
-                <div className="space-y-4">
-                  {skills.map((skill) => (
-                    <div key={skill.name} className="group flex items-center justify-between">
-                      <span className="text-sm font-medium text-slate-700 dark:text-slate-300">
-                        {skill.name}
-                      </span>
-                      {skill.count > 0 && (
-                        <Badge
-                          variant="secondary"
-                          className="min-w-8 justify-center border border-cyan-100 bg-cyan-50 font-bold text-cyan-700"
-                        >
-                          {skill.count}
-                        </Badge>
-                      )}
-                    </div>
-                  ))}
-                </div>
+                {skills.length ? (
+                  <div className="space-y-4">
+                    {skills.map((skill) => (
+                      <div key={skill.name} className="group flex items-center justify-between">
+                        <span className="text-sm font-medium text-slate-700 dark:text-slate-300">
+                          {skill.name}
+                        </span>
+                        {skill.count > 0 && (
+                          <Badge
+                            variant="secondary"
+                            className="min-w-8 justify-center border border-cyan-100 bg-cyan-50 font-bold text-cyan-700"
+                          >
+                            {skill.count}
+                          </Badge>
+                        )}
+                      </div>
+                    ))}
+                  </div>
+                ) : (
+                  <p className="text-sm text-slate-500">No capabilities listed yet.</p>
+                )}
                 {isOwner && (
                   <p className="mt-5 text-[11px] text-slate-400">
                     Endorsement counts grow as collaborators endorse your skills after completed campaigns.

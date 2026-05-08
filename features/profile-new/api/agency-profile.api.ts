@@ -97,7 +97,8 @@ export type AgencyProfileFull = {
   industryFocus: ContentCategory[];
   engagementTypes: string[];
   serviceOfferings: AgencyServiceOffering[];
-  clientShowcases: AgencyClientShowcase[];
+  clientShowcase?: AgencyClientShowcase[];
+  clientShowcases?: AgencyClientShowcase[];
 };
 
 // ── Request payload types ─────────────────────────────────────────────────────
