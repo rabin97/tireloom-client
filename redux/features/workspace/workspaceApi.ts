@@ -1,0 +1,85 @@
+import { createApi } from "@reduxjs/toolkit/query/react";
+import { baseQueryWithReauth } from "@/redux/store/api";
+import type {
+  WorkspaceOverviewResponse,
+  WorkspaceActivityResponse,
+  CampaignPerformanceResponse,
+  Envelope,
+} from "./workspaceTypes";
+
+/** Auto-refresh interval for the workspace overview (5 minutes in ms). */
+const OVERVIEW_POLL_INTERVAL = 5 * 60 * 1000;
+
+function unwrap<T>(res: Envelope<T> | T): T {
+  if (res && typeof res === "object" && "data" in (res as Envelope<T>)) {
+    return (res as Envelope<T>).data as T;
+  }
+  return res as T;
+}
+
+export const WorkspaceApi = createApi({
+  reducerPath: "workspaceApi",
+  baseQuery: baseQueryWithReauth,
+  tagTypes: ["WorkspaceOverview", "WorkspaceActivity", "CampaignPerformance"],
+  endpoints: (builder) => ({
+    /**
+     * Aggregated workspace overview — campaign stats, application totals,
+     * and the three health sub-scores (brief quality, budget clarity, approval speed).
+     *
+     * Polls every 5 minutes automatically while the component is mounted.
+     */
+    getWorkspaceOverview: builder.query<WorkspaceOverviewResponse, string>({
+      query: (workspaceId) => `/workspace/${workspaceId}/overview`,
+      transformResponse: (res: Envelope<WorkspaceOverviewResponse> | WorkspaceOverviewResponse) =>
+        unwrap(res),
+      providesTags: (_r, _e, workspaceId) => [
+        { type: "WorkspaceOverview", id: workspaceId },
+      ],
+      keepUnusedDataFor: OVERVIEW_POLL_INTERVAL / 1000,
+    }),
+
+    /**
+     * Last 20 workspace activity entries (campaign lifecycle + application events).
+     * Polled every 5 minutes while mounted.
+     */
+    getWorkspaceActivity: builder.query<WorkspaceActivityResponse, string>({
+      query: (workspaceId) => `/workspace/${workspaceId}/activity`,
+      transformResponse: (res: Envelope<WorkspaceActivityResponse> | WorkspaceActivityResponse) =>
+        unwrap(res),
+      providesTags: (_r, _e, workspaceId) => [
+        { type: "WorkspaceActivity", id: workspaceId },
+      ],
+      keepUnusedDataFor: OVERVIEW_POLL_INTERVAL / 1000,
+    }),
+
+    /**
+     * Campaign performance chart data:
+     * - Daily application time-series for the last `days` days
+     * - Per-campaign summary (top 10 by volume)
+     */
+    getCampaignPerformance: builder.query<
+      CampaignPerformanceResponse,
+      { workspaceId: string; days?: number }
+    >({
+      query: ({ workspaceId, days = 30 }) => ({
+        url: `/workspace/${workspaceId}/campaign-performance`,
+        params: { days },
+      }),
+      transformResponse: (
+        res: Envelope<CampaignPerformanceResponse> | CampaignPerformanceResponse,
+      ) => unwrap(res),
+      providesTags: (_r, _e, { workspaceId }) => [
+        { type: "CampaignPerformance", id: workspaceId },
+      ],
+      keepUnusedDataFor: OVERVIEW_POLL_INTERVAL / 1000,
+    }),
+  }),
+});
+
+export const {
+  useGetWorkspaceOverviewQuery,
+  useGetWorkspaceActivityQuery,
+  useGetCampaignPerformanceQuery,
+} = WorkspaceApi;
+
+export { OVERVIEW_POLL_INTERVAL };

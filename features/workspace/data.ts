@@ -16,12 +16,19 @@ export type WorkspaceBrand = {
   tone: CampaignTone;
 };
 
-export type WorkspaceCampaignStatus = "Draft" | "Live";
+export type WorkspaceCampaignStatus =
+  | "Draft"
+  | "Live"
+  | "Completed"
+  | "Expired"
+  | "Cancelled";
 
 export type WorkspaceCampaignRecord = CreatorCampaign & {
   brandId: string;
   status: WorkspaceCampaignStatus;
   updatedAt: string;
+  applicationCount?: number;
+  canReviewApplications?: boolean;
 };
 
 export type WorkspaceRole = {

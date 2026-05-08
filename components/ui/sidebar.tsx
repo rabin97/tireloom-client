@@ -112,7 +112,7 @@ function SidebarItemButton({
         "w-full rounded-[1.25rem] border px-3 py-3 text-left transition",
         active
           ? "border-cyan-300/28 bg-cyan-300/10 shadow-[0_18px_44px_rgba(34,211,238,0.08)]"
-          : "border-slate-200/70 bg-slate-100/90 hover:border-slate-300/70 hover:bg-white dark:border-white/10 dark:bg-slate-950/28 dark:hover:bg-white/[0.06]",
+          : "border-slate-200/70 bg-white hover:border-slate-300/70 hover:bg-gray-200/60 dark:border-white/10 dark:bg-slate-950/28 dark:hover:bg-gray-200/10",
         className,
       )}
       {...props}

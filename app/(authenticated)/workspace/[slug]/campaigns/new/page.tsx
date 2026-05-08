@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 
 import { WorkspaceCampaignEditorPage } from "@/features/workspace/components/workspace-campaign-editor-page";
+import { GetSession } from "@/lib/session";
 
 type WorkspaceCampaignCreateRouteProps = {
   params: Promise<{
@@ -23,11 +24,13 @@ export default async function WorkspaceCampaignCreateRoute({
 }: WorkspaceCampaignCreateRouteProps) {
   const { slug } = await params;
   const { brandId } = await searchParams;
+  const session = await GetSession();
 
   return (
     <WorkspaceCampaignEditorPage
       slug={slug.toLowerCase()}
       initialBrandId={brandId}
+      initialSession={session}
     />
   );
 }

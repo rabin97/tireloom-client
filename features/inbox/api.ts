@@ -23,6 +23,49 @@ export type ApiMessageSender = Pick<
   "id" | "firstName" | "lastName" | "username" | "avatarUrl"
 >;
 
+export type MessageType = "TEXT" | "OFFER_CARD" | "DELIVERY_CARD";
+
+export type OfferStatus =
+  | "DRAFT"
+  | "SENT"
+  | "NEGOTIATING"
+  | "ARCHIVED_STALEMATE"
+  | "ACCEPTED"
+  | "CONSENT_PENDING"
+  | "PAYMENT_PENDING"
+  | "FUNDS_HELD"
+  | "UNDER_REVIEW"
+  | "REVISION_REQUESTED"
+  | "COMPLETED"
+  | "DISPUTED"
+  | "MUTUAL_CANCEL_REQUESTED"
+  | "CANCELLED"
+  | "REFUNDED"
+  | "EXPIRED";
+
+export type ApiOfferSnapshot = {
+  id: string;
+  status: OfferStatus;
+  initialAmount: string;
+  finalAmount: string | null;
+  currency: string;
+  description: string;
+  deliverableScope: string | null;
+  negotiationRound: number;
+  revisionRound: number;
+  deliveryDeadline: string | null;
+  reviewDeadline: string | null;
+  brandFeeAmount: string | null;
+  creatorFeeAmount: string | null;
+  brandTotalCost: string | null;
+  netPayout: string | null;
+  brandId: string;
+  creatorId: string;
+  conversationId: string | null;
+  createdAt: string;
+  updatedAt: string;
+};
+
 export type ApiMessage = {
   id: string;
   conversationId: string;
@@ -30,6 +73,9 @@ export type ApiMessage = {
   receiverId: string;
   content: string;
   mediaUrls: string[];
+  messageType: MessageType;
+  offerId: string | null;
+  offer: ApiOfferSnapshot | null;
   isRead: boolean;
   readAt: string | null;
   isDeleted: boolean;
@@ -56,11 +102,37 @@ export type ApiConversation = {
   createdAt: string;
   participants: ApiParticipant[];
   messages: ApiMessage[];
-  // Augmented per-user fields (from the caller's ConversationParticipant row)
   isArchived: boolean;
   isMuted: boolean;
   lastReadAt: string | null;
   unreadCount: number;
+};
+
+// ── Offer payload types ────────────────────────────────────────
+
+export type CreateOfferPayload = {
+  creatorId: string;
+  initialAmount: number;
+  currency: "INR" | "USD";
+  description: string;
+  deliverableScope?: string;
+  deliveryDeadlineDays?: number;
+  conversationId?: string;
+};
+
+export type NegotiateOfferPayload = {
+  amountOffer: number;
+  message?: string;
+};
+
+export type SubmitDeliverablePayload = {
+  contentLink: string;
+  proofOfDelivery?: string;
+  notes?: string;
+};
+
+export type RequestRevisionPayload = {
+  revisionNote: string;
 };
 
 // ── HTTP client ────────────────────────────────────────────────
@@ -100,22 +172,17 @@ async function apiFetch<T>(
     });
   }
 
-  // Unwrap NestJS global response envelope { data, ... } if present
   const data = (body as { data?: T } | null)?.data;
   return (data !== undefined ? data : body) as T;
 }
 
 // ── Inbox API ──────────────────────────────────────────────────
 
-export async function listConversations(
-  token: string,
-): Promise<ApiConversation[]> {
+export async function listConversations(token: string): Promise<ApiConversation[]> {
   return apiFetch<ApiConversation[]>("/conversations", token);
 }
 
-export async function listMessageableUsers(
-  token: string,
-): Promise<ApiMessageableUser[]> {
+export async function listMessageableUsers(token: string): Promise<ApiMessageableUser[]> {
   return apiFetch<ApiMessageableUser[]>("/conversations/people", token);
 }
 
@@ -149,14 +216,10 @@ export async function sendMessageHttp(
   content: string,
   mediaUrls?: string[],
 ): Promise<ApiMessage> {
-  return apiFetch<ApiMessage>(
-    `/conversations/${conversationId}/messages`,
-    token,
-    {
-      method: "POST",
-      body: JSON.stringify({ content, mediaUrls }),
-    },
-  );
+  return apiFetch<ApiMessage>(`/conversations/${conversationId}/messages`, token, {
+    method: "POST",
+    body: JSON.stringify({ content, mediaUrls }),
+  });
 }
 
 export async function archiveConversation(
@@ -187,5 +250,75 @@ export async function markReadHttp(
 ): Promise<void> {
   await apiFetch<void>(`/conversations/${conversationId}/read`, token, {
     method: "PATCH",
+  });
+}
+
+// ── Offer API (called from inbox) ──────────────────────────────
+
+export async function createOfferFromInbox(
+  token: string,
+  payload: CreateOfferPayload,
+): Promise<ApiOfferSnapshot> {
+  return apiFetch<ApiOfferSnapshot>("/offers", token, {
+    method: "POST",
+    body: JSON.stringify(payload),
+  });
+}
+
+export async function getOfferById(
+  token: string,
+  offerId: string,
+): Promise<ApiOfferSnapshot> {
+  return apiFetch<ApiOfferSnapshot>(`/offers/${offerId}`, token);
+}
+
+export async function negotiateOffer(
+  token: string,
+  offerId: string,
+  payload: NegotiateOfferPayload,
+): Promise<{ offer: ApiOfferSnapshot }> {
+  return apiFetch<{ offer: ApiOfferSnapshot }>(`/offers/${offerId}/negotiate`, token, {
+    method: "POST",
+    body: JSON.stringify(payload),
+  });
+}
+
+export async function acceptOffer(
+  token: string,
+  offerId: string,
+): Promise<{ offer: ApiOfferSnapshot }> {
+  return apiFetch<{ offer: ApiOfferSnapshot }>(`/offers/${offerId}/accept`, token, {
+    method: "POST",
+  });
+}
+
+export async function submitDeliverable(
+  token: string,
+  offerId: string,
+  payload: SubmitDeliverablePayload,
+): Promise<unknown> {
+  return apiFetch<unknown>(`/offers/${offerId}/deliverables`, token, {
+    method: "POST",
+    body: JSON.stringify(payload),
+  });
+}
+
+export async function approveDeliverable(
+  token: string,
+  offerId: string,
+): Promise<unknown> {
+  return apiFetch<unknown>(`/offers/${offerId}/deliverables/approve`, token, {
+    method: "POST",
+  });
+}
+
+export async function requestRevision(
+  token: string,
+  offerId: string,
+  payload: RequestRevisionPayload,
+): Promise<unknown> {
+  return apiFetch<unknown>(`/offers/${offerId}/deliverables/revision`, token, {
+    method: "POST",
+    body: JSON.stringify(payload),
   });
 }

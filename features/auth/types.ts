@@ -41,6 +41,11 @@ export type AuthUser = {
   totalProfileViews?: number | string | null;
   profileViewState?: ProfileViewState | null;
   headline?: string | null;
+  profileSlug?: string | null;
+  creatorProfile?: CreatorProfile | null;
+  brandProfile?: BrandProfile | null;
+  agencyProfile?: AgencyProfile | null;
+
 };
 
 export type ProfileViewState = {
@@ -70,6 +75,8 @@ export type AuthSession = {
   brandProfile: BrandProfile | null;
   agencyProfile?: AgencyProfile | null;
 };
+
+export type SessionUser = Pick<AuthUser, 'id' | 'email' | 'username' | 'firstName' | 'lastName' | 'avatarUrl' | 'coverImageUrl' | 'systemRole' | 'creatorProfile' | 'brandProfile' | 'agencyProfile'>;
 
 export type WorkspaceSummary = {
   id: string;

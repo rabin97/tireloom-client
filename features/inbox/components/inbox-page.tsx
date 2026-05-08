@@ -3,6 +3,8 @@
 import {
   Archive,
   ChevronLeft,
+  Clock,
+  FileText,
   Search,
   Send,
   Volume2,
@@ -22,6 +24,7 @@ import {
   type KeyboardEvent,
   type ReactNode,
 } from "react";
+import { useRouter } from "next/navigation";
 import type { Socket } from "socket.io-client";
 
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
@@ -35,7 +38,10 @@ import {
   sendMessageHttp,
   type ApiConversation,
   type ApiMessage,
+  type ApiOfferSnapshot,
   type ApiUser,
+  type MessageType,
+  type OfferStatus,
 } from "@/features/inbox/api";
 import {
   disconnectInboxSocket,
@@ -45,6 +51,7 @@ import {
   joinConversation,
   leaveConversation,
   onNewMessage,
+  onOfferCardUpdate,
 } from "@/features/inbox/ws";
 import {
   formatConversationTime,
@@ -57,8 +64,11 @@ import {
   useGetInboxRecipientProfileQuery,
 } from "@/redux/features/inbox/inboxApi";
 import { cn } from "@/lib/utils";
+import { OfferCardMessage } from "./offer-card-message";
+import { CreateOfferModal, type CreateOfferModalMode } from "./create-offer-modal";
+import { DeliverNowModal } from "./deliver-now-modal";
 
-// ── Types ───────────────────────────────────────────────────────
+// ── Types ────────────────────────────────────────────────────────
 
 type InboxViewer = AuthUser;
 
@@ -76,6 +86,9 @@ export type InboxMessage = {
   body: string;
   sentAt: number;
   delivery?: "sent" | "delivered" | "read";
+  messageType: MessageType;
+  offerId: string | null;
+  offerSnapshot: ApiOfferSnapshot | null;
 };
 
 export type InboxConversation = {
@@ -96,6 +109,8 @@ export type InboxConversation = {
 type InboxStoreState = {
   activeConversationId: string;
   conversations: InboxConversation[];
+  // Live offer snapshots keyed by offerId — updated on offer_card_update events
+  offerCache: Record<string, ApiOfferSnapshot>;
 };
 
 type InboxAction =
@@ -107,16 +122,17 @@ type InboxAction =
   | { type: "receive"; conversationId: string; message: InboxMessage }
   | { type: "set_messages"; conversationId: string; messages: InboxMessage[] }
   | { type: "set_archived"; conversationId: string; archived: boolean }
-  | { type: "set_muted"; conversationId: string; muted: boolean };
+  | { type: "set_muted"; conversationId: string; muted: boolean }
+  | { type: "update_offer"; offerId: string; patch: Partial<ApiOfferSnapshot> };
 
-// ── Constants ───────────────────────────────────────────────────
+// ── Constants ────────────────────────────────────────────────────
 
 const CHAT_ROW_HEIGHT = 108;
 const CHAT_OVERSCAN = 5;
 const MESSAGE_INPUT_MAX_LINES = 6;
 const EMPTY_API_CONVERSATIONS: ApiConversation[] = [];
 
-// ── Helpers ─────────────────────────────────────────────────────
+// ── Helpers ──────────────────────────────────────────────────────
 
 function getInitials(name: string) {
   return name
@@ -148,21 +164,25 @@ function getParticipantName(user: ApiUser): string {
   return `${user.firstName} ${user.lastName}`;
 }
 
-function mapApiConversation(
-  conv: ApiConversation,
-  currentUserId: string,
-): InboxConversation {
+function mapApiMessage(msg: ApiMessage, currentUserId: string): InboxMessage {
+  return {
+    id: msg.id,
+    sender: msg.senderId === currentUserId ? "ME" : "THEM",
+    body: msg.content,
+    sentAt: new Date(msg.createdAt).getTime(),
+    delivery: msg.senderId === currentUserId ? (msg.isRead ? "read" : "sent") : undefined,
+    messageType: msg.messageType ?? "TEXT",
+    offerId: msg.offerId ?? null,
+    offerSnapshot: msg.offer ?? null,
+  };
+}
+
+function mapApiConversation(conv: ApiConversation, currentUserId: string): InboxConversation {
   const otherParticipant = conv.participants?.find((p) => p.userId !== currentUserId);
   const otherUser = otherParticipant?.user;
-
-  const name = otherUser
-    ? getParticipantName(otherUser)
-    : "Unknown";
-  const handle = otherUser
-    ? `@${otherUser.username}`
-    : "@unknown";
+  const name = otherUser ? getParticipantName(otherUser) : "Unknown";
+  const handle = otherUser ? `@${otherUser.username}` : "@unknown";
   const role = otherUser?.systemRole ?? "CREATOR";
-
   const lastMsg = conv.messages?.[0];
   const preview = lastMsg?.content ?? "";
   const lastActivityAt = conv.lastMessageAt
@@ -170,7 +190,6 @@ function mapApiConversation(
     : conv.createdAt
       ? new Date(conv.createdAt).getTime()
       : Date.now();
-
   return {
     id: conv.id,
     receiverId: otherParticipant?.userId ?? "",
@@ -187,42 +206,50 @@ function mapApiConversation(
   };
 }
 
-function mapApiMessage(msg: ApiMessage, currentUserId: string): InboxMessage {
-  return {
-    id: msg.id,
-    sender: msg.senderId === currentUserId ? "ME" : "THEM",
-    body: msg.content,
-    sentAt: new Date(msg.createdAt).getTime(),
-    delivery: msg.senderId === currentUserId ? (msg.isRead ? "read" : "sent") : undefined,
-  };
-}
-
-function hasSameConversationSnapshot(
-  current: InboxConversation,
-  next: InboxConversation,
-) {
+function hasSameConversationSnapshot(c: InboxConversation, n: InboxConversation) {
   return (
-    current.id === next.id &&
-    current.receiverId === next.receiverId &&
-    current.participantName === next.participantName &&
-    current.participantHandle === next.participantHandle &&
-    current.participantRole === next.participantRole &&
-    current.preview === next.preview &&
-    current.lastActivityAt === next.lastActivityAt &&
-    current.unreadCount === next.unreadCount &&
-    current.isArchived === next.isArchived &&
-    current.isMuted === next.isMuted &&
-    current.messages === next.messages &&
-    current.messagesLoaded === next.messagesLoaded
+    c.id === n.id &&
+    c.receiverId === n.receiverId &&
+    c.participantName === n.participantName &&
+    c.participantHandle === n.participantHandle &&
+    c.participantRole === n.participantRole &&
+    c.preview === n.preview &&
+    c.lastActivityAt === n.lastActivityAt &&
+    c.unreadCount === n.unreadCount &&
+    c.isArchived === n.isArchived &&
+    c.isMuted === n.isMuted &&
+    c.messages === n.messages &&
+    c.messagesLoaded === n.messagesLoaded
   );
 }
 
-// ── Reducer ─────────────────────────────────────────────────────
+// ── Countdown helper ─────────────────────────────────────────────
 
-function inboxReducer(
-  state: InboxStoreState,
-  action: InboxAction,
-): InboxStoreState {
+function getCountdownLabel(iso: string) {
+  const ms = new Date(iso).getTime() - Date.now();
+  if (ms <= 0) return "Deadline passed";
+  const d = Math.floor(ms / 86400000);
+  const h = Math.floor((ms % 86400000) / 3600000);
+  return d > 0 ? `${d}d ${h}h left` : `${h}h left`;
+}
+
+function useCountdown(iso: string | null | undefined) {
+  const [label, setLabel] = useState<string | null>(() => (iso ? getCountdownLabel(iso) : null));
+  useEffect(() => {
+    if (!iso) return;
+    function update() {
+      setLabel(getCountdownLabel(iso));
+    }
+    update();
+    const id = setInterval(update, 60_000);
+    return () => clearInterval(id);
+  }, [iso]);
+  return iso ? label : null;
+}
+
+// ── Reducer ──────────────────────────────────────────────────────
+
+function inboxReducer(state: InboxStoreState, action: InboxAction): InboxStoreState {
   switch (action.type) {
     case "select":
       return {
@@ -234,92 +261,66 @@ function inboxReducer(
       };
 
     case "set_conversations": {
-      const previousById = new Map(
-        state.conversations.map((conversation) => [conversation.id, conversation]),
-      );
-      const conversations = action.conversations.map((conversation) => {
-        const previous = previousById.get(conversation.id);
-
-        if (!previous) {
-          return conversation;
-        }
-
-        const next = {
-          ...conversation,
-          messages: previous.messages,
-          messagesLoaded: previous.messagesLoaded,
-        };
-
+      const previousById = new Map(state.conversations.map((c) => [c.id, c]));
+      const conversations = action.conversations.map((conv) => {
+        const previous = previousById.get(conv.id);
+        if (!previous) return conv;
+        const next = { ...conv, messages: previous.messages, messagesLoaded: previous.messagesLoaded };
         return hasSameConversationSnapshot(previous, next) ? previous : next;
       });
-      const activeConversationStillExists = conversations.some(
-        (conversation) => conversation.id === state.activeConversationId,
-      );
-      const activeConversationId = activeConversationStillExists
+      const activeStillExists = conversations.some((c) => c.id === state.activeConversationId);
+      const activeConversationId = activeStillExists
         ? state.activeConversationId
         : conversations[0]?.id ?? "";
-
       if (
         activeConversationId === state.activeConversationId &&
         conversations.length === state.conversations.length &&
-        conversations.every(
-          (conversation, index) => conversation === state.conversations[index],
-        )
-      ) {
-        return state;
-      }
-
-      return {
-        ...state,
-        activeConversationId,
-        conversations,
-      };
+        conversations.every((c, i) => c === state.conversations[i])
+      ) return state;
+      return { ...state, activeConversationId, conversations };
     }
 
     case "upsert_conversation": {
-      const remaining = state.conversations.filter(
-        (conversation) => conversation.id !== action.conversation.id,
-      );
-
-      return {
-        ...state,
-        conversations: [action.conversation, ...remaining],
-      };
+      const remaining = state.conversations.filter((c) => c.id !== action.conversation.id);
+      return { ...state, conversations: [action.conversation, ...remaining] };
     }
 
     case "remove_message":
       return {
         ...state,
-        conversations: state.conversations.map((conversation) => {
-          if (conversation.id !== action.conversationId) {
-            return conversation;
-          }
-
-          const nextMessages = conversation.messages.filter(
-            (message) => message.id !== action.messageId,
-          );
+        conversations: state.conversations.map((c) => {
+          if (c.id !== action.conversationId) return c;
+          const nextMessages = c.messages.filter((m) => m.id !== action.messageId);
           const lastMessage = nextMessages[nextMessages.length - 1];
-
           return {
-            ...conversation,
+            ...c,
             messages: nextMessages,
             preview: lastMessage?.body ?? "",
-            lastActivityAt: lastMessage?.sentAt ?? conversation.lastActivityAt,
+            lastActivityAt: lastMessage?.sentAt ?? c.lastActivityAt,
           };
         }),
       };
 
-    case "set_messages":
+    case "set_messages": {
+      // Seed offerCache from loaded messages
+      const newCache: Record<string, ApiOfferSnapshot> = { ...state.offerCache };
+      action.messages.forEach((m) => {
+        if (m.offerId && m.offerSnapshot) {
+          newCache[m.offerId] = m.offerSnapshot;
+        }
+      });
       return {
         ...state,
+        offerCache: newCache,
         conversations: state.conversations.map((c) =>
           c.id === action.conversationId
             ? { ...c, messages: action.messages, messagesLoaded: true }
             : c,
         ),
       };
+    }
 
-    case "send": {
+    case "send":
       return {
         ...state,
         conversations: state.conversations.map((c) => {
@@ -333,15 +334,18 @@ function inboxReducer(
           };
         }),
       };
-    }
 
     case "receive": {
+      const newCache2: Record<string, ApiOfferSnapshot> = { ...state.offerCache };
+      if (action.message.offerId && action.message.offerSnapshot) {
+        newCache2[action.message.offerId] = action.message.offerSnapshot;
+      }
       return {
         ...state,
+        offerCache: newCache2,
         conversations: state.conversations.map((c) => {
           if (c.id !== action.conversationId) return c;
           const isActive = c.id === state.activeConversationId;
-          // Dedup: receiver may get the event from both conv room + personal room
           const alreadyPresent = c.messages.some((m) => m.id === action.message.id);
           return {
             ...c,
@@ -374,29 +378,39 @@ function inboxReducer(
         ),
       };
 
+    case "update_offer":
+      return {
+        ...state,
+        offerCache: {
+          ...state.offerCache,
+          [action.offerId]: {
+            ...(state.offerCache[action.offerId] ?? {}),
+            ...action.patch,
+          } as ApiOfferSnapshot,
+        },
+      };
+
     default:
       return state;
   }
 }
 
-// ── Filter / Sort helpers ────────────────────────────────────────
+// ── Filter / sort helpers ─────────────────────────────────────────
 
-function matchFilter(conversation: InboxConversation, filter: InboxFilter) {
-  if (filter === "UNREAD") return conversation.unreadCount > 0 && !conversation.isArchived;
-  if (filter === "ARCHIVED") return conversation.isArchived;
-  return !conversation.isArchived;
+function matchFilter(c: InboxConversation, filter: InboxFilter) {
+  if (filter === "UNREAD") return c.unreadCount > 0 && !c.isArchived;
+  if (filter === "ARCHIVED") return c.isArchived;
+  return !c.isArchived;
 }
 
-function matchQuery(conversation: InboxConversation, query: string) {
+function matchQuery(c: InboxConversation, query: string) {
   if (!query) return true;
-  const haystack = [conversation.participantName, conversation.participantHandle]
-    .join(" ")
-    .toLowerCase();
-  return haystack.includes(query.toLowerCase());
+  const h = [c.participantName, c.participantHandle].join(" ").toLowerCase();
+  return h.includes(query.toLowerCase());
 }
 
-function sortConversations(conversations: InboxConversation[]) {
-  return [...conversations].sort((a, b) => b.lastActivityAt - a.lastActivityAt);
+function sortConversations(cs: InboxConversation[]) {
+  return [...cs].sort((a, b) => b.lastActivityAt - a.lastActivityAt);
 }
 
 function getRoleLabel(role: string) {
@@ -408,40 +422,28 @@ function getRoleLabel(role: string) {
 function getQueryErrorMessage(error: unknown) {
   if (error && typeof error === "object" && "data" in error) {
     const data = (error as { data?: { message?: unknown } }).data;
-    if (typeof data?.message === "string") {
-      return data.message;
-    }
+    if (typeof data?.message === "string") return data.message;
   }
-
   if (error && typeof error === "object" && "message" in error) {
     const message = (error as { message?: unknown }).message;
-    if (typeof message === "string") {
-      return message;
-    }
+    if (typeof message === "string") return message;
   }
-
   return "We couldn't open the inbox right now. Please try again in a moment.";
 }
 
-// ── State page (loading / error / unauth) ────────────────────────
+// ── StatePage ─────────────────────────────────────────────────────
 
 function StatePage({
-  eyebrow,
-  title,
-  description,
-  actions,
+  eyebrow, title, description, actions,
 }: {
-  eyebrow: string;
-  title: string;
-  description: string;
-  actions: ReactNode;
+  eyebrow: string; title: string; description: string; actions: ReactNode;
 }) {
   return (
     <main className="app-shell">
       <div className="app-shell-overlay" />
       <div className="app-shell-grid" />
       <div className="relative mx-auto flex min-h-[calc(100dvh-56px)] w-full max-w-6xl items-center px-6 py-12 lg:px-8">
-        <div className="grid w-full max-w-7xl gap-8 lg:grid-cols-[1.05fr_0.95fr] lg:items-center ">
+        <div className="grid w-full max-w-7xl gap-8 lg:grid-cols-[1.05fr_0.95fr] lg:items-center">
           <section className="space-y-6">
             <div className="inline-flex rounded-full border border-cyan-300/18 bg-cyan-300/10 px-4 py-2 text-sm text-cyan-700 dark:text-cyan-50">
               {eyebrow}
@@ -456,7 +458,6 @@ function StatePage({
             </div>
             <div className="flex flex-wrap gap-3">{actions}</div>
           </section>
-
           <section className="grid gap-4 rounded-[2.3rem] border border-slate-200/70 bg-white/80 p-5 shadow-[0_40px_120px_rgba(2,6,23,0.14)] backdrop-blur-2xl dark:border-white/10 dark:bg-white/[0.04] sm:grid-cols-2">
             {[
               { label: "Direct only", title: "Every message room stays one-to-one so ownership never gets fuzzy." },
@@ -465,12 +466,8 @@ function StatePage({
               { label: "Composer fixed", title: "Single-line input by default, then grows only when it needs to." },
             ].map((item) => (
               <article key={item.label} className="rounded-[1.7rem] app-deep-card p-5">
-                <p className="text-[0.72rem] font-semibold uppercase tracking-[0.22em] text-cyan-700/80 dark:text-cyan-100/80">
-                  {item.label}
-                </p>
-                <p className="mt-3 font-heading text-2xl font-semibold tracking-[-0.04em] text-slate-950 dark:text-white">
-                  {item.title}
-                </p>
+                <p className="text-[0.72rem] font-semibold uppercase tracking-[0.22em] text-cyan-700/80 dark:text-cyan-100/80">{item.label}</p>
+                <p className="mt-3 font-heading text-2xl font-semibold tracking-[-0.04em] text-slate-950 dark:text-white">{item.title}</p>
               </article>
             ))}
           </section>
@@ -480,18 +477,66 @@ function StatePage({
   );
 }
 
-// ── Message bubble ───────────────────────────────────────────────
+// ── MessageBubble ─────────────────────────────────────────────────
 
-const MessageBubble = memo(function MessageBubble({ message }: { message: InboxMessage }) {
+const MessageBubble = memo(function MessageBubble({
+  message,
+  isLatestOfferCard,
+  currentUserId,
+  offerCache,
+  onOfferAction,
+  onCounter,
+  onDeliver,
+  onViewFullOffer,
+  token,
+}: {
+  message: InboxMessage;
+  isLatestOfferCard: boolean;
+  currentUserId: string;
+  offerCache: Record<string, ApiOfferSnapshot>;
+  onOfferAction: (offerId: string, newStatus?: OfferStatus) => void;
+  onCounter: (offerId: string, offer: ApiOfferSnapshot) => void;
+  onDeliver: (offerId: string) => void;
+  onViewFullOffer: (offerId: string) => void;
+  token: string;
+}) {
   const mine = message.sender === "ME";
+
+  // Render offer / delivery card
+  if (message.messageType === "OFFER_CARD" || message.messageType === "DELIVERY_CARD") {
+    if (!message.offerId) return null;
+    const liveOffer = message.offerId ? offerCache[message.offerId] : null;
+    const offer = liveOffer ?? message.offerSnapshot;
+    return (
+      <div className={cn("flex flex-col", mine ? "items-end" : "items-start")}>
+        <OfferCardMessage
+          offerId={message.offerId}
+          offer={offer}
+          messageType={message.messageType}
+          isLatest={isLatestOfferCard}
+          currentUserId={currentUserId}
+          onAction={onOfferAction}
+          onCounter={onCounter}
+          onDeliver={onDeliver}
+          onViewFullOffer={onViewFullOffer}
+          token={token}
+        />
+        <span className="mt-1 text-[0.68rem] text-slate-400 dark:text-slate-500">
+          {formatMessageTime(message.sentAt)}
+        </span>
+      </div>
+    );
+  }
+
+  // Standard text bubble
   return (
     <div className={cn("flex", mine ? "justify-end" : "justify-start")}>
       <div
         className={cn(
-          "max-w-[85%] rounded-2xl border px-4 py-3 text-sm sm:max-w-[72%]",
+          "max-w-[85%] rounded-2xl px-4 py-3 text-sm sm:max-w-[72%]",
           mine
-            ? "border-slate-900 bg-slate-900 text-white dark:border-white dark:bg-white dark:text-slate-950"
-            : "border-slate-200 bg-white text-slate-900 dark:border-white/10 dark:bg-slate-900 dark:text-slate-100",
+            ? "rounded-tr-[1px] bg-slate-900 text-white dark:bg-white dark:text-slate-900"
+            : "rounded-tl-[1px] bg-slate-100 text-slate-900 dark:bg-white/[0.06] dark:text-white",
         )}
       >
         <p className="whitespace-pre-wrap leading-6">{message.body}</p>
@@ -509,7 +554,7 @@ const MessageBubble = memo(function MessageBubble({ message }: { message: InboxM
   );
 });
 
-// ── Chat list ─────────────────────────────────────────���───────────
+// ── ChatAvatar ────────────────────────────────────────────────────
 
 function ChatAvatar({ name }: { name: string }) {
   return (
@@ -520,6 +565,8 @@ function ChatAvatar({ name }: { name: string }) {
     </Avatar>
   );
 }
+
+// ── ChatItem ──────────────────────────────────────────────────────
 
 const ChatItem = memo(function ChatItem({
   conversation,
@@ -535,10 +582,10 @@ const ChatItem = memo(function ChatItem({
       type="button"
       onClick={onSelect}
       className={cn(
-        "flex h-[100px] w-full items-start gap-3 border-b border-slate-200 px-4 py-3 text-left transition last:border-b-0 dark:border-white/10",
+        "flex h-[100px] w-full items-start gap-3 border-b border-border px-4 py-3 text-left transition last:border-b-0",
         active
-          ? "bg-slate-100/90 dark:bg-white/[0.06]"
-          : "bg-white hover:bg-slate-50 dark:bg-slate-950 dark:hover:bg-white/[0.03]",
+          ? "bg-muted"
+          : "bg-card hover:bg-muted/60",
       )}
     >
       <Avatar size="default" className="border border-slate-200 dark:border-white/10">
@@ -546,7 +593,6 @@ const ChatItem = memo(function ChatItem({
           {getInitials(conversation.participantName)}
         </AvatarFallback>
       </Avatar>
-
       <div className="min-w-0 flex-1">
         <div className="flex items-start justify-between gap-2">
           <div className="min-w-0">
@@ -568,7 +614,6 @@ const ChatItem = memo(function ChatItem({
             )}
           </div>
         </div>
-
         <p className="mt-2 line-clamp-2 text-sm leading-5 text-slate-600 dark:text-slate-300">
           {conversation.preview}
         </p>
@@ -576,6 +621,8 @@ const ChatItem = memo(function ChatItem({
     </button>
   );
 });
+
+// ── ChatList ──────────────────────────────────────────────────────
 
 function ChatList({
   conversations,
@@ -609,7 +656,7 @@ function ChatList({
   return (
     <div
       ref={containerRef}
-      className="min-h-0 flex-1 overflow-y-auto bg-white dark:bg-slate-950"
+      className="min-h-0 flex-1 overflow-y-auto bg-card"
       onScroll={(e) => setScrollTop(e.currentTarget.scrollTop)}
     >
       <div style={{ height: totalHeight || 0, position: "relative" }}>
@@ -634,18 +681,22 @@ function ChatList({
   );
 }
 
-// ── Message input ─────────────────────────────────────────────────
+// ── MessageInput ──────────────────────────────────────────────────
 
 function MessageInput({
   value,
   onChange,
   onSend,
   placeholder,
+  onCreateOffer,
+  canCreateOffer,
 }: {
   value: string;
   onChange: (v: string) => void;
   onSend: () => void;
   placeholder: string;
+  onCreateOffer?: () => void;
+  canCreateOffer?: boolean;
 }) {
   const textareaRef = useRef<HTMLTextAreaElement | null>(null);
 
@@ -659,9 +710,7 @@ function MessageInput({
     el.style.overflowY = el.scrollHeight > maxHeight ? "auto" : "hidden";
   });
 
-  useEffect(() => {
-    resizeComposer();
-  }, [resizeComposer, value]);
+  useEffect(() => { resizeComposer(); }, [value]);
 
   function handleKeyDown(event: KeyboardEvent<HTMLTextAreaElement>) {
     if (event.key === "Enter" && !event.shiftKey) {
@@ -671,8 +720,8 @@ function MessageInput({
   }
 
   return (
-    <div className="mt-auto border-t border-slate-200 bg-white p-4 dark:border-white/10 dark:bg-slate-950">
-      <div className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 dark:border-white/10 dark:bg-slate-900">
+    <div className="mt-auto border-t border-border bg-card p-4">
+      <div className="rounded-xl border border-border bg-muted/55 px-3 py-2">
         <textarea
           ref={textareaRef}
           rows={1}
@@ -683,9 +732,23 @@ function MessageInput({
           className="block max-h-[9rem] w-full resize-none bg-transparent text-sm leading-6 text-slate-950 placeholder:text-slate-400 focus:outline-none dark:text-white dark:placeholder:text-slate-500"
         />
         <div className="mt-2 flex items-center justify-between gap-3">
-          <p className="text-[0.75rem] text-slate-500 dark:text-slate-400">
-            Enter to send · Shift+Enter for new line
-          </p>
+          <div className="flex items-center gap-2">
+            {canCreateOffer && onCreateOffer && (
+              <Button
+                type="button"
+                size="sm"
+                variant="outline"
+                onClick={onCreateOffer}
+                className="gap-1.5 text-xs"
+              >
+                <FileText className="size-3.5" />
+                Create Offer
+              </Button>
+            )}
+            <p className="hidden text-[0.75rem] text-slate-500 dark:text-slate-400 sm:block">
+              Enter to send · Shift+Enter for new line
+            </p>
+          </div>
           <Button type="button" size="sm" onClick={onSend} disabled={!value.trim()}>
             <Send className="size-4" />
             Send
@@ -696,7 +759,7 @@ function MessageInput({
   );
 }
 
-// ── Chat window ───────────────────────────────────────────────────
+// ── ChatWindow ─────────────────────────────────────────────────────
 
 function ChatWindow({
   conversation,
@@ -706,6 +769,14 @@ function ChatWindow({
   onBack,
   onToggleMute,
   onToggleArchive,
+  onCreateOffer,
+  offerCache,
+  currentUserId,
+  onOfferAction,
+  onCounter,
+  onDeliver,
+  onViewFullOffer,
+  token,
 }: {
   conversation: InboxConversation | null;
   draft: string;
@@ -714,6 +785,14 @@ function ChatWindow({
   onBack: () => void;
   onToggleMute: () => void;
   onToggleArchive: () => void;
+  onCreateOffer: () => void;
+  offerCache: Record<string, ApiOfferSnapshot>;
+  currentUserId: string;
+  onOfferAction: (offerId: string, newStatus?: OfferStatus) => void;
+  onCounter: (offerId: string, offer: ApiOfferSnapshot) => void;
+  onDeliver: (offerId: string) => void;
+  onViewFullOffer: (offerId: string) => void;
+  token: string;
 }) {
   const messagesRef = useRef<HTMLDivElement | null>(null);
   const wasNearBottomRef = useRef(true);
@@ -748,24 +827,49 @@ function ChatWindow({
     const prevCount = lastMessageCountRef.current;
     const count = conversation.messages.length;
     const changed = prevId !== conversation.id;
-
-    if (changed) {
-      scrollToBottom("auto");
-    } else if (count > prevCount && wasNearBottomRef.current) {
-      scrollToBottom("smooth");
-    }
-
+    if (changed) scrollToBottom("auto");
+    else if (count > prevCount && wasNearBottomRef.current) scrollToBottom("smooth");
     lastConversationIdRef.current = conversation.id;
     lastMessageCountRef.current = count;
-  }, [conversation, scrollToBottom]);
+  }, [conversation]);
+
+  // Find active FUNDS_HELD offer for countdown banner
+  const activeOrderOffer = useMemo(() => {
+    if (!conversation) return null;
+    const offerIds = new Set(
+      conversation.messages
+        .filter((m) => m.offerId)
+        .map((m) => m.offerId as string),
+    );
+    for (const id of offerIds) {
+      const o = offerCache[id];
+      if (o?.status === "FUNDS_HELD" || o?.status === "UNDER_REVIEW") return o;
+    }
+    return null;
+  }, [conversation, offerCache]);
+
+  const countdown = useCountdown(activeOrderOffer?.deliveryDeadline);
+
+  // Build a set of "latest offer card message per offer"
+  const latestOfferMessageIds = useMemo(() => {
+    if (!conversation) return new Set<string>();
+    const latest = new Map<string, string>(); // offerId → messageId
+    conversation.messages.forEach((m) => {
+      if (
+        (m.messageType === "OFFER_CARD" || m.messageType === "DELIVERY_CARD") &&
+        m.offerId
+      ) {
+        latest.set(m.offerId, m.id);
+      }
+    });
+    return new Set(latest.values());
+  }, [conversation]);
 
   if (!conversation) {
     return (
-      <section className="flex h-full min-h-[420px] flex-1 items-center justify-center bg-white dark:bg-slate-950">
+      <section className="flex h-full min-h-[420px] flex-1 items-center justify-center bg-card">
         <div className="max-w-sm px-6 text-center">
-          <p className="text-lg font-semibold text-slate-950 dark:text-white">
-            Select a conversation
-          </p>
+          <p className="text-lg font-semibold text-slate-950 dark:text-white">Select a conversation</p>
           <p className="mt-2 text-sm leading-6 text-slate-600 dark:text-slate-300">
             Pick a thread from the left to open the active chat view.
           </p>
@@ -774,16 +878,19 @@ function ChatWindow({
     );
   }
 
+  // Determine if the other participant is a creator (brand/agency can create offers to creators)
+  const canCreateOffer =
+    conversation.participantRole === "CREATOR" || conversation.participantRole === "BRAND";
+
   return (
-    <section className="flex h-full min-h-[420px] min-w-0 flex-1 flex-col overflow-hidden bg-white dark:bg-slate-950">
-      <header className="border-b border-slate-200 bg-white p-4 dark:border-white/10 dark:bg-slate-950">
-        <div className="flex items-start gap-3">
+    <section className="flex h-full min-h-[420px] min-w-0 flex-1 flex-col overflow-hidden bg-card">
+      {/* Header */}
+      <header className="border-b border-border bg-card">
+        <div className="flex items-start gap-3 p-4">
           <Button type="button" size="icon-sm" variant="ghost" className="lg:hidden" onClick={onBack}>
             <ChevronLeft className="size-4" />
           </Button>
-
           <ChatAvatar name={conversation.participantName} />
-
           <div className="min-w-0 flex-1">
             <p className="truncate text-base font-semibold text-slate-950 dark:text-white">
               {conversation.participantName}
@@ -793,7 +900,6 @@ function ChatWindow({
               <span className="capitalize">{conversation.participantRole.toLowerCase()}</span>
             </div>
           </div>
-
           <div className="flex shrink-0 items-center gap-2">
             <Button type="button" size="sm" variant="outline" onClick={onToggleMute}>
               {conversation.isMuted ? <Volume2 className="size-4" /> : <VolumeX className="size-4" />}
@@ -805,11 +911,29 @@ function ChatWindow({
             </Button>
           </div>
         </div>
+
+        {/* Active order countdown banner */}
+        {activeOrderOffer && countdown && (
+          <div
+            className={cn(
+              "flex items-center gap-2 border-t px-4 py-2 text-xs font-medium",
+              activeOrderOffer.status === "FUNDS_HELD"
+                ? "border-emerald-200 bg-emerald-50 text-emerald-800 dark:border-emerald-900/40 dark:bg-emerald-950/30 dark:text-emerald-300"
+                : "border-purple-200 bg-purple-50 text-purple-800 dark:border-purple-900/40 dark:bg-purple-950/30 dark:text-purple-300",
+            )}
+          >
+            <Clock className="size-3.5" />
+            {activeOrderOffer.status === "FUNDS_HELD"
+              ? `Order in progress · ${countdown}`
+              : `Under review · ${countdown}`}
+          </div>
+        )}
       </header>
 
+      {/* Messages */}
       <div
         ref={messagesRef}
-        className="min-h-0 flex-1 overflow-y-auto bg-slate-50/70 p-4 dark:bg-slate-950"
+        className="min-h-0 flex-1 overflow-y-auto bg-background/60 p-4"
       >
         <div className="space-y-4">
           {conversation.messagesLoaded ? (
@@ -819,7 +943,18 @@ function ChatWindow({
               </p>
             ) : (
               conversation.messages.map((msg) => (
-                <MessageBubble key={msg.id} message={msg} />
+                <MessageBubble
+                  key={msg.id}
+                  message={msg}
+                  isLatestOfferCard={latestOfferMessageIds.has(msg.id)}
+                  currentUserId={currentUserId}
+                  offerCache={offerCache}
+                  onOfferAction={onOfferAction}
+                  onCounter={onCounter}
+                  onDeliver={onDeliver}
+                  onViewFullOffer={onViewFullOffer}
+                  token={token}
+                />
               ))
             )
           ) : (
@@ -835,12 +970,14 @@ function ChatWindow({
         onChange={onDraftChange}
         onSend={onSend}
         placeholder="Write a message"
+        onCreateOffer={onCreateOffer}
+        canCreateOffer={canCreateOffer}
       />
     </section>
   );
 }
 
-// ── InboxLayout ────────────────────────────────────────────────���──
+// ── InboxLayout ────────────────────────────────────────────────────
 
 function InboxLayout({
   user,
@@ -853,6 +990,7 @@ function InboxLayout({
   initialRecipientHandle?: string;
   initialRecipientId?: string;
 }) {
+  const router = useRouter();
   const [query, setQuery] = useState("");
   const [activeFilter, setActiveFilter] = useState<InboxFilter>("ALL");
   const [draft, setDraft] = useState("");
@@ -861,6 +999,13 @@ function InboxLayout({
   const requestedRecipientHandle = normalizeProfileHandle(initialRecipientHandle);
   const requestedRecipientId =
     typeof initialRecipientId === "string" ? initialRecipientId.trim() : "";
+
+  // Offer modal state
+  const [offerModalMode, setOfferModalMode] = useState<CreateOfferModalMode | null>(null);
+  const [offerModalOpen, setOfferModalOpen] = useState(false);
+  const [deliverModalOfferId, setDeliverModalOfferId] = useState<string | null>(null);
+  const [deliverModalOpen, setDeliverModalOpen] = useState(false);
+
   const {
     data: apiConversations = EMPTY_API_CONVERSATIONS,
     error: conversationsError,
@@ -869,8 +1014,10 @@ function InboxLayout({
     isLoading: isLoadingConversations,
     refetch: refetchConversations,
   } = useGetInboxConversationsQuery();
+
   const [createConversation, { isLoading: isOpeningRecipient }] =
     useCreateInboxConversationMutation();
+
   const mappedConversations = useMemo(
     () => apiConversations.map((c) => mapApiConversation(c, user.id)),
     [apiConversations, user.id],
@@ -879,37 +1026,30 @@ function InboxLayout({
   const [store, dispatch] = useReducer(inboxReducer, {
     activeConversationId: "",
     conversations: [],
+    offerCache: {},
   });
 
   useEffect(() => {
     dispatch({ type: "set_conversations", conversations: mappedConversations });
   }, [mappedConversations]);
 
-  const ordered = useMemo(
-    () => sortConversations(store.conversations),
-    [store.conversations],
-  );
+  const ordered = useMemo(() => sortConversations(store.conversations), [store.conversations]);
   const filtered = useMemo(
-    () =>
-      ordered.filter(
-        (c) => matchFilter(c, activeFilter) && matchQuery(c, deferredQuery),
-      ),
+    () => ordered.filter((c) => matchFilter(c, activeFilter) && matchQuery(c, deferredQuery)),
     [activeFilter, deferredQuery, ordered],
   );
-  const activeConversation =
-    ordered.find((c) => c.id === store.activeConversationId) ?? null;
+  const activeConversation = ordered.find((c) => c.id === store.activeConversationId) ?? null;
+
   const requestedExistingConversation = requestedRecipientHandle
     ? ordered.find(
-        (conversation) =>
-          normalizeProfileHandle(conversation.participantHandle) ===
-          requestedRecipientHandle,
+        (c) => normalizeProfileHandle(c.participantHandle) === requestedRecipientHandle,
       )
     : null;
+
   const shouldResolveRecipientProfile = Boolean(
-    requestedRecipientHandle &&
-      !requestedRecipientId &&
-      !requestedExistingConversation,
+    requestedRecipientHandle && !requestedRecipientId && !requestedExistingConversation,
   );
+
   const {
     data: requestedRecipientProfile,
     isError: isRecipientProfileError,
@@ -917,24 +1057,18 @@ function InboxLayout({
   } = useGetInboxRecipientProfileQuery(requestedRecipientHandle, {
     skip: !shouldResolveRecipientProfile,
   });
+
   const resolvedRecipientId =
     requestedRecipientId || requestedRecipientProfile?.user.id || "";
 
-  // ── Auto-select first visible when filter changes ─────────────
+  // Auto-select first visible when filter changes
   useEffect(() => {
-    if (
-      !filtered.length ||
-      filtered.some((c) => c.id === store.activeConversationId)
-    ) {
-      return;
-    }
+    if (!filtered.length || filtered.some((c) => c.id === store.activeConversationId)) return;
     dispatch({ type: "select", conversationId: filtered[0].id });
   }, [filtered, store.activeConversationId]);
 
-  // ── WebSocket setup ───────────────────────────────────────────
+  // WebSocket setup
   const socketRef = useRef<Socket | null>(null);
-
-  // Keep a ref to the latest store so async WS callbacks can read current state
   const storeRef = useRef(store);
   useEffect(() => { storeRef.current = store; });
 
@@ -945,22 +1079,12 @@ function InboxLayout({
     const handleConnectError = (error: Error) => {
       console.error("[inbox] socket connect error:", error.message);
     };
-
     s.on("connect_error", handleConnectError);
 
-    const cleanup = onNewMessage(s, async ({ conversationId, message }) => {
-      // Skip echo: sender already sees the message via optimistic update
+    const cleanupMsg = onNewMessage(s, async ({ conversationId, message }) => {
       if (message.senderId === user.id) return;
-
-      const known = storeRef.current.conversations.find(
-        (c) => c.id === conversationId,
-      );
-
-      if (!known) {
-        void refetchConversations();
-        return;
-      }
-
+      const known = storeRef.current.conversations.find((c) => c.id === conversationId);
+      if (!known) { void refetchConversations(); return; }
       dispatch({
         type: "receive",
         conversationId,
@@ -968,23 +1092,32 @@ function InboxLayout({
       });
     });
 
+    const cleanupOffer = onOfferCardUpdate(s, ({ offerId, status, deliveryDeadline }) => {
+      dispatch({
+        type: "update_offer",
+        offerId,
+        patch: {
+          status: status as OfferStatus,
+          ...(deliveryDeadline ? { deliveryDeadline } : {}),
+        },
+      });
+    });
+
     return () => {
-      cleanup();
+      cleanupMsg();
+      cleanupOffer();
       s.off("connect_error", handleConnectError);
-      if (socketRef.current === s) {
-        socketRef.current = null;
-      }
+      if (socketRef.current === s) socketRef.current = null;
       disconnectInboxSocket();
     };
   }, [refetchConversations, user.id, session.accessToken]);
 
-  // ── Load messages when active conversation changes ────────────
+  // Load messages when active conversation changes
   const prevConvIdRef = useRef<string | null>(null);
 
   useEffect(() => {
     const id = store.activeConversationId;
     if (!id || id === prevConvIdRef.current) return;
-
     prevConvIdRef.current = id;
     const conv = store.conversations.find((c) => c.id === id);
     if (!conv) return;
@@ -995,45 +1128,27 @@ function InboxLayout({
     async function loadAndMarkRead() {
       if (needsLoad) {
         const msgs = await getMessages(session.accessToken, id);
-        const mapped: InboxMessage[] = msgs
-          .reverse()
-          .map((m) => mapApiMessage(m, user.id));
+        const mapped: InboxMessage[] = msgs.reverse().map((m) => mapApiMessage(m, user.id));
         dispatch({ type: "set_messages", conversationId: id, messages: mapped });
       }
-
-      // Clear local unread badge (covers initial-load case where "select" was never dispatched)
       dispatch({ type: "select", conversationId: id });
-
       if (s) {
-        if (needsLoad) {
-          await joinConversation(s, id);
-        }
-        try {
-          await emitMarkRead(s, id);
-          return;
-        } catch {
-          // Fall through to HTTP
-        }
+        if (needsLoad) await joinConversation(s, id);
+        try { await emitMarkRead(s, id); return; } catch {}
       }
-
       await markReadHttp(session.accessToken, id);
     }
 
     void loadAndMarkRead();
   }, [store.activeConversationId, store.conversations, session.accessToken, user.id]);
 
-  // ── Leave previous conversation room on switch ────────────────
+  // Leave previous conversation room on switch
   const prevSocketConvRef = useRef<string | null>(null);
 
   useEffect(() => {
     const id = store.activeConversationId;
     const s = socketRef.current;
-
-    if (!s) {
-      prevSocketConvRef.current = id;
-      return;
-    }
-
+    if (!s) { prevSocketConvRef.current = id; return; }
     if (prevSocketConvRef.current && prevSocketConvRef.current !== id) {
       leaveConversation(s, prevSocketConvRef.current);
       emitTypingStop(s, prevSocketConvRef.current);
@@ -1041,7 +1156,7 @@ function InboxLayout({
     prevSocketConvRef.current = id;
   }, [store.activeConversationId]);
 
-  // ── Conversation actions ──────────────────────────────────────
+  // Conversation actions
   const initialRecipientOpenedRef = useRef<string | null>(null);
 
   const openConversation = useCallback((conversationId: string) => {
@@ -1053,63 +1168,32 @@ function InboxLayout({
   }, []);
 
   const openRecipientConversation = useCallback(async (recipientId: string) => {
-    const existingConversation = store.conversations.find(
-      (conversation) => conversation.receiverId === recipientId,
-    );
-
-    if (existingConversation) {
-      openConversation(existingConversation.id);
-      return;
-    }
-
+    const existing = store.conversations.find((c) => c.receiverId === recipientId);
+    if (existing) { openConversation(existing.id); return; }
     try {
       const conversation = await createConversation({ participantId: recipientId }).unwrap();
-      const mappedConversation = mapApiConversation(conversation, user.id);
-
-      dispatch({
-        type: "upsert_conversation",
-        conversation: mappedConversation,
-      });
-      openConversation(mappedConversation.id);
+      const mapped = mapApiConversation(conversation, user.id);
+      dispatch({ type: "upsert_conversation", conversation: mapped });
+      openConversation(mapped.id);
     } catch (error) {
       console.error("[inbox] create conversation failed:", error);
     }
   }, [createConversation, openConversation, store.conversations, user.id]);
 
   useEffect(() => {
-    if (
-      !requestedRecipientHandle &&
-      !resolvedRecipientId
-    ) {
-      return;
-    }
-
+    if (!requestedRecipientHandle && !resolvedRecipientId) return;
     const recipientKey = resolvedRecipientId || requestedRecipientHandle;
-
-    if (initialRecipientOpenedRef.current === recipientKey) {
-      return;
-    }
-
+    if (initialRecipientOpenedRef.current === recipientKey) return;
     if (requestedExistingConversation) {
       initialRecipientOpenedRef.current = recipientKey;
       openConversation(requestedExistingConversation.id);
       return;
     }
-
-    if (shouldResolveRecipientProfile && isResolvingRecipientProfile) {
-      return;
-    }
-
-    if (
-      !resolvedRecipientId ||
-      resolvedRecipientId === user.id ||
-      isRecipientProfileError ||
-      isOpeningRecipient
-    ) {
+    if (shouldResolveRecipientProfile && isResolvingRecipientProfile) return;
+    if (!resolvedRecipientId || resolvedRecipientId === user.id || isRecipientProfileError || isOpeningRecipient) {
       initialRecipientOpenedRef.current = recipientKey;
       return;
     }
-
     initialRecipientOpenedRef.current = recipientKey;
     void openRecipientConversation(resolvedRecipientId);
   }, [
@@ -1127,34 +1211,30 @@ function InboxLayout({
 
   async function sendMessage() {
     if (!activeConversation) return;
-
     const body = draft.trim();
     if (!body) return;
-
     const localId = createLocalId();
     const now = createLocalTimestamp();
-
-    // Optimistic update
     dispatch({
       type: "send",
       conversationId: activeConversation.id,
-      message: { id: localId, sender: "ME", body, sentAt: now, delivery: "sent" },
+      message: {
+        id: localId,
+        sender: "ME",
+        body,
+        sentAt: now,
+        delivery: "sent",
+        messageType: "TEXT",
+        offerId: null,
+        offerSnapshot: null,
+      },
     });
     setDraft("");
-
     try {
-      await sendMessageHttp(
-        session.accessToken,
-        activeConversation.id,
-        body,
-      );
+      await sendMessageHttp(session.accessToken, activeConversation.id, body);
     } catch (err) {
       console.error("[inbox] send failed:", err);
-      dispatch({
-        type: "remove_message",
-        conversationId: activeConversation.id,
-        messageId: localId,
-      });
+      dispatch({ type: "remove_message", conversationId: activeConversation.id, messageId: localId });
       setDraft(body);
     }
   }
@@ -1162,42 +1242,80 @@ function InboxLayout({
   async function handleToggleArchive() {
     if (!activeConversation) return;
     const next = !activeConversation.isArchived;
-    dispatch({
-      type: "set_archived",
-      conversationId: activeConversation.id,
-      archived: next,
-    });
+    dispatch({ type: "set_archived", conversationId: activeConversation.id, archived: next });
     try {
       await archiveConversation(session.accessToken, activeConversation.id, next);
-    } catch (err) {
-      console.error("[inbox] archive failed:", err);
-      // Roll back
-      dispatch({
-        type: "set_archived",
-        conversationId: activeConversation.id,
-        archived: !next,
-      });
+    } catch {
+      dispatch({ type: "set_archived", conversationId: activeConversation.id, archived: !next });
     }
   }
 
   async function handleToggleMute() {
     if (!activeConversation) return;
     const next = !activeConversation.isMuted;
-    dispatch({
-      type: "set_muted",
-      conversationId: activeConversation.id,
-      muted: next,
-    });
+    dispatch({ type: "set_muted", conversationId: activeConversation.id, muted: next });
     try {
       await muteConversation(session.accessToken, activeConversation.id, next);
-    } catch (err) {
-      console.error("[inbox] mute failed:", err);
+    } catch {
+      dispatch({ type: "set_muted", conversationId: activeConversation.id, muted: !next });
+    }
+  }
+
+  // ── Offer actions ──────────────────────────────────────────────
+
+  function handleCreateOffer() {
+    if (!activeConversation) return;
+    setOfferModalMode({
+      type: "create",
+      conversationId: activeConversation.id,
+      receiverId: activeConversation.receiverId,
+    });
+    setOfferModalOpen(true);
+  }
+
+  function handleCounter(offerId: string, offer: ApiOfferSnapshot) {
+    // If offer is UNDER_REVIEW / REVISION_REQUESTED, this is a revision request
+    if (offer.status === "UNDER_REVIEW") {
+      setOfferModalMode({ type: "revision", offerId });
+    } else {
+      setOfferModalMode({ type: "counter", offerId, currentOffer: offer });
+    }
+    setOfferModalOpen(true);
+  }
+
+  function handleDeliver(offerId: string) {
+    setDeliverModalOfferId(offerId);
+    setDeliverModalOpen(true);
+  }
+
+  function handleViewFullOffer(offerId: string) {
+    router.push(`/offers/${offerId}`);
+  }
+
+  function handleOfferAction(offerId: string, newStatus?: OfferStatus) {
+    if (newStatus) {
+      dispatch({ type: "update_offer", offerId, patch: { status: newStatus } });
+    }
+  }
+
+  function handleOfferModalSuccess(offerId?: string) {
+    setOfferModalOpen(false);
+    // Refresh conversations to get the new offer card message
+    void refetchConversations();
+    // Reload messages for current conversation
+    if (activeConversation && offerId) {
+      // Force reload of messages
       dispatch({
-        type: "set_muted",
+        type: "set_messages",
         conversationId: activeConversation.id,
-        muted: !next,
+        messages: activeConversation.messages, // keep existing, WS will push new card
       });
     }
+  }
+
+  function handleDeliverSuccess(offerId: string) {
+    setDeliverModalOpen(false);
+    dispatch({ type: "update_offer", offerId, patch: { status: "UNDER_REVIEW" } });
   }
 
   const activeCount = ordered.filter((c) => !c.isArchived).length;
@@ -1220,125 +1338,140 @@ function InboxLayout({
   }
 
   return (
-    <main
-      className="app-shell"
-      style={{
-        minHeight: 0,
-        height: "calc(100dvh - 40px)",
-        background: "transparent",
-        overflow: "hidden",
-      }}
-    >
-      <div className="app-shell-overlay" />
-      <div className="app-shell-grid" />
+    <>
+      <main
+        className="app-shell text-foreground"
+        style={{ minHeight: 0, height: "calc(100dvh - 40px)", background: "var(--background)", overflow: "hidden" }}
+      >
+        <div className="app-shell-overlay" />
+        <div className="app-shell-grid" />
 
-      <div className="relative h-full overflow-hidden p-3 sm:p-4">
-        <div className="mx-auto flex h-full max-w-7xl min-w-0">
-          <div className="grid min-h-0 min-w-0 flex-1 overflow-hidden rounded-t-sm border border-slate-200 bg-white shadow-[0_18px_48px_rgba(15,23,42,0.08)] dark:border-white/10 dark:bg-slate-950 dark:shadow-[0_24px_64px_rgba(2,6,23,0.28)] lg:grid-cols-[minmax(320px,0.92fr)_minmax(0,2.08fr)]">
-            <aside
-              className={cn(
-                "min-h-0 min-w-0 overflow-hidden bg-white dark:bg-slate-950",
-                showThreadOnMobile ? "hidden lg:flex" : "flex",
-                "flex-col",
-              )}
-            >
-              <div className="border-b border-slate-200 p-4 dark:border-white/10">
-                <div className="flex items-center justify-between gap-3">
-                  <div>
-                    <p className="text-xs uppercase tracking-[0.2em] text-slate-500 dark:text-slate-400">
-                      {roleLabel}
-                    </p>
-                    <h1 className="mt-1 text-xl font-semibold text-slate-950 dark:text-white">
-                      Inbox
-                    </h1>
+        <div className="relative h-full overflow-hidden p-3 sm:p-4">
+          <div className="mx-auto flex h-full max-w-7xl min-w-0">
+            <div className="grid min-h-0 min-w-0 flex-1 overflow-hidden rounded-t-sm border border-border bg-card text-card-foreground shadow-[0_18px_48px_rgba(15,23,42,0.08)] dark:shadow-[0_24px_64px_rgba(2,6,23,0.28)] lg:grid-cols-[minmax(320px,0.92fr)_minmax(0,2.08fr)]">
+              {/* Sidebar */}
+              <aside
+                className={cn(
+                  "min-h-0 min-w-0 overflow-hidden bg-card",
+                  showThreadOnMobile ? "hidden lg:flex" : "flex",
+                  "flex-col",
+                )}
+              >
+                <div className="border-b border-border p-4">
+                  <div className="flex items-center justify-between gap-3">
+                    <div>
+                      <p className="text-xs uppercase tracking-[0.2em] text-slate-500 dark:text-slate-400">{roleLabel}</p>
+                      <h1 className="mt-1 text-xl font-semibold text-slate-950 dark:text-white">Inbox</h1>
+                    </div>
+                    <span className="rounded-full border border-slate-200 px-3 py-1 text-xs text-slate-500 dark:border-white/10 dark:text-slate-400">
+                      {activeCount} active
+                    </span>
                   </div>
-                  <span className="rounded-full border border-slate-200 px-3 py-1 text-xs text-slate-500 dark:border-white/10 dark:text-slate-400">
-                    {activeCount} active
-                  </span>
+
+                  <label className="mt-4 flex items-center gap-2 rounded-xl border border-border bg-background/40 px-3 py-2">
+                    <Search className="size-4 text-slate-500 dark:text-slate-400" />
+                    <input
+                      type="search"
+                      value={query}
+                      onChange={(e) => setQuery(e.target.value)}
+                      placeholder="Search by name or username"
+                      className="w-full bg-transparent text-sm text-slate-950 outline-none placeholder:text-slate-400 dark:text-white dark:placeholder:text-slate-500"
+                    />
+                  </label>
+
+                  <div className="mt-3 flex gap-2 overflow-x-auto">
+                    {filters.map((f) => (
+                      <button
+                        key={f.id}
+                        type="button"
+                        onClick={() => setActiveFilter(f.id)}
+                        className={cn(
+                          "rounded-full border px-3 py-1.5 text-sm transition",
+                          activeFilter === f.id
+                            ? "border-slate-900 bg-slate-900 text-white dark:border-white dark:bg-white dark:text-slate-950"
+                            : "border-border text-muted-foreground hover:bg-muted hover:text-foreground",
+                        )}
+                      >
+                        {f.label}
+                      </button>
+                    ))}
+                  </div>
                 </div>
 
-                <label className="mt-4 flex items-center gap-2 rounded-xl border border-slate-200 px-3 py-2 dark:border-white/10">
-                  <Search className="size-4 text-slate-500 dark:text-slate-400" />
-                  <input
-                    type="search"
-                    value={query}
-                    onChange={(e) => setQuery(e.target.value)}
-                    placeholder="Search by name or username"
-                    className="w-full bg-transparent text-sm text-slate-950 outline-none placeholder:text-slate-400 dark:text-white dark:placeholder:text-slate-500"
+                {showInitialLoading ? (
+                  <div className="flex flex-1 items-center justify-center p-6 text-center">
+                    <p className="text-sm text-slate-500 dark:text-slate-400">Loading conversations...</p>
+                  </div>
+                ) : filtered.length ? (
+                  <ChatList
+                    conversations={filtered}
+                    activeConversationId={activeConversation?.id ?? ""}
+                    onSelectConversation={openConversation}
                   />
-                </label>
-
-                <div className="mt-3 flex gap-2 overflow-x-auto">
-                  {filters.map((f) => (
-                    <button
-                      key={f.id}
-                      type="button"
-                      onClick={() => setActiveFilter(f.id)}
-                      className={cn(
-                        "rounded-full border px-3 py-1.5 text-sm transition",
-                        activeFilter === f.id
-                          ? "border-slate-900 bg-slate-900 text-white dark:border-white dark:bg-white dark:text-slate-950"
-                          : "border-slate-200 text-slate-600 dark:border-white/10 dark:text-slate-300",
-                      )}
-                    >
-                      {f.label}
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              {showInitialLoading ? (
-                <div className="flex flex-1 items-center justify-center p-6 text-center">
-                  <p className="text-sm text-slate-500 dark:text-slate-400">
-                    Loading conversations...
-                  </p>
-                </div>
-              ) : filtered.length ? (
-                <ChatList
-                  conversations={filtered}
-                  activeConversationId={activeConversation?.id ?? ""}
-                  onSelectConversation={openConversation}
-                />
-              ) : (
-                <div className="flex flex-1 items-center justify-center p-6 text-center">
-                  <div>
-                    <p className="text-base font-semibold text-slate-950 dark:text-white">
-                      No conversations found
-                    </p>
-                    <p className="mt-2 text-sm leading-6 text-slate-600 dark:text-slate-300">
-                      {isFetchingConversations
-                        ? "Refreshing conversations..."
-                        : "Try a different filter or search term."}
-                    </p>
+                ) : (
+                  <div className="flex flex-1 items-center justify-center p-6 text-center">
+                    <div>
+                      <p className="text-base font-semibold text-slate-950 dark:text-white">No conversations found</p>
+                      <p className="mt-2 text-sm leading-6 text-slate-600 dark:text-slate-300">
+                        {isFetchingConversations ? "Refreshing…" : "Try a different filter or search term."}
+                      </p>
+                    </div>
                   </div>
-                </div>
-              )}
-            </aside>
+                )}
+              </aside>
 
-            <div
-              className={cn(
-                "min-h-0 min-w-0 bg-white lg:border-l lg:border-slate-200 dark:bg-slate-950 dark:lg:border-white/10",
-                !showThreadOnMobile ? "hidden lg:block" : "block",
-              )}
-            >
-              <ChatWindow
-                conversation={activeConversation}
-                draft={draft}
-                onDraftChange={setDraft}
-                onSend={sendMessage}
-                onBack={() => setShowThreadOnMobile(false)}
-                onToggleMute={handleToggleMute}
-                onToggleArchive={handleToggleArchive}
-              />
+              {/* Chat panel */}
+              <div
+                className={cn(
+                  "min-h-0 min-w-0 bg-card lg:border-l lg:border-border",
+                  !showThreadOnMobile ? "hidden lg:block" : "block",
+                )}
+              >
+                <ChatWindow
+                  conversation={activeConversation}
+                  draft={draft}
+                  onDraftChange={setDraft}
+                  onSend={sendMessage}
+                  onBack={() => setShowThreadOnMobile(false)}
+                  onToggleMute={handleToggleMute}
+                  onToggleArchive={handleToggleArchive}
+                  onCreateOffer={handleCreateOffer}
+                  offerCache={store.offerCache}
+                  currentUserId={user.id}
+                  onOfferAction={handleOfferAction}
+                  onCounter={handleCounter}
+                  onDeliver={handleDeliver}
+                  onViewFullOffer={handleViewFullOffer}
+                  token={session.accessToken}
+                />
+              </div>
             </div>
           </div>
         </div>
-      </div>
-    </main>
+      </main>
+
+      {/* Modals */}
+      <CreateOfferModal
+        open={offerModalOpen}
+        mode={offerModalMode}
+        currentUserId={user.id}
+        token={session.accessToken}
+        onClose={() => setOfferModalOpen(false)}
+        onSuccess={handleOfferModalSuccess}
+      />
+
+      <DeliverNowModal
+        open={deliverModalOpen}
+        offerId={deliverModalOfferId}
+        token={session.accessToken}
+        onClose={() => setDeliverModalOpen(false)}
+        onSuccess={handleDeliverSuccess}
+      />
+    </>
   );
 }
 
-// ── InboxPage (root) ──────────────────────────────────────────────
+// ── InboxPage (root) ───────────────────────────────────────────────
 
 export function InboxPage({
   session,

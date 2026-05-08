@@ -63,6 +63,7 @@ export async function serverSignIn(
     }
 
     const { user, accessToken, refreshToken } = result;
+    console.log("🚀 ~ serverSignIn ~ user:", user)
 
     await CreateSession({
       user,

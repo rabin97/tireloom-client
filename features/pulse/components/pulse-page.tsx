@@ -19,14 +19,17 @@ import { useRouter } from "next/navigation";
 import { startTransition, useEffect, useState, type ReactNode } from "react";
 
 import { Button } from "@/components/ui/button";
-import { ApiError } from "@/features/auth/api";
-import { resolveCurrentUserSession } from "@/features/auth/client-session";
+import {
+  authSessionFromPayload,
+  currentUserFromPayload,
+} from "@/features/auth/session-adapter";
 import {
   buildPulseExperience,
   type PulseExperience,
   type PulseGrowthTask,
 } from "@/features/pulse/data";
 import type { AuthSession, CurrentUser } from "@/features/auth/types";
+import type { SessionPayload } from "@/lib/session-verify";
 import { cn } from "@/lib/utils";
 
 type PulseState =
@@ -34,6 +37,21 @@ type PulseState =
   | { status: "unauthenticated" }
   | { status: "error"; message: string }
   | { status: "ready"; session: AuthSession; user: CurrentUser };
+
+type PulsePageProps = {
+  initialSession?: SessionPayload | null;
+};
+
+function resolvePulseState(initialSession?: SessionPayload | null): PulseState {
+  const session = authSessionFromPayload(initialSession);
+  const user = currentUserFromPayload(initialSession);
+
+  if (!session || !user) {
+    return { status: "unauthenticated" };
+  }
+
+  return { status: "ready", session, user };
+}
 
 function getInitials(name: string) {
   return name
@@ -494,7 +512,7 @@ const BRAND_PIPELINE = [
 function BrandPulse({ experience, user }: { experience: PulseExperience; user: CurrentUser }) {
   const workspaceName =
     user.brandProfile?.companyName ??
-    user.ownedWorkspaces[0]?.name ??
+    user.ownedWorkspaces?.[0]?.name ??
     `${user.firstName} ${user.lastName}`;
 
   return (
@@ -690,7 +708,7 @@ const AGENCY_PIPELINE = [
 function AgencyPulse({ experience, user }: { experience: PulseExperience; user: CurrentUser }) {
   const agencyName =
     user.agencyProfile?.agencyName ??
-    user.ownedWorkspaces[0]?.name ??
+    user.ownedWorkspaces?.[0]?.name ??
     `${user.firstName} ${user.lastName}`;
 
   return (
@@ -902,41 +920,17 @@ function AgencyPulse({ experience, user }: { experience: PulseExperience; user: 
 // MAIN EXPORT
 // ══════════════════════════════════════════════════════════════════════════
 
-export function PulsePage() {
+export function PulsePage({ initialSession }: PulsePageProps) {
   const router = useRouter();
-  const [state, setState] = useState<PulseState>({ status: "loading" });
+  const [state] = useState<PulseState>(() => resolvePulseState(initialSession));
 
   useEffect(() => {
-    let active = true;
-
-    async function bootstrap() {
-      try {
-        const resolved = await resolveCurrentUserSession();
-
-        if (!resolved) {
-          startTransition(() => { router.replace("/login"); });
-          return;
-        }
-
-        const { session, user } = resolved;
-
-        if (active) setState({ status: "ready", session, user });
-      } catch (error) {
-        if (active) {
-          setState({
-            status: "error",
-            message:
-              error instanceof ApiError
-                ? error.message
-                : "We could not open Pulse right now. Please try again.",
-          });
-        }
-      }
+    if (state.status !== "unauthenticated") {
+      return;
     }
 
-    void bootstrap();
-    return () => { active = false; };
-  }, [router]);
+    startTransition(() => { router.replace("/login"); });
+  }, [router, state.status]);
 
   if (state.status === "loading") {
     return (

@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 
 import { USERNAME_REGEX } from "@/features/auth/constants";
 import { PublicCreatorMediaKitPage } from "@/features/profile/components/public-creator-media-kit-page";
+import { GetSession } from "@/lib/session";
 
 type CreatorMediaKitRouteProps = {
   params: Promise<{
@@ -40,5 +41,12 @@ export default async function CreatorMediaKitRoute({
     notFound();
   }
 
-  return <PublicCreatorMediaKitPage username={normalizedUsername} />;
+  const session = await GetSession();
+
+  return (
+    <PublicCreatorMediaKitPage
+      username={normalizedUsername}
+      initialSession={session}
+    />
+  );
 }

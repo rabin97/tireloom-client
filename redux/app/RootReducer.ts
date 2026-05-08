@@ -6,6 +6,9 @@ import { InboxApi } from '../features/inbox/inboxApi';
 import { NotificationsApi } from '../features/notifications/notificationsApi';
 import { SocialApi } from '../features/social/socialApi';
 import { CampaignApi } from '../features/campaigns/campaignApi';
+import { OfferApi } from '../features/offers/offerApi';
+import { WorkspaceApi } from '../features/workspace/workspaceApi';
+import { ShortlistApi } from '../features/shortlist/shortlistApi';
 import authReducer from '../features/auth/authSlice';
 
 const rootReducer = combineReducers({
@@ -18,6 +21,9 @@ const rootReducer = combineReducers({
   [NotificationsApi.reducerPath]: NotificationsApi.reducer,
   [SocialApi.reducerPath]: SocialApi.reducer,
   [CampaignApi.reducerPath]: CampaignApi.reducer,
+  [OfferApi.reducerPath]: OfferApi.reducer,
+  [WorkspaceApi.reducerPath]: WorkspaceApi.reducer,
+  [ShortlistApi.reducerPath]: ShortlistApi.reducer,
 });
 
 export type RootState = ReturnType<typeof rootReducer>;

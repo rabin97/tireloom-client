@@ -26,9 +26,9 @@ import {
   onboardBrand,
 } from "@/features/auth/api";
 import {
-  resolveCurrentUserSession,
-  signOutEverywhere,
-} from "@/features/auth/client-session";
+  authSessionFromPayload,
+  currentUserFromPayload,
+} from "@/features/auth/session-adapter";
 import {
   AuthInput,
   AuthSelect,
@@ -62,6 +62,8 @@ import {
 } from "@/features/auth/utils";
 import { cn } from "@/lib/utils";
 import { ModeToggle } from "@/components/mode-toggle";
+import { DeleteSessionCookie } from "@/lib/session";
+import type { SessionPayload } from "@/lib/session-verify";
 
 type StudioState =
   | { status: "loading" }
@@ -69,6 +71,27 @@ type StudioState =
   | { status: "wrong-role"; actualRole: string }
   | { status: "error"; message: string }
   | { status: "ready"; session: AuthSession; user: CurrentUser };
+
+type BrandProfileStudioPageProps = {
+  initialSession?: SessionPayload | null;
+};
+
+function resolveBrandStudioState(
+  initialSession?: SessionPayload | null,
+): StudioState {
+  const session = authSessionFromPayload(initialSession);
+  const user = currentUserFromPayload(initialSession);
+
+  if (!session || !user) {
+    return { status: "unauthenticated" };
+  }
+
+  if (user.systemRole !== "BRAND") {
+    return { status: "wrong-role", actualRole: user.systemRole };
+  }
+
+  return { status: "ready", session, user };
+}
 
 const countrySuggestions = [
   "India",
@@ -610,7 +633,7 @@ function BrandProfileStudioWorkspace({
                 size="sm"
                 className="rounded-full bg-white text-slate-950 hover:bg-amber-50"
                 onClick={async () => {
-                  await signOutEverywhere();
+                  await DeleteSessionCookie();
                   startTransition(() => {
                     router.replace("/login");
                   });
@@ -1262,55 +1285,12 @@ function BrandProfileStudioWorkspace({
   );
 }
 
-export function BrandProfileStudioPage() {
-  const router = useRouter();
-  const [state, setState] = useState<StudioState>({ status: "loading" });
-
-  useEffect(() => {
-    let active = true;
-
-    async function bootstrap() {
-      try {
-        const resolved = await resolveCurrentUserSession();
-
-        if (!resolved) {
-          startTransition(() => {
-            router.replace("/login");
-          });
-          return;
-        }
-
-        const { session, user } = resolved;
-
-        if (user.systemRole !== "BRAND") {
-          if (active) {
-            setState({ status: "wrong-role", actualRole: user.systemRole });
-          }
-          return;
-        }
-
-        if (active) {
-          setState({ status: "ready", session, user });
-        }
-      } catch (error) {
-        if (active) {
-          setState({
-            status: "error",
-            message:
-              error instanceof ApiError
-                ? error.message
-                : "We could not open the brand profile studio right now.",
-          });
-        }
-      }
-    }
-
-    void bootstrap();
-
-    return () => {
-      active = false;
-    };
-  }, [router]);
+export function BrandProfileStudioPage({
+  initialSession,
+}: BrandProfileStudioPageProps) {
+  const [state, setState] = useState<StudioState>(() =>
+    resolveBrandStudioState(initialSession),
+  );
 
   if (state.status === "loading") {
     return (

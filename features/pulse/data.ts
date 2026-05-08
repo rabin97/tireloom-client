@@ -150,14 +150,14 @@ function getIdentityLabel(user: CurrentUser) {
   if (user.systemRole === "BRAND") {
     return (
       user.brandProfile?.companyName ||
-      user.ownedWorkspaces[0]?.name ||
+      user.ownedWorkspaces?.[0]?.name ||
       `${user.firstName} ${user.lastName}`
     );
   }
 
   return (
     user.agencyProfile?.agencyName ||
-    user.ownedWorkspaces[0]?.name ||
+    user.ownedWorkspaces?.[0]?.name ||
     `${user.firstName} ${user.lastName}`
   );
 }
@@ -170,14 +170,14 @@ function getSupportLabel(user: CurrentUser) {
   if (user.systemRole === "BRAND") {
     return (
       user.brandProfile?.tagline ||
-      user.ownedWorkspaces[0]?.slug ||
+      user.ownedWorkspaces?.[0]?.slug ||
       `${getRoleDisplay(user.systemRole)} workspace`
     );
   }
 
   return (
     user.agencyProfile?.tagline ||
-    user.ownedWorkspaces[0]?.slug ||
+    user.ownedWorkspaces?.[0]?.slug ||
     `${getRoleDisplay(user.systemRole)} workspace`
   );
 }

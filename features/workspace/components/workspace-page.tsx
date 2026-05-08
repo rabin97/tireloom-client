@@ -4,33 +4,56 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { startTransition, useEffect, useMemo, useState, type ReactNode } from "react";
 import {
+  BarChart3,
   Building2,
-  CheckCircle2,
   ChevronRight,
   CircleDollarSign,
+  ClipboardList,
   FileText,
+  LayoutDashboard,
+  Library,
   MapPin,
+  Megaphone,
+  PanelLeftClose,
+  PanelLeftOpen,
   Pencil,
+  Plug,
   Plus,
+  Search,
+  Settings,
+  Sparkles,
   Target,
   Users,
   X,
-  XCircle,
+  type LucideIcon,
 } from "lucide-react";
 
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
-import { resolveCurrentUserSession } from "@/features/auth/client-session";
-import type { AuthSession, CurrentUser } from "@/features/auth/types";
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
+import type { CurrentUser } from "@/features/auth/types";
 import { getOwnedWorkspace, getProductHomeHref, getWorkspaceContext, slugify } from "@/features/auth/utils";
+import { CreatorShortlistPage } from "@/features/creator-shortlist/components/creator-shortlist-page";
+import { BrandRecordsPage } from "@/features/workspace/components/brand-records-page";
+import { ContractsPage } from "@/features/workspace/components/contracts-page";
+import { WalletPayoutsPage } from "@/features/workspace/components/wallet-payouts-page";
+import { WorkspaceSettingsPage } from "@/features/workspace/components/settings-page";
+import { WorkspaceSectionHeader } from "@/features/workspace/components/workspace-section-header";
+import { OverviewPage } from "@/features/workspace/components/overview-page";
+import { WorkspaceCampaignApplicationsPanel } from "@/features/workspace/components/workspace-campaign-applications-page";
+import type { WorkspaceOverviewResponse } from "@/redux/features/workspace/workspaceTypes";
 
 // Workspace roles that may create, edit, and publish campaigns
 const CAMPAIGN_WRITE_ROLES = ["OWNER", "ADMIN", "MANAGER"] as const;
@@ -41,9 +64,9 @@ function resolveWorkspaceRole(user: CurrentUser): string {
   return "MEMBER";
 }
 import {
+  clearWorkspaceCampaignDraft,
   mergeWorkspaceCampaigns,
   readStoredWorkspaceCampaigns,
-  updateWorkspaceCampaignStatus,
 } from "@/features/workspace/campaign-store";
 import {
   createStoredAgencyBrand,
@@ -56,19 +79,20 @@ import {
 import { onboardAgencyBrand } from "@/features/workspace/agency-brand-api";
 import { buildWorkspaceExperience, type WorkspaceBrand, type WorkspaceCampaignRecord } from "@/features/workspace/data";
 import { AgencyBrandOnboardingDialog } from "@/features/workspace/components/agency-brand-onboarding-dialog";
-import { fromCampaignRecordToWorkspaceCampaign } from "@/features/workspace/campaign-api-mappers";
 import {
-  useAcceptCampaignApplicationMutation,
-  useListCampaignApplicationsQuery,
+  fromCampaignRecordToWorkspaceCampaign,
+  toCreateCampaignPayload,
+  workspaceCampaignToFormValues,
+} from "@/features/workspace/campaign-api-mappers";
+import {
+  useCreateCampaignMutation,
   useListWorkspaceCampaignsQuery,
   usePublishCampaignMutation,
-  useRejectCampaignApplicationMutation,
+  useUpdateCampaignMutation,
 } from "@/redux/features/campaigns/campaignApi";
-import type { CampaignApplicationRecord } from "@/redux/features/campaigns/campaignTypes";
 import { cn } from "@/lib/utils";
 
 type WorkspaceState =
-  | { status: "loading" }
   | { status: "unauthenticated" }
   | { status: "creator-blocked" }
   | {
@@ -77,11 +101,33 @@ type WorkspaceState =
       expectedSlug: string;
       workspaceName: string;
     }
-  | { status: "error"; message: string }
-  | { status: "ready"; session: AuthSession; user: CurrentUser };
+  | { status: "ready"; accessToken: string; user: CurrentUser };
 
-type CampaignFilter = "ALL" | "Draft" | "Live";
+type CampaignFilter = "ALL" | "Draft" | "Live" | "ENDED";
 type CampaignSort = "default" | "match" | "creators";
+type WorkspaceSection =
+  | "overview"
+  | "campaign-board"
+  | "applications"
+  | "creator-shortlist"
+  | "brand-records"
+  | "contracts"
+  | "wallet-payouts"
+  | "analytics"
+  | "templates"
+  | "assets-library"
+  | "team-members"
+  | "integrations"
+  | "settings";
+
+type WorkspaceNavItem = {
+  id: WorkspaceSection;
+  label: string;
+  initials: string;
+  tone: keyof typeof navToneClasses;
+  icon: LucideIcon;
+  badge?: "Premium";
+};
 
 const toneColors = {
   cyan: "bg-cyan-400",
@@ -90,6 +136,48 @@ const toneColors = {
   violet: "bg-violet-400",
   rose: "bg-rose-400",
 };
+
+const endedCampaignStatuses = new Set<WorkspaceCampaignRecord["status"]>([
+  "Completed",
+  "Expired",
+  "Cancelled",
+]);
+
+const campaignFilterOptions: {
+  value: CampaignFilter;
+  label: string;
+  description: string;
+}[] = [
+  {
+    value: "ALL",
+    label: "All campaigns",
+    description: "Every campaign in this workspace.",
+  },
+  {
+    value: "Live",
+    label: "Open / live",
+    description: "Campaigns currently accepting or managing creator activity.",
+  },
+  {
+    value: "Draft",
+    label: "Draft",
+    description: "Campaigns still being prepared.",
+  },
+  {
+    value: "ENDED",
+    label: "Archived",
+    description: "Finished campaigns and campaigns no longer open.",
+  },
+];
+
+const campaignSortOptions: {
+  id: CampaignSort;
+  label: string;
+}[] = [
+  { id: "default", label: "Recent" },
+  { id: "match", label: "Best match" },
+  { id: "creators", label: "Creator count" },
+];
 
 const toneBgSubtle = {
   cyan: "bg-cyan-50 dark:bg-cyan-950/30",
@@ -114,6 +202,92 @@ const toneBadge = {
   violet: "border-violet-300/25 bg-violet-300/12 text-violet-700 dark:text-violet-100",
   rose: "border-rose-300/25 bg-rose-300/12 text-rose-700 dark:text-rose-100",
 };
+
+const navToneClasses = {
+  slate: "bg-sidebar-accent text-sidebar-accent-foreground",
+  cyan: "bg-cyan-50 text-cyan-700 dark:bg-cyan-300/10 dark:text-cyan-100",
+  emerald: "bg-emerald-50 text-emerald-700 dark:bg-emerald-300/10 dark:text-emerald-100",
+  amber: "bg-amber-50 text-amber-700 dark:bg-amber-300/10 dark:text-amber-100",
+  rose: "bg-rose-50 text-rose-700 dark:bg-rose-300/10 dark:text-rose-100",
+};
+
+const workspaceNavPrimary: WorkspaceNavItem[] = [
+  { id: "overview", label: "Overview", initials: "OV", tone: "slate", icon: LayoutDashboard },
+  { id: "campaign-board", label: "Campaign board", initials: "CP", tone: "slate", icon: Megaphone },
+  { id: "applications", label: "Applications", initials: "AP", tone: "slate", icon: ClipboardList },
+  {
+    id: "creator-shortlist",
+    label: "Creator shortlist",
+    initials: "CR",
+    tone: "slate",
+    icon: Users,
+    badge: "Premium",
+  },
+  { id: "brand-records", label: "Brand records", initials: "BR", tone: "slate", icon: Building2 },
+  { id: "contracts", label: "Contracts", initials: "CO", tone: "slate", icon: FileText },
+  { id: "wallet-payouts", label: "Wallet & payouts", initials: "WA", tone: "slate", icon: CircleDollarSign },
+];
+
+const workspaceNavSecondary: WorkspaceNavItem[] = [
+  { id: "analytics", label: "Analytics", initials: "AN", tone: "emerald", icon: BarChart3 },
+  { id: "templates", label: "Templates", initials: "TM", tone: "cyan", icon: FileText },
+  { id: "assets-library", label: "Assets library", initials: "AS", tone: "amber", icon: Library },
+  { id: "team-members", label: "Team members", initials: "TE", tone: "slate", icon: Users },
+  { id: "integrations", label: "Integrations", initials: "IN", tone: "slate", icon: Plug },
+  { id: "settings", label: "Settings", initials: "SE", tone: "rose", icon: Settings },
+];
+
+const agencyOnlyWorkspaceSections = new Set<WorkspaceSection>(["brand-records", "contracts"]);
+const disabledWorkspaceSections = new Set<WorkspaceSection>([
+  "analytics",
+  "templates",
+  "assets-library",
+  "team-members",
+  "integrations"
+]);
+
+function isWorkspaceSectionAvailable(section: WorkspaceSection, isAgency: boolean) {
+  return isAgency || !agencyOnlyWorkspaceSections.has(section);
+}
+
+function isWorkspaceSectionDisabled(section: WorkspaceSection) {
+  return disabledWorkspaceSections.has(section);
+}
+
+function isWorkspaceSectionNavigable(section: WorkspaceSection, isAgency: boolean) {
+  return isWorkspaceSectionAvailable(section, isAgency) && !isWorkspaceSectionDisabled(section);
+}
+
+function getWorkspacePrimaryNavItems(isAgency: boolean) {
+  return workspaceNavPrimary.filter((item) => isWorkspaceSectionAvailable(item.id, isAgency));
+}
+
+function parseWorkspaceSection(value: string | null): WorkspaceSection | null {
+  if (!value) return null;
+  const item = [...workspaceNavPrimary, ...workspaceNavSecondary].find((navItem) => navItem.id === value);
+  return item?.id ?? null;
+}
+
+function buildWorkspaceUrl({
+  slug,
+  brandId,
+  section,
+  campaignId,
+}: {
+  slug: string;
+  brandId?: string | null;
+  section?: WorkspaceSection;
+  campaignId?: string | null;
+}) {
+  const params = new URLSearchParams();
+
+  if (brandId) params.set("brandId", brandId);
+  if (section && section !== "overview") params.set("section", section);
+  if (section === "applications" && campaignId) params.set("campaignId", campaignId);
+
+  const query = params.toString();
+  return `/workspace/${slug}${query ? `?${query}` : ""}`;
+}
 
 function getInitials(value: string) {
   return value
@@ -178,14 +352,46 @@ function getDeliverablesSummary(campaign: WorkspaceCampaignRecord) {
   return items.length > 0 ? items.join(" • ") : "Custom deliverables";
 }
 
+function matchesCampaignFilter(campaign: WorkspaceCampaignRecord, filter: CampaignFilter) {
+  if (filter === "ALL") return true;
+  if (filter === "ENDED") return endedCampaignStatuses.has(campaign.status);
+  return campaign.status === filter;
+}
+
+function campaignMatchesSearch(campaign: WorkspaceCampaignRecord, query: string) {
+  const normalizedQuery = query.trim().toLowerCase();
+
+  if (!normalizedQuery) return true;
+
+  return [
+    campaign.campaignName,
+    campaign.campaignNote,
+    campaign.brand,
+    campaign.status,
+    campaign.campaignType,
+    campaign.contentType,
+    campaign.visibility,
+    campaign.niche,
+    campaign.influencerLocation,
+    campaign.campaignBudget,
+  ].some((value) => value?.toLowerCase().includes(normalizedQuery));
+}
+
 function statusBadge(status: WorkspaceCampaignRecord["status"]) {
   return (
     <span
       className={cn(
         "rounded-full border px-2.5 py-0.5 text-[0.65rem] font-semibold uppercase tracking-[0.16em]",
-        status === "Live"
-          ? "border-emerald-300/25 bg-emerald-300/10 text-emerald-700 dark:text-emerald-100"
-          : "border-slate-200/70 bg-white/80 text-slate-600 dark:border-white/10 dark:bg-white/[0.06] dark:text-slate-200",
+        status === "Live" &&
+          "border-emerald-300/25 bg-emerald-300/10 text-emerald-700 dark:text-emerald-100",
+        status === "Draft" &&
+          "border-slate-200/70 bg-white/80 text-slate-600 dark:border-white/10 dark:bg-white/[0.06] dark:text-slate-200",
+        status === "Completed" &&
+          "border-cyan-300/30 bg-cyan-300/12 text-cyan-700 dark:text-cyan-100",
+        status === "Expired" &&
+          "border-amber-300/35 bg-amber-200/18 text-amber-800 dark:text-amber-100",
+        status === "Cancelled" &&
+          "border-rose-300/30 bg-rose-300/12 text-rose-700 dark:text-rose-100",
       )}
     >
       {status}
@@ -230,22 +436,16 @@ function WorkspaceCampaignCard({ campaign, onClick }: { campaign: WorkspaceCampa
   return (
     <button
       onClick={onClick}
-      className="group h-full rounded-[1.55rem] border border-slate-200/70 bg-white/84 p-5 text-left shadow-sm transition-all hover:-translate-y-0.5 hover:border-slate-300 hover:bg-white hover:shadow-[0_18px_48px_rgba(15,23,42,0.08)] dark:border-white/10 dark:bg-white/[0.04] dark:hover:bg-white/[0.08]"
+      className={cn(
+        "group h-full rounded-[1.25rem] border border-black/[0.06] bg-white/84 p-5 text-left shadow-sm transition-all hover:-translate-y-0.5 hover:border-black/[0.12] hover:bg-white hover:shadow-[0_16px_42px_rgba(15,23,42,0.07)] dark:border-white/10 dark:bg-white/[0.04] dark:hover:border-white/20 dark:hover:bg-white/[0.08]",
+      )}
     >
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-2">
           <div className={cn("size-2.5 rounded-full", toneColors[campaign.tone])} />
           {statusBadge(campaign.status)}
-          <span className="rounded-full border border-slate-200/70 bg-white/80 px-2.5 py-0.5 text-[0.65rem] font-semibold uppercase tracking-[0.16em] text-slate-600 dark:border-white/10 dark:bg-white/[0.06] dark:text-slate-300">
-            {campaign.campaignType}
-          </span>
-          <span
-            className={cn(
-              "rounded-full border px-2.5 py-0.5 text-[0.65rem] font-semibold uppercase tracking-[0.16em]",
-              toneBadge[campaign.tone],
-            )}
-          >
-            {campaign.visibility}
+          <span className="text-xs font-medium text-slate-500 dark:text-slate-400">
+            {campaign.visibility} · {campaign.campaignType}
           </span>
         </div>
         <span className="text-xs font-medium text-slate-500 dark:text-slate-400">{campaign.updatedAt}</span>
@@ -347,6 +547,8 @@ function CampaignBoard({
   onPreviewCampaign,
   emptyLabel,
   emptyDescription,
+  createHref,
+  canWrite,
 }: {
   campaigns: WorkspaceCampaignRecord[];
   filter: CampaignFilter;
@@ -356,57 +558,103 @@ function CampaignBoard({
   onPreviewCampaign: (campaignId: string) => void;
   emptyLabel: string;
   emptyDescription: string;
+  createHref: string;
+  canWrite: boolean;
 }) {
+  const [searchQuery, setSearchQuery] = useState("");
+  const searchedCampaigns = useMemo(
+    () => campaigns.filter((campaign) => campaignMatchesSearch(campaign, searchQuery)),
+    [campaigns, searchQuery],
+  );
+  const hasSearchQuery = searchQuery.trim().length > 0;
+
   return (
     <section className="flex flex-1 flex-col min-h-0">
-      {/* Filters & Sort Controls */}
-      <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-end pb-6">
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
-          <div className="flex rounded-full border border-slate-200/70 bg-white/84 p-1 shadow-sm dark:border-white/10 dark:bg-white/[0.04]">
-            {(["ALL", "Draft", "Live"] as const).map((value) => (
-              <button
-                key={value}
-                onClick={() => onFilterChange(value)}
-                className={cn(
-                  "rounded-full px-4 py-1.5 text-xs font-semibold transition-all",
-                  filter === value
-                    ? "bg-slate-950 text-white dark:bg-white dark:text-slate-950"
-                    : "text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-white",
-                )}
+      <div className="relative z-10 mb-4 rounded-2xl border border-black/[0.06] bg-white/88 p-2.5 shadow-sm backdrop-blur-xl dark:border-white/10 dark:bg-white/[0.05]">
+        <div className="flex flex-col gap-2 lg:flex-row lg:items-center lg:justify-between">
+          <div className="flex min-w-0 flex-1 flex-col gap-2 sm:flex-row sm:items-center">
+            <label className="relative flex min-h-10 flex-1 items-center rounded-full border border-slate-200/80 bg-white px-3.5 shadow-sm transition focus-within:border-slate-300 dark:border-white/10 dark:bg-white/[0.04] lg:max-w-[28rem]">
+              <Search className="mr-2.5 size-4 shrink-0 text-slate-400" />
+              <input
+                value={searchQuery}
+                onChange={(event) => setSearchQuery(event.target.value)}
+                placeholder="Search campaigns..."
+                className="h-full min-w-0 flex-1 bg-transparent text-sm font-medium text-slate-900 outline-none placeholder:text-slate-400 dark:text-white dark:placeholder:text-slate-500"
+              />
+            </label>
+
+            <Select
+              value={filter}
+              onValueChange={(value) => onFilterChange(value as CampaignFilter)}
+            >
+              <SelectTrigger
+                aria-label="Filter campaigns"
+                className="min-h-10 w-full rounded-full border-slate-200/80 bg-white px-3.5 py-0 text-sm font-semibold text-slate-700 shadow-sm hover:border-slate-300 hover:text-slate-950 focus:border-slate-300 focus:ring-0 data-[state=open]:border-slate-300 data-[state=open]:bg-slate-50 data-[state=open]:text-slate-950 data-[state=open]:ring-0 dark:border-white/10 dark:bg-white/[0.05] dark:text-slate-200 dark:hover:border-white/20 dark:hover:text-white dark:data-[state=open]:bg-white/[0.08] sm:w-48"
               >
-                {value === "ALL" ? "All" : value}
-              </button>
-            ))}
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent
+                position="item-aligned"
+                className="w-48 rounded-xl border-black/[0.08] shadow-[0_14px_40px_rgba(15,23,42,0.14)] dark:border-white/10"
+              >
+                {campaignFilterOptions.map((option) => (
+                  <SelectItem
+                    key={option.value}
+                    value={option.value}
+                    className="rounded-lg py-2 pl-2.5 pr-8 text-sm font-medium focus:bg-slate-100 focus:text-slate-950 data-[state=checked]:bg-slate-100 data-[state=checked]:text-slate-950 dark:focus:bg-white/[0.08] dark:focus:text-white dark:data-[state=checked]:bg-white/[0.08] dark:data-[state=checked]:text-white"
+                  >
+                    {option.label}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+
+            <Select
+              value={sort}
+              onValueChange={(value) => onSortChange(value as CampaignSort)}
+            >
+              <SelectTrigger
+                aria-label="Sort campaigns"
+                className="min-h-10 w-full rounded-full border-slate-200/80 bg-white px-3.5 py-0 text-sm font-semibold text-slate-700 shadow-sm hover:border-slate-300 hover:text-slate-950 focus:border-slate-300 focus:ring-0 data-[state=open]:border-slate-300 data-[state=open]:bg-slate-50 data-[state=open]:text-slate-950 data-[state=open]:ring-0 dark:border-white/10 dark:bg-white/[0.05] dark:text-slate-200 dark:hover:border-white/20 dark:hover:text-white dark:data-[state=open]:bg-white/[0.08] sm:w-44"
+              >
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent
+                position="item-aligned"
+                className="w-44 rounded-xl border-black/[0.08] shadow-[0_14px_40px_rgba(15,23,42,0.14)] dark:border-white/10"
+              >
+                {campaignSortOptions.map((option) => (
+                  <SelectItem
+                    key={option.id}
+                    value={option.id}
+                    className="rounded-lg py-2 pl-2.5 pr-8 text-sm font-medium focus:bg-slate-100 focus:text-slate-950 data-[state=checked]:bg-slate-100 data-[state=checked]:text-slate-950 dark:focus:bg-white/[0.08] dark:focus:text-white dark:data-[state=checked]:bg-white/[0.08] dark:data-[state=checked]:text-white"
+                  >
+                    {option.label}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
           </div>
 
-          <div className="flex rounded-full border border-slate-200/70 bg-white/84 p-1 shadow-sm dark:border-white/10 dark:bg-white/[0.04]">
-            {[
-              { id: "default", label: "Recent" },
-              { id: "match", label: "Best match" },
-              { id: "creators", label: "Creator count" },
-            ].map((option) => (
-              <button
-                key={option.id}
-                onClick={() => onSortChange(option.id as CampaignSort)}
-                className={cn(
-                  "rounded-full px-4 py-1.5 text-xs font-semibold transition-all",
-                  sort === option.id
-                    ? "bg-white text-slate-950 shadow-sm dark:bg-white/10 dark:text-white"
-                    : "text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-white",
-                )}
-              >
-                {option.label}
-              </button>
-            ))}
-          </div>
+          {canWrite ? (
+            <Button
+              asChild
+              className="h-10 shrink-0 rounded-full bg-slate-950 px-4 text-sm font-semibold text-white hover:bg-slate-800 dark:bg-white dark:text-slate-950"
+            >
+              <Link href={createHref}>
+                <Plus className="size-4" />
+                Create campaign
+              </Link>
+            </Button>
+          ) : null}
         </div>
       </div>
 
       {/* Scrollable Cards Area - ONLY this part scrolls */}
       <div className="flex-1 min-h-0 overflow-auto pb-8 pr-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-        {campaigns.length > 0 ? (
+        {searchedCampaigns.length > 0 ? (
           <div className="grid gap-4 xl:grid-cols-2">
-            {campaigns.map((campaign) => (
+            {searchedCampaigns.map((campaign) => (
               <WorkspaceCampaignCard
                 key={campaign.id}
                 campaign={campaign}
@@ -417,8 +665,22 @@ function CampaignBoard({
         ) : (
           <div className="rounded-[1.6rem] border border-slate-200/70 bg-white/84 py-16 text-center shadow-sm backdrop-blur-xl dark:border-white/10 dark:bg-white/[0.04]">
             <FileText className="mx-auto size-8 text-slate-400/50" />
-            <p className="mt-4 text-sm font-medium text-slate-900 dark:text-white">{emptyLabel}</p>
-            <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">{emptyDescription}</p>
+            <p className="mt-4 text-sm font-medium text-slate-900 dark:text-white">
+              {hasSearchQuery ? "No campaigns found" : emptyLabel}
+            </p>
+            <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
+              {hasSearchQuery
+                ? "Try another campaign title, brand, niche, or status."
+                : emptyDescription}
+            </p>
+            {canWrite ? (
+              <Button asChild className="mt-5 rounded-full bg-slate-950 text-white hover:bg-slate-800 dark:bg-white dark:text-slate-950">
+                <Link href={createHref}>
+                  <Plus className="size-4" />
+                  Create campaign
+                </Link>
+              </Button>
+            ) : null}
           </div>
         )}
       </div>
@@ -426,126 +688,458 @@ function CampaignBoard({
   );
 }
 
-function formatCompactNumber(value?: number | string | null) {
-  if (value === undefined || value === null) return "Not synced";
-  const numeric = Number(value);
-  if (!Number.isFinite(numeric) || numeric <= 0) return "Not synced";
-  if (numeric >= 1_000_000) return `${(numeric / 1_000_000).toFixed(1).replace(".0", "")}M`;
-  if (numeric >= 1_000) return `${Math.round(numeric / 1_000)}k`;
-  return numeric.toLocaleString();
-}
 
-function formatApplicationDate(value: string) {
-  return new Intl.DateTimeFormat("en", {
-    month: "short",
-    day: "numeric",
-  }).format(new Date(value));
-}
-
-function getApplicationCreatorName(application: CampaignApplicationRecord) {
-  const { firstName, lastName, username } = application.creatorProfile.user;
-  return `${firstName} ${lastName}`.trim() || `@${username}`;
-}
-
-function getApplicationStatusClasses(status: CampaignApplicationRecord["status"]) {
-  if (status === "ACCEPTED") {
-    return "border-emerald-300/25 bg-emerald-300/10 text-emerald-700 dark:text-emerald-100";
-  }
-
-  if (status === "REJECTED") {
-    return "border-rose-300/25 bg-rose-300/10 text-rose-700 dark:text-rose-100";
-  }
-
-  return "border-amber-300/25 bg-amber-300/10 text-amber-700 dark:text-amber-100";
-}
-
-function ApplicationCard({
-  application,
-  onReview,
-  isReviewing,
+function WorkspaceSidebarNavItem({
+  item,
+  active,
+  collapsed,
+  disabled = false,
+  onSelect,
 }: {
-  application: CampaignApplicationRecord;
-  onReview: (application: CampaignApplicationRecord, action: "accept" | "decline") => void;
-  isReviewing: boolean;
+  item: WorkspaceNavItem;
+  active: boolean;
+  collapsed: boolean;
+  disabled?: boolean;
+  onSelect: (section: WorkspaceSection) => void;
 }) {
-  const creator = application.creatorProfile;
-  const user = creator.user;
-  const displayName = getApplicationCreatorName(application);
-  const location = [creator.city, creator.country || user.country].filter(Boolean).join(", ");
-  const primarySocial = creator.socialProfiles[0];
-  const canReview = application.status === "PENDING" || application.status === "SHORTLISTED";
+  const Icon = item.icon;
+  const isPremium = item.badge === "Premium";
+  const button = (
+    <button
+      type="button"
+      disabled={disabled}
+      aria-disabled={disabled}
+      onClick={() => {
+        if (!disabled) onSelect(item.id);
+      }}
+      aria-label={collapsed ? item.label : undefined}
+      className={cn(
+        "flex h-11 w-full cursor-pointer items-center rounded-xl text-left text-sm font-semibold transition-all",
+        collapsed ? "justify-center px-0" : "gap-3 px-3",
+        disabled
+          ? "cursor-not-allowed text-sidebar-foreground/35 opacity-55"
+          : active
+          ? "bg-sidebar-primary text-sidebar-primary-foreground shadow-sm"
+          : "text-sidebar-foreground/78 hover:bg-gray-200/60 hover:text-sidebar-accent-foreground dark:hover:bg-gray-200/10",
+      )}
+    >
+      <span
+        className={cn(
+          "inline-flex size-8 shrink-0 items-center justify-center rounded-lg text-xs font-bold",
+          disabled
+            ? "bg-sidebar-accent/60 text-sidebar-foreground/35"
+            : active
+            ? "bg-sidebar-primary-foreground/15 text-sidebar-primary-foreground"
+            : navToneClasses[item.tone],
+        )}
+      >
+        <Icon className="size-4" />
+      </span>
+      <span className={cn("min-w-0 flex-1 truncate", collapsed && "sr-only")}>{item.label}</span>
+      {disabled && !collapsed ? (
+        <span className="inline-flex shrink-0 rounded-full border border-sidebar-border bg-sidebar-accent/45 px-2.5 py-1 text-[0.62rem] font-bold uppercase tracking-[0.12em] text-sidebar-foreground/45">
+          Disabled
+        </span>
+      ) : isPremium && !collapsed ? (
+        <span
+          className={cn(
+            "inline-flex shrink-0 items-center gap-1 rounded-full border px-2.5 py-1 text-[0.62rem] font-bold uppercase tracking-[0.12em]",
+            active
+              ? "border-amber-200/50 bg-amber-100 text-amber-800 dark:border-amber-300/30 dark:bg-amber-300/18 dark:text-amber-100"
+              : "border-amber-300/35 bg-amber-50 text-amber-700 dark:border-amber-300/20 dark:bg-amber-300/10 dark:text-amber-100",
+          )}
+        >
+          <Sparkles className="size-3" />
+          Premium
+        </span>
+      ) : active && !collapsed ? (
+        <span className="rounded-full bg-sidebar-primary-foreground/15 px-3 py-1 text-xs font-bold text-sidebar-primary-foreground">
+          Active
+        </span>
+      ) : null}
+    </button>
+  );
+
+  if (!collapsed) return button;
 
   return (
-    <article className="rounded-[1.15rem] border border-slate-200/70 bg-white/84 p-3 shadow-sm dark:border-white/10 dark:bg-white/[0.04]">
-      <Link
-        href={`/profile-new/${user.username}`}
-        className="block rounded-xl p-1 transition hover:bg-slate-50 dark:hover:bg-white/[0.05]"
-      >
-        <div className="flex gap-3">
-          <Avatar className="size-11 border border-slate-200/70 bg-white text-slate-950 dark:border-white/10 dark:bg-white/[0.08] dark:text-white">
-            <AvatarFallback className="text-sm font-semibold">{getInitials(displayName)}</AvatarFallback>
-          </Avatar>
-          <div className="min-w-0 flex-1">
-            <div className="flex flex-wrap items-center gap-2">
-              <h4 className="truncate text-sm font-semibold text-slate-950 dark:text-white">{displayName}</h4>
-              <span
-                className={cn(
-                  "rounded-full border px-2 py-0.5 text-[0.62rem] font-semibold uppercase tracking-[0.14em]",
-                  getApplicationStatusClasses(application.status),
+    <Tooltip>
+      <TooltipTrigger asChild>{button}</TooltipTrigger>
+      <TooltipContent side="right">
+        {disabled ? `${item.label} · Disabled` : isPremium ? `${item.label} · Premium` : item.label}
+      </TooltipContent>
+    </Tooltip>
+  );
+}
+
+function WorkspaceSidebar({
+  experience,
+  isAgency,
+  canWrite,
+  brands,
+  campaigns,
+  activeBrandId,
+  activeSection,
+  onBrandChange,
+  onAddBrand,
+  onSectionChange,
+}: {
+  experience: ReturnType<typeof buildWorkspaceExperience>;
+  isAgency: boolean;
+  canWrite: boolean;
+  brands: WorkspaceBrand[];
+  campaigns: WorkspaceCampaignRecord[];
+  activeBrandId: string;
+  activeSection: WorkspaceSection;
+  onBrandChange: (brandId: string) => void;
+  onAddBrand: () => void;
+  onSectionChange: (section: WorkspaceSection) => void;
+}) {
+  const primaryNavItems = getWorkspacePrimaryNavItems(isAgency);
+  const [isCollapsed, setIsCollapsed] = useState(false);
+  const workspaceAvatar = (className?: string) => (
+    <Avatar
+      className={cn(
+        "size-11 border border-sidebar-border bg-sidebar-accent text-sidebar-accent-foreground",
+        className,
+      )}
+    >
+      <AvatarFallback className="text-sm font-semibold">{getInitials(experience.workspaceName)}</AvatarFallback>
+    </Avatar>
+  );
+
+  return (
+    <aside
+      className={cn(
+        "hidden h-full shrink-0 pt-5 transition-[width] duration-300 xl:block",
+        isCollapsed ? "w-20" : "w-80",
+      )}
+    >
+      <div className="sticky top-5 flex h-full min-h-0 flex-col overflow-hidden">
+        <TooltipProvider delayDuration={120}>
+          <section
+            className={cn(
+              "relative flex min-h-0 flex-1 flex-col overflow-hidden rounded-t-[1.75rem] border border-sidebar-border bg-sidebar text-sidebar-foreground shadow-sm backdrop-blur-xl",
+              isCollapsed ? "p-3" : "p-5",
+            )}
+          >
+            <div
+              className={cn(
+                "shrink-0 border-b border-sidebar-border",
+                isCollapsed ? "pb-3" : "pb-5",
+              )}
+            >
+              <div className={cn("flex gap-3", isCollapsed ? "items-center justify-center" : "items-start")}>
+                {isCollapsed ? (
+                  <Tooltip>
+                    <TooltipTrigger asChild>
+                      <button
+                        type="button"
+                        onClick={() => setIsCollapsed(false)}
+                        className="group relative flex size-11 cursor-e-resize items-center justify-center rounded-xl outline-none transition hover:bg-gray-200/60 focus-visible:ring-2 focus-visible:ring-sidebar-ring/40 dark:hover:bg-gray-200/10"
+                        aria-label="Open sidebar"
+                      >
+                        {workspaceAvatar("transition-opacity group-hover:opacity-0")}
+                        <span className="absolute inset-0 flex items-center justify-center opacity-0 transition-opacity group-hover:opacity-100">
+                          <PanelLeftOpen className="size-5 text-sidebar-accent-foreground" />
+                        </span>
+                      </button>
+                    </TooltipTrigger>
+                    <TooltipContent side="right">Open sidebar</TooltipContent>
+                  </Tooltip>
+                ) : (
+                  workspaceAvatar()
                 )}
-              >
-                {application.status.toLowerCase()}
-              </span>
+                {!isCollapsed ? (
+                  <div className="min-w-0 flex-1">
+                    <p className="font-heading truncate text-lg font-semibold tracking-[-0.02em] text-sidebar-foreground">
+                      {experience.workspaceName}
+                    </p>
+                    <span className="mt-1 inline-block truncate rounded-full border border-cyan-300/20 bg-cyan-300/10 px-2 py-0.5 text-[0.65rem] font-semibold uppercase tracking-[0.14em] text-cyan-700 dark:text-cyan-100">
+                      {experience.roleLabel}
+                    </span>
+                  </div>
+                ) : null}
+                {!isCollapsed ? (
+                  <Tooltip>
+                    <TooltipTrigger asChild>
+                      <Button
+                        type="button"
+                        size="icon"
+                        variant="ghost"
+                        className="mt-0.5 size-9 cursor-w-resize rounded-xl text-sidebar-foreground/65 hover:bg-gray-200/60 hover:text-sidebar-accent-foreground dark:hover:bg-gray-200/10"
+                        onClick={() => setIsCollapsed(true)}
+                        aria-label="Close sidebar"
+                      >
+                        <PanelLeftClose className="size-4" />
+                      </Button>
+                    </TooltipTrigger>
+                    <TooltipContent side="bottom">Close sidebar</TooltipContent>
+                  </Tooltip>
+                ) : null}
+              </div>
             </div>
-            <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
-              @{user.username} • sent {formatApplicationDate(application.createdAt)}
-            </p>
-            <p className="mt-2 line-clamp-2 text-sm leading-5 text-slate-600 dark:text-slate-300">
-              {creator.headline || creator.tagline || creator.bio || "Creator profile is ready for review."}
-            </p>
+            <div
+              className={cn(
+                "min-h-0 flex-1 overflow-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden",
+                isCollapsed ? "pt-3" : "pr-1 pt-5",
+              )}
+            >
+              {!isCollapsed ? (
+                <p className="text-[0.68rem] truncate font-semibold uppercase tracking-[0.16em] text-sidebar-foreground/60">
+                  Brand operations
+                </p>
+              ) : null}
+              <nav className={cn("space-y-3", !isCollapsed && "mt-4")} aria-label="Workspace sections">
+                {primaryNavItems.map((item) => (
+                  <WorkspaceSidebarNavItem
+                    key={item.id}
+                    item={item}
+                    active={activeSection === item.id}
+                    collapsed={isCollapsed}
+                    disabled={isWorkspaceSectionDisabled(item.id)}
+                    onSelect={onSectionChange}
+                  />
+                ))}
+              </nav>
+
+              <div className="my-5 h-px bg-sidebar-border" />
+
+              {!isCollapsed ? (
+                <p className="text-[0.68rem] font-semibold uppercase tracking-[0.16em] text-sidebar-foreground/60">More</p>
+              ) : null}
+              <nav className={cn("space-y-3", !isCollapsed && "mt-4")} aria-label="Workspace tools">
+                {workspaceNavSecondary.map((item) => (
+                  <WorkspaceSidebarNavItem
+                    key={item.id}
+                    item={item}
+                    active={activeSection === item.id}
+                    collapsed={isCollapsed}
+                    disabled={isWorkspaceSectionDisabled(item.id)}
+                    onSelect={onSectionChange}
+                  />
+                ))}
+              </nav>
+
+              {!isCollapsed && (brands.length > 1 || (isAgency && canWrite)) ? (
+                <div className="mt-5 rounded-[1.2rem] border border-sidebar-border bg-sidebar-accent/45 p-3">
+                  <div className="mb-3 flex items-center justify-between gap-3">
+                    <p className="text-[0.68rem] font-semibold uppercase tracking-[0.16em] text-sidebar-foreground/60">
+                      Brand context
+                    </p>
+                    {isAgency && canWrite ? (
+                      <button
+                        type="button"
+                        onClick={onAddBrand}
+                        className="rounded-full border border-sidebar-border bg-sidebar px-2.5 py-1 text-xs font-semibold text-sidebar-foreground hover:bg-gray-200/60 dark:hover:bg-gray-200/10"
+                      >
+                        Add
+                      </button>
+                    ) : null}
+                  </div>
+                  <div className="space-y-2">
+                    {brands.map((brand) => {
+                      const brandCampaignCount = campaigns.filter((campaign) => campaign.brandId === brand.id).length;
+
+                      return (
+                        <button
+                          key={brand.id}
+                          type="button"
+                          onClick={() => onBrandChange(brand.id)}
+                          className={cn(
+                            "w-full rounded-xl border px-3 py-2 text-left transition",
+                            activeBrandId === brand.id
+                              ? "border-sidebar-primary/40 bg-sidebar shadow-sm"
+                              : "border-transparent text-sidebar-foreground/80 hover:bg-gray-200/60 dark:hover:bg-gray-200/10",
+                          )}
+                        >
+                          <p className="truncate text-sm font-semibold text-sidebar-foreground">{brand.name}</p>
+                          <p className="mt-0.5 text-xs text-sidebar-foreground/60">
+                            {brandCampaignCount} campaign{brandCampaignCount === 1 ? "" : "s"}
+                          </p>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              ) : null}
+            </div>
+          </section>
+        </TooltipProvider>
+      </div>
+    </aside>
+  );
+}
+
+
+
+function WorkspaceSectionPlaceholder({ section }: { section: WorkspaceSection }) {
+  const item = [...workspaceNavPrimary, ...workspaceNavSecondary].find((navItem) => navItem.id === section);
+  const description =
+    "This section is now represented in the workspace sidebar. I started with the Overview page, and this canvas is ready for the next detailed page build.";
+
+  return (
+    <section className="flex min-h-0 flex-1 items-center justify-center overflow-auto pb-8">
+      <div className="max-w-xl rounded-[1.8rem] border border-slate-200/70 bg-white/84 p-8 text-center shadow-sm backdrop-blur-xl dark:border-white/10 dark:bg-white/[0.04]">
+        <div className="mx-auto flex size-14 items-center justify-center rounded-2xl bg-slate-100 text-sm font-bold text-slate-500 dark:bg-white/[0.07] dark:text-slate-300">
+          {item?.initials ?? "TL"}
+        </div>
+        <h1 className="font-heading mt-5 text-3xl font-semibold tracking-[-0.04em] text-slate-950 dark:text-white">
+          {item?.label ?? "Workspace section"}
+        </h1>
+        <p className="mt-3 text-sm leading-6 text-slate-600 dark:text-slate-300">
+          {description}
+        </p>
+      </div>
+    </section>
+  );
+}
+
+function WorkspaceApplicationsCampaignPicker({
+  campaigns,
+  isLoading,
+  canWrite,
+  createHref,
+  onSelectCampaign,
+  onOpenCampaignBoard,
+}: {
+  campaigns: WorkspaceCampaignRecord[];
+  isLoading: boolean;
+  canWrite: boolean;
+  createHref: string;
+  onSelectCampaign: (campaignId: string) => void;
+  onOpenCampaignBoard: () => void;
+}) {
+  const reviewableCampaigns = campaigns.filter((campaign) => campaign.canReviewApplications);
+
+  return (
+    <section className="flex min-h-0 flex-1 flex-col overflow-hidden">
+      <WorkspaceSectionHeader
+        eyebrow="Campaign applications"
+        title="Choose a campaign to review applications"
+        description={
+          isLoading
+            ? "Loading live campaigns before opening the campaign-specific application review."
+            : "Applications stay scoped to one campaign at a time, so creator decisions never bleed across briefs."
+        }
+        actions={
+          <>
+            <Button
+              type="button"
+              variant="ghost"
+              className="rounded-full border border-slate-200/70 bg-white/84 text-slate-950 hover:bg-white dark:border-white/10 dark:bg-white/[0.05] dark:text-white dark:hover:bg-white/[0.1]"
+              onClick={onOpenCampaignBoard}
+            >
+              Campaign board
+            </Button>
+            {canWrite ? (
+              <Button
+                asChild
+                className="rounded-full bg-slate-950 text-white hover:bg-slate-800 dark:bg-white dark:text-slate-950"
+              >
+                <Link href={createHref}>Create campaign</Link>
+              </Button>
+            ) : null}
+          </>
+        }
+      />
+
+      <div className="min-h-0 flex-1 overflow-auto pb-8 pr-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+        {reviewableCampaigns.length ? (
+          <div className="grid gap-4 xl:grid-cols-2">
+            {reviewableCampaigns.map((campaign) => (
+              <article
+                key={campaign.id}
+                className="rounded-[1.55rem] border border-slate-200/70 bg-white/84 p-5  dark:border-white/10 dark:bg-white/4 dark:hover:bg-white/8"
+              >
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <div className={cn("size-2.5 rounded-full", toneColors[campaign.tone])} />
+                    {statusBadge(campaign.status)}
+                    <span className="rounded-full border border-slate-200/70 bg-white/80 px-2.5 py-0.5 text-[0.65rem] font-semibold uppercase tracking-[0.16em] text-slate-600 dark:border-white/10 dark:bg-white/[0.06] dark:text-slate-300">
+                      {campaign.campaignType}
+                    </span>
+                  </div>
+                  <span className="rounded-full border border-slate-200/50 bg-slate-100/5 px-3 py-1.5 text-xs font-semibold text-black dark:border-white/5 dark:bg-white dark:text-slate-950">
+                    {campaign.applicationCount ?? 0} application{(campaign.applicationCount ?? 0) === 1 ? "" : "s"}
+                  </span>
+                </div>
+
+                <h3 className="font-heading mt-4 text-2xl font-semibold tracking-[-0.03em] text-slate-950 dark:text-white">
+                  {campaign.campaignName}
+                </h3>
+                <p className="mt-2 line-clamp-2 text-sm leading-6 text-slate-600 dark:text-slate-300">
+                  {campaign.campaignNote}
+                </p>
+
+                <div className="mt-5 rounded-xl border border-border/70 bg-muted/55 p-4">
+                  <div className="grid gap-3 sm:grid-cols-3">
+                    <div>
+                      <p className="text-[0.68rem] font-semibold uppercase tracking-[0.16em] text-muted-foreground">
+                        Deliverables
+                      </p>
+                      <p className="mt-1 text-sm font-medium text-foreground">
+                        {getDeliverablesSummary(campaign)}
+                      </p>
+                    </div>
+                    <div>
+                      <p className="text-[0.68rem] font-semibold uppercase tracking-[0.16em] text-muted-foreground">
+                        Budget
+                      </p>
+                      <p className="mt-1 text-sm font-medium text-foreground">
+                        {campaign.campaignBudget || "Budget on request"}
+                      </p>
+                    </div>
+                    <div>
+                      <p className="text-[0.68rem] font-semibold uppercase tracking-[0.16em] text-muted-foreground">
+                        Creators
+                      </p>
+                      <p className={cn("mt-1 text-sm font-semibold", toneText[campaign.tone])}>
+                        {campaign.influencerCount} needed
+                      </p>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-slate-200/70 pt-4 dark:border-white/10">
+                  <p className="text-xs text-slate-500 dark:text-slate-400">
+                    Review only applications submitted to this campaign.
+                  </p>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    className="rounded-full cursor-pointer "
+                    onClick={() => onSelectCampaign(campaign.id)}
+                  >
+                    Open applications
+                    <ChevronRight className="size-4" />
+                  </Button>
+                </div>
+              </article>
+            ))}
           </div>
-        </div>
-
-        <div className="mt-3 grid grid-cols-2 gap-2 text-xs">
-          <span className="rounded-lg bg-slate-100 px-2.5 py-2 text-slate-700 dark:bg-white/[0.07] dark:text-slate-200">
-            {creator.careerTier.toLowerCase()} tier
-          </span>
-          <span className="rounded-lg bg-slate-100 px-2.5 py-2 text-slate-700 dark:bg-white/[0.07] dark:text-slate-200">
-            {formatCompactNumber(creator.totalFollowers)} followers
-          </span>
-          <span className="rounded-lg bg-slate-100 px-2.5 py-2 text-slate-700 dark:bg-white/[0.07] dark:text-slate-200">
-            {primarySocial?.platform?.toLowerCase() ?? creator.primaryPlatform?.toLowerCase() ?? "platform"}
-          </span>
-          <span className="rounded-lg bg-slate-100 px-2.5 py-2 text-slate-700 dark:bg-white/[0.07] dark:text-slate-200">
-            {location || "Location open"}
-          </span>
-        </div>
-      </Link>
-
-      {canReview ? (
-        <div className="mt-3 grid grid-cols-2 gap-2">
-          <Button
-            type="button"
-            className="h-8 rounded-full bg-emerald-600 text-xs text-white hover:bg-emerald-700"
-            onClick={() => onReview(application, "accept")}
-            disabled={isReviewing}
-          >
-            <CheckCircle2 className="size-3.5" />
-            Accept
-          </Button>
-          <Button
-            type="button"
-            variant="outline"
-            className="h-8 rounded-full border-rose-200 text-xs text-rose-700 hover:bg-rose-50 dark:border-rose-300/20 dark:text-rose-100 dark:hover:bg-rose-400/10"
-            onClick={() => onReview(application, "decline")}
-            disabled={isReviewing}
-          >
-            <XCircle className="size-3.5" />
-            Decline
-          </Button>
-        </div>
-      ) : null}
-    </article>
+        ) : (
+          <div className="rounded-[1.6rem] border border-slate-200/70 bg-white/84 py-16 text-center shadow-sm backdrop-blur-xl dark:border-white/10 dark:bg-white/[0.04]">
+            <Users className="mx-auto size-8 text-slate-400/50" />
+            <p className="mt-4 text-sm font-medium text-slate-900 dark:text-white">
+              {isLoading ? "Loading campaigns..." : "No campaigns are ready for application review"}
+            </p>
+            <p className="mx-auto mt-1 max-w-md text-sm leading-6 text-slate-500 dark:text-slate-400">
+              Publish a campaign from the campaign board first. Once creators apply, the applications tab opens the
+              review UI for that campaign only.
+            </p>
+            <Button
+              type="button"
+              variant="outline"
+              className="mt-5 rounded-full border-slate-200/70 bg-white/84 text-slate-950 hover:bg-white dark:border-white/10 dark:bg-white/[0.05] dark:text-white"
+              onClick={onOpenCampaignBoard}
+            >
+              Campaign board
+            </Button>
+          </div>
+        )}
+      </div>
+    </section>
   );
 }
 
@@ -554,65 +1148,31 @@ function CampaignDetailPanel({
   onClose,
   slug,
   onLaunch,
+  onOpenApplications,
   canWrite,
   isLaunching,
+  isLocalDraft,
+  launchError,
 }: {
   campaign: WorkspaceCampaignRecord | null;
   onClose: () => void;
   slug: string;
-  onLaunch: (campaignId: string) => Promise<void>;
+  onLaunch: (campaignId: string) => Promise<boolean>;
+  onOpenApplications: (campaignId: string) => void;
   canWrite: boolean;
   isLaunching: boolean;
+  isLocalDraft: boolean;
+  launchError: string | null;
 }) {
-  const campaignId = campaign?.id ?? "";
-  const [pendingReview, setPendingReview] = useState<{
-    application: CampaignApplicationRecord;
-    action: "accept" | "decline";
-  } | null>(null);
-  const [reviewError, setReviewError] = useState<string | null>(null);
-  const { data: applications = [], isLoading: isApplicationsLoading } = useListCampaignApplicationsQuery(campaignId, {
-    skip: !campaignId || !canWrite,
-  });
-  const [acceptApplication, { isLoading: isAcceptingApplication }] = useAcceptCampaignApplicationMutation();
-  const [rejectApplication, { isLoading: isRejectingApplication }] = useRejectCampaignApplicationMutation();
-  const isReviewingApplication = isAcceptingApplication || isRejectingApplication;
-
-  async function handleConfirmReview() {
-    if (!pendingReview || !campaign) return;
-
-    setReviewError(null);
-
-    try {
-      if (pendingReview.action === "accept") {
-        await acceptApplication({
-          campaignId: campaign.id,
-          applicationId: pendingReview.application.id,
-        }).unwrap();
-      } else {
-        await rejectApplication({
-          campaignId: campaign.id,
-          applicationId: pendingReview.application.id,
-        }).unwrap();
-      }
-
-      setPendingReview(null);
-    } catch (error) {
-      setReviewError(
-        (error as { data?: { message?: string } })?.data?.message ??
-          "We could not update this creator interest right now.",
-      );
-    }
-  }
-
   if (!campaign) return null;
 
   return (
     <>
       <div
-        className="fixed inset-0 z-40 bg-slate-950/20 backdrop-blur-sm transition-opacity dark:bg-slate-950/40"
+        className="fixed inset-0 z-[60] bg-slate-950/20 backdrop-blur-sm transition-opacity dark:bg-slate-950/40"
         onClick={onClose}
       />
-      <div className="fixed inset-y-0 right-0 z-50 flex w-full max-w-md flex-col overflow-hidden border-l border-slate-200 bg-white shadow-2xl transition-transform dark:border-white/10 dark:bg-slate-950 sm:max-w-lg">
+      <div className="fixed inset-y-0 right-0 z-[70] flex w-full max-w-md flex-col overflow-hidden border-l border-slate-200 bg-white shadow-2xl transition-transform dark:border-white/10 dark:bg-slate-950 sm:max-w-lg">
         <div className="flex items-center justify-between border-b border-slate-200/70 p-5 dark:border-white/10">
           <div className="flex items-center gap-3">
             <Button
@@ -638,18 +1198,24 @@ function CampaignDetailPanel({
               <Button
                 className="h-8 rounded-full bg-slate-950 px-3 text-xs text-white hover:bg-slate-800 dark:bg-white dark:text-slate-950 dark:hover:bg-slate-200"
                 onClick={async () => {
-                  await onLaunch(campaign.id);
-                  onClose();
+                  const launched = await onLaunch(campaign.id);
+                  if (launched) onClose();
                 }}
                 disabled={isLaunching}
               >
-                {isLaunching ? "Launching..." : "Launch"}
+                {isLaunching ? "Launching..." : isLocalDraft ? "Save to server & launch" : "Launch"}
               </Button>
             ) : null}
           </div>
         </div>
 
         <div className="flex-1 overflow-y-auto p-6">
+          {launchError ? (
+            <p className="mb-4 rounded-2xl border border-rose-200/70 bg-rose-50 px-4 py-3 text-sm leading-6 text-rose-700 dark:border-rose-300/20 dark:bg-rose-400/10 dark:text-rose-100">
+              {launchError}
+            </p>
+          ) : null}
+
           <div className="space-y-6">
             <div>
               <div className="mb-3 flex flex-wrap gap-2">
@@ -681,7 +1247,9 @@ function CampaignDetailPanel({
                 </div>
                 <div>
                   <p className="text-[0.65rem] font-semibold uppercase tracking-[0.16em] text-slate-500">Match score</p>
-                  <p className={cn("mt-1 text-lg font-bold", toneText[campaign.tone])}>{campaign.matchScore}</p>
+                  <p className={cn("mt-1 text-lg font-bold", toneText[campaign.tone])}>
+                    {campaign.matchScore}/100 fit
+                  </p>
                 </div>
               </div>
             </div>
@@ -720,50 +1288,37 @@ function CampaignDetailPanel({
             </div>
 
             {canWrite ? (
-              <div className="border-t border-slate-200/70 pt-5 dark:border-white/10">
-                <div className="mb-3 flex items-center justify-between gap-3">
+              <div className="rounded-[1.35rem] border border-slate-200/70 bg-white/84 p-4 shadow-sm dark:border-white/10 dark:bg-white/[0.04]">
+                <div className="flex items-center justify-between gap-3">
                   <div>
-                    <h4 className="text-sm font-semibold text-slate-950 dark:text-white">Creator interest</h4>
+                    <h4 className="text-sm font-semibold text-slate-950 dark:text-white">Applications</h4>
                     <p className="mt-1 text-xs leading-5 text-slate-500 dark:text-slate-400">
-                      Review creators who sent interest for this campaign.
+                      Review creator applications on a dedicated page scoped to this campaign.
                     </p>
                   </div>
-                  <span className="rounded-full border border-slate-200/70 bg-white px-2.5 py-1 text-xs font-semibold text-slate-600 dark:border-white/10 dark:bg-white/[0.06] dark:text-slate-200">
-                    {applications.length}
+                  <span className="shrink-0 rounded-full border border-slate-200/70 bg-slate-950 px-3 py-1.5 text-xs font-semibold text-white dark:border-white/10 dark:bg-white dark:text-slate-950">
+                    {campaign.applicationCount ?? 0} application{(campaign.applicationCount ?? 0) === 1 ? "" : "s"}
                   </span>
                 </div>
 
-                {reviewError ? (
-                  <p className="mb-3 rounded-xl border border-rose-200/70 bg-rose-50 px-3 py-2 text-xs leading-5 text-rose-700 dark:border-rose-300/16 dark:bg-rose-400/10 dark:text-rose-100">
-                    {reviewError}
-                  </p>
-                ) : null}
-
-                {isApplicationsLoading ? (
-                  <div className="rounded-[1.15rem] border border-slate-200/70 bg-slate-50/80 p-4 text-sm text-slate-500 dark:border-white/10 dark:bg-white/[0.04] dark:text-slate-300">
-                    Loading creator interest...
-                  </div>
-                ) : applications.length ? (
-                  <div className="space-y-3">
-                    {applications.map((application) => (
-                      <ApplicationCard
-                        key={application.id}
-                        application={application}
-                        onReview={(nextApplication, action) => {
-                          setReviewError(null);
-                          setPendingReview({
-                            application: nextApplication,
-                            action,
-                          });
-                        }}
-                        isReviewing={isReviewingApplication}
-                      />
-                    ))}
+                {campaign.canReviewApplications ? (
+                  <div className="mt-4 rounded-[1.15rem] border border-slate-200/70 bg-slate-50/80 p-4 dark:border-white/10 dark:bg-white/[0.04]">
+                    <p className="text-sm leading-6 text-slate-600 dark:text-slate-300">
+                      Open the applications page to review only the creators who applied to this campaign, with
+                      acceptance and decline actions in one place.
+                    </p>
+                    <Button
+                      type="button"
+                      className="mt-4 rounded-full bg-slate-950 text-white hover:bg-slate-800 dark:bg-white dark:text-slate-950"
+                      onClick={() => onOpenApplications(campaign.id)}
+                    >
+                      View applications
+                    </Button>
                   </div>
                 ) : (
-                  <div className="rounded-[1.15rem] border border-dashed border-slate-200/80 bg-slate-50/70 p-4 text-sm leading-6 text-slate-500 dark:border-white/10 dark:bg-white/[0.03] dark:text-slate-300">
-                    No creators have sent interest yet. New interest will appear here with profile links and review
-                    actions.
+                  <div className="mt-4 rounded-[1.15rem] border border-dashed border-slate-200/80 bg-slate-50/70 p-4 text-sm leading-6 text-slate-500 dark:border-white/10 dark:bg-white/[0.03] dark:text-slate-300">
+                    Launch this campaign from the workspace first. Applications appear only after a real campaign is live
+                    and accepting creator interest.
                   </div>
                 )}
               </div>
@@ -771,8 +1326,8 @@ function CampaignDetailPanel({
 
             <div className="border-t border-slate-200/70 pt-5 dark:border-white/10">
               <h4 className="mb-3 text-sm font-semibold text-slate-950 dark:text-white">Do&apos;s and don&apos;ts</h4>
-              <div className="space-y-4">
-                <div>
+              <div className="grid gap-3 sm:grid-cols-2">
+                <div className="rounded-[1.15rem] border border-emerald-200/70 bg-emerald-50/80 p-4 dark:border-emerald-300/15 dark:bg-emerald-300/10">
                   <p className="mb-2 text-xs font-semibold text-emerald-600 dark:text-emerald-400">Do&apos;s</p>
                   <ul className="space-y-1.5 text-sm text-slate-600 dark:text-slate-300">
                     {campaign.dos.map((item) => (
@@ -783,7 +1338,7 @@ function CampaignDetailPanel({
                     ))}
                   </ul>
                 </div>
-                <div>
+                <div className="rounded-[1.15rem] border border-rose-200/70 bg-rose-50/80 p-4 dark:border-rose-300/15 dark:bg-rose-300/10">
                   <p className="mb-2 text-xs font-semibold text-rose-600 dark:text-rose-400">Don&apos;ts</p>
                   <ul className="space-y-1.5 text-sm text-slate-600 dark:text-slate-300">
                     {campaign.donts.map((item) => (
@@ -809,79 +1364,36 @@ function CampaignDetailPanel({
           </div>
         </div>
       </div>
-
-      <Dialog
-        open={Boolean(pendingReview)}
-        onOpenChange={(open) => {
-          if (!open && !isReviewingApplication) {
-            setPendingReview(null);
-            setReviewError(null);
-          }
-        }}
-      >
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>
-              {pendingReview?.action === "accept" ? "Accept this creator?" : "Decline this creator?"}
-            </DialogTitle>
-            <DialogDescription>
-              {pendingReview ? (
-                <>
-                  You are about to {pendingReview.action} {getApplicationCreatorName(pendingReview.application)} for
-                  this campaign. This will update the campaign application and notify the creator.
-                </>
-              ) : null}
-            </DialogDescription>
-          </DialogHeader>
-          <DialogFooter>
-            <Button
-              type="button"
-              variant="outline"
-              className="rounded-full"
-              onClick={() => {
-                setPendingReview(null);
-                setReviewError(null);
-              }}
-              disabled={isReviewingApplication}
-            >
-              Cancel
-            </Button>
-            <Button
-              type="button"
-              className={cn(
-                "rounded-full text-white",
-                pendingReview?.action === "accept"
-                  ? "bg-emerald-600 hover:bg-emerald-700"
-                  : "bg-rose-600 hover:bg-rose-700",
-              )}
-              onClick={() => void handleConfirmReview()}
-              disabled={isReviewingApplication}
-            >
-              {isReviewingApplication
-                ? "Updating..."
-                : pendingReview?.action === "accept"
-                  ? "Accept creator"
-                  : "Decline creator"}
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
     </>
   );
 }
 
-function WorkspaceReadyView({ user, slug, accessToken }: { user: CurrentUser; slug: string; accessToken: string }) {
+function WorkspaceReadyView({
+  user,
+  slug,
+  accessToken,
+  initialOverviewData,
+}: {
+  user: CurrentUser;
+  slug: string;
+  accessToken: string;
+  initialOverviewData?: WorkspaceOverviewResponse | null;
+}) {
   const router = useRouter();
   const searchParams = useSearchParams();
   const experience = useMemo(() => buildWorkspaceExperience(user), [user]);
   const isAgency = experience.canManageMultipleBrands;
   const [filter, setFilter] = useState<CampaignFilter>("ALL");
   const [sort, setSort] = useState<CampaignSort>("default");
+  const requestedSection = parseWorkspaceSection(searchParams.get("section"));
+  const requestedApplicationsCampaignId = searchParams.get("campaignId");
+  const [manualActiveSection, setManualActiveSection] = useState<WorkspaceSection>(() => requestedSection ?? "overview");
   const [previewCampaignId, setPreviewCampaignId] = useState<string | null>(null);
   const [managedBrands, setManagedBrands] = useState<StoredAgencyBrand[]>(() =>
     user.systemRole === "AGENCY" ? readStoredAgencyBrands(slug) : [],
   );
   const [isBrandDialogOpen, setIsBrandDialogOpen] = useState(false);
+  const [campaignLaunchError, setCampaignLaunchError] = useState<string | null>(null);
   const [storedCampaigns, setStoredCampaigns] = useState<WorkspaceCampaignRecord[]>(() =>
     readStoredWorkspaceCampaigns(slug),
   );
@@ -893,13 +1405,29 @@ function WorkspaceReadyView({ user, slug, accessToken }: { user: CurrentUser; sl
   );
 
   const [publishCampaign, { isLoading: isPublishingCampaign }] = usePublishCampaignMutation();
+  const [createCampaign, { isLoading: isCreatingCampaign }] = useCreateCampaignMutation();
+  const [updateCampaign, { isLoading: isUpdatingCampaign }] = useUpdateCampaignMutation();
+  const isLaunchingCampaign = isPublishingCampaign || isCreatingCampaign || isUpdatingCampaign;
 
   // Phase 6: resolve workspace role and derive write capability
   const workspaceRole = resolveWorkspaceRole(user);
   const canWrite = CAMPAIGN_WRITE_ROLES.includes(workspaceRole as (typeof CAMPAIGN_WRITE_ROLES)[number]);
+  const workspaceNavItems = useMemo(
+    () => [...getWorkspacePrimaryNavItems(isAgency), ...workspaceNavSecondary],
+    [isAgency],
+  );
+  const requestedWorkspaceSection =
+    requestedSection && isWorkspaceSectionNavigable(requestedSection, isAgency) ? requestedSection : null;
+  const activeWorkspaceSection =
+    requestedWorkspaceSection ??
+    (isWorkspaceSectionNavigable(manualActiveSection, isAgency) ? manualActiveSection : "overview");
 
   const mappedServerCampaigns = useMemo(
     () => serverCampaigns.map(fromCampaignRecordToWorkspaceCampaign),
+    [serverCampaigns],
+  );
+  const serverCampaignIds = useMemo(
+    () => new Set(serverCampaigns.map((campaign) => campaign.id)),
     [serverCampaigns],
   );
 
@@ -937,6 +1465,18 @@ function WorkspaceReadyView({ user, slug, accessToken }: { user: CurrentUser; sl
     return brands[0]?.id ?? "";
   }, [brands, requestedBrandId, selectedBrandId]);
 
+  useEffect(() => {
+    if (!requestedSection || isWorkspaceSectionNavigable(requestedSection, isAgency)) return;
+
+    router.replace(
+      buildWorkspaceUrl({
+        slug,
+        brandId: activeBrandId,
+      }),
+      { scroll: false },
+    );
+  }, [activeBrandId, isAgency, requestedSection, router, slug]);
+
   const activeBrand = brands.find((brand) => brand.id === activeBrandId) ?? brands[0] ?? null;
 
   const brandCampaigns = useMemo(() => {
@@ -945,7 +1485,7 @@ function WorkspaceReadyView({ user, slug, accessToken }: { user: CurrentUser; sl
   }, [activeBrand, campaigns]);
 
   const visibleCampaigns = useMemo(() => {
-    const filtered = brandCampaigns.filter((campaign) => (filter === "ALL" ? true : campaign.status === filter));
+    const filtered = brandCampaigns.filter((campaign) => matchesCampaignFilter(campaign, filter));
 
     if (sort === "match") {
       return [...filtered].sort((left, right) => right.matchScore - left.matchScore);
@@ -959,21 +1499,73 @@ function WorkspaceReadyView({ user, slug, accessToken }: { user: CurrentUser; sl
   }, [brandCampaigns, filter, sort]);
 
   const previewCampaign = campaigns.find((campaign) => campaign.id === previewCampaignId) ?? null;
+  const isPreviewCampaignLocalDraft = Boolean(
+    previewCampaign && storedCampaigns.some((campaign) => campaign.id === previewCampaign.id) && !serverCampaignIds.has(previewCampaign.id),
+  );
+  const applicationsCampaign =
+    campaigns.find((campaign) => campaign.id === requestedApplicationsCampaignId) ?? null;
 
   const campaignSectionTitle = isAgency ? `${activeBrand?.name ?? "Brand"} campaign board` : "Campaign board";
 
   const campaignSectionDescription = isAgency
     ? "Use the active brand view to sort by match or creator volume, then open the fuller campaign cards for quick reviews."
     : "Browse richer campaign cards with better summaries, clearer targeting details, and faster scanability for internal review.";
+  const createCampaignHref = `/workspace/${slug}/campaigns/new${activeBrand ? `?brandId=${activeBrand.id}` : ""}`;
+
+  function handleSectionChange(section: WorkspaceSection) {
+    if (!isWorkspaceSectionNavigable(section, isAgency)) return;
+
+    const nextSection = section;
+    setManualActiveSection(nextSection);
+    startTransition(() => {
+      router.replace(
+        buildWorkspaceUrl({
+          slug,
+          brandId: activeBrandId,
+          section: nextSection,
+          campaignId: nextSection === "applications" ? requestedApplicationsCampaignId : null,
+        }),
+        { scroll: false },
+      );
+    });
+  }
 
   function handleBrandChange(brandId: string) {
     setSelectedBrandId(brandId);
     setPreviewCampaignId(null);
+    setCampaignLaunchError(null);
     startTransition(() => {
-      router.replace(`/workspace/${slug}?brandId=${brandId}`, {
-        scroll: false,
-      });
+      router.replace(
+        buildWorkspaceUrl({
+          slug,
+          brandId,
+          section: activeWorkspaceSection,
+        }),
+        { scroll: false },
+      );
     });
+  }
+
+  function handleOpenCampaignApplications(campaignId: string) {
+    setPreviewCampaignId(null);
+    setCampaignLaunchError(null);
+    setManualActiveSection("applications");
+    startTransition(() => {
+      router.replace(
+        buildWorkspaceUrl({
+          slug,
+          brandId: activeBrandId,
+          section: "applications",
+          campaignId,
+        }),
+        { scroll: false },
+      );
+    });
+  }
+
+  function handlePreviewCampaign(campaignId: string) {
+    setCampaignLaunchError(null);
+    setPreviewCampaignId(campaignId);
   }
 
   async function handleAgencyBrandCreated(input: AgencyBrandOnboardingInput) {
@@ -990,142 +1582,94 @@ function WorkspaceReadyView({ user, slug, accessToken }: { user: CurrentUser; sl
     setFilter("ALL");
     setSort("default");
     startTransition(() => {
-      router.replace(`/workspace/${slug}?brandId=${brand.id}`, {
-        scroll: false,
-      });
+      router.replace(
+        buildWorkspaceUrl({
+          slug,
+          brandId: brand.id,
+          section: activeWorkspaceSection,
+        }),
+        { scroll: false },
+      );
     });
 
     return brand;
   }
 
+  function isServerCampaignId(value: string) {
+    return /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(value);
+  }
+
+  function isNotFoundError(error: unknown) {
+    const status = (error as { status?: number | string })?.status;
+    const dataStatus = (error as { data?: { statusCode?: number } })?.data?.statusCode;
+    return status === 404 || status === "404" || dataStatus === 404;
+  }
+
+  function getMutationErrorMessage(error: unknown, fallback: string) {
+    if (error instanceof Error) return error.message;
+    return (error as { data?: { message?: string } })?.data?.message ?? fallback;
+  }
+
   async function handleLaunch(campaignId: string) {
+    setCampaignLaunchError(null);
     const storedCampaign = readStoredWorkspaceCampaigns(slug).find((campaign) => campaign.id === campaignId);
 
-    if (storedCampaign) {
-      updateWorkspaceCampaignStatus(slug, storedCampaign, "Live");
-      setStoredCampaigns(readStoredWorkspaceCampaigns(slug));
-      return;
-    }
+    try {
+      if (storedCampaign) {
+        const payload = toCreateCampaignPayload(workspaceCampaignToFormValues(storedCampaign));
+        let serverCampaignId = campaignId;
 
-    await publishCampaign(campaignId).unwrap();
+        if (isServerCampaignId(campaignId)) {
+          try {
+            await updateCampaign({ id: campaignId, body: payload }).unwrap();
+          } catch (error) {
+            if (!isNotFoundError(error)) throw error;
+            const created = await createCampaign(payload).unwrap();
+            serverCampaignId = created.id;
+          }
+        } else {
+          const created = await createCampaign(payload).unwrap();
+          serverCampaignId = created.id;
+        }
+
+        await publishCampaign(serverCampaignId).unwrap();
+        clearWorkspaceCampaignDraft(slug, campaignId);
+        setStoredCampaigns(readStoredWorkspaceCampaigns(slug));
+        return true;
+      }
+
+      await publishCampaign(campaignId).unwrap();
+      return true;
+    } catch (error) {
+      setCampaignLaunchError(
+        getMutationErrorMessage(error, "We could not save this draft on the server. It is still saved locally."),
+      );
+      return false;
+    }
   }
 
   return (
-    <main className="app-shell  bg-slate-50/50 dark:bg-transparent">
+    <main className="relative h-[calc(100dvh-3.5rem)] min-h-[calc(100dvh-3.5rem)] overflow-hidden bg-background text-foreground">
       <div className="app-shell-overlay" />
       <div className="app-shell-grid" />
 
       {/* Main Layout - Full height, no outer scroll */}
-      <div className="relative mx-auto flex h-[calc(100vh-6rem)] w-full max-w-[1480px] gap-6 px-4 pt-6 sm:px-6 lg:px-8 overflow-hidden">
-        {/* Sidebar */}
-        <aside className="hidden w-72 shrink-0 xl:block">
-          <div className="sticky top-24 flex flex-col gap-4 h-[calc(100vh-6rem)] overflow-hidden">
-            {/* Section 1: Agency info */}
-            <section className="rounded-[1.75rem] border border-slate-200/70 bg-white/84 p-5 shadow-sm backdrop-blur-xl dark:border-white/10 dark:bg-white/[0.04]">
-              <div className="flex items-center gap-3">
-                <Avatar className="size-11 border border-slate-200/70 bg-white/90 text-slate-950 dark:border-white/10 dark:bg-white/[0.08] dark:text-white">
-                  <AvatarFallback className="text-sm font-semibold">
-                    {getInitials(experience.workspaceName)}
-                  </AvatarFallback>
-                </Avatar>
-                <div className="min-w-0 flex-1">
-                  <p className="font-heading truncate text-lg font-semibold tracking-[-0.02em] text-slate-950 dark:text-white">
-                    {experience.workspaceName}
-                  </p>
-                  <span className="mt-1 inline-block rounded-full border border-cyan-300/20 bg-cyan-300/10 px-2 py-0.5 text-[0.65rem] font-semibold uppercase tracking-[0.14em] text-cyan-700 dark:text-cyan-100">
-                    {experience.roleLabel}
-                  </span>
-                </div>
-              </div>
-              <p className="mt-3 text-[0.68rem] font-semibold uppercase tracking-[0.16em] text-slate-400">
-                {isAgency ? "Agency" : "Brand"} workspace
-              </p>
-            </section>
-
-            {/* Section 2: Brands */}
-            <section className="flex-1 overflow-hidden rounded-[1.75rem] border border-slate-200/70 bg-white/84 shadow-sm backdrop-blur-xl dark:border-white/10 dark:bg-white/[0.04]">
-              <div className="flex items-center justify-between gap-3 px-4 pb-2 pt-4">
-                <div>
-                  <p className="text-[0.68rem] font-semibold uppercase tracking-[0.16em] text-slate-500">Brands</p>
-                  {isAgency ? (
-                    <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">{brands.length} managed</p>
-                  ) : null}
-                </div>
-                {isAgency && canWrite ? (
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    size="icon"
-                    title="Add brand"
-                    aria-label="Add brand"
-                    className="rounded-full border border-slate-200/70 bg-white/80 text-slate-700 hover:bg-white dark:border-white/10 dark:bg-white/[0.05] dark:text-white"
-                    onClick={() => setIsBrandDialogOpen(true)}
-                  >
-                    <Plus className="size-4" />
-                  </Button>
-                ) : null}
-              </div>
-              <div className="px-3 pb-4 overflow-auto h-full [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-                <div className="space-y-2">
-                  {brands.map((brand) => {
-                    const brandCampaignCount = campaigns.filter((c) => c.brandId === brand.id).length;
-
-                    return (
-                      <button
-                        key={brand.id}
-                        onClick={() => handleBrandChange(brand.id)}
-                        className={cn(
-                          "relative w-full rounded-[1.1rem] border p-3.5 text-left transition-all",
-                          activeBrandId === brand.id
-                            ? "border-slate-200/80 bg-white shadow-sm ring-1 ring-slate-200/50 dark:border-white/10 dark:bg-white/[0.08] dark:ring-white/10"
-                            : "border-transparent bg-transparent hover:bg-slate-100/80 dark:hover:bg-white/[0.04]",
-                        )}
-                      >
-                        <div className="flex items-center gap-2.5">
-                          <div className={cn("size-2.5 shrink-0 rounded-full", toneColors[brand.tone])} />
-                          <p
-                            className={cn(
-                              "truncate text-sm font-semibold",
-                              activeBrandId === brand.id
-                                ? "text-slate-900 dark:text-white"
-                                : "text-slate-600 dark:text-slate-300",
-                            )}
-                          >
-                            {brand.name}
-                          </p>
-                        </div>
-                        <p
-                          className={cn(
-                            "mt-1.5 line-clamp-2 text-xs leading-5",
-                            activeBrandId === brand.id
-                              ? "text-slate-600 dark:text-slate-300"
-                              : "text-slate-500 dark:text-slate-400",
-                          )}
-                        >
-                          {brand.summary}
-                        </p>
-                        <p
-                          className={cn(
-                            "mt-2 text-[0.68rem] font-semibold uppercase tracking-[0.16em]",
-                            activeBrandId === brand.id
-                              ? "text-slate-500 dark:text-slate-400"
-                              : "text-slate-400 dark:text-slate-500",
-                          )}
-                        >
-                          {brandCampaignCount} campaign
-                          {brandCampaignCount === 1 ? "" : "s"}
-                        </p>
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-            </section>
-          </div>
-        </aside>
+      <div className="relative mx-auto flex h-full min-h-0 w-full max-w-[1480px] gap-6 overflow-hidden px-4  sm:px-6 lg:px-8">
+        <WorkspaceSidebar
+          experience={experience}
+          isAgency={isAgency}
+          canWrite={canWrite}
+          brands={brands}
+          campaigns={campaigns}
+          activeBrandId={activeBrandId}
+          activeSection={activeWorkspaceSection}
+          onBrandChange={handleBrandChange}
+          onAddBrand={() => setIsBrandDialogOpen(true)}
+          onSectionChange={handleSectionChange}
+        />
 
         {/* Main Content Area */}
-        <div className="flex min-w-0 flex-1 flex-col overflow-hidden">
+        <div className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden">
           {/* Mobile header */}
           <section className="xl:hidden rounded-[1.7rem] border border-slate-200/70 bg-white/84 p-4 shadow-sm backdrop-blur-xl dark:border-white/10 dark:bg-white/[0.04]">
             <div className="flex items-center justify-between gap-3">
@@ -1173,75 +1717,202 @@ function WorkspaceReadyView({ user, slug, accessToken }: { user: CurrentUser; sl
                 </div>
               </div>
             )}
+            <div className="mt-3 overflow-x-auto">
+              <div className="flex gap-2 pb-1">
+                {workspaceNavItems.map((item) => {
+                  const isPremium = item.badge === "Premium";
+                  const isDisabled = isWorkspaceSectionDisabled(item.id);
+
+                  return (
+                    <button
+                      key={item.id}
+                      type="button"
+                      disabled={isDisabled}
+                      aria-disabled={isDisabled}
+                      onClick={() => handleSectionChange(item.id)}
+                      className={cn(
+                        "inline-flex shrink-0 items-center gap-2 rounded-full border px-3 py-1.5 text-xs font-semibold transition-all",
+                        isDisabled
+                          ? "cursor-not-allowed border-slate-200/50 bg-slate-100/60 text-slate-400 opacity-60 dark:border-white/10 dark:bg-white/[0.03] dark:text-slate-500"
+                          : activeWorkspaceSection === item.id
+                          ? "border-slate-950 bg-slate-950 text-white dark:border-white dark:bg-white dark:text-slate-950"
+                          : "border-slate-200/70 bg-white text-slate-600 dark:border-white/10 dark:bg-white/[0.04] dark:text-slate-300",
+                      )}
+                    >
+                      <span
+                        className={cn(
+                          "inline-flex size-5 items-center justify-center rounded-md text-[0.6rem] font-bold",
+                          isDisabled
+                            ? "bg-white/70 text-slate-400 dark:bg-white/[0.05] dark:text-slate-500"
+                            : activeWorkspaceSection === item.id
+                            ? "bg-white/12 text-white dark:bg-slate-950/10 dark:text-slate-950"
+                            : navToneClasses[item.tone],
+                        )}
+                      >
+                        {item.initials}
+                      </span>
+                      {item.label}
+                      {isDisabled ? (
+                        <span className="inline-flex rounded-full bg-slate-200/80 px-2 py-0.5 text-[0.58rem] font-bold uppercase tracking-[0.12em] text-slate-500 dark:bg-white/[0.06] dark:text-slate-500">
+                          Disabled
+                        </span>
+                      ) : isPremium ? (
+                        <span
+                          className={cn(
+                            "inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[0.58rem] font-bold uppercase tracking-[0.12em]",
+                            activeWorkspaceSection === item.id
+                              ? "bg-amber-100 text-amber-800 dark:bg-amber-300/20 dark:text-amber-900"
+                              : "bg-amber-50 text-amber-700 dark:bg-amber-300/10 dark:text-amber-100",
+                          )}
+                        >
+                          <Sparkles className="size-2.5" />
+                          Premium
+                        </span>
+                      ) : null}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
           </section>
 
-          {/* Workspace Action Bar */}
-          <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between py-6">
-            <div>
-              <h1 className="font-heading text-3xl font-semibold tracking-[-0.04em] text-slate-950 dark:text-white">
-                {campaignSectionTitle}
-              </h1>
-              <p className="mt-1 text-sm leading-6 text-slate-600 dark:text-slate-300">
-                {isCampaignsLoading ? "Loading live campaigns from the workspace..." : campaignSectionDescription}
-              </p>
+          {activeWorkspaceSection === "overview" ? (
+            <div className="flex min-h-0 flex-1 flex-col overflow-hidden pt-6">
+              <OverviewPage
+                workspaceId={workspaceId ?? ""}
+                canWrite={canWrite}
+                isAgency={isAgency}
+                slug={slug}
+                initialOverviewData={initialOverviewData}
+                onOpenCampaignBoard={() => handleSectionChange("campaign-board")}
+                onOpenSection={(s) => handleSectionChange(s as WorkspaceSection)}
+              />
             </div>
-            <div className="flex shrink-0 gap-2">
-              <Button
-                asChild
-                variant="ghost"
-                className="rounded-full border border-slate-200/70 bg-white/84 text-slate-950 hover:bg-white dark:border-white/10 dark:bg-white/[0.05] dark:text-white dark:hover:bg-white/[0.1]"
-              >
-                <Link href={getProductHomeHref()}>Back to Discover</Link>
-              </Button>
-              {isAgency && canWrite ? (
-                <Button
-                  type="button"
-                  variant="outline"
-                  className="rounded-full border-slate-200/70 bg-white/84 text-slate-950 hover:bg-white dark:border-white/10 dark:bg-white/[0.05] dark:text-white dark:hover:bg-white/[0.1]"
-                  onClick={() => setIsBrandDialogOpen(true)}
-                >
-                  <Building2 className="size-4" />
-                  Add brand
-                </Button>
-              ) : null}
-              {canWrite ? (
-                <Button
-                  asChild
-                  className="rounded-full bg-slate-950 text-white hover:bg-slate-800 dark:bg-white dark:text-slate-950"
-                >
-                  <Link href={`/workspace/${slug}/campaigns/new${activeBrand ? `?brandId=${activeBrand.id}` : ""}`}>
-                    Create campaign
-                  </Link>
-                </Button>
-              ) : null}
-            </div>
-          </div>
+          ) : activeWorkspaceSection === "campaign-board" ? (
+            <div className="flex min-h-0 flex-1 flex-col overflow-hidden pt-8">
+              <WorkspaceSectionHeader
+                eyebrow="Campaign operations"
+                title={campaignSectionTitle}
+                description={isCampaignsLoading ? "Loading live campaigns from the workspace..." : campaignSectionDescription}
+                actions={
+                  <>
+                    <Button
+                      asChild
+                      variant="ghost"
+                      className="rounded-full border border-slate-200/70 bg-white/84 text-slate-950 hover:bg-white dark:border-white/10 dark:bg-white/[0.05] dark:text-white dark:hover:bg-white/[0.1]"
+                    >
+                      <Link href={getProductHomeHref()}>Back to Discover</Link>
+                    </Button>
+                    {isAgency && canWrite ? (
+                      <Button
+                        type="button"
+                        variant="outline"
+                        className="rounded-full border-slate-200/70 bg-white/84 text-slate-950 hover:bg-white dark:border-white/10 dark:bg-white/[0.05] dark:text-white dark:hover:bg-white/[0.1]"
+                        onClick={() => setIsBrandDialogOpen(true)}
+                      >
+                        <Building2 className="size-4" />
+                        Add brand
+                      </Button>
+                    ) : null}
+                  </>
+                }
+              />
 
-          {/* Campaign Board - Now properly scrollable */}
-          <CampaignBoard
-            campaigns={visibleCampaigns}
-            filter={filter}
-            sort={sort}
-            onFilterChange={setFilter}
-            onSortChange={setSort}
-            onPreviewCampaign={setPreviewCampaignId}
-            emptyLabel={isCampaignsLoading ? "Loading campaigns..." : "No campaigns match this filter"}
-            emptyDescription={
-              isCampaignsLoading
-                ? "We are pulling the latest campaigns from the server."
-                : "Try a different filter or create a new campaign for this brand."
-            }
-          />
+              <CampaignBoard
+                campaigns={visibleCampaigns}
+                filter={filter}
+                sort={sort}
+                onFilterChange={setFilter}
+                onSortChange={setSort}
+                onPreviewCampaign={handlePreviewCampaign}
+                emptyLabel={isCampaignsLoading ? "Loading campaigns..." : "No campaigns match this filter"}
+                emptyDescription={
+                  isCampaignsLoading
+                    ? "We are pulling the latest campaigns from the server."
+                    : "Try a different filter or create a new campaign for this brand."
+                }
+                createHref={createCampaignHref}
+                canWrite={canWrite}
+              />
+            </div>
+          ) : activeWorkspaceSection === "applications" ? (
+            <div className="flex min-h-0 flex-1 flex-col overflow-hidden pt-6">
+              {applicationsCampaign ? (
+                <WorkspaceCampaignApplicationsPanel
+                  embedded
+                  slug={slug}
+                  campaignId={applicationsCampaign.id}
+                  initialCampaign={applicationsCampaign}
+                  workspaceHref={buildWorkspaceUrl({
+                    slug,
+                    brandId: activeBrandId,
+                    section: "applications",
+                  })}
+                  onBackToCampaigns={() => {
+                    startTransition(() => {
+                      router.replace(
+                        buildWorkspaceUrl({
+                          slug,
+                          brandId: activeBrandId,
+                          section: "applications",
+                        }),
+                        { scroll: false },
+                      );
+                    });
+                  }}
+                />
+              ) : (
+                <WorkspaceApplicationsCampaignPicker
+                  campaigns={brandCampaigns}
+                  isLoading={isCampaignsLoading}
+                  canWrite={canWrite}
+                  createHref={createCampaignHref}
+                  onSelectCampaign={handleOpenCampaignApplications}
+                  onOpenCampaignBoard={() => handleSectionChange("campaign-board")}
+                />
+              )}
+            </div>
+          ) : activeWorkspaceSection === "creator-shortlist" ? (
+            <div className="flex min-h-0 flex-1 flex-col overflow-hidden pt-6">
+              <CreatorShortlistPage embedded />
+            </div>
+          ) : activeWorkspaceSection === "brand-records" && isAgency ? (
+            <div className="flex min-h-0 flex-1 flex-col overflow-hidden pt-6">
+              <BrandRecordsPage />
+            </div>
+          ) : activeWorkspaceSection === "contracts" && isAgency ? (
+            <div className="flex min-h-0 flex-1 flex-col overflow-hidden pt-6">
+              <ContractsPage />
+            </div>
+          ) : activeWorkspaceSection === "wallet-payouts" ? (
+            <div className="flex min-h-0 flex-1 flex-col overflow-hidden pt-6">
+              <WalletPayoutsPage />
+            </div>
+          ) : activeWorkspaceSection === "settings" ? (
+            <div className="flex min-h-0 flex-1 flex-col overflow-hidden pt-6">
+              <WorkspaceSettingsPage />
+            </div>
+          ) : (
+            <div className="flex min-h-0 flex-1 flex-col overflow-hidden pt-6">
+              <WorkspaceSectionPlaceholder section={activeWorkspaceSection} />
+            </div>
+          )}
         </div>
       </div>
 
       <CampaignDetailPanel
         campaign={previewCampaign}
         slug={slug}
-        onClose={() => setPreviewCampaignId(null)}
+        onClose={() => {
+          setCampaignLaunchError(null);
+          setPreviewCampaignId(null);
+        }}
         onLaunch={handleLaunch}
+        onOpenApplications={handleOpenCampaignApplications}
         canWrite={canWrite}
-        isLaunching={isPublishingCampaign}
+        isLaunching={isLaunchingCampaign}
+        isLocalDraft={isPreviewCampaignLocalDraft}
+        launchError={campaignLaunchError}
       />
       {isAgency ? (
         <AgencyBrandOnboardingDialog
@@ -1256,77 +1927,49 @@ function WorkspaceReadyView({ user, slug, accessToken }: { user: CurrentUser; sl
   );
 }
 
-export function WorkspacePage({ slug }: { slug: string }) {
-  const router = useRouter();
-  const [state, setState] = useState<WorkspaceState>({ status: "loading" });
-
-  useEffect(() => {
-    let active = true;
-
-    async function bootstrap() {
-      try {
-        const resolved = await resolveCurrentUserSession();
-
-        if (!resolved) {
-          if (active) setState({ status: "unauthenticated" });
-          return;
-        }
-
-        if (resolved.user.systemRole === "CREATOR") {
-          if (active) setState({ status: "creator-blocked" });
-          startTransition(() => {
-            router.replace(getProductHomeHref());
-          });
-          return;
-        }
-
-        const workspace = getWorkspaceContext(resolved.user);
-
-        if (workspace.slug !== slug) {
-          if (active) {
-            setState({
-              status: "wrong-workspace",
-              expectedHref: workspace.href,
-              expectedSlug: workspace.slug,
-              workspaceName: workspace.name,
-            });
-          }
-          return;
-        }
-
-        if (active) {
-          setState({
-            status: "ready",
-            session: resolved.session,
-            user: resolved.user,
-          });
-        }
-      } catch (error) {
-        if (active) {
-          setState({
-            status: "error",
-            message: error instanceof Error ? error.message : "We could not open workspace right now.",
-          });
-        }
-      }
-    }
-
-    void bootstrap();
-    return () => {
-      active = false;
-    };
-  }, [router, slug]);
-
-  if (state.status === "loading") {
-    return (
-      <WorkspaceAccessState
-        eyebrow="Workspace"
-        title="Opening workspace..."
-        description="Loading workspace..."
-        actions={null}
-      />
-    );
+function resolveWorkspaceState(
+  initialUser: CurrentUser | null,
+  initialAccessToken: string | null,
+  slug: string,
+): WorkspaceState {
+  if (!initialUser || !initialAccessToken) {
+    return { status: "unauthenticated" };
   }
+
+  if (initialUser.systemRole === "CREATOR") {
+    return { status: "creator-blocked" };
+  }
+
+  const workspace = getWorkspaceContext(initialUser);
+
+  if (workspace.slug !== slug) {
+    return {
+      status: "wrong-workspace",
+      expectedHref: workspace.href,
+      expectedSlug: workspace.slug,
+      workspaceName: workspace.name,
+    };
+  }
+
+  return {
+    status: "ready",
+    accessToken: initialAccessToken,
+    user: initialUser,
+  };
+}
+
+export function WorkspacePage({
+  slug,
+  initialAccessToken,
+  initialUser,
+  initialOverviewData,
+}: {
+  slug: string;
+  initialAccessToken: string | null;
+  initialUser: CurrentUser | null;
+  initialOverviewData?: WorkspaceOverviewResponse | null;
+}) {
+  const state = resolveWorkspaceState(initialUser, initialAccessToken, slug);
 
   if (state.status === "unauthenticated") {
     return (
@@ -1373,23 +2016,12 @@ export function WorkspacePage({ slug }: { slug: string }) {
     );
   }
 
-  if (state.status === "error") {
-    return (
-      <WorkspaceAccessState
-        eyebrow="Workspace"
-        title="We could not open workspace."
-        description={state.message}
-        actions={
-          <Button
-            className="rounded-full bg-white text-slate-950 hover:bg-cyan-50"
-            onClick={() => window.location.reload()}
-          >
-            Try again
-          </Button>
-        }
-      />
-    );
-  }
-
-  return <WorkspaceReadyView user={state.user} slug={slug} accessToken={state.session.accessToken} />;
+  return (
+    <WorkspaceReadyView
+      user={state.user}
+      slug={slug}
+      accessToken={state.accessToken}
+      initialOverviewData={initialOverviewData}
+    />
+  );
 }
