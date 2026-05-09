@@ -28,17 +28,18 @@ function buildProfileQuery(query?: ProfileViewQuery) {
 
 async function request<T>(
   path: string,
-  _token?: string,
+  token?: string,
   options: RequestInit = {},
 ): Promise<T> {
   let response: Response;
 
   try {
-    response = await fetch(`/api/v1`, {
+    response = await fetch(`/api/v1${path}`, {
       ...options,
       cache: "no-store",
       headers: {
         "Content-Type": "application/json",
+        ...(token ? { Authorization: `Bearer ${token}` } : {}),
         ...(options.headers ?? {}),
       },
     });

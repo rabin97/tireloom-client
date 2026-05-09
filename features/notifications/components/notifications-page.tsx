@@ -25,16 +25,21 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import Link from "next/link";
-import { useCallback, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useState, type ReactNode } from "react";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import {
   useListNotificationsQuery,
+  useMarkAllNotificationsSeenMutation,
   useMarkAllNotificationsReadMutation,
   useMarkNotificationReadMutation,
 } from "@/redux/features/notifications/notificationsApi";
+import {
+  usePollingInterval,
+  useRefetchOnFocus,
+} from "@/hooks/use-visibility-polling";
 import type { ApiNotification } from "../types";
 
 // "LOCKED" filter is injected dynamically — only appears when locked notifications exist
@@ -496,17 +501,28 @@ function NotificationRowDispatch({
 // ─────────────────────────────────────────────────────────────────────────────
 
 export function NotificationsPage() {
+  const notificationsPollingInterval = usePollingInterval(10_000);
   const {
     data: notifications = [],
     error,
     isError,
     isLoading,
     refetch,
-  } = useListNotificationsQuery();
+  } = useListNotificationsQuery(undefined, {
+    pollingInterval: notificationsPollingInterval,
+  });
+  useRefetchOnFocus(refetch);
+  const [markAllNotificationsSeen] = useMarkAllNotificationsSeenMutation();
   const [markNotificationRead] = useMarkNotificationReadMutation();
   const [markAllNotificationsRead, { isLoading: isMarkingAllRead }] =
     useMarkAllNotificationsReadMutation();
   const [activeFilter, setActiveFilter] = useState<NotificationFilter>("ALL");
+
+  // LinkedIn model: visiting the page clears the bell badge (marks all as seen).
+  // Individual notifications remain visually unread until the user clicks them.
+  useEffect(() => {
+    void markAllNotificationsSeen();
+  }, [markAllNotificationsSeen]);
 
   const handleMarkRead = useCallback(
     (id: string) => {

@@ -36,6 +36,11 @@ import type { SystemRole } from "@/features/auth/types";
 import { cn } from "@/lib/utils";
 import { useSignOutMutation } from "@/redux/features/auth/authApi";
 import { useGetInboxSummaryQuery } from "@/redux/features/inbox/inboxApi";
+import { useGetUnreadNotificationCountQuery } from "@/redux/features/notifications/notificationsApi";
+import {
+  usePollingInterval,
+  useRefetchOnFocus,
+} from "@/hooks/use-visibility-polling";
 import { DeleteSessionCookie } from "@/lib/session";
 
 type AppNavProps = {
@@ -70,6 +75,12 @@ export function AppNav({
     }),
   });
   const inboxBadgeLabel = unreadInboxCount > 99 ? "99+" : String(unreadInboxCount);
+
+  const notifPollingInterval = usePollingInterval(30_000);
+  const { data: unreadNotifCount = 0, refetch: refetchNotifCount } =
+    useGetUnreadNotificationCountQuery(undefined, { pollingInterval: notifPollingInterval });
+  useRefetchOnFocus(refetchNotifCount);
+  const notifBadgeLabel = unreadNotifCount > 99 ? "99+" : String(unreadNotifCount);
 
   const navItems = [
     {
@@ -222,6 +233,11 @@ function currentActorTone(role?: SystemRole): keyof typeof toneStyles {
                     {inboxBadgeLabel}
                   </span>
                 ) : null}
+                {item.id === "notifications" && unreadNotifCount > 0 && !active ? (
+                  <span className="absolute right-1 top-2 flex h-4 min-w-4 items-center justify-center rounded-full bg-rose-500 px-1 text-[0.6rem] font-bold leading-none text-white ring-2 ring-white dark:ring-[#0a1220]">
+                    {notifBadgeLabel}
+                  </span>
+                ) : null}
                 {active && (
                   <span className="absolute bottom-0 left-1/2 h-[2px] w-8 -translate-x-1/2 rounded-t-sm bg-slate-900 dark:bg-white" />
                 )}
@@ -343,6 +359,11 @@ function currentActorTone(role?: SystemRole): keyof typeof toneStyles {
                 {item.id === "inbox" && unreadInboxCount > 0 ? (
                   <span className="absolute right-2 top-1.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-emerald-500 px-1 text-[0.6rem] font-bold leading-none text-white ring-2 ring-white dark:ring-[#0a1220]">
                     {inboxBadgeLabel}
+                  </span>
+                ) : null}
+                {item.id === "notifications" && unreadNotifCount > 0 && !active ? (
+                  <span className="absolute right-2 top-1.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-rose-500 px-1 text-[0.6rem] font-bold leading-none text-white ring-2 ring-white dark:ring-[#0a1220]">
+                    {notifBadgeLabel}
                   </span>
                 ) : null}
                 <span>{item.label}</span>

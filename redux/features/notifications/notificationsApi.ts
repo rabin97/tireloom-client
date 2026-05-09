@@ -75,6 +75,28 @@ export const NotificationsApi = createApi({
       },
       invalidatesTags: [NOTIFICATIONS_TAG, UNREAD_COUNT_TAG],
     }),
+    markAllNotificationsSeen: builder.mutation<void, void>({
+      query: () => ({
+        url: "/notifications/seen-all",
+        method: "PATCH",
+      }),
+      async onQueryStarted(_arg, { dispatch, queryFulfilled }) {
+        // Zero the badge count immediately — no need to wait for the server round-trip.
+        const countPatch = dispatch(
+          NotificationsApi.util.updateQueryData(
+            "getUnreadNotificationCount",
+            undefined,
+            () => 0,
+          ),
+        );
+        try {
+          await queryFulfilled;
+        } catch {
+          countPatch.undo();
+        }
+      },
+      invalidatesTags: [UNREAD_COUNT_TAG],
+    }),
     markAllNotificationsRead: builder.mutation<void, void>({
       query: () => ({
         url: "/notifications/read-all",
@@ -119,6 +141,7 @@ export const NotificationsApi = createApi({
 export const {
   useGetUnreadNotificationCountQuery,
   useListNotificationsQuery,
+  useMarkAllNotificationsSeenMutation,
   useMarkAllNotificationsReadMutation,
   useMarkNotificationReadMutation,
 } = NotificationsApi;
