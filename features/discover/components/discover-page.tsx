@@ -163,6 +163,8 @@ const toneStyles = {
     },
 } as const;
 
+const INLINE_COMMENT_REPLY_DEPTH_CAP = 3;
+
 const roleChipClasses = {
     CREATOR:
         "border-cyan-300/18 bg-cyan-300/10 text-cyan-700 dark:border-cyan-300/16 dark:bg-cyan-300/12 dark:text-cyan-50",
@@ -2129,6 +2131,7 @@ function InlineCommentArea({
                                 }
                                 currentUserRoleLabel={meRoleLabel}
                                 currentUserId={currentUserId}
+                                depth={0}
                                 usesServerComments={usesServerComments}
                                 onAdjustCommentCount={onAdjustCommentCount}
                                 onRequestServerReply={(commentId) =>
@@ -2161,6 +2164,7 @@ function InlineCommentRow({
     currentUserId,
     currentUserAvatarUrl,
     currentUserRoleLabel,
+    depth,
     usesServerComments,
     onAdjustCommentCount,
     onRequestServerReply,
@@ -2170,6 +2174,7 @@ function InlineCommentRow({
     currentUserId: string | null;
     currentUserAvatarUrl?: string;
     currentUserRoleLabel: string;
+    depth: number;
     usesServerComments: boolean;
     onAdjustCommentCount: (delta: number) => void;
     onRequestServerReply: (commentId: string) => void;
@@ -2227,6 +2232,7 @@ function InlineCommentRow({
     const authorAvatarUrl = safeText(comment.authorAvatarUrl, "");
     const authorRoleLabel = safeText(comment.authorRoleLabel, "Member");
     const timestampLabel = safeText(comment.timestampLabel, "Just now");
+    const canReply = depth < INLINE_COMMENT_REPLY_DEPTH_CAP;
 
     const handleLocalReply = () => {
         const trimmed = replyDraft.trim();
@@ -2340,20 +2346,22 @@ function InlineCommentRow({
                             {formatCount(likeCount)}
                         </span>
                     ) : null}
-                    <button
-                        type="button"
-                        onClick={() => {
-                            if (usesServerComments) {
-                                onRequestServerReply(comment.id);
-                            } else {
-                                setReplyOpen((current) => !current);
-                            }
-                        }}
-                        className="flex items-center gap-1 transition hover:text-slate-900 motion-safe:active:scale-95 dark:hover:text-white"
-                        title="Reply"
-                    >
-                        <Reply className="size-3.5" />
-                    </button>
+                    {canReply ? (
+                        <button
+                            type="button"
+                            onClick={() => {
+                                if (usesServerComments) {
+                                    onRequestServerReply(comment.id);
+                                } else {
+                                    setReplyOpen((current) => !current);
+                                }
+                            }}
+                            className="flex items-center gap-1 transition hover:text-slate-900 motion-safe:active:scale-95 dark:hover:text-white"
+                            title="Reply"
+                        >
+                            <Reply className="size-3.5" />
+                        </button>
+                    ) : null}
 
                     {isAuthor ? (
                         <div className="relative" ref={menuRef}>
@@ -2409,7 +2417,7 @@ function InlineCommentRow({
                     ) : null}
                 </div>
 
-                {!usesServerComments && replyOpen ? (
+                {!usesServerComments && canReply && replyOpen ? (
                     <div className="mt-2.5 flex items-start gap-2.5">
                         <ActorAvatar
                             name={currentUserName}
@@ -2467,7 +2475,7 @@ function InlineCommentRow({
                     </div>
                 ) : null}
 
-                {replies.length ? (
+                {replies.length > 0 && depth < INLINE_COMMENT_REPLY_DEPTH_CAP ? (
                     <div className="mt-3 ml-3 space-y-3 border-l border-slate-200/70 pl-4 dark:border-white/10">
                         {replies.map((reply) => (
                             <InlineCommentRow
@@ -2477,6 +2485,7 @@ function InlineCommentRow({
                                 currentUserAvatarUrl={currentUserAvatarUrl}
                                 currentUserRoleLabel={currentUserRoleLabel}
                                 usesServerComments={false}
+                                depth={depth + 1}
                                 onAdjustCommentCount={onAdjustCommentCount}
                                 onRequestServerReply={onRequestServerReply}
                                 currentUserId={null}
