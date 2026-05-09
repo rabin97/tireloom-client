@@ -398,12 +398,34 @@ function resolveActorAvatarUrl(
   input: Record<string, unknown>,
   author: Record<string, unknown> | null,
 ) {
+  const creatorProfile = isRecord(author?.creatorProfile)
+    ? author.creatorProfile
+    : isRecord(input.creatorProfile)
+      ? input.creatorProfile
+      : null;
+  const brandProfile = isRecord(author?.brandProfile)
+    ? author.brandProfile
+    : isRecord(input.brandProfile)
+      ? input.brandProfile
+      : null;
+  const agencyProfile = isRecord(author?.agencyProfile)
+    ? author.agencyProfile
+    : isRecord(input.agencyProfile)
+      ? input.agencyProfile
+      : null;
+
   return resolveDisplayMediaUrl(
     input.actorAvatarUrl,
     input.authorAvatarUrl,
     input.avatarUrl,
+    input.logoUrl,
     author?.avatarUrl,
     author?.imageUrl,
+    author?.profileImageUrl,
+    author?.logoUrl,
+    creatorProfile?.avatarUrl,
+    brandProfile?.logoUrl,
+    agencyProfile?.logoUrl,
   );
 }
 
@@ -538,6 +560,11 @@ function normalizeComment(
     author?.avatarUrl,
     author?.imageUrl,
     author?.profileImageUrl,
+    isRecord(author?.creatorProfile)
+      ? author.creatorProfile.avatarUrl
+      : undefined,
+    isRecord(author?.brandProfile) ? author.brandProfile.logoUrl : undefined,
+    isRecord(author?.agencyProfile) ? author.agencyProfile.logoUrl : undefined,
   );
 
   return {

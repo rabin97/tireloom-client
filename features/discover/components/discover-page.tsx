@@ -261,6 +261,25 @@ function currentActorTagline(user: DiscoverViewer) {
     );
 }
 
+function currentActorAvatarUrl(user: DiscoverViewer) {
+    if (user.systemRole === "BRAND") {
+        return user.brandProfile?.logoUrl || user.avatarUrl || undefined;
+    }
+
+    if (user.systemRole === "AGENCY") {
+        return user.agencyProfile?.logoUrl || user.avatarUrl || undefined;
+    }
+
+    const creatorProfile = user.creatorProfile as
+        | ({ avatarUrl?: string | null } & NonNullable<
+              DiscoverViewer["creatorProfile"]
+          >)
+        | null
+        | undefined;
+
+    return creatorProfile?.avatarUrl || user.avatarUrl || undefined;
+}
+
 function currentActorCoverImageUrl(user: DiscoverViewer) {
     if (user.systemRole === "BRAND") {
         return user.brandProfile?.coverImageUrl || user.coverImageUrl;
@@ -583,7 +602,6 @@ function ProfileRail({
     circleCount: number;
     profileViewsCount: number;
 }) {
-    console.log("🚀 ~ ProfileRail ~ user:", user);
     const tone = toneStyles[currentActorTone(user.systemRole)];
     const name = currentActorName(user);
     const location = currentActorLocation(user);
@@ -592,6 +610,7 @@ function ProfileRail({
     const coverImageUrl = resolveProfileCoverImageUrl(
         currentActorCoverImageUrl(user),
     );
+    const avatarUrl = currentActorAvatarUrl(user);
 
     return (
         <div className="sticky top-20">
@@ -604,7 +623,7 @@ function ProfileRail({
                     <div className="-mt-8 flex items-end justify-between gap-3">
                         <ActorAvatar
                             name={name}
-                            avatarUrl={user.avatarUrl ?? undefined}
+                            avatarUrl={avatarUrl}
                             className="size-16 border-[3px] border-white bg-white shadow-md dark:border-[#0f1a2e]"
                             fallbackClassName={cn(
                                 "bg-gradient-to-br text-lg font-semibold text-slate-950",
@@ -899,6 +918,7 @@ export function PostComposerTrigger({
 }) {
     const tone = toneStyles[currentActorTone(user.systemRole)];
     const name = currentActorName(user);
+    const avatarUrl = currentActorAvatarUrl(user);
     const [activeCategoryId, setActiveCategoryId] =
         useState<ComposerCategoryId>("announcement");
     const fileInputRef = useRef<HTMLInputElement>(null);
@@ -950,7 +970,7 @@ export function PostComposerTrigger({
                 <div className="flex items-center gap-3">
                     <ActorAvatar
                         name={name}
-                        avatarUrl={user.avatarUrl ?? undefined}
+                        avatarUrl={avatarUrl}
                         className="size-10 shrink-0 border border-slate-200 bg-white dark:border-white/10"
                         fallbackClassName={cn(
                             "bg-gradient-to-br text-sm font-semibold text-slate-950",
@@ -1858,6 +1878,7 @@ function InlineCommentArea({
 }) {
     const meName = currentActorName(currentUser);
     const meRoleLabel = currentActorRoleLabel(currentUser.systemRole);
+    const meAvatarUrl = currentActorAvatarUrl(currentUser);
     const [draft, setDraft] = useState("");
     const [inlineComments, setInlineComments] = useState<InlineCommentItem[]>(
         () => buildInlineCommentItems(post.comments),
@@ -1883,7 +1904,7 @@ function InlineCommentArea({
                     postId={post.id}
                     currentUserId={currentUserId}
                     currentUserName={meName}
-                    currentUserAvatarUrl={currentUser.avatarUrl ?? undefined}
+                    currentUserAvatarUrl={meAvatarUrl}
                     autoFocusComposer={autoFocusServerComposer}
                     initialReplyTargetId={serverReplyTargetId}
                     onComposerAutoFocusHandled={onServerComposerFocusHandled}
@@ -1908,7 +1929,7 @@ function InlineCommentArea({
                 meRoleLabel,
                 trimmed,
                 currentUserId || "local",
-                currentUser.avatarUrl ?? undefined,
+                meAvatarUrl,
             ),
             ...current,
         ]);
@@ -1921,7 +1942,7 @@ function InlineCommentArea({
             <div className="flex items-start gap-2.5">
                 <ActorAvatar
                     name={meName}
-                    avatarUrl={currentUser.avatarUrl ?? undefined}
+                    avatarUrl={meAvatarUrl}
                     className="size-8 shrink-0 border border-slate-200 dark:border-white/10 sm:size-9"
                     fallbackClassName={cn(
                         "bg-gradient-to-br font-semibold text-slate-950 sm:text-[0.76rem] text-[0.72rem]",
@@ -1977,7 +1998,7 @@ function InlineCommentArea({
                                 comment={comment}
                                 currentUserName={meName}
                                 currentUserAvatarUrl={
-                                    currentUser.avatarUrl ?? undefined
+                                    meAvatarUrl
                                 }
                                 currentUserRoleLabel={meRoleLabel}
                                 currentUserId={currentUserId}
@@ -2416,7 +2437,11 @@ export function DiscoverPostCard({
     const roleChipClass = roleChipClasses[role];
     const actorName = safeText(post.actorName, "Tierloom creator");
     const actorProfileHref = buildPublicProfileHref(post.actorHandle);
-    const actorAvatarUrl = safeText(post.actorAvatarUrl, "");
+    const actorAvatarUrl =
+        safeText(post.actorAvatarUrl, "") ||
+        (isCurrentUserActor(post, currentUser)
+            ? currentActorAvatarUrl(currentUser) || ""
+            : "");
     const actorRoleLabel = safeText(
         post.actorRoleLabel,
         currentActorRoleLabel(role),
@@ -3111,6 +3136,14 @@ function InsightRail({
         );
     }
 
+    function currentUserAvatarForActor(actorId: unknown, handle: unknown) {
+        return (typeof actorId === "string" && actorId === currentUser.id) ||
+            normalizeActorHandle(handle) ===
+                normalizeActorHandle(currentUser.username)
+            ? currentActorAvatarUrl(currentUser)
+            : undefined;
+    }
+
     return (
         <div className="sticky top-20 space-y-4">
             {/* Trending posts */}
@@ -3160,6 +3193,10 @@ function InsightRail({
                                         <ActorAvatar
                                             name={post.actorName}
                                             avatarUrl={
+                                                currentUserAvatarForActor(
+                                                    post.actorId,
+                                                    post.actorHandle,
+                                                ) ??
                                                 post.authorAvatarUrl ??
                                                 post.avatarUrl ??
                                                 undefined
@@ -3250,6 +3287,10 @@ function InsightRail({
                                                     <ActorAvatar
                                                         name={creator.name}
                                                         avatarUrl={
+                                                            currentUserAvatarForActor(
+                                                                creator.actorId,
+                                                                creator.handle,
+                                                            ) ??
                                                             creator.avatarUrl ??
                                                             undefined
                                                         }
@@ -4153,7 +4194,7 @@ function DiscoverReadyPage({
             role: user.systemRole,
             actorName: currentActorName(user),
             actorHandle: `@${user.username}`,
-            actorAvatarUrl: user.avatarUrl ?? undefined,
+            actorAvatarUrl: currentActorAvatarUrl(user),
             actorTagline: currentActorTagline(user),
             actorRoleLabel: currentActorRoleLabel(user.systemRole),
             location: currentActorLocation(user),

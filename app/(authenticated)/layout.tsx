@@ -1,6 +1,7 @@
 import { type ReactNode } from "react";
 
 import { AppNav } from "@/components/app-nav";
+import { fetchCurrentUser } from "@/features/auth/api";
 import { GetSession } from "@/lib/session";
 import { redirect } from "next/navigation";
 
@@ -17,16 +18,34 @@ export default async function AuthenticatedLayout({ children }: { children: Reac
     redirect("/login?session=expired");
   }
 
+  const currentUser = session.accessToken
+    ? await fetchCurrentUser(session.accessToken).catch(() => session.user)
+    : session.user;
+  const displayName =
+    currentUser.systemRole === "BRAND"
+      ? currentUser.brandProfile?.companyName ||
+        `${currentUser.firstName} ${currentUser.lastName}`
+      : currentUser.systemRole === "AGENCY"
+        ? currentUser.agencyProfile?.agencyName ||
+          `${currentUser.firstName} ${currentUser.lastName}`
+        : `${currentUser.firstName} ${currentUser.lastName}`;
+  const avatarUrl =
+    currentUser.systemRole === "BRAND"
+      ? currentUser.brandProfile?.logoUrl || currentUser.avatarUrl
+      : currentUser.systemRole === "AGENCY"
+        ? currentUser.agencyProfile?.logoUrl || currentUser.avatarUrl
+        : currentUser.avatarUrl;
+
   return (
     <>
       <AppNav
-        identity={`@${session.user.username}`}
-        roleLabel={roleLabelMap[session.user.systemRole] ?? session.user.systemRole}
-        systemRole={session.user.systemRole}
-        profileHref={`/profile-new/${encodeURIComponent(session.user.username)}`}
+        identity={`@${currentUser.username}`}
+        roleLabel={roleLabelMap[currentUser.systemRole] ?? currentUser.systemRole}
+        systemRole={currentUser.systemRole}
+        profileHref={`/profile-new/${encodeURIComponent(currentUser.username)}`}
         accessToken={session.accessToken}
-        avatarUrl={session.user.avatarUrl}
-        fullName={`${session.user.firstName} ${session.user.lastName}`}
+        avatarUrl={avatarUrl}
+        fullName={displayName}
       />
       {children}
     </>

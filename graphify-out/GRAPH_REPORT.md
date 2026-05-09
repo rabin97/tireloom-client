@@ -1,12 +1,12 @@
 # Graph Report - /Users/rabinkarmakar/Desktop/projects/Tierloom/client  (2026-05-09)
 
 ## Corpus Check
-- 233 files · ~292,343 words
+- 233 files · ~292,590 words
 - Verdict: corpus is large enough that graph structure adds value.
 
 ## Summary
-- 1196 nodes · 1938 edges · 142 communities detected
-- Extraction: 81% EXTRACTED · 19% INFERRED · 0% AMBIGUOUS · INFERRED: 372 edges (avg confidence: 0.8)
+- 1196 nodes · 1940 edges · 142 communities detected
+- Extraction: 81% EXTRACTED · 19% INFERRED · 0% AMBIGUOUS · INFERRED: 373 edges (avg confidence: 0.8)
 - Token cost: 0 input · 0 output
 
 ## Community Hubs (Navigation)
@@ -915,11 +915,11 @@ Nodes (0):
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `Boolean()` connect `Community 9` to `Community 0`, `Community 3`, `Community 5`, `Community 7`, `Community 11`, `Community 12`, `Community 19`, `Community 22`, `Community 23`?**
-  _High betweenness centrality (0.123) - this node is a cross-community bridge._
-- **Why does `fetchCurrentUser()` connect `Community 7` to `Community 1`, `Community 12`, `Community 15`?**
-  _High betweenness centrality (0.080) - this node is a cross-community bridge._
-- **Why does `handleProfileSave()` connect `Community 7` to `Community 8`, `Community 6`?**
-  _High betweenness centrality (0.077) - this node is a cross-community bridge._
+  _High betweenness centrality (0.121) - this node is a cross-community bridge._
+- **Why does `Error()` connect `Community 10` to `Community 0`, `Community 1`, `Community 2`, `Community 7`?**
+  _High betweenness centrality (0.109) - this node is a cross-community bridge._
+- **Why does `fetchCurrentUser()` connect `Community 7` to `Community 1`, `Community 2`, `Community 12`, `Community 15`?**
+  _High betweenness centrality (0.093) - this node is a cross-community bridge._
 - **Are the 40 inferred relationships involving `unwrap()` (e.g. with `handleMarkReview()` and `handleResolve()`) actually correct?**
   _`unwrap()` has 40 INFERRED edges - model-reasoned connections that need verification._
 - **Are the 34 inferred relationships involving `unwrap()` (e.g. with `handleMarkReview()` and `handleResolve()`) actually correct?**
