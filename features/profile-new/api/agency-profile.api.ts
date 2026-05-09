@@ -160,9 +160,10 @@ async function req<T>(
   let response: Response;
 
   try {
-    response = await fetch(`/api/v1`, {
+    response = await fetch(`/api/v1${path}`, {
       ...options,
       cache: "no-store",
+      credentials: "include",
       headers: {
         "Content-Type": "application/json",
         ...(options.headers ?? {}),

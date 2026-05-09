@@ -1,4 +1,5 @@
 import { ApiError } from "@/features/auth/api";
+import { API_BASE_URL } from "@/features/auth/constants";
 import type { ApiEnvelope } from "@/features/auth/types";
 import type {
   ProfileApiResponse,
@@ -26,6 +27,19 @@ function buildProfileQuery(query?: ProfileViewQuery) {
   return serialized ? `?${serialized}` : "";
 }
 
+function getApiBaseUrl() {
+  if (typeof window !== "undefined") {
+    return API_BASE_URL;
+  }
+
+  const upstream =
+    process.env.NODE_ENV === "production"
+      ? process.env.API_URL
+      : process.env.DEV_API_URL || process.env.API_URL;
+
+  return upstream ? `${upstream}/api/v1` : API_BASE_URL;
+}
+
 async function request<T>(
   path: string,
   token?: string,
@@ -34,12 +48,15 @@ async function request<T>(
   let response: Response;
 
   try {
-    response = await fetch(`/api/v1${path}`, {
+    response = await fetch(`${getApiBaseUrl()}${path}`, {
       ...options,
       cache: "no-store",
+      credentials: "include",
       headers: {
         "Content-Type": "application/json",
-        ...(token ? { Authorization: `Bearer ${token}` } : {}),
+        ...(token && typeof window === "undefined"
+          ? { Authorization: `Bearer ${token}` }
+          : {}),
         ...(options.headers ?? {}),
       },
     });
