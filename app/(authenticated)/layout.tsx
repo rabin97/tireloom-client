@@ -36,6 +36,10 @@ export default async function AuthenticatedLayout({ children }: { children: Reac
       : currentUser.systemRole === "AGENCY"
         ? currentUser.agencyProfile?.logoUrl || currentUser.avatarUrl
         : currentUser.avatarUrl;
+  const headline =
+    currentUser.creatorProfile?.headline ??
+    currentUser.brandProfile?.tagline ??
+    currentUser.agencyProfile?.tagline;
 
   return (
     <>
@@ -46,6 +50,7 @@ export default async function AuthenticatedLayout({ children }: { children: Reac
         profileHref={`/profile-new/${encodeURIComponent(currentUser.username)}`}
         avatarUrl={avatarUrl}
         fullName={displayName}
+        headline={headline}
       />
       <InboxRealtimeProvider />
       {children}

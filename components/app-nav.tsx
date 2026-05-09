@@ -51,6 +51,7 @@ type AppNavProps = {
   profileHref?: string;
   avatarUrl?: string | null;
   fullName?: string;
+  headline?: string | null;
 };
 
 export function AppNav({
@@ -61,6 +62,7 @@ export function AppNav({
   profileHref = "/profile-new",
   avatarUrl,
   fullName,
+  headline,
 }: AppNavProps) {
   const pathname = usePathname();
   const router = useRouter();
@@ -425,8 +427,8 @@ function currentActorTone(role?: SystemRole): keyof typeof toneStyles {
                       <p className="text-sm font-semibold text-slate-950 dark:text-white truncate">
                         {fullName || identity}
                       </p>
-                      <p className="text-[0.72rem] text-slate-500 dark:text-slate-400 truncate">
-                        {identity}
+                      <p className="text-[0.72rem] text-slate-500 dark:text-slate-400 font-medium">
+                        {headline || identity}
                       </p>
                     </div>
                   </div>
