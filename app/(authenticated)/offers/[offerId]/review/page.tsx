@@ -6,10 +6,12 @@ export const metadata: Metadata = {
   description: "Review the creator's deliverable and approve, request revision, or raise a dispute.",
 };
 
-export default function ReviewRoute({
-  params,
-}: {
-  params: { offerId: string };
-}) {
-  return <ReviewPage offerId={params.offerId} />;
+type ReviewRouteProps = {
+  params: Promise<{ offerId: string }>;
+};
+
+export default async function ReviewRoute({ params }: ReviewRouteProps) {
+  const { offerId } = await params;
+
+  return <ReviewPage offerId={offerId} />;
 }

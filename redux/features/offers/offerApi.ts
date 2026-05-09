@@ -105,10 +105,11 @@ export const OfferApi = createApi({
 
     // ── Payment ────────────────────────────────────────────────────────────
 
-    initiatePayment: builder.mutation<InitiatePaymentResponse, string>({
-      query: (offerId) => ({
+    initiatePayment: builder.mutation<InitiatePaymentResponse, { offerId: string; idempotencyKey: string }>({
+      query: ({ offerId, idempotencyKey }) => ({
         url: `/offers/${offerId}/payment/initiate`,
         method: "POST",
+        headers: { "Idempotency-Key": idempotencyKey },
       }),
       transformResponse: (res: Envelope<InitiatePaymentResponse> | InitiatePaymentResponse) => unwrap(res),
     }),

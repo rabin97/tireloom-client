@@ -312,7 +312,7 @@ export async function submitDeliverable(
   offerId: string,
   payload: SubmitDeliverablePayload,
 ): Promise<unknown> {
-  return apiFetch<unknown>(`/offers/${offerId}/deliverables`, {
+  return apiFetch<unknown>(`/offers/${offerId}/deliverables/submit`, {
     method: "POST",
     body: JSON.stringify(payload),
   });

@@ -6,10 +6,12 @@ export const metadata: Metadata = {
   description: "Submit your deliverable for brand review.",
 };
 
-export default function DeliverRoute({
-  params,
-}: {
-  params: { offerId: string };
-}) {
-  return <DeliverPage offerId={params.offerId} />;
+type DeliverRouteProps = {
+  params: Promise<{ offerId: string }>;
+};
+
+export default async function DeliverRoute({ params }: DeliverRouteProps) {
+  const { offerId } = await params;
+
+  return <DeliverPage offerId={offerId} />;
 }

@@ -6,7 +6,9 @@ import {
   CheckCheck,
   ChevronLeft,
   Clock,
+  ExternalLink,
   FileText,
+  PackageCheck,
   Search,
   Send,
   Volume2,
@@ -245,6 +247,13 @@ function getCountdownLabel(iso: string) {
   const d = Math.floor(ms / 86400000);
   const h = Math.floor((ms % 86400000) / 3600000);
   return d > 0 ? `${d}d ${h}h left` : `${h}h left`;
+}
+
+function formatShortDate(iso: string) {
+  return new Date(iso).toLocaleDateString("en-IN", {
+    day: "numeric",
+    month: "short",
+  });
 }
 
 function useCountdown(iso: string | null | undefined) {
@@ -582,6 +591,7 @@ const MessageBubble = memo(function MessageBubble({
   onCounter,
   onDeliver,
   onViewFullOffer,
+  onReviewDeliverable,
 }: {
   message: InboxMessage;
   isLatestOfferCard: boolean;
@@ -591,6 +601,7 @@ const MessageBubble = memo(function MessageBubble({
   onCounter: (offerId: string, offer: ApiOfferSnapshot) => void;
   onDeliver: (offerId: string) => void;
   onViewFullOffer: (offerId: string) => void;
+  onReviewDeliverable: (offerId: string) => void;
 }) {
   const mine = message.sender === "ME";
 
@@ -611,6 +622,7 @@ const MessageBubble = memo(function MessageBubble({
           onCounter={onCounter}
           onDeliver={onDeliver}
           onViewFullOffer={onViewFullOffer}
+          onReviewDeliverable={onReviewDeliverable}
         />
         <span className="mt-1 text-[0.68rem] text-slate-400 dark:text-slate-500">
           {formatMessageTime(message.sentAt)}
@@ -783,6 +795,7 @@ function MessageInput({
   placeholder,
   onCreateOffer,
   canCreateOffer,
+  actionBanner,
 }: {
   value: string;
   onChange: (v: string) => void;
@@ -790,6 +803,7 @@ function MessageInput({
   placeholder: string;
   onCreateOffer?: () => void;
   canCreateOffer?: boolean;
+  actionBanner?: ReactNode;
 }) {
   const textareaRef = useRef<HTMLTextAreaElement | null>(null);
 
@@ -814,6 +828,7 @@ function MessageInput({
 
   return (
     <div className="mt-auto border-t border-border bg-card p-4">
+      {actionBanner}
       <div className="rounded-xl border border-border bg-muted/55 px-3 py-2">
         <textarea
           ref={textareaRef}
@@ -871,6 +886,7 @@ function ChatWindow({
   onCounter,
   onDeliver,
   onViewFullOffer,
+  onReviewDeliverable,
 }: {
   conversation: InboxConversation | null;
   draft: string;
@@ -888,6 +904,7 @@ function ChatWindow({
   onCounter: (offerId: string, offer: ApiOfferSnapshot) => void;
   onDeliver: (offerId: string) => void;
   onViewFullOffer: (offerId: string) => void;
+  onReviewDeliverable: (offerId: string) => void;
 }) {
   const messagesRef = useRef<HTMLDivElement | null>(null);
   const wasNearBottomRef = useRef(true);
@@ -928,22 +945,32 @@ function ChatWindow({
     lastMessageCountRef.current = count;
   }, [conversation]);
 
-  // Find active FUNDS_HELD offer for countdown banner
+  // Find active delivery-stage offer for countdown and composer actions.
   const activeOrderOffer = useMemo(() => {
     if (!conversation) return null;
-    const offerIds = new Set(
-      conversation.messages
-        .filter((m) => m.offerId)
-        .map((m) => m.offerId as string),
-    );
-    for (const id of offerIds) {
+    for (let i = conversation.messages.length - 1; i >= 0; i -= 1) {
+      const id = conversation.messages[i]?.offerId;
+      if (!id) continue;
       const o = offerCache[id];
-      if (o?.status === "FUNDS_HELD" || o?.status === "UNDER_REVIEW") return o;
+      if (
+        o?.status === "FUNDS_HELD" ||
+        o?.status === "UNDER_REVIEW" ||
+        o?.status === "REVISION_REQUESTED"
+      ) {
+        return o;
+      }
     }
     return null;
   }, [conversation, offerCache]);
 
   const countdown = useCountdown(activeOrderOffer?.deliveryDeadline);
+  const activeDeliverableCtaOffer =
+    activeOrderOffer &&
+    activeOrderOffer.creatorId === currentUserId &&
+    (activeOrderOffer.status === "FUNDS_HELD" ||
+      activeOrderOffer.status === "REVISION_REQUESTED")
+      ? activeOrderOffer
+      : null;
 
   // Build a set of "latest offer card message per offer"
   const latestOfferMessageIds = useMemo(() => {
@@ -1016,7 +1043,9 @@ function ChatWindow({
             <Clock className="size-3.5" />
             {activeOrderOffer.status === "FUNDS_HELD"
               ? `Order in progress · ${countdown}`
-              : `Under review · ${countdown}`}
+              : activeOrderOffer.status === "REVISION_REQUESTED"
+                ? `Revision requested · ${countdown}`
+                : `Under review · ${countdown}`}
           </div>
         )}
       </header>
@@ -1044,6 +1073,7 @@ function ChatWindow({
                   onCounter={onCounter}
                   onDeliver={onDeliver}
                   onViewFullOffer={onViewFullOffer}
+                  onReviewDeliverable={onReviewDeliverable}
                 />
               ))
             )
@@ -1067,6 +1097,55 @@ function ChatWindow({
         placeholder="Write a message"
         onCreateOffer={onCreateOffer}
         canCreateOffer={canCreateOffer}
+        actionBanner={
+          activeDeliverableCtaOffer ? (
+            <div className="mb-3 rounded-xl border border-emerald-200 bg-emerald-50/80 px-3 py-3 text-emerald-900 dark:border-emerald-900/40 dark:bg-emerald-950/30 dark:text-emerald-100">
+              <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                <div className="min-w-0">
+                  <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.16em]">
+                    <PackageCheck className="size-4" />
+                    {activeDeliverableCtaOffer.status === "REVISION_REQUESTED"
+                      ? "Revision needed"
+                      : "Ready for delivery"}
+                  </div>
+                  <p className="mt-1 text-sm text-emerald-800 dark:text-emerald-200">
+                    {activeDeliverableCtaOffer.deliverableScope ||
+                      activeDeliverableCtaOffer.description}
+                  </p>
+                  {activeDeliverableCtaOffer.deliveryDeadline ? (
+                    <p className="mt-1 text-xs text-emerald-700/80 dark:text-emerald-200/75">
+                      Submit before {formatShortDate(activeDeliverableCtaOffer.deliveryDeadline)}
+                      {countdown ? ` · ${countdown}` : ""}
+                    </p>
+                  ) : null}
+                </div>
+                <div className="flex shrink-0 flex-wrap gap-2">
+                  <Button
+                    type="button"
+                    size="sm"
+                    className="bg-emerald-700 text-white hover:bg-emerald-800"
+                    onClick={() => onDeliver(activeDeliverableCtaOffer.id)}
+                  >
+                    <PackageCheck className="size-4" />
+                    {activeDeliverableCtaOffer.status === "REVISION_REQUESTED"
+                      ? "Resubmit deliverable"
+                      : "Submit deliverable"}
+                  </Button>
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="outline"
+                    className="border-emerald-200 bg-white/70 text-emerald-800 hover:bg-white dark:border-emerald-900/50 dark:bg-emerald-950/20 dark:text-emerald-100"
+                    onClick={() => onViewFullOffer(activeDeliverableCtaOffer.id)}
+                  >
+                    <ExternalLink className="size-4" />
+                    Offer
+                  </Button>
+                </div>
+              </div>
+            </div>
+          ) : null
+        }
       />
     </section>
   );
@@ -1535,6 +1614,10 @@ function InboxLayout({
     router.push(`/offers/${offerId}`);
   }
 
+  function handleReviewDeliverable(offerId: string) {
+    router.push(`/offers/${offerId}/review`);
+  }
+
   function handleOfferAction(offerId: string, newStatus?: OfferStatus) {
     if (newStatus) {
       dispatch({ type: "update_offer", offerId, patch: { status: newStatus } });
@@ -1557,6 +1640,17 @@ function InboxLayout({
   const activeCount = ordered.filter((c) => !c.isArchived).length;
   const roleLabel = getRoleLabel(user.systemRole);
   const showInitialLoading = isLoadingConversations && !store.conversations.length;
+
+  const hasActiveOrder = useMemo(() => {
+    if (!activeConversation) return false;
+    const offerIds = activeConversation.messages
+      .filter((m) => m.offerId)
+      .map((m) => m.offerId as string);
+    return offerIds.some((id) => {
+      const status = store.offerCache[id]?.status;
+      return status === "FUNDS_HELD" || status === "UNDER_REVIEW" || status === "REVISION_REQUESTED";
+    });
+  }, [activeConversation, store.offerCache]);
 
   if (isConversationsError && !store.conversations.length) {
     return (
@@ -1676,7 +1770,8 @@ function InboxLayout({
                   onCreateOffer={handleCreateOffer}
                   canCreateOffer={
                     (user.systemRole === "BRAND" || user.systemRole === "AGENCY") &&
-                    activeConversation?.participantRole === "CREATOR"
+                    activeConversation?.participantRole === "CREATOR" &&
+                    !hasActiveOrder
                   }
                   offerCache={store.offerCache}
                   currentUserId={user.id}
@@ -1685,6 +1780,7 @@ function InboxLayout({
                   onCounter={handleCounter}
                   onDeliver={handleDeliver}
                   onViewFullOffer={handleViewFullOffer}
+                  onReviewDeliverable={handleReviewDeliverable}
                 />
               </div>
             </div>

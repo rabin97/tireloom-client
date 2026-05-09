@@ -266,9 +266,14 @@ export interface ConsentResponse {
 
 export interface InitiatePaymentResponse {
   razorpayOrderId: string;
-  amount: number;
+  brandTotalCost: number;
+  grossAmount: number;
+  brandFeeAmount: number;
+  netPayout: number;
   currency: string;
-  offerId: string;
+  keyId: string;
+  paymentId: string;
+  alreadyInitiated?: boolean;
 }
 
 export interface VerifyPaymentPayload {

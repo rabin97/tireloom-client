@@ -38,6 +38,8 @@ interface OfferCardMessageProps {
   onDeliver: (offerId: string) => void;
   /** Navigate to the full offer page */
   onViewFullOffer?: (offerId: string) => void;
+  /** Navigate to the brand review flow for submitted deliverables */
+  onReviewDeliverable?: (offerId: string) => void;
 }
 
 // ── Helpers ────────────────────────────────────────────────────
@@ -120,6 +122,7 @@ export function OfferCardMessage({
   onCounter,
   onDeliver,
   onViewFullOffer,
+  onReviewDeliverable,
 }: OfferCardMessageProps) {
   const [loading, setLoading] = useState<string | null>(null);
 
@@ -173,35 +176,61 @@ export function OfferCardMessage({
         </p>
 
         {showActions && isBrand && status === "UNDER_REVIEW" && (
-          <div className="mt-3 flex gap-2">
-            <Button
-              size="sm"
-              className="flex-1 bg-emerald-600 text-white hover:bg-emerald-700"
-              disabled={loading === "approve"}
-              onClick={() =>
-                handle("approve", async () => {
-                  await approveDeliverable(offerId);
-                  onAction(offerId, "COMPLETED");
-                })
-              }
-            >
-              {loading === "approve" ? (
-                <Loader2 className="size-3.5 animate-spin" />
-              ) : (
-                <CheckCircle className="size-3.5" />
-              )}
-              Approve & Release
-            </Button>
-            <Button
-              size="sm"
-              variant="outline"
-              className="flex-1"
-              onClick={() => onCounter(offerId, offer)}
-            >
-              <RefreshCw className="size-3.5" />
-              Request Revision
-            </Button>
+          <div className="mt-3 grid gap-2">
+            {onReviewDeliverable && (
+              <Button
+                size="sm"
+                variant="outline"
+                className="w-full"
+                onClick={() => onReviewDeliverable(offerId)}
+              >
+                <ExternalLink className="size-3.5" />
+                Review deliverable
+              </Button>
+            )}
+            <div className="flex gap-2">
+              <Button
+                size="sm"
+                className="flex-1 bg-emerald-600 text-white hover:bg-emerald-700"
+                disabled={loading === "approve"}
+                onClick={() =>
+                  handle("approve", async () => {
+                    await approveDeliverable(offerId);
+                    onAction(offerId, "COMPLETED");
+                  })
+                }
+              >
+                {loading === "approve" ? (
+                  <Loader2 className="size-3.5 animate-spin" />
+                ) : (
+                  <CheckCircle className="size-3.5" />
+                )}
+                Approve & Release
+              </Button>
+              <Button
+                size="sm"
+                variant="outline"
+                className="flex-1"
+                onClick={() => onCounter(offerId, offer)}
+              >
+                <RefreshCw className="size-3.5" />
+                Request Revision
+              </Button>
+            </div>
           </div>
+        )}
+
+        {isBrand && status !== "UNDER_REVIEW" && onReviewDeliverable && (
+          <Button
+            type="button"
+            size="sm"
+            variant="outline"
+            className="mt-3 w-full"
+            onClick={() => onReviewDeliverable(offerId)}
+          >
+            <ExternalLink className="size-3.5" />
+            View deliverable
+          </Button>
         )}
 
         {onViewFullOffer && (

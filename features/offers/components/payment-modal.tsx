@@ -74,7 +74,8 @@ export function PaymentModal({ offer, open, onOpenChange, onSuccess }: PaymentMo
   async function handlePay() {
     setState({ phase: "initiating" });
     try {
-      const orderData = await initiatePayment(offer.id).unwrap();
+      const idempotencyKey = crypto.randomUUID();
+      const orderData = await initiatePayment({ offerId: offer.id, idempotencyKey }).unwrap();
       setState({ phase: "checkout" });
 
       if (typeof window.Razorpay === "undefined") {
@@ -83,9 +84,9 @@ export function PaymentModal({ offer, open, onOpenChange, onSuccess }: PaymentMo
       }
 
       const rzp = new window.Razorpay({
-        key: process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID,
+        key: orderData.keyId,
         order_id: orderData.razorpayOrderId,
-        amount: orderData.amount,
+        amount: orderData.brandTotalCost,
         currency: orderData.currency,
         name: "Tierloom",
         description: `Offer payment — ${offer.id.slice(0, 8)}`,

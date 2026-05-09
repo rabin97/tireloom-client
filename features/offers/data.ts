@@ -115,7 +115,7 @@ export function canConsent(status: OfferStatus, myRole: "BRAND" | "CREATOR"): bo
 }
 
 export function canPay(status: OfferStatus, myRole: "BRAND" | "CREATOR"): boolean {
-  return myRole === "BRAND" && status === "CONSENT_PENDING";
+  return myRole === "BRAND" && (status === "CONSENT_PENDING" || status === "PAYMENT_PENDING");
 }
 
 export function canSubmitDeliverable(status: OfferStatus, myRole: "BRAND" | "CREATOR"): boolean {
