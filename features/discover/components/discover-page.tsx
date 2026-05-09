@@ -76,6 +76,7 @@ import {
     DialogTitle,
     DialogTrigger,
 } from "@/components/ui/dialog";
+import { DiscoverSkeleton, FeedSkeleton } from "@/components/skeletons/discover-skeleton";
 import type { AuthUser, CurrentUser, SystemRole } from "@/features/auth/types";
 import {
     type DiscoverComment,
@@ -4566,17 +4567,7 @@ function DiscoverReadyPage({
                                     ) : null}
                                 </>
                             ) : isLoadingPosts ? (
-                                <div className="rounded-3xl app-panel p-8 text-center">
-                                    <p className="text-[0.72rem] font-semibold uppercase tracking-[0.22em] text-cyan-700/80 dark:text-cyan-100/80">
-                                        Live feed
-                                    </p>
-                                    <h3 className="font-heading mt-3 text-3xl font-semibold tracking-[-0.04em] text-slate-950 dark:text-white">
-                                        Loading Discover...
-                                    </h3>
-                                    <p className="mt-3 text-sm leading-7 text-slate-600 dark:text-slate-300">
-                                        {feedStatusMessage}
-                                    </p>
-                                </div>
+                                <FeedSkeleton count={3} />
                             ) : isErrorPosts ? (
                                 <div className="rounded-3xl app-panel p-8 text-center">
                                     <p className="text-[0.72rem] font-semibold uppercase tracking-[0.22em] text-rose-600/80 dark:text-rose-200/80">
@@ -4675,12 +4666,7 @@ export function DiscoverPage({
 
     if (isLoading || (!user && isFetching)) {
         return (
-            <DiscoverStatePage
-                eyebrow="Discovery network"
-                title="Opening Discover..."
-                description="We are loading your current profile before opening the feed."
-                actions={null}
-            />
+            <DiscoverSkeleton/>
         );
     }
 
