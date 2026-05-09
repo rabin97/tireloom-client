@@ -224,6 +224,30 @@ export interface HoldRecord {
   offer?: Pick<OfferRecord, "id" | "description" | "status" | "brandId" | "creatorId" | "brand" | "creator">;
 }
 
+export type WithdrawalStatus = "PENDING" | "PROCESSING" | "COMPLETED" | "FAILED";
+
+export interface WithdrawalRecord {
+  id: string;
+  userId: string;
+  amount: number;
+  currency: string;
+  accountHolderName: string;
+  accountNumber: string;
+  ifsc: string;
+  razorpayPayoutId?: string | null;
+  status: WithdrawalStatus;
+  failureReason?: string | null;
+  createdAt: string;
+  processedAt?: string | null;
+}
+
+export interface InitiateWithdrawalPayload {
+  amount: number;
+  accountHolderName: string;
+  accountNumber: string;
+  ifsc: string;
+}
+
 export interface WalletRecord {
   id: string;
   userId: string;
@@ -232,6 +256,7 @@ export interface WalletRecord {
   currency: string;
   holds?: HoldRecord[];
   recentPayments?: PaymentRecord[];
+  recentWithdrawals?: WithdrawalRecord[];
 }
 
 // ── Request / response payloads ───────────────────────────────────────────────
