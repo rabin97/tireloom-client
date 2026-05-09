@@ -40,14 +40,7 @@ function getErrorMessage(error: unknown) {
 }
 
 function requireAccessToken(accessToken?: string | null) {
-  if (!accessToken) {
-    throw new ApiError({
-      statusCode: 401,
-      message: "Please sign in again to edit your agency profile.",
-    });
-  }
-
-  return accessToken;
+  return accessToken ?? "";
 }
 
 export function AgencyProfileGateway({

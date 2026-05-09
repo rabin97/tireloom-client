@@ -13,18 +13,13 @@ import {
   Megaphone,
   MessageSquareMore,
   Moon,
-  MoreHorizontal,
   Settings,
   ShieldCheck,
   Sun,
-  User,
 } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 
-import { NotificationBell } from "@/features/notifications/components/notification-bell";
-
-import { ModeToggle } from "@/components/mode-toggle";
 import { useTheme } from "@/components/theme-provider";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
@@ -48,7 +43,6 @@ type AppNavProps = {
   systemRole?: SystemRole;
   workspaceHref?: string;
   profileHref?: string;
-  accessToken?: string;
   avatarUrl?: string | null;
   fullName?: string;
 };
@@ -59,7 +53,6 @@ export function AppNav({
   systemRole,
   workspaceHref = "/workspace",
   profileHref = "/profile-new",
-  accessToken,
   avatarUrl,
   fullName,
 }: AppNavProps) {
@@ -99,16 +92,12 @@ export function AppNav({
     { id: "notifications", label: "Notifications", href: "/notifications", icon: Bell },
   ];
   const mobileMenuItems = [
-    ...(accessToken
-      ? [
-          {
-            id: "notifications",
-            label: "Notifications",
-            href: "/notifications",
-            icon: Bell,
-          },
-        ]
-      : []),
+    {
+      id: "notifications",
+      label: "Notifications",
+      href: "/notifications",
+      icon: Bell,
+    },
     { id: "settings", label: "Settings", href: "/profile", icon: Settings },
     {
       id: "privacy",
@@ -346,12 +335,6 @@ function currentActorTone(role?: SystemRole): keyof typeof toneStyles {
 
         {/* Right actions */}
         <div className="ml-auto hidden shrink-0 items-center gap-2 lg:flex">
-          {/* {accessToken && (
-            <div className="mr-1">
-              <NotificationBell token={accessToken} />
-            </div>
-          )} */}
-
           {/* User Profile Dropdown */}
           <div className="relative" ref={profileMenuRef}>
             <button

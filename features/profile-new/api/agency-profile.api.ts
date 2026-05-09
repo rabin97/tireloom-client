@@ -1,4 +1,3 @@
-import { API_BASE_URL } from "@/features/auth/constants";
 import { ApiError } from "@/features/auth/api";
 import type { ApiEnvelope } from "@/features/auth/types";
 
@@ -155,18 +154,17 @@ export type UpdateAgencyClientPayload = Partial<CreateAgencyClientPayload>;
 
 async function req<T>(
   path: string,
-  token: string,
+  _token?: string,
   options: RequestInit = {},
 ): Promise<T> {
   let response: Response;
 
   try {
-    response = await fetch(`${API_BASE_URL}${path}`, {
+    response = await fetch(`/api/v1`, {
       ...options,
       cache: "no-store",
       headers: {
         "Content-Type": "application/json",
-        Authorization: `Bearer ${token}`,
         ...(options.headers ?? {}),
       },
     });

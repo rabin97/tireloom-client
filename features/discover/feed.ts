@@ -26,6 +26,19 @@ type Envelope<T> = {
   posts?: T extends Array<unknown> ? T : never;
 };
 
+function getApiBaseUrl() {
+  if (typeof window !== "undefined") {
+    return API_BASE_URL;
+  }
+
+  const upstream =
+    process.env.NODE_ENV === "production"
+      ? process.env.API_URL
+      : process.env.DEV_API_URL || process.env.API_URL;
+
+  return upstream ? `${upstream}/api/v1` : API_BASE_URL;
+}
+
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null;
 }
@@ -1073,7 +1086,7 @@ export async function fetchPublicDiscoverPost(
   postId: string,
 ): Promise<DiscoverPost> {
   const response = await fetch(
-    `${API_BASE_URL}/discovery/public/posts/${encodeURIComponent(postId)}`,
+    `${getApiBaseUrl()}/discovery/public/posts/${encodeURIComponent(postId)}`,
     {
       method: "GET",
       cache: "no-store",
@@ -1123,12 +1136,14 @@ export async function fetchDiscoverFeed(
 
   const query = params.toString();
   const response = await fetch(
-    `${API_BASE_URL}/discovery/feed${query ? `?${query}` : ""}`,
+    `${getApiBaseUrl()}/discovery/feed${query ? `?${query}` : ""}`,
     {
       method: "GET",
       cache: "no-store",
       headers: {
-        Authorization: `Bearer ${token}`,
+        ...(token && typeof window === "undefined"
+          ? { Authorization: `Bearer ${token}` }
+          : {}),
         "Content-Type": "application/json",
       },
     },

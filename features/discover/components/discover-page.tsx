@@ -85,6 +85,7 @@ import {
 import { usePostImpressionTracker } from "@/features/discover/use-post-impression-tracker";
 import { resolveProfileCoverImageUrl } from "@/features/profile/cover-image";
 import { buildPublicProfileHref } from "@/features/profile/profile-routing";
+import { sanitizeRichTextHtml } from "@/lib/sanitize-html";
 import { cn } from "@/lib/utils";
 import { useGetCurrentUserQuery } from "@/redux/features/auth/authApi";
 import {
@@ -874,7 +875,9 @@ const MarkdownPaste = Extension.create({
                         // Convert markdown → HTML and insert
                         // marked() is synchronous by default (returns string when no async renderer)
                         const converted = String(marked(text));
-                        this.editor.commands.insertContent(converted);
+                        this.editor.commands.insertContent(
+                            sanitizeRichTextHtml(converted),
+                        );
                         return true;
                     },
                 },
@@ -2171,13 +2174,9 @@ function InlineCommentRow({
                                 "discover-post-body",
                                 !expanded && "line-clamp-4",
                             )}
-                            {...(comment.body.trimStart().startsWith("<")
-                                ? {
-                                      dangerouslySetInnerHTML: {
-                                          __html: comment.body,
-                                      },
-                                  }
-                                : { children: comment.body })}
+                            dangerouslySetInnerHTML={{
+                                __html: sanitizeRichTextHtml(comment.body),
+                            }}
                         />
                     </div>
                     {!expanded && hasOverflow ? (
@@ -2816,10 +2815,9 @@ export function DiscoverPostCard({
                 {title && (
                     <div
                         className="text-[1rem] font-semibold leading-6 text-slate-950 dark:text-white"
-                        {...(title.trimStart().startsWith("<")
-                            ? { dangerouslySetInnerHTML: { __html: title } }
-                            : { children: title })}
-                    />
+                    >
+                        {title}
+                    </div>
                 )}
                 {body ? (
                     <div className="mt-1.5 text-[0.9rem] leading-6 text-slate-700 dark:text-slate-200">
@@ -2829,10 +2827,9 @@ export function DiscoverPostCard({
                                 "discover-post-body",
                                 !bodyExpanded && "line-clamp-3",
                             )}
-                            // Only render as HTML if the body looks like HTML (starts with <)
-                            {...(body.trimStart().startsWith("<")
-                                ? { dangerouslySetInnerHTML: { __html: body } }
-                                : { children: body })}
+                            dangerouslySetInnerHTML={{
+                                __html: sanitizeRichTextHtml(body),
+                            }}
                         />
                         {!bodyExpanded && bodyHasOverflow ? (
                             <button
@@ -3210,32 +3207,15 @@ function InsightRail({
                                         <div className="min-w-0 flex-1">
                                             <div
                                                 className="line-clamp-1 text-[0.82rem] font-semibold leading-5 text-slate-900 transition group-hover:text-cyan-700 dark:text-white dark:group-hover:text-cyan-300"
-                                                {...(title
-                                                    .trimStart()
-                                                    .startsWith("<")
-                                                    ? {
-                                                          dangerouslySetInnerHTML:
-                                                              { __html: title },
-                                                      }
-                                                    : { children: title })}
-                                            />
+                                            >
+                                                {title}
+                                            </div>
                                             {description ? (
                                                 <div
                                                     className="mt-1 line-clamp-2 text-[0.72rem] leading-5 text-slate-500 dark:text-slate-400"
-                                                    {...(description
-                                                        .trimStart()
-                                                        .startsWith("<")
-                                                        ? {
-                                                              dangerouslySetInnerHTML:
-                                                                  {
-                                                                      __html: description,
-                                                                  },
-                                                          }
-                                                        : {
-                                                              children:
-                                                                  description,
-                                                          })}
-                                                />
+                                                >
+                                                    {description}
+                                                </div>
                                             ) : null}
                                         </div>
                                     </Link>

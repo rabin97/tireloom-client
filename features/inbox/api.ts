@@ -1,4 +1,3 @@
-import { API_BASE_URL } from "@/features/auth/constants";
 import { ApiError } from "@/features/auth/api";
 
 // ── Server-shaped types ────────────────────────────────────────
@@ -139,18 +138,16 @@ export type RequestRevisionPayload = {
 
 async function apiFetch<T>(
   path: string,
-  token: string,
   options: RequestInit = {},
 ): Promise<T> {
   let response: Response;
 
   try {
-    response = await fetch(`${API_BASE_URL}${path}`, {
+    response = await fetch(`/api/v1${path}`, {
       ...options,
       cache: "no-store",
       headers: {
         "Content-Type": "application/json",
-        Authorization: `Bearer ${token}`,
         ...(options.headers as Record<string, string> | undefined),
       },
     });
@@ -178,26 +175,24 @@ async function apiFetch<T>(
 
 // ── Inbox API ──────────────────────────────────────────────────
 
-export async function listConversations(token: string): Promise<ApiConversation[]> {
-  return apiFetch<ApiConversation[]>("/conversations", token);
+export async function listConversations(): Promise<ApiConversation[]> {
+  return apiFetch<ApiConversation[]>("/conversations");
 }
 
-export async function listMessageableUsers(token: string): Promise<ApiMessageableUser[]> {
-  return apiFetch<ApiMessageableUser[]>("/conversations/people", token);
+export async function listMessageableUsers(): Promise<ApiMessageableUser[]> {
+  return apiFetch<ApiMessageableUser[]>("/conversations/people");
 }
 
 export async function createOrGetConversation(
-  token: string,
   participantId: string,
 ): Promise<ApiConversation> {
-  return apiFetch<ApiConversation>("/conversations", token, {
+  return apiFetch<ApiConversation>("/conversations", {
     method: "POST",
     body: JSON.stringify({ participantId }),
   });
 }
 
 export async function getMessages(
-  token: string,
   conversationId: string,
   cursor?: string,
   limit = 50,
@@ -206,49 +201,44 @@ export async function getMessages(
   if (cursor) params.set("cursor", cursor);
   return apiFetch<ApiMessage[]>(
     `/conversations/${conversationId}/messages?${params}`,
-    token,
   );
 }
 
 export async function sendMessageHttp(
-  token: string,
   conversationId: string,
   content: string,
   mediaUrls?: string[],
 ): Promise<ApiMessage> {
-  return apiFetch<ApiMessage>(`/conversations/${conversationId}/messages`, token, {
+  return apiFetch<ApiMessage>(`/conversations/${conversationId}/messages`, {
     method: "POST",
     body: JSON.stringify({ content, mediaUrls }),
   });
 }
 
 export async function archiveConversation(
-  token: string,
   conversationId: string,
   archived: boolean,
 ): Promise<void> {
-  await apiFetch<void>(`/conversations/${conversationId}/archive`, token, {
+  await apiFetch<void>(`/conversations/${conversationId}/archive`, {
     method: "PATCH",
     body: JSON.stringify({ archived }),
   });
 }
 
 export async function muteConversation(
-  token: string,
   conversationId: string,
   muted: boolean,
 ): Promise<void> {
-  await apiFetch<void>(`/conversations/${conversationId}/mute`, token, {
+  await apiFetch<void>(`/conversations/${conversationId}/mute`, {
     method: "PATCH",
     body: JSON.stringify({ muted }),
   });
 }
 
 export async function markReadHttp(
-  token: string,
   conversationId: string,
 ): Promise<void> {
-  await apiFetch<void>(`/conversations/${conversationId}/read`, token, {
+  await apiFetch<void>(`/conversations/${conversationId}/read`, {
     method: "PATCH",
   });
 }
@@ -256,68 +246,61 @@ export async function markReadHttp(
 // ── Offer API (called from inbox) ──────────────────────────────
 
 export async function createOfferFromInbox(
-  token: string,
   payload: CreateOfferPayload,
 ): Promise<ApiOfferSnapshot> {
-  return apiFetch<ApiOfferSnapshot>("/offers", token, {
+  return apiFetch<ApiOfferSnapshot>("/offers", {
     method: "POST",
     body: JSON.stringify(payload),
   });
 }
 
 export async function getOfferById(
-  token: string,
   offerId: string,
 ): Promise<ApiOfferSnapshot> {
-  return apiFetch<ApiOfferSnapshot>(`/offers/${offerId}`, token);
+  return apiFetch<ApiOfferSnapshot>(`/offers/${offerId}`);
 }
 
 export async function negotiateOffer(
-  token: string,
   offerId: string,
   payload: NegotiateOfferPayload,
 ): Promise<{ offer: ApiOfferSnapshot }> {
-  return apiFetch<{ offer: ApiOfferSnapshot }>(`/offers/${offerId}/negotiate`, token, {
+  return apiFetch<{ offer: ApiOfferSnapshot }>(`/offers/${offerId}/negotiate`, {
     method: "POST",
     body: JSON.stringify(payload),
   });
 }
 
 export async function acceptOffer(
-  token: string,
   offerId: string,
 ): Promise<{ offer: ApiOfferSnapshot }> {
-  return apiFetch<{ offer: ApiOfferSnapshot }>(`/offers/${offerId}/accept`, token, {
+  return apiFetch<{ offer: ApiOfferSnapshot }>(`/offers/${offerId}/accept`, {
     method: "POST",
   });
 }
 
 export async function submitDeliverable(
-  token: string,
   offerId: string,
   payload: SubmitDeliverablePayload,
 ): Promise<unknown> {
-  return apiFetch<unknown>(`/offers/${offerId}/deliverables`, token, {
+  return apiFetch<unknown>(`/offers/${offerId}/deliverables`, {
     method: "POST",
     body: JSON.stringify(payload),
   });
 }
 
 export async function approveDeliverable(
-  token: string,
   offerId: string,
 ): Promise<unknown> {
-  return apiFetch<unknown>(`/offers/${offerId}/deliverables/approve`, token, {
+  return apiFetch<unknown>(`/offers/${offerId}/deliverables/approve`, {
     method: "POST",
   });
 }
 
 export async function requestRevision(
-  token: string,
   offerId: string,
   payload: RequestRevisionPayload,
 ): Promise<unknown> {
-  return apiFetch<unknown>(`/offers/${offerId}/deliverables/revision`, token, {
+  return apiFetch<unknown>(`/offers/${offerId}/deliverables/revision`, {
     method: "POST",
     body: JSON.stringify(payload),
   });

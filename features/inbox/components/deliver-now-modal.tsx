@@ -9,7 +9,6 @@ import { cn } from "@/lib/utils";
 interface Props {
   open: boolean;
   offerId: string | null;
-  token: string;
   onClose: () => void;
   onSuccess: (offerId: string) => void;
 }
@@ -17,7 +16,7 @@ interface Props {
 const inputClass =
   "w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-950 outline-none placeholder:text-slate-400 focus:border-slate-400 dark:border-white/10 dark:bg-slate-900 dark:text-white dark:placeholder:text-slate-500 dark:focus:border-white/30";
 
-export function DeliverNowModal({ open, offerId, token, onClose, onSuccess }: Props) {
+export function DeliverNowModal({ open, offerId, onClose, onSuccess }: Props) {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [contentLink, setContentLink] = useState("");
@@ -46,7 +45,7 @@ export function DeliverNowModal({ open, offerId, token, onClose, onSuccess }: Pr
 
     setLoading(true);
     try {
-      await submitDeliverable(token, offerId!, {
+      await submitDeliverable(offerId!, {
         contentLink: contentLink.trim(),
         proofOfDelivery: proofLink.trim() || undefined,
         notes: notes.trim() || undefined,

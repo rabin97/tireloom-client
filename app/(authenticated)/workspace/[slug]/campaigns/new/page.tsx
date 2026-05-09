@@ -25,12 +25,18 @@ export default async function WorkspaceCampaignCreateRoute({
   const { slug } = await params;
   const { brandId } = await searchParams;
   const session = await GetSession();
+  const clientSession = session
+    ? {
+        user: session.user,
+        onboardingCompleted: session.onboardingCompleted,
+      }
+    : null;
 
   return (
     <WorkspaceCampaignEditorPage
       slug={slug.toLowerCase()}
       initialBrandId={brandId}
-      initialSession={session}
+      initialSession={clientSession}
     />
   );
 }

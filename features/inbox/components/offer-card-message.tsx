@@ -38,7 +38,6 @@ interface OfferCardMessageProps {
   onDeliver: (offerId: string) => void;
   /** Navigate to the full offer page */
   onViewFullOffer?: (offerId: string) => void;
-  token: string;
 }
 
 // ── Helpers ────────────────────────────────────────────────────
@@ -121,7 +120,6 @@ export function OfferCardMessage({
   onCounter,
   onDeliver,
   onViewFullOffer,
-  token,
 }: OfferCardMessageProps) {
   const [loading, setLoading] = useState<string | null>(null);
 
@@ -182,7 +180,7 @@ export function OfferCardMessage({
               disabled={loading === "approve"}
               onClick={() =>
                 handle("approve", async () => {
-                  await approveDeliverable(token, offerId);
+                  await approveDeliverable(offerId);
                   onAction(offerId, "COMPLETED");
                 })
               }
@@ -300,7 +298,7 @@ export function OfferCardMessage({
                 disabled={loading === "accept"}
                 onClick={() =>
                   handle("accept", async () => {
-                    await acceptOffer(token, offerId);
+                    await acceptOffer(offerId);
                     onAction(offerId, "ACCEPTED");
                   })
                 }
@@ -358,7 +356,7 @@ export function OfferCardMessage({
                 disabled={loading === "approve"}
                 onClick={() =>
                   handle("approve", async () => {
-                    await approveDeliverable(token, offerId);
+                    await approveDeliverable(offerId);
                     onAction(offerId, "COMPLETED");
                   })
                 }

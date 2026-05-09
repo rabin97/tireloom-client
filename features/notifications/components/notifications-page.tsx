@@ -25,30 +25,17 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import Link from "next/link";
-import { useCallback, useEffect, useState, type ReactNode } from "react";
+import { useCallback, useState, type ReactNode } from "react";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import type { AuthUser } from "@/features/auth/types";
 import { cn } from "@/lib/utils";
 import {
-  NotificationsApi,
   useListNotificationsQuery,
   useMarkAllNotificationsReadMutation,
   useMarkNotificationReadMutation,
 } from "@/redux/features/notifications/notificationsApi";
-import { useAppDispatch } from "@/redux/hooks";
 import type { ApiNotification } from "../types";
-import {
-  disconnectNotificationSocket,
-  getNotificationSocket,
-  onNotification,
-} from "../ws";
-
-type NotificationSession = {
-  accessToken: string;
-  user: AuthUser;
-};
 
 // "LOCKED" filter is injected dynamically — only appears when locked notifications exist
 type NotificationFilter = "ALL" | "UNREAD" | "ACTION" | "LOCKED";
@@ -357,17 +344,15 @@ function NotificationRow({
         <div className="mt-2 min-w-0">
           <div 
             className="text-sm font-semibold text-slate-950 dark:text-white"
-            {...(item.title.trimStart().startsWith("<")
-              ? { dangerouslySetInnerHTML: { __html: item.title } }
-              : { children: item.title })}
-          />
+          >
+            {item.title}
+          </div>
           {item.body ? (
             <div 
               className="mt-1 max-w-2xl text-sm leading-6 text-slate-600 dark:text-slate-300"
-              {...(item.body.trimStart().startsWith("<")
-                ? { dangerouslySetInnerHTML: { __html: item.body } }
-                : { children: item.body })}
-            />
+            >
+              {item.body}
+            </div>
           ) : null}
         </div>
       </div>
@@ -462,17 +447,15 @@ function LockedNotificationRow({ item }: { item: ApiNotification }) {
           <div className="mt-2 min-w-0">
             <div 
               className="text-sm font-semibold text-slate-950 dark:text-white"
-              {...(item.title.trimStart().startsWith("<")
-                ? { dangerouslySetInnerHTML: { __html: item.title } }
-                : { children: item.title })}
-            />
+            >
+              {item.title}
+            </div>
             {item.body ? (
               <div 
                 className="mt-1 max-w-2xl text-sm leading-6 text-slate-500 dark:text-slate-400"
-                {...(item.body.trimStart().startsWith("<")
-                  ? { dangerouslySetInnerHTML: { __html: item.body } }
-                  : { children: item.body })}
-              />
+              >
+                {item.body}
+              </div>
             ) : null}
           </div>
 
@@ -512,12 +495,7 @@ function NotificationRowDispatch({
 // Main page
 // ─────────────────────────────────────────────────────────────────────────────
 
-export function NotificationsPage({
-  session,
-}: {
-  session: NotificationSession;
-}) {
-  const dispatch = useAppDispatch();
+export function NotificationsPage() {
   const {
     data: notifications = [],
     error,
@@ -540,43 +518,6 @@ export function NotificationsPage({
   const handleMarkAllRead = useCallback(() => {
     void markAllNotificationsRead();
   }, [markAllNotificationsRead]);
-
-  // Real-time WebSocket: prepend incoming notifications and bump unread count
-  useEffect(() => {
-    let active = true;
-
-    const sock = getNotificationSocket(session.accessToken);
-    const unsub = onNotification(sock, (notification) => {
-      if (!active) return;
-
-      dispatch(
-        NotificationsApi.util.updateQueryData(
-          "listNotifications",
-          undefined,
-          (draft) => {
-            if (draft.some((item) => item.id === notification.id)) return;
-            draft.unshift(notification);
-          },
-        ),
-      );
-
-      if (!notification.isRead) {
-        dispatch(
-          NotificationsApi.util.updateQueryData(
-            "getUnreadNotificationCount",
-            undefined,
-            (draft) => draft + 1,
-          ),
-        );
-      }
-    });
-
-    return () => {
-      active = false;
-      unsub();
-      disconnectNotificationSocket();
-    };
-  }, [dispatch, session.accessToken]);
 
   if (isLoading) {
     return (

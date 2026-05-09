@@ -102,9 +102,14 @@ export default async function ProfileNewUsernameRoute({
     );
   }
 
+  const clientSession = {
+    user: session.user,
+    onboardingCompleted: session.onboardingCompleted,
+  };
+
   return (
     <ProfileNewGateway
-      session={session}
+      session={clientSession}
       user={session?.user}
       username={profileUsername}
       viewOnly={viewOnly}

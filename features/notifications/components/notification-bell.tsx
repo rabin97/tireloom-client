@@ -3,21 +3,16 @@
 import { Bell } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect } from "react";
 
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import {
-  NotificationsApi,
   useGetUnreadNotificationCountQuery,
   useListNotificationsQuery,
 } from "@/redux/features/notifications/notificationsApi";
-import { useAppDispatch } from "@/redux/hooks";
-import { getNotificationSocket, onNotification } from "../ws";
 
-export function NotificationBell({ token }: { token: string }) {
+export function NotificationBell() {
   const pathname = usePathname();
-  const dispatch = useAppDispatch();
   const { data: unreadCount = 0 } = useGetUnreadNotificationCountQuery();
   // Peek at the list (already cached from the page) to detect locked notifications.
   // selectFromResult keeps this a shallow read — no extra network call.
@@ -29,43 +24,6 @@ export function NotificationBell({ token }: { token: string }) {
 
   const isActive = pathname.startsWith("/notifications");
   const count = isActive ? 0 : unreadCount;
-
-  useEffect(() => {
-    let active = true;
-
-    const sock = getNotificationSocket(token);
-    const unsub = onNotification(sock, (notification) => {
-      if (!active || isActive) return;
-
-      // Always bump unread count — locked notifications are still real notifications
-      if (!notification.isRead) {
-        dispatch(
-          NotificationsApi.util.updateQueryData(
-            "getUnreadNotificationCount",
-            undefined,
-            (draft) => draft + 1,
-          ),
-        );
-      }
-
-      // Prepend to the list cache (deduped by id)
-      dispatch(
-        NotificationsApi.util.updateQueryData(
-          "listNotifications",
-          undefined,
-          (draft) => {
-            if (draft.some((item) => item.id === notification.id)) return;
-            draft.unshift(notification);
-          },
-        ),
-      );
-    });
-
-    return () => {
-      active = false;
-      unsub();
-    };
-  }, [dispatch, isActive, token]);
 
   return (
     <Button

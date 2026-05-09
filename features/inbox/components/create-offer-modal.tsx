@@ -21,8 +21,6 @@ export type CreateOfferModalMode =
 interface Props {
   open: boolean;
   mode: CreateOfferModalMode | null;
-  currentUserId: string;
-  token: string;
   onClose: () => void;
   onSuccess: (offerId?: string) => void;
 }
@@ -32,8 +30,6 @@ interface Props {
 export function CreateOfferModal({
   open,
   mode,
-  currentUserId,
-  token,
   onClose,
   onSuccess,
 }: Props) {
@@ -85,6 +81,8 @@ export function CreateOfferModal({
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
+    if (!mode) return;
+
     setError(null);
     setLoading(true);
 
@@ -94,7 +92,7 @@ export function CreateOfferModal({
         if (!n || n <= 0) throw new Error("Enter a valid amount");
         if (description.trim().length < 10)
           throw new Error("Description must be at least 10 characters");
-        const offer = await createOfferFromInbox(token, {
+        const offer = await createOfferFromInbox({
           creatorId: mode.receiverId,
           initialAmount: n,
           currency,
@@ -107,7 +105,7 @@ export function CreateOfferModal({
       } else if (isCounter && mode.type === "counter") {
         const n = Number(amount);
         if (!n || n <= 0) throw new Error("Enter a valid amount");
-        await negotiateOffer(token, mode.offerId, {
+        await negotiateOffer(mode.offerId, {
           amountOffer: n,
           message: message.trim() || undefined,
         });
@@ -115,7 +113,7 @@ export function CreateOfferModal({
       } else if (isRevision && mode.type === "revision") {
         if (revisionNote.trim().length < 5)
           throw new Error("Please describe what needs to be revised");
-        await requestRevision(token, mode.offerId, {
+        await requestRevision(mode.offerId, {
           revisionNote: revisionNote.trim(),
         });
         onSuccess(mode.offerId);

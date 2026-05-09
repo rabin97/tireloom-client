@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
 
-import { API_BASE_URL, WORKSPACE_SLUG_REGEX } from "@/features/auth/constants";
+import { WORKSPACE_SLUG_REGEX } from "@/features/auth/constants";
 import { getProductHomeHref, getWorkspaceContext } from "@/features/auth/utils";
 import type { CurrentUser } from "@/features/auth/types";
 import { WorkspacePage } from "@/features/workspace/components/workspace-page";
@@ -39,9 +39,16 @@ async function prefetchWorkspaceOverview(
   workspaceId: string,
   accessToken: string,
 ): Promise<WorkspaceOverviewResponse | null> {
+  const upstream =
+    process.env.NODE_ENV === "production"
+      ? process.env.API_URL
+      : process.env.DEV_API_URL || process.env.API_URL;
+
+  if (!upstream) return null;
+
   try {
     const res = await fetch(
-      `${API_BASE_URL}/workspace/${workspaceId}/overview`,
+      `${upstream}/api/v1/workspace/${workspaceId}/overview`,
       {
         headers: { Authorization: `Bearer ${accessToken}` },
         // Revalidate every 60 s at the CDN/ISR layer; client polling keeps it fresh after that
@@ -108,7 +115,6 @@ export default async function WorkspaceRoute({
   return (
     <WorkspacePage
       slug={normalizedSlug}
-      initialAccessToken={session.accessToken}
       initialUser={session.user}
       initialOverviewData={initialOverviewData}
     />

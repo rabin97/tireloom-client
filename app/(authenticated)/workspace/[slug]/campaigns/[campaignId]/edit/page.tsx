@@ -21,12 +21,18 @@ export default async function WorkspaceCampaignEditRoute({
 }: WorkspaceCampaignEditRouteProps) {
   const { slug, campaignId } = await params;
   const session = await GetSession();
+  const clientSession = session
+    ? {
+        user: session.user,
+        onboardingCompleted: session.onboardingCompleted,
+      }
+    : null;
 
   return (
     <WorkspaceCampaignEditorPage
       slug={slug.toLowerCase()}
       campaignId={campaignId}
-      initialSession={session}
+      initialSession={clientSession}
     />
   );
 }

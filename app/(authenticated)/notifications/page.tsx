@@ -13,16 +13,9 @@ export const metadata: Metadata = {
 export default async function NotificationsRoute() {
   const session = await GetSession();
 
-  if (!session?.accessToken || !session.refreshToken) {
+  if (!session?.user) {
     redirect("/login?session=expired");
   }
 
-  return (
-    <NotificationsPage
-      session={{
-        accessToken: session.accessToken,
-        user: session.user,
-      }}
-    />
-  );
+  return <NotificationsPage />;
 }

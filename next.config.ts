@@ -1,16 +1,6 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-   async rewrites() {
-    const api_url =
-      process.env.NODE_ENV === 'production' ? process.env.API_URL : process.env.DEV_API_URL;
-    return [
-      {
-        source: '/api/v1/:path*',
-        destination: `${api_url}/api/v1/:path*`,
-      },
-    ];
-  },
   images: {
     remotePatterns: [
       {

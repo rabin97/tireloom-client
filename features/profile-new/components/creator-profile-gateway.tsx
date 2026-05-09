@@ -4,7 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import { toast } from "sonner";
 
 import { ApiError, fetchCurrentUser, updateCurrentUser } from "@/features/auth/api";
-import type { AuthSession, CurrentUser } from "@/features/auth/types";
+import type { CurrentUser } from "@/features/auth/types";
 import { creatorProfileApi } from "@/features/profile-new/api";
 import type { CreatorProfileFull } from "@/features/profile-new/api/creator-profile.api";
 import { buildInboxRecipientHref } from "@/features/profile/profile-routing";
@@ -137,17 +137,18 @@ export function CreatorProfileGateway({
   const dispatch = useAppDispatch();
   const [followUser] = useFollowUserMutation();
   const [unfollowUser] = useUnfollowUserMutation();
+  const accessToken = session.accessToken ?? "";
 
   const loadProfile = useCallback(async () => {
     if (viewOnly && username) {
       return mapTrackedCreatorProfile(
-        viewedProfile ?? (await getUnifiedProfile(session.accessToken, username)),
+        viewedProfile ?? (await getUnifiedProfile(accessToken, username)),
       );
     }
 
     const [profile, freshUser] = await Promise.all([
-      creatorProfileApi.getCreatorProfile(session.accessToken),
-      fetchCurrentUser(session.accessToken),
+      creatorProfileApi.getCreatorProfile(accessToken),
+      fetchCurrentUser(accessToken),
     ]);
     const profileUser = freshUser.username ? freshUser : user;
 
@@ -156,7 +157,7 @@ export function CreatorProfileGateway({
       profileUser,
       isFollowing: false,
     };
-  }, [session.accessToken, user, username, viewOnly, viewedProfile]);
+  }, [accessToken, user, username, viewOnly, viewedProfile]);
 
   useEffect(() => {
     let active = true;
@@ -234,10 +235,10 @@ export function CreatorProfileGateway({
 
     void commit(async () => {
       if (normalizeFullName(nextHero.fullName) !== normalizeFullName(previousFullName)) {
-        await updateCurrentUser(session.accessToken, splitFullName(nextHero.fullName));
+        await updateCurrentUser(accessToken, splitFullName(nextHero.fullName));
       }
 
-      await creatorProfileApi.updateCreatorHero(session.accessToken, toCreatorHeroPayload(nextHero));
+      await creatorProfileApi.updateCreatorHero(accessToken, toCreatorHeroPayload(nextHero));
     });
   }
 
@@ -277,10 +278,10 @@ export function CreatorProfileGateway({
     const nextHero = { ...state.data.hero };
 
     return commit(async () => {
-      const imageUrl = await creatorProfileApi.uploadCreatorProfileImage(session.accessToken, file);
+      const imageUrl = await creatorProfileApi.uploadCreatorProfileImage(accessToken, file);
 
       await creatorProfileApi.updateCreatorHero(
-        session.accessToken,
+        accessToken,
         toCreatorHeroPayload({ ...nextHero, [field]: imageUrl }),
       );
     });
@@ -292,7 +293,7 @@ export function CreatorProfileGateway({
     }
 
     return creatorProfileApi.uploadCreatorProfileImage(
-      session.accessToken,
+      accessToken,
       file,
       {
         allowedContentTypes: WORK_HIGHLIGHT_COVER_IMAGE_TYPES,
@@ -307,7 +308,7 @@ export function CreatorProfileGateway({
 
   function handleContextSave(nextContext: ProfileNewData["context"]) {
     void commit(async () => {
-      await creatorProfileApi.updateCreatorContext(session.accessToken, toCreatorContextPayload(nextContext));
+      await creatorProfileApi.updateCreatorContext(accessToken, toCreatorContextPayload(nextContext));
     });
   }
 
@@ -322,17 +323,17 @@ export function CreatorProfileGateway({
         previous: previousItems,
         next: nextItems,
         create: async (item, index) => {
-          await creatorProfileApi.createWorkHighlight(session.accessToken, toWorkHighlightPayload(item, index));
+          await creatorProfileApi.createWorkHighlight(accessToken, toWorkHighlightPayload(item, index));
         },
         update: async (previousItem, item, index) => {
           await creatorProfileApi.updateWorkHighlight(
-            session.accessToken,
+            accessToken,
             previousItem.id,
             toWorkHighlightPayload(item, index),
           );
         },
         remove: async (item) => {
-          await creatorProfileApi.deleteWorkHighlight(session.accessToken, item.id);
+          await creatorProfileApi.deleteWorkHighlight(accessToken, item.id);
         },
       });
     });
@@ -345,25 +346,25 @@ export function CreatorProfileGateway({
 
     const previousItems = state.data.portfolioItems;
     void commit(async () => {
-      const profile = await creatorProfileApi.getCreatorProfile(session.accessToken);
+      const profile = await creatorProfileApi.getCreatorProfile(accessToken);
 
       await syncById({
         previous: previousItems,
         next: nextItems,
         create: async (item) => {
-          await creatorProfileApi.createPortfolioItem(session.accessToken, toCreatorPortfolioPayload(item));
+          await creatorProfileApi.createPortfolioItem(accessToken, toCreatorPortfolioPayload(item));
         },
         update: async (previousItem, item) => {
           const existing = profile.portfolioItems.find((portfolioItem) => portfolioItem.id === previousItem.id);
 
           await creatorProfileApi.updatePortfolioItem(
-            session.accessToken,
+            accessToken,
             previousItem.id,
             toCreatorPortfolioPayload(item, existing),
           );
         },
         remove: async (item) => {
-          await creatorProfileApi.deletePortfolioItem(session.accessToken, item.id);
+          await creatorProfileApi.deletePortfolioItem(accessToken, item.id);
         },
       });
     });
@@ -380,13 +381,13 @@ export function CreatorProfileGateway({
         previous: previousEntries,
         next: nextEntries,
         create: async (item) => {
-          await creatorProfileApi.createCareerEntry(session.accessToken, toCreatorCareerPayload(item));
+          await creatorProfileApi.createCareerEntry(accessToken, toCreatorCareerPayload(item));
         },
         update: async (previousItem, item) => {
-          await creatorProfileApi.updateCareerEntry(session.accessToken, previousItem.id, toCreatorCareerPayload(item));
+          await creatorProfileApi.updateCareerEntry(accessToken, previousItem.id, toCreatorCareerPayload(item));
         },
         remove: async (item) => {
-          await creatorProfileApi.deleteCareerEntry(session.accessToken, item.id);
+          await creatorProfileApi.deleteCareerEntry(accessToken, item.id);
         },
       });
     });
@@ -407,17 +408,17 @@ export function CreatorProfileGateway({
         previous: previousEducation,
         next: nextEducation,
         create: async (item) => {
-          await creatorProfileApi.createEducationEntry(session.accessToken, toCreatorEducationPayload(item));
+          await creatorProfileApi.createEducationEntry(accessToken, toCreatorEducationPayload(item));
         },
         update: async (previousItem, item) => {
           await creatorProfileApi.updateEducationEntry(
-            session.accessToken,
+            accessToken,
             previousItem.id,
             toCreatorEducationPayload(item),
           );
         },
         remove: async (item) => {
-          await creatorProfileApi.deleteEducationEntry(session.accessToken, item.id);
+          await creatorProfileApi.deleteEducationEntry(accessToken, item.id);
         },
       });
 
@@ -425,17 +426,17 @@ export function CreatorProfileGateway({
         previous: previousCertification,
         next: nextCertification,
         create: async (item) => {
-          await creatorProfileApi.createCertification(session.accessToken, toCreatorCertificationPayload(item));
+          await creatorProfileApi.createCertification(accessToken, toCreatorCertificationPayload(item));
         },
         update: async (previousItem, item) => {
           await creatorProfileApi.updateCertification(
-            session.accessToken,
+            accessToken,
             previousItem.id,
             toCreatorCertificationPayload(item),
           );
         },
         remove: async (item) => {
-          await creatorProfileApi.deleteCertification(session.accessToken, item.id);
+          await creatorProfileApi.deleteCertification(accessToken, item.id);
         },
       });
     });

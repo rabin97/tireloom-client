@@ -1,12 +1,12 @@
 # Graph Report - /Users/rabinkarmakar/Desktop/projects/Tierloom/client  (2026-05-09)
 
 ## Corpus Check
-- 233 files · ~292,590 words
+- 232 files · ~298,217 words
 - Verdict: corpus is large enough that graph structure adds value.
 
 ## Summary
-- 1196 nodes · 1940 edges · 142 communities detected
-- Extraction: 81% EXTRACTED · 19% INFERRED · 0% AMBIGUOUS · INFERRED: 373 edges (avg confidence: 0.8)
+- 1187 nodes · 1944 edges · 142 communities detected
+- Extraction: 81% EXTRACTED · 19% INFERRED · 0% AMBIGUOUS · INFERRED: 376 edges (avg confidence: 0.8)
 - Token cost: 0 input · 0 output
 
 ## Community Hubs (Navigation)
@@ -154,13 +154,13 @@
 - [[_COMMUNITY_Community 141|Community 141]]
 
 ## God Nodes (most connected - your core abstractions)
-1. `unwrap()` - 41 edges
+1. `unwrap()` - 42 edges
 2. `unwrap()` - 35 edges
 3. `unwrap()` - 34 edges
 4. `req()` - 29 edges
 5. `buildCreatorView()` - 27 edges
-6. `normalizeServerPost()` - 25 edges
-7. `GetSession()` - 25 edges
+6. `GetSession()` - 27 edges
+7. `normalizeServerPost()` - 25 edges
 8. `buildBrandView()` - 24 edges
 9. `buildAgencyView()` - 22 edges
 10. `Boolean()` - 21 edges
@@ -181,67 +181,67 @@
 
 ### Community 0 - "Community 0"
 Cohesion: 0.04
-Nodes (53): onSubmit(), onSubmit(), unwrap(), getApiErrorStatus(), getCampaignFeedErrorMessage(), handleSendInterest(), resolveCampaignViewerState(), showAppliedCampaigns() (+45 more)
+Nodes (52): onSubmit(), onSubmit(), unwrap(), getApiErrorStatus(), getCampaignFeedErrorMessage(), handleSendInterest(), resolveCampaignViewerState(), showAppliedCampaigns() (+44 more)
 
 ### Community 1 - "Community 1"
 Cohesion: 0.04
-Nodes (32): acceptOffer(), apiFetch(), approveDeliverable(), archiveConversation(), createOfferFromInbox(), createOrGetConversation(), getMessages(), getOfferById() (+24 more)
+Nodes (56): baseQueryWithReauth(), AuthenticatedLayout(), log(), NotFound(), appendSearchParams(), BrandPublicProfilePage(), buildCanonicalPostUrl(), buildDescription() (+48 more)
 
 ### Community 2 - "Community 2"
 Cohesion: 0.04
-Nodes (46): attemptTokenRefresh(), baseQueryWithReauth(), isAuthSession(), AuthenticatedLayout(), NotFound(), appendSearchParams(), BrandPublicProfilePage(), buildCanonicalPostUrl() (+38 more)
+Nodes (27): buildCampaignStorageKey(), buildWorkspaceCampaignFromForm(), clearWorkspaceCampaignDraft(), normalizeStoredCampaignDraft(), readStoredWorkspaceCampaigns(), upsertWorkspaceCampaign(), writeStoredWorkspaceCampaigns(), getApplicationCreatorName() (+19 more)
 
 ### Community 3 - "Community 3"
-Cohesion: 0.04
-Nodes (27): buildCampaignStorageKey(), buildWorkspaceCampaignFromForm(), clearWorkspaceCampaignDraft(), normalizeStoredCampaignDraft(), readStoredWorkspaceCampaigns(), upsertWorkspaceCampaign(), writeStoredWorkspaceCampaigns(), getApplicationCreatorName() (+19 more)
+Cohesion: 0.07
+Nodes (44): isSafeRedirect(), serverSignIn(), handleSave(), ApiError, buildProfileQuery(), fetchCurrentUser(), getApiBaseUrl(), getUnifiedProfile() (+36 more)
 
 ### Community 4 - "Community 4"
 Cohesion: 0.05
-Nodes (19): handleAdd(), handleAdd(), addEntry(), handleAdd(), addEntry(), addItem(), addTag(), characterCount() (+11 more)
+Nodes (26): acceptOffer(), apiFetch(), approveDeliverable(), archiveConversation(), createOfferFromInbox(), createOrGetConversation(), getMessages(), getOfferById() (+18 more)
 
 ### Community 5 - "Community 5"
+Cohesion: 0.05
+Nodes (19): handleAdd(), handleAdd(), addEntry(), handleAdd(), addEntry(), addItem(), addTag(), characterCount() (+11 more)
+
+### Community 6 - "Community 6"
 Cohesion: 0.14
 Nodes (45): agencyClients(), agencyOnboardingPrompts(), agencyServices(), asBoolean(), asNumber(), asRecordArray(), asString(), asStringArray() (+37 more)
 
-### Community 6 - "Community 6"
+### Community 7 - "Community 7"
 Cohesion: 0.11
 Nodes (41): addHiddenTag(), buildCreatorHeroMetrics(), coerceEnumArray(), coerceEnumValue(), ensureRequired(), formatCertificationDate(), formatCompactNumber(), formatDateRange() (+33 more)
-
-### Community 7 - "Community 7"
-Cohesion: 0.09
-Nodes (33): isSafeRedirect(), serverSignIn(), handleSave(), ApiError, buildProfileQuery(), fetchCurrentUser(), getUnifiedProfile(), getUnifiedProfileSummary() (+25 more)
 
 ### Community 8 - "Community 8"
 Cohesion: 0.06
 Nodes (18): resolveAgencyStudioState(), resolveBrandStudioState(), buildInitialShowcaseDraft(), handleAddWorkSample(), handleShowcaseSave(), removeWorkSample(), resolveCreatorStudioState(), saveShowcaseDraft() (+10 more)
 
 ### Community 9 - "Community 9"
-Cohesion: 0.12
-Nodes (33): ActivityMedia(), isPlayableVideoSource(), postPreviewImage(), buildModes(), daysUntil(), formatApplicationWindow(), formatBudget(), formatTargetCountries() (+25 more)
+Cohesion: 0.15
+Nodes (38): asArray(), asBoolean(), asNumber(), asString(), asStringArray(), buildPublicMediaUrlFromKey(), buildTimestampLabel(), createPostId() (+30 more)
 
 ### Community 10 - "Community 10"
 Cohesion: 0.07
-Nodes (17): handleAdd(), handleCreateCategory(), handleDelete(), handleImageUpload(), handleOpenChange(), handleSubmit(), resetDraft(), handleToggleFollow() (+9 more)
+Nodes (16): handleAdd(), handleCreateCategory(), handleDelete(), handleImageUpload(), handleOpenChange(), handleSubmit(), resetDraft(), handleToggleFollow() (+8 more)
 
 ### Community 11 - "Community 11"
-Cohesion: 0.16
-Nodes (37): asArray(), asBoolean(), asNumber(), asString(), asStringArray(), buildPublicMediaUrlFromKey(), buildTimestampLabel(), createPostId() (+29 more)
-
-### Community 12 - "Community 12"
 Cohesion: 0.13
 Nodes (26): actorName(), agencyFocus(), brandFocus(), buildAgencyConversations(), buildBrandConversations(), buildCreatorConversations(), buildInboxExperience(), contextCard() (+18 more)
 
-### Community 13 - "Community 13"
+### Community 12 - "Community 12"
 Cohesion: 0.12
 Nodes (31): connectSocialProfile(), createCareerEntry(), createCertification(), createEducationEntry(), createPortfolioItem(), createWorkHighlight(), deleteCareerEntry(), deleteCertification() (+23 more)
 
-### Community 14 - "Community 14"
-Cohesion: 0.09
-Nodes (21): onboardAgencyBrand(), parseBudget(), closeDialog(), handleContinue(), handleCreateBrand(), hasDuplicateBrandName(), isValidUrl(), resetDialog() (+13 more)
-
-### Community 15 - "Community 15"
+### Community 13 - "Community 13"
 Cohesion: 0.1
 Nodes (21): uploadCreatorProfileImage(), bootstrap(), commit(), createReadonlyCurrentUser(), getErrorMessage(), handleCareerSave(), handleContextSave(), handleCredentialsSave() (+13 more)
+
+### Community 14 - "Community 14"
+Cohesion: 0.19
+Nodes (27): buildModes(), daysUntil(), formatApplicationWindow(), formatBudget(), formatTargetCountries(), formatUpdatedAt(), fromCampaignRecordToCreatorCampaign(), fromCampaignRecordToWorkspaceCampaign() (+19 more)
+
+### Community 15 - "Community 15"
+Cohesion: 0.11
+Nodes (19): closeDialog(), handleContinue(), handleCreateBrand(), hasDuplicateBrandName(), isValidUrl(), resetDialog(), validateStep(), buildAgencyBrandStorageKey() (+11 more)
 
 ### Community 16 - "Community 16"
 Cohesion: 0.15
@@ -268,24 +268,24 @@ Cohesion: 0.17
 Nodes (0): 
 
 ### Community 22 - "Community 22"
-Cohesion: 0.29
-Nodes (7): registerUser(), isSignupRoleAllowed(), isSignupRoleDisabled(), handleSubmit(), blockNonCreatorSignup(), handleFormSubmit(), handleRoleSelect()
-
-### Community 23 - "Community 23"
 Cohesion: 0.22
 Nodes (3): getFullNameError(), getOptionalLengthError(), handleSave()
 
-### Community 24 - "Community 24"
+### Community 23 - "Community 23"
 Cohesion: 0.22
 Nodes (4): asRecord(), filterCreator(), hasCreatorMatchlistPremium(), normalize()
 
-### Community 25 - "Community 25"
+### Community 24 - "Community 24"
 Cohesion: 0.28
 Nodes (4): buildFeedBreakdown(), getDateBucket(), groupNotifications(), resolveNotificationMeta()
 
-### Community 26 - "Community 26"
+### Community 25 - "Community 25"
 Cohesion: 0.61
 Nodes (7): buildAgencyExperience(), buildBrandExperience(), buildCreatorExperience(), buildPulseExperience(), getIdentityLabel(), getRoleDisplay(), getSupportLabel()
+
+### Community 26 - "Community 26"
+Cohesion: 0.32
+Nodes (3): ActivityMedia(), isPlayableVideoSource(), postPreviewImage()
 
 ### Community 27 - "Community 27"
 Cohesion: 0.29
@@ -368,16 +368,16 @@ Cohesion: 0.5
 Nodes (0): 
 
 ### Community 47 - "Community 47"
-Cohesion: 0.5
+Cohesion: 0.67
 Nodes (0): 
 
 ### Community 48 - "Community 48"
 Cohesion: 0.67
-Nodes (0): 
+Nodes (1): Loading()
 
 ### Community 49 - "Community 49"
 Cohesion: 0.67
-Nodes (1): Loading()
+Nodes (0): 
 
 ### Community 50 - "Community 50"
 Cohesion: 0.67
@@ -385,11 +385,11 @@ Nodes (0):
 
 ### Community 51 - "Community 51"
 Cohesion: 0.67
-Nodes (0): 
+Nodes (1): optionalTrimmedString()
 
 ### Community 52 - "Community 52"
 Cohesion: 0.67
-Nodes (1): optionalTrimmedString()
+Nodes (0): 
 
 ### Community 53 - "Community 53"
 Cohesion: 0.67
@@ -420,8 +420,8 @@ Cohesion: 0.67
 Nodes (0): 
 
 ### Community 60 - "Community 60"
-Cohesion: 0.67
-Nodes (0): 
+Cohesion: 1.0
+Nodes (2): escapeHtml(), sanitizeRichTextHtml()
 
 ### Community 61 - "Community 61"
 Cohesion: 1.0
@@ -914,14 +914,14 @@ Nodes (0):
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `Boolean()` connect `Community 9` to `Community 0`, `Community 3`, `Community 5`, `Community 7`, `Community 11`, `Community 12`, `Community 19`, `Community 22`, `Community 23`?**
-  _High betweenness centrality (0.121) - this node is a cross-community bridge._
-- **Why does `Error()` connect `Community 10` to `Community 0`, `Community 1`, `Community 2`, `Community 7`?**
-  _High betweenness centrality (0.109) - this node is a cross-community bridge._
-- **Why does `fetchCurrentUser()` connect `Community 7` to `Community 1`, `Community 2`, `Community 12`, `Community 15`?**
-  _High betweenness centrality (0.093) - this node is a cross-community bridge._
-- **Are the 40 inferred relationships involving `unwrap()` (e.g. with `handleMarkReview()` and `handleResolve()`) actually correct?**
-  _`unwrap()` has 40 INFERRED edges - model-reasoned connections that need verification._
+- **Why does `Boolean()` connect `Community 3` to `Community 0`, `Community 2`, `Community 6`, `Community 9`, `Community 11`, `Community 14`, `Community 19`, `Community 22`, `Community 26`?**
+  _High betweenness centrality (0.100) - this node is a cross-community bridge._
+- **Why does `unwrap()` connect `Community 0` to `Community 10`, `Community 2`, `Community 3`, `Community 15`?**
+  _High betweenness centrality (0.078) - this node is a cross-community bridge._
+- **Why does `formatEnumLabel()` connect `Community 11` to `Community 3`, `Community 6`, `Community 7`, `Community 15`, `Community 18`?**
+  _High betweenness centrality (0.078) - this node is a cross-community bridge._
+- **Are the 41 inferred relationships involving `unwrap()` (e.g. with `handleMarkReview()` and `handleResolve()`) actually correct?**
+  _`unwrap()` has 41 INFERRED edges - model-reasoned connections that need verification._
 - **Are the 34 inferred relationships involving `unwrap()` (e.g. with `handleMarkReview()` and `handleResolve()`) actually correct?**
   _`unwrap()` has 34 INFERRED edges - model-reasoned connections that need verification._
 - **Are the 33 inferred relationships involving `unwrap()` (e.g. with `handleMarkReview()` and `handleResolve()`) actually correct?**

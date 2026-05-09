@@ -42,11 +42,17 @@ export default async function CreatorMediaKitRoute({
   }
 
   const session = await GetSession();
+  const clientSession = session
+    ? {
+        user: session.user,
+        onboardingCompleted: session.onboardingCompleted,
+      }
+    : null;
 
   return (
     <PublicCreatorMediaKitPage
       username={normalizedUsername}
-      initialSession={session}
+      initialSession={clientSession}
     />
   );
 }

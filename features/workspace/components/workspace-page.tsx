@@ -54,6 +54,7 @@ import { WorkspaceSectionHeader } from "@/features/workspace/components/workspac
 import { OverviewPage } from "@/features/workspace/components/overview-page";
 import { WorkspaceCampaignApplicationsPanel } from "@/features/workspace/components/workspace-campaign-applications-page";
 import type { WorkspaceOverviewResponse } from "@/redux/features/workspace/workspaceTypes";
+import { useOnboardAgencyBrandMutation } from "@/redux/features/workspace/workspaceApi";
 
 // Workspace roles that may create, edit, and publish campaigns
 const CAMPAIGN_WRITE_ROLES = ["OWNER", "ADMIN", "MANAGER"] as const;
@@ -76,7 +77,6 @@ import {
   type AgencyBrandOnboardingInput,
   type StoredAgencyBrand,
 } from "@/features/workspace/agency-brand-store";
-import { onboardAgencyBrand } from "@/features/workspace/agency-brand-api";
 import { buildWorkspaceExperience, type WorkspaceBrand, type WorkspaceCampaignRecord } from "@/features/workspace/data";
 import { AgencyBrandOnboardingDialog } from "@/features/workspace/components/agency-brand-onboarding-dialog";
 import {
@@ -101,7 +101,7 @@ type WorkspaceState =
       expectedSlug: string;
       workspaceName: string;
     }
-  | { status: "ready"; accessToken: string; user: CurrentUser };
+  | { status: "ready"; user: CurrentUser };
 
 type CampaignFilter = "ALL" | "Draft" | "Live" | "ENDED";
 type CampaignSort = "default" | "match" | "creators";
@@ -1371,12 +1371,10 @@ function CampaignDetailPanel({
 function WorkspaceReadyView({
   user,
   slug,
-  accessToken,
   initialOverviewData,
 }: {
   user: CurrentUser;
   slug: string;
-  accessToken: string;
   initialOverviewData?: WorkspaceOverviewResponse | null;
 }) {
   const router = useRouter();
@@ -1385,6 +1383,7 @@ function WorkspaceReadyView({
   const isAgency = experience.canManageMultipleBrands;
   const [filter, setFilter] = useState<CampaignFilter>("ALL");
   const [sort, setSort] = useState<CampaignSort>("default");
+  const [onboardAgencyBrandMutation] = useOnboardAgencyBrandMutation();
   const requestedSection = parseWorkspaceSection(searchParams.get("section"));
   const requestedApplicationsCampaignId = searchParams.get("campaignId");
   const [manualActiveSection, setManualActiveSection] = useState<WorkspaceSection>(() => requestedSection ?? "overview");
@@ -1569,7 +1568,7 @@ function WorkspaceReadyView({
   }
 
   async function handleAgencyBrandCreated(input: AgencyBrandOnboardingInput) {
-    const relation = await onboardAgencyBrand(accessToken, input);
+    const relation = await onboardAgencyBrandMutation(input).unwrap();
     const brand: StoredAgencyBrand = {
       ...createStoredAgencyBrand(input, brands),
       id: relation.brandProfile.id,
@@ -1929,10 +1928,9 @@ function WorkspaceReadyView({
 
 function resolveWorkspaceState(
   initialUser: CurrentUser | null,
-  initialAccessToken: string | null,
   slug: string,
 ): WorkspaceState {
-  if (!initialUser || !initialAccessToken) {
+  if (!initialUser) {
     return { status: "unauthenticated" };
   }
 
@@ -1953,23 +1951,20 @@ function resolveWorkspaceState(
 
   return {
     status: "ready",
-    accessToken: initialAccessToken,
     user: initialUser,
   };
 }
 
 export function WorkspacePage({
   slug,
-  initialAccessToken,
   initialUser,
   initialOverviewData,
 }: {
   slug: string;
-  initialAccessToken: string | null;
   initialUser: CurrentUser | null;
   initialOverviewData?: WorkspaceOverviewResponse | null;
 }) {
-  const state = resolveWorkspaceState(initialUser, initialAccessToken, slug);
+  const state = resolveWorkspaceState(initialUser, slug);
 
   if (state.status === "unauthenticated") {
     return (
@@ -2020,7 +2015,6 @@ export function WorkspacePage({
     <WorkspaceReadyView
       user={state.user}
       slug={slug}
-      accessToken={state.accessToken}
       initialOverviewData={initialOverviewData}
     />
   );

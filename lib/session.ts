@@ -23,6 +23,15 @@ const privateKey = await crypto.subtle.importKey(
   ['sign']
 );
 
+function getApiBaseUrl() {
+  const upstream =
+    process.env.NODE_ENV === 'production'
+      ? process.env.API_URL
+      : process.env.DEV_API_URL || process.env.API_URL;
+
+  return upstream ? `${upstream}/api/v1` : null;
+}
+
 function toSessionUser(user: Pick<AuthUser, 'id' | 'email' | 'username' | 'firstName' | 'lastName' | 'avatarUrl' | 'coverImageUrl' | 'systemRole' | 'creatorProfile' | 'brandProfile' | 'agencyProfile'>): AuthUser {
   return {
     id: user.id,
@@ -90,6 +99,9 @@ async function tryRefreshSession(): Promise<SessionPayload | null> {
   if (!sessionCookie) return null;
 
   try {
+    const apiBaseUrl = getApiBaseUrl();
+    if (!apiBaseUrl) return null;
+
     const decoded = JSON.parse(
       Buffer.from(sessionCookie.split('.')[1], 'base64url').toString()
     ) as SessionPayload;
@@ -97,7 +109,7 @@ async function tryRefreshSession(): Promise<SessionPayload | null> {
     const refreshToken = decoded.refreshToken;
     if (!refreshToken) return null;
 
-    const res = await fetch(`${process.env.API_URL}/auth/refresh`, {
+    const res = await fetch(`${apiBaseUrl}/auth/refresh`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ refreshToken }),
@@ -106,9 +118,16 @@ async function tryRefreshSession(): Promise<SessionPayload | null> {
 
     if (!res.ok) return null;
 
-    const result = await res.json() as { accessToken: string; refreshToken: string };
+    const refreshPayload = await res.json() as
+      | { data?: { accessToken?: string; refreshToken?: string } }
+      | { accessToken?: string; refreshToken?: string };
+    const result = 'data' in refreshPayload && refreshPayload.data
+      ? refreshPayload.data
+      : refreshPayload;
 
-    const meRes = await fetch(`${process.env.API_URL}/user/me`, {
+    if (!result.accessToken || !result.refreshToken) return null;
+
+    const meRes = await fetch(`${apiBaseUrl}/user/me`, {
       method: 'GET',
       headers: { Authorization: `Bearer ${result.accessToken}` },
       cache: 'no-store',

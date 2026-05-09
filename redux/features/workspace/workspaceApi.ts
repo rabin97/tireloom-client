@@ -6,6 +6,7 @@ import type {
   CampaignPerformanceResponse,
   Envelope,
 } from "./workspaceTypes";
+import type { AgencyBrandOnboardingInput } from "@/features/workspace/agency-brand-store";
 
 /** Auto-refresh interval for the workspace overview (5 minutes in ms). */
 const OVERVIEW_POLL_INTERVAL = 5 * 60 * 1000;
@@ -17,10 +18,42 @@ function unwrap<T>(res: Envelope<T> | T): T {
   return res as T;
 }
 
+function parseBudget(value?: string) {
+  if (!value?.trim()) return undefined;
+  const numeric = Number(value.replace(/[^0-9.]/g, ""));
+  return Number.isFinite(numeric) ? numeric : undefined;
+}
+
+export type AgencyBrandRelationRecord = {
+  id: string;
+  agencyProfileId: string;
+  brandProfileId: string;
+  contractUrl?: string | null;
+  startDate?: string | null;
+  endDate?: string | null;
+  isActive: boolean;
+  retainerFee?: number | null;
+  commissionPct?: number | null;
+  createdAt: string;
+  updatedAt: string;
+  brandProfile: {
+    id: string;
+    companyName: string;
+    logoUrl?: string | null;
+    industry: string[];
+    country?: string | null;
+  };
+};
+
 export const WorkspaceApi = createApi({
   reducerPath: "workspaceApi",
   baseQuery: baseQueryWithReauth,
-  tagTypes: ["WorkspaceOverview", "WorkspaceActivity", "CampaignPerformance"],
+  tagTypes: [
+    "WorkspaceOverview",
+    "WorkspaceActivity",
+    "CampaignPerformance",
+    "AgencyBrands",
+  ],
   endpoints: (builder) => ({
     /**
      * Aggregated workspace overview — campaign stats, application totals,
@@ -73,6 +106,30 @@ export const WorkspaceApi = createApi({
       ],
       keepUnusedDataFor: OVERVIEW_POLL_INTERVAL / 1000,
     }),
+
+    onboardAgencyBrand: builder.mutation<
+      AgencyBrandRelationRecord,
+      AgencyBrandOnboardingInput
+    >({
+      query: (payload) => ({
+        url: "/agency/me/brands",
+        method: "POST",
+        body: {
+          companyName: payload.companyName,
+          websiteUrl: payload.websiteUrl || undefined,
+          industry: payload.industry,
+          country: payload.country || undefined,
+          operatingIn: payload.operatingIn,
+          targetNiches: payload.targetNiches,
+          preferredPlatforms: payload.preferredPlatforms,
+          avgCampaignBudget: parseBudget(payload.avgCampaignBudget),
+        },
+      }),
+      transformResponse: (
+        res: Envelope<AgencyBrandRelationRecord> | AgencyBrandRelationRecord,
+      ) => unwrap(res),
+      invalidatesTags: ["AgencyBrands"],
+    }),
   }),
 });
 
@@ -80,6 +137,7 @@ export const {
   useGetWorkspaceOverviewQuery,
   useGetWorkspaceActivityQuery,
   useGetCampaignPerformanceQuery,
+  useOnboardAgencyBrandMutation,
 } = WorkspaceApi;
 
 export { OVERVIEW_POLL_INTERVAL };

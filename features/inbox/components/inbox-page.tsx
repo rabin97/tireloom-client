@@ -25,11 +25,10 @@ import {
   type ReactNode,
 } from "react";
 import { useRouter } from "next/navigation";
-import type { Socket } from "socket.io-client";
 
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
-import type { AuthSession, AuthUser } from "@/features/auth/types";
+import type { AuthUser } from "@/features/auth/types";
 import {
   archiveConversation,
   getMessages,
@@ -43,16 +42,6 @@ import {
   type MessageType,
   type OfferStatus,
 } from "@/features/inbox/api";
-import {
-  disconnectInboxSocket,
-  emitMarkRead,
-  emitTypingStop,
-  getInboxSocket,
-  joinConversation,
-  leaveConversation,
-  onNewMessage,
-  onOfferCardUpdate,
-} from "@/features/inbox/ws";
 import {
   formatConversationTime,
   formatMessageTime,
@@ -237,8 +226,9 @@ function useCountdown(iso: string | null | undefined) {
   const [label, setLabel] = useState<string | null>(() => (iso ? getCountdownLabel(iso) : null));
   useEffect(() => {
     if (!iso) return;
+    const targetIso = iso;
     function update() {
-      setLabel(getCountdownLabel(iso));
+      setLabel(getCountdownLabel(targetIso));
     }
     update();
     const id = setInterval(update, 60_000);
@@ -488,7 +478,6 @@ const MessageBubble = memo(function MessageBubble({
   onCounter,
   onDeliver,
   onViewFullOffer,
-  token,
 }: {
   message: InboxMessage;
   isLatestOfferCard: boolean;
@@ -498,7 +487,6 @@ const MessageBubble = memo(function MessageBubble({
   onCounter: (offerId: string, offer: ApiOfferSnapshot) => void;
   onDeliver: (offerId: string) => void;
   onViewFullOffer: (offerId: string) => void;
-  token: string;
 }) {
   const mine = message.sender === "ME";
 
@@ -519,7 +507,6 @@ const MessageBubble = memo(function MessageBubble({
           onCounter={onCounter}
           onDeliver={onDeliver}
           onViewFullOffer={onViewFullOffer}
-          token={token}
         />
         <span className="mt-1 text-[0.68rem] text-slate-400 dark:text-slate-500">
           {formatMessageTime(message.sentAt)}
@@ -776,7 +763,6 @@ function ChatWindow({
   onCounter,
   onDeliver,
   onViewFullOffer,
-  token,
 }: {
   conversation: InboxConversation | null;
   draft: string;
@@ -792,7 +778,6 @@ function ChatWindow({
   onCounter: (offerId: string, offer: ApiOfferSnapshot) => void;
   onDeliver: (offerId: string) => void;
   onViewFullOffer: (offerId: string) => void;
-  token: string;
 }) {
   const messagesRef = useRef<HTMLDivElement | null>(null);
   const wasNearBottomRef = useRef(true);
@@ -953,7 +938,6 @@ function ChatWindow({
                   onCounter={onCounter}
                   onDeliver={onDeliver}
                   onViewFullOffer={onViewFullOffer}
-                  token={token}
                 />
               ))
             )
@@ -981,12 +965,10 @@ function ChatWindow({
 
 function InboxLayout({
   user,
-  session,
   initialRecipientHandle,
   initialRecipientId,
 }: {
   user: InboxViewer;
-  session: AuthSession;
   initialRecipientHandle?: string;
   initialRecipientId?: string;
 }) {
@@ -1067,51 +1049,6 @@ function InboxLayout({
     dispatch({ type: "select", conversationId: filtered[0].id });
   }, [filtered, store.activeConversationId]);
 
-  // WebSocket setup
-  const socketRef = useRef<Socket | null>(null);
-  const storeRef = useRef(store);
-  useEffect(() => { storeRef.current = store; });
-
-  useEffect(() => {
-    const s = getInboxSocket(session.accessToken);
-    socketRef.current = s;
-
-    const handleConnectError = (error: Error) => {
-      console.error("[inbox] socket connect error:", error.message);
-    };
-    s.on("connect_error", handleConnectError);
-
-    const cleanupMsg = onNewMessage(s, async ({ conversationId, message }) => {
-      if (message.senderId === user.id) return;
-      const known = storeRef.current.conversations.find((c) => c.id === conversationId);
-      if (!known) { void refetchConversations(); return; }
-      dispatch({
-        type: "receive",
-        conversationId,
-        message: mapApiMessage(message, user.id),
-      });
-    });
-
-    const cleanupOffer = onOfferCardUpdate(s, ({ offerId, status, deliveryDeadline }) => {
-      dispatch({
-        type: "update_offer",
-        offerId,
-        patch: {
-          status: status as OfferStatus,
-          ...(deliveryDeadline ? { deliveryDeadline } : {}),
-        },
-      });
-    });
-
-    return () => {
-      cleanupMsg();
-      cleanupOffer();
-      s.off("connect_error", handleConnectError);
-      if (socketRef.current === s) socketRef.current = null;
-      disconnectInboxSocket();
-    };
-  }, [refetchConversations, user.id, session.accessToken]);
-
   // Load messages when active conversation changes
   const prevConvIdRef = useRef<string | null>(null);
 
@@ -1122,39 +1059,20 @@ function InboxLayout({
     const conv = store.conversations.find((c) => c.id === id);
     if (!conv) return;
 
-    const s = socketRef.current;
     const needsLoad = !conv.messagesLoaded;
 
     async function loadAndMarkRead() {
       if (needsLoad) {
-        const msgs = await getMessages(session.accessToken, id);
+        const msgs = await getMessages(id);
         const mapped: InboxMessage[] = msgs.reverse().map((m) => mapApiMessage(m, user.id));
         dispatch({ type: "set_messages", conversationId: id, messages: mapped });
       }
       dispatch({ type: "select", conversationId: id });
-      if (s) {
-        if (needsLoad) await joinConversation(s, id);
-        try { await emitMarkRead(s, id); return; } catch {}
-      }
-      await markReadHttp(session.accessToken, id);
+      await markReadHttp(id);
     }
 
     void loadAndMarkRead();
-  }, [store.activeConversationId, store.conversations, session.accessToken, user.id]);
-
-  // Leave previous conversation room on switch
-  const prevSocketConvRef = useRef<string | null>(null);
-
-  useEffect(() => {
-    const id = store.activeConversationId;
-    const s = socketRef.current;
-    if (!s) { prevSocketConvRef.current = id; return; }
-    if (prevSocketConvRef.current && prevSocketConvRef.current !== id) {
-      leaveConversation(s, prevSocketConvRef.current);
-      emitTypingStop(s, prevSocketConvRef.current);
-    }
-    prevSocketConvRef.current = id;
-  }, [store.activeConversationId]);
+  }, [store.activeConversationId, store.conversations, user.id]);
 
   // Conversation actions
   const initialRecipientOpenedRef = useRef<string | null>(null);
@@ -1231,7 +1149,7 @@ function InboxLayout({
     });
     setDraft("");
     try {
-      await sendMessageHttp(session.accessToken, activeConversation.id, body);
+      await sendMessageHttp(activeConversation.id, body);
     } catch (err) {
       console.error("[inbox] send failed:", err);
       dispatch({ type: "remove_message", conversationId: activeConversation.id, messageId: localId });
@@ -1244,7 +1162,7 @@ function InboxLayout({
     const next = !activeConversation.isArchived;
     dispatch({ type: "set_archived", conversationId: activeConversation.id, archived: next });
     try {
-      await archiveConversation(session.accessToken, activeConversation.id, next);
+      await archiveConversation(activeConversation.id, next);
     } catch {
       dispatch({ type: "set_archived", conversationId: activeConversation.id, archived: !next });
     }
@@ -1255,7 +1173,7 @@ function InboxLayout({
     const next = !activeConversation.isMuted;
     dispatch({ type: "set_muted", conversationId: activeConversation.id, muted: next });
     try {
-      await muteConversation(session.accessToken, activeConversation.id, next);
+      await muteConversation(activeConversation.id, next);
     } catch {
       dispatch({ type: "set_muted", conversationId: activeConversation.id, muted: !next });
     }
@@ -1442,7 +1360,6 @@ function InboxLayout({
                   onCounter={handleCounter}
                   onDeliver={handleDeliver}
                   onViewFullOffer={handleViewFullOffer}
-                  token={session.accessToken}
                 />
               </div>
             </div>
@@ -1454,8 +1371,6 @@ function InboxLayout({
       <CreateOfferModal
         open={offerModalOpen}
         mode={offerModalMode}
-        currentUserId={user.id}
-        token={session.accessToken}
         onClose={() => setOfferModalOpen(false)}
         onSuccess={handleOfferModalSuccess}
       />
@@ -1463,7 +1378,6 @@ function InboxLayout({
       <DeliverNowModal
         open={deliverModalOpen}
         offerId={deliverModalOfferId}
-        token={session.accessToken}
         onClose={() => setDeliverModalOpen(false)}
         onSuccess={handleDeliverSuccess}
       />
@@ -1474,18 +1388,17 @@ function InboxLayout({
 // ── InboxPage (root) ───────────────────────────────────────────────
 
 export function InboxPage({
-  session,
+  user,
   initialRecipientHandle,
   initialRecipientId,
 }: {
-  session: AuthSession;
+  user: InboxViewer;
   initialRecipientHandle?: string;
   initialRecipientId?: string;
 }) {
   return (
     <InboxLayout
-      user={session.user}
-      session={session}
+      user={user}
       initialRecipientHandle={initialRecipientHandle}
       initialRecipientId={initialRecipientId}
     />

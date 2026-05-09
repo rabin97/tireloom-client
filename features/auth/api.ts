@@ -18,6 +18,19 @@ type RequestOptions = RequestInit & {
   unwrapEnvelope?: boolean;
 };
 
+function getApiBaseUrl() {
+  if (typeof window !== "undefined") {
+    return API_BASE_URL;
+  }
+
+  const upstream =
+    process.env.NODE_ENV === "production"
+      ? process.env.API_URL
+      : process.env.DEV_API_URL || process.env.API_URL;
+
+  return upstream ? `${upstream}/api/v1` : API_BASE_URL;
+}
+
 export class ApiError extends Error {
   statusCode: number;
   fieldErrors?: Record<string, string>;
@@ -36,12 +49,14 @@ async function request<T>(path: string, options: RequestOptions = {}) {
   let response: Response;
 
   try {
-    response = await fetch(`${API_BASE_URL}${path}`, {
+    response = await fetch(`${getApiBaseUrl()}${path}`, {
       ...rest,
       cache: "no-store",
       headers: {
         "Content-Type": "application/json",
-        ...(token ? { Authorization: `Bearer ${token}` } : {}),
+        ...(token && typeof window === "undefined"
+          ? { Authorization: `Bearer ${token}` }
+          : {}),
         ...headers,
       },
     });

@@ -19,15 +19,13 @@ import {
   SIGNUP_DISABLED_ROLE_MESSAGE,
   isSignupRoleAllowed,
 } from "@/features/auth/constants";
+import { serverSignIn } from "@/features/auth/actions";
 import {
   type RegisterFormValues,
   registerSchema,
 } from "@/features/auth/schemas";
 import { getOnboardingHref } from "@/features/auth/utils";
-import { CreateSession } from "@/lib/session";
-import { useRegisterMutation, useSignInMutation } from "@/redux/features/auth/authApi";
-import { setTokens } from "@/redux/features/auth/authSlice";
-import { useAppDispatch } from "@/redux/hooks";
+import { useRegisterMutation } from "@/redux/features/auth/authApi";
 
 const registerRoleCopy: Record<
   RegisterFormValues["role"],
@@ -48,11 +46,9 @@ const registerRoleCopy: Record<
 
 export function RegisterForm() {
   const router = useRouter();
-  const dispatch = useAppDispatch();
   const [submissionError, setSubmissionError] = useState<string | null>(null);
 
   const [register] = useRegisterMutation();
-  const [signIn] = useSignInMutation();
 
   const form = useForm<RegisterFormValues>({
     resolver: zodResolver(registerSchema as never),
@@ -133,23 +129,13 @@ export function RegisterForm() {
     }
 
     try {
-      const session = await signIn({
-        email: values.email,
-        password: values.password,
-      }).unwrap();
-
-      dispatch(setTokens({ accessToken: session.accessToken, refreshToken: session.refreshToken }));
-
-      await CreateSession({
-        user: session.user,
-        accessToken: session.accessToken,
-        refreshToken: session.refreshToken,
-        onboardingCompleted: false,
-      });
-
-      startTransition(() => {
-        router.push(getOnboardingHref(values.role));
-      });
+      await serverSignIn(
+        {
+          email: values.email,
+          password: values.password,
+        },
+        getOnboardingHref(values.role),
+      );
     } catch (error) {
       if (error instanceof Error) {
         setSubmissionError(error.message);

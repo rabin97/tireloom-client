@@ -23,13 +23,25 @@ type ServerSignInResult =
 // e.g. /discover ✅  //evil.com ❌  https://evil.com ❌  ../secret ❌
 // ---------------------------------------------------------------------------
 function isSafeRedirect(value: string | undefined | null): value is string {
-  return (
-    typeof value === "string" &&
-    value.startsWith("/") &&
-    !value.startsWith("//") &&
-    !value.includes("..") &&
-    value.length < 256
-  );
+  if (
+    typeof value !== "string" ||
+    !value.startsWith("/") ||
+    value.startsWith("//") ||
+    value.length >= 256 ||
+    /[\u0000-\u001f\u007f\\]/.test(value)
+  ) {
+    return false;
+  }
+
+  try {
+    const decoded = decodeURIComponent(value);
+    if (decoded.includes("\\") || decoded.includes("..")) return false;
+
+    const url = new URL(value, "https://tierloom.com");
+    return url.origin === "https://tierloom.com" && url.pathname.startsWith("/");
+  } catch {
+    return false;
+  }
 }
 
 // ---------------------------------------------------------------------------
@@ -63,8 +75,6 @@ export async function serverSignIn(
     }
 
     const { user, accessToken, refreshToken } = result;
-    console.log("🚀 ~ serverSignIn ~ user:", user)
-
     await CreateSession({
       user,
       accessToken,
