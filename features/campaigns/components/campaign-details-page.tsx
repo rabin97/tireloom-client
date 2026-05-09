@@ -221,7 +221,13 @@ function DetailCard({
   );
 }
 
-export function CampaignDetailsPage({ campaignId }: { campaignId: string }) {
+export function CampaignDetailsPage({
+  campaignId,
+  canSendInterest = true,
+}: {
+  campaignId: string;
+  canSendInterest?: boolean;
+}) {
   const [interestError, setInterestError] = useState<string | null>(null);
   const [applyToCampaign, { isLoading: isSendingInterest }] =
     useApplyToCampaignMutation();
@@ -603,15 +609,21 @@ export function CampaignDetailsPage({ campaignId }: { campaignId: string }) {
             <div className="space-y-4 rounded-[1.4rem] border border-slate-200/70 bg-white/84 p-4 shadow-[0_18px_52px_rgba(2,6,23,0.1)] backdrop-blur-2xl dark:border-white/10 dark:bg-white/[0.05]">
               <div className="space-y-1.5">
                 <p className="text-[0.68rem] font-semibold uppercase tracking-[0.2em] text-cyan-700/80 dark:text-cyan-100/80">
-                  Creator action
+                  {canSendInterest ? "Creator action" : "Campaign preview"}
                 </p>
                 <h2 className="font-heading text-2xl font-semibold tracking-[-0.035em] text-slate-950 dark:text-white">
-                  {hasSentInterest ? "Interest already sent" : "Ready to pitch?"}
+                  {canSendInterest
+                    ? hasSentInterest
+                      ? "Interest already sent"
+                      : "Ready to pitch?"
+                    : "View-only campaign brief"}
                 </h2>
                 <p className="text-sm leading-6 text-slate-600 dark:text-slate-300">
-                  {hasSentInterest
-                    ? "You have already sent interest for this campaign, so this action is locked."
-                    : "Send interest if the budget, deadline, and format fit your audience."}
+                  {canSendInterest
+                    ? hasSentInterest
+                      ? "You have already sent interest for this campaign, so this action is locked."
+                      : "Send interest if the budget, deadline, and format fit your audience."
+                    : "This campaign is open to view from the brand profile. Creator accounts can send interest from this page."}
                 </p>
               </div>
 
@@ -678,30 +690,32 @@ export function CampaignDetailsPage({ campaignId }: { campaignId: string }) {
               </div>
 
               <div className="flex flex-col gap-2">
-                <Button
-                  className={cn(
-                    "h-10 rounded-full font-semibold shadow-sm hover:opacity-95",
-                    hasSentInterest
-                      ? "bg-emerald-100 text-emerald-700 dark:bg-emerald-400/18 dark:text-emerald-100"
-                      : "bg-slate-950 text-white hover:bg-slate-800 dark:bg-white dark:text-slate-950 dark:hover:bg-slate-100",
-                  )}
-                  onClick={() => void handleSendInterest()}
-                  disabled={hasSentInterest || isSendingInterest}
-                >
-                  {hasSentInterest ? (
-                    <>
-                      <CheckCircle2 className="size-4" />
-                      Interest sent
-                    </>
-                  ) : isSendingInterest ? (
-                    "Sending interest..."
-                  ) : (
-                    <>
-                      Send interest
-                      <ArrowRight className="size-4" />
-                    </>
-                  )}
-                </Button>
+                {canSendInterest ? (
+                  <Button
+                    className={cn(
+                      "h-10 rounded-full font-semibold shadow-sm hover:opacity-95",
+                      hasSentInterest
+                        ? "bg-emerald-100 text-emerald-700 dark:bg-emerald-400/18 dark:text-emerald-100"
+                        : "bg-slate-950 text-white hover:bg-slate-800 dark:bg-white dark:text-slate-950 dark:hover:bg-slate-100",
+                    )}
+                    onClick={() => void handleSendInterest()}
+                    disabled={hasSentInterest || isSendingInterest}
+                  >
+                    {hasSentInterest ? (
+                      <>
+                        <CheckCircle2 className="size-4" />
+                        Interest sent
+                      </>
+                    ) : isSendingInterest ? (
+                      "Sending interest..."
+                    ) : (
+                      <>
+                        Send interest
+                        <ArrowRight className="size-4" />
+                      </>
+                    )}
+                  </Button>
+                ) : null}
 
                 {interestError ? (
                   <p className="rounded-xl border border-rose-200/70 bg-rose-50 px-3 py-2 text-xs leading-5 text-rose-700 dark:border-rose-300/16 dark:bg-rose-400/10 dark:text-rose-100">

@@ -93,11 +93,11 @@ export default async function ProfileNewUsernameRoute({
     }
   }
 
-  if (viewOnly && viewedProfile?.profileType !== "CREATOR") {
+  if (viewOnly && viewedProfile?.profileType === "AGENCY") {
     return (
       <ProfileStatePage
         title="This profile is not available here yet."
-        description="This page currently supports public creator profiles."
+        description="This page currently supports public creator and brand profiles."
       />
     );
   }

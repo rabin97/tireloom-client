@@ -14,6 +14,8 @@ import type {
 type Envelope<T> = { data?: T; success?: boolean; message?: string };
 
 export type CampaignApplicationState =
+  | "ALL"
+  | "AVAILABLE"
   | "FOR_YOU"
   | "OPEN_CALL"
   | "PREMIUM_TARGETED"

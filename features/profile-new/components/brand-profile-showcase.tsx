@@ -3,6 +3,7 @@
 /* eslint-disable @next/next/no-img-element */
 
 import {
+  ArrowRight,
   BadgeCheck,
   BriefcaseBusiness,
   CalendarDays,
@@ -21,6 +22,8 @@ import {
   Target,
   Users,
 } from "lucide-react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
 import { toast } from "sonner";
 
@@ -42,6 +45,9 @@ import {
   type ComposerUpload,
   type DiscoverViewer,
 } from "@/features/discover/components/discover-page";
+import { fromCampaignRecordToCreatorCampaign } from "@/features/campaigns/campaign-api-mappers";
+import { CampaignSummaryCard } from "@/features/campaigns/components/campaign-summary-card";
+import type { CreatorCampaign } from "@/features/campaigns/data";
 import { cn } from "@/lib/utils";
 import { useGetCurrentUserQuery } from "@/redux/features/auth/authApi";
 import {
@@ -62,6 +68,7 @@ import {
   useListFollowersQuery,
   useUnfollowUserMutation,
 } from "@/redux/features/social/socialApi";
+import { useSearchCampaignsQuery } from "@/redux/features/campaigns/campaignApi";
 import {
   AboutEditModal,
   EditTrigger,
@@ -86,6 +93,20 @@ function normalizeHandle(value: string | null | undefined) {
 
 function getBrandCampaigns(profile: BrandProfileFull | undefined) {
   return profile?.campaignShowcase ?? profile?.campaignShowcases ?? [];
+}
+
+function normalizeComparableBrandName(value: string | null | undefined) {
+  return value?.trim().replace(/\s+/g, " ").toLowerCase() ?? "";
+}
+
+function isCampaignForBrand(campaign: { brandProfileId?: string; brandProfile?: { id?: string; companyName?: string } }, profile: BrandProfileFull) {
+  if (campaign.brandProfileId && campaign.brandProfileId === profile.id) return true;
+  if (campaign.brandProfile?.id && campaign.brandProfile.id === profile.id) return true;
+
+  return (
+    normalizeComparableBrandName(campaign.brandProfile?.companyName) ===
+    normalizeComparableBrandName(profile.companyName)
+  );
 }
 
 function PillList({ items, tone = "slate" }: { items: string[]; tone?: "slate" | "emerald" | "amber" | "cyan" }) {
@@ -887,11 +908,71 @@ function FollowersContent({ userId }: { userId?: string }) {
   );
 }
 
+function BrandProfileCampaignCard({ card }: { card: CreatorCampaign }) {
+  const router = useRouter();
+  const href = `/campaigns/campaign-details/${card.id}`;
+
+  function openCampaign() {
+    router.push(href);
+  }
+
+  return (
+    <div
+      role="link"
+      tabIndex={0}
+      className="cursor-pointer"
+      onClick={openCampaign}
+      onKeyDown={(event) => {
+        if (event.key === "Enter" || event.key === " ") {
+          event.preventDefault();
+          openCampaign();
+        }
+      }}
+    >
+      <CampaignSummaryCard
+        card={card}
+        primaryAction={
+          <Button
+            asChild
+            size="sm"
+            className="h-8 rounded-full bg-slate-950 px-3 text-xs font-semibold text-white shadow-sm hover:bg-slate-800 dark:bg-white dark:text-slate-950 dark:hover:bg-slate-100"
+          >
+            <Link href={href} onClick={(event) => event.stopPropagation()}>
+              View details
+              <ArrowRight className="size-4" />
+            </Link>
+          </Button>
+        }
+      />
+    </div>
+  );
+}
+
 function CampaignsContent({ apiProfile }: { apiProfile: BrandProfileFull }) {
   const [query, setQuery] = useState("");
-  const campaigns = getBrandCampaigns(apiProfile);
+  const {
+    data: campaignResult,
+    isLoading: isCampaignsLoading,
+    isError: isCampaignsError,
+    refetch: refetchCampaigns,
+  } = useSearchCampaignsQuery(
+    { page: 1, limit: 48, status: "OPEN", applicationState: "ALL" },
+    { refetchOnMountOrArgChange: true },
+  );
+  const campaigns = (campaignResult?.data ?? [])
+    .filter((campaign) => campaign.status === "OPEN" && isCampaignForBrand(campaign, apiProfile))
+    .map(fromCampaignRecordToCreatorCampaign);
   const filtered = campaigns.filter((campaign) =>
-    [campaign.title, campaign.year, campaign.outcome, campaign.body, ...campaign.chips]
+    [
+      campaign.brand,
+      campaign.campaignName,
+      campaign.campaignNote,
+      campaign.campaignType,
+      campaign.visibility,
+      campaign.niche,
+      campaign.influencerLocation,
+      campaign.campaignBudget,
+    ]
       .join(" ")
       .toLowerCase()
       .includes(query.toLowerCase()),
@@ -902,7 +983,7 @@ function CampaignsContent({ apiProfile }: { apiProfile: BrandProfileFull }) {
       <div className="mb-8 flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
         <div>
           <h2 className="text-2xl font-semibold tracking-tight text-slate-950">Campaigns</h2>
-          <p className="mt-1 text-sm text-slate-500">Active, draft, and recent briefs creators can evaluate.</p>
+          <p className="mt-1 text-sm text-slate-500">Open campaign briefs creators can evaluate.</p>
         </div>
         <div className="relative w-full sm:w-72">
           <Search className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-slate-400" />
@@ -915,37 +996,47 @@ function CampaignsContent({ apiProfile }: { apiProfile: BrandProfileFull }) {
         </div>
       </div>
 
-      {filtered.length ? (
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
-          {filtered.map((campaign) => (
-            <Card key={campaign.id} className="rounded-lg border-slate-200 bg-white py-0 shadow-sm">
-              <CardContent className="flex h-full flex-col gap-4 p-5">
-                <div className="flex items-start justify-between gap-3">
-                  <div className="min-w-0">
-                    <p className="text-xs font-semibold uppercase tracking-[0.14em] text-slate-500">
-                      {campaign.year}
-                    </p>
-                    <h3 className="mt-2 line-clamp-2 text-base font-semibold text-slate-950">
-                      {campaign.title}
-                    </h3>
-                  </div>
-                  <BriefcaseBusiness className="mt-1 size-4 shrink-0 text-slate-400" />
-                </div>
-                <p className="line-clamp-4 text-sm leading-6 text-slate-600">{campaign.body}</p>
-                <div className="mt-auto">
-                  <PillList items={campaign.chips} />
+      {isCampaignsLoading && !campaigns.length ? (
+        <div className="space-y-3">
+          {Array.from({ length: 3 }).map((_, index) => (
+            <Card key={index} className="rounded-[1.1rem] border-slate-200 bg-white py-0 shadow-sm">
+              <CardContent className="space-y-4 p-5">
+                <div className="h-3 w-20 animate-pulse rounded bg-slate-100" />
+                <div className="h-5 w-3/4 animate-pulse rounded bg-slate-100" />
+                <div className="space-y-2">
+                  <div className="h-3 w-full animate-pulse rounded bg-slate-100" />
+                  <div className="h-3 w-5/6 animate-pulse rounded bg-slate-100" />
                 </div>
               </CardContent>
             </Card>
+          ))}
+        </div>
+      ) : isCampaignsError ? (
+        <Card className="rounded-lg border-slate-200 bg-white py-0 shadow-sm">
+          <CardContent className="flex flex-col items-center justify-center gap-3 p-10 text-center">
+            <BriefcaseBusiness className="size-8 text-slate-300" />
+            <p className="text-base font-semibold text-slate-950">Campaigns unavailable</p>
+            <p className="max-w-md text-sm text-slate-500">
+              We could not load open campaigns right now.
+            </p>
+            <Button variant="outline" onClick={() => void refetchCampaigns()}>
+              Try again
+            </Button>
+          </CardContent>
+        </Card>
+      ) : filtered.length ? (
+        <div className="space-y-3 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          {filtered.map((campaign) => (
+            <BrandProfileCampaignCard key={campaign.id} card={campaign} />
           ))}
         </div>
       ) : (
         <Card className="rounded-lg border-slate-200 bg-white py-0 shadow-sm">
           <CardContent className="flex flex-col items-center justify-center gap-2 p-10 text-center">
             <BriefcaseBusiness className="size-8 text-slate-300" />
-            <p className="text-base font-semibold text-slate-950">No campaigns published yet</p>
+            <p className="text-base font-semibold text-slate-950">No open campaigns yet</p>
             <p className="max-w-md text-sm text-slate-500">
-              Campaign showcases from this brand profile will appear here.
+              Open campaigns from this brand profile will appear here.
             </p>
           </CardContent>
         </Card>

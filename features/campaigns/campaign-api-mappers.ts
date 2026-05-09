@@ -168,15 +168,19 @@ function formatBudget(
 
 function formatApplicationWindow(applicationDeadline?: string | null): string {
   if (!applicationDeadline) return "No deadline set";
-  return `Closes in ${daysUntil(applicationDeadline)}`;
+  const diff = Math.ceil(
+    (new Date(applicationDeadline).getTime() - Date.now()) / (1000 * 60 * 60 * 24),
+  );
+  if (diff <= 0) return "Application closed";
+  return `Closes in ${diff} day${diff === 1 ? "" : "s"}`;
 }
 
 function daysUntil(isoDate: string): string {
   const diff = Math.ceil(
     (new Date(isoDate).getTime() - Date.now()) / (1000 * 60 * 60 * 24),
   );
-  const days = Math.max(1, diff);
-  return `${days} day${days === 1 ? "" : "s"}`;
+  if (diff <= 0) return "Expired";
+  return `${diff} day${diff === 1 ? "" : "s"}`;
 }
 
 function pickTone(seed: string): CampaignTone {
