@@ -38,10 +38,33 @@ export const publicBaseQuery = fetchBaseQuery({
 });
 
 // ---------------------------------------------------------------------------
-// Authenticated query with automatic token refresh
+// Authenticated query with automatic token refresh.
+// The Next.js proxy (/api/v1/[...path]) already attempts one token refresh
+// server-side before returning a response. If the proxy still returns 401,
+// the session is unrecoverable — clear the cookie and redirect to login once.
 // ---------------------------------------------------------------------------
+let _loggingOut = false;
+
+async function logoutAndRedirect() {
+  if (_loggingOut) return;
+  _loggingOut = true;
+  try {
+    await fetch("/api/logout", { method: "POST" });
+  } finally {
+    window.location.href = "/login";
+  }
+}
+
 export const baseQueryWithReauth: BaseQueryFn<
   string | FetchArgs,
   unknown,
   FetchBaseQueryError
-> = async (args, api, extraOptions) => baseApiQuery(args, api, extraOptions);
+> = async (args, api, extraOptions) => {
+  const result = await baseApiQuery(args, api, extraOptions);
+
+  if (result.error?.status === 401 && typeof window !== "undefined") {
+    logoutAndRedirect();
+  }
+
+  return result;
+};

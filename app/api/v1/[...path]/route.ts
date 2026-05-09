@@ -1,8 +1,9 @@
 import { NextRequest, NextResponse } from "next/server";
 
-import type { AuthUser } from "@/features/auth/types";
+import type { AuthUser, CurrentUser } from "@/features/auth/types";
 import { hasCompletedOnboarding } from "@/features/auth/utils";
 import { CreateSession, GetSession } from "@/lib/session";
+import type { SessionPayload } from "@/lib/session-verify";
 
 const HOP_BY_HOP_HEADERS = new Set([
   "connection",
@@ -27,6 +28,8 @@ type RefreshResponse = {
   user?: AuthUser;
 };
 
+const refreshPromises = new Map<string, Promise<RefreshResponse | null>>();
+
 function getApiBaseUrl() {
   return process.env.NODE_ENV === "production"
     ? process.env.API_URL
@@ -43,6 +46,18 @@ function unwrapRefreshResponse(payload: unknown): RefreshResponse | null {
   }
 
   return record as RefreshResponse;
+}
+
+function unwrapCurrentUser(payload: unknown): CurrentUser | null {
+  if (!payload || typeof payload !== "object") return null;
+  const record = payload as Record<string, unknown>;
+  const data = record.data;
+
+  if (data && typeof data === "object") {
+    return data as CurrentUser;
+  }
+
+  return record as CurrentUser;
 }
 
 function buildUpstreamUrl(pathSegments: string[] | undefined, request: NextRequest) {
@@ -78,8 +93,9 @@ function buildRequestHeaders(request: NextRequest, accessToken?: string) {
   return headers;
 }
 
-async function refreshSession() {
-  const session = await GetSession();
+async function fetchRefreshedSession(
+  session: SessionPayload,
+): Promise<RefreshResponse | null> {
   if (!session?.refreshToken) return null;
 
   const apiBaseUrl = getApiBaseUrl();
@@ -97,6 +113,43 @@ async function refreshSession() {
   const refreshed = unwrapRefreshResponse(
     await refreshResponse.json().catch(() => null),
   );
+
+  if (!refreshed?.accessToken || !refreshed.refreshToken) {
+    return null;
+  }
+
+  if (refreshed.user) {
+    return refreshed;
+  }
+
+  const meResponse = await fetch(`${apiBaseUrl}/api/v1/user/me`, {
+    method: "GET",
+    headers: { Authorization: `Bearer ${refreshed.accessToken}` },
+    cache: "no-store",
+  });
+
+  if (!meResponse.ok) return null;
+
+  const user = unwrapCurrentUser(await meResponse.json().catch(() => null));
+  if (!user) return null;
+
+  return { ...refreshed, user };
+}
+
+async function refreshSession(session: SessionPayload) {
+  if (!session.refreshToken) return null;
+
+  const refreshToken = session.refreshToken;
+  let refreshPromise = refreshPromises.get(refreshToken);
+
+  if (!refreshPromise) {
+    refreshPromise = fetchRefreshedSession(session).finally(() => {
+      refreshPromises.delete(refreshToken);
+    });
+    refreshPromises.set(refreshToken, refreshPromise);
+  }
+
+  const refreshed = await refreshPromise;
 
   if (!refreshed?.accessToken || !refreshed.refreshToken || !refreshed.user) {
     return null;
@@ -140,7 +193,7 @@ async function proxyRequest(request: NextRequest, context: RouteContext) {
   });
 
   if (response.status === 401 && session?.refreshToken) {
-    const refreshed = await refreshSession();
+    const refreshed = await refreshSession(session);
     if (refreshed?.accessToken) {
       response = await fetch(upstreamUrl, {
         method: request.method,

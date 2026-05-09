@@ -94,7 +94,19 @@ export async function GetSession(): Promise<SessionPayload | null> {
   redirect('/login');
 }
 
+let _activeRefreshPromise: Promise<SessionPayload | null> | null = null;
+
 async function tryRefreshSession(): Promise<SessionPayload | null> {
+  if (_activeRefreshPromise) return _activeRefreshPromise;
+
+  _activeRefreshPromise = _doRefreshSession().finally(() => {
+    _activeRefreshPromise = null;
+  });
+
+  return _activeRefreshPromise;
+}
+
+async function _doRefreshSession(): Promise<SessionPayload | null> {
   const sessionCookie = (await cookies()).get('session')?.value;
   if (!sessionCookie) return null;
 
