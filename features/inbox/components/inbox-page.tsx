@@ -2,6 +2,8 @@
 
 import {
   Archive,
+  Check,
+  CheckCheck,
   ChevronLeft,
   Clock,
   FileText,
@@ -53,6 +55,10 @@ import {
   useGetInboxRecipientProfileQuery,
 } from "@/redux/features/inbox/inboxApi";
 import { cn } from "@/lib/utils";
+import {
+  getInboxSocket,
+  type InboxSocket,
+} from "@/features/inbox/ws";
 import { OfferCardMessage } from "./offer-card-message";
 import { CreateOfferModal, type CreateOfferModalMode } from "./create-offer-modal";
 import { DeliverNowModal } from "./deliver-now-modal";
@@ -108,8 +114,21 @@ type InboxAction =
   | { type: "upsert_conversation"; conversation: InboxConversation }
   | { type: "remove_message"; conversationId: string; messageId: string }
   | { type: "send"; conversationId: string; message: InboxMessage }
-  | { type: "receive"; conversationId: string; message: InboxMessage }
+  | {
+      type: "confirm_send";
+      conversationId: string;
+      localMessageId: string;
+      message: InboxMessage;
+    }
+  | {
+      type: "receive";
+      conversationId: string;
+      message: InboxMessage;
+      isConversationOpen: boolean;
+    }
   | { type: "set_messages"; conversationId: string; messages: InboxMessage[] }
+  | { type: "mark_delivered"; conversationId: string; messageId: string }
+  | { type: "mark_read_receipt"; conversationId: string }
   | { type: "set_archived"; conversationId: string; archived: boolean }
   | { type: "set_muted"; conversationId: string; muted: boolean }
   | { type: "update_offer"; offerId: string; patch: Partial<ApiOfferSnapshot> };
@@ -159,7 +178,13 @@ function mapApiMessage(msg: ApiMessage, currentUserId: string): InboxMessage {
     sender: msg.senderId === currentUserId ? "ME" : "THEM",
     body: msg.content,
     sentAt: new Date(msg.createdAt).getTime(),
-    delivery: msg.senderId === currentUserId ? (msg.isRead ? "read" : "sent") : undefined,
+    delivery: msg.senderId === currentUserId
+      ? msg.isRead
+        ? "read"
+        : msg.deliveredAt
+          ? "delivered"
+          : "sent"
+      : undefined,
     messageType: msg.messageType ?? "TEXT",
     offerId: msg.offerId ?? null,
     offerSnapshot: msg.offer ?? null,
@@ -237,6 +262,20 @@ function useCountdown(iso: string | null | undefined) {
   return iso ? label : null;
 }
 
+function useIsDesktopLayout() {
+  const [isDesktopLayout, setIsDesktopLayout] = useState(false);
+
+  useEffect(() => {
+    const media = window.matchMedia("(min-width: 1024px)");
+    const update = () => setIsDesktopLayout(media.matches);
+    update();
+    media.addEventListener("change", update);
+    return () => media.removeEventListener("change", update);
+  }, []);
+
+  return isDesktopLayout;
+}
+
 // ── Reducer ──────────────────────────────────────────────────────
 
 function inboxReducer(state: InboxStoreState, action: InboxAction): InboxStoreState {
@@ -259,9 +298,7 @@ function inboxReducer(state: InboxStoreState, action: InboxAction): InboxStoreSt
         return hasSameConversationSnapshot(previous, next) ? previous : next;
       });
       const activeStillExists = conversations.some((c) => c.id === state.activeConversationId);
-      const activeConversationId = activeStillExists
-        ? state.activeConversationId
-        : conversations[0]?.id ?? "";
+      const activeConversationId = activeStillExists ? state.activeConversationId : "";
       if (
         activeConversationId === state.activeConversationId &&
         conversations.length === state.conversations.length &&
@@ -310,6 +347,38 @@ function inboxReducer(state: InboxStoreState, action: InboxAction): InboxStoreSt
       };
     }
 
+    case "mark_read_receipt":
+      return {
+        ...state,
+        conversations: state.conversations.map((c) =>
+          c.id === action.conversationId
+            ? {
+                ...c,
+                messages: c.messages.map((m) =>
+                  m.sender === "ME" ? { ...m, delivery: "read" } : m,
+                ),
+              }
+            : c,
+        ),
+      };
+
+    case "mark_delivered":
+      return {
+        ...state,
+        conversations: state.conversations.map((c) =>
+          c.id === action.conversationId
+            ? {
+                ...c,
+                messages: c.messages.map((m) =>
+                  m.id === action.messageId && m.sender === "ME" && m.delivery !== "read"
+                    ? { ...m, delivery: "delivered" }
+                    : m,
+                ),
+              }
+            : c,
+        ),
+      };
+
     case "send":
       return {
         ...state,
@@ -325,6 +394,22 @@ function inboxReducer(state: InboxStoreState, action: InboxAction): InboxStoreSt
         }),
       };
 
+    case "confirm_send":
+      return {
+        ...state,
+        conversations: state.conversations.map((c) => {
+          if (c.id !== action.conversationId) return c;
+          return {
+            ...c,
+            lastActivityAt: action.message.sentAt,
+            preview: action.message.body,
+            messages: c.messages.map((m) =>
+              m.id === action.localMessageId ? action.message : m,
+            ),
+          };
+        }),
+      };
+
     case "receive": {
       const newCache2: Record<string, ApiOfferSnapshot> = { ...state.offerCache };
       if (action.message.offerId && action.message.offerSnapshot) {
@@ -335,14 +420,13 @@ function inboxReducer(state: InboxStoreState, action: InboxAction): InboxStoreSt
         offerCache: newCache2,
         conversations: state.conversations.map((c) => {
           if (c.id !== action.conversationId) return c;
-          const isActive = c.id === state.activeConversationId;
           const alreadyPresent = c.messages.some((m) => m.id === action.message.id);
           return {
             ...c,
             isArchived: false,
             lastActivityAt: action.message.sentAt,
             preview: action.message.body,
-            unreadCount: isActive ? 0 : c.unreadCount + 1,
+            unreadCount: action.isConversationOpen ? 0 : c.unreadCount + 1,
             messages:
               c.messagesLoaded && !alreadyPresent
                 ? [...c.messages, action.message]
@@ -469,6 +553,26 @@ function StatePage({
 
 // ── MessageBubble ─────────────────────────────────────────────────
 
+function MessageDeliveryStatus({ status }: { status: NonNullable<InboxMessage["delivery"]> }) {
+  const isSent = status === "sent";
+  const isRead = status === "read";
+  const label = isSent ? "Sent" : isRead ? "Seen" : "Delivered";
+  const Icon = isSent ? Check : CheckCheck;
+
+  return (
+    <span
+      className={cn(
+        "inline-flex items-center",
+        isRead ? "text-emerald-400 dark:text-emerald-500" : "text-current",
+      )}
+      title={label}
+      aria-label={label}
+    >
+      <Icon className="size-4" strokeWidth={2.4} />
+    </span>
+  );
+}
+
 const MessageBubble = memo(function MessageBubble({
   message,
   isLatestOfferCard,
@@ -534,7 +638,9 @@ const MessageBubble = memo(function MessageBubble({
           )}
         >
           <span>{formatMessageTime(message.sentAt)}</span>
-          {mine && message.delivery ? <span className="capitalize">{message.delivery}</span> : null}
+          {mine && message.delivery ? (
+            <MessageDeliveryStatus status={message.delivery} />
+          ) : null}
         </div>
       </div>
     </div>
@@ -692,8 +798,8 @@ function MessageInput({
     if (!el) return;
     const lineHeight = Number.parseFloat(window.getComputedStyle(el).lineHeight) || 24;
     const maxHeight = lineHeight * MESSAGE_INPUT_MAX_LINES;
-    el.style.height = "0px";
-    el.style.height = `${Math.min(el.scrollHeight, maxHeight)}px`;
+    el.style.height = "auto";
+    el.style.height = `${Math.max(lineHeight, Math.min(el.scrollHeight, maxHeight))}px`;
     el.style.overflowY = el.scrollHeight > maxHeight ? "auto" : "hidden";
   });
 
@@ -716,7 +822,7 @@ function MessageInput({
           onChange={(e) => onChange(e.target.value)}
           onKeyDown={handleKeyDown}
           placeholder={placeholder}
-          className="block max-h-[9rem] w-full resize-none bg-transparent text-sm leading-6 text-slate-950 placeholder:text-slate-400 focus:outline-none dark:text-white dark:placeholder:text-slate-500"
+          className="block min-h-6 max-h-[9rem] w-full resize-none bg-transparent text-sm leading-6 text-slate-950 placeholder:text-slate-400 focus:outline-none dark:text-white dark:placeholder:text-slate-500"
         />
         <div className="mt-2 flex items-center justify-between gap-3">
           <div className="flex items-center gap-2">
@@ -732,7 +838,7 @@ function MessageInput({
                 Create Offer
               </Button>
             )}
-            <p className="hidden text-[0.75rem] text-slate-500 dark:text-slate-400 sm:block">
+            <p className="hidden select-none text-[0.75rem] text-slate-500 dark:text-slate-400 sm:block">
               Enter to send · Shift+Enter for new line
             </p>
           </div>
@@ -757,8 +863,10 @@ function ChatWindow({
   onToggleMute,
   onToggleArchive,
   onCreateOffer,
+  canCreateOffer,
   offerCache,
   currentUserId,
+  isTyping,
   onOfferAction,
   onCounter,
   onDeliver,
@@ -772,8 +880,10 @@ function ChatWindow({
   onToggleMute: () => void;
   onToggleArchive: () => void;
   onCreateOffer: () => void;
+  canCreateOffer: boolean;
   offerCache: Record<string, ApiOfferSnapshot>;
   currentUserId: string;
+  isTyping: boolean;
   onOfferAction: (offerId: string, newStatus?: OfferStatus) => void;
   onCounter: (offerId: string, offer: ApiOfferSnapshot) => void;
   onDeliver: (offerId: string) => void;
@@ -863,10 +973,6 @@ function ChatWindow({
     );
   }
 
-  // Determine if the other participant is a creator (brand/agency can create offers to creators)
-  const canCreateOffer =
-    conversation.participantRole === "CREATOR" || conversation.participantRole === "BRAND";
-
   return (
     <section className="flex h-full min-h-[420px] min-w-0 flex-1 flex-col overflow-hidden bg-card">
       {/* Header */}
@@ -946,6 +1052,11 @@ function ChatWindow({
               Loading messages…
             </p>
           )}
+          {isTyping ? (
+            <p className="text-sm text-slate-500 dark:text-slate-400">
+              {conversation.participantName} is typing…
+            </p>
+          ) : null}
         </div>
       </div>
 
@@ -977,6 +1088,8 @@ function InboxLayout({
   const [activeFilter, setActiveFilter] = useState<InboxFilter>("ALL");
   const [draft, setDraft] = useState("");
   const [showThreadOnMobile, setShowThreadOnMobile] = useState(false);
+  const isDesktopLayout = useIsDesktopLayout();
+  const isChatPaneVisible = isDesktopLayout || showThreadOnMobile;
   const deferredQuery = useDeferredValue(query.trim());
   const requestedRecipientHandle = normalizeProfileHandle(initialRecipientHandle);
   const requestedRecipientId =
@@ -1021,6 +1134,28 @@ function InboxLayout({
     [activeFilter, deferredQuery, ordered],
   );
   const activeConversation = ordered.find((c) => c.id === store.activeConversationId) ?? null;
+  const socketRef = useRef<InboxSocket | null>(null);
+  const activeConversationIdRef = useRef(store.activeConversationId);
+  const isChatPaneVisibleRef = useRef(isChatPaneVisible);
+  const typingTimersRef = useRef(new Map<string, ReturnType<typeof setTimeout>>());
+  const typingStopTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const typingStartedRef = useRef(false);
+  const seenSocketMessageIdsRef = useRef(new Set<string>());
+  const [typingByConversation, setTypingByConversation] = useState<Record<string, boolean>>({});
+
+  useEffect(() => {
+    activeConversationIdRef.current = store.activeConversationId;
+  }, [store.activeConversationId]);
+
+  useEffect(() => {
+    isChatPaneVisibleRef.current = isChatPaneVisible;
+  }, [isChatPaneVisible]);
+
+  const reloadConversationMessages = useCallback(async (conversationId: string) => {
+    const msgs = await getMessages(conversationId);
+    const mapped: InboxMessage[] = msgs.reverse().map((m) => mapApiMessage(m, user.id));
+    dispatch({ type: "set_messages", conversationId, messages: mapped });
+  }, [user.id]);
 
   const requestedExistingConversation = requestedRecipientHandle
     ? ordered.find(
@@ -1043,36 +1178,181 @@ function InboxLayout({
   const resolvedRecipientId =
     requestedRecipientId || requestedRecipientProfile?.user.id || "";
 
-  // Auto-select first visible when filter changes
   useEffect(() => {
-    if (!filtered.length || filtered.some((c) => c.id === store.activeConversationId)) return;
-    dispatch({ type: "select", conversationId: filtered[0].id });
+    const socket = getInboxSocket();
+    const typingTimers = typingTimersRef.current;
+    socketRef.current = socket;
+
+    const markReadRealtime = (conversationId: string) => {
+      socket.emit("mark_read", { conversationId });
+    };
+
+    const handleNewMessage = (payload: { conversationId: string; message: ApiMessage }) => {
+      if (seenSocketMessageIdsRef.current.has(payload.message.id)) return;
+      seenSocketMessageIdsRef.current.add(payload.message.id);
+      // Evict oldest entries once the set grows too large
+      if (seenSocketMessageIdsRef.current.size > 500) {
+        const [first] = seenSocketMessageIdsRef.current;
+        seenSocketMessageIdsRef.current.delete(first);
+      }
+      const isConversationOpen =
+        activeConversationIdRef.current === payload.conversationId &&
+        isChatPaneVisibleRef.current;
+
+      dispatch({
+        type: "receive",
+        conversationId: payload.conversationId,
+        message: mapApiMessage(payload.message, user.id),
+        isConversationOpen,
+      });
+
+      if (isConversationOpen) {
+        markReadRealtime(payload.conversationId);
+      }
+    };
+
+    const handleMessagesRead = (payload: { conversationId: string; readBy: string }) => {
+      if (payload.readBy === user.id) return;
+      dispatch({ type: "mark_read_receipt", conversationId: payload.conversationId });
+    };
+
+    const handleMessageDelivered = (payload: { conversationId: string; messageId: string }) => {
+      dispatch({
+        type: "mark_delivered",
+        conversationId: payload.conversationId,
+        messageId: payload.messageId,
+      });
+    };
+
+    const handleTyping = (payload: {
+      conversationId: string;
+      userId: string;
+      isTyping: boolean;
+    }) => {
+      if (payload.userId === user.id) return;
+
+      const existingTimer = typingTimersRef.current.get(payload.conversationId);
+      if (existingTimer) clearTimeout(existingTimer);
+
+      setTypingByConversation((current) => ({
+        ...current,
+        [payload.conversationId]: payload.isTyping,
+      }));
+
+      if (payload.isTyping) {
+        const timer = setTimeout(() => {
+          setTypingByConversation((current) => ({
+            ...current,
+            [payload.conversationId]: false,
+          }));
+          typingTimersRef.current.delete(payload.conversationId);
+        }, 3500);
+        typingTimersRef.current.set(payload.conversationId, timer);
+      } else {
+        typingTimersRef.current.delete(payload.conversationId);
+      }
+    };
+
+    const handleOfferCardUpdate = (payload: {
+      conversationId: string;
+      offerId: string;
+      status?: string;
+      round?: number;
+      deliveryDeadline?: string;
+    }) => {
+      const patch: Partial<ApiOfferSnapshot> = {};
+      if (payload.status) patch.status = payload.status as OfferStatus;
+      if (typeof payload.round === "number") patch.negotiationRound = payload.round;
+      if (payload.deliveryDeadline) patch.deliveryDeadline = payload.deliveryDeadline;
+
+      if (Object.keys(patch).length > 0) {
+        dispatch({ type: "update_offer", offerId: payload.offerId, patch });
+      }
+
+      void refetchConversations();
+      if (activeConversationIdRef.current === payload.conversationId) {
+        void reloadConversationMessages(payload.conversationId);
+      }
+    };
+
+    socket.on("new_message", handleNewMessage);
+    socket.on("message_delivered", handleMessageDelivered);
+    socket.on("messages_read", handleMessagesRead);
+    socket.on("typing", handleTyping);
+    socket.on("offer_card_update", handleOfferCardUpdate);
+    socket.connect();
+
+    return () => {
+      socket.off("new_message", handleNewMessage);
+      socket.off("message_delivered", handleMessageDelivered);
+      socket.off("messages_read", handleMessagesRead);
+      socket.off("typing", handleTyping);
+      socket.off("offer_card_update", handleOfferCardUpdate);
+      typingTimers.forEach((timer) => clearTimeout(timer));
+      typingTimers.clear();
+      socketRef.current = null;
+    };
+  }, [refetchConversations, reloadConversationMessages, user.id]);
+
+  // Keep unread messages unread until the user explicitly opens that chat.
+  useEffect(() => {
+    if (!store.activeConversationId) return;
+    if (filtered.some((c) => c.id === store.activeConversationId)) return;
+    dispatch({ type: "select", conversationId: "" });
   }, [filtered, store.activeConversationId]);
 
-  // Load messages when active conversation changes
-  const prevConvIdRef = useRef<string | null>(null);
+  useEffect(() => {
+    const conversationId = activeConversation?.id;
+    const socket = socketRef.current;
+    if (!conversationId || !socket || !isChatPaneVisible) return;
+
+    const join = () => {
+      socket.emit("join_conversation", { conversationId });
+    };
+
+    if (socket.connected) join();
+    socket.on("connect", join);
+
+    return () => {
+      socket.off("connect", join);
+      if (socket.connected) {
+        socket.emit("leave_conversation", { conversationId });
+      }
+    };
+  }, [activeConversation?.id, isChatPaneVisible]);
+
+  // Load and mark read only when the selected chat pane is actually visible.
+  const lastReadSyncKeyRef = useRef<string | null>(null);
 
   useEffect(() => {
     const id = store.activeConversationId;
-    if (!id || id === prevConvIdRef.current) return;
-    prevConvIdRef.current = id;
+    if (!id || !isChatPaneVisible) return;
     const conv = store.conversations.find((c) => c.id === id);
     if (!conv) return;
 
     const needsLoad = !conv.messagesLoaded;
+    if (!needsLoad && conv.unreadCount <= 0) return;
+
+    const syncKey = `${id}:${conv.lastActivityAt}:${conv.unreadCount}:${needsLoad ? "load" : "read"}`;
+    if (lastReadSyncKeyRef.current === syncKey) return;
+    lastReadSyncKeyRef.current = syncKey;
 
     async function loadAndMarkRead() {
       if (needsLoad) {
-        const msgs = await getMessages(id);
-        const mapped: InboxMessage[] = msgs.reverse().map((m) => mapApiMessage(m, user.id));
-        dispatch({ type: "set_messages", conversationId: id, messages: mapped });
+        await reloadConversationMessages(id);
       }
       dispatch({ type: "select", conversationId: id });
       await markReadHttp(id);
+      socketRef.current?.emit("mark_read", { conversationId: id });
     }
 
     void loadAndMarkRead();
-  }, [store.activeConversationId, store.conversations, user.id]);
+  }, [
+    isChatPaneVisible,
+    reloadConversationMessages,
+    store.activeConversationId,
+    store.conversations,
+  ]);
 
   // Conversation actions
   const initialRecipientOpenedRef = useRef<string | null>(null);
@@ -1127,6 +1407,44 @@ function InboxLayout({
     user.id,
   ]);
 
+  const stopTyping = useCallback((conversationId: string) => {
+    if (typingStopTimerRef.current) {
+      clearTimeout(typingStopTimerRef.current);
+      typingStopTimerRef.current = null;
+    }
+
+    if (!typingStartedRef.current) return;
+    typingStartedRef.current = false;
+    socketRef.current?.emit("typing_stop", { conversationId });
+  }, []);
+
+  const handleDraftChange = useCallback((value: string) => {
+    setDraft(value);
+
+    const conversationId = activeConversationIdRef.current;
+    if (!conversationId) return;
+    const socket = socketRef.current;
+    if (!socket?.connected) return;
+
+    if (value.trim() && !typingStartedRef.current) {
+      typingStartedRef.current = true;
+      socket.emit("typing_start", { conversationId });
+    }
+
+    if (typingStopTimerRef.current) clearTimeout(typingStopTimerRef.current);
+    typingStopTimerRef.current = setTimeout(() => {
+      stopTyping(conversationId);
+    }, 1500);
+  }, [stopTyping]);
+
+  useEffect(() => {
+    typingStartedRef.current = false;
+    if (typingStopTimerRef.current) {
+      clearTimeout(typingStopTimerRef.current);
+      typingStopTimerRef.current = null;
+    }
+  }, [activeConversation?.id]);
+
   async function sendMessage() {
     if (!activeConversation) return;
     const body = draft.trim();
@@ -1148,8 +1466,15 @@ function InboxLayout({
       },
     });
     setDraft("");
+    stopTyping(activeConversation.id);
     try {
-      await sendMessageHttp(activeConversation.id, body);
+      const message = await sendMessageHttp(activeConversation.id, body);
+      dispatch({
+        type: "confirm_send",
+        conversationId: activeConversation.id,
+        localMessageId: localId,
+        message: mapApiMessage(message, user.id),
+      });
     } catch (err) {
       console.error("[inbox] send failed:", err);
       dispatch({ type: "remove_message", conversationId: activeConversation.id, messageId: localId });
@@ -1218,16 +1543,9 @@ function InboxLayout({
 
   function handleOfferModalSuccess(offerId?: string) {
     setOfferModalOpen(false);
-    // Refresh conversations to get the new offer card message
     void refetchConversations();
-    // Reload messages for current conversation
     if (activeConversation && offerId) {
-      // Force reload of messages
-      dispatch({
-        type: "set_messages",
-        conversationId: activeConversation.id,
-        messages: activeConversation.messages, // keep existing, WS will push new card
-      });
+      void reloadConversationMessages(activeConversation.id);
     }
   }
 
@@ -1323,7 +1641,9 @@ function InboxLayout({
                 ) : filtered.length ? (
                   <ChatList
                     conversations={filtered}
-                    activeConversationId={activeConversation?.id ?? ""}
+                    activeConversationId={
+                      isChatPaneVisible ? activeConversation?.id ?? "" : ""
+                    }
                     onSelectConversation={openConversation}
                   />
                 ) : (
@@ -1348,14 +1668,19 @@ function InboxLayout({
                 <ChatWindow
                   conversation={activeConversation}
                   draft={draft}
-                  onDraftChange={setDraft}
+                  onDraftChange={handleDraftChange}
                   onSend={sendMessage}
                   onBack={() => setShowThreadOnMobile(false)}
                   onToggleMute={handleToggleMute}
                   onToggleArchive={handleToggleArchive}
                   onCreateOffer={handleCreateOffer}
+                  canCreateOffer={
+                    (user.systemRole === "BRAND" || user.systemRole === "AGENCY") &&
+                    activeConversation?.participantRole === "CREATOR"
+                  }
                   offerCache={store.offerCache}
                   currentUserId={user.id}
+                  isTyping={Boolean(activeConversation && typingByConversation[activeConversation.id])}
                   onOfferAction={handleOfferAction}
                   onCounter={handleCounter}
                   onDeliver={handleDeliver}

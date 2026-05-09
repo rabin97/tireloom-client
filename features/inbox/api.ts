@@ -76,6 +76,7 @@ export type ApiMessage = {
   offerId: string | null;
   offer: ApiOfferSnapshot | null;
   isRead: boolean;
+  deliveredAt?: string | null;
   readAt: string | null;
   isDeleted: boolean;
   createdAt: string;
@@ -105,6 +106,34 @@ export type ApiConversation = {
   isMuted: boolean;
   lastReadAt: string | null;
   unreadCount: number;
+};
+
+export type ApiConversationSummaryItem = {
+  id: string;
+  unreadCount: number;
+  lastMessageAt: string | null;
+  lastActivityAt: string;
+  lastMessagePreview: string;
+  isArchived: boolean;
+  isMuted: boolean;
+  lastReadAt: string | null;
+  lastMessage: Pick<
+    ApiMessage,
+    | "id"
+    | "content"
+    | "messageType"
+    | "senderId"
+    | "receiverId"
+    | "isRead"
+    | "deliveredAt"
+    | "readAt"
+    | "createdAt"
+  > | null;
+};
+
+export type ApiConversationSummary = {
+  totalUnread: number;
+  conversations: ApiConversationSummaryItem[];
 };
 
 // ── Offer payload types ────────────────────────────────────────
@@ -194,11 +223,12 @@ export async function createOrGetConversation(
 
 export async function getMessages(
   conversationId: string,
-  cursor?: string,
+  /** ID of the oldest message already loaded; pass to fetch the previous page. */
+  cursorMessageId?: string,
   limit = 50,
 ): Promise<ApiMessage[]> {
   const params = new URLSearchParams({ limit: String(limit) });
-  if (cursor) params.set("cursor", cursor);
+  if (cursorMessageId) params.set("cursor", cursorMessageId);
   return apiFetch<ApiMessage[]>(
     `/conversations/${conversationId}/messages?${params}`,
   );

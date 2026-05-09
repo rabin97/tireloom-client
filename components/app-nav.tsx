@@ -35,6 +35,7 @@ import {
 import type { SystemRole } from "@/features/auth/types";
 import { cn } from "@/lib/utils";
 import { useSignOutMutation } from "@/redux/features/auth/authApi";
+import { useGetInboxSummaryQuery } from "@/redux/features/inbox/inboxApi";
 import { DeleteSessionCookie } from "@/lib/session";
 
 type AppNavProps = {
@@ -59,6 +60,16 @@ export function AppNav({
   const pathname = usePathname();
   const router = useRouter();
   const [isSigningOut, startSignOutTransition] = React.useTransition();
+  const { unreadInboxCount } = useGetInboxSummaryQuery(undefined, {
+    pollingInterval: 30_000,
+    refetchOnMountOrArgChange: true,
+    refetchOnFocus: true,
+    refetchOnReconnect: true,
+    selectFromResult: ({ data }) => ({
+      unreadInboxCount: data?.totalUnread ?? 0,
+    }),
+  });
+  const inboxBadgeLabel = unreadInboxCount > 99 ? "99+" : String(unreadInboxCount);
 
   const navItems = [
     {
@@ -206,6 +217,11 @@ function currentActorTone(role?: SystemRole): keyof typeof toneStyles {
                 )}
               >
                 <Icon className={cn("size-5", active ? "stroke-[2.4]" : "stroke-[1.8]")} />
+                {item.id === "inbox" && unreadInboxCount > 0 ? (
+                  <span className="absolute right-1 top-2 flex h-4 min-w-4 items-center justify-center rounded-full bg-emerald-500 px-1 text-[0.6rem] font-bold leading-none text-white ring-2 ring-white dark:ring-[#0a1220]">
+                    {inboxBadgeLabel}
+                  </span>
+                ) : null}
                 {active && (
                   <span className="absolute bottom-0 left-1/2 h-[2px] w-8 -translate-x-1/2 rounded-t-sm bg-slate-900 dark:bg-white" />
                 )}
@@ -324,6 +340,11 @@ function currentActorTone(role?: SystemRole): keyof typeof toneStyles {
                 )}
               >
                 <Icon className={cn("size-[1.2rem]", active ? "stroke-[2]" : "stroke-[1.6]")} />
+                {item.id === "inbox" && unreadInboxCount > 0 ? (
+                  <span className="absolute right-2 top-1.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-emerald-500 px-1 text-[0.6rem] font-bold leading-none text-white ring-2 ring-white dark:ring-[#0a1220]">
+                    {inboxBadgeLabel}
+                  </span>
+                ) : null}
                 <span>{item.label}</span>
                 {active && (
                   <span className="absolute bottom-0 left-0 h-[2px] w-full rounded-t-sm bg-slate-900 dark:bg-white" />

@@ -2,6 +2,7 @@ import { type ReactNode } from "react";
 
 import { AppNav } from "@/components/app-nav";
 import { fetchCurrentUser } from "@/features/auth/api";
+import { InboxRealtimeProvider } from "@/features/inbox/components/inbox-realtime-provider";
 import { GetSession } from "@/lib/session";
 import { redirect } from "next/navigation";
 
@@ -46,6 +47,7 @@ export default async function AuthenticatedLayout({ children }: { children: Reac
         avatarUrl={avatarUrl}
         fullName={displayName}
       />
+      <InboxRealtimeProvider />
       {children}
     </>
   );
