@@ -1,9 +1,16 @@
 "use client";
 
+import {
+    Extension,
+    generateJSON,
+    type Extensions,
+    type JSONContent,
+} from "@tiptap/core";
 import LinkExtension from "@tiptap/extension-link";
 import Placeholder from "@tiptap/extension-placeholder";
 import { Plugin, PluginKey } from "@tiptap/pm/state";
-import { EditorContent, Extension, useEditor } from "@tiptap/react";
+import { EditorContent, useEditor } from "@tiptap/react";
+import { renderToReactElement } from "@tiptap/static-renderer/pm/react";
 import StarterKit from "@tiptap/starter-kit";
 import {
     AlignLeft,
@@ -44,6 +51,7 @@ import {
     useMemo,
     useRef,
     useState,
+    type Ref,
     type ReactNode,
 } from "react";
 import { toast } from "sonner";
@@ -836,6 +844,127 @@ function looksLikeMarkdown(text: string): boolean {
     return MARKDOWN_PATTERN.test(text);
 }
 
+const DiscoverLinkExtension = LinkExtension.configure({
+    openOnClick: false,
+    autolink: true,
+    HTMLAttributes: {
+        class: "text-blue-500 hover:underline dark:text-blue-400",
+        rel: "noopener noreferrer nofollow",
+        target: "_blank",
+    },
+    isAllowedUri: (url, { defaultValidate }) => {
+        if (!defaultValidate(url)) {
+            return false;
+        }
+
+        try {
+            const parsed = new URL(url, "https://tierloom.local");
+
+            return (
+                parsed.protocol === "http:" ||
+                parsed.protocol === "https:" ||
+                parsed.protocol === "mailto:"
+            );
+        } catch {
+            return false;
+        }
+    },
+});
+
+const DiscoverRichTextExtensions: Extensions = [
+    StarterKit,
+    DiscoverLinkExtension,
+];
+
+function richTextHtmlToPlainText(html: string) {
+    if (typeof DOMParser === "undefined") {
+        return html.replace(/<[^>]*>/g, "");
+    }
+
+    const doc = new DOMParser().parseFromString(html, "text/html");
+
+    return doc.body.textContent ?? "";
+}
+
+function renderDiscoverRichTextJson(content: JSONContent): ReactNode {
+    return renderToReactElement({
+        extensions: DiscoverRichTextExtensions,
+        content,
+    });
+}
+
+function renderLegacyRichTextHtml(value: string): ReactNode {
+    const sanitized = sanitizeRichTextHtml(value);
+
+    if (!sanitized.trim()) {
+        return null;
+    }
+
+    try {
+        return renderDiscoverRichTextJson(
+            generateJSON(sanitized, DiscoverRichTextExtensions),
+        );
+    } catch {
+        return richTextHtmlToPlainText(sanitized);
+    }
+}
+
+function richTextJsonFromText(text: string): JSONContent {
+    return {
+        type: "doc",
+        content: [
+            {
+                type: "paragraph",
+                content: text
+                    ? [
+                          {
+                              type: "text",
+                              text,
+                          },
+                      ]
+                    : undefined,
+            },
+        ],
+    };
+}
+
+function DiscoverRichText({
+    content,
+    fallbackHtml,
+    className,
+    contentRef,
+}: {
+    content?: JSONContent;
+    fallbackHtml?: string;
+    className?: string;
+    contentRef?: Ref<HTMLDivElement>;
+}) {
+    const renderedJsonContent = useMemo(() => {
+        if (!content) {
+            return null;
+        }
+
+        try {
+            return renderDiscoverRichTextJson(content);
+        } catch {
+            return null;
+        }
+    }, [content]);
+    const renderedFallbackContent = useMemo(() => {
+        if (renderedJsonContent || !fallbackHtml) {
+            return null;
+        }
+
+        return renderLegacyRichTextHtml(fallbackHtml);
+    }, [fallbackHtml, renderedJsonContent]);
+
+    return (
+        <div ref={contentRef} className={className}>
+            {renderedJsonContent ?? renderedFallbackContent}
+        </div>
+    );
+}
+
 const MarkdownPaste = Extension.create({
     name: "markdownPaste",
     addProseMirrorPlugins() {
@@ -913,7 +1042,7 @@ export function PostComposerTrigger({
     isSubmitting: boolean;
     submitError: string | null;
     onTitleChange: (value: string) => void;
-    onBodyChange: (value: string) => void;
+    onBodyChange: (value: string, content: JSONContent) => void;
     onMediaTypeChange: (type: ComposerMediaType) => void;
     onUploadChange: (upload: ComposerUpload | null) => void;
     onCreatePost: (categoryId: ComposerCategoryId) => Promise<boolean>;
@@ -933,13 +1062,7 @@ export function PostComposerTrigger({
     const editor = useEditor({
         extensions: [
             StarterKit,
-            LinkExtension.configure({
-                openOnClick: false,
-                autolink: true,
-                HTMLAttributes: {
-                    class: "text-blue-500 hover:underline dark:text-blue-400",
-                },
-            }),
+            DiscoverLinkExtension,
             Placeholder.configure({
                 placeholder: "Share an update, win, collab, or idea…",
             }),
@@ -953,7 +1076,7 @@ export function PostComposerTrigger({
             },
         },
         onUpdate: ({ editor }) => {
-            onBodyChange(editor.getHTML());
+            onBodyChange(editor.getHTML(), editor.getJSON());
         },
     });
 
@@ -1842,6 +1965,7 @@ function createLocalInlineComment(
         authorAvatarUrl,
         authorRoleLabel,
         body,
+        bodyJson: richTextJsonFromText(body),
         timestampLabel: "Just now",
         liked: false,
         likeCount: 0,
@@ -2096,7 +2220,7 @@ function InlineCommentRow({
         const observer = new ResizeObserver(measure);
         observer.observe(element);
         return () => observer.disconnect();
-    }, [comment.body, expanded]);
+    }, [comment.body, comment.bodyJson, expanded]);
 
     const isAuthor = currentUserId && comment.authorId === currentUserId;
     const authorName = safeText(comment.authorName, "Tierloom member");
@@ -2168,15 +2292,14 @@ function InlineCommentRow({
                         </span>
                     </div>
                     <div className="mt-1 text-[0.9rem] leading-[1.55] text-slate-800 dark:text-slate-100">
-                        <div
-                            ref={contentRef}
+                        <DiscoverRichText
+                            content={comment.bodyJson}
+                            fallbackHtml={comment.body}
+                            contentRef={contentRef}
                             className={cn(
                                 "discover-post-body",
                                 !expanded && "line-clamp-4",
                             )}
-                            dangerouslySetInnerHTML={{
-                                __html: sanitizeRichTextHtml(comment.body),
-                            }}
                         />
                     </div>
                     {!expanded && hasOverflow ? (
@@ -2473,6 +2596,9 @@ export function DiscoverPostCard({
               post.body,
               isQuoteRepost ? "" : "This post is still being prepared.",
           );
+    const bodyJson = simpleRepostOriginal
+        ? simpleRepostOriginal.bodyJson
+        : post.bodyJson;
     const mediaPost: DiscoverPost = simpleRepostOriginal?.mediaKind
         ? {
               ...post,
@@ -2596,7 +2722,7 @@ export function DiscoverPostCard({
         return () => {
             resizeObserver.disconnect();
         };
-    }, [body, bodyExpanded]);
+    }, [body, bodyExpanded, bodyJson]);
 
     useEffect(() => {
         return () => {
@@ -2819,17 +2945,16 @@ export function DiscoverPostCard({
                         {title}
                     </div>
                 )}
-                {body ? (
+                {body || bodyJson ? (
                     <div className="mt-1.5 text-[0.9rem] leading-6 text-slate-700 dark:text-slate-200">
-                        <div
-                            ref={bodyRef}
+                        <DiscoverRichText
+                            content={bodyJson}
+                            fallbackHtml={body}
+                            contentRef={bodyRef}
                             className={cn(
                                 "discover-post-body",
                                 !bodyExpanded && "line-clamp-3",
                             )}
-                            dangerouslySetInnerHTML={{
-                                __html: sanitizeRichTextHtml(body),
-                            }}
                         />
                         {!bodyExpanded && bodyHasOverflow ? (
                             <button
@@ -3364,6 +3489,9 @@ function DiscoverReadyPage({
     );
     const [composerTitle, setComposerTitle] = useState("");
     const [composerBody, setComposerBody] = useState("");
+    const [composerBodyJson, setComposerBodyJson] = useState<JSONContent>(
+        richTextJsonFromText(""),
+    );
     const [composerMediaType, setComposerMediaType] =
         useState<ComposerMediaType>(null);
     const [composerUpload, setComposerUpload] = useState<ComposerUpload | null>(
@@ -4034,6 +4162,7 @@ function DiscoverReadyPage({
     function resetComposerDraft() {
         setComposerTitle("");
         setComposerBody("");
+        setComposerBodyJson(richTextJsonFromText(""));
         setComposerMediaType(null);
         setComposerSubmitError(null);
         setComposerUpload((current) => {
@@ -4069,6 +4198,9 @@ function DiscoverReadyPage({
             : activeUpload
               ? `Shared ${activeUpload.file.name} on Discover.`
               : "";
+        const bodyJson = bodyPlainText
+            ? composerBodyJson
+            : richTextJsonFromText(body);
 
         if (!bodyPlainText && !activeUpload) {
             setComposerSubmitError(
@@ -4184,6 +4316,7 @@ function DiscoverReadyPage({
             typeLabel: formatLabelMap[categoryId],
             title,
             body,
+            bodyJson,
             mediaKind: clientMediaKind,
             mediaTitle: title || "New post",
             mediaMeta: uploadedMedia?.fileName ?? "Just now",
@@ -4228,6 +4361,7 @@ function DiscoverReadyPage({
             const serverPost = await createPost({
                 ...(title ? { title } : {}),
                 body,
+                bodyJson,
                 format: formatEnumMap[categoryId],
                 formatLabel: formatLabelMap[categoryId],
                 tone: currentActorTone(user.systemRole).toUpperCase(),
@@ -4324,7 +4458,10 @@ function DiscoverReadyPage({
                             isSubmitting={isComposerSubmitting}
                             submitError={composerSubmitError}
                             onTitleChange={setComposerTitle}
-                            onBodyChange={setComposerBody}
+                            onBodyChange={(value, content) => {
+                                setComposerBody(value);
+                                setComposerBodyJson(content);
+                            }}
                             onMediaTypeChange={updateComposerMediaType}
                             onUploadChange={updateComposerUpload}
                             onCreatePost={handleCreatePost}

@@ -1,4 +1,5 @@
 import type { SystemRole } from "@/features/auth/types";
+import type { JSONContent } from "@tiptap/core";
 
 export type DiscoverMode =
   | "ALL"
@@ -30,6 +31,7 @@ export type DiscoverComment = {
   authorAvatarUrl?: string;
   authorRoleLabel: string;
   body: string;
+  bodyJson?: JSONContent;
   timestampLabel: string;
   liked?: boolean;
   likeCount?: number;
@@ -44,6 +46,7 @@ export type DiscoverRepostContext = {
     actorName?: string;
     actorHandle?: string;
     body?: string;
+    bodyJson?: JSONContent;
     formatLabel?: string;
     mediaKind?: MediaKind;
     mediaTitle?: string;
@@ -76,6 +79,7 @@ export type DiscoverPost = {
   typeLabel: string;
   title?: string;
   body: string;
+  bodyJson?: JSONContent;
   mediaKind: MediaKind;
   mediaTitle: string;
   mediaMeta: string;

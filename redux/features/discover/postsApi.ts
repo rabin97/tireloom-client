@@ -1,4 +1,5 @@
 import { createApi } from '@reduxjs/toolkit/query/react';
+import type { JSONContent } from '@tiptap/core';
 import type { DiscoverPost } from '@/features/discover/data';
 import type { DiscoverFeedPage } from '@/features/discover/feed';
 import { normalizeServerPost, parseDiscoverFeedPayload } from '@/features/discover/feed';
@@ -68,6 +69,7 @@ export type DiscoverInsightsPayload = {
 export type CreateDiscoverPostInput = {
   title?: string;
   body: string;
+  bodyJson?: JSONContent;
   formatLabel: string;
   format?: string;
   typeLabel?: string;

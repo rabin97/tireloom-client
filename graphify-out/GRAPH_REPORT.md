@@ -1,11 +1,11 @@
 # Graph Report - /Users/rabinkarmakar/Desktop/projects/Tierloom/client  (2026-05-09)
 
 ## Corpus Check
-- 232 files · ~298,217 words
+- 232 files · ~298,852 words
 - Verdict: corpus is large enough that graph structure adds value.
 
 ## Summary
-- 1187 nodes · 1944 edges · 142 communities detected
+- 1191 nodes · 1957 edges · 142 communities detected
 - Extraction: 81% EXTRACTED · 19% INFERRED · 0% AMBIGUOUS · INFERRED: 376 edges (avg confidence: 0.8)
 - Token cost: 0 input · 0 output
 
@@ -158,9 +158,9 @@
 2. `unwrap()` - 35 edges
 3. `unwrap()` - 34 edges
 4. `req()` - 29 edges
-5. `buildCreatorView()` - 27 edges
-6. `GetSession()` - 27 edges
-7. `normalizeServerPost()` - 25 edges
+5. `normalizeServerPost()` - 27 edges
+6. `buildCreatorView()` - 27 edges
+7. `GetSession()` - 27 edges
 8. `buildBrandView()` - 24 edges
 9. `buildAgencyView()` - 22 edges
 10. `Boolean()` - 21 edges
@@ -212,12 +212,12 @@ Cohesion: 0.11
 Nodes (41): addHiddenTag(), buildCreatorHeroMetrics(), coerceEnumArray(), coerceEnumValue(), ensureRequired(), formatCertificationDate(), formatCompactNumber(), formatDateRange() (+33 more)
 
 ### Community 8 - "Community 8"
-Cohesion: 0.06
-Nodes (18): resolveAgencyStudioState(), resolveBrandStudioState(), buildInitialShowcaseDraft(), handleAddWorkSample(), handleShowcaseSave(), removeWorkSample(), resolveCreatorStudioState(), saveShowcaseDraft() (+10 more)
+Cohesion: 0.14
+Nodes (42): asArray(), asBoolean(), asNumber(), asRichTextJson(), asString(), asStringArray(), buildPublicMediaUrlFromKey(), buildTimestampLabel() (+34 more)
 
 ### Community 9 - "Community 9"
-Cohesion: 0.15
-Nodes (38): asArray(), asBoolean(), asNumber(), asString(), asStringArray(), buildPublicMediaUrlFromKey(), buildTimestampLabel(), createPostId() (+30 more)
+Cohesion: 0.06
+Nodes (18): resolveAgencyStudioState(), resolveBrandStudioState(), buildInitialShowcaseDraft(), handleAddWorkSample(), handleShowcaseSave(), removeWorkSample(), resolveCreatorStudioState(), saveShowcaseDraft() (+10 more)
 
 ### Community 10 - "Community 10"
 Cohesion: 0.07
@@ -914,17 +914,17 @@ Nodes (0):
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `Boolean()` connect `Community 3` to `Community 0`, `Community 2`, `Community 6`, `Community 9`, `Community 11`, `Community 14`, `Community 19`, `Community 22`, `Community 26`?**
-  _High betweenness centrality (0.100) - this node is a cross-community bridge._
-- **Why does `unwrap()` connect `Community 0` to `Community 10`, `Community 2`, `Community 3`, `Community 15`?**
-  _High betweenness centrality (0.078) - this node is a cross-community bridge._
+- **Why does `Boolean()` connect `Community 3` to `Community 0`, `Community 2`, `Community 6`, `Community 8`, `Community 11`, `Community 14`, `Community 19`, `Community 22`, `Community 26`?**
+  _High betweenness centrality (0.097) - this node is a cross-community bridge._
+- **Why does `handleProfileSave()` connect `Community 3` to `Community 9`, `Community 7`?**
+  _High betweenness centrality (0.088) - this node is a cross-community bridge._
 - **Why does `formatEnumLabel()` connect `Community 11` to `Community 3`, `Community 6`, `Community 7`, `Community 15`, `Community 18`?**
-  _High betweenness centrality (0.078) - this node is a cross-community bridge._
+  _High betweenness centrality (0.082) - this node is a cross-community bridge._
 - **Are the 41 inferred relationships involving `unwrap()` (e.g. with `handleMarkReview()` and `handleResolve()`) actually correct?**
   _`unwrap()` has 41 INFERRED edges - model-reasoned connections that need verification._
 - **Are the 34 inferred relationships involving `unwrap()` (e.g. with `handleMarkReview()` and `handleResolve()`) actually correct?**
   _`unwrap()` has 34 INFERRED edges - model-reasoned connections that need verification._
 - **Are the 33 inferred relationships involving `unwrap()` (e.g. with `handleMarkReview()` and `handleResolve()`) actually correct?**
   _`unwrap()` has 33 INFERRED edges - model-reasoned connections that need verification._
-- **Are the 2 inferred relationships involving `buildCreatorView()` (e.g. with `formatEnumLabel()` and `Boolean()`) actually correct?**
-  _`buildCreatorView()` has 2 INFERRED edges - model-reasoned connections that need verification._
+- **Are the 2 inferred relationships involving `normalizeServerPost()` (e.g. with `handleRepostPost()` and `handleCreatePost()`) actually correct?**
+  _`normalizeServerPost()` has 2 INFERRED edges - model-reasoned connections that need verification._

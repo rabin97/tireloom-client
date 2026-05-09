@@ -1,4 +1,5 @@
 import { formatDistanceToNowStrict } from "date-fns";
+import type { JSONContent } from "@tiptap/core";
 
 import { ApiError } from "@/features/auth/api";
 import { API_BASE_URL } from "@/features/auth/constants";
@@ -88,6 +89,62 @@ function asStringArray(value: unknown) {
   return asArray(value)
     .map((item) => asString(item))
     .filter((item): item is string => Boolean(item));
+}
+
+function asRichTextJson(value: unknown): JSONContent | undefined {
+  if (typeof value === "string" && value.trim()) {
+    try {
+      return asRichTextJson(JSON.parse(value));
+    } catch {
+      return undefined;
+    }
+  }
+
+  if (!isRecord(value) || typeof value.type !== "string") {
+    return undefined;
+  }
+
+  return value as JSONContent;
+}
+
+function resolveRichTextJson(...values: unknown[]) {
+  for (const value of values) {
+    const content = asRichTextJson(value);
+
+    if (content) {
+      return content;
+    }
+  }
+
+  return undefined;
+}
+
+function richTextJsonToPlainText(value?: JSONContent): string {
+  if (!value) {
+    return "";
+  }
+
+  if (typeof value.text === "string") {
+    return value.text;
+  }
+
+  const children = Array.isArray(value.content)
+    ? value.content.map(richTextJsonToPlainText).join("")
+    : "";
+
+  if (value.type === "paragraph" || value.type === "heading") {
+    return `${children}\n`;
+  }
+
+  if (value.type === "hardBreak") {
+    return "\n";
+  }
+
+  return children;
+}
+
+function trimRichTextJson(value?: JSONContent) {
+  return richTextJsonToPlainText(value).replace(/\s+/g, " ").trim();
 }
 
 function stripAwsSignature(value: string) {
@@ -560,10 +617,18 @@ function normalizeComment(
   const author = isRecord(input.author) ? input.author : null;
   const authorName =
     asString(input.authorName) ?? asString(input.name) ?? "Tierloom member";
+  const bodyJson = resolveRichTextJson(
+    input.bodyJson,
+    input.contentJson,
+    input.jsonContent,
+    input.bodyContent,
+    input.content,
+  );
   const body =
     asString(input.body) ?? asString(input.content) ?? asString(input.text);
+  const bodyFallback = body ?? trimRichTextJson(bodyJson);
 
-  if (!body) {
+  if (!bodyFallback) {
     return null;
   }
 
@@ -589,7 +654,8 @@ function normalizeComment(
     authorRoleLabel:
       asString(input.authorRoleLabel) ??
       resolveRoleLabel(resolveRole(input.authorRole ?? input.role)),
-    body,
+    body: bodyFallback,
+    bodyJson,
     timestampLabel: buildTimestampLabel(
       asString(input.createdAt) ?? asString(input.timestamp),
     ),
@@ -638,12 +704,20 @@ function normalizeRepostOriginal(
   const mediaKind = resolveMediaKind(input);
   const media = isRecord(input.media) ? input.media : null;
   const visual = resolveVisualSource(input, mediaKind);
+  const bodyJson = resolveRichTextJson(
+    input.bodyJson,
+    input.contentJson,
+    input.jsonContent,
+    input.bodyContent,
+    input.content,
+  );
+  const bodyText = trimRichTextJson(bodyJson);
   const title =
     asString(input.title) ??
     asString(input.campaignName) ??
     asString(input.name) ??
     asString(input.body) ??
-    "Original post";
+    (bodyText || "Original post");
 
   return {
     id: asString(input.id) ?? title,
@@ -672,6 +746,7 @@ function normalizeRepostOriginal(
       asString(input.body) ??
       asString(input.description) ??
       asString(input.caption),
+    bodyJson,
     formatLabel:
       asString(input.formatLabel) ??
       asString(input.postFormat) ??
@@ -754,6 +829,13 @@ export function normalizeServerPost(
     const media = isRecord(input.media) ? input.media : null;
     const author = isRecord(input.author) ? input.author : null;
     const visual = resolveVisualSource(input, mediaKind);
+    const bodyJson = resolveRichTextJson(
+      input.bodyJson,
+      input.contentJson,
+      input.jsonContent,
+      input.bodyContent,
+      input.content,
+    );
 
     return {
       id: asString(input.id) ?? createPostId("server-post", index),
@@ -780,7 +862,8 @@ export function normalizeServerPost(
       formatLabel: asString(input.formatLabel) ?? "Post",
       typeLabel: asString(input.typeLabel) ?? "Creator post",
       title: asString(input.title) ?? "Untitled post",
-      body: asString(input.body) ?? "",
+      body: asString(input.body) ?? trimRichTextJson(bodyJson),
+      bodyJson,
       mediaKind,
       mediaTitle:
         asString(input.mediaTitle) ?? asString(input.title) ?? "Post preview",
@@ -824,12 +907,20 @@ export function normalizeServerPost(
   const media = isRecord(input.media) ? input.media : null;
   const author = isRecord(input.author) ? input.author : null;
   const visual = resolveVisualSource(input, mediaKind);
+  const bodyJson = resolveRichTextJson(
+    input.bodyJson,
+    input.contentJson,
+    input.jsonContent,
+    input.bodyContent,
+    input.content,
+  );
   const body =
     asString(input.body) ??
     asString(input.content) ??
     asString(input.caption) ??
     asString(input.description) ??
     asString(input.text) ??
+    trimRichTextJson(bodyJson) ??
     "";
   const title =
     asString(input.title) ??
@@ -905,6 +996,7 @@ export function normalizeServerPost(
       "Creator post",
     title,
     body,
+    bodyJson,
     mediaKind,
     mediaTitle: asString(input.mediaTitle) ?? asString(media?.title) ?? title,
     mediaMeta:
