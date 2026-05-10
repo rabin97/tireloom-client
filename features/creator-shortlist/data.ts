@@ -12,6 +12,8 @@ export type CreatorShortlistItem = {
   id: string;
   name: string;
   username: string;
+  avatarUrl?: string | null;
+  coverImageUrl?: string | null;
   location: string;
   headline: string;
   status: CreatorShortlistStatus;
@@ -38,6 +40,8 @@ export type ShortlistStatusType = "ACTIVE" | "ARCHIVED";
 
 export interface ApiShortlistCreator {
   id: string;
+  avatarUrl?: string | null;
+  coverImageUrl?: string | null;
   country?: string | null;
   niches: string[];
   avgEngagementRate?: number | null;
@@ -52,6 +56,7 @@ export interface ApiShortlistCreator {
     lastName: string;
     username: string;
     avatarUrl?: string | null;
+    coverImageUrl?: string | null;
   };
   socialProfiles: {
     platform: string;
@@ -129,6 +134,8 @@ export function normaliseEntry(entry: ApiShortlistEntry): CreatorShortlistItem {
     id: entry.id,
     name,
     username,
+    avatarUrl: cp.avatarUrl ?? cp.user.avatarUrl ?? null,
+    coverImageUrl: cp.coverImageUrl ?? cp.user.coverImageUrl ?? null,
     location: cp.country ?? "–",
     headline: entry.matchReason ?? `${niche} creator`,
     status: entry.shortlistStatus,

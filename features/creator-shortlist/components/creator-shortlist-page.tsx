@@ -20,9 +20,15 @@ import {
   X,
 } from "lucide-react";
 import Link from "next/link";
-import { startTransition, useCallback, useMemo, useState } from "react";
+import {
+  startTransition,
+  useCallback,
+  useMemo,
+  useState,
+  type CSSProperties,
+} from "react";
 
-import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { WorkspaceSectionHeader } from "@/features/workspace/components/workspace-section-header";
@@ -99,13 +105,31 @@ function filterCreator(
   const search = normalize(query);
   if (!search) return true;
   return [
-    creator.name, creator.username, creator.location, creator.headline,
-    creator.niche, creator.primaryPlatform, creator.campaign, ...creator.formats,
-  ].map(normalize).some((v) => v.includes(search));
+    creator.name,
+    creator.username,
+    creator.location,
+    creator.headline,
+    creator.niche,
+    creator.primaryPlatform,
+    creator.campaign,
+    ...creator.formats,
+  ]
+    .map(normalize)
+    .some((v) => v.includes(search));
 }
 
 function asRecord(value: unknown): Record<string, unknown> | null {
   return value && typeof value === "object" ? (value as Record<string, unknown>) : null;
+}
+
+function getGenerateShortlistErrorMessage(err: unknown) {
+  const data = asRecord(asRecord(err)?.data);
+  const errors = asRecord(data?.errors);
+
+  if (typeof errors?.general === "string") return errors.general;
+  if (typeof data?.message === "string") return data.message;
+
+  return "Failed to generate shortlist. Please try again.";
 }
 
 function hasCreatorMatchlistPremium(user: unknown) {
@@ -134,6 +158,20 @@ function hasCreatorMatchlistPremium(user: unknown) {
   );
 }
 
+function getCreatorCoverStyle(creator: CreatorShortlistItem): CSSProperties {
+  const coverImage = creator.coverImageUrl
+    ? `url(${JSON.stringify(creator.coverImageUrl)})`
+    : "linear-gradient(135deg, rgba(8,145,178,0.96), rgba(15,23,42,0.98) 48%, rgba(245,158,11,0.82))";
+
+  return {
+    backgroundImage: coverImage,
+    WebkitMaskImage:
+      "radial-gradient(circle 62px at 50% 100%, transparent 58px, #000 59px)",
+    maskImage:
+      "radial-gradient(circle 62px at 50% 100%, transparent 58px, #000 59px)",
+  };
+}
+
 // ─── Sub-components ───────────────────────────────────────────────────────────
 
 function ShortlistMetric({
@@ -153,23 +191,6 @@ function ShortlistMetric({
       </div>
       <p className="mt-4 text-2xl font-bold text-slate-950 dark:text-white">{value}</p>
       <p className="mt-1 text-xs leading-5 text-slate-600 dark:text-slate-300">{detail}</p>
-    </div>
-  );
-}
-
-function CreatorFitBar({ label, value }: { label: string; value: number }) {
-  return (
-    <div>
-      <div className="flex items-center justify-between text-xs">
-        <span className="font-medium text-slate-600 dark:text-slate-300">{label}</span>
-        <span className="font-semibold text-slate-950 dark:text-white">{value}%</span>
-      </div>
-      <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-slate-200 dark:bg-white/[0.08]">
-        <div
-          className="h-full rounded-full bg-cyan-500 dark:bg-cyan-300"
-          style={{ width: `${value}%` }}
-        />
-      </div>
     </div>
   );
 }
@@ -194,152 +215,134 @@ function CreatorCard({
   );
 
   return (
-    <article className="rounded-[1.2rem] border border-slate-200/70 bg-white/86 p-4 shadow-sm backdrop-blur-xl dark:border-white/10 dark:bg-white/[0.04]">
-      <div className="flex flex-col gap-4 xl:flex-row xl:items-start">
-        <div className="min-w-0 flex-1">
-          <div className="flex gap-3">
-            <Avatar className="size-12 border border-slate-200/70 bg-white text-slate-950 dark:border-white/10 dark:bg-white/[0.08] dark:text-white">
-              <AvatarFallback className="bg-cyan-50 text-sm font-semibold text-cyan-700 dark:bg-cyan-300/10 dark:text-cyan-100">
-                {getInitials(creator.name)}
-              </AvatarFallback>
-            </Avatar>
+    <article className="overflow-hidden rounded-[1.25rem] border border-slate-200/70 bg-white shadow-[0_18px_45px_rgba(15,23,42,0.08)] transition hover:-translate-y-0.5 hover:shadow-[0_26px_60px_rgba(15,23,42,0.12)] dark:border-white/10 dark:bg-slate-950/92">
+      <div className="relative h-44 overflow-hidden bg-slate-900">
+        <div
+          className="absolute inset-0 bg-cover bg-center"
+          style={getCreatorCoverStyle(creator)}
+          aria-hidden="true"
+        />
+        <div className="absolute inset-0 bg-gradient-to-b from-slate-950/10 via-slate-950/10 to-slate-950/55" />
+        <div className="absolute right-3 top-3 rounded-full border border-white/25 bg-white/92 px-3 py-1 text-xs font-bold text-slate-950 shadow-sm backdrop-blur dark:bg-slate-950/82 dark:text-white">
+          {creator.matchScore}% match
+        </div>
+      </div>
 
-            <div className="min-w-0 flex-1">
-              <div className="flex flex-wrap items-center gap-2">
-                <Link
-                  href={`/profile-new/${encodeURIComponent(creator.username)}`}
-                  className="min-w-0 text-sm font-semibold text-slate-950 transition hover:text-cyan-700 dark:text-white dark:hover:text-cyan-100"
-                >
-                  {creator.name}
-                </Link>
-                <span
-                  className={cn(
-                    "rounded-full border px-2 py-0.5 text-[0.62rem] font-semibold uppercase tracking-[0.14em]",
-                    statusClasses[creator.status],
-                  )}
-                >
-                  {statusLabels[creator.status]}
-                </span>
-                {creator.fit === "High" ? (
-                  <span className="inline-flex items-center gap-1 rounded-full border border-emerald-300/25 bg-emerald-300/10 px-2 py-0.5 text-[0.62rem] font-semibold uppercase tracking-[0.14em] text-emerald-700 dark:text-emerald-100">
-                    <BadgeCheck className="size-3" />
-                    High fit
-                  </span>
-                ) : null}
-              </div>
-              <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
-                @{creator.username} | {creator.location} | {creator.primaryPlatform}
-              </p>
-              <p className="mt-2 line-clamp-2 text-sm leading-5 text-slate-600 dark:text-slate-300">
-                {creator.headline}
-              </p>
-            </div>
-          </div>
+      <div className="relative px-5 pb-5 pt-14 text-center">
+        <Avatar className="absolute left-1/2 top-0 size-24 -translate-x-1/2 -translate-y-1/2 border-[6px] border-white bg-white text-slate-950 shadow-[0_16px_36px_rgba(15,23,42,0.18)] dark:border-slate-950 dark:bg-slate-900 dark:text-white">
+          <AvatarImage
+            src={creator.avatarUrl ?? undefined}
+            alt={`${creator.name} profile picture`}
+          />
+          <AvatarFallback className="bg-cyan-50 text-lg font-semibold text-cyan-700 dark:bg-cyan-300/10 dark:text-cyan-100">
+            {getInitials(creator.name)}
+          </AvatarFallback>
+        </Avatar>
 
-          {creator.formats.length > 0 && (
-            <div className="mt-4 flex flex-wrap gap-2">
-              {[creator.niche, ...creator.formats].map((item) => (
-                <span
-                  key={item}
-                  className="rounded-full border border-slate-200/70 bg-slate-50 px-2.5 py-1 text-xs font-medium text-slate-600 dark:border-white/10 dark:bg-white/[0.05] dark:text-slate-300"
-                >
-                  {item}
-                </span>
-              ))}
-            </div>
-          )}
+        <div className="flex justify-center gap-2">
+          <span
+            className={cn(
+              "rounded-full border px-2.5 py-1 text-[0.62rem] font-semibold uppercase tracking-[0.14em]",
+              statusClasses[creator.status],
+            )}
+          >
+            {statusLabels[creator.status]}
+          </span>
+          {creator.fit === "High" ? (
+            <span className="inline-flex items-center gap-1 rounded-full border border-emerald-300/25 bg-emerald-300/10 px-2.5 py-1 text-[0.62rem] font-semibold uppercase tracking-[0.14em] text-emerald-700 dark:text-emerald-100">
+              <BadgeCheck className="size-3" />
+              High fit
+            </span>
+          ) : null}
+        </div>
 
-          <div className="mt-4 grid gap-2 sm:grid-cols-2 xl:grid-cols-4">
-            <div className="rounded-xl bg-slate-100 px-3 py-2 text-xs text-slate-700 dark:bg-white/[0.07] dark:text-slate-200">
-              <span className="block font-semibold text-slate-950 dark:text-white">
-                {formatCompactNumber(creator.followers)}
+        <Link
+          href={`/profile-new/${encodeURIComponent(creator.username)}`}
+          className="font-heading mt-3 block truncate text-xl font-semibold tracking-[-0.035em] text-slate-950 transition hover:text-cyan-700 dark:text-white dark:hover:text-cyan-100"
+        >
+          {creator.name}
+        </Link>
+        <p className="mt-1 truncate text-sm font-medium text-slate-500 dark:text-slate-400">
+          @{creator.username} · {creator.primaryPlatform} · {creator.location}
+        </p>
+        <p className="mx-auto mt-3 line-clamp-2 min-h-10 max-w-sm text-sm leading-5 text-slate-600 dark:text-slate-300">
+          {creator.headline}
+        </p>
+
+        <div className="mt-4 flex min-h-8 flex-wrap justify-center gap-2">
+          {[creator.niche, ...creator.formats]
+            .filter((item) => item && item !== "–")
+            .slice(0, 3)
+            .map((item) => (
+              <span
+                key={item}
+                className="rounded-full border border-slate-200/70 bg-slate-50 px-2.5 py-1 text-xs font-medium text-slate-600 dark:border-white/10 dark:bg-white/[0.05] dark:text-slate-300"
+              >
+                {item}
               </span>
+            ))}
+        </div>
+
+        <div className="mt-5 grid grid-cols-3 border-t border-dashed border-slate-200/80 pt-4 text-center dark:border-white/10">
+          <div>
+            <p className="text-[0.68rem] font-medium text-slate-500 dark:text-slate-400">
               Followers
-            </div>
-            <div className="rounded-xl bg-slate-100 px-3 py-2 text-xs text-slate-700 dark:bg-white/[0.07] dark:text-slate-200">
-              <span className="block font-semibold text-slate-950 dark:text-white">
-                {creator.engagementRate}
-              </span>
-              Engagement
-            </div>
-            <div className="rounded-xl bg-slate-100 px-3 py-2 text-xs text-slate-700 dark:bg-white/[0.07] dark:text-slate-200">
-              <span className="block font-semibold text-slate-950 dark:text-white">
-                {creator.rateRange}
-              </span>
-              Expected rate
-            </div>
-            <div className="rounded-xl bg-slate-100 px-3 py-2 text-xs text-slate-700 dark:bg-white/[0.07] dark:text-slate-200">
-              <span className="block font-semibold text-slate-950 dark:text-white">
-                {creator.responseTime}
-              </span>
-              Response
-            </div>
+            </p>
+            <p className="mt-1 text-base font-bold text-slate-950 dark:text-white">
+              {formatCompactNumber(creator.followers)}
+            </p>
+          </div>
+          <div className="border-x border-slate-200/70 dark:border-white/10">
+            <p className="text-[0.68rem] font-medium text-slate-500 dark:text-slate-400">
+              Audience
+            </p>
+            <p className="mt-1 text-base font-bold text-slate-950 dark:text-white">
+              {creator.audienceMatch}%
+            </p>
+          </div>
+          <div>
+            <p className="text-[0.68rem] font-medium text-slate-500 dark:text-slate-400">
+              Engage
+            </p>
+            <p className="mt-1 text-base font-bold text-slate-950 dark:text-white">
+              {creator.engagementRate}
+            </p>
           </div>
         </div>
 
-        <aside className="w-full rounded-[1rem] border border-slate-200/70 bg-slate-50/78 p-3 dark:border-white/10 dark:bg-white/[0.03] xl:w-72">
-          <div className="grid gap-3">
-            <CreatorFitBar label="Match score" value={creator.matchScore} />
-            <CreatorFitBar label="Audience match" value={creator.audienceMatch} />
-          </div>
-
-          <div className="mt-4 space-y-3">
-            {creator.notes ? (
-              <div>
-                <p className="text-[0.68rem] font-semibold uppercase tracking-[0.16em] text-slate-500 dark:text-slate-400">
-                  Shortlist note
-                </p>
-                <p className="mt-1 text-xs leading-5 text-slate-600 dark:text-slate-300">
-                  {creator.notes}
-                </p>
-              </div>
-            ) : null}
-            {creator.proof ? (
-              <div>
-                <p className="text-[0.68rem] font-semibold uppercase tracking-[0.16em] text-slate-500 dark:text-slate-400">
-                  Proof
-                </p>
-                <p className="mt-1 text-xs leading-5 text-slate-600 dark:text-slate-300">
-                  {creator.proof}
-                </p>
-              </div>
-            ) : null}
-          </div>
-
-          <div className="mt-4 flex flex-wrap gap-2">
+        <div className="mt-5 flex flex-wrap justify-center gap-2">
+          <Button
+            asChild
+            size="sm"
+            className="h-8 rounded-full bg-slate-950 px-3 text-xs text-white hover:bg-slate-800 dark:bg-white dark:text-slate-950 dark:hover:bg-slate-100"
+          >
+            <Link href={`/profile-new/${encodeURIComponent(creator.username)}`}>
+              View profile
+              <ArrowUpRight className="size-3.5" />
+            </Link>
+          </Button>
+          <Button
+            asChild
+            size="sm"
+            variant="ghost"
+            className="h-8 rounded-full border border-slate-200/70 bg-white/84 px-3 text-xs text-slate-950 hover:bg-white dark:border-white/10 dark:bg-white/[0.06] dark:text-white dark:hover:bg-white/[0.1]"
+          >
+            <Link href={`/inbox?recipient=${encodeURIComponent(creator.username)}`}>
+              <MessageSquareMore className="size-3.5" />
+              Message
+            </Link>
+          </Button>
+          {entryId && shortlistId && creator.status === "PRIORITY" && (
             <Button
-              asChild
-              size="sm"
-              className="h-8 rounded-full bg-slate-950 px-3 text-xs text-white hover:bg-slate-800 dark:bg-white dark:text-slate-950 dark:hover:bg-slate-100"
-            >
-              <Link href={`/profile-new/${encodeURIComponent(creator.username)}`}>
-                View profile
-                <ArrowUpRight className="size-3.5" />
-              </Link>
-            </Button>
-            <Button
-              asChild
               size="sm"
               variant="ghost"
-              className="h-8 rounded-full border border-slate-200/70 bg-white/84 px-3 text-xs text-slate-950 hover:bg-white dark:border-white/10 dark:bg-white/[0.06] dark:text-white dark:hover:bg-white/[0.1]"
+              onClick={() => handleStatusChange("NEGOTIATING")}
+              className="h-8 rounded-full border border-amber-300/30 bg-amber-50 px-3 text-xs text-amber-700 hover:bg-amber-100 dark:border-amber-300/20 dark:bg-amber-300/[0.07] dark:text-amber-200"
             >
-              <Link href={`/inbox?recipient=${encodeURIComponent(creator.username)}`}>
-                <MessageSquareMore className="size-3.5" />
-                Message
-              </Link>
+              Create offer
             </Button>
-            {entryId && shortlistId && creator.status === "PRIORITY" && (
-              <Button
-                size="sm"
-                variant="ghost"
-                onClick={() => handleStatusChange("NEGOTIATING")}
-                className="h-8 rounded-full border border-amber-300/30 bg-amber-50 px-3 text-xs text-amber-700 hover:bg-amber-100 dark:border-amber-300/20 dark:bg-amber-300/[0.07] dark:text-amber-200"
-              >
-                Create offer
-              </Button>
-            )}
-          </div>
-        </aside>
+          )}
+        </div>
       </div>
     </article>
   );
@@ -565,7 +568,7 @@ function EmptyShortlistState() {
         No creators match this view.
       </h2>
       <p className="mx-auto mt-2 max-w-md text-sm leading-6 text-slate-600 dark:text-slate-300">
-        Try a different status or search term to bring the shortlist back into view.
+        Try a different status or search term to bring the score-ranked creators back into view.
       </p>
     </div>
   );
@@ -606,7 +609,7 @@ export function CreatorShortlistPage({
   // ── List existing shortlists ────────────────────────────────────────────────
   const { data: shortlistSummaries } = useListShortlistsQuery(
     { workspaceId: workspaceId!, campaignId: selectedCampaignId ?? undefined },
-    { skip: !workspaceId || !selectedCampaignId },
+    { skip: !workspaceId },
   );
 
   const latestShortlistId = activeShortlistId ?? shortlistSummaries?.[0]?.id ?? null;
@@ -615,6 +618,9 @@ export function CreatorShortlistPage({
   const { data: shortlistData } = useGetShortlistQuery(latestShortlistId!, {
     skip: !latestShortlistId,
   });
+  const currentCampaignId = selectedCampaignId ?? shortlistData?.campaignId ?? null;
+  const currentCampaignTitle =
+    selectedCampaignTitle || shortlistData?.campaign?.title || "this campaign";
 
   // ── Generate mutation ───────────────────────────────────────────────────────
   const [generateShortlist, { isLoading: isGenerating }] = useGenerateShortlistMutation();
@@ -628,20 +634,7 @@ export function CreatorShortlistPage({
         const result = await generateShortlist({ campaignId }).unwrap();
         setActiveShortlistId(result.id);
       } catch (err: unknown) {
-        const message =
-          typeof err === "object" &&
-          err !== null &&
-          "data" in err &&
-          typeof err.data === "object" &&
-          err.data !== null &&
-          "message" in err.data &&
-          typeof err.data.message === "string"
-            ? err.data.message
-            : "Failed to generate shortlist. Please try again.";
-
-        setGenerateError(
-          message,
-        );
+        setGenerateError(getGenerateShortlistErrorMessage(err));
       }
     },
     [generateShortlist],
@@ -668,19 +661,26 @@ export function CreatorShortlistPage({
     [shortlistData],
   );
 
+  const rankedCreators = useMemo(
+    () => [...apiCreators].sort((a, b) => b.matchScore - a.matchScore),
+    [apiCreators],
+  );
+
   const filteredCreators = useMemo(
-    () => apiCreators.filter((c) => filterCreator(c, activeFilters, query)),
-    [apiCreators, activeFilters, query],
+    () => rankedCreators.filter((c) => filterCreator(c, activeFilters, query)),
+    [rankedCreators, activeFilters, query],
   );
 
   // ── Metrics ─────────────────────────────────────────────────────────────────
-  const priorityCount = apiCreators.filter((c) => c.status === "PRIORITY").length;
-  const negotiatingCount = apiCreators.filter((c) => c.status === "NEGOTIATING").length;
+  const priorityCount = rankedCreators.filter((c) => c.status === "PRIORITY").length;
+  const negotiatingCount = rankedCreators.filter((c) => c.status === "NEGOTIATING").length;
   const averageMatch =
-    apiCreators.length > 0
-      ? Math.round(apiCreators.reduce((s, c) => s + c.matchScore, 0) / apiCreators.length)
+    rankedCreators.length > 0
+      ? Math.round(
+          rankedCreators.reduce((s, c) => s + c.matchScore, 0) / rankedCreators.length,
+        )
       : 0;
-  const fastestReply = apiCreators[0]?.responseTime ?? "–";
+  const fastestReply = rankedCreators[0]?.responseTime ?? "–";
 
   const statusFilterOptions = creatorShortlistStatuses.filter(
     (s): s is (typeof creatorShortlistStatuses)[number] & { value: CreatorShortlistStatus } =>
@@ -689,7 +689,10 @@ export function CreatorShortlistPage({
 
   const activeFilterSummary =
     activeFilters.length === 0
-      ? creatorShortlistStatuses[0]
+      ? {
+          label: "Score-ranked creators",
+          description: "Showing every fetched creator profile, ranked by match score from highest to lowest.",
+        }
       : activeFilters.length === 1
         ? (creatorShortlistStatuses.find((s) => s.value === activeFilters[0]) ??
           creatorShortlistStatuses[0])
@@ -737,8 +740,8 @@ export function CreatorShortlistPage({
                   variant="ghost"
                   disabled={isGenerating}
                   onClick={() =>
-                    selectedCampaignId &&
-                    handleGenerate(selectedCampaignId, selectedCampaignTitle)
+                    currentCampaignId &&
+                    handleGenerate(currentCampaignId, currentCampaignTitle)
                   }
                   className="h-9 rounded-full border border-slate-200/70 bg-white/84 px-3 text-xs text-slate-950 hover:bg-white dark:border-white/10 dark:bg-white/[0.06] dark:text-white dark:hover:bg-white/[0.1]"
                 >
@@ -770,7 +773,7 @@ export function CreatorShortlistPage({
         <div className="mt-8">
           <PremiumUpsellBanner />
         </div>
-      ) : !selectedCampaignId && workspaceId ? (
+      ) : !latestShortlistId && !selectedCampaignId && workspaceId ? (
         <div className="mt-8">
           <CampaignSelector
             workspaceId={workspaceId}
@@ -780,7 +783,7 @@ export function CreatorShortlistPage({
         </div>
       ) : isGenerating ? (
         <div className="mt-8">
-          <GeneratingSkeleton campaignTitle={selectedCampaignTitle} />
+          <GeneratingSkeleton campaignTitle={currentCampaignTitle} />
         </div>
       ) : !latestShortlistId ? (
         <div className="mt-8 rounded-[1.5rem] border border-slate-200/70 bg-white/80 p-8 text-center shadow-[0_24px_70px_rgba(2,6,23,0.12)] backdrop-blur-2xl dark:border-white/10 dark:bg-white/[0.04]">
@@ -793,10 +796,10 @@ export function CreatorShortlistPage({
           </p>
           <Button
             onClick={() =>
-              selectedCampaignId &&
-              handleGenerate(selectedCampaignId, selectedCampaignTitle)
+              currentCampaignId &&
+              handleGenerate(currentCampaignId, currentCampaignTitle)
             }
-            disabled={isGenerating || !selectedCampaignId}
+            disabled={isGenerating || !currentCampaignId}
             className="mt-6 h-10 rounded-full bg-slate-950 px-6 text-sm font-semibold text-white hover:bg-slate-800 dark:bg-white dark:text-slate-950 dark:hover:bg-slate-100"
           >
             <Sparkles className="size-4" />
@@ -809,8 +812,8 @@ export function CreatorShortlistPage({
           <section className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
             <ShortlistMetric
               label="Shortlisted"
-              value={`${apiCreators.length}`}
-              detail={`${priorityCount} priority creators ready for brand review.`}
+              value={`${rankedCreators.length}`}
+              detail={`${priorityCount} priority creators in the current score-ranked list.`}
               icon={UsersRound}
             />
             <ShortlistMetric
@@ -910,14 +913,14 @@ export function CreatorShortlistPage({
                           >
                             <span className="font-semibold">All creators</span>
                             <span className="rounded-full bg-white/80 px-2 py-0.5 text-[0.65rem] text-slate-500 dark:bg-white/[0.08] dark:text-slate-300">
-                              {apiCreators.length}
+                              {rankedCreators.length}
                             </span>
                           </button>
 
                           <div className="space-y-1.5">
                             {statusFilterOptions.map((status) => {
                               const active = activeFilters.includes(status.value);
-                              const count = apiCreators.filter(
+                              const count = rankedCreators.filter(
                                 (c) => c.status === status.value,
                               ).length;
                               return (
@@ -960,7 +963,7 @@ export function CreatorShortlistPage({
               </div>
 
               {/* Creator cards */}
-              <div className="space-y-3">
+              <div className="grid gap-4 md:grid-cols-2 2xl:grid-cols-3">
                 {filteredCreators.length ? (
                   filteredCreators.map((creator) => {
                     const entry = shortlistData?.entries.find(
@@ -976,7 +979,9 @@ export function CreatorShortlistPage({
                     );
                   })
                 ) : (
-                  <EmptyShortlistState />
+                  <div className="md:col-span-2 2xl:col-span-3">
+                    <EmptyShortlistState />
+                  </div>
                 )}
               </div>
 

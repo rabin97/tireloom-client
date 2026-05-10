@@ -41,6 +41,8 @@ export interface SignalBreakdown {
 
 export interface ShortlistCreatorProfile {
   id: string;
+  avatarUrl?: string | null;
+  coverImageUrl?: string | null;
   country?: string | null;
   niches: string[];
   avgEngagementRate?: number | null;
@@ -55,6 +57,7 @@ export interface ShortlistCreatorProfile {
     lastName: string;
     username: string;
     avatarUrl?: string | null;
+    coverImageUrl?: string | null;
   };
   socialProfiles: {
     platform: string;
