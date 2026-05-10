@@ -111,10 +111,12 @@ function isCampaignForBrand(campaign: { brandProfileId?: string; brandProfile?: 
 
 function PillList({ items, tone = "slate" }: { items: string[]; tone?: "slate" | "emerald" | "amber" | "cyan" }) {
   const classes = {
-    slate: "border-slate-200 bg-slate-50 text-slate-700",
-    emerald: "border-emerald-200 bg-emerald-50 text-emerald-700",
-    amber: "border-amber-200 bg-amber-50 text-amber-700",
-    cyan: "border-cyan-200 bg-cyan-50 text-cyan-700",
+    slate: "border-slate-200 bg-slate-50 text-slate-700 dark:border-white/10 dark:bg-white/[0.06] dark:text-slate-200",
+    emerald:
+      "border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-300/20 dark:bg-emerald-300/10 dark:text-emerald-100",
+    amber:
+      "border-amber-200 bg-amber-50 text-amber-700 dark:border-amber-300/20 dark:bg-amber-300/10 dark:text-amber-100",
+    cyan: "border-cyan-200 bg-cyan-50 text-cyan-700 dark:border-cyan-300/20 dark:bg-cyan-300/10 dark:text-cyan-100",
   };
 
   return (
@@ -139,13 +141,13 @@ function BrandHeroTabs() {
   return (
     <TabsList
       variant="line"
-      className="grid h-full w-full grid-cols-4 items-stretch gap-0 overflow-visible rounded-none  bg-white px-3 py-0 sm:flex sm:justify-end sm:gap-6 sm:px-8 lg:gap-4"
+      className="grid h-full w-full grid-cols-4 items-stretch gap-0 overflow-visible rounded-none bg-white px-3 py-0 dark:bg-card sm:flex sm:justify-end sm:gap-6 sm:px-8 lg:gap-4"
     >
       {tabs.map(({ value, label, icon: Icon }) => (
         <TabsTrigger
           key={value}
           value={value}
-          className="relative h-full min-w-0 flex-none self-stretch rounded-none border-0 border-b-[3px] border-b-transparent bg-transparent px-1 pt-[3px] text-xs font-normal text-slate-500 shadow-none after:hidden hover:bg-transparent hover:text-slate-950 focus-visible:border-transparent focus-visible:border-b-slate-950 focus-visible:outline-none focus-visible:ring-0 data-active:!bg-transparent data-active:border-b-slate-950 data-active:text-slate-950 sm:min-w-28 sm:px-4 sm:text-base [&>svg]:mr-1.5 sm:[&>svg]:mr-2"
+          className="relative h-full min-w-0 flex-none self-stretch rounded-none border-0 border-b-[3px] border-b-transparent bg-transparent px-1 pt-[3px] text-xs font-normal text-slate-500 shadow-none after:hidden hover:bg-transparent hover:text-slate-950 focus-visible:border-transparent focus-visible:border-b-slate-950 focus-visible:outline-none focus-visible:ring-0 data-active:!bg-transparent data-active:border-b-slate-950 data-active:text-slate-950 dark:text-slate-400 dark:hover:text-white dark:focus-visible:border-b-white dark:data-active:border-b-white dark:data-active:text-white sm:min-w-28 sm:px-4 sm:text-base [&>svg]:mr-1.5 sm:[&>svg]:mr-2"
         >
           <Icon className="size-4" />
           {label}
@@ -190,7 +192,7 @@ function ProfileShell({
   if (isProfileLoading) {
     return (
       <div className="mx-auto w-full max-w-[1180px] px-4 py-6 sm:px-6 lg:px-8">
-        <div className="h-80 animate-pulse rounded-lg border border-slate-200 bg-slate-100" />
+        <div className="h-80 animate-pulse rounded-lg border border-slate-200 bg-slate-100 dark:border-white/10 dark:bg-white/[0.06]" />
       </div>
     );
   }
@@ -198,10 +200,10 @@ function ProfileShell({
   if (isProfileError || !apiProfile) {
     return (
       <div className="mx-auto w-full max-w-[1180px] px-4 py-6 sm:px-6 lg:px-8">
-        <Card className="rounded-lg border-slate-200 bg-white py-0 shadow-sm">
+        <Card className="rounded-lg border-slate-200 bg-white py-0 shadow-sm dark:border-white/10 dark:bg-card">
           <CardContent className="flex flex-col items-center justify-center gap-2 p-10 text-center">
-            <p className="text-base font-semibold text-slate-950">Brand profile unavailable</p>
-            <p className="max-w-md text-sm text-slate-500">
+            <p className="text-base font-semibold text-slate-950 dark:text-white">Brand profile unavailable</p>
+            <p className="max-w-md text-sm text-slate-500 dark:text-slate-400">
               This brand profile could not be loaded right now.
             </p>
           </CardContent>
@@ -213,7 +215,7 @@ function ProfileShell({
   return (
     <div className="mx-auto w-full max-w-[1180px] px-4 py-6 sm:px-6 lg:px-8">
       <Tabs defaultValue="profile" className="w-full gap-0">
-        <section className="overflow-hidden rounded-lg border border-slate-200 bg-white shadow-[0_18px_60px_rgba(15,23,42,0.08)]">
+        <section className="overflow-hidden rounded-lg border border-slate-200 bg-white shadow-[0_18px_60px_rgba(15,23,42,0.08)] dark:border-white/10 dark:bg-card dark:shadow-[0_18px_60px_rgba(0,0,0,0.25)]">
           <div className="relative h-52 bg-slate-900 sm:h-64">
             {displayCover ? (
               <img src={displayCover} alt={`${displayName} cover`} className="size-full object-cover" />
@@ -276,13 +278,13 @@ function ProfileShell({
 
 function MetricCard({ value, label, icon: Icon }: { value: string; label: string; icon: typeof Users }) {
   return (
-    <div className="flex min-h-20 items-center gap-3 border-r border-slate-200 px-4 last:border-r-0">
-      <span className="flex size-10 shrink-0 items-center justify-center rounded-md bg-slate-100 text-slate-600">
+    <div className="flex min-h-20 items-center gap-3 border-r border-slate-200 px-4 last:border-r-0 dark:border-white/10">
+      <span className="flex size-10 shrink-0 items-center justify-center rounded-md bg-slate-100 text-slate-600 dark:bg-white/[0.06] dark:text-slate-200">
         <Icon className="size-4" />
       </span>
       <div>
-        <p className="text-2xl font-semibold tracking-tight text-slate-950">{value}</p>
-        <p className="text-sm text-slate-500">{label}</p>
+        <p className="text-2xl font-semibold tracking-tight text-slate-950 dark:text-white">{value}</p>
+        <p className="text-sm text-slate-500 dark:text-slate-400">{label}</p>
       </div>
     </div>
   );
@@ -298,10 +300,10 @@ function SidebarCard({
   action?: React.ReactNode;
 }) {
   return (
-    <Card className="rounded-lg border-slate-200 bg-white py-0 shadow-sm">
+    <Card className="rounded-lg border-slate-200 bg-white py-0 shadow-sm dark:border-white/10 dark:bg-card">
       <CardContent className="p-6">
         <div className="mb-4 flex items-center justify-between gap-2">
-          <h3 className="text-lg font-semibold text-slate-950">{title}</h3>
+          <h3 className="text-lg font-semibold text-slate-950 dark:text-white">{title}</h3>
           {action}
         </div>
         {children}
@@ -341,7 +343,7 @@ function BrandRail({
 
   return (
     <aside className="space-y-6">
-      <Card className="rounded-lg border-slate-200 bg-white py-0 shadow-sm">
+      <Card className="rounded-lg border-slate-200 bg-white py-0 shadow-sm dark:border-white/10 dark:bg-card">
         <CardContent className="grid grid-cols-2 p-0">
           <MetricCard value={followerMetric} label="Followers" icon={Users} />
           <MetricCard
@@ -361,32 +363,32 @@ function BrandRail({
         }
       >
         {about ? (
-          <p className="mb-5 text-sm leading-6 text-slate-700">{about}</p>
+          <p className="mb-5 text-sm leading-6 text-slate-700 dark:text-slate-300">{about}</p>
         ) : (
-          <p className="mb-5 text-sm leading-6 text-slate-500">No brand description yet.</p>
+          <p className="mb-5 text-sm leading-6 text-slate-500 dark:text-slate-400">No brand description yet.</p>
         )}
-        <div className="space-y-4 text-sm text-slate-700">
+        <div className="space-y-4 text-sm text-slate-700 dark:text-slate-300">
           {location && (
             <div className="flex gap-3">
-              <MapPin className="mt-0.5 size-4 shrink-0 text-slate-900" />
+              <MapPin className="mt-0.5 size-4 shrink-0 text-slate-900 dark:text-slate-100" />
               <span>Based in <b>{location}</b></span>
             </div>
           )}
           {companySize && (
             <div className="flex gap-3">
-              <Store className="mt-0.5 size-4 shrink-0 text-slate-900" />
+              <Store className="mt-0.5 size-4 shrink-0 text-slate-900 dark:text-slate-100" />
               <span>{companySize} employees</span>
             </div>
           )}
           {founded && (
             <div className="flex gap-3">
-              <CalendarDays className="mt-0.5 size-4 shrink-0 text-slate-900" />
+              <CalendarDays className="mt-0.5 size-4 shrink-0 text-slate-900 dark:text-slate-100" />
               <span>Founded in <b>{founded}</b></span>
             </div>
           )}
           {website && (
             <div className="flex gap-3">
-              <Globe2 className="mt-0.5 size-4 shrink-0 text-slate-900" />
+              <Globe2 className="mt-0.5 size-4 shrink-0 text-slate-900 dark:text-slate-100" />
               <span>{website}</span>
             </div>
           )}
@@ -404,7 +406,7 @@ function BrandRail({
         <div className="space-y-5">
           {nicheLabels.length ? (
             <div>
-              <p className="mb-2 flex items-center gap-2 text-xs font-bold uppercase tracking-[0.14em] text-slate-500">
+              <p className="mb-2 flex items-center gap-2 text-xs font-bold uppercase tracking-[0.14em] text-slate-500 dark:text-slate-400">
                 <Target className="size-3.5" />
                 Niche
               </p>
@@ -413,7 +415,7 @@ function BrandRail({
           ) : null}
           {workingStyleLabels.length ? (
             <div>
-              <p className="mb-2 flex items-center gap-2 text-xs font-bold uppercase tracking-[0.14em] text-slate-500">
+              <p className="mb-2 flex items-center gap-2 text-xs font-bold uppercase tracking-[0.14em] text-slate-500 dark:text-slate-400">
                 <Sparkles className="size-3.5" />
                 Working style
               </p>
@@ -422,7 +424,7 @@ function BrandRail({
           ) : null}
           {creatorFitLabels.length ? (
             <div>
-              <p className="mb-2 flex items-center gap-2 text-xs font-bold uppercase tracking-[0.14em] text-slate-500">
+              <p className="mb-2 flex items-center gap-2 text-xs font-bold uppercase tracking-[0.14em] text-slate-500 dark:text-slate-400">
                 <Users className="size-3.5" />
                 Creator fit
               </p>
@@ -430,7 +432,7 @@ function BrandRail({
             </div>
           ) : null}
           {!nicheLabels.length && !workingStyleLabels.length && !creatorFitLabels.length ? (
-            <p className="text-sm text-slate-500">No match signals published yet.</p>
+            <p className="text-sm text-slate-500 dark:text-slate-400">No match signals published yet.</p>
           ) : null}
         </div>
       </SidebarCard>
@@ -451,7 +453,7 @@ function BrandRail({
                 href={normalizeSocialUrl(item.url)}
                 target="_blank"
                 rel="noreferrer"
-                className="flex items-center gap-3 text-sm text-slate-700 hover:text-slate-950"
+                className="flex items-center gap-3 text-sm text-slate-700 hover:text-slate-950 dark:text-slate-300 dark:hover:text-white"
               >
                 <SocialPlatformIcon value={item.url} />
                 <span className="min-w-0 truncate">{item.url}</span>
@@ -459,7 +461,7 @@ function BrandRail({
             ))}
           </div>
         ) : (
-          <p className="text-sm text-slate-500">No social links published yet.</p>
+          <p className="text-sm text-slate-500 dark:text-slate-400">No social links published yet.</p>
         )}
       </SidebarCard>
 
@@ -653,8 +655,8 @@ function BrandPostComposer({
 
   if (isLoading || !currentUser) {
     return (
-      <Card className="rounded-sm border-slate-200/80 bg-white p-4 shadow-sm">
-        <div className="h-24 animate-pulse rounded-xl bg-slate-100" />
+      <Card className="rounded-sm border-slate-200/80 bg-white p-4 shadow-sm dark:border-white/10 dark:bg-card">
+        <div className="h-24 animate-pulse rounded-xl bg-slate-100 dark:bg-white/[0.06]" />
       </Card>
     );
   }
@@ -722,14 +724,17 @@ function ProfileContent({
         {postsLoading ? (
           <div className="space-y-4">
             {Array.from({ length: 2 }).map((_, index) => (
-              <div key={index} className="h-72 animate-pulse rounded-sm border border-slate-200 bg-slate-100" />
+              <div
+                key={index}
+                className="h-72 animate-pulse rounded-sm border border-slate-200 bg-slate-100 dark:border-white/10 dark:bg-white/[0.06]"
+              />
             ))}
           </div>
         ) : postsError ? (
-          <Card className="rounded-lg border-slate-200 bg-white py-0 shadow-sm">
+          <Card className="rounded-lg border-slate-200 bg-white py-0 shadow-sm dark:border-white/10 dark:bg-card">
             <CardContent className="flex flex-col items-center justify-center gap-3 p-10 text-center">
-              <p className="text-base font-semibold text-slate-950">Posts unavailable</p>
-              <p className="max-w-md text-sm text-slate-500">
+              <p className="text-base font-semibold text-slate-950 dark:text-white">Posts unavailable</p>
+              <p className="max-w-md text-sm text-slate-500 dark:text-slate-400">
                 We could not load this profile&apos;s Discover posts right now.
               </p>
               <Button variant="outline" onClick={() => void refetchPosts()}>
@@ -762,10 +767,10 @@ function ProfileContent({
               />
             ))
         ) : (
-          <Card className="rounded-lg border-slate-200 bg-white py-0 shadow-sm">
+          <Card className="rounded-lg border-slate-200 bg-white py-0 shadow-sm dark:border-white/10 dark:bg-card">
             <CardContent className="flex flex-col items-center justify-center gap-2 p-10 text-center">
-              <p className="text-base font-semibold text-slate-950">No Discover posts yet</p>
-              <p className="max-w-md text-sm text-slate-500">
+              <p className="text-base font-semibold text-slate-950 dark:text-white">No Discover posts yet</p>
+              <p className="max-w-md text-sm text-slate-500 dark:text-slate-400">
                 Posts published by this profile will appear here.
               </p>
             </CardContent>
@@ -825,30 +830,30 @@ function FollowersContent({ userId }: { userId?: string }) {
 
   return (
     <section>
-      <h2 className="mb-8 text-2xl font-semibold tracking-tight text-slate-950">Followers</h2>
+      <h2 className="mb-8 text-2xl font-semibold tracking-tight text-slate-950 dark:text-white">Followers</h2>
 
       {!userId || isLoading ? (
         <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
           {Array.from({ length: 6 }).map((_, index) => (
-            <Card key={index} className="rounded-lg border-slate-200 bg-white py-0 shadow-sm">
+            <Card key={index} className="rounded-lg border-slate-200 bg-white py-0 shadow-sm dark:border-white/10 dark:bg-card">
               <CardContent className="flex items-center justify-between gap-4 p-5">
                 <div className="flex items-center gap-4">
-                  <div className="size-12 animate-pulse rounded-full bg-slate-100" />
+                  <div className="size-12 animate-pulse rounded-full bg-slate-100 dark:bg-white/[0.06]" />
                   <div className="space-y-2">
-                    <div className="h-4 w-28 animate-pulse rounded bg-slate-100" />
-                    <div className="h-3 w-20 animate-pulse rounded bg-slate-100" />
+                    <div className="h-4 w-28 animate-pulse rounded bg-slate-100 dark:bg-white/[0.06]" />
+                    <div className="h-3 w-20 animate-pulse rounded bg-slate-100 dark:bg-white/[0.06]" />
                   </div>
                 </div>
-                <div className="h-9 w-20 animate-pulse rounded-md bg-slate-100" />
+                <div className="h-9 w-20 animate-pulse rounded-md bg-slate-100 dark:bg-white/[0.06]" />
               </CardContent>
             </Card>
           ))}
         </div>
       ) : isError ? (
-        <Card className="rounded-lg border-slate-200 bg-white py-0 shadow-sm">
+        <Card className="rounded-lg border-slate-200 bg-white py-0 shadow-sm dark:border-white/10 dark:bg-card">
           <CardContent className="flex flex-col items-center justify-center gap-3 p-10 text-center">
-            <p className="text-base font-semibold text-slate-950">Followers unavailable</p>
-            <p className="max-w-md text-sm text-slate-500">
+            <p className="text-base font-semibold text-slate-950 dark:text-white">Followers unavailable</p>
+            <p className="max-w-md text-sm text-slate-500 dark:text-slate-400">
               We could not load the follower list right now.
             </p>
             <Button variant="outline" onClick={() => void refetch()}>
@@ -857,11 +862,11 @@ function FollowersContent({ userId }: { userId?: string }) {
           </CardContent>
         </Card>
       ) : followers.length === 0 ? (
-        <Card className="rounded-lg border-slate-200 bg-white py-0 shadow-sm">
+        <Card className="rounded-lg border-slate-200 bg-white py-0 shadow-sm dark:border-white/10 dark:bg-card">
           <CardContent className="flex flex-col items-center justify-center gap-2 p-10 text-center">
-            <Users className="size-8 text-slate-300" />
-            <p className="text-base font-semibold text-slate-950">No followers yet</p>
-            <p className="max-w-md text-sm text-slate-500">
+            <Users className="size-8 text-slate-300 dark:text-slate-600" />
+            <p className="text-base font-semibold text-slate-950 dark:text-white">No followers yet</p>
+            <p className="max-w-md text-sm text-slate-500 dark:text-slate-400">
               Followers will appear here as creators and collaborators follow this brand.
             </p>
           </CardContent>
@@ -872,7 +877,7 @@ function FollowersContent({ userId }: { userId?: string }) {
             const following = followOverrides[follower.id] ?? Boolean(follower.isFollowing);
             const isSelf = currentUser?.id === follower.id;
             return (
-              <Card key={follower.id} className="rounded-lg border-slate-200 bg-white py-0 shadow-sm">
+              <Card key={follower.id} className="rounded-lg border-slate-200 bg-white py-0 shadow-sm dark:border-white/10 dark:bg-card">
                 <CardContent className="flex items-center justify-between gap-4 p-5">
                   <div className="flex min-w-0 items-center gap-4">
                     <Avatar className="size-12">
@@ -880,8 +885,8 @@ function FollowersContent({ userId }: { userId?: string }) {
                       <AvatarFallback>{getInitials(follower.displayName)}</AvatarFallback>
                     </Avatar>
                     <div className="min-w-0">
-                      <p className="truncate font-semibold text-slate-950">{follower.displayName}</p>
-                      <p className="mt-1 flex items-center gap-1 text-xs text-slate-500">
+                      <p className="truncate font-semibold text-slate-950 dark:text-white">{follower.displayName}</p>
+                      <p className="mt-1 flex items-center gap-1 text-xs text-slate-500 dark:text-slate-400">
                         <MapPin className="size-3.5" />
                         {follower.country ?? follower.systemRole ?? "Tierloom"}
                       </p>
@@ -982,8 +987,8 @@ function CampaignsContent({ apiProfile }: { apiProfile: BrandProfileFull }) {
     <section>
       <div className="mb-8 flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
         <div>
-          <h2 className="text-2xl font-semibold tracking-tight text-slate-950">Campaigns</h2>
-          <p className="mt-1 text-sm text-slate-500">Open campaign briefs creators can evaluate.</p>
+          <h2 className="text-2xl font-semibold tracking-tight text-slate-950 dark:text-white">Campaigns</h2>
+          <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">Open campaign briefs creators can evaluate.</p>
         </div>
         <div className="relative w-full sm:w-72">
           <Search className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-slate-400" />
@@ -991,7 +996,7 @@ function CampaignsContent({ apiProfile }: { apiProfile: BrandProfileFull }) {
             value={query}
             onChange={(event) => setQuery(event.target.value)}
             placeholder="Search campaigns..."
-            className="h-11 rounded-md border-slate-200 pl-10 shadow-none"
+            className="h-11 rounded-md border-slate-200 bg-white pl-10 shadow-none dark:border-white/10 dark:bg-white/[0.04]"
           />
         </div>
       </div>
@@ -999,24 +1004,24 @@ function CampaignsContent({ apiProfile }: { apiProfile: BrandProfileFull }) {
       {isCampaignsLoading && !campaigns.length ? (
         <div className="space-y-3">
           {Array.from({ length: 3 }).map((_, index) => (
-            <Card key={index} className="rounded-[1.1rem] border-slate-200 bg-white py-0 shadow-sm">
+            <Card key={index} className="rounded-[1.1rem] border-slate-200 bg-white py-0 shadow-sm dark:border-white/10 dark:bg-card">
               <CardContent className="space-y-4 p-5">
-                <div className="h-3 w-20 animate-pulse rounded bg-slate-100" />
-                <div className="h-5 w-3/4 animate-pulse rounded bg-slate-100" />
+                <div className="h-3 w-20 animate-pulse rounded bg-slate-100 dark:bg-white/[0.06]" />
+                <div className="h-5 w-3/4 animate-pulse rounded bg-slate-100 dark:bg-white/[0.06]" />
                 <div className="space-y-2">
-                  <div className="h-3 w-full animate-pulse rounded bg-slate-100" />
-                  <div className="h-3 w-5/6 animate-pulse rounded bg-slate-100" />
+                  <div className="h-3 w-full animate-pulse rounded bg-slate-100 dark:bg-white/[0.06]" />
+                  <div className="h-3 w-5/6 animate-pulse rounded bg-slate-100 dark:bg-white/[0.06]" />
                 </div>
               </CardContent>
             </Card>
           ))}
         </div>
       ) : isCampaignsError ? (
-        <Card className="rounded-lg border-slate-200 bg-white py-0 shadow-sm">
+        <Card className="rounded-lg border-slate-200 bg-white py-0 shadow-sm dark:border-white/10 dark:bg-card">
           <CardContent className="flex flex-col items-center justify-center gap-3 p-10 text-center">
-            <BriefcaseBusiness className="size-8 text-slate-300" />
-            <p className="text-base font-semibold text-slate-950">Campaigns unavailable</p>
-            <p className="max-w-md text-sm text-slate-500">
+            <BriefcaseBusiness className="size-8 text-slate-300 dark:text-slate-600" />
+            <p className="text-base font-semibold text-slate-950 dark:text-white">Campaigns unavailable</p>
+            <p className="max-w-md text-sm text-slate-500 dark:text-slate-400">
               We could not load open campaigns right now.
             </p>
             <Button variant="outline" onClick={() => void refetchCampaigns()}>
@@ -1031,11 +1036,11 @@ function CampaignsContent({ apiProfile }: { apiProfile: BrandProfileFull }) {
           ))}
         </div>
       ) : (
-        <Card className="rounded-lg border-slate-200 bg-white py-0 shadow-sm">
+        <Card className="rounded-lg border-slate-200 bg-white py-0 shadow-sm dark:border-white/10 dark:bg-card">
           <CardContent className="flex flex-col items-center justify-center gap-2 p-10 text-center">
-            <BriefcaseBusiness className="size-8 text-slate-300" />
-            <p className="text-base font-semibold text-slate-950">No open campaigns yet</p>
-            <p className="max-w-md text-sm text-slate-500">
+            <BriefcaseBusiness className="size-8 text-slate-300 dark:text-slate-600" />
+            <p className="text-base font-semibold text-slate-950 dark:text-white">No open campaigns yet</p>
+            <p className="max-w-md text-sm text-slate-500 dark:text-slate-400">
               Open campaigns from this brand profile will appear here.
             </p>
           </CardContent>
@@ -1118,15 +1123,15 @@ function GalleryContent({
     <section>
       <div className="mb-7 flex flex-col justify-between gap-4 lg:flex-row lg:items-end">
         <div>
-          <h2 className="text-2xl font-semibold tracking-tight text-slate-950">Gallery</h2>
-          <p className="mt-1 max-w-2xl text-sm leading-6 text-slate-500">
+          <h2 className="text-2xl font-semibold tracking-tight text-slate-950 dark:text-white">Gallery</h2>
+          <p className="mt-1 max-w-2xl text-sm leading-6 text-slate-500 dark:text-slate-400">
             Image and video shelves for products, collections, campaign moodboards, and brand proof.
           </p>
         </div>
         {isOwner && (
           <Button
             variant="outline"
-            className="w-fit rounded-md border-slate-200"
+            className="w-fit rounded-md border-slate-200 dark:border-white/10 dark:bg-white/[0.04] dark:text-slate-100 dark:hover:bg-white/[0.08]"
             onClick={() => setUploadOpen(true)}
           >
             <Images className="size-4" />
@@ -1145,8 +1150,8 @@ function GalleryContent({
             className={cn(
               "shrink-0 rounded-md",
               active === category.id
-                ? "bg-slate-950 text-white hover:bg-slate-800"
-                : "border-slate-200 bg-white text-slate-600 hover:bg-slate-50",
+                ? "bg-slate-950 text-white hover:bg-slate-800 dark:bg-white dark:text-slate-950 dark:hover:bg-slate-100"
+                : "border-slate-200 bg-white text-slate-600 hover:bg-slate-50 dark:border-white/10 dark:bg-white/[0.04] dark:text-slate-300 dark:hover:bg-white/[0.08]",
             )}
           >
             {category.name.toLowerCase().includes("seller") ? <ShoppingBag className="size-4" /> : null}
@@ -1158,14 +1163,14 @@ function GalleryContent({
       {isGalleryLoading ? (
         <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
           {Array.from({ length: 6 }).map((_, index) => (
-            <div key={index} className="aspect-[1.04] animate-pulse rounded-lg bg-slate-100" />
+            <div key={index} className="aspect-[1.04] animate-pulse rounded-lg bg-slate-100 dark:bg-white/[0.06]" />
           ))}
         </div>
       ) : isGalleryError ? (
-        <Card className="rounded-lg border-slate-200 bg-white py-0 shadow-sm">
+        <Card className="rounded-lg border-slate-200 bg-white py-0 shadow-sm dark:border-white/10 dark:bg-card">
           <CardContent className="flex flex-col items-center justify-center gap-3 p-10 text-center">
-            <p className="text-base font-semibold text-slate-950">Gallery unavailable</p>
-            <p className="max-w-md text-sm text-slate-500">
+            <p className="text-base font-semibold text-slate-950 dark:text-white">Gallery unavailable</p>
+            <p className="max-w-md text-sm text-slate-500 dark:text-slate-400">
               We could not load gallery media right now.
             </p>
             {isOwner ? (
@@ -1182,11 +1187,11 @@ function GalleryContent({
           </CardContent>
         </Card>
       ) : filteredItems.length === 0 ? (
-        <Card className="rounded-lg border-slate-200 bg-white py-0 shadow-sm">
+        <Card className="rounded-lg border-slate-200 bg-white py-0 shadow-sm dark:border-white/10 dark:bg-card">
           <CardContent className="flex flex-col items-center justify-center gap-3 p-10 text-center">
-            <Images className="size-8 text-slate-300" />
-            <p className="text-base font-semibold text-slate-950">No gallery media yet</p>
-            <p className="max-w-md text-sm text-slate-500">
+            <Images className="size-8 text-slate-300 dark:text-slate-600" />
+            <p className="text-base font-semibold text-slate-950 dark:text-white">No gallery media yet</p>
+            <p className="max-w-md text-sm text-slate-500 dark:text-slate-400">
               {isOwner
                 ? "Upload images or videos to build your brand gallery."
                 : "This brand has not published gallery media yet."}
@@ -1263,7 +1268,7 @@ export function BrandProfileShowcase({
   username?: string;
 }) {
   return (
-    <div className="min-h-screen bg-white text-slate-950">
+    <div className="min-h-screen bg-background text-foreground">
       <ProfileShell isOwner={isOwner} brandId={brandId} username={username} />
     </div>
   );
