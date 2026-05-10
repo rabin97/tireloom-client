@@ -115,6 +115,10 @@ import {
     useUnfollowUserMutation,
 } from "@/redux/features/social/socialApi";
 import { CommentsSection } from "./comments-section";
+import {
+    PostComposerTriggerNew,
+    type PostComposerDialogSubmitData,
+} from "./post-composer";
 
 export type DiscoverViewer = AuthUser &
     Partial<
@@ -4362,6 +4366,139 @@ function DiscoverReadyPage({
         return true;
     }
 
+    async function handleComposerSubmit(
+        data: PostComposerDialogSubmitData,
+    ): Promise<boolean> {
+        const { categoryId, headline, body, bodyJson, media, highlights, tags, typeLabel } = data;
+
+        const bodyPlainText = body.replace(/<[^>]*>/g, "").trim();
+        if (!bodyPlainText && !headline.trim()) {
+            setComposerSubmitError(
+                "Add a short note before posting.",
+            );
+            return false;
+        }
+
+        if (isComposerSubmitting) return false;
+
+        const serverMediaKind =
+            media === "video"
+                ? "VIDEO"
+                : media === "pdf"
+                  ? "DOCUMENT"
+                  : media === "image"
+                    ? "PHOTO"
+                    : "ANNOUNCEMENT";
+
+        const clientMediaKind: DiscoverPost["mediaKind"] =
+            media === "video"
+                ? "video"
+                : media === "pdf"
+                  ? "document"
+                  : media === "image"
+                    ? "photo"
+                    : "announcement";
+
+        const serverModes =
+            media === "video" ? ["VIDEO", "MOMENTUM"] : ["MOMENTUM"];
+
+        setIsComposerSubmitting(true);
+        setComposerSubmitError(null);
+
+        const tempId =
+            typeof crypto !== "undefined" && "randomUUID" in crypto
+                ? crypto.randomUUID()
+                : `discover-${Date.now()}`;
+
+        const optimisticPost: DiscoverPost = {
+            id: tempId,
+            actorId: user.id,
+            dataSource: "local",
+            role: user.systemRole,
+            actorName: currentActorName(user),
+            actorHandle: `@${user.username}`,
+            actorAvatarUrl: currentActorAvatarUrl(user),
+            actorTagline: currentActorTagline(user),
+            actorRoleLabel: currentActorRoleLabel(user.systemRole),
+            location: currentActorLocation(user),
+            timestampLabel: "Just now",
+            tone: currentActorTone(user.systemRole),
+            formatLabel: typeLabel,
+            typeLabel,
+            title: headline || undefined,
+            body: bodyPlainText ? body : headline,
+            bodyJson,
+            mediaKind: clientMediaKind,
+            mediaTitle: headline || "New post",
+            mediaMeta: "Just now",
+            mediaMetric: "",
+            highlights,
+            tags,
+            signalActionLabel: "Signal",
+            engagement: {
+                likes: 0,
+                comments: 0,
+                reposts: 0,
+                shares: 0,
+                signals: 0,
+            },
+            comments: [],
+            commentDraft: "",
+            modes: ["ALL", ...serverModes] as DiscoverPost["modes"],
+            viewerState: {
+                liked: false,
+                reposted: false,
+                following: false,
+                signaled: false,
+                saved: false,
+                commentsOpen: false,
+            },
+        };
+
+        startTransition(() => {
+            setLocalPosts((current) => [
+                withDiscoverPostDefaults(optimisticPost),
+                ...current,
+            ]);
+        });
+
+        try {
+            const serverPost = await createPost({
+                ...(headline ? { title: headline } : {}),
+                body: bodyPlainText ? body : headline,
+                bodyJson,
+                format: formatEnumMap[categoryId],
+                formatLabel: typeLabel,
+                tone: currentActorTone(user.systemRole).toUpperCase(),
+                location: currentActorLocation(user),
+                mediaKind: serverMediaKind,
+                mediaTitle: headline || undefined,
+                highlights,
+                tags,
+                modes: serverModes,
+            }).unwrap();
+
+            const normalized = normalizeServerPost(serverPost, 0);
+            if (normalized) {
+                const nextPost = withDiscoverPostDefaults(normalized);
+                setLocalPosts((current) =>
+                    current.map((p) => (p.id === tempId ? nextPost : p)),
+                );
+            }
+        } catch {
+            setLocalPosts((current) => current.filter((p) => p.id !== tempId));
+            setComposerSubmitError(
+                "The post could not be saved. Please try again.",
+            );
+            setIsComposerSubmitting(false);
+            return false;
+        }
+
+        setIsComposerSubmitting(false);
+        setComposerOpen(false);
+        return true;
+    }
+
     const currentOrigin =
         typeof window !== "undefined"
             ? window.location.origin
@@ -4385,24 +4522,13 @@ function DiscoverReadyPage({
                     </aside>
 
                     <section className="order-1 min-w-0 space-y-2 lg:order-2">
-                        <PostComposerTrigger
+                        <PostComposerTriggerNew
                             user={user}
                             open={composerOpen}
                             onOpenChange={setComposerOpen}
-                            composerTitle={composerTitle}
-                            composerBody={composerBody}
-                            composerMediaType={composerMediaType}
-                            composerUpload={composerUpload}
                             isSubmitting={isComposerSubmitting}
                             submitError={composerSubmitError}
-                            onTitleChange={setComposerTitle}
-                            onBodyChange={(value, content) => {
-                                setComposerBody(value);
-                                setComposerBodyJson(content);
-                            }}
-                            onMediaTypeChange={updateComposerMediaType}
-                            onUploadChange={updateComposerUpload}
-                            onCreatePost={handleCreatePost}
+                            onSubmit={handleComposerSubmit}
                             onResetDraft={resetComposerDraft}
                         />
 
