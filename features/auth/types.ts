@@ -44,6 +44,17 @@ export type AuthUser = {
   creatorProfile?: CreatorProfile | null;
   brandProfile?: BrandProfile | null;
   agencyProfile?: AgencyProfile | null;
+  subscription?: UserSubscription | null;
+};
+
+export type UserSubscription = {
+  tier?: "FREE" | "PREMIUM" | string;
+  name?: string | null;
+  plan?: string | null;
+  status?: string | null;
+  currentPeriodEnd?: string | null;
+  cancelAtPeriodEnd?: boolean | null;
+  features?: Record<string, unknown> | null;
 };
 
 export type ProfileViewState = {

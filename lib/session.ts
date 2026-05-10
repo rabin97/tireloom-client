@@ -133,9 +133,9 @@ async function _doRefreshSession(): Promise<SessionPayload | null> {
     const refreshPayload = await res.json() as
       | { data?: { accessToken?: string; refreshToken?: string } }
       | { accessToken?: string; refreshToken?: string };
-    const result = 'data' in refreshPayload && refreshPayload.data
-      ? refreshPayload.data
-      : refreshPayload;
+    const result =
+      (refreshPayload as { data?: { accessToken?: string; refreshToken?: string } }).data ??
+      (refreshPayload as { accessToken?: string; refreshToken?: string });
 
     if (!result.accessToken || !result.refreshToken) return null;
 

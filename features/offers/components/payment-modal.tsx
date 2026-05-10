@@ -70,6 +70,7 @@ export function PaymentModal({ offer, open, onOpenChange, onSuccess }: PaymentMo
   }, [open]);
 
   const brandTotalCost = offer.brandTotalCost ?? (offer.finalAmount ?? offer.initialAmount) * 1.05;
+  const brandFeeWaived = offer.brandFeeAmount === 0;
 
   async function handlePay() {
     setState({ phase: "initiating" });
@@ -161,11 +162,13 @@ export function PaymentModal({ offer, open, onOpenChange, onSuccess }: PaymentMo
                 <p className="text-4xl font-extrabold text-slate-900 dark:text-white">
                   {formatCurrency(brandTotalCost, offer.currency)}
                 </p>
-                <p className="text-xs text-slate-400">Includes 5% platform fee</p>
+                <p className="text-xs text-slate-400">
+                  {brandFeeWaived ? "Brand platform fee waived by Premium" : "Includes 5% platform fee"}
+                </p>
               </div>
 
               <div className="w-full rounded-xl border border-slate-100 bg-slate-50 p-3 text-xs text-slate-500 dark:border-white/[0.06] dark:bg-white/[0.03]">
-                Funds are securely held in escrow. They're released to the creator only after
+                Funds are securely held in escrow. They&apos;re released to the creator only after
                 you approve the deliverable — or auto-released after 14 days.
               </div>
             </>

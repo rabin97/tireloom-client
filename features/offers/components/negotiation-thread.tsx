@@ -26,6 +26,7 @@ const counterSchema = z.object({
   message: z.string().max(1000).optional(),
 });
 type CounterForm = z.infer<typeof counterSchema>;
+type CounterFormInput = z.input<typeof counterSchema>;
 
 // ── Discussion entry ──────────────────────────────────────────────────────────
 
@@ -135,7 +136,7 @@ export function NegotiationThread({ offer, myId }: NegotiationThreadProps) {
   const [acceptOffer, { isLoading: accepting }] = useAcceptOfferMutation();
   const [error, setError] = useState<string | null>(null);
 
-  const form = useForm<CounterForm>({
+  const form = useForm<CounterFormInput, unknown, CounterForm>({
     resolver: zodResolver(counterSchema),
     defaultValues: {
       amountOffer: offer.finalAmount ?? offer.initialAmount,

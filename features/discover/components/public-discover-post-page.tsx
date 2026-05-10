@@ -298,7 +298,7 @@ function PublicPostMedia({ post }: { post: DiscoverPost }) {
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src={src}
-                alt={`${safeText(post.mediaTitle, post.title)} ${index + 1}`}
+                alt={`${safeText(post.mediaTitle, post.title ?? "Post image")} ${index + 1}`}
                 className="absolute inset-0 h-full w-full object-contain"
                 loading={index === 0 ? "eager" : "lazy"}
               />

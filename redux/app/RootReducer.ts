@@ -9,6 +9,7 @@ import { CampaignApi } from '../features/campaigns/campaignApi';
 import { OfferApi } from '../features/offers/offerApi';
 import { WorkspaceApi } from '../features/workspace/workspaceApi';
 import { ShortlistApi } from '../features/shortlist/shortlistApi';
+import { SubscriptionApi, SubscriptionPlansApi } from '../features/subscription/subscriptionApi';
 import { BrandProfileApi } from '../features/brand/brandProfileApi';
 import authReducer from '../features/auth/authSlice';
 
@@ -25,6 +26,8 @@ const rootReducer = combineReducers({
   [OfferApi.reducerPath]: OfferApi.reducer,
   [WorkspaceApi.reducerPath]: WorkspaceApi.reducer,
   [ShortlistApi.reducerPath]: ShortlistApi.reducer,
+  [SubscriptionApi.reducerPath]: SubscriptionApi.reducer,
+  [SubscriptionPlansApi.reducerPath]: SubscriptionPlansApi.reducer,
   [BrandProfileApi.reducerPath]: BrandProfileApi.reducer,
 });
 

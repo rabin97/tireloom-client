@@ -27,6 +27,8 @@ export function ConsentModal({ offer, open, onOpenChange, onConsented }: Consent
   const brandTotalCost = offer.brandTotalCost ?? finalAmount + brandFeeAmount;
   const netPayout = offer.netPayout ?? finalAmount - creatorFeeAmount;
   const currency = offer.currency;
+  const brandFeeWaived = brandFeeAmount === 0;
+  const creatorFeeWaived = creatorFeeAmount === 0;
 
   async function handleConsent() {
     setError(null);
@@ -65,11 +67,15 @@ export function ConsentModal({ offer, open, onOpenChange, onConsented }: Consent
           {/* Platform fee (brand) */}
           <div className="flex items-start justify-between border-t border-slate-100 py-3 text-sm dark:border-white/[0.06]">
             <div className="flex flex-col">
-              <span className="text-slate-600 dark:text-slate-400">Platform fee (5%)</span>
-              <span className="text-xs text-slate-400">charged to you as brand</span>
+              <span className="text-slate-600 dark:text-slate-400">
+                Brand platform fee {brandFeeWaived ? "(Premium waived)" : "(5%)"}
+              </span>
+              <span className="text-xs text-slate-400">
+                {brandFeeWaived ? "waived because Premium is active" : "charged to you as brand"}
+              </span>
             </div>
             <span className="font-semibold text-slate-900 dark:text-white">
-              + {formatCurrency(brandFeeAmount, currency)}
+              {brandFeeWaived ? "Waived" : `+ ${formatCurrency(brandFeeAmount, currency)}`}
             </span>
           </div>
 
@@ -86,18 +92,22 @@ export function ConsentModal({ offer, open, onOpenChange, onConsented }: Consent
           {/* Separator */}
           <div className="my-4 flex items-center gap-3">
             <div className="h-px flex-1 bg-slate-100 dark:bg-white/[0.06]" />
-            <span className="text-xs text-slate-400">Creator's side</span>
+            <span className="text-xs text-slate-400">Creator&apos;s side</span>
             <div className="h-px flex-1 bg-slate-100 dark:bg-white/[0.06]" />
           </div>
 
           {/* Creator fee deduction */}
           <div className="flex items-start justify-between py-3 text-sm">
             <div className="flex flex-col">
-              <span className="text-slate-600 dark:text-slate-400">Platform fee (10%)</span>
-              <span className="text-xs text-slate-400">deducted from creator's payout</span>
+              <span className="text-slate-600 dark:text-slate-400">
+                Creator platform fee {creatorFeeWaived ? "(Premium waived)" : "(10%)"}
+              </span>
+              <span className="text-xs text-slate-400">
+                {creatorFeeWaived ? "creator receives full deal value" : "deducted from creator's payout"}
+              </span>
             </div>
             <span className="font-semibold text-slate-900 dark:text-white">
-              − {formatCurrency(creatorFeeAmount, currency)}
+              {creatorFeeWaived ? "Waived" : `− ${formatCurrency(creatorFeeAmount, currency)}`}
             </span>
           </div>
 

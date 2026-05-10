@@ -37,6 +37,7 @@ import {
   useShareShortlistMutation,
   type CreatorShortlistStatus as ApiStatus,
 } from "@/redux/features/shortlist/shortlistApi";
+import { useGetMySubscriptionQuery } from "@/redux/features/subscription/subscriptionApi";
 
 import {
   creatorShortlistStatuses,
@@ -598,7 +599,9 @@ export function CreatorShortlistPage({
     currentUser?.brandProfile?.workspaceId ??
     currentUser?.agencyProfile?.workspaceId ??
     null;
-  const isPremium = hasCreatorMatchlistPremium(currentUser);
+  const { data: subscription } = useGetMySubscriptionQuery();
+  const isPremium =
+    subscription?.features.canAccessCreatorMatchlist ?? hasCreatorMatchlistPremium(currentUser);
 
   // ── List existing shortlists ────────────────────────────────────────────────
   const { data: shortlistSummaries } = useListShortlistsQuery(

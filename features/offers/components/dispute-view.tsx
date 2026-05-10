@@ -57,6 +57,7 @@ const resolveSchema = z
     }
   });
 type ResolveForm = z.infer<typeof resolveSchema>;
+type ResolveFormInput = z.input<typeof resolveSchema>;
 
 const OUTCOME_LABELS: Record<DisputeOutcome, string> = {
   RESOLVED_BRAND_FAVOUR: "Resolve in Brand's Favour",
@@ -83,11 +84,16 @@ export function DisputeView({ disputeId }: DisputeViewProps) {
   const [resolveError, setResolveError] = useState<string | null>(null);
   const [resolved, setResolved] = useState(false);
 
-  const form = useForm<ResolveForm>({
+  const form = useForm<ResolveFormInput, unknown, ResolveForm>({
     resolver: zodResolver(resolveSchema),
     defaultValues: { outcome: "RESOLVED_BRAND_FAVOUR", resolution: "", creatorSharePct: undefined },
   });
   const selectedOutcome = form.watch("outcome");
+  const creatorSharePctValue = form.watch("creatorSharePct");
+  const creatorSharePct =
+    typeof creatorSharePctValue === "number"
+      ? creatorSharePctValue
+      : Number(creatorSharePctValue);
 
   async function handleMarkReview() {
     try {
@@ -426,10 +432,10 @@ export function DisputeView({ disputeId }: DisputeViewProps) {
                   {form.formState.errors.creatorSharePct && (
                     <p className="text-xs text-red-600">{form.formState.errors.creatorSharePct.message}</p>
                   )}
-                  {offer && offer.netPayout != null && form.watch("creatorSharePct") && (
+                  {offer && offer.netPayout != null && Number.isFinite(creatorSharePct) && creatorSharePct > 0 && (
                     <p className="text-xs text-slate-400">
-                      Creator receives ~{formatCurrency(offer.netPayout * (form.watch("creatorSharePct") ?? 0), offer.currency)},
-                      brand refunded ~{formatCurrency(offer.netPayout * (1 - (form.watch("creatorSharePct") ?? 0)), offer.currency)}
+                      Creator receives ~{formatCurrency(offer.netPayout * creatorSharePct, offer.currency)},
+                      brand refunded ~{formatCurrency(offer.netPayout * (1 - creatorSharePct), offer.currency)}
                     </p>
                   )}
                 </div>
