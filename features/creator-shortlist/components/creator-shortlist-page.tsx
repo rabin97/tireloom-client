@@ -165,14 +165,29 @@ function getCreatorCoverStyle(creator: CreatorShortlistItem): CSSProperties {
 
   return {
     backgroundImage: coverImage,
-    WebkitMaskImage:
-      "radial-gradient(circle 62px at 50% 100%, transparent 58px, #000 59px)",
-    maskImage:
-      "radial-gradient(circle 62px at 50% 100%, transparent 58px, #000 59px)",
   };
 }
 
 // ─── Sub-components ───────────────────────────────────────────────────────────
+
+function CoverAvatarMask({ className }: { className?: string }) {
+  return (
+    <svg
+      aria-hidden="true"
+      focusable="false"
+      viewBox="0 0 144 62"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+      className={className}
+    >
+      <path
+        d="m111.34 23.88c-10.62-10.46-18.5-23.88-38.74-23.88h-1.2c-20.24 0-28.12 13.42-38.74 23.88-7.72 9.64-19.44 11.74-32.66 12.12v26h144v-26c-13.22-.38-24.94-2.48-32.66-12.12z"
+        fill="currentColor"
+        fillRule="evenodd"
+      />
+    </svg>
+  );
+}
 
 function ShortlistMetric({
   label, value, detail, icon: Icon,
@@ -215,7 +230,7 @@ function CreatorCard({
   );
 
   return (
-    <article className="overflow-hidden rounded-[1.25rem] border border-slate-200/70 bg-white shadow-[0_18px_45px_rgba(15,23,42,0.08)] transition hover:-translate-y-0.5 hover:shadow-[0_26px_60px_rgba(15,23,42,0.12)] dark:border-white/10 dark:bg-slate-950/92">
+    <article className="overflow-hidden rounded-[1rem] border border-slate-200/70 bg-white shadow-[0_18px_45px_rgba(15,23,42,0.08)]  dark:border-white/10 dark:bg-slate-950/92">
       <div className="relative h-44 overflow-hidden bg-slate-900">
         <div
           className="absolute inset-0 bg-cover bg-center"
@@ -226,10 +241,11 @@ function CreatorCard({
         <div className="absolute right-3 top-3 rounded-full border border-white/25 bg-white/92 px-3 py-1 text-xs font-bold text-slate-950 shadow-sm backdrop-blur dark:bg-slate-950/82 dark:text-white">
           {creator.matchScore}% match
         </div>
+        <CoverAvatarMask className="pointer-events-none absolute bottom-0 left-1/2 z-10 h-20 w-36 -translate-x-1/2 translate-y-[44%] text-white drop-shadow-[0_-12px_28px_rgba(15,23,42,0.14)] dark:text-slate-950/95" />
       </div>
 
       <div className="relative px-5 pb-5 pt-14 text-center">
-        <Avatar className="absolute left-1/2 top-0 size-24 -translate-x-1/2 -translate-y-1/2 border-[6px] border-white bg-white text-slate-950 shadow-[0_16px_36px_rgba(15,23,42,0.18)] dark:border-slate-950 dark:bg-slate-900 dark:text-white">
+        <Avatar className="absolute left-1/2 top-0 z-20 size-16 -translate-x-1/2 -translate-y-1/2  bg-white text-slate-950  dark:bg-slate-900 dark:text-white">
           <AvatarImage
             src={creator.avatarUrl ?? undefined}
             alt={`${creator.name} profile picture`}
@@ -963,7 +979,7 @@ export function CreatorShortlistPage({
               </div>
 
               {/* Creator cards */}
-              <div className="grid gap-4 md:grid-cols-2 2xl:grid-cols-3">
+              <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
                 {filteredCreators.length ? (
                   filteredCreators.map((creator) => {
                     const entry = shortlistData?.entries.find(
