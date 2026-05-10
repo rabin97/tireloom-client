@@ -4,6 +4,7 @@ import * as React from "react";
 import {
   Bell,
   Briefcase,
+  ChevronDown,
   Compass,
   Crown,
   FileText,
@@ -51,6 +52,7 @@ type AppNavProps = {
   profileHref?: string;
   avatarUrl?: string | null;
   fullName?: string;
+  headline?: string | null;
 };
 
 export function AppNav({
@@ -61,6 +63,7 @@ export function AppNav({
   profileHref = "/profile-new",
   avatarUrl,
   fullName,
+  headline,
 }: AppNavProps) {
   const pathname = usePathname();
   const router = useRouter();
@@ -382,7 +385,7 @@ function currentActorTone(role?: SystemRole): keyof typeof toneStyles {
             <button
               type="button"
               onClick={() => setProfileMenuOpen(!profileMenuOpen)}
-              className="flex items-center gap-2 rounded-full p-0.5 transition hover:bg-slate-100 dark:hover:bg-white/[0.08]"
+              className="relative flex h-14 flex-col items-center justify-center gap-[3px] px-3 text-[0.7rem] font-medium tracking-[0.02em] transition text-slate-800 dark:text-slate-400"
               aria-label="User menu"
               aria-expanded={profileMenuOpen}
             >
@@ -399,6 +402,10 @@ function currentActorTone(role?: SystemRole): keyof typeof toneStyles {
                   {getInitials(fullName || identity || "User")}
                 </AvatarFallback>
               </Avatar>
+              <div className="flex items-center gap-0.5">
+                <span>Me</span>
+                <ChevronDown className={cn("size-3 transition-transform duration-200", profileMenuOpen && "rotate-180")} />
+              </div>
             </button>
 
             {profileMenuOpen && (
@@ -425,8 +432,8 @@ function currentActorTone(role?: SystemRole): keyof typeof toneStyles {
                       <p className="text-sm font-semibold text-slate-950 dark:text-white truncate">
                         {fullName || identity}
                       </p>
-                      <p className="text-[0.72rem] text-slate-500 dark:text-slate-400 truncate">
-                        {identity}
+                      <p className="text-[0.72rem] text-slate-500 dark:text-slate-400 font-medium">
+                        {headline || identity}
                       </p>
                     </div>
                   </div>

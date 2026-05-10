@@ -54,13 +54,9 @@ import {
     type Ref,
     type ReactNode,
 } from "react";
+import { SharePostDialog } from "./share-post-dialog";
 import { toast } from "sonner";
 
-import {
-    FacebookIcon,
-    TwitterIcon,
-    WhatsAppIcon,
-} from "@/components/icons/social-icons";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import {
@@ -80,6 +76,7 @@ import {
     DialogTitle,
     DialogTrigger,
 } from "@/components/ui/dialog";
+import { DiscoverSkeleton, FeedSkeleton } from "@/components/skeletons/discover-skeleton";
 import type { AuthUser, CurrentUser, SystemRole } from "@/features/auth/types";
 import {
     type DiscoverComment,
@@ -3081,85 +3078,17 @@ export function DiscoverPostCard({
                 />
             </div>
 
-            <Dialog open={isShareOpen} onOpenChange={setIsShareOpen}>
-                <DialogContent className="max-w-sm gap-0 p-0 dark:border-white/10 dark:bg-slate-950 rounded-2xl">
-                    <DialogHeader className="border-b border-slate-200/70 p-5 dark:border-white/10">
-                        <DialogTitle className="text-lg font-semibold flex items-center gap-2">
-                            <Share2 className="size-5 text-slate-500" />
-                            Share Post
-                        </DialogTitle>
-                    </DialogHeader>
-                    <div className="p-5 space-y-6">
-                        <div className="flex justify-center gap-6">
-                            <a
-                                href={`https://api.whatsapp.com/send?text=${encodeURIComponent("Check out this post on Tierloom: " + shareUrl)}`}
-                                target="_blank"
-                                rel="noreferrer"
-                                className="group flex flex-col items-center gap-2"
-                            >
-                                <div className="flex size-12 items-center justify-center rounded-full bg-[#25D366]/10 text-[#25D366] transition-transform group-hover:scale-110">
-                                    <WhatsAppIcon className="size-6" />
-                                </div>
-                                <span className="text-[0.65rem] font-semibold text-slate-500 uppercase tracking-wider dark:text-slate-400">
-                                    WhatsApp
-                                </span>
-                            </a>
-                            <a
-                                href={`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(shareUrl)}`}
-                                target="_blank"
-                                rel="noreferrer"
-                                className="group flex flex-col items-center gap-2"
-                            >
-                                <div className="flex size-12 items-center justify-center rounded-full bg-[#1877F2]/10 text-[#1877F2] transition-transform group-hover:scale-110">
-                                    <FacebookIcon className="size-6" />
-                                </div>
-                                <span className="text-[0.65rem] font-semibold text-slate-500 uppercase tracking-wider dark:text-slate-400">
-                                    Facebook
-                                </span>
-                            </a>
-                            <a
-                                href={`https://twitter.com/intent/tweet?url=${encodeURIComponent(shareUrl)}&text=${encodeURIComponent("Check out this post on Tierloom!")}`}
-                                target="_blank"
-                                rel="noreferrer"
-                                className="group flex flex-col items-center gap-2"
-                            >
-                                <div className="flex size-12 items-center justify-center rounded-full bg-slate-900/10 text-slate-900 dark:bg-white/10 dark:text-white transition-transform group-hover:scale-110">
-                                    <TwitterIcon className="size-6" />
-                                </div>
-                                <span className="text-[0.65rem] font-semibold text-slate-500 uppercase tracking-wider dark:text-slate-400">
-                                    X / Twitter
-                                </span>
-                            </a>
-                        </div>
-
-                        <div className="space-y-2.5">
-                            <p className="text-xs font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500">
-                                Or copy link
-                            </p>
-                            <div className="flex items-center gap-2 rounded-xl border border-slate-200/70 bg-slate-50/50 p-1.5 dark:border-white/10 dark:bg-white/[0.02]">
-                                <span className="flex-1 overflow-hidden text-ellipsis whitespace-nowrap pl-2.5 text-xs text-slate-500 dark:text-slate-400">
-                                    {shareUrl}
-                                </span>
-                                <Button
-                                    size="sm"
-                                    onClick={() => void handleCopyLink()}
-                                    className="h-8 shrink-0 rounded-lg px-3 text-xs"
-                                    variant={
-                                        shareCopied ? "outline" : "default"
-                                    }
-                                >
-                                    {shareCopied ? (
-                                        <BadgeCheck className="size-3.5 mr-1.5 text-emerald-500" />
-                                    ) : (
-                                        <Copy className="size-3.5 mr-1.5" />
-                                    )}
-                                    {shareCopied ? "Copied" : "Copy"}
-                                </Button>
-                            </div>
-                        </div>
-                    </div>
-                </DialogContent>
-            </Dialog>
+            <SharePostDialog
+                open={isShareOpen}
+                onOpenChange={setIsShareOpen}
+                post={post}
+                shareUrl={shareUrl}
+                onShare={handleCopyLink}
+                shareCopied={shareCopied}
+                actorName={actorName}
+                title={title}
+                body={body}
+            />
 
             {canManage ? (
                 <Dialog
@@ -4638,17 +4567,7 @@ function DiscoverReadyPage({
                                     ) : null}
                                 </>
                             ) : isLoadingPosts ? (
-                                <div className="rounded-3xl app-panel p-8 text-center">
-                                    <p className="text-[0.72rem] font-semibold uppercase tracking-[0.22em] text-cyan-700/80 dark:text-cyan-100/80">
-                                        Live feed
-                                    </p>
-                                    <h3 className="font-heading mt-3 text-3xl font-semibold tracking-[-0.04em] text-slate-950 dark:text-white">
-                                        Loading Discover...
-                                    </h3>
-                                    <p className="mt-3 text-sm leading-7 text-slate-600 dark:text-slate-300">
-                                        {feedStatusMessage}
-                                    </p>
-                                </div>
+                                <FeedSkeleton count={3} />
                             ) : isErrorPosts ? (
                                 <div className="rounded-3xl app-panel p-8 text-center">
                                     <p className="text-[0.72rem] font-semibold uppercase tracking-[0.22em] text-rose-600/80 dark:text-rose-200/80">
@@ -4747,12 +4666,7 @@ export function DiscoverPage({
 
     if (isLoading || (!user && isFetching)) {
         return (
-            <DiscoverStatePage
-                eyebrow="Discovery network"
-                title="Opening Discover..."
-                description="We are loading your current profile before opening the feed."
-                actions={null}
-            />
+            <DiscoverSkeleton/>
         );
     }
 
