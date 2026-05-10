@@ -32,7 +32,7 @@ function getApiBaseUrl() {
   return upstream ? `${upstream}/api/v1` : null;
 }
 
-function toSessionUser(user: Pick<AuthUser, 'id' | 'email' | 'username' | 'firstName' | 'lastName' | 'avatarUrl' | 'coverImageUrl' | 'systemRole' | 'creatorProfile' | 'brandProfile' | 'agencyProfile'>): AuthUser {
+function toSessionUser(user: Pick<AuthUser, 'id' | 'email' | 'username' | 'firstName' | 'lastName' | 'avatarUrl' | 'coverImageUrl' | 'systemRole' | 'isActive' | 'isVerified' | 'isSuspended' | 'creatorProfile' | 'brandProfile' | 'agencyProfile'>): AuthUser {
   return {
     id: user.id,
     email: user.email,
@@ -42,6 +42,9 @@ function toSessionUser(user: Pick<AuthUser, 'id' | 'email' | 'username' | 'first
     avatarUrl: user.avatarUrl,
     coverImageUrl: user.coverImageUrl ?? null,
     systemRole: user.systemRole,
+    isActive: user.isActive,
+    isVerified: user.isVerified,
+    isSuspended: user.isSuspended,
     creatorProfile: user.creatorProfile ?? null,
     brandProfile: user.brandProfile ?? null,
     agencyProfile: user.agencyProfile ?? null,

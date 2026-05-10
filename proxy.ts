@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
 import { GetSession } from './lib/session';
 
-const publicRoutes = ['/', '/login', '/register'] as const;
+const publicRoutes = ['/', '/login', '/register',"/auth/verify-account"] as const;
 
 function matchesRoute(pathname: string, route: string) {
   return pathname === route || pathname.startsWith(`${route}/`);

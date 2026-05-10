@@ -87,8 +87,8 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
       }
       footer={
         <p>
-          If you just created your account, sign in here to continue into your
-          workspace.
+          If your account is already verified, sign in here to continue into
+          your workspace.
         </p>
       }
     >

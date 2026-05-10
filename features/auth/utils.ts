@@ -6,6 +6,7 @@ import type {
 } from "@/features/auth/schemas";
 import type {
   AgencyProfile,
+  AuthUser,
   BrandProfile,
   ContentCategory,
   CreatorProfile,
@@ -125,7 +126,7 @@ export function getWorkspaceHref(user: CurrentUser) {
   return getWorkspaceContext(user).href;
 }
 
-export function hasCompletedOnboarding(user: CurrentUser, role: SystemRole) {
+export function hasCompletedOnboarding(user: CurrentUser | AuthUser, role: SystemRole) {
   if (role === "CREATOR") {
     return Boolean(user.creatorProfile?.id);
   }
@@ -137,7 +138,7 @@ export function hasCompletedOnboarding(user: CurrentUser, role: SystemRole) {
   return Boolean(user.agencyProfile?.id);
 }
 
-export function resolvePostSignInHref(user: CurrentUser) {
+export function resolvePostSignInHref(user: CurrentUser | AuthUser) {
   return hasCompletedOnboarding(user, user.systemRole)
     ? getProductHomeHref()
     : getOnboardingHref(user.systemRole);
