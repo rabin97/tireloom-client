@@ -13,6 +13,7 @@ import {
     Check,
     Compass,
     Copy,
+    FileStack,
     FileText,
     Globe,
     Image as ImageIcon,
@@ -34,7 +35,9 @@ import {
 } from "lucide-react";
 import { Dialog as DialogPrimitive } from "radix-ui";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { DialogOverlay, DialogPortal, Dialog, DialogTrigger } from "@/components/ui/dialog";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { Button } from "@/components/ui/button";
+import { DialogOverlay, DialogPortal, Dialog } from "@/components/ui/dialog";
 import { sanitizeRichTextHtml } from "@/lib/sanitize-html";
 import { cn } from "@/lib/utils";
 import type {
@@ -45,7 +48,13 @@ import type {
 
 // ── Types ─────────────────────────────────────────────────────────────────────
 
-export type PostTypeId = "collab" | "announcement" | "ugc" | "recap" | "milestone";
+export type PostTypeId =
+    | "post"
+    | "collab"
+    | "announcement"
+    | "ugc"
+    | "recap"
+    | "milestone";
 type ComposerStep = "picker" | "compose";
 
 export type PostComposerDialogSubmitData = {
@@ -78,6 +87,17 @@ type PostTypeDef = {
 
 const POST_TYPES: PostTypeDef[] = [
     {
+        id: "post",
+        categoryId: "announcement",
+        label: "Normal Post",
+        icon: MessageCircle,
+        help: "Share your thoughts, updates, ideas, or quick notes.",
+        placeholder: "Share your thoughts...",
+        headlinePh: "Title (optional)",
+        iconWrapperCn: "border-sky-500/25 bg-sky-50 dark:border-sky-400/30 dark:bg-sky-400/[0.08]",
+        iconCn: "text-sky-600 dark:text-sky-300",
+    },
+    {
         id: "collab",
         categoryId: "brand_collab",
         label: "Brand Collab",
@@ -85,8 +105,8 @@ const POST_TYPES: PostTypeDef[] = [
         help: "Find creators, announce partnership needs, or share a paid collab.",
         placeholder: "Describe the collab — what you're making and who you want to make it with…",
         headlinePh: "e.g. Looking for 3 beauty creators for our spring drop",
-        iconWrapperCn: "border-cyan-400/30 bg-cyan-400/[0.08]",
-        iconCn: "text-cyan-300",
+        iconWrapperCn: "border-cyan-500/25 bg-cyan-50 dark:border-cyan-400/30 dark:bg-cyan-400/[0.08]",
+        iconCn: "text-cyan-600 dark:text-cyan-300",
     },
     {
         id: "announcement",
@@ -96,8 +116,8 @@ const POST_TYPES: PostTypeDef[] = [
         help: "Updates, launches, company news. Clean editorial post.",
         placeholder: "Share an update, launch, or news…",
         headlinePh: "Headline (optional)",
-        iconWrapperCn: "border-amber-400/30 bg-amber-400/[0.08]",
-        iconCn: "text-amber-300",
+        iconWrapperCn: "border-amber-500/25 bg-amber-50 dark:border-amber-400/30 dark:bg-amber-400/[0.08]",
+        iconCn: "text-amber-600 dark:text-amber-300",
     },
     {
         id: "ugc",
@@ -107,8 +127,8 @@ const POST_TYPES: PostTypeDef[] = [
         help: "Showcase reels, samples, or UGC requests.",
         placeholder: "Hook, script angle, or what makes this clip work…",
         headlinePh: "Video title",
-        iconWrapperCn: "border-violet-400/30 bg-violet-400/[0.08]",
-        iconCn: "text-violet-300",
+        iconWrapperCn: "border-violet-500/25 bg-violet-50 dark:border-violet-400/30 dark:bg-violet-400/[0.08]",
+        iconCn: "text-violet-600 dark:text-violet-300",
     },
     {
         id: "recap",
@@ -118,8 +138,8 @@ const POST_TYPES: PostTypeDef[] = [
         help: "Case-study post for a completed collaboration. Show the proof.",
         placeholder: "What was delivered? Numbers and outcomes…",
         headlinePh: "Recap title — e.g. Bouquet Goods · Spring '26",
-        iconWrapperCn: "border-emerald-400/30 bg-emerald-400/[0.08]",
-        iconCn: "text-emerald-300",
+        iconWrapperCn: "border-emerald-500/25 bg-emerald-50 dark:border-emerald-400/30 dark:bg-emerald-400/[0.08]",
+        iconCn: "text-emerald-600 dark:text-emerald-300",
     },
     {
         id: "milestone",
@@ -129,12 +149,13 @@ const POST_TYPES: PostTypeDef[] = [
         help: "Followers, revenue, awards, tier upgrades. Celebration card.",
         placeholder: "Tell the story behind the number…",
         headlinePh: "Milestone title (optional)",
-        iconWrapperCn: "border-orange-400/30 bg-orange-400/[0.08]",
-        iconCn: "text-orange-300",
+        iconWrapperCn: "border-orange-500/25 bg-orange-50 dark:border-orange-400/30 dark:bg-orange-400/[0.08]",
+        iconCn: "text-orange-600 dark:text-orange-300",
     },
 ];
 
 const SECONDARY_TAGS: Record<PostTypeId, string[]> = {
+    post: [],
     collab: ["UGC", "Paid", "Looking for creators", "Looking for brands", "Product launch", "Long-term"],
     announcement: ["Product", "Pricing", "Hiring", "Press", "Feature"],
     ugc: ["Reel", "TikTok", "Shorts", "YouTube", "Voiceover", "Trending audio"],
@@ -155,6 +176,7 @@ const MEDIA_OPTIONS: Array<{
 ];
 
 const TYPE_STRIP_GRADIENTS: Record<PostTypeId, string> = {
+    post: "from-sky-600 to-cyan-400",
     collab: "from-cyan-600 to-sky-400",
     announcement: "from-amber-700 to-amber-400",
     ugc: "from-violet-700 to-fuchsia-500",
@@ -162,11 +184,144 @@ const TYPE_STRIP_GRADIENTS: Record<PostTypeId, string> = {
     milestone: "from-orange-700 to-orange-400",
 };
 
+const triggerToneStyles = {
+    cyan: {
+        accent: "from-cyan-300 via-sky-500 to-teal-300",
+    },
+    amber: {
+        accent: "from-amber-300 via-orange-400 to-yellow-300",
+    },
+    violet: {
+        accent: "from-violet-300 via-fuchsia-400 to-sky-300",
+    },
+} as const;
+
+const composerTriggerQuickActions: Array<{
+    label: string;
+    icon: React.ComponentType<{ className?: string }>;
+    mediaType: ComposerMediaType;
+    postType: PostTypeId;
+}> = [
+    {
+        label: "Photo",
+        icon: ImageIcon,
+        mediaType: "image",
+        postType: "recap",
+    },
+    {
+        label: "Video",
+        icon: Video,
+        mediaType: "video",
+        postType: "ugc",
+    },
+    {
+        label: "Document",
+        icon: FileStack,
+        mediaType: "pdf",
+        postType: "recap",
+    },
+    {
+        label: "Announcement",
+        icon: Megaphone,
+        mediaType: null,
+        postType: "announcement",
+    },
+    {
+        label: "UGC",
+        icon: Sparkles,
+        mediaType: "video",
+        postType: "ugc",
+    },
+];
+
 // ── Small reusable primitives ─────────────────────────────────────────────────
+
+function getInitials(name: string) {
+    return name
+        .split(" ")
+        .filter(Boolean)
+        .slice(0, 2)
+        .map((part) => part[0]?.toUpperCase())
+        .join("");
+}
+
+function ActorAvatar({
+    name,
+    avatarUrl,
+    className,
+    fallbackClassName,
+}: {
+    name: string;
+    avatarUrl?: string;
+    className?: string;
+    fallbackClassName?: string;
+}) {
+    return (
+        <Avatar className={className}>
+            {avatarUrl ? (
+                <AvatarImage src={avatarUrl} alt={`${name} profile picture`} />
+            ) : null}
+            <AvatarFallback className={fallbackClassName}>
+                {getInitials(name)}
+            </AvatarFallback>
+        </Avatar>
+    );
+}
+
+function currentActorName(user: DiscoverViewer) {
+    if (user.systemRole === "BRAND") {
+        return (
+            user.brandProfile?.companyName ||
+            user.ownedWorkspaces?.[0]?.name ||
+            `${user.firstName} ${user.lastName}`
+        );
+    }
+
+    if (user.systemRole === "AGENCY") {
+        return (
+            user.agencyProfile?.agencyName ||
+            user.ownedWorkspaces?.[0]?.name ||
+            `${user.firstName} ${user.lastName}`
+        );
+    }
+
+    return `${user.firstName} ${user.lastName}`;
+}
+
+function currentActorAvatarUrl(user: DiscoverViewer) {
+    if (user.systemRole === "BRAND") {
+        return user.brandProfile?.logoUrl || user.avatarUrl || undefined;
+    }
+
+    if (user.systemRole === "AGENCY") {
+        return user.agencyProfile?.logoUrl || user.avatarUrl || undefined;
+    }
+
+    const creatorProfile = user.creatorProfile as
+        | ({ avatarUrl?: string | null } & NonNullable<
+              DiscoverViewer["creatorProfile"]
+          >)
+        | null
+        | undefined;
+
+    return creatorProfile?.avatarUrl || user.avatarUrl || undefined;
+}
+
+function currentActorTone(role: DiscoverViewer["systemRole"]) {
+    if (role === "BRAND") {
+        return "amber" as const;
+    }
+
+    if (role === "AGENCY") {
+        return "violet" as const;
+    }
+
+    return "cyan" as const;
+}
 
 function EyebrowLabel({ children }: { children: React.ReactNode }) {
     return (
-        <span className="text-[0.65rem] font-semibold uppercase tracking-[0.14em] text-slate-400">
+        <span className="text-[0.65rem] font-semibold uppercase tracking-[0.14em] text-slate-500 dark:text-slate-400">
             {children}
         </span>
     );
@@ -189,7 +344,7 @@ function SmallInput({
             value={value}
             onChange={(e) => onChange(e.target.value)}
             placeholder={placeholder}
-            className="h-9 w-full rounded-[10px] border border-white/[0.12] bg-white/[0.02] px-3 text-[0.85rem] text-slate-100 placeholder:text-slate-500 focus:border-cyan-400 focus:bg-cyan-400/[0.03] focus:outline-none focus:ring-2 focus:ring-cyan-400/[0.15] transition-all duration-150"
+            className="h-9 w-full rounded-[10px] border border-slate-200 bg-white px-3 text-[0.85rem] text-slate-950 placeholder:text-slate-400 transition-all duration-150 focus:border-cyan-500 focus:bg-cyan-50/30 focus:outline-none focus:ring-2 focus:ring-cyan-400/[0.15] dark:border-white/[0.12] dark:bg-white/[0.02] dark:text-slate-100 dark:placeholder:text-slate-500 dark:focus:border-cyan-400 dark:focus:bg-cyan-400/[0.03]"
         />
     );
 }
@@ -204,7 +359,7 @@ function Segmented({
     onChange: (v: string) => void;
 }) {
     return (
-        <div className="inline-flex flex-wrap gap-0.5 rounded-[10px] border border-white/[0.12] bg-white/[0.04] p-0.5">
+        <div className="inline-flex flex-wrap gap-0.5 rounded-[10px] border border-slate-200 bg-slate-100/80 p-0.5 dark:border-white/[0.12] dark:bg-white/[0.04]">
             {options.map((o) => (
                 <button
                     key={o}
@@ -213,8 +368,8 @@ function Segmented({
                     className={cn(
                         "rounded-[7px] px-2.5 py-1.5 text-[0.73rem] font-semibold transition-all duration-100",
                         value === o
-                            ? "bg-cyan-400/[0.14] text-cyan-300"
-                            : "text-slate-400 hover:text-slate-200",
+                            ? "bg-white text-cyan-700 shadow-sm dark:bg-cyan-400/[0.14] dark:text-cyan-300 dark:shadow-none"
+                            : "text-slate-500 hover:text-slate-950 dark:text-slate-400 dark:hover:text-slate-200",
                     )}
                 >
                     {o}
@@ -375,6 +530,9 @@ function MilestoneForm({ fields, set }: FormSectionProps) {
 }
 
 const TYPE_FORMS: Record<PostTypeId, React.ComponentType<FormSectionProps>> = {
+    post: function NormalPostForm() {
+        return null;
+    },
     collab: CollabForm,
     announcement: AnnouncementForm,
     ugc: UGCForm,
@@ -426,7 +584,7 @@ function BodyEditor({
         immediatelyRender: false,
         editorProps: {
             attributes: {
-                class: "min-h-[120px] max-h-[200px] overflow-y-auto w-full px-3 py-2.5 text-[0.88rem] leading-[1.55] text-slate-100 focus:outline-none [&_.ProseMirror-trailingBreak]:hidden scrollbar-hide",
+                class: "min-h-[120px] max-h-[200px] overflow-y-auto w-full px-3 py-2.5 text-[0.88rem] leading-[1.55] text-slate-950 dark:text-slate-100 focus:outline-none [&_.ProseMirror-trailingBreak]:hidden scrollbar-hide",
                 "aria-label": "Post body",
                 "aria-multiline": "true",
             },
@@ -446,7 +604,7 @@ function BodyEditor({
     }, [body, editor]);
 
     return (
-        <div className="relative w-full overflow-hidden rounded-[12px] border border-white/[0.12] bg-white/[0.02] transition-all duration-150 focus-within:border-cyan-400 focus-within:bg-cyan-400/[0.03] focus-within:ring-2 focus-within:ring-cyan-400/[0.15]">
+        <div className="relative w-full overflow-hidden rounded-[12px] border border-slate-200 bg-white transition-all duration-150 focus-within:border-cyan-500 focus-within:bg-cyan-50/30 focus-within:ring-2 focus-within:ring-cyan-400/[0.15] dark:border-white/[0.12] dark:bg-white/[0.02] dark:focus-within:border-cyan-400 dark:focus-within:bg-cyan-400/[0.03]">
             <EditorContent editor={editor} />
         </div>
     );
@@ -484,7 +642,7 @@ function PreviewCard({
         .join("");
 
     const ReactionBar = (
-        <div className="grid grid-cols-4 border-t border-white/[0.06]">
+        <div className="grid grid-cols-4 border-t border-slate-200 dark:border-white/[0.06]">
             {(
                 [
                     [ThumbsUp, "Like"],
@@ -495,7 +653,7 @@ function PreviewCard({
             ).map(([Icon, label]) => (
                 <div
                     key={label}
-                    className="flex items-center justify-center gap-1.5 py-2.5 text-[0.68rem] font-semibold text-slate-400"
+                    className="flex items-center justify-center gap-1.5 py-2.5 text-[0.68rem] font-semibold text-slate-500 dark:text-slate-400"
                 >
                     <Icon className="size-3" />
                     {label}
@@ -505,7 +663,7 @@ function PreviewCard({
     );
 
     return (
-        <div className="overflow-hidden rounded-[14px] border border-white/[0.08] bg-[#0e1a2c] text-sm">
+        <div className="overflow-hidden rounded-[14px] border border-slate-200 bg-white text-sm shadow-sm dark:border-white/[0.08] dark:bg-[#0e1a2c] dark:shadow-none">
             {/* Type strip */}
             <div
                 className={cn(
@@ -538,17 +696,17 @@ function PreviewCard({
                     {initials}
                 </div>
                 <div>
-                    <div className="flex items-center gap-1 text-[0.84rem] font-semibold text-slate-100">
+                    <div className="flex items-center gap-1 text-[0.84rem] font-semibold text-slate-950 dark:text-slate-100">
                         {userName}
                         <BadgeCheck className="size-3 text-cyan-400" />
                     </div>
-                    <div className="text-[0.68rem] text-slate-400">just now · public</div>
+                    <div className="text-[0.68rem] text-slate-500 dark:text-slate-400">just now · public</div>
                 </div>
             </div>
 
             {/* Headline */}
             {headline && (
-                <div className="px-3.5 pb-1.5 font-heading text-[0.98rem] font-semibold leading-snug text-slate-100">
+                <div className="px-3.5 pb-1.5 font-heading text-[0.98rem] font-semibold leading-snug text-slate-950 dark:text-slate-100">
                     {headline}
                 </div>
             )}
@@ -557,11 +715,11 @@ function PreviewCard({
             <div className="px-3.5 pb-3">
                 {sanitizedBody ? (
                     <div
-                        className="prose-sm text-[0.8rem] leading-[1.5] text-slate-300 dark:prose-invert [&_a]:text-cyan-400 [&_a]:no-underline hover:[&_a]:underline"
+                        className="prose-sm text-[0.8rem] leading-[1.5] text-slate-700 dark:prose-invert dark:text-slate-300 [&_a]:text-cyan-600 dark:[&_a]:text-cyan-400 [&_a]:no-underline hover:[&_a]:underline"
                         dangerouslySetInnerHTML={{ __html: sanitizedBody }}
                     />
                 ) : (
-                    <div className="text-[0.8rem] italic text-slate-500">
+                    <div className="text-[0.8rem] italic text-slate-400 dark:text-slate-500">
                         Your post body will appear here…
                     </div>
                 )}
@@ -582,7 +740,7 @@ function PreviewCard({
                                 <div className="text-[0.58rem] font-bold uppercase tracking-[0.12em] text-slate-500">
                                     {l}
                                 </div>
-                                <div className="mt-0.5 text-[0.86rem] font-semibold text-slate-100">
+                                <div className="mt-0.5 text-[0.86rem] font-semibold text-slate-950 dark:text-slate-100">
                                     {v || "—"}
                                 </div>
                             </div>
@@ -625,7 +783,7 @@ function PreviewCard({
                                 <div className="text-[0.58rem] font-bold uppercase tracking-[0.12em] text-slate-500">
                                     {l}
                                 </div>
-                                <div className="mt-0.5 tabular-nums text-[0.88rem] font-semibold text-slate-100">
+                                <div className="mt-0.5 tabular-nums text-[0.88rem] font-semibold text-slate-950 dark:text-slate-100">
                                     {v || "—"}
                                 </div>
                             </div>
@@ -635,10 +793,10 @@ function PreviewCard({
 
             {type === "milestone" && fields.value && (
                 <div className="mx-3.5 mb-3 rounded-[10px] border border-orange-400/[0.2] bg-gradient-to-br from-orange-500/[0.16] to-cyan-400/[0.06] p-4 text-center">
-                    <div className="font-heading text-[1.75rem] font-semibold leading-none text-slate-100">
+                    <div className="font-heading text-[1.75rem] font-semibold leading-none text-slate-950 dark:text-slate-100">
                         {fields.value}
                     </div>
-                    <div className="mt-1.5 text-[0.62rem] font-bold uppercase tracking-[0.18em] text-slate-400">
+                    <div className="mt-1.5 text-[0.62rem] font-bold uppercase tracking-[0.18em] text-slate-500 dark:text-slate-400">
                         {fields.kind || "Milestone"}
                     </div>
                 </div>
@@ -659,6 +817,8 @@ export type PostComposerDialogProps = {
     submitError: string | null;
     onSubmit: (data: PostComposerDialogSubmitData) => Promise<boolean>;
     onResetDraft?: () => void;
+    initialType?: PostTypeId | null;
+    initialMedia?: ComposerMediaType;
 };
 
 export function PostComposerDialog({
@@ -669,9 +829,13 @@ export function PostComposerDialog({
     submitError,
     onSubmit,
     onResetDraft,
+    initialType = null,
+    initialMedia = null,
 }: PostComposerDialogProps) {
-    const [step, setStep] = useState<ComposerStep>("picker");
-    const [type, setType] = useState<PostTypeId | null>(null);
+    const [step, setStep] = useState<ComposerStep>(
+        initialType ? "compose" : "picker",
+    );
+    const [type, setType] = useState<PostTypeId | null>(initialType);
     const [headline, setHeadline] = useState("");
     const [body, setBody] = useState("");
     const [bodyJson, setBodyJson] = useState<JSONContent>({
@@ -680,7 +844,9 @@ export function PostComposerDialog({
     });
     const [secondary, setSecondary] = useState<string[]>([]);
     const [fields, setFields] = useState<Record<string, string>>({});
-    const [media, setMedia] = useState<ComposerMediaType>(null);
+    const [media, setMedia] = useState<ComposerMediaType>(
+        initialMedia ?? (initialType === "ugc" ? "video" : null),
+    );
     const [visibility, setVisibility] = useState<"Public" | "Followers">("Public");
 
     const activeType = type ? POST_TYPES.find((t) => t.id === type) : null;
@@ -831,17 +997,17 @@ export function PostComposerDialog({
                 <DialogPrimitive.Content
                     aria-label="New post composer"
                     className={cn(
-                        "fixed left-[50%] top-[50%] z-50 flex w-[calc(100vw-32px)] translate-x-[-50%] translate-y-[-50%] flex-col gap-0 overflow-hidden rounded-[22px] border border-white/[0.07] bg-[#0a1220] text-slate-100 shadow-[0_30px_80px_rgba(0,0,0,0.6)] duration-200",
+                        "fixed left-[50%] top-[50%] z-50 flex w-[calc(100vw-32px)] translate-x-[-50%] translate-y-[-50%] flex-col gap-0 overflow-hidden rounded-[22px] border border-slate-200 bg-white text-slate-950 shadow-[0_30px_80px_rgba(15,23,42,0.18)] duration-200 dark:border-white/[0.07] dark:bg-[#0a1220] dark:text-slate-100 dark:shadow-[0_30px_80px_rgba(0,0,0,0.6)]",
                         "data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95 data-[state=closed]:slide-out-to-left-1/2 data-[state=closed]:slide-out-to-top-[48%] data-[state=open]:slide-in-from-left-1/2 data-[state=open]:slide-in-from-top-[48%]",
                         step === "picker"
-                            ? "max-w-[880px]"
+                            ? "max-w-[1040px]"
                             : "max-w-[1120px]",
                     )}
                     style={{ maxHeight: "calc(100vh - 80px)" }}
                 >
                     {/* ── Header ─────────────────────────────────────────── */}
-                    <div className="flex shrink-0 items-center gap-3.5 border-b border-white/[0.06] px-6 py-5">
-                        <div className="grid size-11 shrink-0 place-items-center rounded-full border border-cyan-400/35 bg-cyan-400/10 text-cyan-300">
+                    <div className="flex shrink-0 items-center gap-3.5 border-b border-slate-200 px-6 py-5 dark:border-white/[0.06]">
+                        <div className="grid size-11 shrink-0 place-items-center rounded-full border border-cyan-500/25 bg-cyan-50 text-cyan-600 dark:border-cyan-400/35 dark:bg-cyan-400/10 dark:text-cyan-300">
                             {step === "picker" ? (
                                 <PenLine className="size-[18px] stroke-[1.8]" />
                             ) : (
@@ -849,10 +1015,10 @@ export function PostComposerDialog({
                             )}
                         </div>
                         <div className="min-w-0 flex-1">
-                            <h3 className="font-heading text-[1.35rem] font-semibold leading-none tracking-[-0.005em] text-slate-100">
+                            <h3 className="font-heading text-[1.35rem] font-semibold leading-none tracking-[-0.005em] text-slate-950 dark:text-slate-100">
                                 New Post
                             </h3>
-                            <p className="mt-1 text-[0.8rem] text-slate-400">
+                            <p className="mt-1 text-[0.8rem] text-slate-500 dark:text-slate-400">
                                 {step === "picker"
                                     ? "Pick a post type to begin"
                                     : "Fill in the details — your card updates live"}
@@ -870,20 +1036,20 @@ export function PostComposerDialog({
                                         className={cn(
                                             "flex items-center gap-2 text-[0.72rem] font-semibold uppercase tracking-[0.04em]",
                                             active
-                                                ? "text-cyan-300"
+                                                ? "text-cyan-600 dark:text-cyan-300"
                                                 : done
-                                                  ? "text-slate-400"
-                                                  : "text-slate-500",
+                                                  ? "text-slate-500 dark:text-slate-400"
+                                                  : "text-slate-400 dark:text-slate-500",
                                         )}
                                     >
                                         <span
                                             className={cn(
                                                 "grid size-[22px] place-items-center rounded-full border text-[0.68rem]",
                                                 active
-                                                    ? "border-cyan-400/50 bg-cyan-400/[0.16] text-cyan-300"
+                                                    ? "border-cyan-500/40 bg-cyan-50 text-cyan-700 dark:border-cyan-400/50 dark:bg-cyan-400/[0.16] dark:text-cyan-300"
                                                     : done
-                                                      ? "border-cyan-400/25 bg-cyan-400/[0.04] text-cyan-400"
-                                                      : "border-white/[0.08] bg-white/[0.06] text-slate-400",
+                                                      ? "border-cyan-500/25 bg-cyan-50/70 text-cyan-600 dark:border-cyan-400/25 dark:bg-cyan-400/[0.04] dark:text-cyan-400"
+                                                      : "border-slate-200 bg-slate-100 text-slate-500 dark:border-white/[0.08] dark:bg-white/[0.06] dark:text-slate-400",
                                             )}
                                         >
                                             {done ? (
@@ -901,7 +1067,7 @@ export function PostComposerDialog({
                         <button
                             type="button"
                             onClick={() => onOpenChange(false)}
-                            className="grid size-9 place-items-center rounded-full text-slate-400 transition-all hover:bg-white/[0.06] hover:text-slate-100"
+                            className="grid size-9 place-items-center rounded-full text-slate-500 transition-all hover:bg-slate-100 hover:text-slate-950 dark:text-slate-400 dark:hover:bg-white/[0.06] dark:hover:text-slate-100"
                         >
                             <X className="size-[18px]" />
                         </button>
@@ -911,16 +1077,16 @@ export function PostComposerDialog({
                     {step === "picker" && (
                         <div className="flex flex-col gap-6 overflow-auto p-8">
                             <div>
-                                <h2 className="font-heading text-[1.8rem] font-semibold leading-none tracking-[-0.01em] text-slate-100">
+                                <h2 className="font-heading text-[1.8rem] font-semibold leading-none tracking-[-0.01em] text-slate-950 dark:text-slate-100">
                                     What are you posting?
                                 </h2>
-                                <p className="mt-2 max-w-[520px] text-[0.92rem] leading-[1.45] text-slate-400">
+                                <p className="mt-2 max-w-[520px] text-[0.92rem] leading-[1.45] text-slate-600 dark:text-slate-400">
                                     Pick a primary type. The form and the post card
                                     both adapt to fit. You can add secondary tags after.
                                 </p>
                             </div>
 
-                            <div className="grid grid-cols-5 gap-3.5">
+                            <div className="grid grid-cols-2 gap-3.5 md:grid-cols-3 xl:grid-cols-6">
                                 {POST_TYPES.map((t) => {
                                     const Icon = t.icon;
                                     const isActive = type === t.id;
@@ -932,8 +1098,8 @@ export function PostComposerDialog({
                                             className={cn(
                                                 "group relative flex min-h-[168px] flex-col gap-3 rounded-[18px] border p-[18px] text-left transition-all duration-150 hover:-translate-y-0.5",
                                                 isActive
-                                                    ? "border-cyan-400 bg-cyan-400/[0.08] shadow-[0_0_0_1px_#22d3ee_inset,0_18px_44px_rgba(34,211,238,0.15)]"
-                                                    : "border-white/[0.18] bg-white/[0.02] hover:border-cyan-400/50 hover:bg-cyan-400/[0.04]",
+                                                    ? "border-cyan-500 bg-cyan-50 shadow-[0_0_0_1px_rgba(6,182,212,0.35)_inset,0_18px_44px_rgba(6,182,212,0.12)] dark:border-cyan-400 dark:bg-cyan-400/[0.08] dark:shadow-[0_0_0_1px_#22d3ee_inset,0_18px_44px_rgba(34,211,238,0.15)]"
+                                                    : "border-slate-200 bg-slate-50 hover:border-cyan-300 hover:bg-white dark:border-white/[0.18] dark:bg-white/[0.02] dark:hover:border-cyan-400/50 dark:hover:bg-cyan-400/[0.04]",
                                             )}
                                         >
                                             <div
@@ -947,10 +1113,10 @@ export function PostComposerDialog({
                                                 />
                                             </div>
                                             <div className="min-w-0">
-                                                <h4 className="font-heading text-[1rem] font-semibold leading-snug text-slate-100">
+                                                <h4 className="font-heading text-[1rem] font-semibold leading-snug text-slate-950 dark:text-slate-100">
                                                     {t.label}
                                                 </h4>
-                                                <p className="mt-1.5 text-[0.79rem] leading-[1.45] text-slate-400">
+                                                <p className="mt-1.5 text-[0.79rem] leading-[1.45] text-slate-600 dark:text-slate-400">
                                                     {t.help}
                                                 </p>
                                             </div>
@@ -964,9 +1130,9 @@ export function PostComposerDialog({
                                 })}
                             </div>
 
-                            <p className="text-[0.75rem] text-slate-500">
+                            <p className="text-[0.75rem] text-slate-500 dark:text-slate-500">
                                 Tip: tap any card to begin ·{" "}
-                                <kbd className="rounded border border-white/[0.08] bg-white/[0.06] px-1.5 py-0.5 font-mono text-[0.67rem] text-slate-300">
+                                <kbd className="rounded border border-slate-200 bg-slate-100 px-1.5 py-0.5 font-mono text-[0.67rem] text-slate-600 dark:border-white/[0.08] dark:bg-white/[0.06] dark:text-slate-300">
                                     Esc
                                 </kbd>{" "}
                                 to close
@@ -981,7 +1147,7 @@ export function PostComposerDialog({
                                 {/* Left: form */}
                                 <div className="flex flex-col gap-[18px] overflow-auto px-6 py-5 scrollbar-hide">
                                     {/* Compact type tabs */}
-                                    <div className="grid grid-cols-5 gap-1.5 rounded-[14px] border border-white/[0.12] bg-white/[0.03] p-1.5">
+                                    <div className="grid grid-cols-3 gap-1.5 rounded-[14px] border border-slate-200 bg-slate-100/70 p-1.5 dark:border-white/[0.12] dark:bg-white/[0.03] sm:grid-cols-6">
                                         {POST_TYPES.map((t) => {
                                             const Icon = t.icon;
                                             return (
@@ -992,8 +1158,8 @@ export function PostComposerDialog({
                                                     className={cn(
                                                         "flex flex-col items-center gap-1.5 rounded-[10px] px-2 py-3 text-[0.72rem] font-semibold transition-all duration-100",
                                                         type === t.id
-                                                            ? "bg-cyan-400/[0.10] text-cyan-300 shadow-[0_0_0_1px_rgba(34,211,238,0.4)_inset]"
-                                                            : "text-slate-400 hover:bg-white/[0.04] hover:text-slate-200",
+                                                            ? "bg-white text-cyan-700 shadow-[0_0_0_1px_rgba(6,182,212,0.28)_inset] dark:bg-cyan-400/[0.10] dark:text-cyan-300 dark:shadow-[0_0_0_1px_rgba(34,211,238,0.4)_inset]"
+                                                            : "text-slate-500 hover:bg-white hover:text-slate-950 dark:text-slate-400 dark:hover:bg-white/[0.04] dark:hover:text-slate-200",
                                                     )}
                                                 >
                                                     <Icon className="size-[18px]" />
@@ -1005,9 +1171,12 @@ export function PostComposerDialog({
 
                                     {/* Headline */}
                                     <section className="flex flex-col gap-2">
+                                        {activeType.id === "post" ? (
+                                            <EyebrowLabel>Title</EyebrowLabel>
+                                        ) : null}
                                         <input
                                             aria-label="Post headline"
-                                            className="w-full rounded-[12px] border border-white/[0.12] bg-white/[0.02] px-4 py-3 text-[1.02rem] font-semibold text-slate-100 placeholder:text-slate-500 focus:border-cyan-400 focus:bg-cyan-400/[0.04] focus:outline-none focus:ring-2 focus:ring-cyan-400/[0.15] transition-all duration-150"
+                                            className="w-full rounded-[12px] border border-slate-200 bg-white px-4 py-3 text-[1.02rem] font-semibold text-slate-950 placeholder:text-slate-400 transition-all duration-150 focus:border-cyan-500 focus:bg-cyan-50/30 focus:outline-none focus:ring-2 focus:ring-cyan-400/[0.15] dark:border-white/[0.12] dark:bg-white/[0.02] dark:text-slate-100 dark:placeholder:text-slate-500 dark:focus:border-cyan-400 dark:focus:bg-cyan-400/[0.04]"
                                             placeholder={activeType.headlinePh}
                                             value={headline}
                                             onChange={(e) =>
@@ -1018,6 +1187,9 @@ export function PostComposerDialog({
 
                                     {/* Body / Tiptap editor */}
                                     <section className="flex flex-col gap-2">
+                                        {activeType.id === "post" ? (
+                                            <EyebrowLabel>Description</EyebrowLabel>
+                                        ) : null}
                                         <BodyEditor
                                             key={type}
                                             placeholder={activeType.placeholder}
@@ -1026,62 +1198,82 @@ export function PostComposerDialog({
                                         />
                                     </section>
 
-                                    {/* Type-specific fields */}
-                                    <section className="flex flex-col gap-2.5">
-                                        <div className="flex items-center gap-2">
-                                            <span className="text-[0.67rem] font-bold uppercase tracking-[0.18em] text-slate-500">
-                                                {activeType.label} details
-                                            </span>
-                                            <span className="text-[0.7rem] text-slate-600">
-                                                — shape your post
-                                            </span>
-                                        </div>
-                                        {(() => {
-                                            const TypeForm = TYPE_FORMS[type!];
-                                            return (
-                                                <TypeForm fields={fields} set={set} />
-                                            );
-                                        })()}
-                                    </section>
+                                    {activeType.id !== "post" && (
+                                        <>
+                                            {/* Type-specific fields */}
+                                            <section className="flex flex-col gap-2.5">
+                                                <div className="flex items-center gap-2">
+                                                    <span className="text-[0.67rem] font-bold uppercase tracking-[0.18em] text-slate-500 dark:text-slate-500">
+                                                        {activeType.label} details
+                                                    </span>
+                                                    <span className="text-[0.7rem] text-slate-500 dark:text-slate-600">
+                                                        — shape your post
+                                                    </span>
+                                                </div>
+                                                {(() => {
+                                                    const TypeForm =
+                                                        TYPE_FORMS[activeType.id];
+                                                    return (
+                                                        <TypeForm
+                                                            fields={fields}
+                                                            set={set}
+                                                        />
+                                                    );
+                                                })()}
+                                            </section>
 
-                                    {/* Secondary tags */}
-                                    <section className="flex flex-col gap-2.5">
-                                        <div className="flex items-center gap-2">
-                                            <span className="text-[0.67rem] font-bold uppercase tracking-[0.18em] text-slate-500">
-                                                Secondary tags
-                                            </span>
-                                            <span className="text-[0.7rem] text-slate-600">
-                                                — optional, multi-select
-                                            </span>
-                                        </div>
-                                        <div className="flex flex-wrap gap-2">
-                                            {type &&
-                                                SECONDARY_TAGS[type].map((t) => (
-                                                    <button
-                                                        key={t}
-                                                        type="button"
-                                                        onClick={() => toggleTag(t)}
-                                                        className={cn(
-                                                            "inline-flex h-8 items-center gap-1.5 rounded-full border px-3 text-[0.75rem] font-medium transition-all duration-100",
-                                                            secondary.includes(t)
-                                                                ? "border-cyan-400 bg-cyan-400/[0.06] text-cyan-300"
-                                                                : "border-white/[0.22] text-slate-300 hover:border-cyan-400/50 hover:text-slate-100",
+                                            {SECONDARY_TAGS[activeType.id]
+                                                .length ? (
+                                                <section className="flex flex-col gap-2.5">
+                                                    <div className="flex items-center gap-2">
+                                                        <span className="text-[0.67rem] font-bold uppercase tracking-[0.18em] text-slate-500 dark:text-slate-500">
+                                                            Secondary tags
+                                                        </span>
+                                                        <span className="text-[0.7rem] text-slate-500 dark:text-slate-600">
+                                                            — optional, multi-select
+                                                        </span>
+                                                    </div>
+                                                    <div className="flex flex-wrap gap-2">
+                                                        {SECONDARY_TAGS[
+                                                            activeType.id
+                                                        ].map((t) => (
+                                                                <button
+                                                                    key={t}
+                                                                    type="button"
+                                                                    onClick={() =>
+                                                                        toggleTag(
+                                                                            t,
+                                                                        )
+                                                                    }
+                                                                    className={cn(
+                                                                        "inline-flex h-8 items-center gap-1.5 rounded-full border px-3 text-[0.75rem] font-medium transition-all duration-100",
+                                                                        secondary.includes(
+                                                                            t,
+                                                                        )
+                                                                            ? "border-cyan-500 bg-cyan-50 text-cyan-700 dark:border-cyan-400 dark:bg-cyan-400/[0.06] dark:text-cyan-300"
+                                                                            : "border-slate-200 bg-white text-slate-600 hover:border-cyan-300 hover:text-slate-950 dark:border-white/[0.22] dark:bg-transparent dark:text-slate-300 dark:hover:border-cyan-400/50 dark:hover:text-slate-100",
+                                                                    )}
+                                                                >
+                                                                    {secondary.includes(
+                                                                        t,
+                                                                    ) ? (
+                                                                        <Check className="size-3 text-cyan-400" />
+                                                                    ) : (
+                                                                        <Plus className="size-3 text-cyan-400" />
+                                                                    )}
+                                                                    {t}
+                                                                </button>
+                                                            ),
                                                         )}
-                                                    >
-                                                        {secondary.includes(t) ? (
-                                                            <Check className="size-3 text-cyan-400" />
-                                                        ) : (
-                                                            <Plus className="size-3 text-cyan-400" />
-                                                        )}
-                                                        {t}
-                                                    </button>
-                                                ))}
-                                        </div>
-                                    </section>
+                                                    </div>
+                                                </section>
+                                            ) : null}
+                                        </>
+                                    )}
 
                                     {/* Media type */}
                                     <section className="flex flex-col gap-2.5">
-                                        <span className="text-[0.67rem] font-bold uppercase tracking-[0.18em] text-slate-500">
+                                        <span className="text-[0.67rem] font-bold uppercase tracking-[0.18em] text-slate-500 dark:text-slate-500">
                                             Attach media
                                         </span>
                                         <div className="flex flex-wrap gap-2">
@@ -1095,8 +1287,8 @@ export function PostComposerDialog({
                                                         className={cn(
                                                             "inline-flex h-9 items-center gap-2 rounded-full border px-3.5 text-[0.78rem] font-medium transition-all duration-100",
                                                             media === m.id
-                                                                ? "border-cyan-400 bg-cyan-400/[0.06] text-cyan-300"
-                                                                : "border-white/[0.22] text-slate-300 hover:border-cyan-400/50 hover:text-slate-100",
+                                                                ? "border-cyan-500 bg-cyan-50 text-cyan-700 dark:border-cyan-400 dark:bg-cyan-400/[0.06] dark:text-cyan-300"
+                                                                : "border-slate-200 bg-white text-slate-600 hover:border-cyan-300 hover:text-slate-950 dark:border-white/[0.22] dark:bg-transparent dark:text-slate-300 dark:hover:border-cyan-400/50 dark:hover:text-slate-100",
                                                         )}
                                                     >
                                                         <Icon className="size-3.5" />
@@ -1106,7 +1298,7 @@ export function PostComposerDialog({
                                             })}
                                         </div>
                                         {media !== null && (
-                                            <div className="flex flex-col items-center gap-2 rounded-[12px] border border-dashed border-white/[0.28] py-5 text-center text-[0.8rem] text-slate-400">
+                                            <div className="flex flex-col items-center gap-2 rounded-[12px] border border-dashed border-slate-300 bg-slate-50 py-5 text-center text-[0.8rem] text-slate-500 dark:border-white/[0.28] dark:bg-transparent dark:text-slate-400">
                                                 {media === "image" ? (
                                                     <ImageIcon className="size-5 text-cyan-400" />
                                                 ) : media === "video" ? (
@@ -1130,11 +1322,11 @@ export function PostComposerDialog({
                                 </div>
 
                                 {/* Right: live preview */}
-                                <div className="flex flex-col gap-3.5 overflow-auto border-l border-white/[0.06] bg-gradient-to-b from-white/[0.02] to-transparent px-5 py-5 scrollbar-hide">
-                                    <div className="flex shrink-0 items-center gap-2 text-[0.67rem] font-bold uppercase tracking-[0.18em] text-slate-500">
+                                <div className="flex flex-col gap-3.5 overflow-auto border-l border-slate-200 bg-gradient-to-b from-slate-50 to-transparent px-5 py-5 scrollbar-hide dark:border-white/[0.06] dark:from-white/[0.02]">
+                                    <div className="flex shrink-0 items-center gap-2 text-[0.67rem] font-bold uppercase tracking-[0.18em] text-slate-500 dark:text-slate-500">
                                         <span className="inline-block size-1.5 animate-pulse rounded-full bg-emerald-500" />
                                         <span>Live preview</span>
-                                        <span className="ml-auto flex items-center gap-1 text-[0.69rem] font-medium normal-case tracking-normal text-slate-400">
+                                        <span className="ml-auto flex items-center gap-1 text-[0.69rem] font-medium normal-case tracking-normal text-slate-500 dark:text-slate-400">
                                             <Compass className="size-2.5" />
                                             How it appears in Discover
                                         </span>
@@ -1151,15 +1343,15 @@ export function PostComposerDialog({
                                             user={user}
                                         />
                                     )}
-                                    <p className="text-center text-[0.67rem] text-slate-500">
+                                    <p className="text-center text-[0.67rem] text-slate-500 dark:text-slate-500">
                                         Updates as you type
                                     </p>
                                 </div>
                             </div>
 
                             {/* Footer */}
-                            <div className="flex shrink-0 items-center justify-between gap-3 border-t border-white/[0.06] bg-black/20 px-6 py-4">
-                                <div className="flex items-center gap-2.5 text-[0.72rem] text-slate-500">
+                            <div className="flex shrink-0 items-center justify-between gap-3 border-t border-slate-200 bg-slate-50 px-6 py-4 dark:border-white/[0.06] dark:bg-black/20">
+                                <div className="flex items-center gap-2.5 text-[0.72rem] text-slate-500 dark:text-slate-500">
                                     <Lock className="size-3" />
                                     <button
                                         type="button"
@@ -1168,7 +1360,7 @@ export function PostComposerDialog({
                                                 v === "Public" ? "Followers" : "Public",
                                             )
                                         }
-                                        className="inline-flex items-center gap-1.5 rounded-full border border-white/[0.08] bg-white/[0.04] px-2.5 py-1.5 text-[0.7rem] font-semibold text-slate-300 transition-all hover:border-cyan-400/40 hover:text-slate-100"
+                                        className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-white px-2.5 py-1.5 text-[0.7rem] font-semibold text-slate-600 transition-all hover:border-cyan-300 hover:text-slate-950 dark:border-white/[0.08] dark:bg-white/[0.04] dark:text-slate-300 dark:hover:border-cyan-400/40 dark:hover:text-slate-100"
                                     >
                                         {visibility === "Public" ? (
                                             <Globe className="size-2.5" />
@@ -1179,7 +1371,7 @@ export function PostComposerDialog({
                                     </button>
                                     <button
                                         type="button"
-                                        className="inline-flex items-center gap-1.5 rounded-full border border-white/[0.08] bg-white/[0.04] px-2.5 py-1.5 text-[0.7rem] font-semibold text-slate-300 transition-all hover:border-cyan-400/40 hover:text-slate-100"
+                                        className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-white px-2.5 py-1.5 text-[0.7rem] font-semibold text-slate-600 transition-all hover:border-cyan-300 hover:text-slate-950 dark:border-white/[0.08] dark:bg-white/[0.04] dark:text-slate-300 dark:hover:border-cyan-400/40 dark:hover:text-slate-100"
                                     >
                                         <Calendar className="size-2.5" />
                                         Schedule
@@ -1195,7 +1387,7 @@ export function PostComposerDialog({
                                     <button
                                         type="button"
                                         onClick={reset}
-                                        className="rounded-full px-4 py-2 text-[0.82rem] font-medium text-slate-400 transition-all hover:bg-white/[0.06] hover:text-slate-100"
+                                        className="rounded-full px-4 py-2 text-[0.82rem] font-medium text-slate-500 transition-all hover:bg-slate-100 hover:text-slate-950 dark:text-slate-400 dark:hover:bg-white/[0.06] dark:hover:text-slate-100"
                                     >
                                         Reset
                                     </button>
@@ -1203,7 +1395,7 @@ export function PostComposerDialog({
                                         type="button"
                                         onClick={handleSubmit}
                                         disabled={!canPost || isSubmitting}
-                                        className="inline-flex items-center gap-2 rounded-full bg-white px-5 py-2.5 text-[0.88rem] font-semibold text-slate-950 transition-all hover:bg-slate-100 active:translate-y-px disabled:cursor-not-allowed disabled:opacity-40"
+                                        className="inline-flex items-center gap-2 rounded-full bg-slate-950 px-5 py-2.5 text-[0.88rem] font-semibold text-white transition-all hover:bg-slate-800 active:translate-y-px disabled:cursor-not-allowed disabled:opacity-40 dark:bg-white dark:text-slate-950 dark:hover:bg-slate-100"
                                     >
                                         {isSubmitting ? "Posting…" : "Post to Discover"}
                                         <ArrowRight className="size-3.5" />
@@ -1240,25 +1432,81 @@ export function PostComposerTriggerNew({
     onSubmit,
     onResetDraft,
 }: PostComposerTriggerNewProps) {
+    const tone = triggerToneStyles[currentActorTone(user.systemRole)];
+    const name = currentActorName(user);
+    const avatarUrl = currentActorAvatarUrl(user);
+    const [initialType, setInitialType] = useState<PostTypeId | null>(null);
+    const [initialMedia, setInitialMedia] = useState<ComposerMediaType>(null);
+    const [composerIntentKey, setComposerIntentKey] = useState(0);
+
+    const openComposer = useCallback(
+        (postType: PostTypeId | null, mediaType: ComposerMediaType) => {
+            setInitialType(postType);
+            setInitialMedia(mediaType);
+            setComposerIntentKey((current) => current + 1);
+            onOpenChange(true);
+        },
+        [onOpenChange],
+    );
+
     return (
         <>
-            {/* Trigger bar — opens the composer */}
-            <button
-                type="button"
-                onClick={() => onOpenChange(true)}
-                className="flex w-full items-center gap-3 rounded-sm border border-slate-200/80 bg-white px-4 py-3.5 text-left shadow-sm transition hover:bg-slate-50 dark:border-white/[0.08] dark:bg-[#0f1a2e] dark:hover:bg-white/[0.04]"
-            >
-                <span className="text-sm text-slate-400 dark:text-slate-500">
-                    Start a post…
-                </span>
-                <span className="ml-auto flex shrink-0 items-center gap-1.5 rounded-full bg-cyan-600 px-3 py-1.5 text-xs font-semibold text-white dark:bg-cyan-500">
-                    <PenLine className="size-3.5" />
-                    New Post
-                </span>
-            </button>
+            {/* Trigger card copied from the original composer; opens the new modal. */}
+            <section className="rounded-sm border border-slate-200/80 bg-white p-4 shadow-sm dark:border-white/8 dark:bg-[#0f1a2e]">
+                <div className="flex items-center gap-3">
+                    <ActorAvatar
+                        name={name}
+                        avatarUrl={avatarUrl}
+                        className="size-10 shrink-0 border border-slate-200 bg-white dark:border-white/10"
+                        fallbackClassName={cn(
+                            "bg-gradient-to-br text-sm font-semibold text-slate-950",
+                            tone.accent,
+                        )}
+                    />
+                    <button
+                        type="button"
+                        onClick={() => openComposer(null, null)}
+                        className="h-10 flex-1 rounded-full border border-slate-200 bg-slate-50 px-4 text-left text-sm text-slate-400 transition hover:border-slate-300 hover:bg-white dark:border-white/[0.09] dark:bg-white/[0.04] dark:text-slate-500 dark:hover:bg-white/[0.07]"
+                    >
+                        Start a post…
+                    </button>
+                    <Button
+                        type="button"
+                        size="sm"
+                        onClick={() => openComposer(null, null)}
+                        className="hidden shrink-0 rounded-full bg-cyan-600 text-white hover:bg-cyan-700 dark:bg-cyan-500 dark:hover:bg-cyan-600 sm:flex"
+                    >
+                        <PenLine className="size-4" />
+                        New Post
+                    </Button>
+                </div>
+
+                <div className="mt-3 flex gap-2 overflow-x-auto border-t border-slate-200/70 pt-3 pb-0.5 dark:border-white/[0.07]">
+                    {composerTriggerQuickActions.map((action) => {
+                        const Icon = action.icon;
+                        return (
+                            <button
+                                key={action.label}
+                                type="button"
+                                onClick={() =>
+                                    openComposer(
+                                        action.postType,
+                                        action.mediaType,
+                                    )
+                                }
+                                className="flex shrink-0 items-center gap-1.5 rounded-full border border-slate-200/70 bg-white/80 px-3 py-1.5 text-xs font-medium text-slate-600 transition hover:bg-white hover:text-slate-950 dark:border-white/10 dark:bg-white/[0.04] dark:text-slate-300 dark:hover:bg-white/[0.08] dark:hover:text-white"
+                            >
+                                <Icon className="size-3.5" />
+                                {action.label}
+                            </button>
+                        );
+                    })}
+                </div>
+            </section>
 
             {/* Redesigned composer dialog */}
             <PostComposerDialog
+                key={composerIntentKey}
                 user={user}
                 open={open}
                 onOpenChange={onOpenChange}
@@ -1266,6 +1514,8 @@ export function PostComposerTriggerNew({
                 submitError={submitError}
                 onSubmit={onSubmit}
                 onResetDraft={onResetDraft}
+                initialType={initialType}
+                initialMedia={initialMedia}
             />
         </>
     );
