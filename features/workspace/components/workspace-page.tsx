@@ -437,7 +437,7 @@ function WorkspaceCampaignCard({ campaign, onClick }: { campaign: WorkspaceCampa
     <button
       onClick={onClick}
       className={cn(
-        "group h-full rounded-[1.25rem] border border-black/[0.06] bg-white/84 p-5 text-left shadow-sm transition-all hover:-translate-y-0.5 hover:border-black/[0.12] hover:bg-white hover:shadow-[0_16px_42px_rgba(15,23,42,0.07)] dark:border-white/10 dark:bg-white/[0.04] dark:hover:border-white/20 dark:hover:bg-white/[0.08]",
+        "group h-full rounded-[1.25rem] border border-black/[0.06] bg-white/84 p-5 text-left  hover:border-black/[0.12] hover:bg-white  dark:border-white/10 dark:bg-white/[0.04] dark:hover:border-white/20 dark:hover:bg-white/[0.08]",
       )}
     >
       <div className="flex flex-wrap items-center justify-between gap-3">
@@ -458,7 +458,7 @@ function WorkspaceCampaignCard({ campaign, onClick }: { campaign: WorkspaceCampa
         <p className="mt-2 text-sm leading-6 text-slate-600 dark:text-slate-300">{campaign.campaignNote}</p>
       </div>
 
-      <div className={cn("mt-5 rounded-[1.35rem] border border-transparent p-4", toneBgSubtle[campaign.tone])}>
+      <div className="mt-5 rounded-[1.35rem] border border-[#E2E8F0] bg-[#F8FAFC] p-4 dark:border-white/10 dark:bg-white/[0.05]">
         <div className="grid gap-3 sm:grid-cols-2">
           <div>
             <p className="text-[0.68rem] font-semibold uppercase tracking-[0.16em] text-slate-500">Deliverables</p>
