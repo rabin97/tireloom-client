@@ -114,7 +114,9 @@ import {
     useFollowUserMutation,
     useUnfollowUserMutation,
 } from "@/redux/features/social/socialApi";
+import { isUserPremium } from "@/features/auth/utils";
 import { CommentsSection } from "./comments-section";
+import { PremiumUpgradeCard } from "./premium-upgrade-card";
 
 export type DiscoverViewer = AuthUser &
     Partial<
@@ -3409,10 +3411,12 @@ function DiscoverReadyPage({
     user,
     singlePostId,
     creatorHandle,
+    isPremium,
 }: {
     user: DiscoverViewer;
     singlePostId?: string;
     creatorHandle?: string;
+    isPremium: boolean;
 }) {
     const router = useRouter();
     const creatorFilter = normalizeActorHandle(creatorHandle);
@@ -4382,6 +4386,7 @@ function DiscoverReadyPage({
                             circleCount={circleCount}
                             profileViewsCount={profileViewsCount}
                         />
+                        {!isPremium && <PremiumUpgradeCard />}
                     </aside>
 
                     <section className="order-1 min-w-0 space-y-2 lg:order-2">
@@ -4664,6 +4669,8 @@ export function DiscoverPage({
         refetchOnMountOrArgChange: 600,
     });
 
+    const isPremium = isUserPremium(user);
+
     if (isLoading || (!user && isFetching)) {
         return (
             <DiscoverSkeleton/>
@@ -4718,6 +4725,7 @@ export function DiscoverPage({
             user={user}
             singlePostId={singlePostId}
             creatorHandle={creatorHandle}
+            isPremium={isPremium}
         />
     );
 }
