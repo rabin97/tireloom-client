@@ -3244,10 +3244,6 @@ function InsightRail({
                                     post.title,
                                     "Creator post",
                                 );
-                                const description = safeText(
-                                    post.description,
-                                    safeText(post.body, ""),
-                                );
                                 const tone =
                                     toneStyles[currentActorTone(post.role)];
 
@@ -3280,11 +3276,11 @@ function InsightRail({
                                             >
                                                 {title}
                                             </div>
-                                            {description ? (
+                                            {post.body || post.description ? (
                                                 <div
                                                     className="mt-1 line-clamp-2 text-[0.72rem] leading-5 text-slate-500 dark:text-slate-400"
                                                 >
-                                                    {description}
+                                                    {renderLegacyRichTextHtml(post.body || post.description || "")}
                                                 </div>
                                             ) : null}
                                         </div>
