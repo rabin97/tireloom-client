@@ -1,17 +1,6 @@
 "use client";
 
-import {
-    Extension,
-    generateJSON,
-    type Extensions,
-    type JSONContent,
-} from "@tiptap/core";
-import LinkExtension from "@tiptap/extension-link";
-import Placeholder from "@tiptap/extension-placeholder";
-import { Plugin, PluginKey } from "@tiptap/pm/state";
-import { EditorContent, useEditor } from "@tiptap/react";
-import { renderToReactElement } from "@tiptap/static-renderer/pm/react";
-import StarterKit from "@tiptap/starter-kit";
+import type { JSONContent } from "@tiptap/core";
 import {
     AlignLeft,
     ArrowRight,
@@ -41,7 +30,6 @@ import {
     Video,
     X,
 } from "lucide-react";
-import { marked } from "marked";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
@@ -51,12 +39,20 @@ import {
     useMemo,
     useRef,
     useState,
-    type Ref,
     type ReactNode,
 } from "react";
-import { SharePostDialog } from "./share-post-dialog";
 import { toast } from "sonner";
+import { SharePostDialog } from "./share-post-dialog";
 
+import {
+    DiscoverSkeleton,
+    FeedSkeleton,
+} from "@/components/skeletons/discover-skeleton";
+import {
+    richTextJsonFromText,
+    TiptapRichTextEditor,
+    TiptapRichTextPreview,
+} from "@/components/rich-text/tiptap-rich-text";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import {
@@ -76,8 +72,8 @@ import {
     DialogTitle,
     DialogTrigger,
 } from "@/components/ui/dialog";
-import { DiscoverSkeleton, FeedSkeleton } from "@/components/skeletons/discover-skeleton";
 import type { AuthUser, CurrentUser, SystemRole } from "@/features/auth/types";
+import { isUserPremium } from "@/features/auth/utils";
 import {
     type DiscoverComment,
     type DiscoverPost,
@@ -90,7 +86,6 @@ import {
 import { usePostImpressionTracker } from "@/features/discover/use-post-impression-tracker";
 import { resolveProfileCoverImageUrl } from "@/features/profile/cover-image";
 import { buildPublicProfileHref } from "@/features/profile/profile-routing";
-import { sanitizeRichTextHtml } from "@/lib/sanitize-html";
 import { cn } from "@/lib/utils";
 import { useGetCurrentUserQuery } from "@/redux/features/auth/authApi";
 import {
@@ -115,6 +110,7 @@ import {
     useUnfollowUserMutation,
 } from "@/redux/features/social/socialApi";
 import { CommentsSection } from "./comments-section";
+import { PremiumUpgradeCard } from "./premium-upgrade-card";
 
 export type DiscoverViewer = AuthUser &
     Partial<
@@ -619,25 +615,36 @@ function ProfileRail({
         currentActorCoverImageUrl(user),
     );
     const avatarUrl = currentActorAvatarUrl(user);
+    const profileHref = buildPublicProfileHref(user.username);
 
     return (
         <div className="sticky top-20">
-            <section className="overflow-hidden rounded-sm border border-slate-200/80 bg-white shadow-sm dark:border-white/[0.08] dark:bg-[#0f1a2e]">
-                <div
-                    className="h-20 bg-cover bg-center"
-                    style={{ backgroundImage: `url(${coverImageUrl})` }}
-                />
+            <section className="group overflow-hidden rounded-sm border border-slate-200/80 bg-white shadow-sm dark:border-white/[0.08] dark:bg-[#0f1a2e]">
+                <Link
+                    href={profileHref}
+                    className="relative block h-20 overflow-hidden"
+                >
+                    <div
+                        className="h-full bg-cover bg-center transition-transform duration-500 group-hover:scale-110"
+                        style={{ backgroundImage: `url(${coverImageUrl})` }}
+                    />
+                </Link>
                 <div className="px-4 pb-4">
                     <div className="-mt-8 flex items-end justify-between gap-3">
-                        <ActorAvatar
-                            name={name}
-                            avatarUrl={avatarUrl}
-                            className="size-16 border-[3px] border-white bg-white shadow-md dark:border-[#0f1a2e]"
-                            fallbackClassName={cn(
-                                "bg-gradient-to-br text-lg font-semibold text-slate-950",
-                                tone.accent,
-                            )}
-                        />
+                        <Link
+                            href={profileHref}
+                            className="relative z-10 block"
+                        >
+                            <ActorAvatar
+                                name={name}
+                                avatarUrl={avatarUrl}
+                                className="size-16 border-[3px] border-white bg-white shadow-md dark:border-[#0f1a2e]"
+                                fallbackClassName={cn(
+                                    "bg-gradient-to-br text-lg font-semibold text-slate-950",
+                                    tone.accent,
+                                )}
+                            />
+                        </Link>
                         <span
                             className={cn(
                                 "rounded-full border px-2.5 py-0.5 text-[0.65rem] font-semibold uppercase tracking-[0.12em]",
@@ -649,14 +656,14 @@ function ProfileRail({
                     </div>
 
                     <div className="mt-3 space-y-1">
-                        <div>
-                            <h2 className="text-base font-semibold text-slate-950 dark:text-white">
+                        <Link href={profileHref} className="group/name block">
+                            <h2 className="text-base font-semibold text-slate-950 transition-colors group-hover/name:text-primary dark:text-white dark:group-hover/name:text-primary">
                                 {name}
                             </h2>
                             <p className="text-xs text-slate-500 dark:text-slate-400">
                                 @{user.username}
                             </p>
-                        </div>
+                        </Link>
                         <p className="line-clamp-2 text-xs leading-5 text-slate-600 dark:text-slate-300">
                             {bio}
                         </p>
@@ -832,188 +839,6 @@ export function formatComposerUploadError(error: unknown) {
     return "We could not upload this file. Please try again.";
 }
 
-// ── Markdown-paste Tiptap extension ────────────────────────────────────────
-// Intercepts clipboard paste events. If the pasted text looks like markdown
-// (contains **, *, #, >, `, or - list markers) it runs it through `marked`
-// to produce HTML, then inserts that HTML as rich structured content.
-const MARKDOWN_PATTERN =
-    /^#{1,6}\s|\*\*[^*]+\*\*|\*[^*]+\*|^[*-]\s|^>\s|^\d+\.\s|```|`[^`]+`/m;
-
-function looksLikeMarkdown(text: string): boolean {
-    return MARKDOWN_PATTERN.test(text);
-}
-
-const DiscoverLinkExtension = LinkExtension.configure({
-    openOnClick: false,
-    autolink: true,
-    HTMLAttributes: {
-        class: "text-blue-500 hover:underline dark:text-blue-400",
-        rel: "noopener noreferrer nofollow",
-        target: "_blank",
-    },
-    isAllowedUri: (url, { defaultValidate }) => {
-        if (!defaultValidate(url)) {
-            return false;
-        }
-
-        try {
-            const parsed = new URL(url, "https://tierloom.local");
-
-            return (
-                parsed.protocol === "http:" ||
-                parsed.protocol === "https:" ||
-                parsed.protocol === "mailto:"
-            );
-        } catch {
-            return false;
-        }
-    },
-});
-
-const DiscoverRichTextExtensions: Extensions = [
-    StarterKit,
-    DiscoverLinkExtension,
-];
-
-function richTextHtmlToPlainText(html: string) {
-    if (typeof DOMParser === "undefined") {
-        return html.replace(/<[^>]*>/g, "");
-    }
-
-    const doc = new DOMParser().parseFromString(html, "text/html");
-
-    return doc.body.textContent ?? "";
-}
-
-function renderDiscoverRichTextJson(content: JSONContent): ReactNode {
-    return renderToReactElement({
-        extensions: DiscoverRichTextExtensions,
-        content,
-    });
-}
-
-function renderLegacyRichTextHtml(value: string): ReactNode {
-    const sanitized = sanitizeRichTextHtml(value);
-
-    if (!sanitized.trim()) {
-        return null;
-    }
-
-    try {
-        return renderDiscoverRichTextJson(
-            generateJSON(sanitized, DiscoverRichTextExtensions),
-        );
-    } catch {
-        return richTextHtmlToPlainText(sanitized);
-    }
-}
-
-function richTextJsonFromText(text: string): JSONContent {
-    return {
-        type: "doc",
-        content: [
-            {
-                type: "paragraph",
-                content: text
-                    ? [
-                          {
-                              type: "text",
-                              text,
-                          },
-                      ]
-                    : undefined,
-            },
-        ],
-    };
-}
-
-function DiscoverRichText({
-    content,
-    fallbackHtml,
-    className,
-    contentRef,
-}: {
-    content?: JSONContent;
-    fallbackHtml?: string;
-    className?: string;
-    contentRef?: Ref<HTMLDivElement>;
-}) {
-    const renderedJsonContent = useMemo(() => {
-        if (!content) {
-            return null;
-        }
-
-        try {
-            return renderDiscoverRichTextJson(content);
-        } catch {
-            return null;
-        }
-    }, [content]);
-    const renderedFallbackContent = useMemo(() => {
-        if (renderedJsonContent || !fallbackHtml) {
-            return null;
-        }
-
-        return renderLegacyRichTextHtml(fallbackHtml);
-    }, [fallbackHtml, renderedJsonContent]);
-
-    return (
-        <div ref={contentRef} className={className}>
-            {renderedJsonContent ?? renderedFallbackContent}
-        </div>
-    );
-}
-
-const MarkdownPaste = Extension.create({
-    name: "markdownPaste",
-    addProseMirrorPlugins() {
-        return [
-            new Plugin({
-                key: new PluginKey("markdownPaste"),
-                props: {
-                    handlePaste: (_view: unknown, event: ClipboardEvent) => {
-                        const text = event.clipboardData?.getData("text/plain");
-                        const html = event.clipboardData?.getData("text/html");
-
-                        // If the text is just a valid URL, force it to be pasted as a raw link
-                        // This prevents rich text (like page titles) from overriding the raw URL
-                        if (text) {
-                            try {
-                                const url = new URL(text.trim());
-                                if (
-                                    url.protocol === "http:" ||
-                                    url.protocol === "https:"
-                                ) {
-                                    // Let Tiptap handle the raw text insertion which the Link extension will autolink
-                                    this.editor.commands.insertContent(
-                                        text.trim(),
-                                    );
-                                    return true;
-                                }
-                            } catch {
-                                // Not a valid URL, proceed to next checks
-                            }
-                        }
-
-                        // If clipboard already carries HTML (e.g. copy from browser), let Tiptap handle it
-                        if (html && html.trim()) return false;
-
-                        if (!text || !looksLikeMarkdown(text)) return false;
-
-                        // Convert markdown → HTML and insert
-                        // marked() is synchronous by default (returns string when no async renderer)
-                        const converted = String(marked(text));
-                        this.editor.commands.insertContent(
-                            sanitizeRichTextHtml(converted),
-                        );
-                        return true;
-                    },
-                },
-            }),
-        ];
-    },
-});
-
 export function PostComposerTrigger({
     user,
     open,
@@ -1057,36 +882,6 @@ export function PostComposerTrigger({
     // Only treat the upload as active when the type still matches
     const activeMediaUpload =
         composerUpload?.type === composerMediaType ? composerUpload : null;
-
-    const editor = useEditor({
-        extensions: [
-            StarterKit,
-            DiscoverLinkExtension,
-            Placeholder.configure({
-                placeholder: "Share an update, win, collab, or idea…",
-            }),
-            MarkdownPaste,
-        ],
-        content: composerBody || "",
-        immediatelyRender: false,
-        editorProps: {
-            attributes: {
-                class: "h-[240px] overflow-y-auto scrollbar-hide w-full px-2 py-1.5 text-sm leading-7 text-slate-950 dark:text-white focus:outline-none prose-composer",
-            },
-        },
-        onUpdate: ({ editor }) => {
-            onBodyChange(editor.getHTML(), editor.getJSON());
-        },
-    });
-
-    useEffect(() => {
-        if (!editor) return;
-        const current = editor.getHTML();
-        // only reset when body is empty (e.g. after reset draft)
-        if (!composerBody && current !== "<p></p>") {
-            editor.commands.clearContent(true);
-        }
-    }, [composerBody, editor]);
 
     return (
         <Dialog open={open} onOpenChange={onOpenChange}>
@@ -1237,7 +1032,11 @@ export function PostComposerTrigger({
                     {/* Editor */}
                     <div className="rounded-xl border border-slate-200/70 bg-slate-50/50 transition-all focus-within:border-cyan-500/30 focus-within:bg-white dark:border-white/10 dark:bg-white/[0.02] dark:focus-within:border-cyan-400/20 dark:focus-within:bg-white/[0.04]">
                         <div className="p-1">
-                            <EditorContent editor={editor} />
+                            <TiptapRichTextEditor
+                                value={composerBody}
+                                onChange={onBodyChange}
+                                placeholder="Share an update, win, collab, or idea..."
+                            />
                         </div>
                     </div>
 
@@ -2123,9 +1922,7 @@ function InlineCommentArea({
                             <InlineCommentRow
                                 comment={comment}
                                 currentUserName={meName}
-                                currentUserAvatarUrl={
-                                    meAvatarUrl
-                                }
+                                currentUserAvatarUrl={meAvatarUrl}
                                 currentUserRoleLabel={meRoleLabel}
                                 currentUserId={currentUserId}
                                 depth={0}
@@ -2295,7 +2092,7 @@ function InlineCommentRow({
                         </span>
                     </div>
                     <div className="mt-1 text-[0.9rem] leading-[1.55] text-slate-800 dark:text-slate-100">
-                        <DiscoverRichText
+                        <TiptapRichTextPreview
                             content={comment.bodyJson}
                             fallbackHtml={comment.body}
                             contentRef={contentRef}
@@ -2472,7 +2269,8 @@ function InlineCommentRow({
                     </div>
                 ) : null}
 
-                {replies.length > 0 && depth < INLINE_COMMENT_REPLY_DEPTH_CAP ? (
+                {replies.length > 0 &&
+                depth < INLINE_COMMENT_REPLY_DEPTH_CAP ? (
                     <div className="mt-3 ml-3 space-y-3 border-l border-slate-200/70 pl-4 dark:border-white/10">
                         {replies.map((reply) => (
                             <InlineCommentRow
@@ -2945,15 +2743,13 @@ export function DiscoverPostCard({
 
             <div className="mt-3 px-5">
                 {title && (
-                    <div
-                        className="text-[1rem] font-semibold leading-6 text-slate-950 dark:text-white"
-                    >
+                    <div className="text-[1rem] font-semibold leading-6 text-slate-950 dark:text-white">
                         {title}
                     </div>
                 )}
                 {body || bodyJson ? (
                     <div className="mt-1.5 text-[0.9rem] leading-6 text-slate-700 dark:text-slate-200">
-                        <DiscoverRichText
+                        <TiptapRichTextPreview
                             content={bodyJson}
                             fallbackHtml={body}
                             contentRef={bodyRef}
@@ -3237,10 +3033,6 @@ function InsightRail({
                                     post.title,
                                     "Creator post",
                                 );
-                                const description = safeText(
-                                    post.description,
-                                    safeText(post.body, ""),
-                                );
                                 const tone =
                                     toneStyles[currentActorTone(post.role)];
 
@@ -3268,17 +3060,18 @@ function InsightRail({
                                             )}
                                         />
                                         <div className="min-w-0 flex-1">
-                                            <div
-                                                className="line-clamp-1 text-[0.82rem] font-semibold leading-5 text-slate-900 transition group-hover:text-cyan-700 dark:text-white dark:group-hover:text-cyan-300"
-                                            >
+                                            <div className="line-clamp-1 text-[0.82rem] font-semibold leading-5 text-slate-900 transition group-hover:text-cyan-700 dark:text-white dark:group-hover:text-cyan-300">
                                                 {title}
                                             </div>
-                                            {description ? (
-                                                <div
-                                                    className="mt-1 line-clamp-2 text-[0.72rem] leading-5 text-slate-500 dark:text-slate-400"
-                                                >
-                                                    {description}
-                                                </div>
+                                            {post.body || post.description ? (
+                                                <TiptapRichTextPreview
+                                                    fallbackHtml={
+                                                        post.body ||
+                                                        post.description ||
+                                                        ""
+                                                    }
+                                                    className="discover-post-body mt-1 line-clamp-2 text-[0.72rem] leading-5 text-slate-500 dark:text-slate-400"
+                                                />
                                             ) : null}
                                         </div>
                                     </Link>
@@ -3327,30 +3120,37 @@ function InsightRail({
                                         >
                                             <div className="rounded-xl border border-slate-200/80 bg-slate-50/60 p-3.5 dark:border-white/[0.07] dark:bg-white/[0.03]">
                                                 <div className="flex items-center gap-3">
-                                                    <ActorAvatar
-                                                        name={creator.name}
-                                                        avatarUrl={
-                                                            currentUserAvatarForActor(
-                                                                creator.actorId,
-                                                                creator.handle,
-                                                            ) ??
-                                                            creator.avatarUrl ??
-                                                            undefined
-                                                        }
-                                                        className="size-10 shrink-0 border border-slate-200 dark:border-white/10"
-                                                        fallbackClassName={cn(
-                                                            "bg-gradient-to-br text-sm font-semibold text-slate-950",
-                                                            tone.accent,
+                                                    <Link
+                                                        href={buildPublicProfileHref(
+                                                            creator.handle,
                                                         )}
-                                                    />
-                                                    <div className="min-w-0 flex-1">
-                                                        <p className="truncate text-[0.82rem] font-semibold text-slate-950 dark:text-white">
-                                                            {creator.name}
-                                                        </p>
-                                                        <p className="text-[0.7rem] text-slate-500 dark:text-slate-400">
-                                                            {creator.handle}
-                                                        </p>
-                                                    </div>
+                                                        className="group/creator flex items-center gap-3 min-w-0 flex-1"
+                                                    >
+                                                        <ActorAvatar
+                                                            name={creator.name}
+                                                            avatarUrl={
+                                                                currentUserAvatarForActor(
+                                                                    creator.actorId,
+                                                                    creator.handle,
+                                                                ) ??
+                                                                creator.avatarUrl ??
+                                                                undefined
+                                                            }
+                                                            className="size-10 shrink-0 border border-slate-200 transition-transform group-hover/creator:scale-105 dark:border-white/10"
+                                                            fallbackClassName={cn(
+                                                                "bg-gradient-to-br text-sm font-semibold text-slate-950",
+                                                                tone.accent,
+                                                            )}
+                                                        />
+                                                        <div className="min-w-0 flex-1">
+                                                            <p className="truncate text-[0.82rem] font-semibold text-slate-950 transition-colors group-hover/creator:text-primary dark:text-white dark:group-hover/creator:text-primary">
+                                                                {creator.name}
+                                                            </p>
+                                                            <p className="text-[0.7rem] text-slate-500 dark:text-slate-400">
+                                                                {creator.handle}
+                                                            </p>
+                                                        </div>
+                                                    </Link>
                                                     {followable ? (
                                                         <Button
                                                             size="sm"
@@ -3409,10 +3209,12 @@ function DiscoverReadyPage({
     user,
     singlePostId,
     creatorHandle,
+    isPremium,
 }: {
     user: DiscoverViewer;
     singlePostId?: string;
     creatorHandle?: string;
+    isPremium: boolean;
 }) {
     const router = useRouter();
     const creatorFilter = normalizeActorHandle(creatorHandle);
@@ -4382,6 +4184,7 @@ function DiscoverReadyPage({
                             circleCount={circleCount}
                             profileViewsCount={profileViewsCount}
                         />
+                        {!isPremium && <PremiumUpgradeCard />}
                     </aside>
 
                     <section className="order-1 min-w-0 space-y-2 lg:order-2">
@@ -4664,10 +4467,10 @@ export function DiscoverPage({
         refetchOnMountOrArgChange: 600,
     });
 
+    const isPremium = isUserPremium(user);
+
     if (isLoading || (!user && isFetching)) {
-        return (
-            <DiscoverSkeleton/>
-        );
+        return <DiscoverSkeleton />;
     }
 
     if (isError || !user) {
@@ -4718,6 +4521,7 @@ export function DiscoverPage({
             user={user}
             singlePostId={singlePostId}
             creatorHandle={creatorHandle}
+            isPremium={isPremium}
         />
     );
 }

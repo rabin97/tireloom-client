@@ -317,3 +317,36 @@ export function toAgencyPayload(values: AgencyOnboardingValues) {
 export function isSystemRole(value: string): value is SystemRole {
   return SYSTEM_ROLES.includes(value as SystemRole);
 }
+
+export function isUserPremium(user: CurrentUser | null | undefined): boolean {
+  if (!user) return false;
+
+  const record = user as Record<string, unknown>;
+  const subscription =
+    (record.subscription as Record<string, unknown>) ??
+    (record.workspaceSubscription as Record<string, unknown>) ??
+    (record.plan as Record<string, unknown>);
+
+  const features =
+    (subscription?.features as Record<string, unknown>) ??
+    (record.features as Record<string, unknown>);
+
+  // Check for direct feature access first if available
+  if (features && typeof features.isPremium === "boolean") {
+    return features.isPremium;
+  }
+
+  if (!subscription) return false;
+
+  const status = String(subscription.status ?? "").toUpperCase();
+  const planName = String(
+    subscription.tier ?? subscription.name ?? subscription.plan ?? "",
+  ).toUpperCase();
+
+  return (
+    ["ACTIVE", "TRIALING"].includes(status) &&
+    ["PREMIUM", "PRO", "BRAND_COMMAND", "AGENCY_COMMAND"].some((token) =>
+      planName.includes(token),
+    )
+  );
+}

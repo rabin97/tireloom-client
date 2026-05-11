@@ -9,6 +9,7 @@ import {
   Crown,
   FileText,
   Home,
+  HelpCircle,
   LogOut,
   Menu,
   Megaphone,
@@ -443,50 +444,50 @@ function currentActorTone(role?: SystemRole): keyof typeof toneStyles {
                     className="mt-4 flex h-8 w-full items-center justify-center rounded-md border border-slate-200 bg-white text-[0.8rem] font-medium text-slate-900 transition hover:bg-slate-50 dark:border-white/10 dark:bg-white/5 dark:text-white dark:hover:bg-white/10"
                     onClick={() => setProfileMenuOpen(false)}
                   >
-                    View Public Profile
+                    View profile
                   </Link>
                 </div>
 
-                {/* Preferences Section */}
-                <div className="py-1">
-                  <div className="flex items-center justify-between px-4 py-2">
-                    <div className="flex items-center gap-2.5">
-                      <div className="flex size-6 items-center justify-center rounded bg-slate-100 dark:bg-white/10">
-                        {theme === "dark" ? <Moon className="size-3" /> : <Sun className="size-3" />}
-                      </div>
-                      <span className="text-[0.8rem] font-medium text-slate-700 dark:text-slate-300">Theme</span>
-                    </div>
-                    <div className="flex rounded-md border border-slate-200 p-0.5 dark:border-white/10">
-                      <button
-                        type="button"
-                        onClick={() => setTheme("light")}
-                        className={cn(
-                          "px-2 py-1 text-[0.65rem] font-bold uppercase transition",
-                          theme === "light" ? "bg-slate-100 text-slate-950 dark:bg-white/10 dark:text-white" : "text-slate-500"
-                        )}
-                      >
-                        Light
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => setTheme("dark")}
-                        className={cn(
-                          "px-2 py-1 text-[0.65rem] font-bold uppercase transition",
-                          theme === "dark" ? "bg-slate-100 text-slate-950 dark:bg-white/10 dark:text-white" : "text-slate-500"
-                        )}
-                      >
-                        Dark
-                      </button>
-                    </div>
-                  </div>
+                {/* Manage Section */}
+                <div className="py-1.5 border-t border-slate-100 dark:border-white/[0.06]">
+                  <p className="px-4 py-1 text-[0.65rem] font-bold text-slate-500 uppercase tracking-wider dark:text-slate-400">Manage</p>
+                  <Link 
+                    href="/profile"
+                    className="flex items-center gap-3 px-4 py-2 text-[0.8rem] font-medium text-slate-700 transition hover:bg-slate-50 dark:text-slate-300 dark:hover:bg-white/5"
+                    onClick={() => setProfileMenuOpen(false)}
+                  >
+                    <Settings className="size-3.5" />
+                    <span>Settings & Privacy</span>
+                  </Link>
+                  <Link 
+                    href="/payment"
+                    className="flex items-center gap-3 px-4 py-2 text-[0.8rem] font-medium text-slate-700 transition hover:bg-slate-50 dark:text-slate-300 dark:hover:bg-white/5"
+                    onClick={() => setProfileMenuOpen(false)}
+                  >
+                    <Crown className="size-3.5" />
+                    <span>Premium Subscription</span>
+                  </Link>
                 </div>
 
-                {/* Role Status (Subtle) */}
-                <div className="px-4 py-2 border-t border-slate-100 dark:border-white/[0.06]">
-                  <div className="flex items-center justify-between">
-                    <span className="text-[0.7rem] font-medium text-slate-400">Account type</span>
-                    <span className="text-[0.7rem] font-bold text-slate-600 dark:text-slate-300 capitalize">{roleLabel}</span>
-                  </div>
+                {/* Support Section */}
+                <div className="py-1.5 border-t border-slate-100 dark:border-white/[0.06]">
+                  <p className="px-4 py-1 text-[0.65rem] font-bold text-slate-500 uppercase tracking-wider dark:text-slate-400">Support</p>
+                  <Link 
+                    href="/help"
+                    className="flex items-center gap-3 px-4 py-2 text-[0.8rem] font-medium text-slate-700 transition hover:bg-slate-50 dark:text-slate-300 dark:hover:bg-white/5"
+                    onClick={() => setProfileMenuOpen(false)}
+                  >
+                    <HelpCircle className="size-3.5" />
+                    <span>Help Center</span>
+                  </Link>
+                  <Link 
+                    href="/privacy-policy"
+                    className="flex items-center gap-3 px-4 py-2 text-[0.8rem] font-medium text-slate-700 transition hover:bg-slate-50 dark:text-slate-300 dark:hover:bg-white/5"
+                    onClick={() => setProfileMenuOpen(false)}
+                  >
+                    <ShieldCheck className="size-3.5" />
+                    <span>Privacy Policy</span>
+                  </Link>
                 </div>
 
                 {/* Account Actions */}
@@ -498,7 +499,7 @@ function currentActorTone(role?: SystemRole): keyof typeof toneStyles {
                       handleSignOut();
                     }}
                     disabled={isSigningOut}
-                    className="flex w-full items-center gap-3 rounded-md px-3 py-2 text-[0.8rem] font-medium text-rose-500 transition hover:bg-rose-50 dark:text-rose-400 dark:hover:bg-rose-500/10"
+                    className="flex w-full items-center gap-3 rounded-md px-3 py-2 text-[0.8rem] font-medium text-slate-600 transition hover:bg-slate-100 hover:text-slate-950 dark:text-slate-300 dark:hover:bg-white/5 dark:hover:text-white"
                   >
                     <LogOut className="size-3.5" />
                     <span>{isSigningOut ? "Signing out..." : "Sign out"}</span>

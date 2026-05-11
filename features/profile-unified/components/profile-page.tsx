@@ -20,6 +20,7 @@ import {
 import Link from "next/link";
 import type { ReactNode } from "react";
 
+import { TiptapRichTextPreview } from "@/components/rich-text/tiptap-rich-text";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { resolveProfileCoverImageUrl } from "@/features/profile/cover-image";
@@ -289,7 +290,10 @@ export function AboutSection({ profile }: { profile: ProfileViewModel }) {
         }
       />
       {profile.about.body ? (
-        <p className="break-words text-sm leading-6 text-slate-600 dark:text-slate-300">{profile.about.body}</p>
+        <TiptapRichTextPreview
+          fallbackHtml={profile.about.body}
+          className="discover-post-body break-words text-sm leading-6 text-slate-600 dark:text-slate-300"
+        />
       ) : (
         <EmptyState label="No public about details yet." />
       )}
