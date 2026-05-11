@@ -137,25 +137,6 @@ function MetricIcon({ id }: { id: HeroMetricData["id"] }) {
   return null;
 }
 
-function ProfileCoverAvatarMask({ className }: { className?: string }) {
-  return (
-    <svg
-      aria-hidden="true"
-      focusable="false"
-      viewBox="0 0 144 62"
-      fill="none"
-      xmlns="http://www.w3.org/2000/svg"
-      className={className}
-    >
-      <path
-        d="m111.34 23.88c-10.62-10.46-18.5-23.88-38.74-23.88h-1.2c-20.24 0-28.12 13.42-38.74 23.88-7.72 9.64-19.44 11.74-32.66 12.12v26h144v-26c-13.22-.38-24.94-2.48-32.66-12.12z"
-        fill="currentColor"
-        fillRule="evenodd"
-      />
-    </svg>
-  );
-}
-
 export function HeroIdentityCanvas({
   data,
   isOwner,
@@ -319,9 +300,6 @@ export function HeroIdentityCanvas({
           alt="Profile cover"
           className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
         />
-        <ProfileCoverAvatarMask
-          className="pointer-events-none absolute bottom-[-1px] left-[calc(1.5rem+3rem)] z-10 h-[62px] w-36 -translate-x-1/2 text-white/95 drop-shadow-[0_-10px_26px_rgba(15,23,42,0.12)] dark:text-slate-950/95 sm:left-[calc(2rem+4rem)] sm:h-[76px] sm:w-44"
-        />
 
         {isOwner && (
           <>
@@ -346,7 +324,7 @@ export function HeroIdentityCanvas({
         )}
       </div>
 
-      <div className="relative bg-white/95 px-6 pb-8 pt-0 dark:bg-slate-950/95 sm:px-8">
+      <div className="relative px-6 pb-8 pt-0 sm:px-8">
         {/* Avatar Overlay */}
         <div className="relative -mt-12 z-20 mb-4 flex items-end justify-between sm:-mt-16">
           <div className="relative inline-block">
