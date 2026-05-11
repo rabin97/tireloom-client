@@ -126,7 +126,9 @@ export function OfferCard({ offer, myId, onNegotiateClick }: OfferCardProps) {
                 : formatCurrency(displayAmount, offer.currency)}
             </p>
             {myRole === "BRAND" && offer.brandTotalCost && (
-              <p className="text-xs text-slate-400">incl. 5% platform fee</p>
+              <p className="text-xs text-slate-400">
+                {offer.brandFeeAmount === 0 ? "brand fee waived" : "incl. 5% platform fee"}
+              </p>
             )}
           </div>
           <div className="p-4">
@@ -139,7 +141,9 @@ export function OfferCard({ offer, myId, onNegotiateClick }: OfferCardProps) {
                 : formatCurrency(displayAmount, offer.currency)}
             </p>
             {offer.netPayout && (
-              <p className="text-xs text-slate-400">after 10% platform fee</p>
+              <p className="text-xs text-slate-400">
+                {offer.creatorFeeAmount === 0 ? "creator fee waived" : "after 10% platform fee"}
+              </p>
             )}
           </div>
         </div>

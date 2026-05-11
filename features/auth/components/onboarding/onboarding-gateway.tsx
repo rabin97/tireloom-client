@@ -1,6 +1,8 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useTransition } from "react";
 
 import { Button } from "@/components/ui/button";
 import { FormNotice } from "@/features/auth/components/auth-form-primitives";
@@ -8,10 +10,21 @@ import { AgencyOnboardingForm } from "@/features/auth/components/onboarding/agen
 import { BrandOnboardingForm } from "@/features/auth/components/onboarding/brand-onboarding-form";
 import { CreatorOnboardingForm } from "@/features/auth/components/onboarding/creator-onboarding-form";
 import type { SystemRole } from "@/features/auth/types";
+import { DeleteSessionCookie } from "@/lib/session";
 import { useGetCurrentUserQuery } from "@/redux/features/auth/authApi";
 
 export function OnboardingGateway({ role }: { role: SystemRole }) {
   const { data: user, isLoading, error } = useGetCurrentUserQuery();
+  const router = useRouter();
+  const [isSigningOut, startSignOutTransition] = useTransition();
+
+  function handleSignOut() {
+    startSignOutTransition(async () => {
+      await DeleteSessionCookie();
+      router.replace("/login");
+      router.refresh();
+    });
+  }
 
   if (isLoading) {
     return (
@@ -73,6 +86,32 @@ export function OnboardingGateway({ role }: { role: SystemRole }) {
             </Button>
             <Button asChild variant="outline" className="rounded-full">
               <Link href="/login">Switch account</Link>
+            </Button>
+          </div>
+        </div>
+      </main>
+    );
+  }
+
+  if (user.isActive === false || user.isVerified === false) {
+    return (
+      <main className="flex min-h-screen items-center justify-center bg-[linear-gradient(180deg,rgba(252,253,255,0.98),rgba(243,247,251,1))] px-6 text-slate-950 dark:bg-slate-950 dark:text-white">
+        <div className="glass-panel soft-ring max-w-xl rounded-[2rem] border border-white/70 p-8 text-slate-950">
+          <FormNotice
+            tone="error"
+            title="Verify your account first"
+            description="This account is not active or verified yet, so onboarding is locked until verification is complete."
+          />
+          <div className="mt-6 flex gap-3">
+            <Button
+              className="rounded-full bg-slate-950 text-white hover:bg-slate-800"
+              disabled={isSigningOut}
+              onClick={handleSignOut}
+            >
+              {isSigningOut ? "Signing out..." : "Back to login"}
+            </Button>
+            <Button asChild variant="outline" className="rounded-full">
+              <Link href="/auth/verify-account">Verification help</Link>
             </Button>
           </div>
         </div>

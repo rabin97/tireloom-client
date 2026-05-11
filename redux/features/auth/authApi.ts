@@ -121,7 +121,10 @@ export const UserApi = createApi({
   }),
 });
 
-export const { useSignInMutation, useRegisterMutation } = AuthApi;
+export const {
+  useSignInMutation,
+  useRegisterMutation,
+} = AuthApi;
 
 export const {
   useGetCurrentUserQuery,

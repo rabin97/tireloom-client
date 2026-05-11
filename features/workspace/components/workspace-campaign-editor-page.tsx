@@ -59,6 +59,7 @@ import {
   useGetCampaignQuery,
   usePublishCampaignMutation,
 } from "@/redux/features/campaigns/campaignApi";
+import { useGetMySubscriptionQuery } from "@/redux/features/subscription/subscriptionApi";
 import type { SessionPayload } from "@/lib/session-verify";
 import { cn } from "@/lib/utils";
 
@@ -386,7 +387,11 @@ export function WorkspaceCampaignEditorPage({
   const watchedTone = useWatch({ control: form.control, name: "tone" }) as
     | "cyan" | "amber" | "emerald" | "violet" | "rose"
     | undefined;
-  const isPremium = Boolean(experience?.canManageMultipleBrands);
+  const { data: subscription } = useGetMySubscriptionQuery();
+  const isPremium =
+    subscription?.features.canInviteCreators ??
+    subscription?.features.canAccessEliteCampaigns ??
+    false;
 
   const selectedBrand = experience?.brands.find((brand) => brand.id === selectedBrandId);
 

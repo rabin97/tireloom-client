@@ -14,7 +14,12 @@ import { logger } from "@/lib/logger";
 // and never returns to the caller, hence the `never` branch.
 // ---------------------------------------------------------------------------
 type ServerSignInResult =
-  | { success: false; message: string; fieldErrors?: Record<string, string> }
+  | {
+      success: false;
+      message: string;
+      fieldErrors?: Record<string, string>;
+      verificationEmailSent?: boolean;
+    }
   | never;
 
 // ---------------------------------------------------------------------------
@@ -75,6 +80,23 @@ export async function serverSignIn(
     }
 
     const { user, accessToken, refreshToken } = result;
+
+    if (user.isSuspended) {
+      return {
+        success: false,
+        message: "Your account has been suspended. Contact support.",
+      };
+    }
+
+    if (user.isActive === false || user.isVerified === false) {
+      return {
+        success: false,
+        verificationEmailSent: true,
+        message:
+          "Your account is not verified yet. Check your inbox for the verification link before continuing.",
+      };
+    }
+
     await CreateSession({
       user,
       accessToken,
@@ -92,6 +114,18 @@ export async function serverSignIn(
         status: error.statusCode,
         message: error.message,
       });
+
+      if (
+        error.statusCode === 401 &&
+        /verify|verification|unverified/i.test(error.message)
+      ) {
+        return {
+          success: false,
+          verificationEmailSent: true,
+          message: error.message,
+          fieldErrors: error.fieldErrors,
+        };
+      }
 
       const message =
         error.statusCode === 401

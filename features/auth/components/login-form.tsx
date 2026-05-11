@@ -32,6 +32,7 @@ export function LoginForm({
   redirectTo?: string;               // ← where to go after successful sign-in
 }) {
   const [submissionError, setSubmissionError] = useState<string | null>(null);
+  const [verificationNotice, setVerificationNotice] = useState<string | null>(null);
   const [showPassword, setShowPassword] = useState(false);
   const [statusMessage, setStatusMessage] = useState("");
 
@@ -47,6 +48,7 @@ export function LoginForm({
 
   async function onSubmit(values: LoginFormValues) {
     setSubmissionError(null);
+    setVerificationNotice(null);
     setStatusMessage("Checking your credentials and loading your account.");
 
     // Pass redirectTo so serverSignIn knows where to send the user after
@@ -57,8 +59,13 @@ export function LoginForm({
     // If we get here, sign-in failed — success always redirects server-side
     // and never returns to this function.
     if (!result.success) {
-      setSubmissionError(result.message);
-      setStatusMessage("Sign-in failed. Review the message and try again.");
+      if (result.verificationEmailSent) {
+        setVerificationNotice(result.message);
+        setStatusMessage("Verification email sent. Check your inbox.");
+      } else {
+        setSubmissionError(result.message);
+        setStatusMessage("Sign-in failed. Review the message and try again.");
+      }
 
       Object.entries(result.fieldErrors ?? {}).forEach(([field, msg]) => {
         if (field in values) {
@@ -109,6 +116,14 @@ export function LoginForm({
           tone="success"
           title="Your account is ready"
           description="Finish signing in and we will take you back to your workspace."
+        />
+      ) : null}
+
+      {verificationNotice ? (
+        <FormNotice
+          tone="success"
+          title="Verification link sent"
+          description={verificationNotice}
         />
       ) : null}
 

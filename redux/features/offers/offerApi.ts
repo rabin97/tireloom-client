@@ -14,6 +14,8 @@ import type {
   RaiseDisputePayload,
   RequestMutualCancelPayload,
   WalletRecord,
+  WithdrawalRecord,
+  InitiateWithdrawalPayload,
   AdminDisputeListParams,
   AdminDisputeListResponse,
   AdminDisputeDetail,
@@ -243,6 +245,12 @@ export const OfferApi = createApi({
       providesTags: [{ type: "Wallet", id: "ME" }],
     }),
 
+    initiateWithdrawal: builder.mutation<WithdrawalRecord, InitiateWithdrawalPayload>({
+      query: (body) => ({ url: "/wallet/withdraw", method: "POST", body }),
+      transformResponse: (res: Envelope<WithdrawalRecord> | WithdrawalRecord) => unwrap(res),
+      invalidatesTags: [{ type: "Wallet", id: "ME" }],
+    }),
+
     /**
      * Cursor-paginated payout feed for the brand workspace.
      *
@@ -362,6 +370,7 @@ export const {
   useGetOfferAuditLogQuery,
   // Wallet
   useGetMyWalletQuery,
+  useInitiateWithdrawalMutation,
   useGetWorkspacePayoutsQuery,
   // Admin
   useAdminListDisputesQuery,

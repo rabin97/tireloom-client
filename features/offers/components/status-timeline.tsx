@@ -95,12 +95,12 @@ function TimelineEntry({ entry }: { entry: AuditLogRecord }) {
         </p>
         {entry.metadata && Object.keys(entry.metadata).length > 0 && (
           <div className="mt-1 rounded-lg bg-slate-50 px-2.5 py-1.5 text-xs text-slate-500 dark:bg-white/[0.03] dark:text-slate-400">
-            {entry.metadata.note && <span>{String(entry.metadata.note)}</span>}
-            {entry.metadata.amount && (
+            {entry.metadata.note ? <span>{String(entry.metadata.note)}</span> : null}
+            {entry.metadata.amount ? (
               <span>
-                Amount: ₹{entry.metadata.amount}
+                Amount: ₹{String(entry.metadata.amount)}
               </span>
-            )}
+            ) : null}
           </div>
         )}
       </div>

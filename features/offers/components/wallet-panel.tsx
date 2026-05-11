@@ -1,12 +1,15 @@
 "use client";
 
-import { ArrowDownLeft, ArrowUpRight, Clock, Loader2, RefreshCw } from "lucide-react";
+import { useState } from "react";
+import { ArrowDownLeft, ArrowUpRight, ArrowUp, Clock, Loader2, RefreshCw } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { useGetMyWalletQuery } from "@/redux/features/offers/offerApi";
-import type { HoldRecord, PaymentRecord } from "@/redux/features/offers/offerTypes";
+import type { HoldRecord, PaymentRecord, WithdrawalRecord } from "@/redux/features/offers/offerTypes";
 import { formatCurrency, formatDate } from "../data";
+import { WithdrawModal } from "./withdraw-modal";
 
 // ── Hold row ──────────────────────────────────────────────────────────────────
 
@@ -90,6 +93,43 @@ function PaymentRow({ payment, myId }: { payment: PaymentRecord; myId?: string }
   );
 }
 
+// ── Withdrawal row ────────────────────────────────────────────────────────────
+
+function WithdrawalRow({ withdrawal }: { withdrawal: WithdrawalRecord }) {
+  const statusColors: Record<WithdrawalRecord["status"], string> = {
+    PENDING: "bg-amber-100 text-amber-700",
+    PROCESSING: "bg-blue-100 text-blue-700",
+    COMPLETED: "bg-emerald-100 text-emerald-700",
+    FAILED: "bg-red-100 text-red-600",
+  };
+
+  return (
+    <div className="flex items-center justify-between gap-3 py-3">
+      <div className="flex items-start gap-3">
+        <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-indigo-100 dark:bg-indigo-900/20">
+          <ArrowUp className="h-4 w-4 text-indigo-600 dark:text-indigo-400" />
+        </div>
+        <div className="flex flex-col gap-0.5">
+          <p className="text-sm font-medium text-slate-700 dark:text-slate-300">
+            Withdrawal to ••••{withdrawal.accountNumber.slice(-4)}
+          </p>
+          <p className="text-xs text-slate-400">
+            {withdrawal.ifsc} · {formatDate(withdrawal.createdAt)}
+          </p>
+        </div>
+      </div>
+      <div className="flex flex-col items-end gap-1 shrink-0">
+        <span className="text-sm font-semibold text-red-600 dark:text-red-400">
+          −{formatCurrency(withdrawal.amount, withdrawal.currency)}
+        </span>
+        <Badge className={`text-[10px] ${statusColors[withdrawal.status]}`}>
+          {withdrawal.status}
+        </Badge>
+      </div>
+    </div>
+  );
+}
+
 // ── Main component ─────────────────────────────────────────────────────────────
 
 interface WalletPanelProps {
@@ -97,6 +137,7 @@ interface WalletPanelProps {
 }
 
 export function WalletPanel({ myId }: WalletPanelProps) {
+  const [showWithdraw, setShowWithdraw] = useState(false);
   const { data: wallet, isLoading, isError, refetch } = useGetMyWalletQuery();
 
   if (isLoading) {
@@ -124,8 +165,16 @@ export function WalletPanel({ myId }: WalletPanelProps) {
   const activeHolds = wallet.holds?.filter((h) => h.status === "ACTIVE") ?? [];
   const allHolds = wallet.holds ?? [];
   const recentPayments = wallet.recentPayments ?? [];
+  const recentWithdrawals = wallet.recentWithdrawals ?? [];
 
   return (
+    <>
+    <WithdrawModal
+      open={showWithdraw}
+      onClose={() => setShowWithdraw(false)}
+      availableBalance={wallet.balance}
+      currency={wallet.currency}
+    />
     <div className="flex flex-col gap-5">
       {/* ── Balance cards ──────────────────────────────────────────────── */}
       <div className="grid grid-cols-2 gap-3">
@@ -136,7 +185,17 @@ export function WalletPanel({ myId }: WalletPanelProps) {
           <p className="mt-1 text-2xl font-extrabold text-slate-900 dark:text-white">
             {formatCurrency(wallet.balance, wallet.currency)}
           </p>
-          <p className="mt-0.5 text-xs text-slate-400">Withdrawable</p>
+          <div className="mt-2 flex items-center justify-between">
+            <p className="text-xs text-slate-400">Withdrawable</p>
+            <Button
+              size="sm"
+              onClick={() => setShowWithdraw(true)}
+              disabled={wallet.balance < 100}
+              className="h-7 rounded-full px-3 text-xs"
+            >
+              Withdraw
+            </Button>
+          </div>
         </Card>
 
         <Card className="border border-amber-200/70 bg-amber-50/80 p-5 dark:border-amber-900/30 dark:bg-amber-900/10">
@@ -202,11 +261,28 @@ export function WalletPanel({ myId }: WalletPanelProps) {
         </Card>
       )}
 
-      {recentPayments.length === 0 && allHolds.length === 0 && (
+      {/* ── Withdrawal history ─────────────────────────────────────── */}
+      {recentWithdrawals.length > 0 && (
+        <Card className="border border-slate-200/70 bg-white/90 dark:border-white/10 dark:bg-white/[0.04]">
+          <div className="border-b border-slate-100 px-5 py-3 dark:border-white/[0.06]">
+            <p className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+              Withdrawals
+            </p>
+          </div>
+          <div className="divide-y divide-slate-100 px-5 dark:divide-white/[0.06]">
+            {recentWithdrawals.map((w) => (
+              <WithdrawalRow key={w.id} withdrawal={w} />
+            ))}
+          </div>
+        </Card>
+      )}
+
+      {recentPayments.length === 0 && allHolds.length === 0 && recentWithdrawals.length === 0 && (
         <p className="py-6 text-center text-sm text-slate-400">
           No transactions yet.
         </p>
       )}
     </div>
+    </>
   );
 }

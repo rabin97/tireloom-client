@@ -1,7 +1,9 @@
 "use client";
 
-import { Briefcase, Loader2 } from "lucide-react";
+import { useMemo, useState } from "react";
+import { Briefcase, Loader2, Sparkles } from "lucide-react";
 import { useListWorkspaceCampaignsQuery } from "@/redux/features/campaigns/campaignApi";
+import { Button } from "@/components/ui/button";
 import {
   Select,
   SelectContent,
@@ -9,6 +11,13 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+
+const shortlistEligibleCampaignStatuses = new Set([
+  "OPEN",
+  "IN_REVIEW",
+  "ACTIVE",
+  "PAUSED",
+]);
 
 interface CampaignSelectorProps {
   workspaceId: string;
@@ -21,13 +30,25 @@ export function CampaignSelector({
   onSelect,
   isGenerating = false,
 }: CampaignSelectorProps) {
+  const [selectedCampaignId, setSelectedCampaignId] = useState<string>("");
   const { data: campaigns, isLoading } = useListWorkspaceCampaignsQuery(
-    { workspaceId, status: "ACTIVE" },
+    { workspaceId },
     { skip: !workspaceId },
+  );
+  const selectableCampaigns = useMemo(
+    () =>
+      (campaigns ?? []).filter((campaign) =>
+        shortlistEligibleCampaignStatuses.has(campaign.status),
+      ),
+    [campaigns],
   );
 
   function handleValueChange(campaignId: string) {
-    const campaign = campaigns?.find((c) => c.id === campaignId);
+    setSelectedCampaignId(campaignId);
+  }
+
+  function handleGenerate() {
+    const campaign = selectableCampaigns.find((c) => c.id === selectedCampaignId);
     if (campaign) onSelect(campaign.id, campaign.title);
   }
 
@@ -53,10 +74,10 @@ export function CampaignSelector({
           <div className="flex items-center justify-center py-12">
             <Loader2 className="size-5 animate-spin text-slate-400" />
           </div>
-        ) : !campaigns?.length ? (
+        ) : !selectableCampaigns.length ? (
           <div className="rounded-xl border border-dashed border-slate-200 py-10 text-center dark:border-white/10">
             <p className="text-sm text-slate-500 dark:text-slate-400">
-              No active campaigns found.{" "}
+              No live campaigns found.{" "}
               <a
                 href="/campaigns/new"
                 className="font-medium text-cyan-600 underline-offset-2 hover:underline dark:text-cyan-300"
@@ -67,12 +88,16 @@ export function CampaignSelector({
             </p>
           </div>
         ) : (
-          <Select onValueChange={handleValueChange} disabled={isGenerating}>
+          <Select
+            value={selectedCampaignId}
+            onValueChange={handleValueChange}
+            disabled={isGenerating}
+          >
             <SelectTrigger className="w-full">
               <SelectValue placeholder="Choose an active campaign…" />
             </SelectTrigger>
             <SelectContent>
-              {campaigns.map((campaign) => (
+              {selectableCampaigns.map((campaign) => (
                 <SelectItem key={campaign.id} value={campaign.id}>
                   <span className="flex flex-col gap-0.5">
                     <span className="font-medium text-slate-950 dark:text-white">
@@ -105,6 +130,21 @@ export function CampaignSelector({
             </SelectContent>
           </Select>
         )}
+        {selectableCampaigns.length ? (
+          <Button
+            type="button"
+            onClick={handleGenerate}
+            disabled={isGenerating || !selectedCampaignId}
+            className="mt-4 h-10 w-full rounded-full bg-slate-950 px-5 text-sm font-semibold text-white hover:bg-slate-800 dark:bg-white dark:text-slate-950 dark:hover:bg-slate-100"
+          >
+            {isGenerating ? (
+              <Loader2 className="size-4 animate-spin" />
+            ) : (
+              <Sparkles className="size-4" />
+            )}
+            {isGenerating ? "Generating shortlist" : "Generate shortlist"}
+          </Button>
+        ) : null}
       </div>
     </div>
   );

@@ -11,6 +11,7 @@ import type {
   CreatorOnboardingResult,
   OrganizationOnboardingResult,
   RegisterResult,
+  RegistrationMagicLinkVerificationResult,
 } from "@/features/auth/types";
 
 type RequestOptions = RequestInit & {
@@ -28,7 +29,17 @@ function getApiBaseUrl() {
       ? process.env.API_URL
       : process.env.DEV_API_URL || process.env.API_URL;
 
-  return upstream ? `${upstream}/api/v1` : API_BASE_URL;
+  if (upstream) return `${upstream}/api/v1`;
+
+  const appBaseUrl = process.env.NEXT_PUBLIC_APP_URL
+    ? process.env.NEXT_PUBLIC_APP_URL
+    : process.env.VERCEL_URL
+      ? `https://${process.env.VERCEL_URL}`
+      : process.env.NODE_ENV !== "production"
+        ? "http://localhost:3000"
+        : undefined;
+
+  return appBaseUrl ? `${appBaseUrl}/api/v1` : API_BASE_URL;
 }
 
 export class ApiError extends Error {
@@ -128,6 +139,16 @@ export function signIn(payload: { email: string; password: string }) {
     body: JSON.stringify(payload),
     unwrapEnvelope: false,
   });
+}
+
+export function verifyRegistrationMagicLink(payload: { token: string }) {
+  return request<RegistrationMagicLinkVerificationResult>(
+    "/auth/registration-magic-link/verify",
+    {
+      method: "POST",
+      body: JSON.stringify(payload),
+    },
+  );
 }
 
 export function fetchCurrentUser(token: string) {
