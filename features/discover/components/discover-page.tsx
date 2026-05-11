@@ -621,25 +621,30 @@ function ProfileRail({
         currentActorCoverImageUrl(user),
     );
     const avatarUrl = currentActorAvatarUrl(user);
+    const profileHref = buildPublicProfileHref(user.username);
 
     return (
         <div className="sticky top-20">
-            <section className="overflow-hidden rounded-sm border border-slate-200/80 bg-white shadow-sm dark:border-white/[0.08] dark:bg-[#0f1a2e]">
-                <div
-                    className="h-20 bg-cover bg-center"
-                    style={{ backgroundImage: `url(${coverImageUrl})` }}
-                />
+            <section className="group overflow-hidden rounded-sm border border-slate-200/80 bg-white shadow-sm dark:border-white/[0.08] dark:bg-[#0f1a2e]">
+                <Link href={profileHref} className="relative block h-20 overflow-hidden">
+                    <div
+                        className="h-full bg-cover bg-center transition-transform duration-500 group-hover:scale-110"
+                        style={{ backgroundImage: `url(${coverImageUrl})` }}
+                    />
+                </Link>
                 <div className="px-4 pb-4">
                     <div className="-mt-8 flex items-end justify-between gap-3">
-                        <ActorAvatar
-                            name={name}
-                            avatarUrl={avatarUrl}
-                            className="size-16 border-[3px] border-white bg-white shadow-md dark:border-[#0f1a2e]"
-                            fallbackClassName={cn(
-                                "bg-gradient-to-br text-lg font-semibold text-slate-950",
-                                tone.accent,
-                            )}
-                        />
+                        <Link href={profileHref} className="relative z-10 block">
+                            <ActorAvatar
+                                name={name}
+                                avatarUrl={avatarUrl}
+                                className="size-16 border-[3px] border-white bg-white shadow-md dark:border-[#0f1a2e]"
+                                fallbackClassName={cn(
+                                    "bg-gradient-to-br text-lg font-semibold text-slate-950",
+                                    tone.accent,
+                                )}
+                            />
+                        </Link>
                         <span
                             className={cn(
                                 "rounded-full border px-2.5 py-0.5 text-[0.65rem] font-semibold uppercase tracking-[0.12em]",
@@ -651,14 +656,14 @@ function ProfileRail({
                     </div>
 
                     <div className="mt-3 space-y-1">
-                        <div>
-                            <h2 className="text-base font-semibold text-slate-950 dark:text-white">
+                        <Link href={profileHref} className="group/name block">
+                            <h2 className="text-base font-semibold text-slate-950 transition-colors group-hover/name:text-primary dark:text-white dark:group-hover/name:text-primary">
                                 {name}
                             </h2>
                             <p className="text-xs text-slate-500 dark:text-slate-400">
                                 @{user.username}
                             </p>
-                        </div>
+                        </Link>
                         <p className="line-clamp-2 text-xs leading-5 text-slate-600 dark:text-slate-300">
                             {bio}
                         </p>
@@ -3329,30 +3334,35 @@ function InsightRail({
                                         >
                                             <div className="rounded-xl border border-slate-200/80 bg-slate-50/60 p-3.5 dark:border-white/[0.07] dark:bg-white/[0.03]">
                                                 <div className="flex items-center gap-3">
-                                                    <ActorAvatar
-                                                        name={creator.name}
-                                                        avatarUrl={
-                                                            currentUserAvatarForActor(
-                                                                creator.actorId,
-                                                                creator.handle,
-                                                            ) ??
-                                                            creator.avatarUrl ??
-                                                            undefined
-                                                        }
-                                                        className="size-10 shrink-0 border border-slate-200 dark:border-white/10"
-                                                        fallbackClassName={cn(
-                                                            "bg-gradient-to-br text-sm font-semibold text-slate-950",
-                                                            tone.accent,
-                                                        )}
-                                                    />
-                                                    <div className="min-w-0 flex-1">
-                                                        <p className="truncate text-[0.82rem] font-semibold text-slate-950 dark:text-white">
-                                                            {creator.name}
-                                                        </p>
-                                                        <p className="text-[0.7rem] text-slate-500 dark:text-slate-400">
-                                                            {creator.handle}
-                                                        </p>
-                                                    </div>
+                                                    <Link 
+                                                        href={buildPublicProfileHref(creator.handle)}
+                                                        className="group/creator flex items-center gap-3 min-w-0 flex-1"
+                                                    >
+                                                        <ActorAvatar
+                                                            name={creator.name}
+                                                            avatarUrl={
+                                                                currentUserAvatarForActor(
+                                                                    creator.actorId,
+                                                                    creator.handle,
+                                                                ) ??
+                                                                creator.avatarUrl ??
+                                                                undefined
+                                                            }
+                                                            className="size-10 shrink-0 border border-slate-200 transition-transform group-hover/creator:scale-105 dark:border-white/10"
+                                                            fallbackClassName={cn(
+                                                                "bg-gradient-to-br text-sm font-semibold text-slate-950",
+                                                                tone.accent,
+                                                            )}
+                                                        />
+                                                        <div className="min-w-0 flex-1">
+                                                            <p className="truncate text-[0.82rem] font-semibold text-slate-950 transition-colors group-hover/creator:text-primary dark:text-white dark:group-hover/creator:text-primary">
+                                                                {creator.name}
+                                                            </p>
+                                                            <p className="text-[0.7rem] text-slate-500 dark:text-slate-400">
+                                                                {creator.handle}
+                                                            </p>
+                                                        </div>
+                                                    </Link>
                                                     {followable ? (
                                                         <Button
                                                             size="sm"
