@@ -1,80 +1,56 @@
 "use client";
 
-import {
-  CircleDollarSign,
-  Clock3,
-  MapPin,
-  Target,
-  Users,
-} from "lucide-react";
+import { ArrowRight, Tag, Users } from "lucide-react";
+import Link from "next/link";
 import type { ReactNode } from "react";
 
-import {
-  getPremiumFeatureLabels,
-  type CreatorCampaign,
-} from "@/features/campaigns/data";
+import type { CreatorCampaign } from "@/features/campaigns/data";
 import { cn } from "@/lib/utils";
 
 const toneClasses = {
-  cyan: {
-    panel:
-      "border-cyan-200/80 bg-[linear-gradient(180deg,rgba(255,255,255,0.98),rgba(236,254,255,0.92))] dark:border-cyan-300/16 dark:bg-[linear-gradient(180deg,rgba(8,23,38,0.92),rgba(4,14,26,0.94))]",
-    glow: "from-cyan-300/24 via-sky-300/12 to-emerald-300/10",
-    accent:
-      "border-cyan-300/22 bg-cyan-300/10 text-cyan-700 dark:text-cyan-100",
-    metric: "text-cyan-700 dark:text-cyan-100",
-  },
-  amber: {
-    panel:
-      "border-amber-200/80 bg-[linear-gradient(180deg,rgba(255,255,255,0.98),rgba(255,251,235,0.92))] dark:border-amber-300/16 dark:bg-[linear-gradient(180deg,rgba(28,20,12,0.92),rgba(17,11,7,0.94))]",
-    glow: "from-amber-300/24 via-orange-300/12 to-cyan-300/10",
-    accent:
-      "border-amber-300/22 bg-amber-300/10 text-amber-700 dark:text-amber-100",
-    metric: "text-amber-700 dark:text-amber-100",
-  },
-  emerald: {
-    panel:
-      "border-emerald-200/80 bg-[linear-gradient(180deg,rgba(255,255,255,0.98),rgba(236,253,245,0.92))] dark:border-emerald-300/16 dark:bg-[linear-gradient(180deg,rgba(8,24,18,0.92),rgba(4,14,12,0.94))]",
-    glow: "from-emerald-300/22 via-cyan-300/12 to-sky-300/10",
-    accent:
-      "border-emerald-300/22 bg-emerald-300/10 text-emerald-700 dark:text-emerald-100",
-    metric: "text-emerald-700 dark:text-emerald-100",
-  },
-  violet: {
-    panel:
-      "border-violet-200/80 bg-[linear-gradient(180deg,rgba(255,255,255,0.98),rgba(245,243,255,0.92))] dark:border-violet-300/16 dark:bg-[linear-gradient(180deg,rgba(18,16,36,0.92),rgba(10,8,24,0.94))]",
-    glow: "from-violet-300/22 via-fuchsia-300/12 to-cyan-300/10",
-    accent:
-      "border-violet-300/22 bg-violet-300/10 text-violet-700 dark:text-violet-100",
-    metric: "text-violet-700 dark:text-violet-100",
-  },
-  rose: {
-    panel:
-      "border-rose-200/80 bg-[linear-gradient(180deg,rgba(255,255,255,0.98),rgba(255,241,242,0.92))] dark:border-rose-300/16 dark:bg-[linear-gradient(180deg,rgba(32,14,22,0.92),rgba(18,7,13,0.94))]",
-    glow: "from-rose-300/22 via-fuchsia-300/12 to-amber-300/10",
-    accent:
-      "border-rose-300/22 bg-rose-300/10 text-rose-700 dark:text-rose-100",
-    metric: "text-rose-700 dark:text-rose-100",
-  },
+  cyan: "from-cyan-700 via-cyan-500 to-cyan-300",
+  amber: "from-amber-700 via-amber-500 to-yellow-300",
+  emerald: "from-emerald-700 via-emerald-500 to-teal-300",
+  violet: "from-blue-900 via-blue-500 to-blue-300",
+  rose: "from-pink-800 via-pink-500 to-rose-400",
 } as const;
 
-function summarizeDeliverables(card: CreatorCampaign) {
-  const entries = [
-    card.deliverables.reels
-      ? `${card.deliverables.reels} reel${card.deliverables.reels > 1 ? "s" : ""}`
-      : null,
-    card.deliverables.stories
-      ? `${card.deliverables.stories} stor${card.deliverables.stories > 1 ? "ies" : "y"}`
-      : null,
-    card.deliverables.posts
-      ? `${card.deliverables.posts} post${card.deliverables.posts > 1 ? "s" : ""}`
-      : null,
-    card.deliverables.youtubeReviewSeconds
-      ? `YouTube review ${card.deliverables.youtubeReviewSeconds}s`
-      : null,
-  ];
+function getInitials(name: string) {
+  return name
+    .split(" ")
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((part) => part.charAt(0))
+    .join("")
+    .toUpperCase();
+}
 
-  return entries.filter(Boolean) as string[];
+function formatDate(iso?: string | null) {
+  if (!iso) return "-";
+
+  return new Intl.DateTimeFormat("en-US", {
+    month: "short",
+    day: "numeric",
+    year: "numeric",
+  }).format(new Date(iso));
+}
+
+function formatTitleCase(value: string) {
+  return value
+    .toLowerCase()
+    .split(/[_\s-]+/)
+    .filter(Boolean)
+    .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
+    .join(" ");
+}
+
+function getDaysLabel(card: CreatorCampaign) {
+  if (typeof card.daysRemaining === "number") {
+    return `${card.daysRemaining}d`;
+  }
+
+  const match = card.applicationWindow.match(/\d+/);
+  return match ? `${match[0]}d` : "--";
 }
 
 export function CampaignSummaryCard({
@@ -88,109 +64,130 @@ export function CampaignSummaryCard({
   secondaryAction?: ReactNode;
   statusBadge?: ReactNode;
 }) {
-  const tone = toneClasses[card.tone];
-  const deliverables = summarizeDeliverables(card);
-  const premiumFeatureLabels = getPremiumFeatureLabels(card);
-  const isUrgent = /close|day|soon|left/i.test(card.applicationWindow);
-  const deliverableSummary = deliverables.length ? deliverables.slice(0, 2).join(" + ") : "Brief attached";
+  void primaryAction;
+  void secondaryAction;
+
+  const initials = getInitials(card.brand);
+  const typeLabel = card.typeLabel ?? card.contentType;
+  const status = card.status ?? (card.applicationWindow === "Application closed" ? "CLOSED" : "OPEN");
+  const countries = card.targetCountries?.length
+    ? card.targetCountries
+    : card.influencerLocation
+      ? [card.influencerLocation]
+      : ["Global"];
+  const tierRequirement =
+    !card.tierRequirement || card.tierRequirement === "ANY"
+      ? "Any tier"
+      : formatTitleCase(card.tierRequirement);
+  const niches = card.requiredNiches?.length
+    ? card.requiredNiches
+    : card.niche
+      ? [card.niche]
+      : [];
+  const ageGroupCount = card.targetAgeGroups?.length
+    ? card.targetAgeGroups.length
+    : card.ageGroup
+      ? 1
+      : 0;
 
   return (
-    <article
-      className={cn(
-        "group relative overflow-hidden rounded-[1.1rem] border p-3 shadow-[0_12px_32px_rgba(2,6,23,0.08)] backdrop-blur-2xl transition hover:-translate-y-0.5 hover:shadow-[0_18px_44px_rgba(2,6,23,0.11)]",
-        tone.panel,
-      )}
-    >
+    <article className="group flex min-h-[18.5rem] flex-col overflow-hidden rounded-[1.1rem] bg-white shadow-[0_0_0_1px_rgba(15,23,42,0.1)] transition duration-200 hover:-translate-y-0.5 hover:shadow-[0_0_0_1px_rgba(34,211,238,0.35),0_18px_50px_rgba(2,6,23,0.1)] dark:bg-slate-950 dark:shadow-[0_0_0_1px_rgba(255,255,255,0.1)]">
       <div
         className={cn(
-          "absolute inset-x-0 top-0 h-14 bg-gradient-to-br opacity-70",
-          tone.glow,
+          "relative h-[4.8rem] bg-gradient-to-br",
+          toneClasses[card.tone],
         )}
-      />
-      <div className="relative space-y-2.5">
-        <div className="flex items-start justify-between gap-3">
-          <div className="min-w-0 flex-1 space-y-2">
-            <div className="flex flex-wrap items-center gap-1.5">
-              <span className="rounded-full border border-slate-200/70 bg-white/80 px-2 py-0.5 text-[0.65rem] font-semibold uppercase tracking-[0.13em] text-slate-700 dark:border-white/10 dark:bg-white/[0.06] dark:text-slate-100">
-                {card.brand}
-              </span>
-              <span
-                className={cn(
-                  "rounded-full border px-2 py-0.5 text-[0.65rem] font-semibold uppercase tracking-[0.13em]",
-                  tone.accent,
-                )}
-              >
-                {card.visibility}
-              </span>
-              {statusBadge}
-              <span
-                className={cn(
-                  "inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[0.65rem] font-semibold uppercase tracking-[0.13em]",
-                  isUrgent
-                    ? "border-rose-200 bg-rose-50 text-rose-700 dark:border-rose-300/20 dark:bg-rose-300/10 dark:text-rose-100"
-                    : "border-slate-200/70 bg-white/80 text-slate-600 dark:border-white/10 dark:bg-white/[0.06] dark:text-slate-200",
-                )}
-              >
-                <Clock3 className="size-3" />
-                {card.applicationWindow}
-              </span>
-              {premiumFeatureLabels.length ? (
-                <span className="rounded-full border border-slate-200/70 bg-white/80 px-2 py-0.5 text-[0.65rem] font-semibold text-slate-600 dark:border-white/10 dark:bg-white/[0.06] dark:text-slate-200">
-                  {premiumFeatureLabels.length} filters
-                </span>
-              ) : null}
-            </div>
+      >
+        <div className="absolute inset-0 bg-[radial-gradient(circle_at_80%_20%,rgba(255,255,255,0.35),transparent_60%)]" />
+        <span className="absolute left-3 top-3 text-[0.62rem] font-bold uppercase tracking-[0.18em] text-white drop-shadow-sm">
+          {typeLabel}
+        </span>
+        <span className="absolute right-3 top-2.5 inline-flex items-center gap-1.5 rounded-full bg-white/95 px-2.5 py-1 text-[0.65rem] font-bold uppercase tracking-[0.12em] text-slate-900">
+          <span className="size-1.5 rounded-full bg-emerald-500 shadow-[0_0_0_3px_rgba(16,185,129,0.18)]" />
+          {status}
+        </span>
+      </div>
 
-            <div className="space-y-1">
-              <h2 className="font-heading line-clamp-1 text-lg font-semibold leading-tight tracking-[-0.03em] text-slate-950 dark:text-white">
-                {card.campaignName}
-              </h2>
-              <p className="line-clamp-1 text-sm leading-5 text-slate-600 dark:text-slate-300">
-                {card.campaignNote}
-              </p>
-            </div>
-          </div>
+      <div className="relative -mt-4 flex items-start gap-2.5 px-3.5 pb-1">
+        <div className="grid size-10 shrink-0 place-items-center overflow-hidden rounded-xl bg-white font-heading text-sm font-semibold text-slate-950 shadow-[0_6px_16px_rgba(2,6,23,0.18),0_0_0_1px_rgba(15,23,42,0.1)]">
+          {card.brandLogoUrl ? (
+            <img
+              src={card.brandLogoUrl}
+              alt={card.brand}
+              className="size-full object-cover"
+            />
+          ) : (
+            <span>{initials}</span>
+          )}
+        </div>
+        <div className="min-w-0 flex-1 pt-5 text-[0.7rem] font-medium leading-4 text-slate-500 dark:text-slate-400">
+          <span className="block truncate" title={card.brand}>
+            {card.brand}
+          </span>
+        </div>
+        {statusBadge ? <div className="pt-6">{statusBadge}</div> : null}
+      </div>
 
-          <div className="shrink-0 rounded-xl border border-slate-200/70 bg-white/84 px-2.5 py-1.5 text-center dark:border-white/10 dark:bg-white/[0.06]">
-            <p
-              className={cn(
-                "font-heading text-xl font-semibold leading-none tracking-[-0.04em]",
-                tone.metric,
-              )}
+      <div className="flex flex-1 flex-col gap-2 px-3.5 pb-3 pt-0.5">
+        <h2 className="font-heading line-clamp-2 text-base font-semibold leading-tight tracking-[-0.005em] text-slate-950 dark:text-white">
+          {card.campaignName}
+        </h2>
+        <div className="flex flex-wrap items-center gap-1.5 text-[0.72rem] text-slate-500 dark:text-slate-400">
+          <span>{countries[0]}</span>
+          <span className="size-1 rounded-full bg-current opacity-50" />
+          <span>
+            {card.influencerCount} creator
+            {card.influencerCount === 1 ? "" : "s"}
+          </span>
+          <span className="size-1 rounded-full bg-current opacity-50" />
+          <span>{tierRequirement}</span>
+        </div>
+        <div className="flex flex-wrap gap-1.5">
+          {niches.slice(0, 2).map((niche) => (
+            <span
+              key={niche}
+              className="inline-flex items-center gap-1 rounded-full border border-cyan-300/30 bg-cyan-300/10 px-2 py-0.5 text-[0.7rem] font-semibold leading-5 text-cyan-700 dark:text-cyan-100"
             >
-              {card.matchScore}
+              <Tag className="size-3" />
+              {formatTitleCase(niche)}
+            </span>
+          ))}
+          {ageGroupCount > 0 ? (
+            <span className="inline-flex items-center gap-1 rounded-full border border-slate-200 bg-slate-100 px-2 py-0.5 text-[0.7rem] font-semibold leading-5 text-slate-700 dark:border-white/10 dark:bg-white/[0.06] dark:text-slate-200">
+              <Users className="size-3" />
+              {ageGroupCount} age group{ageGroupCount > 1 ? "s" : ""}
+            </span>
+          ) : null}
+        </div>
+      </div>
+
+      <div className="flex items-center justify-between gap-2 border-t border-slate-200 bg-slate-100 px-3.5 py-2.5 dark:border-white/10 dark:bg-white/[0.06]">
+        <div className="flex min-w-0 items-center gap-2">
+          <div className="relative grid size-7 shrink-0 place-items-center rounded-full bg-[conic-gradient(#f97316_0deg_60deg,rgba(249,115,22,0.18)_60deg_360deg)]">
+            <div className="absolute inset-[3px] rounded-full bg-slate-100 dark:bg-slate-900" />
+            <b className="relative z-10 font-heading text-[0.7rem] leading-none text-orange-700">
+              {getDaysLabel(card)}
+            </b>
+          </div>
+          <div className="min-w-0 leading-none">
+            <p className="text-[0.74rem] font-semibold text-slate-950 dark:text-white">
+              {typeof card.daysRemaining === "number"
+                ? `${card.daysRemaining} days left`
+                : card.applicationWindow}
             </p>
-            <p className="mt-0.5 text-[0.62rem] font-semibold uppercase tracking-[0.14em] text-slate-500 dark:text-slate-400">
-              match
+            <p className="mt-1 truncate text-[0.65rem] text-slate-500 dark:text-slate-400">
+              {formatDate(card.applicationDeadline)}
             </p>
           </div>
         </div>
 
-        <div className="flex flex-col gap-2 rounded-xl border border-slate-200/70 bg-white/80 px-2.5 py-2 dark:border-white/10 dark:bg-white/[0.05] xl:flex-row xl:items-center xl:justify-between">
-          <div className="flex min-w-0 flex-wrap gap-1.5 text-xs font-medium text-slate-700 dark:text-slate-200">
-            <span className={cn("inline-flex items-center gap-1 rounded-full px-2 py-0.5", tone.accent)}>
-              <CircleDollarSign className="size-3.5" />
-              {card.campaignBudget ?? "Budget on request"}
-            </span>
-            <span className="inline-flex items-center gap-1 rounded-full bg-slate-100 px-2 py-0.5 dark:bg-slate-950/36">
-              <Target className="size-3.5" />
-              {deliverableSummary}
-            </span>
-            <span className="inline-flex items-center gap-1 rounded-full bg-slate-100 px-2 py-0.5 dark:bg-slate-950/36">
-              <Users className="size-3.5" />
-              {card.influencerCount} creators
-            </span>
-            <span className="inline-flex max-w-full items-center gap-1 rounded-full bg-slate-100 px-2 py-0.5 dark:bg-slate-950/36">
-              <MapPin className="size-3.5 shrink-0" />
-              <span className="truncate">{card.influencerLocation ?? "Open geography"}</span>
-            </span>
-          </div>
-
-          <div className="flex shrink-0 flex-wrap gap-2">
-            {secondaryAction}
-            {primaryAction}
-          </div>
-        </div>
+        <Link
+          href={`/campaigns/campaign-details/${card.id}`}
+          className="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-full bg-slate-950 px-3 text-[0.76rem] font-semibold text-white transition hover:bg-slate-800 active:translate-y-px dark:bg-white dark:text-slate-950 dark:hover:bg-slate-100"
+        >
+          View details
+          <ArrowRight className="size-3.5" />
+        </Link>
       </div>
     </article>
   );

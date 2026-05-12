@@ -33,8 +33,12 @@ export function fromCampaignRecordToCreatorCampaign(
 
   return {
     id: campaign.id,
+    slug: campaign.slug,
     brand: brandName,
+    brandLogoUrl: campaign.brandProfile?.logoUrl,
     campaignName: campaign.title,
+    status: campaign.status,
+    typeLabel: formatCampaignTypeLabel(campaign.type),
     influencerLocation: formatTargetCountries(campaign.targetCountries),
     campaignType: mapCampaignTypeFromApi(campaign.type),
     contentType:
@@ -50,6 +54,7 @@ export function fromCampaignRecordToCreatorCampaign(
     influencerCount: campaign.maxCreators ?? 1,
     minFollowers: campaign.minFollowers ? Number(campaign.minFollowers) : undefined,
     maxApplicants: undefined,
+    acceptedCount: campaign.acceptedCount,
     freeProduct:
       campaign.hasProduct || freeProductName || freeProductDescription || freeProductImageUrl
         ? {
@@ -63,6 +68,10 @@ export function fromCampaignRecordToCreatorCampaign(
       campaign.requiredNiches.length > 0
         ? mapNicheFromApi(campaign.requiredNiches[0])
         : undefined,
+    requiredNiches: campaign.requiredNiches,
+    targetCountries: campaign.targetCountries,
+    targetAgeGroups: campaign.targetAgeGroups,
+    tierRequirement: campaign.tierRequirement,
     campaignNote:
       campaign.description?.trim() || "Campaign brief details will be added soon.",
     gender: mapGenderFromApi(campaign.targetGenders),
@@ -76,12 +85,32 @@ export function fromCampaignRecordToCreatorCampaign(
     matchScore: campaign.matchScore ?? 80,
     visibility: campaign.isPublic ? "Open call" : "Premium targeted",
     applicationWindow: formatApplicationWindow(campaign.applicationDeadline),
+    applicationDeadline: campaign.applicationDeadline,
+    daysRemaining: getDaysRemaining(campaign.applicationDeadline),
     modes: buildModes(campaign),
     tone,
     viewerState: {
       hasApplied: Boolean(campaign.hasApplied),
     },
   };
+}
+
+export function formatCampaignTypeLabel(type: CampaignType) {
+  const labels: Record<CampaignType, string> = {
+    SPONSORED_POST: "Sponsored post",
+    PRODUCT_REVIEW: "Product review",
+    BRAND_AMBASSADOR: "Ambassador",
+    AFFILIATE: "Affiliate",
+    GIVEAWAY: "Giveaway",
+    EVENT_COVERAGE: "Event coverage",
+    LONG_TERM_PARTNERSHIP: "Long-term partnership",
+    UGC: "UGC",
+    TAKEOVER: "Takeover",
+    CO_CREATION: "Co-creation",
+    SPEAKING_ENGAGEMENT: "Speaking engagement",
+  };
+
+  return labels[type] ?? type;
 }
 
 function buildModes(campaign: CampaignRecord): CreatorCampaign["modes"] {
@@ -175,12 +204,14 @@ function formatApplicationWindow(applicationDeadline?: string | null): string {
   return `Closes in ${diff} day${diff === 1 ? "" : "s"}`;
 }
 
-function daysUntil(isoDate: string): string {
+function getDaysRemaining(applicationDeadline?: string | null) {
+  if (!applicationDeadline) return undefined;
+
   const diff = Math.ceil(
-    (new Date(isoDate).getTime() - Date.now()) / (1000 * 60 * 60 * 24),
+    (new Date(applicationDeadline).getTime() - Date.now()) / (1000 * 60 * 60 * 24),
   );
-  if (diff <= 0) return "Expired";
-  return `${diff} day${diff === 1 ? "" : "s"}`;
+
+  return Math.max(0, diff);
 }
 
 function pickTone(seed: string): CampaignTone {

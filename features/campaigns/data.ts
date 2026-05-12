@@ -45,8 +45,12 @@ export type CampaignAgeGroup = {
 
 export type CreatorCampaign = {
   id: string;
+  slug?: string;
   brand: string;
+  brandLogoUrl?: string | null;
   campaignName: string;
+  status?: string;
+  typeLabel?: string;
   influencerLocation?: string;
   campaignType: "Paid" | "Barter";
   contentType: "Creation + posting" | "Posting only";
@@ -54,8 +58,13 @@ export type CreatorCampaign = {
   influencerCount: number;
   minFollowers?: number;
   maxApplicants?: number;
+  acceptedCount?: number;
   freeProduct?: CampaignProduct;
   niche?: string;
+  requiredNiches?: string[];
+  targetCountries?: string[];
+  targetAgeGroups?: string[];
+  tierRequirement?: string;
   campaignNote: string;
   gender: string;
   ageGroup: CampaignAgeGroup;
@@ -65,6 +74,8 @@ export type CreatorCampaign = {
   matchScore: number;
   visibility: "Open call" | "Premium targeted";
   applicationWindow: string;
+  applicationDeadline?: string | null;
+  daysRemaining?: number;
   modes: CampaignMode[];
   tone: CampaignTone;
   viewerState?: {

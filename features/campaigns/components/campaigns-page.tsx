@@ -297,7 +297,7 @@ function CreatorCampaignView({
           </div>
         </div>
 
-        <div className="space-y-3">
+        <div className="grid gap-3 md:grid-cols-2 2xl:grid-cols-3">
           {campaigns.length ? (
             campaigns.map((card) => (
               <CreatorCampaignCardView
