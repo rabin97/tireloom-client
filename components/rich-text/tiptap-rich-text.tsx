@@ -51,8 +51,12 @@ export const RichTextLinkExtension = LinkExtension.configure({
     },
 });
 
+const RichTextStarterKit = StarterKit.configure({
+    link: false,
+});
+
 export const RichTextExtensions: Extensions = [
-    StarterKit,
+    RichTextStarterKit,
     RichTextLinkExtension,
 ];
 
@@ -203,7 +207,7 @@ export function TiptapRichTextEditor({
 }) {
     const editor = useEditor({
         extensions: [
-            StarterKit,
+            RichTextStarterKit,
             RichTextLinkExtension,
             Placeholder.configure({
                 placeholder,

@@ -50,6 +50,7 @@ import {
 } from "@/components/skeletons/discover-skeleton";
 import {
     richTextJsonFromText,
+    richTextHtmlToPlainText,
     TiptapRichTextEditor,
     TiptapRichTextPreview,
 } from "@/components/rich-text/tiptap-rich-text";
@@ -917,7 +918,7 @@ export function PostComposerTrigger({
                     </DialogTrigger>
                 </div>
 
-                <div className="mt-3 flex gap-2 overflow-x-auto border-t border-slate-200/70 pt-3 pb-0.5 dark:border-white/[0.07]">
+                <div className="mt-3 flex flex-wrap gap-2 border-t border-slate-200/70 pt-3 pb-0.5 dark:border-white/[0.07]">
                     {[
                         {
                             label: "Photo",
@@ -981,9 +982,9 @@ export function PostComposerTrigger({
                             <DialogTitle className="text-sm font-bold text-slate-950 dark:text-white">
                                 New Post
                             </DialogTitle>
-                            <p className="text-[0.65rem] font-medium text-slate-500 dark:text-slate-400">
+                            <DialogDescription className="text-[0.65rem] font-medium text-slate-500 dark:text-slate-400">
                                 Share your thoughts with the community
-                            </p>
+                            </DialogDescription>
                         </div>
                     </div>
                 </DialogHeader>
@@ -3033,6 +3034,9 @@ function InsightRail({
                                     post.title,
                                     "Creator post",
                                 );
+                                const previewText = richTextHtmlToPlainText(
+                                    post.body || post.description || "",
+                                );
                                 const tone =
                                     toneStyles[currentActorTone(post.role)];
 
@@ -3063,15 +3067,10 @@ function InsightRail({
                                             <div className="line-clamp-1 text-[0.82rem] font-semibold leading-5 text-slate-900 transition group-hover:text-cyan-700 dark:text-white dark:group-hover:text-cyan-300">
                                                 {title}
                                             </div>
-                                            {post.body || post.description ? (
-                                                <TiptapRichTextPreview
-                                                    fallbackHtml={
-                                                        post.body ||
-                                                        post.description ||
-                                                        ""
-                                                    }
-                                                    className="discover-post-body mt-1 line-clamp-2 text-[0.72rem] leading-5 text-slate-500 dark:text-slate-400"
-                                                />
+                                            {previewText ? (
+                                                <p className="mt-1 line-clamp-2 text-[0.72rem] leading-5 text-slate-500 dark:text-slate-400">
+                                                    {previewText}
+                                                </p>
                                             ) : null}
                                         </div>
                                     </Link>
