@@ -186,7 +186,7 @@ function ChipToggle<T extends string>({
       type="button"
       onClick={() => onToggle(value)}
       className={cn(
-        "rounded-md border px-2.5 py-1 text-xs font-semibold transition",
+        "rounded-md border px-2.5 py-1 text-sm font-semibold transition",
         selected
           ? "border-slate-900 bg-slate-900 text-white"
           : "border-slate-200 bg-white text-slate-700 hover:border-slate-400",
@@ -607,7 +607,7 @@ export function MatchSignalsEditModal({
                 type="button"
                 onClick={() => setActiveTab(tab.id)}
                 className={cn(
-                  "flex-1 rounded-md px-3 py-1.5 text-xs font-semibold transition",
+                  "flex-1 rounded-md px-3 py-1.5 text-sm font-semibold transition",
                   activeTab === tab.id
                     ? "bg-white text-slate-950 shadow-sm"
                     : "text-slate-500 hover:text-slate-700",
@@ -700,10 +700,10 @@ function SocialLinkRow({
     <div className="flex items-center gap-3 rounded-lg border border-slate-100 bg-slate-50 p-3">
       <SocialPlatformIcon value={link.url} />
       <div className="min-w-0 flex-1">
-        <p className="text-xs font-semibold text-slate-700">
+        <p className="text-sm font-semibold text-slate-700">
           {link.platform || getSocialPlatformLabel(link.url)}
         </p>
-        <p className="truncate text-xs text-slate-500">{link.url}</p>
+        <p className="truncate text-sm text-slate-500">{link.url}</p>
       </div>
       <button
         type="button"
@@ -790,7 +790,7 @@ export function SocialLinksEditModal({
                 </Button>
               </div>
               {url.trim() ? (
-                <div className="flex items-center gap-2 text-xs text-slate-500">
+                <div className="flex items-center gap-2 text-sm text-slate-500">
                   <SocialPlatformIcon value={url} className="size-5" />
                   <span>
                     Detected as <b className="font-semibold text-slate-700">{getSocialPlatformLabel(url)}</b>
@@ -998,7 +998,7 @@ export function GalleryUploadModal({
               <button
                 type="button"
                 onClick={() => setShowNewCat((v) => !v)}
-                className="flex items-center gap-1 text-xs text-slate-500 hover:text-slate-800"
+                className="flex items-center gap-1 text-sm text-slate-500 hover:text-slate-800"
               >
                 <Plus className="size-3" />
                 New category

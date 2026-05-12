@@ -42,7 +42,7 @@ export function TopChrome({ isOwner, role = "CREATOR" }: TopChromeProps) {
           <span className="text-sm font-semibold tracking-tight text-slate-900">
             Tierloom
           </span>
-          <span className={`text-[10px] font-medium uppercase tracking-wider ${config.accentClass}`}>
+          <span className={`text-sm font-medium uppercase tracking-wider ${config.accentClass}`}>
             {config.subtitle}
           </span>
         </div>

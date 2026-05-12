@@ -20,7 +20,7 @@ import type { AgencyContextData } from "@/features/profile-new/agency-types";
 const inputCls =
   "w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-cyan-400 focus:outline-none focus:ring-2 focus:ring-cyan-400/20 dark:bg-slate-900 dark:border-slate-700 dark:text-white dark:placeholder:text-slate-500";
 const labelCls =
-  "block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1.5";
+  "block text-sm font-semibold uppercase tracking-wider text-slate-500 mb-1.5";
 
 type AgencyContextRailProps = {
   data: AgencyContextData;
@@ -57,7 +57,7 @@ function ChipEditor({
       <label className={labelCls}>{label}</label>
       <div className="mb-2 flex flex-wrap gap-1.5">
         {items.map((item) => (
-          <span key={item} className="inline-flex items-center gap-1 rounded-full border border-slate-200 bg-white px-2.5 py-1 text-xs font-medium text-slate-700">
+          <span key={item} className="inline-flex items-center gap-1 rounded-full border border-slate-200 bg-white px-2.5 py-1 text-sm font-medium text-slate-700">
             {item}
             <button onClick={() => onChange(items.filter((i) => i !== item))} className="text-slate-400 hover:text-rose-500">
               <X className="size-2.5" />
@@ -107,7 +107,7 @@ export function AgencyContextRail({
       {/* At a glance */}
       <section className="app-deep-card rounded-sm border border-slate-200/60 p-6 shadow-sm dark:border-slate-800">
         <div className="mb-4 flex items-center justify-between">
-          <h3 className="font-heading text-lg font-semibold text-slate-900 dark:text-white">
+          <h3 className="profile-section-title font-heading text-2xl font-semibold text-slate-900 dark:text-white">
             At a glance
           </h3>
           {isOwner && !isEditing && (
@@ -141,8 +141,8 @@ export function AgencyContextRail({
           <ul className="space-y-3">
             {data.creatorNetworkSize && (
               <li className="rounded-xl border border-violet-100 bg-violet-50 p-3 dark:border-violet-900/30 dark:bg-violet-950/20">
-                <p className="text-[10px] font-semibold uppercase tracking-wider text-violet-600/70 dark:text-violet-300/70">Creator network</p>
-                <p className="mt-1 text-lg font-bold text-violet-800 dark:text-violet-200">
+                <p className="text-sm font-semibold uppercase tracking-wider text-violet-600/70 dark:text-violet-300/70">Creator network</p>
+                <p className="mt-1 text-[20px] font-semibold text-violet-800 dark:text-violet-200">
                   {data.creatorNetworkSize} creators
                 </p>
               </li>
@@ -154,7 +154,7 @@ export function AgencyContextRail({
                 </div>
                 <div>
                   <p className="text-sm font-medium text-slate-900 dark:text-white">{teamSize}</p>
-                  <p className="text-xs text-slate-500">Team size</p>
+                  <p className="text-sm text-slate-500">Team size</p>
                 </div>
               </li>
             )}
@@ -165,7 +165,7 @@ export function AgencyContextRail({
                 </div>
                 <div>
                   <p className="text-sm font-medium text-slate-900 dark:text-white">{location}</p>
-                  <p className="text-xs text-slate-500">Based in</p>
+                  <p className="text-sm text-slate-500">Based in</p>
                 </div>
               </li>
             )}
@@ -176,7 +176,7 @@ export function AgencyContextRail({
                 </div>
                 <div>
                   <p className="text-sm font-medium text-slate-900 dark:text-white">{data.managedPlatforms.join(", ")}</p>
-                  <p className="text-xs text-slate-500">Managed platforms</p>
+                  <p className="text-sm text-slate-500">Managed platforms</p>
                 </div>
               </li>
             )}
@@ -203,13 +203,13 @@ export function AgencyContextRail({
         <section className="app-deep-card rounded-sm border border-slate-200/60 p-6 shadow-sm dark:border-slate-800">
           <div className="mb-4 flex items-center gap-2">
             <Zap className="size-4 text-violet-500" />
-            <h3 className="font-heading text-base font-semibold text-slate-900 dark:text-white">Specializations</h3>
+            <h3 className="font-heading text-[20px] font-semibold text-slate-900 dark:text-white">Specializations</h3>
           </div>
           <div className="flex flex-wrap gap-2">
             {data.serviceAreas.map((area) => (
               <span
                 key={area}
-                className="rounded-full border border-violet-200/60 bg-violet-50 px-3 py-1.5 text-xs font-medium text-violet-700 dark:border-violet-800/60 dark:bg-violet-950/30 dark:text-violet-300"
+                className="rounded-full border border-violet-200/60 bg-violet-50 px-3 py-1.5 text-sm font-medium text-violet-700 dark:border-violet-800/60 dark:bg-violet-950/30 dark:text-violet-300"
               >
                 {area}
               </span>
@@ -221,14 +221,14 @@ export function AgencyContextRail({
       {/* Industry focus */}
       {data.industryFocus.length > 0 && (
         <section className="app-deep-card rounded-sm border border-slate-200/60 p-5 shadow-sm dark:border-slate-800">
-          <p className="mb-3 text-[0.7rem] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+          <p className="mb-3 text-sm font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
             Industry focus
           </p>
           <div className="flex flex-wrap gap-2">
             {data.industryFocus.map((ind) => (
               <span
                 key={ind}
-                className="rounded-full border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
+                className="rounded-full border border-slate-200 bg-white px-3 py-1.5 text-sm font-medium text-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
               >
                 {ind}
               </span>

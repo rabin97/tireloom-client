@@ -10,7 +10,7 @@ import type { SkillEntry } from "@/features/profile-new/types";
 const inputCls =
   "w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-cyan-400 focus:outline-none focus:ring-2 focus:ring-cyan-400/20 dark:bg-slate-900 dark:border-slate-700 dark:text-white dark:placeholder:text-slate-500";
 const labelCls =
-  "block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1.5";
+  "block text-sm font-semibold uppercase tracking-wider text-slate-500 mb-1.5";
 
 type ReviewsEndorsementsProps = {
   skills: SkillEntry[];
@@ -52,7 +52,7 @@ export function ReviewsEndorsements({ skills, isOwner, onSave }: ReviewsEndorsem
   return (
     <section>
       <div className="mb-6 px-1">
-        <h2 className="font-heading text-2xl font-bold text-slate-900 dark:text-white">
+        <h2 className="profile-section-title font-heading text-2xl font-semibold text-slate-900 dark:text-white">
           Collaboration Trust
         </h2>
         <p className="mt-1 text-sm text-slate-500">Verified reviews and peer endorsements.</p>
@@ -89,7 +89,7 @@ export function ReviewsEndorsements({ skills, isOwner, onSave }: ReviewsEndorsem
         <div className="md:col-span-4">
           <div className="sticky top-28 app-deep-card rounded-sm border border-slate-200/60 p-6 dark:border-slate-800">
             <div className="mb-5 flex items-center justify-between">
-              <h3 className="font-heading text-lg font-bold text-slate-900 dark:text-white">
+              <h3 className="font-heading text-[20px] font-semibold text-slate-900 dark:text-white">
                 Top Capabilities
               </h3>
               {isOwner && !isEditingSkills && (
@@ -176,7 +176,7 @@ export function ReviewsEndorsements({ skills, isOwner, onSave }: ReviewsEndorsem
                   <p className="text-sm text-slate-500">No capabilities listed yet.</p>
                 )}
                 {isOwner && (
-                  <p className="mt-5 text-[11px] text-slate-400">
+                  <p className="mt-5 text-sm text-slate-400">
                     Endorsement counts grow as collaborators endorse your skills after completed campaigns.
                   </p>
                 )}

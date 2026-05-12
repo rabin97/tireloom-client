@@ -39,6 +39,8 @@ type UnifiedProfilePageProps = {
   profile: ProfileViewModel;
 };
 
+const LINKEDIN_FONT_FAMILY = "-apple-system, system-ui, BlinkMacSystemFont, 'Segoe UI', sans-serif";
+
 function initials(value: string) {
   const parts = value.split(/\s+/).filter(Boolean);
   const first = parts[0]?.[0] ?? "T";
@@ -578,62 +580,96 @@ export function ExperienceSection({ profile }: { profile: ProfileViewModel }) {
   }
 
   return (
-    <section id="experience" className="scroll-mt-28">
-      <SectionHeader
-        eyebrow="Career"
-        title="Experience"
-        action={
-          profile.permissions.canManageSections
-            ? {
-                id: "add-experience",
-                label: "Add",
-                href: `/profile-new/${encodeURIComponent(profile.hero.username)}?section=experience&from=${encodeURIComponent(`/profile-new/${profile.hero.username}`)}`,
-                tone: "secondary",
-              }
-            : undefined
-        }
-      />
-      <div className="space-y-3">
-        {profile.experience.map((item) => (
-          <article
-            key={item.id}
-            className="rounded-lg border border-slate-200 bg-white p-4 shadow-sm dark:border-white/10 dark:bg-white/[0.04]"
-          >
-            <p className="break-words text-sm font-semibold text-slate-950 dark:text-white">{item.title}</p>
-            <p className="mt-1 break-words text-sm font-medium text-slate-700 dark:text-slate-200">
-              {item.organization}
-            </p>
-            <p className="mt-1 break-words text-xs text-slate-500 dark:text-slate-400">
-              {[item.period, item.location].filter(Boolean).join(" · ")}
-            </p>
-            {item.description ? (
-              <p className="mt-3 break-words text-sm leading-6 text-slate-600 dark:text-slate-300">
-                {item.description}
-              </p>
-            ) : null}
-          </article>
-        ))}
-        {profile.credentials.map((item) => (
-          <article
-            key={item.id}
-            className="rounded-lg border border-slate-200 bg-white p-4 shadow-sm dark:border-white/10 dark:bg-white/[0.04]"
-          >
-            <div className="flex items-start justify-between gap-3">
-              <div className="min-w-0">
-                <p className="break-words text-sm font-semibold text-slate-950 dark:text-white">{item.title}</p>
-                <p className="mt-1 break-words text-sm text-slate-600 dark:text-slate-300">
-                  {[item.issuer, item.period].filter(Boolean).join(" · ")}
-                </p>
-              </div>
-              {item.href ? (
-                <Link href={item.href} className="shrink-0 text-slate-400 hover:text-[#0a66c2]">
-                  <ExternalLink className="size-4" />
-                </Link>
-              ) : null}
-            </div>
-          </article>
-        ))}
+    <section
+      id="experience"
+      className="scroll-mt-28 rounded-[14px] border border-[#d6d9dc] bg-white px-5 py-5 shadow-none dark:border-white/10 dark:bg-white/[0.04] sm:px-6 sm:py-6"
+      style={{ fontFamily: LINKEDIN_FONT_FAMILY }}
+    >
+      <div className="flex items-start justify-between gap-4">
+        <div className="min-w-0">
+          <h2 className="text-[20px] font-semibold leading-7 tracking-[0] text-[#191919] dark:text-white">
+            Career arc
+          </h2>
+          <p className="mt-1 max-w-3xl break-words text-[14px] leading-5 tracking-[0] text-[#666666] dark:text-slate-300">
+            Past roles, brand partnerships, and the relationships that shaped how I work today.
+          </p>
+        </div>
+        {profile.permissions.canManageSections ? (
+          <ProfileActionButton
+            action={{
+              id: "add-experience",
+              label: "Add",
+              href: `/profile-new/${encodeURIComponent(profile.hero.username)}?section=experience&from=${encodeURIComponent(`/profile-new/${profile.hero.username}`)}`,
+              tone: "secondary",
+            }}
+          />
+        ) : null}
       </div>
+
+      {profile.experience.length ? (
+        <ol className="relative mt-6 space-y-8 pl-9 before:absolute before:bottom-0 before:left-[10px] before:top-0 before:w-[3px] before:rounded-full before:bg-[#e6e8eb] dark:before:bg-white/10">
+          {profile.experience.map((item) => (
+            <li key={item.id} className="relative min-h-24">
+              <span className="absolute -left-[35px] top-1 flex size-[28px] items-center justify-center rounded-full bg-white dark:bg-[#101827]">
+                <span className="size-[22px] rounded-full border-[3px] border-[#0a86a8] bg-white dark:bg-[#101827]" />
+              </span>
+              {item.period ? (
+                <p className="break-words text-[14px] font-semibold uppercase leading-5 tracking-[0.16em] text-[#666666] dark:text-slate-400">
+                  {item.period}
+                </p>
+              ) : null}
+              <h3 className="mt-2 break-words text-[14px] font-semibold leading-5 tracking-[0] text-[#191919] dark:text-white">
+                {item.title}
+              </h3>
+              {item.organization ? (
+                <p className="mt-1 break-words text-[14px] leading-5 tracking-[0] text-[#666666] dark:text-slate-300">
+                  {item.organization}
+                </p>
+              ) : null}
+              {item.location ? (
+                <p className="mt-1 break-words text-[14px] leading-5 tracking-[0] text-[#666666] dark:text-slate-300">
+                  {item.location}
+                </p>
+              ) : null}
+              {item.description ? (
+                <p className="mt-3 break-words text-[14px] leading-6 tracking-[0] text-[#666666] dark:text-slate-300">
+                  {item.description}
+                </p>
+              ) : null}
+            </li>
+          ))}
+        </ol>
+      ) : null}
+
+      {profile.credentials.length ? (
+        <div className="mt-6 border-t border-[#e0e0e0] pt-5 dark:border-white/10">
+          <h3 className="text-[20px] font-semibold leading-7 tracking-[0] text-[#191919] dark:text-white">
+            Credentials
+          </h3>
+          <div className="mt-3 space-y-3">
+            {profile.credentials.map((item) => (
+              <div key={item.id} className="flex items-start justify-between gap-3">
+                <div className="min-w-0">
+                  <p className="break-words text-[14px] font-semibold leading-5 tracking-[0] text-[#191919] dark:text-white">
+                    {item.title}
+                  </p>
+                  <p className="mt-1 break-words text-[14px] leading-5 tracking-[0] text-[#666666] dark:text-slate-300">
+                    {[item.issuer, item.period].filter(Boolean).join(" · ")}
+                  </p>
+                </div>
+                {item.href ? (
+                  <Link
+                    href={item.href}
+                    className="shrink-0 text-[#666666] transition hover:text-[#0a66c2] dark:text-slate-400"
+                  >
+                    <ExternalLink className="size-4" />
+                  </Link>
+                ) : null}
+              </div>
+            ))}
+          </div>
+        </div>
+      ) : null}
     </section>
   );
 }

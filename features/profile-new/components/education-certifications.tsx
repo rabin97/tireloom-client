@@ -4,7 +4,6 @@ import { Award, ExternalLink, GraduationCap, Pencil, Plus, Save, X } from "lucid
 import { useState } from "react";
 
 import { Button } from "@/components/ui/button";
-import { ComingSoonLock } from "@/features/profile-new/components/coming-soon-lock";
 import type { CredentialEntry } from "@/features/profile-new/types";
 import { genId } from "@/features/profile-new/utils";
 import { cn } from "@/lib/utils";
@@ -12,7 +11,7 @@ import { cn } from "@/lib/utils";
 const inputCls =
   "w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-cyan-400 focus:outline-none focus:ring-2 focus:ring-cyan-400/20 dark:bg-slate-900 dark:border-slate-700 dark:text-white dark:placeholder:text-slate-500";
 const labelCls =
-  "block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1.5";
+  "block text-sm font-semibold uppercase tracking-wider text-slate-500 mb-1.5";
 
 type EducationCertificationsProps = {
   entries: CredentialEntry[];
@@ -136,10 +135,9 @@ export function EducationCertifications({ entries, isOwner, onSave }: EducationC
 
   return (
     <section>
-      <ComingSoonLock>
       <div className="mb-6 flex items-center justify-between px-1">
         <div>
-          <h2 className="font-heading text-2xl font-bold text-slate-900 dark:text-white">
+          <h2 className="profile-section-title font-heading text-2xl font-semibold text-slate-900 dark:text-white">
             Credentials
           </h2>
           <p className="mt-1 text-sm text-slate-500">
@@ -149,7 +147,7 @@ export function EducationCertifications({ entries, isOwner, onSave }: EducationC
         {isOwner && (
           <button
             onClick={() => setAdding(true)}
-            className="flex items-center gap-1.5 rounded-full border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 shadow-sm hover:border-cyan-300 hover:text-cyan-700"
+            className="flex items-center gap-1.5 rounded-full border border-slate-200 bg-white px-3 py-1.5 text-sm font-semibold text-slate-700 shadow-sm hover:border-cyan-300 hover:text-cyan-700"
           >
             <Plus className="size-3.5" /> Add credential
           </button>
@@ -170,10 +168,10 @@ export function EducationCertifications({ entries, isOwner, onSave }: EducationC
         <div className="mb-4 rounded-2xl border border-dashed border-slate-200 bg-slate-50/60 p-8 text-center dark:border-slate-800 dark:bg-slate-900/20">
           <GraduationCap className="mx-auto mb-3 size-8 text-slate-300" />
           <p className="text-sm font-semibold text-slate-700 dark:text-slate-300">No credentials yet</p>
-          <p className="mt-1 text-xs text-slate-500">Add degrees, certifications, and courses that back your expertise.</p>
+          <p className="mt-1 text-sm text-slate-500">Add degrees, certifications, and courses that back your expertise.</p>
           <button
             onClick={() => setAdding(true)}
-            className="mt-4 inline-flex items-center gap-1.5 rounded-full bg-slate-900 px-4 py-2 text-xs font-semibold text-white hover:bg-slate-800"
+            className="mt-4 inline-flex items-center gap-1.5 rounded-full bg-slate-900 px-4 py-2 text-sm font-semibold text-white hover:bg-slate-800"
           >
             <Plus className="size-3.5" /> Add your first credential
           </button>
@@ -199,11 +197,11 @@ export function EducationCertifications({ entries, isOwner, onSave }: EducationC
                   )}
                 </div>
                 <div className="flex-1 min-w-0">
-                  <h3 className="font-bold text-slate-900 dark:text-white">{entry.title}</h3>
+                  <h3 className="text-[20px] font-semibold text-slate-900 dark:text-white">{entry.title}</h3>
                   <p className="mt-1 text-sm font-semibold text-slate-700 dark:text-slate-300">
                     {entry.institution}
                   </p>
-                  <div className="mt-2 flex items-center gap-3 text-xs text-slate-500">
+                  <div className="mt-2 flex items-center gap-3 text-sm text-slate-500">
                     <span>{entry.date}</span>
                     {entry.credentialUrl && (
                       <a
@@ -238,7 +236,6 @@ export function EducationCertifications({ entries, isOwner, onSave }: EducationC
           </div>
         ))}
       </div>
-      </ComingSoonLock>
     </section>
   );
 }

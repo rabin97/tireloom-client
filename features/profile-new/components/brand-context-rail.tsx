@@ -20,7 +20,7 @@ import type { BrandContextData } from "@/features/profile-new/brand-types";
 const inputCls =
   "w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-cyan-400 focus:outline-none focus:ring-2 focus:ring-cyan-400/20 dark:bg-slate-900 dark:border-slate-700 dark:text-white dark:placeholder:text-slate-500";
 const labelCls =
-  "block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1.5";
+  "block text-sm font-semibold uppercase tracking-wider text-slate-500 mb-1.5";
 
 type BrandContextRailProps = {
   data: BrandContextData;
@@ -54,7 +54,7 @@ function ChipEditor({
       <label className={labelCls}>{label}</label>
       <div className="mb-2 flex flex-wrap gap-1.5">
         {items.map((item) => (
-          <span key={item} className="inline-flex items-center gap-1 rounded-full border border-slate-200 bg-white px-2.5 py-1 text-xs font-medium text-slate-700">
+          <span key={item} className="inline-flex items-center gap-1 rounded-full border border-slate-200 bg-white px-2.5 py-1 text-sm font-medium text-slate-700">
             {item}
             <button onClick={() => onChange(items.filter((i) => i !== item))} className="text-slate-400 hover:text-rose-500">
               <X className="size-2.5" />
@@ -105,7 +105,7 @@ export function BrandContextRail({ data, websiteUrl, isOwner, onSave }: BrandCon
       {/* Budget & payment card */}
       <section className="app-deep-card rounded-sm border border-slate-200/60 p-6 shadow-sm dark:border-slate-800">
         <div className="mb-4 flex items-center justify-between">
-          <h3 className="font-heading flex items-center gap-2 text-lg font-semibold text-slate-900 dark:text-white">
+          <h3 className="profile-section-title font-heading flex items-center gap-2 text-2xl font-semibold text-slate-900 dark:text-white">
             <Wallet className="size-5 text-amber-500" />
             Budget & payment
           </h3>
@@ -156,8 +156,8 @@ export function BrandContextRail({ data, websiteUrl, isOwner, onSave }: BrandCon
           <ul className="space-y-3">
             {data.avgBudget && (
               <li className="rounded-xl border border-amber-100 bg-amber-50 p-3 dark:border-amber-900/30 dark:bg-amber-950/20">
-                <p className="text-[10px] font-semibold uppercase tracking-wider text-amber-600/70 dark:text-amber-300/70">Avg campaign budget</p>
-                <p className="mt-1 text-lg font-bold text-amber-800 dark:text-amber-200">
+                <p className="text-sm font-semibold uppercase tracking-wider text-amber-600/70 dark:text-amber-300/70">Avg campaign budget</p>
+                <p className="mt-1 text-[20px] font-semibold text-amber-800 dark:text-amber-200">
                   {data.currency} {data.avgBudget}
                 </p>
               </li>
@@ -169,7 +169,7 @@ export function BrandContextRail({ data, websiteUrl, isOwner, onSave }: BrandCon
                 </div>
                 <div>
                   <p className="text-sm font-medium text-slate-900 dark:text-white">{data.paymentMethod}</p>
-                  <p className="text-xs text-slate-500">Payment method</p>
+                  <p className="text-sm text-slate-500">Payment method</p>
                 </div>
               </li>
             )}
@@ -180,7 +180,7 @@ export function BrandContextRail({ data, websiteUrl, isOwner, onSave }: BrandCon
                 </div>
                 <div>
                   <p className="text-sm font-medium text-slate-900 dark:text-white">{data.operatingIn.join(", ")}</p>
-                  <p className="text-xs text-slate-500">Operating markets</p>
+                  <p className="text-sm text-slate-500">Operating markets</p>
                 </div>
               </li>
             )}
@@ -204,7 +204,7 @@ export function BrandContextRail({ data, websiteUrl, isOwner, onSave }: BrandCon
 
       {/* Creator readiness */}
       <section className="app-deep-card rounded-sm border border-slate-200/60 p-6 shadow-sm dark:border-slate-800">
-        <h3 className="font-heading mb-4 text-lg font-semibold text-slate-900 dark:text-white">
+        <h3 className="profile-section-title font-heading mb-4 text-2xl font-semibold text-slate-900 dark:text-white">
           Before you pitch
         </h3>
         <ul className="space-y-2">

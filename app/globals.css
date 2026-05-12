@@ -343,6 +343,68 @@
     box-shadow: none;
   }
 
+  .profile-new-surface {
+    --profile-card-border: rgba(203, 213, 225, 0.9);
+    --profile-card-radius: 0.875rem;
+    --profile-section-title-size: 1.5rem;
+    --profile-section-title-line: 2rem;
+    --profile-card-title-size: 1.25rem;
+    --profile-card-title-line: 1.75rem;
+    --profile-body-size: 0.875rem;
+    --profile-body-line: 1.5rem;
+    --profile-bio-size: 1rem;
+    --profile-bio-line: 1.75rem;
+  }
+
+  .profile-new-surface [class*="shadow"] {
+    box-shadow: none !important;
+  }
+
+  .profile-new-surface .profile-section-title,
+  .profile-new-surface :is(.profile-stack, .profile-rail) > section > :first-child :is(h2, h3) {
+    font-size: var(--profile-section-title-size) !important;
+    line-height: var(--profile-section-title-line) !important;
+    font-weight: 600 !important;
+    letter-spacing: 0 !important;
+  }
+
+  .profile-new-surface .profile-card-title,
+  .profile-new-surface :is(article, .app-deep-card, .app-panel) h3 {
+    font-size: var(--profile-card-title-size) !important;
+    line-height: var(--profile-card-title-line) !important;
+    font-weight: 600 !important;
+    letter-spacing: 0 !important;
+  }
+
+  .profile-new-surface .profile-section-title {
+    font-size: var(--profile-section-title-size) !important;
+    line-height: var(--profile-section-title-line) !important;
+    font-weight: 600 !important;
+    letter-spacing: 0 !important;
+  }
+
+  .profile-new-surface .profile-card-body {
+    font-size: var(--profile-body-size) !important;
+    line-height: var(--profile-body-line) !important;
+  }
+
+  .profile-new-surface .profile-bio {
+    font-size: var(--profile-bio-size) !important;
+    line-height: var(--profile-bio-line) !important;
+  }
+
+  .profile-new-surface :is(.profile-stack, .profile-rail) > section,
+  .profile-new-surface :is(.app-deep-card, .app-panel, .glass-panel) {
+    border-color: var(--profile-card-border) !important;
+    border-radius: var(--profile-card-radius) !important;
+    background-color: #ffffff;
+    box-shadow: none !important;
+  }
+
+  .profile-new-surface :is(section, article, [class*="border-slate-100"], [class*="border-slate-200"], [class*="border-cyan-100"]) {
+    border-color: var(--profile-card-border) !important;
+  }
+
   .app-nav-track {
     border: 1px solid rgba(148, 163, 184, 0.24);
     background: rgba(255, 255, 255, 0.68);

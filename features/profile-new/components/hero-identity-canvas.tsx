@@ -37,7 +37,7 @@ import Image from "next/image";
 const inputCls =
     "w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-cyan-400 focus:outline-none focus:ring-2 focus:ring-cyan-400/20 dark:bg-slate-900 dark:border-slate-700 dark:text-white dark:placeholder:text-slate-500";
 const labelCls =
-    "block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1.5";
+    "block text-sm font-semibold uppercase tracking-wider text-slate-500 mb-1.5";
 
 const NAME_PART_MIN_LENGTH = 2;
 const NAME_PART_MAX_LENGTH = 50;
@@ -428,7 +428,7 @@ export function HeroIdentityCanvas({
                 {isOwner && isEditing ? (
                     <div className="space-y-5">
                         <div className="rounded-2xl border border-cyan-200/60 bg-cyan-50/50 p-5 dark:border-cyan-900/30 dark:bg-cyan-950/20">
-                            <p className="mb-4 text-xs font-semibold uppercase tracking-wider text-cyan-700 dark:text-cyan-400">
+                            <p className="mb-4 text-sm font-semibold uppercase tracking-wider text-cyan-700 dark:text-cyan-400">
                                 Editing identity
                             </p>
                             <div className="space-y-4">
@@ -463,7 +463,7 @@ export function HeroIdentityCanvas({
                                     {fullNameError ? (
                                         <p
                                             id="profile-full-name-error"
-                                            className="mt-1 text-xs text-rose-600"
+                                            className="mt-1 text-sm text-rose-600"
                                         >
                                             {fullNameError}
                                         </p>
@@ -497,7 +497,7 @@ export function HeroIdentityCanvas({
                                     {headlineError ? (
                                         <p
                                             id="profile-headline-error"
-                                            className="mt-1 text-xs text-rose-600"
+                                            className="mt-1 text-sm text-rose-600"
                                         >
                                             {headlineError}
                                         </p>
@@ -524,7 +524,7 @@ export function HeroIdentityCanvas({
                                     </div>
                                     {draftBioPlainText.length >
                                     BIO_MAX_LENGTH ? (
-                                        <p className="mt-1 text-xs text-rose-600">
+                                        <p className="mt-1 text-sm text-rose-600">
                                             Bio must be {BIO_MAX_LENGTH}{" "}
                                             characters or fewer.
                                         </p>
@@ -563,7 +563,7 @@ export function HeroIdentityCanvas({
                                         {locationError ? (
                                             <p
                                                 id="profile-location-error"
-                                                className="mt-1 text-xs text-rose-600"
+                                                className="mt-1 text-sm text-rose-600"
                                             >
                                                 {locationError}
                                             </p>
@@ -606,7 +606,7 @@ export function HeroIdentityCanvas({
                                         {draft.languages.map((lang) => (
                                             <span
                                                 key={lang}
-                                                className="inline-flex items-center gap-1 rounded-full border border-slate-200 bg-white px-3 py-1 text-xs font-medium text-slate-700"
+                                                className="inline-flex items-center gap-1 rounded-full border border-slate-200 bg-white px-3 py-1 text-sm font-medium text-slate-700"
                                             >
                                                 {lang}
                                                 <button
@@ -754,7 +754,7 @@ export function HeroIdentityCanvas({
                         {displayData.bio && (
                             <TiptapRichTextPreview
                                 fallbackHtml={displayData.bio}
-                                className="discover-post-body max-w-2xl text-sm leading-relaxed text-slate-600 dark:text-slate-300"
+                                className="profile-bio discover-post-body max-w-2xl text-base leading-7 text-slate-600 dark:text-slate-300"
                             />
                         )}
                     </div>
@@ -770,21 +770,21 @@ export function HeroIdentityCanvas({
                                 key={stat.id}
                                 className="px-2 first:pl-0 sm:px-4"
                             >
-                                <div className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-slate-500">
+                                <div className="flex items-center gap-1.5 text-sm font-semibold uppercase tracking-wider text-slate-500">
                                     <MetricIcon id={stat.id} />
                                     {stat.label}
                                 </div>
                                 <div className="mt-1 text-2xl font-bold tracking-tight text-slate-900 dark:text-white">
                                     {stat.value}
                                 </div>
-                                <div className="mt-1 text-xs text-slate-400">
+                                <div className="mt-1 text-sm text-slate-400">
                                     {stat.sub}
                                 </div>
                             </div>
                         ))}
                     </div>
                     {isOwner && (
-                        <p className="mt-4 text-xs text-slate-400">
+                        <p className="mt-4 text-sm text-slate-400">
                             Reach, engagement and campaign stats are pulled from
                             connected social accounts and completed deals on
                             Tierloom.

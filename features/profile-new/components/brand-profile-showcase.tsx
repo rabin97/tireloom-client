@@ -122,7 +122,7 @@ function PillList({ items, tone = "slate" }: { items: string[]; tone?: "slate" |
   return (
     <div className="flex flex-wrap gap-2">
       {items.map((item) => (
-        <span key={item} className={cn("rounded-md border px-2.5 py-1 text-xs font-semibold", classes[tone])}>
+        <span key={item} className={cn("rounded-md border px-2.5 py-1 text-sm font-semibold", classes[tone])}>
           {item}
         </span>
       ))}
@@ -147,7 +147,7 @@ function BrandHeroTabs() {
         <TabsTrigger
           key={value}
           value={value}
-          className="relative h-full min-w-0 flex-none self-stretch rounded-none border-0 border-b-[3px] border-b-transparent bg-transparent px-1 pt-[3px] text-xs font-normal text-slate-500 shadow-none after:hidden hover:bg-transparent hover:text-slate-950 focus-visible:border-transparent focus-visible:border-b-slate-950 focus-visible:outline-none focus-visible:ring-0 data-active:!bg-transparent data-active:border-b-slate-950 data-active:text-slate-950 dark:text-slate-400 dark:hover:text-white dark:focus-visible:border-b-white dark:data-active:border-b-white dark:data-active:text-white sm:min-w-28 sm:px-4 sm:text-base [&>svg]:mr-1.5 sm:[&>svg]:mr-2"
+          className="relative h-full min-w-0 flex-none self-stretch rounded-none border-0 border-b-[3px] border-b-transparent bg-transparent px-1 pt-[3px] text-sm font-normal text-slate-500 shadow-none after:hidden hover:bg-transparent hover:text-slate-950 focus-visible:border-transparent focus-visible:border-b-slate-950 focus-visible:outline-none focus-visible:ring-0 data-active:!bg-transparent data-active:border-b-slate-950 data-active:text-slate-950 dark:text-slate-400 dark:hover:text-white dark:focus-visible:border-b-white dark:data-active:border-b-white dark:data-active:text-white sm:min-w-28 sm:px-4 sm:text-base [&>svg]:mr-1.5 sm:[&>svg]:mr-2"
         >
           <Icon className="size-4" />
           {label}
@@ -303,7 +303,7 @@ function SidebarCard({
     <Card className="rounded-lg border-slate-200 bg-white py-0 shadow-sm dark:border-white/10 dark:bg-card">
       <CardContent className="p-6">
         <div className="mb-4 flex items-center justify-between gap-2">
-          <h3 className="text-lg font-semibold text-slate-950 dark:text-white">{title}</h3>
+          <h3 className="text-[20px] font-semibold text-slate-950 dark:text-white">{title}</h3>
           {action}
         </div>
         {children}
@@ -406,7 +406,7 @@ function BrandRail({
         <div className="space-y-5">
           {nicheLabels.length ? (
             <div>
-              <p className="mb-2 flex items-center gap-2 text-xs font-bold uppercase tracking-[0.14em] text-slate-500 dark:text-slate-400">
+              <p className="mb-2 flex items-center gap-2 text-sm font-bold uppercase tracking-[0.14em] text-slate-500 dark:text-slate-400">
                 <Target className="size-3.5" />
                 Niche
               </p>
@@ -415,7 +415,7 @@ function BrandRail({
           ) : null}
           {workingStyleLabels.length ? (
             <div>
-              <p className="mb-2 flex items-center gap-2 text-xs font-bold uppercase tracking-[0.14em] text-slate-500 dark:text-slate-400">
+              <p className="mb-2 flex items-center gap-2 text-sm font-bold uppercase tracking-[0.14em] text-slate-500 dark:text-slate-400">
                 <Sparkles className="size-3.5" />
                 Working style
               </p>
@@ -424,7 +424,7 @@ function BrandRail({
           ) : null}
           {creatorFitLabels.length ? (
             <div>
-              <p className="mb-2 flex items-center gap-2 text-xs font-bold uppercase tracking-[0.14em] text-slate-500 dark:text-slate-400">
+              <p className="mb-2 flex items-center gap-2 text-sm font-bold uppercase tracking-[0.14em] text-slate-500 dark:text-slate-400">
                 <Users className="size-3.5" />
                 Creator fit
               </p>
@@ -886,7 +886,7 @@ function FollowersContent({ userId }: { userId?: string }) {
                     </Avatar>
                     <div className="min-w-0">
                       <p className="truncate font-semibold text-slate-950 dark:text-white">{follower.displayName}</p>
-                      <p className="mt-1 flex items-center gap-1 text-xs text-slate-500 dark:text-slate-400">
+                      <p className="mt-1 flex items-center gap-1 text-sm text-slate-500 dark:text-slate-400">
                         <MapPin className="size-3.5" />
                         {follower.country ?? follower.systemRole ?? "Tierloom"}
                       </p>
@@ -940,7 +940,7 @@ function BrandProfileCampaignCard({ card }: { card: CreatorCampaign }) {
           <Button
             asChild
             size="sm"
-            className="h-8 rounded-full bg-slate-950 px-3 text-xs font-semibold text-white shadow-sm hover:bg-slate-800 dark:bg-white dark:text-slate-950 dark:hover:bg-slate-100"
+            className="h-8 rounded-full bg-slate-950 px-3 text-sm font-semibold text-white shadow-sm hover:bg-slate-800 dark:bg-white dark:text-slate-950 dark:hover:bg-slate-100"
           >
             <Link href={href} onClick={(event) => event.stopPropagation()}>
               View details
@@ -1225,7 +1225,7 @@ function GalleryContent({
                   <MoreVertical className="size-4" />
                 </Button>
                 {isVideo ? (
-                  <span className="absolute left-4 top-4 flex items-center gap-1 rounded-md bg-white/16 px-2.5 py-1 text-xs font-semibold text-white backdrop-blur">
+                  <span className="absolute left-4 top-4 flex items-center gap-1 rounded-md bg-white/16 px-2.5 py-1 text-sm font-semibold text-white backdrop-blur">
                     <PlayCircle className="size-3.5" />
                     Video
                   </span>

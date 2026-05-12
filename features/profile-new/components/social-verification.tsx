@@ -75,7 +75,7 @@ export function SocialVerification({ isOwner }: SocialVerificationProps) {
   return (
     <section>
       <div className="mb-6 px-1">
-        <h2 className="font-heading text-2xl font-bold text-slate-900 dark:text-white">
+        <h2 className="profile-section-title font-heading text-2xl font-semibold text-slate-900 dark:text-white">
           Verified Networks
         </h2>
         <p className="mt-1 text-sm text-slate-500">
@@ -133,7 +133,7 @@ export function SocialVerification({ isOwner }: SocialVerificationProps) {
               </Button>
             </div>
             {connectError ? (
-              <p className="text-xs font-medium text-rose-600 dark:text-rose-300">
+              <p className="text-sm font-medium text-rose-600 dark:text-rose-300">
                 {connectError}
               </p>
             ) : null}
@@ -160,21 +160,21 @@ export function SocialVerification({ isOwner }: SocialVerificationProps) {
                   <Icon className="size-5" />
                 </div>
                 {connection ? (
-                  <span className="rounded border border-emerald-200 bg-emerald-50 px-2 py-0.5 text-[10px] font-medium text-emerald-700">
+                  <span className="rounded border border-emerald-200 bg-emerald-50 px-2 py-0.5 text-sm font-medium text-emerald-700">
                     Connected
                   </span>
                 ) : (
-                  <span className="rounded border border-slate-200 px-2 py-0.5 text-[10px] font-medium text-slate-400">
+                  <span className="rounded border border-slate-200 px-2 py-0.5 text-sm font-medium text-slate-400">
                     Not connected
                   </span>
                 )}
               </div>
 
               <div>
-                <h3 className="text-base font-semibold text-slate-900 dark:text-white">
+                <h3 className="text-[20px] font-semibold text-slate-900 dark:text-white">
                   {profile.platform}
                 </h3>
-                <p className="mt-1 text-xs text-slate-500">
+                <p className="mt-1 text-sm text-slate-500">
                   {connection
                     ? `Connected as @${connection.handle}. Manage sync status from the connections workspace.`
                     : profile.description}
@@ -184,7 +184,7 @@ export function SocialVerification({ isOwner }: SocialVerificationProps) {
               {isOwner && (
                 <Button
                   variant="outline"
-                  className="mt-4 w-full rounded-xl border-slate-200 bg-white text-xs font-semibold text-slate-600 hover:bg-slate-50 hover:text-slate-900"
+                  className="mt-4 w-full rounded-xl border-slate-200 bg-white text-sm font-semibold text-slate-600 hover:bg-slate-50 hover:text-slate-900"
                   onClick={() => handleConnect(profile.slug, profile.platform)}
                   disabled={isConnecting}
                 >

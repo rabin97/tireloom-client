@@ -11,7 +11,7 @@ import type { ContextSectionData } from "@/features/profile-new/types";
 const inputCls =
   "w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-cyan-400 focus:outline-none focus:ring-2 focus:ring-cyan-400/20 dark:bg-slate-900 dark:border-slate-700 dark:text-white dark:placeholder:text-slate-500";
 const labelCls =
-  "block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1.5";
+  "block text-sm font-semibold uppercase tracking-wider text-slate-500 mb-1.5";
 
 type ContextRailProps = {
   data: ContextSectionData;
@@ -47,7 +47,7 @@ function TagEditor({
         {items.map((item) => (
           <span
             key={item}
-            className="inline-flex items-center gap-1 rounded-full border border-slate-200 bg-white px-2.5 py-1 text-xs font-medium text-slate-700"
+            className="inline-flex items-center gap-1 rounded-full border border-slate-200 bg-white px-2.5 py-1 text-sm font-medium text-slate-700"
           >
             {item}
             <button
@@ -103,9 +103,9 @@ export function ContextRail({ data, isOwner, onSave }: ContextRailProps) {
   return (
     <>
       {/* Quick Fit Card */}
-      <section className="app-deep-card relative rounded-sm border border-slate-200/60 p-6 shadow-sm dark:border-slate-800">
+      <section className="relative rounded-sm border border-slate-200/60 p-6 bg-white dark:bg-slate-900 dark:border-slate-800">
         <div className="mb-4 flex items-center justify-between">
-          <h3 className="font-heading flex items-center gap-2 text-lg font-semibold text-slate-900 dark:text-white">
+          <h3 className="profile-section-title font-heading flex items-center gap-2 text-2xl font-semibold text-slate-900 dark:text-white">
             <Target className="size-5 text-cyan-600" />
             Quick Fit
           </h3>
@@ -164,7 +164,7 @@ export function ContextRail({ data, isOwner, onSave }: ContextRailProps) {
           <div className="space-y-4">
             {d.niches.length > 0 && (
               <div>
-                <span className="mb-2 block text-xs font-semibold uppercase tracking-wider text-slate-500">
+                <span className="mb-2 block text-sm font-semibold uppercase tracking-wider text-slate-500">
                   Niches
                 </span>
                 <div className="flex flex-wrap gap-1.5">
@@ -178,7 +178,7 @@ export function ContextRail({ data, isOwner, onSave }: ContextRailProps) {
             )}
             {d.formats.length > 0 && (
               <div>
-                <span className="mb-2 block text-xs font-semibold uppercase tracking-wider text-slate-500">
+                <span className="mb-2 block text-sm font-semibold uppercase tracking-wider text-slate-500">
                   Formats
                 </span>
                 <div className="flex flex-wrap gap-1.5">
@@ -192,7 +192,7 @@ export function ContextRail({ data, isOwner, onSave }: ContextRailProps) {
             )}
             {d.workStyle && (
               <div>
-                <span className="mb-1 block text-xs font-semibold uppercase tracking-wider text-slate-500">
+                <span className="mb-1 block text-sm font-semibold uppercase tracking-wider text-slate-500">
                   Work style
                 </span>
                 <p className="text-sm text-slate-600 dark:text-slate-300">{d.workStyle}</p>
@@ -205,12 +205,12 @@ export function ContextRail({ data, isOwner, onSave }: ContextRailProps) {
       {/* Media Kit Entry */}
       <section className="glass-panel group relative overflow-hidden rounded-sm border border-cyan-100/50 shadow-sm">
         <div className="absolute inset-0 -z-10 bg-gradient-to-br from-cyan-50/50 to-blue-50/50 dark:from-cyan-950/20 dark:to-blue-900/20" />
-        <ComingSoonLock className="min-h-0 rounded-sm">
+        <ComingSoonLock className="min-h-0 rounded-2xl">
           <div className="p-6">
             <div className="mb-4 flex size-10 items-center justify-center rounded-2xl bg-gradient-to-br from-cyan-500 to-blue-600 text-white shadow-md">
               <PlaySquare className="size-5" />
             </div>
-            <h3 className="font-heading text-lg font-semibold text-slate-900 dark:text-white">
+            <h3 className="profile-section-title font-heading text-2xl font-semibold text-slate-900 dark:text-white">
               Creator Media Kit
             </h3>
             <p className="mb-5 mt-1 text-sm text-slate-600 dark:text-slate-300">
@@ -222,7 +222,7 @@ export function ContextRail({ data, isOwner, onSave }: ContextRailProps) {
             >
               Open media kit <ArrowUpRight className="size-4" />
             </Button>
-            <p className="mt-3 text-center text-[10px] font-bold uppercase tracking-wider text-slate-400">
+            <p className="mt-3 text-center text-sm font-bold uppercase tracking-wider text-slate-400">
               Updated 2 days ago
             </p>
           </div>
@@ -231,9 +231,9 @@ export function ContextRail({ data, isOwner, onSave }: ContextRailProps) {
 
       {/* Context note (visitor-facing) */}
       {!isOwner && data.niches.length > 0 && (
-        <section className="rounded-sm border border-slate-100 bg-slate-50 p-5 text-center dark:border-slate-800/60 dark:bg-slate-900/30">
+        <section className="rounded-2xl border border-slate-100 bg-slate-50 p-5 text-center dark:border-slate-800/60 dark:bg-slate-900/30">
           <GraduationCap className="mx-auto mb-2 size-6 text-slate-400" />
-          <p className="text-xs font-medium text-slate-500">
+          <p className="text-sm font-medium text-slate-500">
             You share{" "}
             <span className="font-semibold text-slate-900 dark:text-white">
               {data.niches.slice(0, 2).join(" & ")}

@@ -157,13 +157,13 @@ export function PublicCreatorProfilePage({
   const { data } = state;
 
   return (
-    <div className="app-shell min-h-screen pb-20 text-slate-900">
+    <div className="app-shell profile-new-surface min-h-screen pb-20 text-slate-900">
       <div className="app-shell-overlay pointer-events-none" />
       <div className="app-shell-grid pointer-events-none" />
 
       <main className="relative mx-auto mt-6 max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
-          <div className="flex flex-col gap-4 lg:col-span-8">
+          <div className="profile-stack flex flex-col gap-4 lg:col-span-8">
             <HeroIdentityCanvas
               data={data.hero}
               isOwner={false}
@@ -198,7 +198,7 @@ export function PublicCreatorProfilePage({
           </div>
 
           <div className="flex flex-col gap-6 lg:col-span-4">
-            <div className="sticky top-20 flex flex-col gap-6">
+            <div className="profile-rail sticky top-20 flex flex-col gap-6">
               <ContextRail
                 data={data.context}
                 isOwner={false}

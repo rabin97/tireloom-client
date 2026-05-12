@@ -1,6 +1,8 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import type { ReactNode } from "react";
+import { Briefcase, Check, MessageSquare, Pencil, Plus, Save, Star, Trash2, Trophy, Wrench, Zap } from "lucide-react";
 import { toast } from "sonner";
 
 import { ApiError, fetchCurrentUser, updateCurrentUser } from "@/features/auth/api";
@@ -25,6 +27,7 @@ import {
   type PortfolioEntry,
   type ProfileNewData,
   type ProofItem,
+  type SkillEntry,
 } from "@/features/profile-new/types";
 import {
   WORK_HIGHLIGHT_COVER_IMAGE_MAX_MB,
@@ -33,6 +36,7 @@ import {
 } from "@/features/profile-new/upload-constraints";
 import { getUnifiedProfile } from "@/features/profile-unified/api";
 import type { ProfileApiResponse, ProfileUser } from "@/features/profile-unified/types";
+import type { SessionPayload } from "@/lib/session-verify";
 import { UserApi } from "@/redux/features/auth/authApi";
 import {
   useFollowUserMutation,
@@ -41,24 +45,24 @@ import {
 import { useAppDispatch } from "@/redux/hooks";
 
 import { ActivitySection } from "./activity-section";
+import { AudienceIntelligence } from "./audience-intelligence";
 import { CareerArc } from "./career-arc";
 import { ContextRail } from "./context-rail";
 import { EducationCertifications } from "./education-certifications";
 import { FeaturedProofRack } from "./featured-proof-rack";
 import { HeroIdentityCanvas } from "./hero-identity-canvas";
 import { PortfolioGallery } from "./portfolio-gallery";
-import { SessionPayload } from "@/lib/session-verify";
 
 type GatewayState =
   | { status: "loading" }
   | { status: "error"; message: string }
   | {
-      status: "ready";
-      data: ProfileNewData;
-      profileUser: CurrentUser;
-      errorMessage: string | null;
-      isSaving: boolean;
-    };
+    status: "ready";
+    data: ProfileNewData;
+    profileUser: CurrentUser;
+    errorMessage: string | null;
+    isSaving: boolean;
+  };
 
 type CreatorProfileGatewayProps = {
   session: SessionPayload;
@@ -122,6 +126,530 @@ function mapTrackedCreatorProfile(response: ProfileApiResponse) {
     profileUser,
     isFollowing: response.viewerContext.isFollowing,
   };
+}
+
+type ServiceItem = {
+  icon: ReactNode;
+  name: string;
+  duration: string;
+  price: string;
+  features: string[];
+};
+
+const demoCreatorServices: ServiceItem[] = [
+  {
+    icon: <Briefcase className="size-4" />,
+    name: "Campaign concept sprint",
+    duration: "3-5 days",
+    price: "INR 45,000",
+    features: ["Creative direction", "Shot list and caption angles", "Usage notes included"],
+  },
+  {
+    icon: <Zap className="size-4" />,
+    name: "Reels production bundle",
+    duration: "2 weeks",
+    price: "INR 85,000",
+    features: ["3 short-form videos", "Raw clips handoff", "One revision round"],
+  },
+  {
+    icon: <Star className="size-4" />,
+    name: "Launch day takeover",
+    duration: "1 day live plus prep",
+    price: "INR 1.2L",
+    features: ["Stories and live coverage", "Audience Q&A prompts", "Performance recap"],
+  },
+  {
+    icon: <Wrench className="size-4" />,
+    name: "UGC asset pack",
+    duration: "7 days",
+    price: "INR 38,000",
+    features: ["5 product-led assets", "Hook variants", "Paid usage add-on ready"],
+  },
+];
+
+const demoPortfolioItems: PortfolioEntry[] = [
+  {
+    id: "demo-portfolio-reel",
+    type: "video",
+    title: "Skincare routine on a budget",
+    platform: "Instagram",
+    date: "Apr 2026",
+    url: "",
+    brand: "GlowHaus",
+    thumbnailUrl: "/discover/ugc-reel.svg",
+    likesCount: "2.1M",
+    commentsCount: "",
+  },
+  {
+    id: "demo-portfolio-tech-haul",
+    type: "post",
+    title: "Tech haul - December",
+    platform: "Instagram",
+    date: "Dec 2025",
+    url: "",
+    brand: "Nova Kit",
+    thumbnailUrl: "/discover/design-board.svg",
+    likesCount: "1.8M",
+    commentsCount: "",
+  },
+  {
+    id: "demo-portfolio-walk",
+    type: "video",
+    title: "Walk with me - Bandra",
+    platform: "Reels",
+    date: "Nov 2025",
+    url: "",
+    brand: "",
+    thumbnailUrl: "/discover/product-demo.svg",
+    likesCount: "1.6M",
+    commentsCount: "",
+  },
+  {
+    id: "demo-portfolio-breakfast",
+    type: "video",
+    title: "Sunday breakfast in 30s",
+    platform: "Instagram",
+    date: "Oct 2025",
+    url: "",
+    brand: "Trail Pantry",
+    thumbnailUrl: "/discover/ugc-reel.svg",
+    likesCount: "1.2M",
+    commentsCount: "",
+  },
+  {
+    id: "demo-portfolio-tokyo",
+    type: "carousel",
+    title: "10 days in Tokyo",
+    platform: "Series",
+    date: "Sep 2025",
+    url: "",
+    brand: "",
+    thumbnailUrl: "/discover/design-board.svg",
+    likesCount: "",
+    commentsCount: "Featured",
+  },
+  {
+    id: "demo-portfolio-pixel",
+    type: "post",
+    title: "Why I switched to Pixel",
+    platform: "YouTube Shorts",
+    date: "Aug 2025",
+    url: "",
+    brand: "Pixel",
+    thumbnailUrl: "/discover/product-demo.svg",
+    likesCount: "920K",
+    commentsCount: "",
+  },
+];
+
+type CollaborationSource = "tierloom" | "outside";
+
+type CollaborationBrand = {
+  name: string;
+  source: CollaborationSource;
+};
+
+const demoCollaborationBrands: CollaborationBrand[] = [
+  { name: "Mamaearth", source: "outside" },
+  { name: "SUGAR", source: "tierloom" },
+  { name: "NYKAA", source: "outside" },
+  { name: "PLUM", source: "tierloom" },
+  { name: "boAt", source: "outside" },
+  { name: "Mivi", source: "outside" },
+  { name: "PIXEL", source: "tierloom" },
+  { name: "CINDER", source: "tierloom" },
+];
+
+const COLLABORATION_STYLES = ["serif", "bold", "caps", "spaced"] as const;
+type CollaborationStyle = (typeof COLLABORATION_STYLES)[number];
+
+const collaborationStyleClasses: Record<CollaborationStyle, string> = {
+  serif: "font-serif italic text-[20px] font-semibold",
+  bold: "font-sans text-[20px] font-semibold tracking-tight",
+  caps: "font-sans text-[20px] font-semibold uppercase tracking-wide",
+  spaced: "font-serif text-[20px] font-semibold uppercase tracking-[0.28em]",
+};
+
+type ServicesRatesSectionProps = {
+  services: ServiceItem[];
+  isOwner: boolean;
+};
+
+function ServicesRatesSection({ services, isOwner }: ServicesRatesSectionProps) {
+  if (services.length === 0 && !isOwner) {
+    return null;
+  }
+
+  return (
+    <section className="rounded-sm border border-slate-200/60 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900/60">
+      <div className="mb-5 flex items-start justify-between gap-4">
+        <div>
+          <h2 className="profile-section-title font-heading text-2xl font-semibold text-slate-900 dark:text-white">
+            Services &amp; rates
+          </h2>
+          <p className="mt-1 text-sm text-slate-500">
+            Starting prices for the most-requested packages. Custom scopes welcome.
+          </p>
+        </div>
+        {!isOwner ? (
+          <button className="flex shrink-0 items-center gap-1.5 rounded-sm border border-slate-200 bg-white px-3 py-1.5 text-sm font-medium text-slate-600 shadow-sm transition hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300">
+            <MessageSquare className="size-3.5" />
+            Discuss scope
+          </button>
+        ) : null}
+      </div>
+
+      {services.length === 0 ? (
+        <div className="rounded-sm border border-dashed border-slate-200 bg-slate-50/50 py-10 text-center dark:border-slate-700 dark:bg-slate-800/30">
+          <Briefcase className="mx-auto mb-2 size-7 text-slate-300 dark:text-slate-600" />
+          <p className="text-sm font-medium text-slate-500">No service packages yet</p>
+          <p className="mt-1 text-sm text-slate-400">Add the services you offer and starting rates.</p>
+        </div>
+      ) : (
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+          {services.map((service) => (
+            <div
+              key={service.name}
+              className="flex flex-col gap-2 rounded-sm border border-slate-200 bg-white p-4 transition hover:-translate-y-px hover:border-cyan-200/70 dark:border-slate-700 dark:bg-slate-800/60"
+            >
+              <div className="font-heading text-[20px] font-semibold text-slate-900 dark:text-white">
+                {service.name}
+              </div>
+              <div className="text-sm text-slate-500">{service.duration}</div>
+              <div className="font-heading text-[20px] font-semibold text-slate-900 dark:text-white">
+                {service.price}
+                <span className="ml-1.5 text-sm font-medium text-slate-400">starting</span>
+              </div>
+              <ul className="mt-1 flex flex-col gap-1">
+                {service.features.map((feature) => (
+                  <li key={feature} className="flex gap-1.5 text-sm text-slate-500">
+                    <Check className="mt-0.5 size-3 shrink-0 text-emerald-500" />
+                    {feature}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </div>
+      )}
+    </section>
+  );
+}
+
+type PastCollaborationsSectionProps = {
+  brands: CollaborationBrand[];
+};
+
+function PastCollaborationsSection({ brands }: PastCollaborationsSectionProps) {
+  if (brands.length === 0) {
+    return null;
+  }
+
+  const tierloomCount = brands.filter((brand) => brand.source === "tierloom").length;
+  const outsideCount = brands.length - tierloomCount;
+
+  return (
+    <section className="rounded-[2rem] border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-950/70 sm:p-8">
+      <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+        <div>
+          <h2 className="profile-section-title font-heading text-2xl font-semibold leading-tight text-slate-950 dark:text-white">
+            Past collaborations
+          </h2>
+          <p className="mt-2 text-sm text-slate-500 dark:text-slate-400">
+            {brands.length}+ brands trusted with creator work across Tierloom deals and outside collaborations.
+          </p>
+        </div>
+        <div className="flex flex-wrap gap-2">
+          <span className="rounded-full border border-cyan-200 bg-cyan-50 px-3 py-1 text-sm font-bold text-cyan-700 dark:border-cyan-800 dark:bg-cyan-950/40 dark:text-cyan-300">
+            {tierloomCount} Tierloom deals
+          </span>
+          <span className="rounded-full border border-slate-200 bg-slate-50 px-3 py-1 text-sm font-bold text-slate-600 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300">
+            {outsideCount} outside app
+          </span>
+        </div>
+      </div>
+
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        {brands.map((brand, index) => {
+          const style = COLLABORATION_STYLES[index % COLLABORATION_STYLES.length];
+          return (
+            <div
+              key={`${brand.source}-${brand.name}`}
+              className="relative flex h-28 items-center justify-center rounded-2xl border border-slate-200 bg-white px-4 text-slate-950 shadow-[0_1px_0_rgba(15,23,42,0.03)] dark:border-slate-800 dark:bg-slate-900 dark:text-white"
+            >
+              <span className={collaborationStyleClasses[style]}>{brand.name}</span>
+              <span className="absolute right-3 top-3 rounded-full bg-slate-100 px-2 py-0.5 text-sm font-bold uppercase tracking-wide text-slate-500 dark:bg-slate-800 dark:text-slate-400">
+                {brand.source === "tierloom" ? "Deal" : "Outside"}
+              </span>
+            </div>
+          );
+        })}
+      </div>
+    </section>
+  );
+}
+
+type ToolkitSectionProps = {
+  skills: SkillEntry[];
+  isOwner: boolean;
+  onSave: (skills: SkillEntry[]) => void;
+};
+
+function ToolkitSection({ skills, isOwner, onSave }: ToolkitSectionProps) {
+  const [isEditing, setIsEditing] = useState(false);
+  const [draft, setDraft] = useState<SkillEntry[]>(skills);
+  const [skillName, setSkillName] = useState("");
+
+  if (skills.length === 0 && !isOwner) {
+    return null;
+  }
+
+  function openEdit() {
+    setDraft([...skills]);
+    setSkillName("");
+    setIsEditing(true);
+  }
+
+  function cancelEdit() {
+    setDraft([...skills]);
+    setSkillName("");
+    setIsEditing(false);
+  }
+
+  function addSkill() {
+    const name = skillName.trim();
+    if (!name || draft.some((skill) => skill.name.toLowerCase() === name.toLowerCase())) {
+      return;
+    }
+
+    setDraft((current) => [...current, { name, count: 0 }]);
+    setSkillName("");
+  }
+
+  function removeSkill(name: string) {
+    setDraft((current) => current.filter((skill) => skill.name !== name));
+  }
+
+  function saveSkills() {
+    const seen = new Set<string>();
+    const next = draft.filter((skill) => {
+      const normalized = skill.name.trim().toLowerCase();
+      if (!normalized || seen.has(normalized)) {
+        return false;
+      }
+
+      seen.add(normalized);
+      return true;
+    });
+
+    onSave(next);
+    setIsEditing(false);
+  }
+
+  return (
+    <section className="relative rounded-sm border border-slate-200/60 bg-white p-6 dark:border-slate-800">
+      <div className="mb-4 flex items-center justify-between gap-3">
+        <h3 className="profile-section-title font-heading flex items-center gap-2 text-2xl font-semibold text-slate-900 dark:text-white">
+          <Wrench className="size-5 text-cyan-600" />
+          Toolkit
+        </h3>
+        {isOwner && !isEditing && (
+          <button
+            type="button"
+            onClick={openEdit}
+            className="rounded-full border border-slate-200 bg-white p-1.5 text-slate-400 shadow-sm transition hover:border-cyan-300 hover:text-cyan-600 dark:border-slate-700 dark:bg-slate-900"
+            aria-label="Edit toolkit"
+          >
+            <Pencil className="size-3.5" />
+          </button>
+        )}
+      </div>
+
+      {isEditing ? (
+        <div className="space-y-4">
+          {draft.length > 0 ? (
+            <div className="space-y-2">
+              {draft.map((skill) => (
+                <div
+                  key={skill.name}
+                  className="flex items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white px-3 py-2 dark:border-slate-700 dark:bg-slate-900"
+                >
+                  <span className="text-sm font-medium text-slate-700 dark:text-slate-300">
+                    {skill.name}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => removeSkill(skill.name)}
+                    className="text-slate-300 transition hover:text-rose-500"
+                    aria-label={`Remove ${skill.name}`}
+                  >
+                    <Trash2 className="size-3.5" />
+                  </button>
+                </div>
+              ))}
+            </div>
+          ) : null}
+
+          <div>
+            <label className="mb-1.5 block text-sm font-semibold uppercase tracking-wider text-slate-500">
+              Add skill
+            </label>
+            <div className="flex gap-2">
+              <input
+                className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-cyan-400 focus:outline-none focus:ring-2 focus:ring-cyan-400/20 dark:border-slate-700 dark:bg-slate-900 dark:text-white dark:placeholder:text-slate-500"
+                placeholder="e.g. Script writing"
+                value={skillName}
+                onChange={(event) => setSkillName(event.target.value)}
+                onKeyDown={(event) => event.key === "Enter" && (event.preventDefault(), addSkill())}
+              />
+              <button
+                type="button"
+                onClick={addSkill}
+                className="shrink-0 rounded-xl border border-slate-200 bg-white p-2 text-slate-500 transition hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:hover:bg-slate-800"
+                aria-label="Add skill"
+              >
+                <Plus className="size-4" />
+              </button>
+            </div>
+          </div>
+
+          <div className="flex gap-2 pt-1">
+            <button
+              type="button"
+              onClick={saveSkills}
+              className="inline-flex items-center gap-1.5 rounded-full bg-slate-900 px-3 py-1.5 text-sm font-semibold text-white transition hover:bg-slate-800 dark:bg-white dark:text-slate-900 dark:hover:bg-slate-200"
+            >
+              <Save className="size-3.5" />
+              Save
+            </button>
+            <button
+              type="button"
+              onClick={cancelEdit}
+              className="rounded-full border border-slate-200 bg-white px-3 py-1.5 text-sm font-semibold text-slate-600 transition hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300 dark:hover:bg-slate-800"
+            >
+              Cancel
+            </button>
+          </div>
+        </div>
+      ) : skills.length > 0 ? (
+        <div className="flex flex-wrap gap-2">
+          {skills.map((skill) => (
+            <span
+              key={skill.name}
+              className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-white px-2.5 py-1 text-sm font-medium text-slate-700 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300"
+            >
+              {skill.name}
+              {skill.count > 0 ? (
+                <span className="rounded-full bg-cyan-50 px-1.5 py-0.5 text-sm font-bold text-cyan-700 dark:bg-cyan-950/50 dark:text-cyan-300">
+                  {skill.count}
+                </span>
+              ) : null}
+            </span>
+          ))}
+        </div>
+      ) : (
+        <p className="text-sm leading-relaxed text-slate-500 dark:text-slate-400">
+          Add the tools, skills, and capabilities brands should know you for.
+        </p>
+      )}
+    </section>
+  );
+}
+
+type AchievementItem = {
+  title: string;
+  description: string;
+};
+
+const demoAchievements: AchievementItem[] = [
+  {
+    title: "Featured Creator · India · Q1 2026",
+    description: "Top 100 Instagram lifestyle accounts",
+  },
+  {
+    title: "Brand Storyteller of the Year",
+    description: "Tierloom Creator Awards · 2025",
+  },
+  {
+    title: "100K subscribers · YouTube Silver",
+    description: "Earned March 2025",
+  },
+  {
+    title: "12 brand campaigns delivered",
+    description: "100% on-time delivery score",
+  },
+];
+
+type AchievementsSectionProps = {
+  achievements: AchievementItem[];
+  isOwner: boolean;
+};
+
+function AchievementsSection({ achievements, isOwner }: AchievementsSectionProps) {
+  if (achievements.length === 0 && !isOwner) {
+    return null;
+  }
+
+  return (
+    <section className="relative rounded-[2rem] border border-slate-200 bg-white p-7 shadow-sm dark:border-slate-800 dark:bg-slate-950">
+      <div className="mb-5 flex items-center gap-3">
+        <span className="flex size-11 items-center justify-center rounded-xl bg-cyan-50 text-cyan-700 dark:bg-cyan-950/50 dark:text-cyan-300">
+          <Trophy className="size-5" />
+        </span>
+        <h3 className="profile-section-title font-heading text-2xl font-semibold text-slate-900 dark:text-white">
+          Achievements
+        </h3>
+      </div>
+
+      {achievements.length === 0 ? (
+        <p className="text-sm leading-relaxed text-slate-500 dark:text-slate-400">
+          Earned achievements will appear here.
+        </p>
+      ) : (
+        <div className="flex flex-col gap-4">
+          {achievements.map((achievement, index) => (
+            <div key={`${achievement.title}-${index}`} className="flex items-start gap-4">
+              <div className="flex size-12 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-yellow-300 to-amber-500 text-amber-900 shadow-sm">
+                <Trophy className="size-5" />
+              </div>
+              <div>
+                <div className="text-[20px] font-semibold leading-tight text-slate-900 dark:text-white">
+                  {achievement.title}
+                </div>
+                <div className="mt-1 text-sm leading-snug text-slate-500 dark:text-slate-400">
+                  {achievement.description}
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+    </section>
+  );
+}
+
+function buildCollaborationBrands(data: ProfileNewData): CollaborationBrand[] {
+  const brands = new Map<string, CollaborationBrand>();
+
+  for (const brand of demoCollaborationBrands) {
+    brands.set(brand.name.toLowerCase(), brand);
+  }
+
+  for (const item of data.proofItems) {
+    const client = item.client.trim();
+    if (client && !brands.has(client.toLowerCase())) {
+      brands.set(client.toLowerCase(), { name: client, source: "tierloom" });
+    }
+  }
+
+  for (const entry of data.careerEntries) {
+    const organization = entry.organization.trim();
+    if (organization && !brands.has(organization.toLowerCase())) {
+      brands.set(organization.toLowerCase(), { name: organization, source: "outside" });
+    }
+  }
+
+  return Array.from(brands.values());
 }
 
 export function CreatorProfileGateway({
@@ -217,10 +745,10 @@ export function CreatorProfileGateway({
       setState((current) =>
         current.status === "ready"
           ? {
-              ...current,
-              isSaving: false,
-              errorMessage: getErrorMessage(error),
-            }
+            ...current,
+            isSaving: false,
+            errorMessage: getErrorMessage(error),
+          }
           : current,
       );
     }
@@ -309,6 +837,14 @@ export function CreatorProfileGateway({
   function handleContextSave(nextContext: ProfileNewData["context"]) {
     void commit(async () => {
       await creatorProfileApi.updateCreatorContext(accessToken, toCreatorContextPayload(nextContext));
+    });
+  }
+
+  function handleSkillsSave(nextSkills: SkillEntry[]) {
+    void commit(async () => {
+      await creatorProfileApi.updateCreatorContext(accessToken, {
+        skills: nextSkills.map((skill) => skill.name.trim()).filter(Boolean),
+      });
     });
   }
 
@@ -466,9 +1002,15 @@ export function CreatorProfileGateway({
   const { data, errorMessage, isSaving, profileUser } = state;
   const isOwner = !viewOnly;
   const messageHref = isOwner ? undefined : buildInboxRecipientHref(profileUser.username, profileUser.id);
+  const creatorAchievements = demoAchievements;
+  const creatorServices = demoCreatorServices;
+  const hasPortfolioItems = data.portfolioItems.length > 0;
+  const portfolioItems = hasPortfolioItems ? data.portfolioItems : demoPortfolioItems;
+  const canEditPortfolio = isOwner && hasPortfolioItems;
+  const collaborationBrands = buildCollaborationBrands(data);
 
   return (
-    <div className="app-shell min-h-screen pb-20 text-slate-900">
+    <div className="app-shell profile-new-surface min-h-screen pb-20 text-slate-900">
       <div className="app-shell-overlay pointer-events-none" />
       <div className="app-shell-grid pointer-events-none" />
 
@@ -484,7 +1026,7 @@ export function CreatorProfileGateway({
           </div>
         ) : null}
         <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
-          <div className="flex flex-col gap-4 lg:col-span-8">
+          <div className="profile-stack flex flex-col gap-4 lg:col-span-8">
             <HeroIdentityCanvas
               data={data.hero}
               isOwner={isOwner}
@@ -500,24 +1042,36 @@ export function CreatorProfileGateway({
               displayName={data.hero.fullName}
               showPostAction={isOwner}
             />
+            <ServicesRatesSection services={creatorServices} isOwner={isOwner} />
             <FeaturedProofRack
               items={data.proofItems}
               isOwner={isOwner}
               onSave={handleProofSave}
               onCoverUpload={handleProofCoverUpload}
             />
-            <PortfolioGallery items={data.portfolioItems} isOwner={isOwner} onSave={handlePortfolioSave} />
+            <PastCollaborationsSection brands={collaborationBrands} />
+            <PortfolioGallery items={portfolioItems} isOwner={canEditPortfolio} onSave={handlePortfolioSave} />
+            <AudienceIntelligence isOwner={isOwner} metrics={data.hero.metrics} />
             <CareerArc entries={data.careerEntries} isOwner={isOwner} onSave={handleCareerSave} />
             <EducationCertifications entries={data.credentials} isOwner={isOwner} onSave={handleCredentialsSave} />
           </div>
 
           <div className="flex flex-col gap-6 lg:col-span-4">
-            <div className="sticky top-20 flex flex-col gap-6">
+            <div className="profile-rail flex flex-col gap-6 ">
               <ContextRail
                 data={data.context}
                 isOwner={isOwner}
                 username={profileUser.username}
                 onSave={handleContextSave}
+              />
+              <ToolkitSection
+                skills={data.skills}
+                isOwner={isOwner}
+                onSave={handleSkillsSave}
+              />
+              <AchievementsSection
+                achievements={creatorAchievements}
+                isOwner={isOwner}
               />
             </div>
           </div>
