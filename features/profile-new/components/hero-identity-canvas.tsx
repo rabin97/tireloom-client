@@ -791,16 +791,6 @@ export function HeroIdentityCanvas({
                         </p>
                     )}
                 </div>
-                <div className="mt-1 text-xs text-slate-400">{stat.sub}</div>
-              </div>
-            ))}
-          </div>
-          {isOwner && (
-            <p className="mt-4 text-xs text-slate-400">
-              Reach, engagement and campaign stats are pulled from connected social accounts and completed deals on Tierloom.
-            </p>
-          )}
-        </div>
       )}
     </section>
   );
