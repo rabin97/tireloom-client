@@ -1138,7 +1138,6 @@ export function PCreatorProfilePage({
               isFollowing={isProfileFollowing}
               isFollowPending={isProfileFollowPending}
               onToggleFollow={isOwner ? undefined : handleProfileFollowToggle}
-              onSave={handleHeroSave}
               onImageUpload={handleHeroImageUpload}
             />
 
