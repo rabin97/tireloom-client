@@ -43,7 +43,7 @@ export function SubscriptionsTab() {
             
             {isFreeTier ? (
               <Link 
-                href="/subscription/upgrade"
+                href="/premium/upgrade"
                 className="flex items-center gap-2 rounded-xl bg-cyan-600 px-4 py-2 text-sm font-bold text-white transition hover:bg-cyan-700 shadow-sm"
               >
                 <Sparkles className="size-4" />

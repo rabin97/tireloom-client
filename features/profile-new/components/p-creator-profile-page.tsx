@@ -60,6 +60,7 @@ import { EducationCertifications } from "./education-certifications";
 import { FeaturedProofRack } from "./featured-proof-rack";
 import { HeroIdentityCanvas } from "./hero-identity-canvas";
 import { PortfolioGallery } from "./portfolio-gallery";
+import { ProfileEditModal } from "./profile-edit-modal";
 
 // ─── Hire Card ────────────────────────────────────────────────────────────────
 
@@ -831,6 +832,7 @@ export function PCreatorProfilePage({
   const [state, setState] = useState<GatewayState>({ status: "loading" });
   const [isProfileFollowing, setIsProfileFollowing] = useState(false);
   const [isProfileFollowPending, setIsProfileFollowPending] = useState(false);
+  const [isEditModalOpen, setIsEditModalOpen] = useState(false);
   const dispatch = useAppDispatch();
   const [followUser] = useFollowUserMutation();
   const [unfollowUser] = useUnfollowUserMutation();
@@ -1138,8 +1140,17 @@ export function PCreatorProfilePage({
               isFollowing={isProfileFollowing}
               isFollowPending={isProfileFollowPending}
               onToggleFollow={isOwner ? undefined : handleProfileFollowToggle}
+              onEditClick={() => setIsEditModalOpen(true)}
               onImageUpload={handleHeroImageUpload}
             />
+            {isOwner && (
+              <ProfileEditModal
+                data={data.hero}
+                open={isEditModalOpen}
+                onOpenChange={setIsEditModalOpen}
+                onSave={handleHeroSave}
+              />
+            )}
 
             <ActivitySection
               username={profileUser.username}
@@ -1154,6 +1165,7 @@ export function PCreatorProfilePage({
             <PortfolioGallery
               items={portfolioItems}
               isOwner={canEditPortfolio}
+              username={profileUser.username}
               onSave={handlePortfolioSave}
             />
 

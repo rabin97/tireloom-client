@@ -525,7 +525,7 @@ export function CreatorProfileGateway({
               onSave={handleProofSave}
               onCoverUpload={handleProofCoverUpload}
             />
-            <PortfolioGallery items={data.portfolioItems} isOwner={isOwner} onSave={handlePortfolioSave} />
+            <PortfolioGallery items={data.portfolioItems} isOwner={isOwner} username={profileUser.username} onSave={handlePortfolioSave} />
             <CareerArc entries={data.careerEntries} isOwner={isOwner} onSave={handleCareerSave} />
             <EducationCertifications entries={data.credentials} isOwner={isOwner} onSave={handleCredentialsSave} />
           </div>

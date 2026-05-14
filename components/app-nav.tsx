@@ -131,7 +131,7 @@ export function AppNav({
       href: "/privacy-policy",
       icon: ShieldCheck,
     },
-    { id: "billing", label: "Plans", href: "/subscription/plans", icon: FileText },
+    { id: "billing", label: "Plans", href: "/premium/upgrade", icon: FileText },
   ];
 
   function isActive(href: string) {
@@ -281,7 +281,7 @@ function currentActorTone(role?: SystemRole): keyof typeof toneStyles {
             <div className="flex flex-1 flex-col gap-5 px-5 pb-5">
               <SheetClose asChild>
                 <Link
-                  href="/subscription/plans"
+                  href="/premium/upgrade"
                   className="rounded-lg border border-cyan-200 bg-cyan-50/80 p-4 text-slate-950 transition hover:border-cyan-300 hover:bg-cyan-50 dark:border-cyan-300/20 dark:bg-cyan-300/10 dark:text-white dark:hover:bg-cyan-300/14"
                 >
                   <div className="flex items-start gap-3">
@@ -460,7 +460,7 @@ function currentActorTone(role?: SystemRole): keyof typeof toneStyles {
                     <span>Settings & Privacy</span>
                   </Link>
                   <Link 
-                    href="/payment"
+                    href="/premium/upgrade"
                     className="flex items-center gap-3 px-4 py-2 text-[0.8rem] font-medium text-slate-700 transition hover:bg-slate-50 dark:text-slate-300 dark:hover:bg-white/5"
                     onClick={() => setProfileMenuOpen(false)}
                   >

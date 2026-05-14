@@ -4,6 +4,12 @@ import { Award, ExternalLink, GraduationCap, Pencil, Plus, Save, X } from "lucid
 import { useState } from "react";
 
 import { Button } from "@/components/ui/button";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import type { CredentialEntry } from "@/features/profile-new/types";
 import { genId } from "@/features/profile-new/utils";
 import { cn } from "@/lib/utils";
@@ -134,8 +140,8 @@ export function EducationCertifications({ entries, isOwner, onSave }: EducationC
   }
 
   return (
-    <section>
-      <div className="mb-6 flex items-center justify-between px-1">
+    <section className="rounded-2xl border border-slate-200/60 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900/60">
+      <div className="mb-6 flex items-start justify-between gap-4">
         <div>
           <h2 className="profile-section-title font-heading text-2xl font-semibold text-slate-900 dark:text-white">
             Credentials
@@ -145,24 +151,33 @@ export function EducationCertifications({ entries, isOwner, onSave }: EducationC
           </p>
         </div>
         {isOwner && (
-          <button
-            onClick={() => setAdding(true)}
-            className="flex items-center gap-1.5 rounded-full border border-slate-200 bg-white px-3 py-1.5 text-sm font-semibold text-slate-700 shadow-sm hover:border-cyan-300 hover:text-cyan-700"
-          >
-            <Plus className="size-3.5" /> Add credential
-          </button>
+          <div className="flex shrink-0 items-center gap-2 pt-1">
+            <button
+              onClick={() => setAdding(true)}
+              className="flex items-center gap-1.5 rounded-full border border-slate-200 bg-white px-3 py-1.5 text-sm font-semibold text-slate-700 shadow-sm hover:border-cyan-300 hover:text-cyan-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300"
+            >
+              <Plus className="size-3.5" /> Add credential
+            </button>
+          </div>
         )}
       </div>
 
-      {adding && (
-        <div className="mb-6">
-          <CredentialForm
-            initial={emptyEntry}
-            onConfirm={addEntry}
-            onCancel={() => setAdding(false)}
-          />
-        </div>
-      )}
+      <Dialog open={adding} onOpenChange={setAdding}>
+        <DialogContent className="max-h-[90vh] flex flex-col sm:max-w-xl gap-0 p-0 rounded-sm shadow-2xl dark:border-white/10 dark:bg-[#0f1a2e] overflow-hidden">
+          <DialogHeader className="shrink-0 border-b border-slate-200/70 p-5 dark:border-white/10">
+            <DialogTitle className="text-base font-semibold text-slate-900 dark:text-white">
+              Add Credential
+            </DialogTitle>
+          </DialogHeader>
+          <div className="flex-1 overflow-y-auto p-6">
+            <CredentialForm
+              initial={emptyEntry}
+              onConfirm={addEntry}
+              onCancel={() => setAdding(false)}
+            />
+          </div>
+        </DialogContent>
+      </Dialog>
 
       {entries.length === 0 && !adding && isOwner && (
         <div className="mb-4 rounded-2xl border border-dashed border-slate-200 bg-slate-50/60 p-8 text-center dark:border-slate-800 dark:bg-slate-900/20">
@@ -181,14 +196,25 @@ export function EducationCertifications({ entries, isOwner, onSave }: EducationC
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
         {entries.map((entry) => (
           <div key={entry.id}>
-            {editingId === entry.id ? (
-              <CredentialForm
-                initial={{ type: entry.type, title: entry.title, institution: entry.institution, date: entry.date, credentialUrl: entry.credentialUrl }}
-                onConfirm={(data) => updateEntry(entry.id, data)}
-                onCancel={() => setEditingId(null)}
-              />
-            ) : (
-              <div className="group app-deep-card relative flex items-start gap-4 rounded-sm border border-slate-200/60 p-6 dark:border-slate-800">
+            <Dialog open={editingId === entry.id} onOpenChange={(open) => !open && setEditingId(null)}>
+              <DialogContent className="max-h-[90vh] flex flex-col sm:max-w-xl gap-0 p-0 rounded-sm shadow-2xl dark:border-white/10 dark:bg-[#0f1a2e] overflow-hidden">
+                <DialogHeader className="shrink-0 border-b border-slate-200/70 p-5 dark:border-white/10">
+                  <DialogTitle className="text-base font-semibold text-slate-900 dark:text-white">
+                    Edit Credential
+                  </DialogTitle>
+                </DialogHeader>
+                <div className="flex-1 overflow-y-auto p-6">
+                  <CredentialForm
+                    initial={{ type: entry.type, title: entry.title, institution: entry.institution, date: entry.date, credentialUrl: entry.credentialUrl }}
+                    onConfirm={(data) => updateEntry(entry.id, data)}
+                    onCancel={() => setEditingId(null)}
+                  />
+                </div>
+              </DialogContent>
+            </Dialog>
+
+            {editingId !== entry.id && (
+              <div className="group app-deep-card relative flex items-start gap-4 rounded-xl border border-slate-200/60 p-6 shadow-sm transition-all hover:border-cyan-200/70 hover:shadow-md dark:border-slate-800 dark:bg-slate-900/40">
                 <div className="shrink-0 rounded-2xl bg-slate-100 p-3 text-slate-600 dark:bg-slate-800">
                   {entry.type === "education" ? (
                     <GraduationCap className="size-6" />
