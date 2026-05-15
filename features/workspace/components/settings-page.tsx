@@ -5,18 +5,16 @@ import {
   Bell,
   Building2,
   Check,
-  ChevronRight,
-  CreditCard,
+  CalendarClock,
+  FileSignature,
   KeyRound,
-  Link2,
   LockKeyhole,
   Mail,
-  PlugZap,
   Save,
   Settings,
   ShieldCheck,
   SlidersHorizontal,
-  UsersRound,
+  UserCheck,
 } from "lucide-react";
 import { useState } from "react";
 
@@ -32,95 +30,127 @@ type SettingToggle = {
   enabled: boolean;
 };
 
-type TeamMember = {
+type PolicyRow = {
   id: string;
-  name: string;
-  email: string;
-  role: string;
-  access: "Owner" | "Admin" | "Manager" | "Viewer";
-  status: "Active" | "Pending";
+  label: string;
+  value: string;
+  detail: string;
 };
 
 const initialToggles: SettingToggle[] = [
   {
     id: "creator-approval-alerts",
-    label: "Creator approval alerts",
-    description: "Notify the team when a creator is ready for review.",
+    label: "New creator applications",
+    description: "Notify campaign owners when a creator applies or changes application status.",
+    enabled: true,
+  },
+  {
+    id: "message-mentions",
+    label: "Messages and mentions",
+    description: "Send alerts when a teammate, creator, or brand contact needs a response.",
+    enabled: true,
+  },
+  {
+    id: "offer-contract-updates",
+    label: "Offer and contract movement",
+    description: "Track counter-offers, signature status, and contract stage changes.",
+    enabled: true,
+  },
+  {
+    id: "deliverable-review",
+    label: "Deliverable review deadlines",
+    description: "Warn owners before approval windows close or feedback becomes overdue.",
     enabled: true,
   },
   {
     id: "payment-risk-alerts",
-    label: "Payment risk alerts",
-    description: "Flag unfunded contracts and delayed escrow release windows.",
+    label: "Payment and escrow risk",
+    description: "Flag unfunded work, delayed escrow, and payout-sensitive exceptions.",
+    enabled: true,
+  },
+  {
+    id: "premium-intent-teasers",
+    label: "Premium insight teasers",
+    description: "Show anonymized signals without exposing identity or private details.",
     enabled: true,
   },
   {
     id: "weekly-brand-digest",
-    label: "Weekly brand digest",
-    description: "Send a summary of campaign, creator, and payout movement.",
+    label: "Weekly workspace digest",
+    description: "Send a summary of campaign, creator, and approval movement.",
     enabled: false,
   },
+];
+
+const campaignDefaults: PolicyRow[] = [
   {
-    id: "premium-signal-routing",
-    label: "Premium signal routing",
-    description: "Route high-intent creator signals into priority workspace views.",
-    enabled: true,
+    id: "application-window",
+    label: "Application review window",
+    value: "3 business days",
+    detail: "Default response SLA for new campaign applications.",
+  },
+  {
+    id: "deliverable-window",
+    label: "Deliverable review window",
+    value: "14 days",
+    detail: "Default approval window before escalation reminders begin.",
+  },
+  {
+    id: "campaign-contact",
+    label: "Default campaign owner",
+    value: "Workspace owner",
+    detail: "Used when a campaign has no assigned operator.",
+  },
+  {
+    id: "usage-rights",
+    label: "Usage rights note",
+    value: "Set per campaign",
+    detail: "Keeps legal and commercial language out of global defaults.",
   },
 ];
 
-const teamMembers: TeamMember[] = [
+const approvalPolicies: PolicyRow[] = [
   {
-    id: "team-priya",
-    name: "Priya Shah",
-    email: "priya@tierloom.demo",
-    role: "Workspace lead",
-    access: "Owner",
-    status: "Active",
+    id: "creator-approval",
+    label: "Creator approval",
+    value: "Manager or above",
+    detail: "Campaign operators can shortlist and approve applicants.",
   },
   {
-    id: "team-maya",
-    name: "Maya Chen",
-    email: "maya@tierloom.demo",
-    role: "Campaign manager",
-    access: "Admin",
-    status: "Active",
+    id: "deliverable-approval",
+    label: "Deliverable approval",
+    value: "Admin review",
+    detail: "Final content approval stays with workspace admins.",
   },
   {
-    id: "team-arjun",
-    name: "Arjun Mehta",
-    email: "arjun@tierloom.demo",
-    role: "Finance ops",
-    access: "Manager",
-    status: "Active",
+    id: "contract-signoff",
+    label: "Contract sign-off",
+    value: "Owner required",
+    detail: "Sensitive terms require explicit owner confirmation.",
   },
   {
-    id: "team-ellis",
-    name: "Ellis Brown",
-    email: "ellis@tierloom.demo",
-    role: "Brand reviewer",
-    access: "Viewer",
-    status: "Pending",
+    id: "payment-sensitive-actions",
+    label: "Payment-sensitive actions",
+    value: "Owner + finance",
+    detail: "Escrow release and exception handling remain gated.",
   },
 ];
 
-const integrations = [
+const insightTeasers = [
   {
-    id: "razorpay",
-    label: "Razorpay",
-    detail: "Payments and escrow collection",
-    status: "Connected",
+    id: "profile-view",
+    label: "Qualified profile activity",
+    copy: "A high-fit creator viewed your campaign workspace.",
   },
   {
-    id: "google-drive",
-    label: "Google Drive",
-    detail: "Deliverable storage and proof folders",
-    status: "Ready",
+    id: "intent-signal",
+    label: "Intent signal",
+    copy: "New intent activity appeared around a campaign category.",
   },
   {
-    id: "slack",
-    label: "Slack",
-    detail: "Campaign and payout notifications",
-    status: "Not connected",
+    id: "search-insight",
+    label: "Search insight",
+    copy: "Workspace visibility increased in a relevant creator search.",
   },
 ];
 
@@ -194,71 +224,88 @@ function ToggleRow({
   );
 }
 
-function TeamMemberRow({ member }: { member: TeamMember }) {
+function PolicyCard({ row }: { row: PolicyRow }) {
   return (
-    <div className="flex flex-col gap-3 rounded-xl border border-slate-200/70 bg-slate-50/78 px-3 py-3 dark:border-white/10 dark:bg-white/[0.03] sm:flex-row sm:items-center sm:justify-between">
-      <div className="min-w-0">
-        <div className="flex flex-wrap items-center gap-2">
+    <div className="rounded-xl border border-slate-200/70 bg-slate-50/78 px-3 py-3 dark:border-white/10 dark:bg-white/[0.03]">
+      <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
+        <div className="min-w-0">
           <p className="text-sm font-semibold text-slate-950 dark:text-white">
-            {member.name}
+            {row.label}
           </p>
-          <span
-            className={cn(
-              "rounded-full border px-2 py-0.5 text-[0.62rem] font-semibold uppercase tracking-[0.14em]",
-              member.status === "Active"
-                ? "border-emerald-300/25 bg-emerald-300/10 text-emerald-700 dark:text-emerald-100"
-                : "border-amber-300/30 bg-amber-300/14 text-amber-700 dark:text-amber-100",
-            )}
-          >
-            {member.status}
-          </span>
+          <p className="mt-1 text-xs leading-5 text-slate-600 dark:text-slate-300">
+            {row.detail}
+          </p>
         </div>
-        <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
-          {member.email} | {member.role}
-        </p>
+        <span className="shrink-0 rounded-full border border-slate-200/70 bg-white px-2.5 py-1 text-xs font-semibold text-slate-700 dark:border-white/10 dark:bg-white/[0.05] dark:text-slate-200">
+          {row.value}
+        </span>
       </div>
-      <Button
-        variant="ghost"
-        className="h-8 justify-between rounded-full border border-slate-200/70 bg-white/84 px-3 text-xs text-slate-950 hover:bg-white dark:border-white/10 dark:bg-white/[0.06] dark:text-white dark:hover:bg-white/[0.1] sm:w-32"
-      >
-        {member.access}
-        <ChevronRight className="size-3.5" />
-      </Button>
     </div>
   );
 }
 
-function IntegrationRow({
+function CompactStatusRow({
+  label,
+  value,
+  detail,
+}: {
+  label: string;
+  value: string;
+  detail: string;
+}) {
+  return (
+    <div className="rounded-xl border border-slate-200/70 bg-slate-50/78 px-3 py-3 dark:border-white/10 dark:bg-white/[0.03]">
+      <div className="flex items-center justify-between gap-3">
+        <span className="text-xs font-semibold text-slate-600 dark:text-slate-300">
+          {label}
+        </span>
+        <span className="text-xs font-semibold text-slate-950 dark:text-white">
+          {value}
+        </span>
+      </div>
+      <p className="mt-1 text-xs leading-5 text-slate-500 dark:text-slate-400">
+        {detail}
+      </p>
+    </div>
+  );
+}
+
+function InsightTeaser({
   item,
 }: {
-  item: (typeof integrations)[number];
+  item: (typeof insightTeasers)[number];
 }) {
-  const connected = item.status === "Connected";
-
   return (
-    <div className="flex items-center justify-between gap-4 rounded-xl border border-slate-200/70 bg-slate-50/78 px-3 py-3 dark:border-white/10 dark:bg-white/[0.03]">
-      <div className="flex min-w-0 items-center gap-3">
-        <span
-          className={cn(
-            "flex size-9 shrink-0 items-center justify-center rounded-md",
-            connected
-              ? "bg-emerald-100 text-emerald-700 dark:bg-emerald-300/10 dark:text-emerald-100"
-              : "bg-slate-100 text-slate-600 dark:bg-white/[0.07] dark:text-slate-300",
-          )}
-        >
-          {connected ? <Check className="size-4" /> : <PlugZap className="size-4" />}
-        </span>
+    <div className="rounded-xl border border-amber-200/70 bg-amber-50/70 px-3 py-3 text-amber-900 dark:border-amber-300/15 dark:bg-amber-300/[0.06] dark:text-amber-100">
+      <div className="flex items-start gap-3">
+        <LockKeyhole className="mt-0.5 size-4 shrink-0" />
         <div className="min-w-0">
-          <p className="text-sm font-semibold text-slate-950 dark:text-white">
-            {item.label}
-          </p>
-          <p className="mt-1 text-xs leading-5 text-slate-600 dark:text-slate-300">
-            {item.detail}
+          <p className="text-sm font-semibold">{item.label}</p>
+          <p className="mt-1 text-xs leading-5 text-amber-800/85 dark:text-amber-100/80">
+            {item.copy}
           </p>
         </div>
       </div>
+    </div>
+  );
+}
+
+function AccessSummaryRow({
+  label,
+  value,
+}: {
+  label: string;
+  value: string;
+}) {
+  return (
+    <div className="flex items-center justify-between gap-3 rounded-xl border border-slate-200/70 bg-slate-50/78 px-3 py-3 dark:border-white/10 dark:bg-white/[0.03]">
+      <div className="min-w-0">
+        <p className="text-sm font-semibold text-slate-950 dark:text-white">
+          {label}
+        </p>
+      </div>
       <span className="shrink-0 rounded-full border border-slate-200/70 bg-white px-2.5 py-1 text-xs font-semibold text-slate-600 dark:border-white/10 dark:bg-white/[0.05] dark:text-slate-300">
-        {item.status}
+        {value}
       </span>
     </div>
   );
@@ -280,16 +327,16 @@ export function WorkspaceSettingsPage() {
       <div className="relative w-full pb-8">
         <WorkspaceSectionHeader
           eyebrow="Settings"
-          title="Configure the workspace operating layer."
-          description="Manage identity, access, notifications, billing defaults, security posture, and connected tools from one place."
+          title="Govern the workspace operating layer."
+          description="Set notification rules, campaign defaults, approval policy, and owner controls without exposing commercial terms inside the workspace."
           actions={
             <>
               <Button
                 variant="ghost"
                 className="h-9 rounded-full border border-slate-200/70 bg-white/84 px-3 text-xs text-slate-950 hover:bg-white dark:border-white/10 dark:bg-white/[0.06] dark:text-white dark:hover:bg-white/[0.1]"
               >
-                <ShieldCheck className="size-4" />
-                Audit log
+                <UserCheck className="size-4" />
+                Owner review
               </Button>
               <Button className="h-9 rounded-full bg-slate-950 px-3 text-xs text-white hover:bg-slate-800 dark:bg-white dark:text-slate-950 dark:hover:bg-slate-100">
                 <Save className="size-4" />
@@ -301,28 +348,28 @@ export function WorkspaceSettingsPage() {
 
         <section className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
           <SettingMetric
-            label="Members"
-            value={`${teamMembers.length}`}
-            detail="Workspace access seats"
-            icon={UsersRound}
-          />
-          <SettingMetric
             label="Alerts"
             value={`${toggles.filter((item) => item.enabled).length}`}
-            detail="Enabled notification rules"
+            detail="Active workspace rules"
             icon={Bell}
           />
           <SettingMetric
-            label="Security"
-            value="MFA"
-            detail="Required for admins"
-            icon={LockKeyhole}
+            label="Approvals"
+            value="4"
+            detail="Governed checkpoints"
+            icon={FileSignature}
           />
           <SettingMetric
-            label="Billing"
-            value="5% / 10%"
-            detail="Brand fee and creator fee"
-            icon={CreditCard}
+            label="Review SLA"
+            value="3d / 14d"
+            detail="Application and deliverable windows"
+            icon={CalendarClock}
+          />
+          <SettingMetric
+            label="Terms"
+            value="Private"
+            detail="Managed by workspace agreement"
+            icon={ShieldCheck}
           />
         </section>
 
@@ -367,32 +414,10 @@ export function WorkspaceSettingsPage() {
             </div>
 
             <div className="rounded-[1rem] border border-slate-200/70 bg-white/82 p-4 shadow-[0_14px_36px_rgba(2,6,23,0.07)] backdrop-blur-xl dark:border-white/10 dark:bg-white/[0.04]">
-              <div className="flex items-center justify-between gap-3">
-                <div className="flex items-center gap-2">
-                  <UsersRound className="size-4 text-cyan-700 dark:text-cyan-100" />
-                  <h2 className="text-sm font-semibold text-slate-950 dark:text-white">
-                    Team access
-                  </h2>
-                </div>
-                <Button
-                  variant="ghost"
-                  className="h-8 rounded-full border border-slate-200/70 bg-white/84 px-3 text-xs text-slate-950 hover:bg-white dark:border-white/10 dark:bg-white/[0.06] dark:text-white dark:hover:bg-white/[0.1]"
-                >
-                  Invite
-                </Button>
-              </div>
-              <div className="mt-4 space-y-2">
-                {teamMembers.map((member) => (
-                  <TeamMemberRow key={member.id} member={member} />
-                ))}
-              </div>
-            </div>
-
-            <div className="rounded-[1rem] border border-slate-200/70 bg-white/82 p-4 shadow-[0_14px_36px_rgba(2,6,23,0.07)] backdrop-blur-xl dark:border-white/10 dark:bg-white/[0.04]">
               <div className="flex items-center gap-2">
                 <Bell className="size-4 text-cyan-700 dark:text-cyan-100" />
                 <h2 className="text-sm font-semibold text-slate-950 dark:text-white">
-                  Notifications
+                  Notification preferences
                 </h2>
               </div>
               <div className="mt-4 space-y-2">
@@ -401,34 +426,62 @@ export function WorkspaceSettingsPage() {
                 ))}
               </div>
             </div>
+
+            <div className="grid gap-4 lg:grid-cols-2">
+              <div className="rounded-[1rem] border border-slate-200/70 bg-white/82 p-4 shadow-[0_14px_36px_rgba(2,6,23,0.07)] backdrop-blur-xl dark:border-white/10 dark:bg-white/[0.04]">
+                <div className="flex items-center gap-2">
+                  <CalendarClock className="size-4 text-cyan-700 dark:text-cyan-100" />
+                  <h2 className="text-sm font-semibold text-slate-950 dark:text-white">
+                    Campaign defaults
+                  </h2>
+                </div>
+                <div className="mt-4 space-y-2">
+                  {campaignDefaults.map((row) => (
+                    <PolicyCard key={row.id} row={row} />
+                  ))}
+                </div>
+              </div>
+
+              <div className="rounded-[1rem] border border-slate-200/70 bg-white/82 p-4 shadow-[0_14px_36px_rgba(2,6,23,0.07)] backdrop-blur-xl dark:border-white/10 dark:bg-white/[0.04]">
+                <div className="flex items-center gap-2">
+                  <FileSignature className="size-4 text-cyan-700 dark:text-cyan-100" />
+                  <h2 className="text-sm font-semibold text-slate-950 dark:text-white">
+                    Approval workflow
+                  </h2>
+                </div>
+                <div className="mt-4 space-y-2">
+                  {approvalPolicies.map((row) => (
+                    <PolicyCard key={row.id} row={row} />
+                  ))}
+                </div>
+              </div>
+            </div>
           </section>
 
           <aside className="space-y-4">
             <div className="rounded-[1rem] border border-slate-200/70 bg-white/82 p-4 shadow-[0_14px_36px_rgba(2,6,23,0.07)] backdrop-blur-xl dark:border-white/10 dark:bg-white/[0.04]">
               <div className="flex items-center gap-2">
-                <CreditCard className="size-4 text-cyan-700 dark:text-cyan-100" />
+                <ShieldCheck className="size-4 text-cyan-700 dark:text-cyan-100" />
                 <h2 className="text-sm font-semibold text-slate-950 dark:text-white">
-                  Billing defaults
+                  Commercial terms
                 </h2>
               </div>
               <div className="mt-4 space-y-2">
-                {[
-                  ["Brand fee", "5% added to deal value"],
-                  ["Creator fee", "10% deducted from payout"],
-                  ["Escrow release", "After approval window"],
-                ].map(([label, value]) => (
-                  <div
-                    key={label}
-                    className="rounded-xl border border-slate-200/70 bg-slate-50/78 px-3 py-3 dark:border-white/10 dark:bg-white/[0.03]"
-                  >
-                    <p className="text-xs font-semibold text-slate-500 dark:text-slate-400">
-                      {label}
-                    </p>
-                    <p className="mt-1 text-sm font-semibold text-slate-950 dark:text-white">
-                      {value}
-                    </p>
-                  </div>
-                ))}
+                <CompactStatusRow
+                  label="Workspace agreement"
+                  value="Managed"
+                  detail="Pricing, platform terms, and payment commercials stay outside the operational UI."
+                />
+                <CompactStatusRow
+                  label="Escrow policy"
+                  value="Per contract"
+                  detail="Release rules are governed by the signed offer and review window."
+                />
+                <CompactStatusRow
+                  label="Finance visibility"
+                  value="Restricted"
+                  detail="Only approved finance roles should see sensitive payout detail."
+                />
               </div>
             </div>
 
@@ -436,40 +489,26 @@ export function WorkspaceSettingsPage() {
               <div className="flex items-center gap-2">
                 <KeyRound className="size-4 text-cyan-700 dark:text-cyan-100" />
                 <h2 className="text-sm font-semibold text-slate-950 dark:text-white">
-                  Security
+                  Access guardrails
                 </h2>
               </div>
               <div className="mt-4 space-y-2">
-                {[
-                  ["Admin MFA", "Required"],
-                  ["Session timeout", "12 hours"],
-                  ["Invite expiry", "7 days"],
-                ].map(([label, value]) => (
-                  <div
-                    key={label}
-                    className="flex items-center justify-between gap-3 rounded-xl border border-slate-200/70 bg-slate-50/78 px-3 py-3 dark:border-white/10 dark:bg-white/[0.03]"
-                  >
-                    <span className="text-xs font-semibold text-slate-600 dark:text-slate-300">
-                      {label}
-                    </span>
-                    <span className="text-xs font-semibold text-slate-950 dark:text-white">
-                      {value}
-                    </span>
-                  </div>
-                ))}
+                <AccessSummaryRow label="Owner seats" value="1 active" />
+                <AccessSummaryRow label="Admin seats" value="2 active" />
+                <AccessSummaryRow label="Pending invites" value="1 review" />
               </div>
             </div>
 
             <div className="rounded-[1rem] border border-slate-200/70 bg-white/82 p-4 shadow-[0_14px_36px_rgba(2,6,23,0.07)] backdrop-blur-xl dark:border-white/10 dark:bg-white/[0.04]">
               <div className="flex items-center gap-2">
-                <Link2 className="size-4 text-cyan-700 dark:text-cyan-100" />
+                <LockKeyhole className="size-4 text-cyan-700 dark:text-cyan-100" />
                 <h2 className="text-sm font-semibold text-slate-950 dark:text-white">
-                  Integrations
+                  Locked insight previews
                 </h2>
               </div>
               <div className="mt-4 space-y-2">
-                {integrations.map((item) => (
-                  <IntegrationRow key={item.id} item={item} />
+                {insightTeasers.map((item) => (
+                  <InsightTeaser key={item.id} item={item} />
                 ))}
               </div>
             </div>
@@ -480,8 +519,8 @@ export function WorkspaceSettingsPage() {
                 <div>
                   <p className="text-sm font-semibold">Change control</p>
                   <p className="mt-1 text-xs leading-5">
-                    Role, billing, and security changes should be reviewed by a
-                    workspace owner before launch.
+                    Role, approval, and payment-sensitive changes should be
+                    reviewed by a workspace owner before launch.
                   </p>
                 </div>
               </div>
@@ -493,8 +532,8 @@ export function WorkspaceSettingsPage() {
                 <div>
                   <p className="text-sm font-semibold">Workspace healthy</p>
                   <p className="mt-1 text-xs leading-5">
-                    Payments, access, and notification defaults are ready for
-                    normal campaign operations.
+                    Notifications, approval defaults, and owner controls are ready
+                    for normal campaign operations.
                   </p>
                 </div>
               </div>
