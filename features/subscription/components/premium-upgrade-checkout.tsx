@@ -29,6 +29,13 @@ type PremiumUpgradeCheckoutProps = {
   buttonClassName: string;
 };
 
+type CheckoutTheme = {
+  color: string;
+  backdropColor: string;
+  description: string;
+  notes: Record<string, string>;
+};
+
 function formatPrice(amount: number) {
   return new Intl.NumberFormat("en-IN", {
     style: "currency",
@@ -52,6 +59,39 @@ export function PremiumUpgradeCheckout({
   const fallbackPlanLabel = isCreator
     ? "Creator Premium Early Bird"
     : "Brand & Agency Premium Early Bird";
+  const checkoutTheme: CheckoutTheme =
+    role === "BRAND"
+      ? {
+          color: "#d97706",
+          backdropColor: "rgba(15, 23, 42, 0.72)",
+          description: "Brand Premium Early Bird - monthly creator discovery and outreach",
+          notes: {
+            surface: "premium_upgrade",
+            audience: "brand",
+            accent: "amber",
+          },
+        }
+      : role === "AGENCY"
+        ? {
+            color: "#7c3aed",
+            backdropColor: "rgba(15, 23, 42, 0.72)",
+            description: "Agency Premium Early Bird - monthly creator and brand workflow access",
+            notes: {
+              surface: "premium_upgrade",
+              audience: "agency",
+              accent: "violet",
+            },
+          }
+        : {
+            color: "#0891b2",
+            backdropColor: "rgba(15, 23, 42, 0.72)",
+            description: "Creator Premium Early Bird - monthly profile visibility and insights",
+            notes: {
+              surface: "premium_upgrade",
+              audience: "creator",
+              accent: "cyan",
+            },
+          };
 
   useEffect(() => {
     if (scriptLoadedRef.current || typeof window === "undefined") return;
@@ -78,8 +118,9 @@ export function PremiumUpgradeCheckout({
       const rzp = new window.Razorpay({
         key: checkout.keyId,
         subscription_id: checkout.subscriptionId,
-        name: checkout.planLabel ?? fallbackPlanLabel,
-        description: `Monthly ${checkout.planLabel ?? fallbackPlanLabel} subscription`,
+        image: `${window.location.origin}/brand/tierloom-mark.svg`,
+        name: "Tierloom Premium",
+        description: checkoutTheme.description,
         currency: checkout.currency,
         method: "card",
         prefill: {
@@ -90,19 +131,37 @@ export function PremiumUpgradeCheckout({
         config: {
           display: {
             blocks: {
-              cards_only: {
-                name: "Pay via card",
-                instruments: [{ method: "card" }],
+              premium_card: {
+                name: "Premium checkout",
+                instruments: [
+                  {
+                    method: "card",
+                  },
+                ],
               },
             },
-            sequence: ["block.cards_only"],
+            sequence: ["block.premium_card"],
             preferences: {
               show_default_blocks: false,
             },
           },
         },
-        theme: { color: "#0f172a" },
+        notes: {
+          ...checkoutTheme.notes,
+          planCode: checkout.planCode,
+          planLabel: checkout.planLabel ?? fallbackPlanLabel,
+          billingCadence: "monthly",
+          entrypoint: "premium_upgrade_page",
+        },
+        theme: {
+          color: checkoutTheme.color,
+          backdrop_color: checkoutTheme.backdropColor,
+        },
         modal: {
+          animation: true,
+          backdropclose: false,
+          escape: true,
+          confirm_close: true,
           ondismiss: () => {
             setCheckoutOpen(false);
           },
