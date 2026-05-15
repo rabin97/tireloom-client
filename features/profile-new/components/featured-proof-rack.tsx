@@ -957,8 +957,8 @@ export function FeaturedProofRack({
     }
 
     return (
-        <section>
-            <div className="mb-6 flex items-center justify-between px-1">
+        <section className="rounded-2xl border border-slate-200/60 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900/60">
+            <div className="mb-6 flex items-start justify-between gap-4">
                 <div>
                     <h2 className="profile-section-title font-heading text-2xl font-semibold text-slate-900 dark:text-white">
                         Proven Work Highlights
@@ -970,7 +970,7 @@ export function FeaturedProofRack({
                         deliver.
                     </p>
                 </div>
-                <div className="flex items-center gap-2">
+                <div className="flex shrink-0 items-center gap-2 pt-1">
                     {items.length > 2 && (
                         <button
                             type="button"
@@ -1013,16 +1013,23 @@ export function FeaturedProofRack({
                 </div>
             )}
 
-            {adding && (
-                <div className="mb-6">
-                    <ProofForm
-                        initial={emptyDraft}
-                        onConfirm={addItem}
-                        onCancel={() => setAdding(false)}
-                        onCoverUpload={onCoverUpload}
-                    />
-                </div>
-            )}
+            <Dialog open={adding} onOpenChange={setAdding}>
+                <DialogContent className="max-h-[90vh] flex flex-col sm:max-w-2xl gap-0 p-0 rounded-sm shadow-2xl dark:border-white/10 dark:bg-[#0f1a2e] overflow-hidden">
+                    <DialogHeader className="shrink-0 border-b border-slate-200/70 p-5 dark:border-white/10">
+                        <DialogTitle className="text-base font-semibold text-slate-900 dark:text-white">
+                            Add Proof Case
+                        </DialogTitle>
+                    </DialogHeader>
+                    <div className="flex-1 overflow-y-auto p-6">
+                        <ProofForm
+                            initial={emptyDraft}
+                            onConfirm={addItem}
+                            onCancel={() => setAdding(false)}
+                            onCoverUpload={onCoverUpload}
+                        />
+                    </div>
+                </DialogContent>
+            </Dialog>
 
             <div
                 className={cn(
@@ -1032,22 +1039,32 @@ export function FeaturedProofRack({
             >
                 {items.map((item, idx) => (
                     <div key={item.id}>
-                        {editingId === item.id ? (
-                            <ProofForm
-                                initial={{
-                                    title: item.title,
-                                    client: item.client,
-                                    platform: item.platform,
-                                    summary: item.summary,
-                                    result: item.result,
-                                    tags: item.tags,
-                                    coverUrl: item.coverUrl,
-                                }}
-                                onConfirm={(data) => updateItem(item.id, data)}
-                                onCancel={() => setEditingId(null)}
-                                onCoverUpload={onCoverUpload}
-                            />
-                        ) : (
+                        <Dialog open={editingId === item.id} onOpenChange={(open) => !open && setEditingId(null)}>
+                            <DialogContent className="max-h-[90vh] flex flex-col sm:max-w-2xl gap-0 p-0 rounded-sm shadow-2xl dark:border-white/10 dark:bg-[#0f1a2e] overflow-hidden">
+                                <DialogHeader className="shrink-0 border-b border-slate-200/70 p-5 dark:border-white/10">
+                                    <DialogTitle className="text-base font-semibold text-slate-900 dark:text-white">
+                                        Edit Proof Case
+                                    </DialogTitle>
+                                </DialogHeader>
+                                <div className="flex-1 overflow-y-auto p-6">
+                                    <ProofForm
+                                        initial={{
+                                            title: item.title,
+                                            client: item.client,
+                                            platform: item.platform,
+                                            summary: item.summary,
+                                            result: item.result,
+                                            tags: item.tags,
+                                            coverUrl: item.coverUrl,
+                                        }}
+                                        onConfirm={(data) => updateItem(item.id, data)}
+                                        onCancel={() => setEditingId(null)}
+                                        onCoverUpload={onCoverUpload}
+                                    />
+                                </div>
+                            </DialogContent>
+                        </Dialog>
+                        {editingId !== item.id && (
                             <div className="group relative flex h-full flex-col overflow-hidden rounded-[1.75rem] border border-slate-200/70 bg-white/90 shadow-[0_18px_50px_rgba(15,23,42,0.08)]  hover:border-cyan-200 hover:shadow-[0_24px_70px_rgba(15,23,42,0.12)] dark:border-slate-800 dark:bg-slate-900/95 dark:shadow-[0_24px_70px_rgba(2,6,23,0.35)]">
                                 {/* Visual header */}
                                 <div className="relative h-64 w-full overflow-hidden rounded-[1.35rem] bg-slate-900 sm:h-80">
@@ -1106,7 +1123,7 @@ export function FeaturedProofRack({
                                 </div>
 
                                 {/* Content */}
-                                <div className="flex flex-1 flex-col px-3 pb-4 pt-5 sm:px-4 sm:pb-5">
+                                <div className="flex flex-1 flex-col px-5 pb-6 pt-5 sm:px-6 sm:pb-6">
                                     <h3 className="font-heading text-[20px] font-semibold text-slate-950 dark:text-white">
                                         {item.title}
                                     </h3>

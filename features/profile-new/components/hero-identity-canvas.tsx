@@ -8,20 +8,15 @@ import {
     MapPin,
     MessageSquare,
     Pencil,
-    Plus,
-    Save,
     Share,
     UserPlus,
     UsersRound,
-    X,
 } from "lucide-react";
 import Link from "next/link";
 import { useRef, useState, type ChangeEvent } from "react";
 
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import {
-    richTextHtmlToPlainText,
-    TiptapRichTextEditor,
     TiptapRichTextPreview,
 } from "@/components/rich-text/tiptap-rich-text";
 import { Button } from "@/components/ui/button";
@@ -33,21 +28,6 @@ import type {
 import { resolveProfileCoverImageUrl } from "@/features/profile/cover-image";
 import { cn } from "@/lib/utils";
 import Image from "next/image";
-
-const inputCls =
-    "w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-cyan-400 focus:outline-none focus:ring-2 focus:ring-cyan-400/20 dark:bg-slate-900 dark:border-slate-700 dark:text-white dark:placeholder:text-slate-500";
-const labelCls =
-    "block text-sm font-semibold uppercase tracking-wider text-slate-500 mb-1.5";
-
-const NAME_PART_MIN_LENGTH = 2;
-const NAME_PART_MAX_LENGTH = 50;
-const FULL_NAME_MIN_LENGTH = NAME_PART_MIN_LENGTH * 2 + 1;
-const FULL_NAME_MAX_LENGTH = NAME_PART_MAX_LENGTH * 2 + 1;
-const OPTIONAL_TEXT_MIN_LENGTH = 2;
-const HEADLINE_MAX_LENGTH = 160;
-const BIO_MAX_LENGTH = 2000;
-const LOCATION_MAX_LENGTH = 120;
-const LANGUAGE_MAX_LENGTH = 40;
 
 const availabilityLabels = {
     open: "Open for work",
@@ -62,7 +42,7 @@ type HeroIdentityCanvasProps = {
     isFollowing?: boolean;
     isFollowPending?: boolean;
     onToggleFollow?: () => void;
-    onSave: (data: HeroSectionData) => void;
+    onEditClick?: () => void;
     onImageUpload?: (
         field: "coverUrl" | "avatarUrl",
         file: File,
@@ -75,55 +55,6 @@ function getInitials(name: string) {
         .slice(0, 2)
         .map((w) => w[0]?.toUpperCase() ?? "")
         .join("");
-}
-
-function getFullNameError(fullName: string) {
-    const parts = fullName.trim().split(/\s+/).filter(Boolean);
-
-    if (parts.length < 2) {
-        return "Enter a first and last name.";
-    }
-
-    const firstName = parts.slice(0, -1).join(" ");
-    const lastName = parts.at(-1) ?? "";
-
-    if (
-        firstName.length < NAME_PART_MIN_LENGTH ||
-        lastName.length < NAME_PART_MIN_LENGTH
-    ) {
-        return "First and last name must be at least 2 characters.";
-    }
-
-    if (
-        firstName.length > NAME_PART_MAX_LENGTH ||
-        lastName.length > NAME_PART_MAX_LENGTH
-    ) {
-        return "First and last name must be 50 characters or fewer.";
-    }
-
-    return null;
-}
-
-function getOptionalLengthError(
-    value: string,
-    label: string,
-    maxLength: number,
-) {
-    const trimmed = value.trim();
-
-    if (!trimmed) {
-        return null;
-    }
-
-    if (trimmed.length < OPTIONAL_TEXT_MIN_LENGTH) {
-        return `${label} must be at least 2 characters.`;
-    }
-
-    if (trimmed.length > maxLength) {
-        return `${label} must be ${maxLength} characters or fewer.`;
-    }
-
-    return null;
 }
 
 function MessageButtonContents() {
@@ -153,49 +84,16 @@ export function HeroIdentityCanvas({
     isFollowing = false,
     isFollowPending = false,
     onToggleFollow,
-    onSave,
+    onEditClick,
     onImageUpload,
 }: HeroIdentityCanvasProps) {
-    const [isEditing, setIsEditing] = useState(false);
-    const [draft, setDraft] = useState<HeroSectionData>(data);
-    const [newLanguage, setNewLanguage] = useState("");
     const [uploadingField, setUploadingField] = useState<
         "coverUrl" | "avatarUrl" | null
     >(null);
     const coverFileRef = useRef<HTMLInputElement>(null);
     const avatarFileRef = useRef<HTMLInputElement>(null);
 
-    function openEdit() {
-        setDraft({ ...data });
-        setIsEditing(true);
-    }
 
-    function cancelEdit() {
-        setDraft({ ...data });
-        setIsEditing(false);
-    }
-
-    function handleSave() {
-        if (
-            getFullNameError(draft.fullName) ||
-            getOptionalLengthError(
-                draft.headline,
-                "Headline",
-                HEADLINE_MAX_LENGTH,
-            ) ||
-            getOptionalLengthError(
-                draft.location,
-                "Location",
-                LOCATION_MAX_LENGTH,
-            ) ||
-            richTextHtmlToPlainText(draft.bio).length > BIO_MAX_LENGTH
-        ) {
-            return;
-        }
-
-        onSave(draft);
-        setIsEditing(false);
-    }
 
     async function handleImageUpload(
         event: ChangeEvent<HTMLInputElement>,
@@ -212,53 +110,14 @@ export function HeroIdentityCanvas({
             } finally {
                 setUploadingField(null);
             }
-            return;
         }
-
-        const reader = new FileReader();
-        reader.onload = () => {
-            const result = reader.result;
-            if (typeof result !== "string") return;
-            onSave({ ...data, [field]: result });
-        };
-        reader.readAsDataURL(file);
     }
 
-    function addLanguage() {
-        const val = newLanguage.trim();
-        if (!val || draft.languages.includes(val)) return;
-        setDraft((d) => ({ ...d, languages: [...d.languages, val] }));
-        setNewLanguage("");
-    }
 
-    function removeLanguage(lang: string) {
-        setDraft((d) => ({
-            ...d,
-            languages: d.languages.filter((l) => l !== lang),
-        }));
-    }
 
-    const displayData = isEditing ? draft : data;
+    const displayData = data;
     const metrics = displayData.metrics ?? [];
     const coverImageUrl = resolveProfileCoverImageUrl(displayData.coverUrl);
-    const fullNameError = getFullNameError(draft.fullName);
-    const headlineError = getOptionalLengthError(
-        draft.headline,
-        "Headline",
-        HEADLINE_MAX_LENGTH,
-    );
-    const locationError = getOptionalLengthError(
-        draft.location,
-        "Location",
-        LOCATION_MAX_LENGTH,
-    );
-    const draftBioPlainText = richTextHtmlToPlainText(draft.bio);
-    const canSaveDraft =
-        !fullNameError &&
-        !headlineError &&
-        !locationError &&
-        draftBioPlainText.length <= BIO_MAX_LENGTH &&
-        draft.location.length <= LOCATION_MAX_LENGTH;
     const displayHeadline = displayData.headline.trim();
     const shouldShowHeadline =
         Boolean(displayHeadline) &&
@@ -424,272 +283,29 @@ export function HeroIdentityCanvas({
                     </div>
                 </div>
 
-                {/* Edit mode form */}
-                {isOwner && isEditing ? (
-                    <div className="space-y-5">
-                        <div className="rounded-2xl border border-cyan-200/60 bg-cyan-50/50 p-5 dark:border-cyan-900/30 dark:bg-cyan-950/20">
-                            <p className="mb-4 text-sm font-semibold uppercase tracking-wider text-cyan-700 dark:text-cyan-400">
-                                Editing identity
-                            </p>
-                            <div className="space-y-4">
-                                <div>
-                                    <label className={labelCls}>
-                                        Full name
-                                    </label>
-                                    <input
-                                        className={cn(
-                                            inputCls,
-                                            fullNameError &&
-                                                "border-rose-300 focus:border-rose-400 focus:ring-rose-400/20",
-                                        )}
-                                        placeholder="First and last name"
-                                        value={draft.fullName}
-                                        required
-                                        minLength={FULL_NAME_MIN_LENGTH}
-                                        maxLength={FULL_NAME_MAX_LENGTH}
-                                        aria-invalid={Boolean(fullNameError)}
-                                        aria-describedby={
-                                            fullNameError
-                                                ? "profile-full-name-error"
-                                                : undefined
-                                        }
-                                        onChange={(e) =>
-                                            setDraft((d) => ({
-                                                ...d,
-                                                fullName: e.target.value,
-                                            }))
-                                        }
-                                    />
-                                    {fullNameError ? (
-                                        <p
-                                            id="profile-full-name-error"
-                                            className="mt-1 text-sm text-rose-600"
-                                        >
-                                            {fullNameError}
-                                        </p>
-                                    ) : null}
-                                </div>
-                                <div>
-                                    <label className={labelCls}>Headline</label>
-                                    <input
-                                        className={cn(
-                                            inputCls,
-                                            headlineError &&
-                                                "border-rose-300 focus:border-rose-400 focus:ring-rose-400/20",
-                                        )}
-                                        placeholder="Your professional headline…"
-                                        value={draft.headline}
-                                        minLength={OPTIONAL_TEXT_MIN_LENGTH}
-                                        maxLength={HEADLINE_MAX_LENGTH}
-                                        aria-invalid={Boolean(headlineError)}
-                                        aria-describedby={
-                                            headlineError
-                                                ? "profile-headline-error"
-                                                : undefined
-                                        }
-                                        onChange={(e) =>
-                                            setDraft((d) => ({
-                                                ...d,
-                                                headline: e.target.value,
-                                            }))
-                                        }
-                                    />
-                                    {headlineError ? (
-                                        <p
-                                            id="profile-headline-error"
-                                            className="mt-1 text-sm text-rose-600"
-                                        >
-                                            {headlineError}
-                                        </p>
-                                    ) : null}
-                                </div>
-                                <div>
-                                    <label className={labelCls}>Bio</label>
-                                    <div className="rounded-xl border border-slate-200 bg-white p-1 focus-within:border-cyan-400 focus-within:ring-2 focus-within:ring-cyan-400/20 dark:border-slate-700 dark:bg-slate-900">
-                                        <TiptapRichTextEditor
-                                            value={draft.bio}
-                                            placeholder="Tell brands and agencies who you are..."
-                                            editorClassName="min-h-24 max-h-64 overflow-y-auto scrollbar-hide w-full px-2 py-1.5 text-sm leading-7 text-slate-900 dark:text-white focus:outline-none prose-composer"
-                                            onChange={(value) =>
-                                                setDraft((d) => ({
-                                                    ...d,
-                                                    bio: value,
-                                                }))
-                                            }
-                                            invalid={
-                                                draftBioPlainText.length >
-                                                BIO_MAX_LENGTH
-                                            }
-                                        />
-                                    </div>
-                                    {draftBioPlainText.length >
-                                    BIO_MAX_LENGTH ? (
-                                        <p className="mt-1 text-sm text-rose-600">
-                                            Bio must be {BIO_MAX_LENGTH}{" "}
-                                            characters or fewer.
-                                        </p>
-                                    ) : null}
-                                </div>
-                                <div className="grid gap-4 sm:grid-cols-2">
-                                    <div>
-                                        <label className={labelCls}>
-                                            Location
-                                        </label>
-                                        <input
-                                            className={cn(
-                                                inputCls,
-                                                locationError &&
-                                                    "border-rose-300 focus:border-rose-400 focus:ring-rose-400/20",
-                                            )}
-                                            placeholder="City, Country"
-                                            value={draft.location}
-                                            minLength={OPTIONAL_TEXT_MIN_LENGTH}
-                                            maxLength={LOCATION_MAX_LENGTH}
-                                            aria-invalid={Boolean(
-                                                locationError,
-                                            )}
-                                            aria-describedby={
-                                                locationError
-                                                    ? "profile-location-error"
-                                                    : undefined
-                                            }
-                                            onChange={(e) =>
-                                                setDraft((d) => ({
-                                                    ...d,
-                                                    location: e.target.value,
-                                                }))
-                                            }
-                                        />
-                                        {locationError ? (
-                                            <p
-                                                id="profile-location-error"
-                                                className="mt-1 text-sm text-rose-600"
-                                            >
-                                                {locationError}
-                                            </p>
-                                        ) : null}
-                                    </div>
-                                    <div>
-                                        <label className={labelCls}>
-                                            Availability
-                                        </label>
-                                        <select
-                                            className={inputCls}
-                                            value={draft.availability}
-                                            onChange={(e) =>
-                                                setDraft((d) => ({
-                                                    ...d,
-                                                    availability: e.target
-                                                        .value as HeroSectionData["availability"],
-                                                }))
-                                            }
-                                        >
-                                            <option value="open">
-                                                Open for work
-                                            </option>
-                                            <option value="selective">
-                                                Selective
-                                            </option>
-                                            <option value="unavailable">
-                                                Unavailable
-                                            </option>
-                                        </select>
-                                    </div>
-                                </div>
-
-                                {/* Languages */}
-                                <div>
-                                    <label className={labelCls}>
-                                        Languages
-                                    </label>
-                                    <div className="mb-2 flex flex-wrap gap-2">
-                                        {draft.languages.map((lang) => (
-                                            <span
-                                                key={lang}
-                                                className="inline-flex items-center gap-1 rounded-full border border-slate-200 bg-white px-3 py-1 text-sm font-medium text-slate-700"
-                                            >
-                                                {lang}
-                                                <button
-                                                    type="button"
-                                                    onClick={() =>
-                                                        removeLanguage(lang)
-                                                    }
-                                                    className="text-slate-400 hover:text-rose-500"
-                                                >
-                                                    <X className="size-3" />
-                                                </button>
-                                            </span>
-                                        ))}
-                                    </div>
-                                    <div className="flex gap-2">
-                                        <input
-                                            className={inputCls}
-                                            placeholder="Add a language…"
-                                            value={newLanguage}
-                                            maxLength={LANGUAGE_MAX_LENGTH}
-                                            onChange={(e) =>
-                                                setNewLanguage(e.target.value)
-                                            }
-                                            onKeyDown={(e) =>
-                                                e.key === "Enter" &&
-                                                (e.preventDefault(),
-                                                addLanguage())
-                                            }
-                                        />
-                                        <button
-                                            type="button"
-                                            onClick={addLanguage}
-                                            className="shrink-0 rounded-xl border border-slate-200 bg-white p-2 text-slate-500 hover:bg-slate-50"
-                                        >
-                                            <Plus className="size-4" />
-                                        </button>
-                                    </div>
-                                </div>
-                            </div>
+                {/* View mode */}
+                <div className="space-y-4">
+                    <div className="flex items-start justify-between gap-3">
+                        <div className="space-y-1">
+                            <h1 className="font-heading flex items-center gap-2 text-2xl font-bold text-slate-900 dark:text-white">
+                                {displayData.fullName}
+                            </h1>
+                            {shouldShowHeadline ? (
+                                <p className="text-base font-medium text-slate-700 dark:text-slate-200">
+                                    {displayHeadline}
+                                </p>
+                            ) : null}
                         </div>
-
-                        <div className="flex gap-3">
-                            <Button
-                                onClick={handleSave}
-                                disabled={!canSaveDraft}
-                                className="rounded-full bg-slate-900 text-white hover:bg-slate-800"
+                        {isOwner && (
+                            <button
+                                onClick={onEditClick}
+                                className="shrink-0 rounded-full border border-slate-200 bg-white p-2 text-slate-400 shadow-sm transition hover:border-cyan-300 hover:text-cyan-600"
+                                aria-label="Edit profile"
                             >
-                                <Save className="mr-1.5 size-4" />
-                                Save changes
-                            </Button>
-                            <Button
-                                variant="outline"
-                                onClick={cancelEdit}
-                                className="rounded-full"
-                            >
-                                Cancel
-                            </Button>
-                        </div>
+                                <Pencil className="size-4" />
+                            </button>
+                        )}
                     </div>
-                ) : (
-                    /* View mode */
-                    <div className="space-y-4">
-                        <div className="flex items-start justify-between gap-3">
-                            <div className="space-y-1">
-                                <h1 className="font-heading flex items-center gap-2 text-2xl font-bold text-slate-900 dark:text-white">
-                                    {displayData.fullName}
-                                </h1>
-                                {shouldShowHeadline ? (
-                                    <p className="text-base font-medium text-slate-700 dark:text-slate-200">
-                                        {displayHeadline}
-                                    </p>
-                                ) : null}
-                            </div>
-                            {isOwner && (
-                                <button
-                                    onClick={openEdit}
-                                    className="shrink-0 rounded-full border border-slate-200 bg-white p-2 text-slate-400 shadow-sm transition hover:border-cyan-300 hover:text-cyan-600"
-                                    aria-label="Edit profile"
-                                >
-                                    <Pencil className="size-4" />
-                                </button>
-                            )}
-                        </div>
 
                         <div className="flex flex-wrap items-center gap-3 text-sm text-slate-600 dark:text-slate-300">
                             {displayData.location && (
@@ -754,12 +370,11 @@ export function HeroIdentityCanvas({
                         {displayData.bio && (
                             <TiptapRichTextPreview
                                 fallbackHtml={displayData.bio}
-                                className="profile-bio discover-post-body max-w-2xl text-base leading-7 text-slate-600 dark:text-slate-300"
+                                className="discover-post-body max-w-2xl text-sm leading-relaxed text-slate-600 dark:text-slate-300"
                             />
                         )}
                     </div>
-                )}
-            </div>
+                </div>
 
             {/* Metrics strip */}
             {metrics.length > 0 && (
@@ -770,21 +385,21 @@ export function HeroIdentityCanvas({
                                 key={stat.id}
                                 className="px-2 first:pl-0 sm:px-4"
                             >
-                                <div className="flex items-center gap-1.5 text-sm font-semibold uppercase tracking-wider text-slate-500">
+                                <div className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-slate-500">
                                     <MetricIcon id={stat.id} />
                                     {stat.label}
                                 </div>
                                 <div className="mt-1 text-2xl font-bold tracking-tight text-slate-900 dark:text-white">
                                     {stat.value}
                                 </div>
-                                <div className="mt-1 text-sm text-slate-400">
+                                <div className="mt-1 text-xs text-slate-400">
                                     {stat.sub}
                                 </div>
                             </div>
                         ))}
                     </div>
                     {isOwner && (
-                        <p className="mt-4 text-sm text-slate-400">
+                        <p className="mt-4 text-xs text-slate-400">
                             Reach, engagement and campaign stats are pulled from
                             connected social accounts and completed deals on
                             Tierloom.

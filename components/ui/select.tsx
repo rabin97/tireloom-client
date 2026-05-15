@@ -18,7 +18,7 @@ const SelectTrigger = React.forwardRef<
     ref={ref}
     className={cn(
       // Base
-      "flex w-full items-center justify-between gap-2 rounded-xl border border-slate-200/70 bg-white/84 px-3.5 py-2.5 text-sm text-slate-950 shadow-[0_1px_4px_rgba(2,6,23,0.06)] transition-all outline-none",
+      "flex w-full items-center justify-between gap-2 rounded-sm border border-slate-200/70 bg-white/84 px-3.5 py-2.5 text-sm text-slate-950 shadow-[0_1px_4px_rgba(2,6,23,0.06)] transition-all outline-none",
       // Placeholder
       "data-[placeholder]:text-slate-400",
       // Focus
@@ -86,7 +86,7 @@ const SelectContent = React.forwardRef<
       ref={ref}
       className={cn(
         // Base
-        "relative z-50 min-w-[8rem] overflow-hidden rounded-[1rem] border border-slate-200/80 bg-white shadow-[0_24px_70px_rgba(2,6,23,0.16)] backdrop-blur-xl",
+        "relative z-50 min-w-[8rem] overflow-hidden rounded-sm border border-slate-200/80 bg-white shadow-[0_24px_70px_rgba(2,6,23,0.16)] backdrop-blur-xl",
         // Animations
         "data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95",
         "data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2",
@@ -139,7 +139,7 @@ const SelectItem = React.forwardRef<
     ref={ref}
     className={cn(
       // Base
-      "relative flex w-full cursor-pointer select-none items-center rounded-xl py-2.5 pl-3 pr-8 text-sm text-slate-700 outline-none transition-colors",
+      "relative flex w-full cursor-pointer select-none items-center rounded-sm py-2.5 pl-3 pr-8 text-sm text-slate-700 outline-none transition-colors",
       // Hover / focus
       "focus:bg-cyan-50 focus:text-cyan-800 dark:focus:bg-cyan-300/[0.08] dark:focus:text-cyan-100",
       // Selected

@@ -467,7 +467,7 @@ function LockedNotificationRow({ item }: { item: ApiNotification }) {
           {/* Upgrade CTA */}
           <div className="mt-3">
             <Link
-              href="/subscription/plans"
+              href="/premium/upgrade"
               className="inline-flex items-center gap-1.5 rounded-full bg-amber-400 px-3 py-1 text-[0.72rem] font-semibold text-white shadow-sm transition-colors hover:bg-amber-500 dark:bg-amber-500 dark:hover:bg-amber-400"
             >
               <Sparkles className="size-3" />
@@ -744,7 +744,7 @@ export function NotificationsPage() {
                   </div>
                 </div>
                 <Link
-                  href="/subscription/plans"
+                  href="/premium/upgrade"
                   className="mt-4 flex w-full items-center justify-center gap-2 rounded-full bg-amber-400 py-2 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-amber-500 dark:bg-amber-500 dark:hover:bg-amber-400"
                 >
                   <Sparkles className="size-3.5" />

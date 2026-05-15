@@ -69,7 +69,7 @@ function mapPublicCreatorProfile(
   );
 }
 
-const noopHeroSave: (data: ProfileNewData["hero"]) => void = () => {};
+
 const noopContextSave: (data: ProfileNewData["context"]) => void = () => {};
 const noopProofSave: (items: ProofItem[]) => void = () => {};
 const noopPortfolioSave: (items: PortfolioEntry[]) => void = () => {};
@@ -168,7 +168,6 @@ export function PublicCreatorProfilePage({
               data={data.hero}
               isOwner={false}
               messageHref={buildInboxRecipientHref(state.username, state.userId)}
-              onSave={noopHeroSave}
             />
             <ActivitySection
               username={state.username}

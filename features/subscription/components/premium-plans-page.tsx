@@ -33,7 +33,7 @@ export function PremiumPlansPage() {
             <span className="font-heading text-xl font-semibold">Tierloom</span>
           </Link>
           <Button asChild className="h-10 rounded-md bg-slate-950 text-white hover:bg-slate-800">
-            <Link href="/subscription/upgrade">
+            <Link href="/premium/upgrade">
               Upgrade
               <ArrowRight className="size-4" />
             </Link>
@@ -57,7 +57,7 @@ export function PremiumPlansPage() {
             </p>
             <div className="mt-7 flex flex-col gap-3 sm:flex-row">
               <Button asChild className="h-12 rounded-md bg-slate-950 px-5 text-white hover:bg-slate-800">
-                <Link href="/subscription/upgrade">
+                <Link href="/premium/upgrade">
                   Start Premium
                   <ArrowRight className="size-4" />
                 </Link>

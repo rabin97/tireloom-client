@@ -11,6 +11,7 @@ import {
   Save,
   Trash2,
 } from "lucide-react";
+import Link from "next/link";
 import { useState } from "react";
 
 import { Button } from "@/components/ui/button";
@@ -37,6 +38,7 @@ const portfolioGradients = [
 type PortfolioGalleryProps = {
   items: PortfolioEntry[];
   isOwner: boolean;
+  username?: string;
   onSave: (items: PortfolioEntry[]) => void;
 };
 
@@ -194,10 +196,9 @@ function PortfolioForm({
   );
 }
 
-export function PortfolioGallery({ items, isOwner, onSave }: PortfolioGalleryProps) {
+export function PortfolioGallery({ items, isOwner, username, onSave }: PortfolioGalleryProps) {
   const [adding, setAdding] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
-  const [showAll, setShowAll] = useState(false);
 
   function addItem(data: Omit<PortfolioEntry, "id">) {
     onSave([{ id: genId(), ...data }, ...items]);
@@ -213,7 +214,7 @@ export function PortfolioGallery({ items, isOwner, onSave }: PortfolioGalleryPro
     onSave(items.filter((item) => item.id !== id));
   }
 
-  const visibleItems = showAll ? items : items.slice(0, 6);
+  const visibleItems = items.slice(0, 6);
 
   return (
     <section className="rounded-sm border border-slate-200/80 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-950/70 sm:p-8">
@@ -227,13 +228,13 @@ export function PortfolioGallery({ items, isOwner, onSave }: PortfolioGalleryPro
           </p>
         </div>
         <div className="flex shrink-0 items-center gap-2">
-          {items.length > 4 && (
-            <button
-              onClick={() => setShowAll((s) => !s)}
+          {items.length > 4 && username && (
+            <Link
+              href={`/p/${username}/portfolio`}
               className="inline-flex items-center gap-2 text-sm font-semibold text-slate-900 transition hover:text-cyan-700 dark:text-white dark:hover:text-cyan-300"
             >
-              {showAll ? "Show less" : "All work"} <ArrowRight className="size-4" />
-            </button>
+              All work <ArrowRight className="size-4" />
+            </Link>
           )}
           {isOwner && (
             <button

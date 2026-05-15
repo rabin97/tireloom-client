@@ -24,7 +24,7 @@ export function PremiumUpgradeCard() {
                 asChild
                 className="mt-4 w-full h-9 rounded-md font-semibold text-xs"
             >
-                <Link href="/payment">
+                <Link href="/premium/upgrade">
                     Try Premium for Free
                 </Link>
             </Button>
