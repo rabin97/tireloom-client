@@ -19,8 +19,28 @@ function formatPrice(value?: number) {
 
 export function PremiumPlansPage() {
   const { data } = useListPlansQuery();
-  const premiumPlan = data?.plans.find((plan) => plan.tier === "PREMIUM");
   const freePlan = data?.plans.find((plan) => plan.tier === "FREE");
+  const premiumPlans =
+    data?.plans.filter((plan) => plan.tier === "PREMIUM") ?? [
+      {
+        code: "creator-early-bird" as const,
+        tier: "PREMIUM" as const,
+        label: "Creator Premium Early Bird",
+        description: "Creator visibility, media-kit polish, and profile intelligence.",
+        audience: "creator" as const,
+        priceInr: 299,
+        features: null,
+      },
+      {
+        code: "business-early-bird" as const,
+        tier: "PREMIUM" as const,
+        label: "Brand & Agency Premium Early Bird",
+        description: "Unlimited campaigns, creator outreach, and hiring insights.",
+        audience: "business" as const,
+        priceInr: 999,
+        features: null,
+      },
+    ];
 
   return (
     <main className="min-h-screen bg-[#f6faf8] text-slate-950">
@@ -93,7 +113,7 @@ export function PremiumPlansPage() {
       </section>
 
       <section className="mx-auto max-w-7xl px-5 py-14 sm:px-6 lg:px-8">
-        <div className="grid gap-5 lg:grid-cols-2">
+        <div className="grid gap-5 lg:grid-cols-3">
           <article className="rounded-lg border border-slate-200 bg-white p-6">
             <p className="text-sm font-semibold text-slate-500">Free</p>
             <h2 className="font-heading mt-3 text-3xl font-semibold">{freePlan?.label ?? "Free"}</h2>
@@ -102,23 +122,25 @@ export function PremiumPlansPage() {
             </p>
             <p className="mt-6 font-heading text-4xl font-semibold">{formatPrice(freePlan?.priceInr)}</p>
           </article>
-          <article className="rounded-lg border border-emerald-300 bg-emerald-50 p-6 shadow-sm">
-            <div className="flex items-center justify-between gap-3">
-              <p className="text-sm font-semibold text-emerald-800">Premium</p>
-              <span className="inline-flex items-center gap-1 rounded-md bg-slate-950 px-2.5 py-1 text-xs font-semibold text-white">
-                <Sparkles className="size-3.5" />
-                Auto-renewing
-              </span>
-            </div>
-            <h2 className="font-heading mt-3 text-3xl font-semibold">{premiumPlan?.label ?? "Premium"}</h2>
-            <p className="mt-2 text-sm leading-6 text-slate-700">
-              {premiumPlan?.description ?? "Unlock visibility, insights, targeting, and revenue tools."}
-            </p>
-            <div className="mt-6 flex items-end gap-2">
-              <p className="font-heading text-4xl font-semibold">{formatPrice(premiumPlan?.priceInr ?? 999)}</p>
-              <p className="pb-1 text-sm text-slate-600">per month</p>
-            </div>
-          </article>
+          {premiumPlans.map((plan) => (
+            <article key={plan.code} className="rounded-lg border border-emerald-300 bg-emerald-50 p-6 shadow-sm">
+              <div className="flex items-center justify-between gap-3">
+                <p className="text-sm font-semibold text-emerald-800">
+                  {plan.audience === "creator" ? "Creators" : "Brands & agencies"}
+                </p>
+                <span className="inline-flex items-center gap-1 rounded-md bg-slate-950 px-2.5 py-1 text-xs font-semibold text-white">
+                  <Sparkles className="size-3.5" />
+                  Early bird
+                </span>
+              </div>
+              <h2 className="font-heading mt-3 text-3xl font-semibold">{plan.label}</h2>
+              <p className="mt-2 text-sm leading-6 text-slate-700">{plan.description}</p>
+              <div className="mt-6 flex items-end gap-2">
+                <p className="font-heading text-4xl font-semibold">{formatPrice(plan.priceInr)}</p>
+                <p className="pb-1 text-sm text-slate-600">per month</p>
+              </div>
+            </article>
+          ))}
         </div>
 
         <div className="mt-10 grid gap-8 lg:grid-cols-2">

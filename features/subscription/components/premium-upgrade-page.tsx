@@ -17,6 +17,7 @@ import {
   useGetMySubscriptionQuery,
   useInitiateSubscriptionCheckoutMutation,
 } from "@/redux/features/subscription/subscriptionApi";
+import type { SystemRole } from "@/features/auth/types";
 
 declare global {
   interface Window {
@@ -39,7 +40,20 @@ type BillingProfile = {
   contact?: string | null;
 };
 
-export function PremiumUpgradePage({ billingProfile }: { billingProfile?: BillingProfile }) {
+type PremiumUpgradePageProps = {
+  billingProfile?: BillingProfile;
+  role?: SystemRole;
+};
+
+function formatPrice(amount: number) {
+  return new Intl.NumberFormat("en-IN", {
+    style: "currency",
+    currency: "INR",
+    maximumFractionDigits: 0,
+  }).format(amount);
+}
+
+export function PremiumUpgradePage({ billingProfile, role = "CREATOR" }: PremiumUpgradePageProps) {
   const router = useRouter();
   const scriptLoadedRef = useRef(false);
   const [checkoutOpen, setCheckoutOpen] = useState(false);
@@ -49,6 +63,31 @@ export function PremiumUpgradePage({ billingProfile }: { billingProfile?: Billin
   const [cancelSubscription, cancelState] = useCancelSubscriptionMutation();
 
   const isPremium = subscription?.tier === "PREMIUM" && subscription.status === "active";
+  const isCreator = role === "CREATOR";
+  const plan = isCreator
+    ? {
+        label: "Creator Premium Early Bird",
+        price: 299,
+        headline: "Upgrade to Creator Premium and unlock the early-bird rate.",
+        description:
+          "Creator Premium auto-renews monthly through Razorpay at the early-bird price. You keep access until the current billing period ends if you cancel.",
+        primaryColumn: "Creator growth",
+        secondaryColumn: "Brand discovery",
+        checkoutDescription: "Monthly Creator Premium Early Bird subscription",
+      }
+    : {
+        label: "Brand & Agency Premium Early Bird",
+        price: 999,
+        headline: "Upgrade to Premium and run creator programs without the ceiling.",
+        description:
+          "Brand and agency Premium auto-renews monthly through Razorpay at the early-bird price. Owners can cancel before the next renewal from settings.",
+        primaryColumn: "Brand revenue",
+        secondaryColumn: "Creator growth",
+        checkoutDescription: "Monthly Brand & Agency Premium Early Bird subscription",
+      };
+  const primaryBenefits = isCreator ? creatorPremiumBenefits : brandPremiumBenefits;
+  const secondaryBenefits = isCreator ? brandPremiumBenefits : creatorPremiumBenefits;
+  const priceText = formatPrice(plan.price);
 
   useEffect(() => {
     if (scriptLoadedRef.current || typeof window === "undefined") return;
@@ -67,6 +106,7 @@ export function PremiumUpgradePage({ billingProfile }: { billingProfile?: Billin
       const checkout = await initiateCheckout({ tier: "PREMIUM" }).unwrap();
 
       if (!window.Razorpay) {
+        setCheckoutOpen(false);
         toast.error("Razorpay Checkout did not load. Refresh and try again.");
         return;
       }
@@ -74,8 +114,8 @@ export function PremiumUpgradePage({ billingProfile }: { billingProfile?: Billin
       const rzp = new window.Razorpay({
         key: checkout.keyId,
         subscription_id: checkout.subscriptionId,
-        name: "Tierloom Premium",
-        description: "Monthly auto-renewing Premium subscription",
+        name: checkout.planLabel ?? plan.label,
+        description: plan.checkoutDescription,
         currency: checkout.currency,
         method: "card",
         prefill: {
@@ -157,15 +197,26 @@ export function PremiumUpgradePage({ billingProfile }: { billingProfile?: Billin
           <section className="rounded-lg border border-slate-200 bg-white p-6">
             <span className="inline-flex items-center gap-2 rounded-md bg-emerald-50 px-3 py-2 text-sm font-semibold text-emerald-800">
               <Crown className="size-4" />
-              Premium
+              {plan.label}
             </span>
             <h1 className="font-heading mt-5 text-4xl font-semibold sm:text-5xl">
-              Upgrade to Premium and keep the growth loop open.
+              {plan.headline}
             </h1>
             <p className="mt-4 text-sm leading-7 text-slate-600">
-              Premium auto-renews monthly through Razorpay. You can cancel before the next
-              renewal, and access continues until the current billing period ends.
+              {plan.description}
             </p>
+
+            <div className="mt-6 rounded-lg border border-emerald-200 bg-emerald-50 p-5">
+              <p className="text-xs font-semibold uppercase text-emerald-800">
+                Early-bird monthly price
+              </p>
+              <div className="mt-2 flex items-end gap-2">
+                <span className="font-heading text-4xl font-semibold text-slate-950">
+                  {priceText}
+                </span>
+                <span className="pb-1 text-sm font-medium text-slate-600">/ month</span>
+              </div>
+            </div>
 
             <div className="mt-6 rounded-lg border border-slate-200 bg-[#f8fbff] p-5">
               {isLoading ? (
@@ -212,14 +263,14 @@ export function PremiumUpgradePage({ billingProfile }: { billingProfile?: Billin
                 <Button
                   onClick={handleUpgrade}
                   disabled={checkoutState.isLoading || checkoutOpen}
-                  className="h-11 rounded-md bg-slate-950 px-5 text-white hover:bg-slate-800"
+                  className="min-h-11 whitespace-normal rounded-md bg-slate-950 px-5 py-2 text-white hover:bg-slate-800"
                 >
                   {checkoutState.isLoading || checkoutOpen ? (
                     <Loader2 className="size-4 animate-spin" />
                   ) : (
                     <Sparkles className="size-4" />
                   )}
-                  Start Premium for INR 999/month
+                  Start {plan.label} for {priceText}/month
                 </Button>
               )}
               <Button asChild variant="outline" className="h-11 rounded-md border-slate-300 bg-white px-5">
@@ -232,16 +283,17 @@ export function PremiumUpgradePage({ billingProfile }: { billingProfile?: Billin
           </section>
 
           <section className="grid gap-4 md:grid-cols-2">
-            <BenefitColumn title="Creator growth" items={creatorPremiumBenefits.slice(0, 4)} />
-            <BenefitColumn title="Brand revenue" items={brandPremiumBenefits.slice(0, 4)} />
+            <BenefitColumn title={plan.primaryColumn} items={primaryBenefits.slice(0, 4)} />
+            <BenefitColumn title={plan.secondaryColumn} items={secondaryBenefits.slice(0, 4)} />
             <article className="rounded-lg border border-slate-200 bg-slate-950 p-5 text-white md:col-span-2">
               <div className="flex items-start gap-3">
                 <ShieldCheck className="mt-1 size-5 text-emerald-300" />
                 <div>
                   <h2 className="font-heading text-2xl font-semibold">Billing promise</h2>
                   <p className="mt-2 text-sm leading-6 text-slate-200">
-                    Checkout starts a recurring Razorpay subscription. Tierloom activates Premium only after
-                    Razorpay confirms payment through the subscription webhook.
+                    Checkout starts the role-matched recurring Razorpay subscription. Tierloom
+                    activates Premium only after Razorpay confirms payment through the subscription
+                    webhook.
                   </p>
                 </div>
               </div>

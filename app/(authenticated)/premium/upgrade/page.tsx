@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
-import Link from "next/link";
-import { ArrowLeft, CheckCircle2, Lock, Sparkles } from "lucide-react";
+import { CheckCircle2, Sparkles } from "lucide-react";
+
+import { PremiumUpgradeCheckout } from "@/features/subscription/components/premium-upgrade-checkout";
 import { GetSession } from "@/lib/session";
 
 export const metadata: Metadata = {
@@ -19,7 +20,7 @@ export default async function PremiumUpgradePage() {
   const isCreator = session.user.systemRole === "CREATOR";
   const firstName = session.user.firstName || session.user.username || "there";
 
-  const headline = isCreator 
+  const headline = isCreator
     ? `${firstName}, unlock your full potential with Premium`
     : `${firstName}, find the best creators faster with Premium`;
 
@@ -125,7 +126,7 @@ export default async function PremiumUpgradePage() {
 
   const role = session.user.systemRole;
   const tone = role === "BRAND" ? "amber" : role === "AGENCY" ? "violet" : "cyan";
-  
+
   const colors = {
     cyan: {
       selection: "selection:bg-cyan-500/30",
@@ -189,12 +190,12 @@ export default async function PremiumUpgradePage() {
       <main className="mx-auto max-w-[1080px] px-4 py-8 sm:py-12">
         {/* The Split Card - Tierloom Styled */}
         <div className="flex flex-col md:flex-row rounded-[2rem] bg-white shadow-xl shadow-slate-200/40 border border-slate-200/60 overflow-hidden mb-12 dark:bg-slate-900 dark:border-slate-800 dark:shadow-none relative">
-          
+
           {/* Left Column - Stat & Pricing */}
           <div className="w-full md:w-[38%] relative p-8 sm:p-12 overflow-hidden border-b md:border-b-0 md:border-r border-slate-200/60 dark:border-slate-800">
             {/* Tierloom Gradient Background */}
             <div className={`absolute inset-0 bg-gradient-to-br ${colors.bgGradient} z-0`} />
-            
+
             {/* Decorative Element */}
             <div className={`absolute -top-24 -right-24 h-64 w-64 rounded-full ${colors.glow} blur-3xl z-0 pointer-events-none`} />
 
@@ -203,7 +204,7 @@ export default async function PremiumUpgradePage() {
                 <div className={`inline-flex items-center gap-1.5 rounded-full ${colors.badge} px-3 py-1 text-xs font-bold uppercase tracking-widest mb-8`}>
                   <Sparkles className="size-3.5" /> Premium
                 </div>
-                
+
                 <div className={`font-heading text-[80px] font-bold leading-none ${colors.text} mb-6 drop-shadow-sm`}>
                   {stat.number}
                 </div>
@@ -211,25 +212,16 @@ export default async function PremiumUpgradePage() {
                   {stat.text}
                 </p>
               </div>
-              
+
               <div className="mt-8">
-                <button className={`w-full rounded-full ${colors.primary} px-6 py-4 text-base font-semibold text-white shadow-md ${colors.shadow} transition-all ${colors.primaryHover} hover:shadow-lg ${colors.shadowHover} hover:-translate-y-0.5 mb-6`}>
-                  Upgrade to Premium
-                </button>
-                
-                <div className="text-center">
-                  <div className="text-base font-bold text-slate-900 dark:text-white mb-1">
-                    $19.99 <span className="text-sm font-normal text-slate-500">/ month</span>
-                  </div>
-                  <p className="text-xs text-slate-500 dark:text-slate-400 mb-6">
-                    Cancel anytime, for any reason.
-                  </p>
-                  
-                  <div className="flex items-center justify-center gap-1.5 text-xs font-semibold text-slate-500 dark:text-slate-400">
-                    <Lock className="size-3.5" />
-                    Secure checkout
-                  </div>
-                </div>
+                <PremiumUpgradeCheckout
+                  role={role}
+                  billingProfile={{
+                    name: [session.user.firstName, session.user.lastName].filter(Boolean).join(" "),
+                    email: session.user.email ?? "",
+                  }}
+                  buttonClassName={`w-full rounded-full ${colors.primary} px-6 py-4 text-base font-semibold text-white shadow-md ${colors.shadow} transition-all ${colors.primaryHover} hover:shadow-lg ${colors.shadowHover} hover:-translate-y-0.5 mb-6 disabled:cursor-not-allowed disabled:opacity-70`}
+                />
               </div>
             </div>
           </div>
@@ -266,7 +258,7 @@ export default async function PremiumUpgradePage() {
           <h2 className="font-heading text-2xl font-bold text-slate-900 dark:text-white mb-10 border-b border-slate-100 dark:border-slate-800/60 pb-6">
             Frequently asked questions
           </h2>
-          
+
           <div className="grid grid-cols-1 md:grid-cols-2 gap-x-12 gap-y-10">
             {faqs.map((faq, idx) => (
               <div key={idx} className="group">
@@ -284,4 +276,3 @@ export default async function PremiumUpgradePage() {
     </div>
   );
 }
-

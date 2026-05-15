@@ -1,4 +1,6 @@
 export type SubscriptionTier = "FREE" | "PREMIUM";
+export type SubscriptionPlanCode = "free" | "creator-early-bird" | "business-early-bird";
+export type SubscriptionPlanAudience = "all" | "creator" | "business";
 
 export type PlanFeatures = {
   basicActivityAlerts: boolean;
@@ -21,9 +23,11 @@ export type PlanFeatures = {
 };
 
 export type SubscriptionPlan = {
+  code: SubscriptionPlanCode;
   tier: SubscriptionTier;
   label: string;
   description: string;
+  audience: SubscriptionPlanAudience;
   priceInr: number;
   features: PlanFeatures;
 };
@@ -45,6 +49,8 @@ export type SubscriptionCheckoutResponse = {
   keyId: string;
   subscriptionId: string;
   targetTier: SubscriptionTier;
+  planCode: SubscriptionPlanCode;
+  planLabel: string;
   amount: number;
   currency: string;
   message: string;
