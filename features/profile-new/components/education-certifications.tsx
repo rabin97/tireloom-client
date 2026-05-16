@@ -15,7 +15,7 @@ import { genId } from "@/features/profile-new/utils";
 import { cn } from "@/lib/utils";
 
 const inputCls =
-  "w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-cyan-400 focus:outline-none focus:ring-2 focus:ring-cyan-400/20 dark:bg-slate-900 dark:border-slate-700 dark:text-white dark:placeholder:text-slate-500";
+  "w-full rounded-full border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-cyan-400 focus:outline-none focus:ring-2 focus:ring-cyan-400/20 dark:bg-slate-900 dark:border-slate-700 dark:text-white dark:placeholder:text-slate-500";
 const labelCls =
   "block text-sm font-semibold uppercase tracking-wider text-slate-500 mb-1.5";
 
@@ -45,24 +45,26 @@ function CredentialForm({
   const [form, setForm] = useState(initial);
 
   return (
-    <div className="space-y-3 rounded-2xl border border-cyan-200/60 bg-cyan-50/40 p-5 dark:border-cyan-900/30 dark:bg-cyan-950/20">
+    <div className="space-y-3 rounded-sm border border-cyan-200/60 bg-cyan-50/40 p-5 dark:border-cyan-900/30 dark:bg-cyan-950/20">
       <div>
         <label className={labelCls}>Type</label>
         <div className="flex gap-3">
           {(["education", "certification"] as const).map((t) => (
-            <button
+            <Button
               key={t}
               type="button"
+              size="sm"
+              variant="outline"
               onClick={() => setForm((f) => ({ ...f, type: t }))}
               className={cn(
-                "flex-1 rounded-xl border px-3 py-2 text-sm font-medium transition",
+                "flex-1 rounded-full text-sm font-medium",
                 form.type === t
-                  ? "border-slate-900 bg-slate-900 text-white"
+                  ? "border-slate-900 bg-slate-900 text-white hover:bg-slate-800"
                   : "border-slate-200 bg-white text-slate-700 hover:bg-slate-50",
               )}
             >
               {t === "education" ? "Education" : "Certification"}
-            </button>
+            </Button>
           ))}
         </div>
       </div>
@@ -140,7 +142,7 @@ export function EducationCertifications({ entries, isOwner, onSave }: EducationC
   }
 
   return (
-    <section className="rounded-2xl border border-slate-200/60 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900/60">
+    <section className="app-deep-card rounded-sm border border-slate-200/60 p-6 shadow-sm dark:border-slate-800">
       <div className="mb-6 flex items-start justify-between gap-4">
         <div>
           <h2 className="profile-section-title font-heading text-2xl font-semibold text-slate-900 dark:text-white">
@@ -152,12 +154,15 @@ export function EducationCertifications({ entries, isOwner, onSave }: EducationC
         </div>
         {isOwner && (
           <div className="flex shrink-0 items-center gap-2 pt-1">
-            <button
+            <Button
+              type="button"
+              size="sm"
+              variant="outline"
               onClick={() => setAdding(true)}
-              className="flex items-center gap-1.5 rounded-full border border-slate-200 bg-white px-3 py-1.5 text-sm font-semibold text-slate-700 shadow-sm hover:border-cyan-300 hover:text-cyan-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300"
+              className="rounded-full border-slate-200 bg-white text-sm font-semibold text-slate-700 hover:border-cyan-300 hover:text-cyan-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300"
             >
               <Plus className="size-3.5" /> Add credential
-            </button>
+            </Button>
           </div>
         )}
       </div>
@@ -180,16 +185,18 @@ export function EducationCertifications({ entries, isOwner, onSave }: EducationC
       </Dialog>
 
       {entries.length === 0 && !adding && isOwner && (
-        <div className="mb-4 rounded-2xl border border-dashed border-slate-200 bg-slate-50/60 p-8 text-center dark:border-slate-800 dark:bg-slate-900/20">
+        <div className="mb-4 rounded-sm border border-dashed border-slate-200 bg-slate-50/60 p-8 text-center dark:border-slate-700 dark:bg-slate-800/30">
           <GraduationCap className="mx-auto mb-3 size-8 text-slate-300" />
           <p className="text-sm font-semibold text-slate-700 dark:text-slate-300">No credentials yet</p>
           <p className="mt-1 text-sm text-slate-500">Add degrees, certifications, and courses that back your expertise.</p>
-          <button
+          <Button
+            type="button"
+            size="sm"
             onClick={() => setAdding(true)}
-            className="mt-4 inline-flex items-center gap-1.5 rounded-full bg-slate-900 px-4 py-2 text-sm font-semibold text-white hover:bg-slate-800"
+            className="mt-4 rounded-full bg-slate-900 text-sm font-semibold text-white hover:bg-slate-800"
           >
             <Plus className="size-3.5" /> Add your first credential
-          </button>
+          </Button>
         </div>
       )}
 
@@ -243,18 +250,24 @@ export function EducationCertifications({ entries, isOwner, onSave }: EducationC
                 </div>
                 {isOwner && (
                   <div className="flex shrink-0 gap-1.5 opacity-0 transition group-hover:opacity-100">
-                    <button
+                    <Button
+                      type="button"
+                      size="icon-sm"
+                      variant="outline"
                       onClick={() => setEditingId(entry.id)}
-                      className="rounded-full border border-slate-200 bg-white p-1.5 text-slate-400 hover:border-cyan-300 hover:text-cyan-600"
+                      className="rounded-full border-slate-200 bg-white text-slate-400 hover:border-cyan-300 hover:text-cyan-600"
                     >
                       <Pencil className="size-3.5" />
-                    </button>
-                    <button
+                    </Button>
+                    <Button
+                      type="button"
+                      size="icon-sm"
+                      variant="outline"
                       onClick={() => removeEntry(entry.id)}
-                      className="rounded-full border border-slate-200 bg-white p-1.5 text-slate-400 hover:border-rose-300 hover:text-rose-500"
+                      className="rounded-full border-slate-200 bg-white text-slate-400 hover:border-rose-300 hover:text-rose-500"
                     >
                       <X className="size-3.5" />
-                    </button>
+                    </Button>
                   </div>
                 )}
               </div>

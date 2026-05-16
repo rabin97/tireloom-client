@@ -50,12 +50,15 @@ function TagEditor({
             className="inline-flex items-center gap-1 rounded-full border border-slate-200 bg-white px-2.5 py-1 text-xs font-medium text-slate-700"
           >
             {item}
-            <button
+            <Button
+              type="button"
+              size="icon-xs"
+              variant="ghost"
               onClick={() => onChange(items.filter((i) => i !== item))}
               className="text-slate-400 hover:text-rose-500"
             >
               <X className="size-2.5" />
-            </button>
+            </Button>
           </span>
         ))}
       </div>
@@ -67,13 +70,15 @@ function TagEditor({
           onChange={(e) => setInput(e.target.value)}
           onKeyDown={(e) => e.key === "Enter" && (e.preventDefault(), add())}
         />
-        <button
+        <Button
           type="button"
+          size="icon"
+          variant="outline"
           onClick={add}
           className="shrink-0 rounded-xl border border-slate-200 bg-white p-2 text-slate-500 hover:bg-slate-50"
         >
           <Plus className="size-4" />
-        </button>
+        </Button>
       </div>
     </div>
   );
@@ -110,13 +115,16 @@ export function ContextRail({ data, isOwner, onSave }: ContextRailProps) {
             Quick Fit
           </h3>
           {isOwner && !isEditing && (
-            <button
+            <Button
+              type="button"
+              size="icon-sm"
+              variant="outline"
               onClick={openEdit}
               className="rounded-full border border-slate-200 bg-white p-1.5 text-slate-400 shadow-sm transition hover:border-cyan-300 hover:text-cyan-600"
               aria-label="Edit context"
             >
               <Pencil className="size-3.5" />
-            </button>
+            </Button>
           )}
         </div>
 

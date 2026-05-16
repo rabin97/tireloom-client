@@ -122,7 +122,7 @@ export function HeroIdentityCanvas({
     const shouldShowHeadline =
         Boolean(displayHeadline) &&
         displayHeadline.toLowerCase() !==
-            displayData.fullName.trim().toLowerCase();
+        displayData.fullName?.trim().toLowerCase();
 
     function renderMessageButton(className: string) {
         if (isOwner) {
@@ -221,7 +221,7 @@ export function HeroIdentityCanvas({
                             <AvatarFallback className="bg-gradient-to-br from-cyan-400 to-blue-600 text-2xl font-bold text-white">
                                 {getInitials(
                                     displayData.fullName ||
-                                        displayData.headline,
+                                    displayData.headline,
                                 )}
                             </AvatarFallback>
                         </Avatar>
@@ -237,8 +237,10 @@ export function HeroIdentityCanvas({
                                         handleImageUpload(event, "avatarUrl")
                                     }
                                 />
-                                <button
+                                <Button
                                     type="button"
+                                    size="icon"
+                                    variant="ghost"
                                     disabled={uploadingField === "avatarUrl"}
                                     onClick={() =>
                                         avatarFileRef.current?.click()
@@ -251,7 +253,7 @@ export function HeroIdentityCanvas({
                                     }
                                 >
                                     <Camera className="size-7 text-white drop-shadow" />
-                                </button>
+                                </Button>
                             </>
                         )}
                     </div>
@@ -297,84 +299,87 @@ export function HeroIdentityCanvas({
                             ) : null}
                         </div>
                         {isOwner && (
-                            <button
+                            <Button
+                                type="button"
+                                size="icon"
+                                variant="outline"
                                 onClick={onEditClick}
                                 className="shrink-0 rounded-full border border-slate-200 bg-white p-2 text-slate-400 shadow-sm transition hover:border-cyan-300 hover:text-cyan-600"
                                 aria-label="Edit profile"
                             >
                                 <Pencil className="size-4" />
-                            </button>
+                            </Button>
                         )}
                     </div>
 
-                        <div className="flex flex-wrap items-center gap-3 text-sm text-slate-600 dark:text-slate-300">
-                            {displayData.location && (
-                                <div className="flex items-center gap-1">
-                                    <MapPin className="size-4 text-slate-400" />
-                                    {displayData.location}
-                                </div>
+                    <div className="flex flex-wrap items-center gap-3 text-sm text-slate-600 dark:text-slate-300">
+                        {displayData.location && (
+                            <div className="flex items-center gap-1">
+                                <MapPin className="size-4 text-slate-400" />
+                                {displayData.location}
+                            </div>
+                        )}
+                        {displayData.location &&
+                            displayData.languages.length > 0 && (
+                                <span className="text-slate-300">•</span>
                             )}
-                            {displayData.location &&
-                                displayData.languages.length > 0 && (
-                                    <span className="text-slate-300">•</span>
-                                )}
-                            {displayData.languages.length > 0 && (
-                                <div className="flex items-center gap-1">
-                                    <Globe className="size-4 text-slate-400" />
-                                    {displayData.languages.join(", ")}
-                                </div>
-                            )}
-                            {displayData.availability !== "unavailable" && (
-                                <>
-                                    <span className="text-slate-300">•</span>
-                                    <div
+                        {displayData.languages.length > 0 && (
+                            <div className="flex items-center gap-1">
+                                <Globe className="size-4 text-slate-400" />
+                                {displayData.languages.join(", ")}
+                            </div>
+                        )}
+                        {displayData.availability !== "unavailable" && (
+                            <>
+                                <span className="text-slate-300">•</span>
+                                <div
+                                    className={cn(
+                                        "flex items-center gap-1 font-medium",
+                                        displayData.availability === "open"
+                                            ? "text-cyan-600"
+                                            : "text-amber-600",
+                                    )}
+                                >
+                                    <span
                                         className={cn(
-                                            "flex items-center gap-1 font-medium",
-                                            displayData.availability === "open"
-                                                ? "text-cyan-600"
-                                                : "text-amber-600",
+                                            "size-2 rounded-full",
+                                            displayData.availability ===
+                                                "open"
+                                                ? "animate-pulse bg-cyan-500"
+                                                : "bg-amber-500",
                                         )}
-                                    >
-                                        <span
-                                            className={cn(
-                                                "size-2 rounded-full",
-                                                displayData.availability ===
-                                                    "open"
-                                                    ? "animate-pulse bg-cyan-500"
-                                                    : "bg-amber-500",
-                                            )}
-                                        />
-                                        {
-                                            availabilityLabels[
-                                                displayData.availability
-                                            ]
-                                        }
-                                    </div>
-                                </>
-                            )}
-                        </div>
-
-                        {/* Mobile actions */}
-                        <div className="flex items-center gap-2 overflow-x-auto pb-2 pt-2 sm:hidden">
-                            {renderFollowButton(
-                                isFollowing
-                                    ? "shrink-0 rounded-full shadow-sm"
-                                    : "shrink-0 rounded-full bg-slate-950 text-white shadow-md hover:bg-slate-800 dark:bg-white dark:text-slate-950 dark:hover:bg-slate-100",
-                            )}
-                            {renderMessageButton(
-                                "shrink-0 rounded-full bg-cyan-600 text-white shadow-md hover:bg-cyan-700",
-                            )}
-                        </div>
-
-                        {/* Bio */}
-                        {displayData.bio && (
-                            <TiptapRichTextPreview
-                                fallbackHtml={displayData.bio}
-                                className="discover-post-body max-w-2xl text-sm leading-relaxed text-slate-600 dark:text-slate-300"
-                            />
+                                    />
+                                    {
+                                        availabilityLabels[
+                                        displayData.availability
+                                        ]
+                                    }
+                                </div>
+                            </>
                         )}
                     </div>
+
+                    {/* Mobile actions */}
+                    <div className="flex items-center gap-2 overflow-x-auto pb-2 pt-2 sm:hidden">
+                        {renderFollowButton(
+                            isFollowing
+                                ? "shrink-0 rounded-full shadow-sm"
+                                : "shrink-0 rounded-full bg-slate-950 text-white shadow-md hover:bg-slate-800 dark:bg-white dark:text-slate-950 dark:hover:bg-slate-100",
+                        )}
+                        {renderMessageButton(
+                            "shrink-0 rounded-full bg-cyan-600 text-white shadow-md hover:bg-cyan-700",
+                        )}
+                    </div>
+
+                    {/* Bio */}
+                    {displayData.bio && (
+                        <TiptapRichTextPreview
+                            fallbackHtml={displayData.bio}
+                            className="discover-post-body max-w-2xl text-sm leading-relaxed text-slate-600 dark:text-slate-300"
+                        />
+                    )}
                 </div>
+            </div>
 
             {/* Metrics strip */}
             {metrics.length > 0 && (
@@ -406,7 +411,7 @@ export function HeroIdentityCanvas({
                         </p>
                     )}
                 </div>
-      )}
-    </section>
-  );
+            )}
+        </section>
+    );
 }

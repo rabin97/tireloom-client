@@ -127,7 +127,7 @@ export function CreatorServicesRates({
   }
 
   return (
-    <section className="rounded-2xl border border-slate-200/60 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900/60">
+    <section className="app-deep-card rounded-sm border border-slate-200/60 p-6 shadow-sm dark:border-slate-800">
       <div className="mb-5 flex items-start justify-between gap-4">
         <div>
           <h2 className="profile-section-title font-heading text-2xl font-semibold text-slate-900 dark:text-white">
@@ -138,13 +138,15 @@ export function CreatorServicesRates({
           </p>
         </div>
         {isOwner ? (
-          <button
+          <Button
             type="button"
+            size="sm"
+            variant="outline"
             onClick={openEdit}
             className="flex shrink-0 items-center gap-1.5 rounded-full border border-slate-200 bg-white px-3 py-1.5 text-sm font-medium text-slate-600 shadow-sm transition hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300"
           >
             <Pencil className="size-3.5" /> Edit
-          </button>
+          </Button>
         ) : messageHref ? (
           <a
             href={messageHref}
@@ -166,14 +168,16 @@ export function CreatorServicesRates({
                 <div className="text-sm font-semibold text-slate-700 dark:text-slate-200">
                   Package {index + 1}
                 </div>
-                <button
+                <Button
                   type="button"
+                  size="icon-sm"
+                  variant="ghost"
                   onClick={() => removeService(service.id)}
                   className="rounded-full p-1.5 text-slate-400 transition hover:bg-rose-50 hover:text-rose-500 dark:hover:bg-rose-950/30"
                   aria-label={`Remove ${service.name}`}
                 >
                   <Trash2 className="size-4" />
-                </button>
+                </Button>
               </div>
 
               <div className="grid gap-3 sm:grid-cols-3">
@@ -248,8 +252,10 @@ export function CreatorServicesRates({
                           )
                         }
                       />
-                      <button
+                      <Button
                         type="button"
+                        size="icon"
+                        variant="outline"
                         onClick={() =>
                           setDraftServices((current) =>
                             updateService(current, service.id, {
@@ -257,15 +263,17 @@ export function CreatorServicesRates({
                             }),
                           )
                         }
-                        className="shrink-0 rounded-xl border border-slate-200 bg-white p-2 text-slate-500 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900"
+                        className="rounded-sm border-slate-200 bg-white text-slate-500 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900"
                         aria-label="Remove feature"
                       >
                         <X className="size-4" />
-                      </button>
+                      </Button>
                     </div>
                   ))}
-                  <button
+                  <Button
                     type="button"
+                    size="sm"
+                    variant="outline"
                     onClick={() =>
                       setDraftServices((current) =>
                         updateService(current, service.id, {
@@ -276,7 +284,7 @@ export function CreatorServicesRates({
                     className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-white px-3 py-1.5 text-sm font-medium text-slate-600 shadow-sm transition hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300"
                   >
                     <Plus className="size-3.5" /> Feature
-                  </button>
+                  </Button>
                 </div>
               </div>
             </div>

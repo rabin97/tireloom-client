@@ -83,14 +83,16 @@ export function CreatorToolkitSection({
           Toolkit
         </h3>
         {isOwner && !isEditing ? (
-          <button
+          <Button
             type="button"
+            size="icon-sm"
+            variant="outline"
             onClick={openEdit}
             className="rounded-full border border-slate-200 bg-white p-1.5 text-slate-400 shadow-sm transition hover:border-cyan-300 hover:text-cyan-600 dark:border-slate-700 dark:bg-slate-900"
             aria-label="Edit toolkit"
           >
             <Pencil className="size-3.5" />
-          </button>
+          </Button>
         ) : null}
       </div>
 
@@ -103,14 +105,16 @@ export function CreatorToolkitSection({
                 className="inline-flex items-center gap-1 rounded-full border border-slate-200 bg-white px-2.5 py-1 text-xs font-medium text-slate-700 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200"
               >
                 {skill}
-                <button
+                <Button
                   type="button"
+                  size="icon-xs"
+                  variant="ghost"
                   onClick={() => removeSkill(skill)}
                   className="text-slate-400 hover:text-rose-500"
                   aria-label={`Remove ${skill}`}
                 >
                   <X className="size-2.5" />
-                </button>
+                </Button>
               </span>
             ))}
           </div>
@@ -127,14 +131,16 @@ export function CreatorToolkitSection({
                 }
               }}
             />
-            <button
+            <Button
               type="button"
+              size="icon"
+              variant="outline"
               onClick={addSkill}
               className="shrink-0 rounded-xl border border-slate-200 bg-white p-2 text-slate-500 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900"
               aria-label="Add skill"
             >
               <Plus className="size-4" />
-            </button>
+            </Button>
           </div>
           <div className="flex gap-2 pt-1">
             <Button

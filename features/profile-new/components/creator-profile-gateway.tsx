@@ -63,12 +63,12 @@ type GatewayState =
   | { status: "loading" }
   | { status: "error"; message: string }
   | {
-      status: "ready";
-      data: ProfileNewData;
-      profileUser: CurrentUser;
-      errorMessage: string | null;
-      isSaving: boolean;
-    };
+    status: "ready";
+    data: ProfileNewData;
+    profileUser: CurrentUser;
+    errorMessage: string | null;
+    isSaving: boolean;
+  };
 
 type CreatorProfileGatewayProps = {
   session: SessionPayload;
@@ -243,10 +243,10 @@ export function CreatorProfileGateway({
       setState((current) =>
         current.status === "ready"
           ? {
-              ...current,
-              isSaving: false,
-              errorMessage: getErrorMessage(error),
-            }
+            ...current,
+            isSaving: false,
+            errorMessage: getErrorMessage(error),
+          }
           : current,
       );
     }
