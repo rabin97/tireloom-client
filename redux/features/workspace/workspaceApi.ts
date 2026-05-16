@@ -4,9 +4,12 @@ import type {
   WorkspaceOverviewResponse,
   WorkspaceActivityResponse,
   CampaignPerformanceResponse,
+  WorkspaceNotificationPreferences,
+  WorkspaceSettingsResponse,
   Envelope,
 } from "./workspaceTypes";
 import type { AgencyBrandOnboardingInput } from "@/features/workspace/agency-brand-store";
+import type { SystemRole, WorkspaceSummary } from "@/features/auth/types";
 
 /** Auto-refresh interval for the workspace overview (5 minutes in ms). */
 const OVERVIEW_POLL_INTERVAL = 5 * 60 * 1000;
@@ -45,6 +48,19 @@ export type AgencyBrandRelationRecord = {
   };
 };
 
+export type UpdateWorkspaceIdentityInput = {
+  role: Extract<SystemRole, "BRAND" | "AGENCY">;
+  organizationName: string;
+  workspaceName: string;
+  workspaceSlug: string;
+  workspaceNote?: string;
+};
+
+export type UpdateWorkspaceIdentityResponse = {
+  id: string;
+  workspace?: WorkspaceSummary;
+};
+
 export const WorkspaceApi = createApi({
   reducerPath: "workspaceApi",
   baseQuery: baseQueryWithReauth,
@@ -53,6 +69,8 @@ export const WorkspaceApi = createApi({
     "WorkspaceActivity",
     "CampaignPerformance",
     "AgencyBrands",
+    "WorkspaceIdentity",
+    "WorkspaceSettings",
   ],
   endpoints: (builder) => ({
     /**
@@ -63,8 +81,9 @@ export const WorkspaceApi = createApi({
      */
     getWorkspaceOverview: builder.query<WorkspaceOverviewResponse, string>({
       query: (workspaceId) => `/workspace/${workspaceId}/overview`,
-      transformResponse: (res: Envelope<WorkspaceOverviewResponse> | WorkspaceOverviewResponse) =>
-        unwrap(res),
+      transformResponse: (
+        res: Envelope<WorkspaceOverviewResponse> | WorkspaceOverviewResponse,
+      ) => unwrap(res),
       providesTags: (_r, _e, workspaceId) => [
         { type: "WorkspaceOverview", id: workspaceId },
       ],
@@ -77,8 +96,9 @@ export const WorkspaceApi = createApi({
      */
     getWorkspaceActivity: builder.query<WorkspaceActivityResponse, string>({
       query: (workspaceId) => `/workspace/${workspaceId}/activity`,
-      transformResponse: (res: Envelope<WorkspaceActivityResponse> | WorkspaceActivityResponse) =>
-        unwrap(res),
+      transformResponse: (
+        res: Envelope<WorkspaceActivityResponse> | WorkspaceActivityResponse,
+      ) => unwrap(res),
       providesTags: (_r, _e, workspaceId) => [
         { type: "WorkspaceActivity", id: workspaceId },
       ],
@@ -99,7 +119,9 @@ export const WorkspaceApi = createApi({
         params: { days },
       }),
       transformResponse: (
-        res: Envelope<CampaignPerformanceResponse> | CampaignPerformanceResponse,
+        res:
+          | Envelope<CampaignPerformanceResponse>
+          | CampaignPerformanceResponse,
       ) => unwrap(res),
       providesTags: (_r, _e, { workspaceId }) => [
         { type: "CampaignPerformance", id: workspaceId },
@@ -130,6 +152,66 @@ export const WorkspaceApi = createApi({
       ) => unwrap(res),
       invalidatesTags: ["AgencyBrands"],
     }),
+
+    updateWorkspaceIdentity: builder.mutation<
+      UpdateWorkspaceIdentityResponse,
+      UpdateWorkspaceIdentityInput
+    >({
+      query: ({
+        role,
+        organizationName,
+        workspaceName,
+        workspaceSlug,
+        workspaceNote,
+      }) => ({
+        url: role === "AGENCY" ? "/user/onboard/agency" : "/user/onboard/brand",
+        method: "PUT",
+        body: {
+          ...(role === "AGENCY"
+            ? { agencyName: organizationName }
+            : { companyName: organizationName }),
+          description: workspaceNote?.trim() || undefined,
+          workspaceName: workspaceName.trim(),
+          workspaceSlug,
+        },
+      }),
+      transformResponse: (
+        res:
+          | Envelope<UpdateWorkspaceIdentityResponse>
+          | UpdateWorkspaceIdentityResponse,
+      ) => unwrap(res),
+      invalidatesTags: ["WorkspaceIdentity", "WorkspaceOverview"],
+    }),
+
+    getWorkspaceSettings: builder.query<WorkspaceSettingsResponse, string>({
+      query: (workspaceId) => `/workspace/${workspaceId}/settings`,
+      transformResponse: (
+        res: Envelope<WorkspaceSettingsResponse> | WorkspaceSettingsResponse,
+      ) => unwrap(res),
+      providesTags: (_r, _e, workspaceId) => [
+        { type: "WorkspaceSettings", id: workspaceId },
+      ],
+    }),
+
+    updateWorkspaceSettings: builder.mutation<
+      WorkspaceSettingsResponse,
+      {
+        workspaceId: string;
+        notificationPreferences: WorkspaceNotificationPreferences;
+      }
+    >({
+      query: ({ workspaceId, notificationPreferences }) => ({
+        url: `/workspace/${workspaceId}/settings`,
+        method: "PATCH",
+        body: { notificationPreferences },
+      }),
+      transformResponse: (
+        res: Envelope<WorkspaceSettingsResponse> | WorkspaceSettingsResponse,
+      ) => unwrap(res),
+      invalidatesTags: (_r, _e, { workspaceId }) => [
+        { type: "WorkspaceSettings", id: workspaceId },
+      ],
+    }),
   }),
 });
 
@@ -138,6 +220,9 @@ export const {
   useGetWorkspaceActivityQuery,
   useGetCampaignPerformanceQuery,
   useOnboardAgencyBrandMutation,
+  useUpdateWorkspaceIdentityMutation,
+  useGetWorkspaceSettingsQuery,
+  useUpdateWorkspaceSettingsMutation,
 } = WorkspaceApi;
 
 export { OVERVIEW_POLL_INTERVAL };

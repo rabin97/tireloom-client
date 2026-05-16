@@ -13,6 +13,7 @@ export default async function SubscriptionUpgradeRoute() {
 
   return (
     <PremiumUpgradePage
+      role={session?.user.systemRole}
       billingProfile={{
         name: [session?.user.firstName, session?.user.lastName].filter(Boolean).join(" "),
         email: session?.user.email ?? "",

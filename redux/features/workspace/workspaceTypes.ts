@@ -90,7 +90,7 @@ export interface WorkspaceActivityResponse {
 // ── Campaign performance chart ─────────────────────────────────────────────────
 
 export interface DailyApplicationPoint {
-  date: string;   // "2025-04-08"
+  date: string; // "2025-04-08"
   count: number;
 }
 
@@ -114,6 +114,24 @@ export interface CampaignPerformanceResponse {
     peakDay: string | null;
     peakCount: number;
   };
+}
+
+// ── Workspace settings ───────────────────────────────────────────────────────
+
+export type WorkspaceNotificationPreferences = {
+  creatorApprovalAlerts: boolean;
+  messageMentions: boolean;
+  offerContractUpdates: boolean;
+  deliverableReview: boolean;
+  paymentRiskAlerts: boolean;
+  premiumIntentTeasers: boolean;
+  weeklyBrandDigest: boolean;
+};
+
+export interface WorkspaceSettingsResponse {
+  workspaceId: string;
+  notificationPreferences: WorkspaceNotificationPreferences;
+  updatedAt?: string;
 }
 
 // ── Generic envelope ───────────────────────────────────────────────────────────

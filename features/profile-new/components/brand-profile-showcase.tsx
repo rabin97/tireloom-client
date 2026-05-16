@@ -12,7 +12,9 @@ import {
   Globe2,
   Heart,
   Images,
+  LockKeyhole,
   MapPin,
+  MessageSquare,
   MoreVertical,
   PlayCircle,
   Search,
@@ -45,9 +47,11 @@ import {
   type ComposerUpload,
   type DiscoverViewer,
 } from "@/features/discover/components/discover-page";
+import { isUserPremium } from "@/features/auth/utils";
 import { fromCampaignRecordToCreatorCampaign } from "@/features/campaigns/campaign-api-mappers";
 import { CampaignSummaryCard } from "@/features/campaigns/components/campaign-summary-card";
 import type { CreatorCampaign } from "@/features/campaigns/data";
+import { buildInboxRecipientHref } from "@/features/profile/profile-routing";
 import { cn } from "@/lib/utils";
 import { useGetCurrentUserQuery } from "@/redux/features/auth/authApi";
 import {
@@ -188,6 +192,16 @@ function ProfileShell({
   const displayLogo = apiProfile?.logoUrl ?? undefined;
   const displayCover = apiProfile?.coverImageUrl ?? undefined;
   const [heroOpen, setHeroOpen] = useState(false);
+  const { data: currentUser } = useGetCurrentUserQuery(undefined, {
+    skip: isOwner,
+    refetchOnMountOrArgChange: 600,
+  });
+  const isCreatorViewer = currentUser?.systemRole === "CREATOR";
+  const isPremiumCreatorViewer = isCreatorViewer && isUserPremium(currentUser);
+  const canMessageBrand = !isOwner && isPremiumCreatorViewer && Boolean(apiProfile?.userId);
+  const messageHref = canMessageBrand
+    ? buildInboxRecipientHref(username, apiProfile?.userId)
+    : "";
 
   if (isProfileLoading) {
     return (
@@ -242,6 +256,34 @@ function ProfileShell({
                   )}
                 </div>
                 {displayTagline ? <p className="mt-1 text-sm text-white/74">{displayTagline}</p> : null}
+                {!isOwner && isCreatorViewer ? (
+                  <div className="mt-4 flex flex-wrap items-center gap-3">
+                    {canMessageBrand ? (
+                      <Button
+                        asChild
+                        size="sm"
+                        className="rounded-md bg-white text-slate-950 shadow-sm hover:bg-slate-100"
+                      >
+                        <Link href={messageHref}>
+                          <MessageSquare className="size-4" />
+                          Message brand
+                        </Link>
+                      </Button>
+                    ) : (
+                      <Button
+                        asChild
+                        size="sm"
+                        variant="outline"
+                        className="rounded-md border-white/30 bg-white/10 text-white hover:bg-white/20 hover:text-white"
+                      >
+                        <Link href="/premium/upgrade">
+                          <LockKeyhole className="size-4" />
+                          Upgrade to message
+                        </Link>
+                      </Button>
+                    )}
+                  </div>
+                ) : null}
               </div>
             </div>
           </div>

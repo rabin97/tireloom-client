@@ -1562,6 +1562,24 @@ function WorkspaceReadyView({
     });
   }
 
+  function handleWorkspaceIdentitySaved(nextSlug: string) {
+    startTransition(() => {
+      router.replace(
+        buildWorkspaceUrl({
+          slug: nextSlug,
+          brandId: activeBrandId,
+          section: activeWorkspaceSection,
+          campaignId:
+            activeWorkspaceSection === "applications"
+              ? requestedApplicationsCampaignId
+              : null,
+        }),
+        { scroll: false },
+      );
+      router.refresh();
+    });
+  }
+
   function handlePreviewCampaign(campaignId: string) {
     setCampaignLaunchError(null);
     setPreviewCampaignId(campaignId);
@@ -1889,7 +1907,14 @@ function WorkspaceReadyView({
             </div>
           ) : activeWorkspaceSection === "settings" ? (
             <div className="flex min-h-0 flex-1 flex-col overflow-hidden pt-6">
-              <WorkspaceSettingsPage />
+              <WorkspaceSettingsPage
+                user={user}
+                workspaceSlug={slug}
+                workspaceId={workspaceId}
+                workspaceRole={workspaceRole}
+                canWrite={canWrite}
+                onWorkspaceIdentitySaved={handleWorkspaceIdentitySaved}
+              />
             </div>
           ) : (
             <div className="flex min-h-0 flex-1 flex-col overflow-hidden pt-6">

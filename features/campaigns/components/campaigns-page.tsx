@@ -334,12 +334,13 @@ export function CampaignsPage() {
   const [activeMode, setActiveMode] = useState<CampaignMode>("FOR_YOU");
   const [sendingInterestIds, setSendingInterestIds] = useState<Set<string>>(new Set());
   const applicationState = campaignApplicationStateByMode[activeMode];
+  const campaignStatus = activeMode === "APPLIED" ? undefined : "OPEN";
   const {
     data: searchResult,
     isLoading: isCampaignsLoading,
     error: campaignsError,
   } = useSearchCampaignsQuery(
-    { page: 1, limit: 24, status: "OPEN", applicationState },
+    { page: 1, limit: 24, status: campaignStatus, applicationState },
     { refetchOnMountOrArgChange: true },
   );
   const [applyToCampaign] = useApplyToCampaignMutation();
