@@ -447,7 +447,7 @@ export function SearchPage() {
                 <p className="mx-auto mt-2 max-w-md text-sm leading-6 text-slate-500 dark:text-slate-400">
                   {hasQuery
                     ? "Try a broader phrase, a brand name, creator skill, campaign category, or post topic."
-                    : "Search behaves like LinkedIn: posts are the default result set, and each filter switches to that indexed collection."}
+                    : "Posts are the default result set, and each filter switches to that indexed collection."}
                 </p>
               </div>
             )}

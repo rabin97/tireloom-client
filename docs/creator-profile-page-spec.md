@@ -4,7 +4,7 @@
 
 This document defines the refined creator profile page for Tierloom.
 
-The goal is not to reproduce LinkedIn literally. The goal is to borrow LinkedIn's strengths in clarity, hierarchy, and credibility, then translate them into a creator-first surface that feels native to Tierloom.
+The goal is a clear, credible, creator-first surface that feels native to Tierloom.
 
 On Tierloom, the profile is not a side feature. The profile is the product.
 
@@ -45,7 +45,7 @@ Tierloom's creator profile should communicate:
 
 ---
 
-## 3. What We Keep From LinkedIn, And What We Change
+## 3. What We Keep, And What We Change
 
 ### 3.1 What We Keep
 
@@ -235,7 +235,7 @@ This should feel like a public brand bar, not a dense utility navbar.
 
 This is the most important area on the page.
 
-It should combine the strongest parts of LinkedIn's profile top section with Tierloom's editorial creator positioning.
+It should combine professional clarity with Tierloom's editorial creator positioning.
 
 ### 7.1 Hero Composition
 
@@ -314,7 +314,7 @@ Name should be the largest text on the page.
 
 The identity stack should use two layers:
 
-- `headline`: professional positioning line, similar to LinkedIn but creator-shaped
+- `headline`: professional positioning line shaped for creators
 - `tagline`: shorter emotional or niche-defining line for cards and previews
 
 Example structure:
@@ -343,7 +343,7 @@ This row should show:
 - availability
 - public profile slug or contact entry point
 
-This replaces LinkedIn's simple location and contact row with richer creator context.
+This replaces a simple location and contact row with richer creator context.
 
 ### 7.8 Trust Chip Row
 
@@ -391,7 +391,7 @@ Primary CTA order should depend on viewer type.
 
 ### 7.10 Hero Metrics Strip
 
-Unlike LinkedIn, Tierloom should not spotlight only followers and network size.
+Tierloom should not spotlight only followers and network size.
 
 Visible metrics should be a mix of trust, proof, and performance.
 
@@ -505,7 +505,7 @@ This order lets the page move from promise to proof to deeper trust.
 
 ## 10. Featured Proof Rack
 
-This is one of Tierloom's differentiators and should be more prominent than LinkedIn's generic activity modules.
+This is one of Tierloom's differentiators and should be more prominent than generic activity modules.
 
 ### 10.1 Purpose
 
@@ -717,7 +717,7 @@ This section should answer: "What is this creator actually strong at?"
 
 ## 16. Career Arc
 
-Tierloom should preserve LinkedIn's best professional-history idea, but adapt it for modern creator careers.
+Tierloom should preserve a strong professional-history idea, but adapt it for modern creator careers.
 
 ### 16.1 Purpose
 
@@ -744,7 +744,7 @@ Show that creators have a career arc, not just posts.
 
 ### 16.4 Tone
 
-This should feel lighter and more visual than LinkedIn's text-heavy experience timeline.
+This should feel light, visual, and easy to scan.
 
 ---
 
@@ -860,7 +860,7 @@ For owners:
 - new endorsements
 - profile momentum summary
 
-This is the right Tierloom replacement for LinkedIn's `Who your viewers also viewed`.
+This is the right Tierloom version of related profile discovery.
 
 ---
 
