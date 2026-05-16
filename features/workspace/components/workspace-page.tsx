@@ -1039,6 +1039,7 @@ function WorkspaceMobileMenu({
   activeSection,
   navItems,
   eyebrow = "Workspace",
+  createHref,
   onBrandChange,
   onAddBrand,
   onSectionChange,
@@ -1053,6 +1054,7 @@ function WorkspaceMobileMenu({
   activeSection: WorkspaceSection;
   navItems: WorkspaceNavItem[];
   eyebrow?: string;
+  createHref?: string;
   onBrandChange: (brandId: string) => void;
   onAddBrand: () => void;
   onSectionChange: (section: WorkspaceSection) => void;
@@ -1060,6 +1062,7 @@ function WorkspaceMobileMenu({
   const [isOpen, setIsOpen] = useState(false);
   const activeItem = navItems.find((item) => item.id === activeSection);
   const workspaceLogoUrl = resolveWorkspaceLogoUrl(user);
+  const showCreateCampaignAction = canWrite && activeSection === "applications" && Boolean(createHref);
 
   function handleSectionSelect(section: WorkspaceSection) {
     onSectionChange(section);
@@ -1181,6 +1184,17 @@ function WorkspaceMobileMenu({
             {activeItem?.label ?? "Overview"}
           </p>
         </div>
+        {showCreateCampaignAction && createHref ? (
+          <Button
+            asChild
+            size="icon"
+            className="size-11 shrink-0 rounded-xl bg-slate-950 text-white shadow-sm hover:bg-slate-800 dark:bg-white dark:text-slate-950"
+          >
+            <Link href={createHref} aria-label="Create campaign">
+              <Plus className="size-5" />
+            </Link>
+          </Button>
+        ) : null}
       </div>
     </section>
   );
@@ -1237,6 +1251,8 @@ function WorkspaceApplicationsCampaignPicker({
             ? "Loading live campaigns before opening the campaign-specific application review."
             : "Applications stay scoped to one campaign at a time, so creator decisions never bleed across briefs."
         }
+        compactOnMobile
+        className="hidden sm:flex"
         actions={
           <>
             <Button
@@ -1930,6 +1946,7 @@ function WorkspaceReadyView({
             onBrandChange={handleBrandChange}
             onAddBrand={() => setIsBrandDialogOpen(true)}
             onSectionChange={handleSectionChange}
+            createHref={createCampaignHref}
           />
 
           {activeWorkspaceSection === "overview" ? (
@@ -1992,7 +2009,7 @@ function WorkspaceReadyView({
               />
             </div>
           ) : activeWorkspaceSection === "applications" ? (
-            <div className="flex min-h-0 flex-1 flex-col overflow-hidden pt-6">
+            <div className="flex min-h-0 flex-1 flex-col overflow-hidden pt-3 sm:pt-6">
               {applicationsCampaign ? (
                 <WorkspaceCampaignApplicationsPanel
                   embedded

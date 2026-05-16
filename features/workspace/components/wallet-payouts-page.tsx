@@ -215,7 +215,7 @@ function CardSkeleton() {
 
 function MetricSkeleton() {
   return (
-    <div className="animate-pulse rounded-[1rem] border border-slate-200/70 bg-white/82 p-4 dark:border-white/10 dark:bg-white/[0.04]">
+    <div className="animate-pulse rounded-[1rem] border border-slate-200/70 bg-white/82 p-3.5 dark:border-white/10 dark:bg-white/[0.04] sm:p-4">
       <div className="flex items-center justify-between gap-3">
         <div className="size-9 rounded-md bg-slate-200 dark:bg-white/10" />
         <div className="h-3 w-16 rounded bg-slate-200 dark:bg-white/10" />
@@ -240,12 +240,12 @@ function WalletMetric({
   icon: typeof Wallet;
 }) {
   return (
-    <div className="rounded-[1rem] border border-slate-200/70 bg-white/82 p-4  dark:border-white/10 dark:bg-white/4">
-      <div className="flex items-center gap-2.5">
+    <div className="h-full rounded-[1rem] border border-slate-200/70 bg-white/82 p-3.5 dark:border-white/10 dark:bg-white/4 sm:p-4">
+      <div className="flex items-start gap-2.5">
         <span className="flex size-9 shrink-0 items-center justify-center rounded-md bg-slate-100 text-slate-700 dark:bg-white/[0.07] dark:text-slate-200">
           <Icon className="size-4" />
         </span>
-        <p className="text-[0.68rem] font-semibold uppercase tracking-[0.18em] text-slate-500 dark:text-slate-400">
+        <p className="min-w-0 pt-1 text-[0.66rem] font-semibold uppercase leading-4 tracking-[0.16em] text-slate-500 dark:text-slate-400 sm:text-[0.68rem] sm:tracking-[0.18em]">
           {label}
         </p>
       </div>
@@ -674,7 +674,7 @@ export function WalletPayoutsPage() {
         />
 
         {/* ── Summary metrics ── */}
-        <section className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        <section className="mt-4 grid grid-cols-2 gap-3">
           {isLoading ? (
             Array.from({ length: 4 }).map((_, i) => <MetricSkeleton key={i} />)
           ) : (

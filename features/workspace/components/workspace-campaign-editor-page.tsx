@@ -707,14 +707,13 @@ export function WorkspaceCampaignEditorPage({
         {/* Top bar */}
         <div className="mb-8 flex flex-wrap items-center gap-3 sticky top-24 z-10">
           <Button
-            asChild
+            type="button"
             variant="ghost"
             className="rounded-full border border-slate-200/70 bg-white/82 px-4 text-slate-950 hover:bg-white dark:border-white/10 dark:bg-white/[0.05] dark:text-white dark:hover:bg-white/[0.1]"
+            onClick={() => router.back()}
           >
-            <Link href={buildCampaignBoardHref(slug, selectedBrandId)}>
-              <ArrowLeft className="size-4" />
-              Back to workspace
-            </Link>
+            <ArrowLeft className="size-4" />
+            Back
           </Button>
           <span className="rounded-full border border-slate-200/70 bg-white/82 px-4 py-2 text-sm text-slate-600 dark:border-white/10 dark:bg-white/[0.05] dark:text-slate-300">
             {isEditing ? "Edit campaign" : "New campaign"}

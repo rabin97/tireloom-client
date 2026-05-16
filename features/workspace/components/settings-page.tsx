@@ -291,12 +291,12 @@ function SettingMetric({
   icon: LucideIcon;
 }) {
   return (
-    <div className="rounded-[1rem] border border-slate-200/70 bg-white/82 p-4 shadow-[0_14px_36px_rgba(2,6,23,0.07)] backdrop-blur-xl dark:border-white/10 dark:bg-white/[0.04]">
-      <div className="flex items-center justify-between gap-3">
-        <span className="flex size-9 items-center justify-center rounded-md bg-slate-100 text-slate-700 dark:bg-white/[0.07] dark:text-slate-200">
+    <div className="h-full rounded-[1rem] border border-slate-200/70 bg-white/82 p-3.5 shadow-[0_14px_36px_rgba(2,6,23,0.07)] backdrop-blur-xl dark:border-white/10 dark:bg-white/[0.04] sm:p-4">
+      <div className="flex items-start gap-2.5">
+        <span className="flex size-9 shrink-0 items-center justify-center rounded-md bg-slate-100 text-slate-700 dark:bg-white/[0.07] dark:text-slate-200">
           <Icon className="size-4" />
         </span>
-        <p className="text-[0.68rem] font-semibold uppercase tracking-[0.18em] text-slate-500 dark:text-slate-400">
+        <p className="min-w-0 pt-1 text-[0.66rem] font-semibold uppercase leading-4 tracking-[0.16em] text-slate-500 dark:text-slate-400 sm:text-[0.68rem] sm:tracking-[0.18em]">
           {label}
         </p>
       </div>
@@ -681,7 +681,7 @@ function WorkspaceSettingsForm({
           </div>
         ) : null}
 
-        <section className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        <section className="mt-4 grid grid-cols-2 gap-3">
           <SettingMetric
             label="Alerts"
             value={`${toggles.filter((item) => item.enabled).length}`}
