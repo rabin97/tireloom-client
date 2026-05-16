@@ -19,13 +19,6 @@ import { Button } from "@/components/ui/button";
 import type { ServicePackageEntry } from "@/features/profile-new/types";
 import { genId } from "@/features/profile-new/utils";
 
-const SVC_ICON_BG = [
-  "bg-cyan-50 text-cyan-700 dark:bg-cyan-950/40 dark:text-cyan-400",
-  "bg-violet-50 text-violet-700 dark:bg-violet-950/40 dark:text-violet-400",
-  "bg-emerald-50 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-400",
-  "bg-amber-50 text-amber-700 dark:bg-amber-950/40 dark:text-amber-400",
-];
-
 const inputCls =
   "w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-cyan-400 focus:outline-none focus:ring-2 focus:ring-cyan-400/20 dark:border-slate-700 dark:bg-slate-900 dark:text-white dark:placeholder:text-slate-500";
 
@@ -39,26 +32,15 @@ type CreatorServicesRatesProps = {
   onSave?: (services: ServicePackageEntry[]) => void;
 };
 
-function serviceIcon(iconKey: string, index: number) {
-  const normalized = iconKey.toLowerCase();
-
-  if (normalized === "zap") return <Zap className="size-4" />;
-  if (normalized === "star") return <Star className="size-4" />;
-  if (normalized === "wrench") return <Wrench className="size-4" />;
-  if (index % 4 === 1) return <Zap className="size-4" />;
-  if (index % 4 === 2) return <Star className="size-4" />;
-  if (index % 4 === 3) return <Wrench className="size-4" />;
-  return <Briefcase className="size-4" />;
-}
-
 function blankService(): ServicePackageEntry {
   return {
     id: genId(),
-    name: "New package",
-    duration: "1 week",
-    price: "Custom",
+    name: "",
+    duration: "",
+    price: "",
     features: [],
     iconKey: "briefcase",
+
   };
 }
 
@@ -180,8 +162,8 @@ export function CreatorServicesRates({
                 </Button>
               </div>
 
-              <div className="grid gap-3 sm:grid-cols-3">
-                <div className="sm:col-span-3">
+              <div className="grid gap-3 sm:grid-cols-2">
+                <div className="sm:col-span-2">
                   <label className={labelCls}>Name</label>
                   <input
                     className={inputCls}
@@ -194,8 +176,10 @@ export function CreatorServicesRates({
                   />
                 </div>
                 <div>
-                  <label className={labelCls}>Duration</label>
+                  <label className={labelCls}>Duration (Days)</label>
                   <input
+                    type="number"
+                    min="1"
                     className={inputCls}
                     value={service.duration}
                     onChange={(event) =>
@@ -208,6 +192,8 @@ export function CreatorServicesRates({
                 <div>
                   <label className={labelCls}>Price</label>
                   <input
+                    type="number"
+                    min="0"
                     className={inputCls}
                     value={service.price}
                     onChange={(event) =>
@@ -216,23 +202,6 @@ export function CreatorServicesRates({
                       )
                     }
                   />
-                </div>
-                <div>
-                  <label className={labelCls}>Icon</label>
-                  <select
-                    className={inputCls}
-                    value={service.iconKey || "briefcase"}
-                    onChange={(event) =>
-                      setDraftServices((current) =>
-                        updateService(current, service.id, { iconKey: event.target.value }),
-                      )
-                    }
-                  >
-                    <option value="briefcase">Briefcase</option>
-                    <option value="zap">Zap</option>
-                    <option value="star">Star</option>
-                    <option value="wrench">Wrench</option>
-                  </select>
                 </div>
               </div>
 
@@ -291,9 +260,11 @@ export function CreatorServicesRates({
           ))}
 
           <div className="flex flex-wrap gap-2">
-            <Button size="sm" variant="outline" onClick={addService} className="rounded-full">
-              <Plus className="mr-1 size-3.5" /> Package
-            </Button>
+            {draftServices.length < 4 && (
+              <Button size="sm" variant="outline" onClick={addService} className="rounded-full">
+                <Plus className="mr-1 size-3.5" /> Package
+              </Button>
+            )}
             <Button
               size="sm"
               onClick={save}
@@ -324,17 +295,14 @@ export function CreatorServicesRates({
               key={service.id}
               className="flex flex-col gap-2 rounded-xl border border-slate-200 bg-white p-4 transition hover:-translate-y-px hover:border-cyan-200/70 dark:border-slate-700 dark:bg-slate-800/60"
             >
-              <div
-                className={`flex size-9 items-center justify-center rounded-[10px] ${SVC_ICON_BG[index % SVC_ICON_BG.length]}`}
-              >
-                {serviceIcon(service.iconKey, index)}
-              </div>
               <div className="font-heading text-[20px] font-semibold text-slate-900 dark:text-white">
                 {service.name}
               </div>
-              <div className="text-sm text-slate-500">{service.duration}</div>
+              <div className="text-sm text-slate-500">
+                {service.duration} {/^\d+$/.test(service.duration) ? "Days" : ""}
+              </div>
               <div className="font-heading text-[20px] font-semibold text-slate-900 dark:text-white">
-                {service.price}
+                {/^\d+$/.test(service.price) ? `$${service.price}` : service.price}
                 <span className="ml-1.5 text-sm font-medium text-slate-400">starting</span>
               </div>
               {service.features.length > 0 ? (

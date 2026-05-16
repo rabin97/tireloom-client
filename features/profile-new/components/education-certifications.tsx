@@ -220,58 +220,66 @@ export function EducationCertifications({ entries, isOwner, onSave }: EducationC
               </DialogContent>
             </Dialog>
 
-            {editingId !== entry.id && (
-              <div className="group app-deep-card relative flex items-start gap-4 rounded-xl border border-slate-200/60 p-6 shadow-sm transition-all hover:border-cyan-200/70 hover:shadow-md dark:border-slate-800 dark:bg-slate-900/40">
-                <div className="shrink-0 rounded-2xl bg-slate-100 p-3 text-slate-600 dark:bg-slate-800">
+            <div className="group relative flex h-full flex-col rounded-xl border border-[#d6d9dc] bg-white p-5 shadow-none transition-all dark:border-slate-700/60 dark:bg-slate-800/40">
+              <div className="flex items-start gap-4">
+                <div className="flex h-12 w-12 shrink-0 items-center justify-center bg-[#f3f2ef] dark:bg-white/5">
                   {entry.type === "education" ? (
-                    <GraduationCap className="size-6" />
+                    <GraduationCap className="size-6 text-[#666666] dark:text-slate-400" />
                   ) : (
-                    <Award className="size-6" />
+                    <Award className="size-6 text-[#666666] dark:text-slate-400" />
                   )}
                 </div>
-                <div className="flex-1 min-w-0">
-                  <h3 className="text-[20px] font-semibold text-slate-900 dark:text-white">{entry.title}</h3>
-                  <p className="mt-1 text-sm font-semibold text-slate-700 dark:text-slate-300">
-                    {entry.institution}
-                  </p>
-                  <div className="mt-2 flex items-center gap-3 text-sm text-slate-500">
-                    <span>{entry.date}</span>
-                    {entry.credentialUrl && (
+                <div className="min-w-0 flex-1">
+                  <div className="flex items-start justify-between">
+                    <div>
+                      <h3 className="break-words text-[16px] font-semibold leading-snug text-[#191919] dark:text-white">
+                        {entry.title}
+                      </h3>
+                      <p className="mt-0.5 break-words text-[14px] leading-snug text-[#191919] dark:text-white">
+                        {entry.institution}
+                      </p>
+                      <p className="mt-0.5 text-[14px] leading-snug text-[#666666] dark:text-slate-400">
+                        {entry.date}
+                      </p>
+                    </div>
+                    {isOwner && (
+                      <div className="ml-4 flex shrink-0 gap-1 opacity-100 transition sm:opacity-0 sm:group-hover:opacity-100">
+                        <Button
+                          type="button"
+                          size="icon-sm"
+                          variant="ghost"
+                          onClick={() => setEditingId(entry.id)}
+                          className="h-8 w-8 rounded-full text-[#666666] transition hover:bg-[#f3f2ef] hover:text-[#191919] dark:text-slate-300 dark:hover:bg-white/[0.08]"
+                        >
+                          <Pencil className="size-4" />
+                        </Button>
+                        <Button
+                          type="button"
+                          size="icon-sm"
+                          variant="ghost"
+                          onClick={() => removeEntry(entry.id)}
+                          className="h-8 w-8 rounded-full text-[#666666] transition hover:bg-[#f3f2ef] hover:text-rose-600 dark:text-slate-300 dark:hover:bg-white/[0.08]"
+                        >
+                          <X className="size-4" />
+                        </Button>
+                      </div>
+                    )}
+                  </div>
+                  {entry.credentialUrl && (
+                    <div className="mt-3">
                       <a
                         href={entry.credentialUrl}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="flex items-center gap-1 text-cyan-600 underline hover:text-cyan-700"
+                        className="inline-flex items-center gap-1.5 rounded-full border border-[#666666] px-3 py-1 font-semibold text-[#666666] transition hover:bg-[#666666]/10 hover:text-[#191919] dark:border-slate-400 dark:text-slate-300 dark:hover:bg-white/10 dark:hover:text-white text-[14px]"
                       >
-                        View credential <ExternalLink className="size-3" />
+                        Show credential <ExternalLink className="size-3.5" />
                       </a>
-                    )}
-                  </div>
+                    </div>
+                  )}
                 </div>
-                {isOwner && (
-                  <div className="flex shrink-0 gap-1.5 opacity-0 transition group-hover:opacity-100">
-                    <Button
-                      type="button"
-                      size="icon-sm"
-                      variant="outline"
-                      onClick={() => setEditingId(entry.id)}
-                      className="rounded-full border-slate-200 bg-white text-slate-400 hover:border-cyan-300 hover:text-cyan-600"
-                    >
-                      <Pencil className="size-3.5" />
-                    </Button>
-                    <Button
-                      type="button"
-                      size="icon-sm"
-                      variant="outline"
-                      onClick={() => removeEntry(entry.id)}
-                      className="rounded-full border-slate-200 bg-white text-slate-400 hover:border-rose-300 hover:text-rose-500"
-                    >
-                      <X className="size-3.5" />
-                    </Button>
-                  </div>
-                )}
               </div>
-            )}
+            </div>
           </div>
         ))}
       </div>

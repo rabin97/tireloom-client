@@ -15,6 +15,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useMemo } from "react";
 
+import { TiptapRichTextPreview } from "@/components/rich-text/tiptap-rich-text";
 import { Button } from "@/components/ui/button";
 import type { DiscoverPost } from "@/features/discover/data";
 import { cn } from "@/lib/utils";
@@ -44,11 +45,6 @@ function postPreviewImage(post: DiscoverPost) {
     post.mediaImages?.[0] ||
     (post.mediaKind === "photo" ? post.mediaUrl : undefined)
   );
-}
-
-function postBodyPreview(post: DiscoverPost) {
-  const text = post.body.trim() || post.mediaTitle.trim() || "Shared a new update.";
-  return text.length > 130 ? `${text.slice(0, 127).trimEnd()}...` : text;
 }
 
 function MediaIcon({ post }: { post: DiscoverPost }) {
@@ -254,9 +250,11 @@ export function ActivitySection({
                   <h3 className="mt-1 line-clamp-1 text-[20px] font-semibold text-slate-950 dark:text-white">
                     {post.title || "Creator post"}
                   </h3>
-                  <p className="mt-1 line-clamp-2 text-sm leading-5 text-slate-500 dark:text-slate-400">
-                    {postBodyPreview(post)}
-                  </p>
+                  <TiptapRichTextPreview
+                    content={post.bodyJson}
+                    fallbackHtml={post.body || post.mediaTitle || "Shared a new update."}
+                    className="mt-1 line-clamp-2 text-sm leading-5 text-slate-500 dark:text-slate-400"
+                  />
                   <div className="mt-auto flex items-center gap-3 pt-4 text-sm font-medium text-slate-400">
                     <span className="flex items-center gap-1">
                       <Heart className="size-3" />
