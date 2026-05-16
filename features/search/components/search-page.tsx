@@ -31,11 +31,11 @@ const searchTabs: Array<{
   label: string;
   icon: typeof MessageSquareText;
 }> = [
-  { type: "posts", label: "Posts", icon: MessageSquareText },
-  { type: "creators", label: "Creators", icon: UsersRound },
-  { type: "campaigns", label: "Campaigns", icon: BriefcaseBusiness },
-  { type: "brands", label: "Brands", icon: Building2 },
-];
+    { type: "posts", label: "Posts", icon: MessageSquareText },
+    { type: "creators", label: "Creators", icon: UsersRound },
+    { type: "campaigns", label: "Campaigns", icon: BriefcaseBusiness },
+    { type: "brands", label: "Brands", icon: Building2 },
+  ];
 
 function normalizeType(value: string | null): SearchEntityType {
   if (value === "people" || value === "creators") return "creators";
@@ -231,17 +231,16 @@ function ResultCard({ result }: { result: GlobalSearchResult }) {
           : BadgeCheck;
 
   const content = (
-    <article className="group rounded-sm border border-slate-200/80 bg-white p-4 shadow-sm transition hover:border-cyan-200 hover:shadow-[0_16px_40px_rgba(15,23,42,0.08)] dark:border-white/[0.08] dark:bg-[#0f1a2e] dark:hover:border-cyan-300/20">
+    <article className="group rounded-sm border border-slate-200/80 bg-white p-4  transition hover:border-cyan-200  dark:border-white/[0.08] dark:bg-[#0f1a2e] dark:hover:border-cyan-300/20">
       <div className="flex gap-3">
         <ResultAvatar result={result} />
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-start justify-between gap-2">
             <div className="min-w-0">
               <div className="flex items-center gap-2">
-                <h2 className="truncate text-base font-semibold text-slate-950 group-hover:text-cyan-700 dark:text-white dark:group-hover:text-cyan-100">
+                <h2 className="truncate max-w-md text-base font-semibold text-slate-950 group-hover:text-cyan-700 dark:text-white dark:group-hover:text-cyan-100">
                   {result.title}
                 </h2>
-                <Icon className="size-4 shrink-0 text-slate-400" />
               </div>
               <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-slate-500 dark:text-slate-400 [&>span:not(:last-child)]:after:ml-2 [&>span:not(:last-child)]:after:content-['·']">
                 <ResultMeta result={result} />

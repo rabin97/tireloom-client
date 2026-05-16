@@ -91,7 +91,7 @@ export function CampaignSummaryCard({
       : 0;
 
   return (
-    <article className="group flex min-h-[18.5rem] flex-col overflow-hidden rounded-[1.1rem] bg-white shadow-[0_0_0_1px_rgba(15,23,42,0.1)] transition duration-200 hover:-translate-y-0.5 hover:shadow-[0_0_0_1px_rgba(34,211,238,0.35),0_18px_50px_rgba(2,6,23,0.1)] dark:bg-slate-950 dark:shadow-[0_0_0_1px_rgba(255,255,255,0.1)]">
+    <article className="group flex min-h-[18.5rem] flex-col overflow-hidden rounded-[1.1rem] border border-slate-200/70 bg-white transition duration-200 hover:border-cyan-300/70 dark:border-white/10 dark:bg-slate-950">
       <div
         className={cn(
           "relative h-[4.8rem] bg-gradient-to-br",
@@ -99,17 +99,17 @@ export function CampaignSummaryCard({
         )}
       >
         <div className="absolute inset-0 bg-[radial-gradient(circle_at_80%_20%,rgba(255,255,255,0.35),transparent_60%)]" />
-        <span className="absolute left-3 top-3 text-[0.62rem] font-bold uppercase tracking-[0.18em] text-white drop-shadow-sm">
+        <span className="absolute left-3 top-3 text-[0.62rem] font-bold uppercase tracking-[0.18em] text-white">
           {typeLabel}
         </span>
         <span className="absolute right-3 top-2.5 inline-flex items-center gap-1.5 rounded-full bg-white/95 px-2.5 py-1 text-[0.65rem] font-bold uppercase tracking-[0.12em] text-slate-900">
-          <span className="size-1.5 rounded-full bg-emerald-500 shadow-[0_0_0_3px_rgba(16,185,129,0.18)]" />
+          <span className="size-1.5 rounded-full bg-emerald-500" />
           {status}
         </span>
       </div>
 
       <div className="relative -mt-4 flex items-start gap-2.5 px-3.5 pb-1">
-        <div className="grid size-10 shrink-0 place-items-center overflow-hidden rounded-xl bg-white font-heading text-sm font-semibold text-slate-950 shadow-[0_6px_16px_rgba(2,6,23,0.18),0_0_0_1px_rgba(15,23,42,0.1)]">
+        <div className="grid size-10 shrink-0 place-items-center overflow-hidden rounded-xl border border-slate-200/70 bg-white font-heading text-sm font-semibold text-slate-950">
           {card.brandLogoUrl ? (
             <img
               src={card.brandLogoUrl}
