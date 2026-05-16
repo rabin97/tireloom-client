@@ -145,7 +145,7 @@ export function AppNav({
       href: "/notifications",
       icon: Bell,
     },
-    { id: "settings", label: "Settings", href: "/profile", icon: Settings },
+    { id: "settings", label: "Settings", href: "/settings", icon: Settings },
     {
       id: "privacy",
       label: "Privacy policy",

@@ -686,6 +686,7 @@ export function OverviewPage({
         eyebrow="Workspace overview"
         title="Overview"
         description="Track campaign health, creator pipeline, budgets, and operational actions for this workspace."
+        hideTextOnMobile
         actions={
           <>
             <Button

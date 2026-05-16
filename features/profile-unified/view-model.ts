@@ -199,7 +199,7 @@ function createOwnerActions(username: string): ProfileAction[] {
     {
       id: "settings",
       label: "Settings",
-      href: "/profile",
+      href: "/settings",
       tone: "ghost",
     },
   ];

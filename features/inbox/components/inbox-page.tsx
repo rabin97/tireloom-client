@@ -541,7 +541,7 @@ function StatePage({
             </div>
             <div className="flex flex-wrap gap-3">{actions}</div>
           </section>
-          <section className="grid gap-4 rounded-[2.3rem] border border-slate-200/70 bg-white/80 p-5 shadow-[0_40px_120px_rgba(2,6,23,0.14)] backdrop-blur-2xl dark:border-white/10 dark:bg-white/[0.04] sm:grid-cols-2">
+          <section className="grid gap-4 rounded-[2.3rem] border border-slate-200/70 bg-white/80 p-5 shadow-[0_40px_120px_rgba(2,6,23,0.14)] backdrop-blur-2xl dark:border-white/[0.08] dark:bg-[#0f1a2e]/80 sm:grid-cols-2">
             {[
               { label: "Direct only", title: "Every message room stays one-to-one so ownership never gets fuzzy." },
               { label: "Fast handoff", title: "The inbox stays readable even when thread count climbs." },
@@ -687,10 +687,10 @@ const ChatItem = memo(function ChatItem({
       type="button"
       onClick={onSelect}
       className={cn(
-        "flex h-[100px] w-full items-start gap-3 border-b border-border px-4 py-3 text-left transition last:border-b-0",
+        "flex h-[100px] w-full items-start gap-3 border-b border-slate-200/80 px-4 py-3 text-left transition last:border-b-0 dark:border-white/[0.08]",
         active
-          ? "bg-muted"
-          : "bg-card hover:bg-muted/60",
+          ? "bg-slate-100 dark:bg-white/[0.08]"
+          : "bg-white hover:bg-slate-50 dark:bg-[#0f1a2e] dark:hover:bg-white/[0.04]",
       )}
     >
       <Avatar size="default" className="border border-slate-200 dark:border-white/10">
@@ -761,7 +761,7 @@ function ChatList({
   return (
     <div
       ref={containerRef}
-      className="min-h-0 flex-1 overflow-y-auto bg-card"
+      className="min-h-0 flex-1 overflow-y-auto bg-white dark:bg-[#0f1a2e]"
       onScroll={(e) => setScrollTop(e.currentTarget.scrollTop)}
     >
       <div style={{ height: totalHeight || 0, position: "relative" }}>
@@ -827,9 +827,9 @@ function MessageInput({
   }
 
   return (
-    <div className="mt-auto border-t border-border bg-card p-4">
+    <div className="mt-auto border-t border-slate-200/80 bg-white p-4 dark:border-white/[0.08] dark:bg-[#0f1a2e]">
       {actionBanner}
-      <div className="rounded-xl border border-border bg-muted/55 px-3 py-2">
+      <div className="rounded-xl border border-slate-200/80 bg-slate-50 px-3 py-2 dark:border-white/[0.08] dark:bg-white/[0.03]">
         <textarea
           ref={textareaRef}
           rows={1}
@@ -989,7 +989,7 @@ function ChatWindow({
 
   if (!conversation) {
     return (
-      <section className="flex h-full min-h-[420px] flex-1 items-center justify-center bg-card">
+      <section className="flex h-full min-h-[420px] flex-1 items-center justify-center bg-white dark:bg-[#0f1a2e]">
         <div className="max-w-sm px-6 text-center">
           <p className="text-lg font-semibold text-slate-950 dark:text-white">Select a conversation</p>
           <p className="mt-2 text-sm leading-6 text-slate-600 dark:text-slate-300">
@@ -1001,9 +1001,9 @@ function ChatWindow({
   }
 
   return (
-    <section className="flex h-full min-h-[420px] min-w-0 flex-1 flex-col overflow-hidden bg-card">
+    <section className="flex h-full min-h-[420px] min-w-0 flex-1 flex-col overflow-hidden bg-white dark:bg-[#0f1a2e]">
       {/* Header */}
-      <header className="border-b border-border bg-card">
+      <header className="border-b border-slate-200/80 bg-white dark:border-white/[0.08] dark:bg-[#0f1a2e]">
         <div className="flex items-start gap-3 p-4">
           <Button type="button" size="icon-sm" variant="ghost" className="lg:hidden" onClick={onBack}>
             <ChevronLeft className="size-4" />
@@ -1053,7 +1053,7 @@ function ChatWindow({
       {/* Messages */}
       <div
         ref={messagesRef}
-        className="min-h-0 flex-1 overflow-y-auto bg-background/60 p-4"
+        className="min-h-0 flex-1 overflow-y-auto bg-slate-50/60 p-4 dark:bg-[#0f1a2e]/40"
       >
         <div className="space-y-4">
           {conversation.messagesLoaded ? (
@@ -1670,24 +1670,26 @@ function InboxLayout({
   return (
     <>
       <main
-        className="app-shell text-foreground"
-        style={{ minHeight: 0, height: "calc(100dvh - 40px)", background: "var(--background)", overflow: "hidden" }}
+        className="app-shell relative text-slate-900 dark:text-slate-100"
+        style={{ minHeight: 0, height: "calc(100dvh - 40px)", overflow: "hidden" }}
       >
         <div className="app-shell-overlay" />
         <div className="app-shell-grid" />
+        <div className="absolute -left-40 top-20 size-96 rounded-full bg-cyan-400/12 blur-3xl pointer-events-none" />
+        <div className="absolute -bottom-32 -right-16 size-104 rounded-full bg-violet-400/12 blur-3xl pointer-events-none" />
 
         <div className="relative h-full overflow-hidden p-3 sm:p-4">
           <div className="mx-auto flex h-full max-w-7xl min-w-0">
-            <div className="grid min-h-0 min-w-0 flex-1 overflow-hidden rounded-t-sm border border-border bg-card text-card-foreground shadow-[0_18px_48px_rgba(15,23,42,0.08)] dark:shadow-[0_24px_64px_rgba(2,6,23,0.28)] lg:grid-cols-[minmax(320px,0.92fr)_minmax(0,2.08fr)]">
+            <div className="grid min-h-0 min-w-0 flex-1 overflow-hidden rounded-t-sm border border-slate-200/80 bg-white text-slate-900 shadow-sm dark:border-white/[0.08] dark:bg-[#0f1a2e] dark:text-slate-100 lg:grid-cols-[minmax(320px,0.92fr)_minmax(0,2.08fr)]">
               {/* Sidebar */}
               <aside
                 className={cn(
-                  "min-h-0 min-w-0 overflow-hidden bg-card",
+                  "min-h-0 min-w-0 overflow-hidden bg-white dark:bg-[#0f1a2e]",
                   showThreadOnMobile ? "hidden lg:flex" : "flex",
                   "flex-col",
                 )}
               >
-                <div className="border-b border-border p-4">
+                <div className="border-b border-slate-200/80 p-4 dark:border-white/[0.08]">
                   <div className="flex items-center justify-between gap-3">
                     <div>
                       <p className="text-xs uppercase tracking-[0.2em] text-slate-500 dark:text-slate-400">{roleLabel}</p>
@@ -1698,7 +1700,7 @@ function InboxLayout({
                     </span>
                   </div>
 
-                  <label className="mt-4 flex items-center gap-2 rounded-xl border border-border bg-background/40 px-3 py-2">
+                  <label className="mt-4 flex items-center gap-2 rounded-xl border border-slate-200 bg-background/40 px-3 py-2 dark:border-white/10">
                     <Search className="size-4 text-slate-500 dark:text-slate-400" />
                     <input
                       type="search"
@@ -1719,7 +1721,7 @@ function InboxLayout({
                           "rounded-full border px-3 py-1.5 text-sm transition",
                           activeFilter === f.id
                             ? "border-slate-900 bg-slate-900 text-white dark:border-white dark:bg-white dark:text-slate-950"
-                            : "border-border text-muted-foreground hover:bg-muted hover:text-foreground",
+                            : "border-slate-200 text-slate-600 hover:bg-slate-50 hover:text-slate-900 dark:border-white/10 dark:text-slate-400 dark:hover:bg-white/[0.06] dark:hover:text-white",
                         )}
                       >
                         {f.label}
@@ -1755,7 +1757,7 @@ function InboxLayout({
               {/* Chat panel */}
               <div
                 className={cn(
-                  "min-h-0 min-w-0 bg-card lg:border-l lg:border-border",
+                  "min-h-0 min-w-0 bg-white dark:bg-[#0f1a2e] lg:border-l lg:border-slate-200/80 dark:lg:border-white/[0.08]",
                   !showThreadOnMobile ? "hidden lg:block" : "block",
                 )}
               >

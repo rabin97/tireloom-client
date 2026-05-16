@@ -844,22 +844,22 @@ function WorkspaceSidebar({
   return (
     <aside
       className={cn(
-        "hidden h-full shrink-0 pt-5 transition-[width] duration-300 xl:block",
-        isCollapsed ? "w-20" : "w-80",
+        "hidden h-full shrink-0 py-5 transition-[width] duration-300 xl:block",
+        isCollapsed ? "w-20" : "w-72",
       )}
     >
-      <div className="sticky top-5 flex h-full min-h-0 flex-col overflow-hidden">
+      <div className="flex h-full min-h-0 flex-col overflow-hidden">
         <TooltipProvider delayDuration={120}>
           <section
             className={cn(
-              "relative flex min-h-0 flex-1 flex-col overflow-hidden rounded-t-[1.75rem] border border-sidebar-border bg-sidebar text-sidebar-foreground shadow-sm backdrop-blur-xl",
-              isCollapsed ? "p-3" : "p-5",
+              "relative flex min-h-0 flex-1 flex-col overflow-hidden rounded-[1.75rem] border border-sidebar-border bg-sidebar text-sidebar-foreground shadow-sm backdrop-blur-xl",
+              isCollapsed ? "p-3" : "p-4",
             )}
           >
             <div
               className={cn(
                 "shrink-0 border-b border-sidebar-border",
-                isCollapsed ? "pb-3" : "pb-5",
+                isCollapsed ? "pb-3" : "pb-4",
               )}
             >
               <div className={cn("flex gap-3", isCollapsed ? "items-center justify-center" : "items-start")}>
@@ -1910,12 +1910,14 @@ function WorkspaceReadyView({
   }
 
   return (
-    <main className="relative h-[calc(100dvh-3.5rem)] min-h-[calc(100dvh-3.5rem)] overflow-hidden bg-background text-foreground">
+    <main className="app-shell relative h-[calc(100dvh-3.5rem)] min-h-[calc(100dvh-3.5rem)] overflow-hidden text-slate-900 dark:text-slate-100">
       <div className="app-shell-overlay" />
       <div className="app-shell-grid" />
+      <div className="absolute -left-40 top-20 size-96 rounded-full bg-cyan-400/12 blur-3xl pointer-events-none" />
+      <div className="absolute -bottom-32 -right-16 size-104 rounded-full bg-violet-400/12 blur-3xl pointer-events-none" />
 
       {/* Main Layout - Full height, no outer scroll */}
-      <div className="relative mx-auto flex h-full min-h-0 w-full max-w-[1480px] gap-6 overflow-hidden px-4  sm:px-6 lg:px-8">
+      <div className="relative mx-auto flex h-full min-h-0 w-full max-w-[1280px] gap-6 overflow-hidden px-4 sm:px-6 lg:px-8">
         <WorkspaceSidebar
           experience={experience}
           isAgency={isAgency}

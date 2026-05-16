@@ -9,6 +9,7 @@ type WorkspaceSectionHeaderProps = {
   actions?: ReactNode;
   className?: string;
   compactOnMobile?: boolean;
+  hideTextOnMobile?: boolean;
 };
 
 export function WorkspaceSectionHeader({
@@ -18,6 +19,7 @@ export function WorkspaceSectionHeader({
   actions,
   className,
   compactOnMobile = false,
+  hideTextOnMobile = false,
 }: WorkspaceSectionHeaderProps) {
   return (
     <div
@@ -27,7 +29,7 @@ export function WorkspaceSectionHeader({
         className,
       )}
     >
-      <div className="min-w-0">
+      <div className={cn("min-w-0", hideTextOnMobile && "hidden sm:block")}>
         <p className="text-[0.68rem] font-semibold uppercase tracking-[0.16em] text-slate-500">
           {eyebrow}
         </p>
