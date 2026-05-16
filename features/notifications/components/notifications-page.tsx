@@ -27,6 +27,7 @@ import {
 import Link from "next/link";
 import { useCallback, useEffect, useState, type ReactNode } from "react";
 
+import { NotificationsSkeleton } from "@/components/skeletons/notifications-skeleton";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -536,13 +537,7 @@ export function NotificationsPage() {
   }, [markAllNotificationsRead]);
 
   if (isLoading) {
-    return (
-      <NotificationsStatePage
-        title="Opening notifications..."
-        description="We are loading your role-aware alerts and action queue."
-        actions={null}
-      />
-    );
+    return <NotificationsSkeleton />;
   }
 
   if (isError) {
