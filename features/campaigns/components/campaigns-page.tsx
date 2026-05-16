@@ -201,8 +201,8 @@ function CampaignViewSidebar({
   onModeChange: (mode: CampaignMode) => void;
 }) {
   return (
-    <aside className="rounded-[1rem] border border-slate-200/70 bg-white/80 p-2.5 backdrop-blur-xl dark:border-white/10 dark:bg-white/[0.04] lg:sticky lg:top-20">
-      <div className="mb-2 flex items-center justify-between gap-3">
+    <aside className="md:rounded-[1rem] md:border md:border-slate-200/70 md:bg-white/80 md:p-2.5 md:backdrop-blur-xl md:dark:border-white/10 md:dark:bg-white/[0.04] lg:sticky lg:top-20">
+      <div className="mb-2 hidden items-center justify-between gap-3 md:flex">
         <div>
           <p className="text-[0.68rem] font-semibold uppercase tracking-[0.2em] text-slate-500 dark:text-slate-400">
             Views
@@ -216,14 +216,14 @@ function CampaignViewSidebar({
         </span>
       </div>
 
-      <div className="space-y-1.5">
+      <div className="flex flex-wrap gap-2 md:block md:space-y-1.5">
         {creatorCampaignModes.map((mode) => {
           const active = activeMode === mode.value;
 
           return (
             <div
               key={mode.value}
-              className={mode.value === "APPLIED" ? "border-t border-slate-200/70 pt-1.5 dark:border-white/10" : undefined}
+              className={mode.value === "APPLIED" ? "md:border-t md:border-slate-200/70 md:pt-1.5 md:dark:border-white/10" : undefined}
             >
               <button
                 type="button"
@@ -233,10 +233,10 @@ function CampaignViewSidebar({
                   });
                 }}
                 className={cn(
-                  "flex w-full items-center justify-between gap-3 rounded-xl border px-3 py-1.5 text-left text-xs transition",
+                  "inline-flex items-center justify-center rounded-full border px-3 py-1.5 text-left text-xs transition md:flex md:w-full md:justify-between md:gap-3 md:rounded-xl",
                   active
                     ? "border-cyan-300/30 bg-cyan-300/12 text-cyan-700 dark:text-cyan-50"
-                    : "border-transparent text-slate-600 hover:border-slate-200/70 hover:bg-white/70 hover:text-slate-950 dark:text-slate-300 dark:hover:border-white/10 dark:hover:bg-white/[0.06] dark:hover:text-white",
+                    : "border-slate-200/70 bg-white/70 text-slate-600 hover:border-slate-300 hover:bg-white hover:text-slate-950 dark:border-white/10 dark:bg-white/[0.04] dark:text-slate-300 dark:hover:border-white/20 dark:hover:bg-white/[0.08] dark:hover:text-white md:border-transparent md:bg-transparent md:hover:border-slate-200/70 md:hover:bg-white/70 md:dark:border-transparent md:dark:bg-transparent md:dark:hover:border-white/10 md:dark:hover:bg-white/[0.06]",
                 )}
               >
                 <span className="font-semibold">{mode.label}</span>
@@ -276,7 +276,7 @@ function CreatorCampaignView({
       : "No campaigns match this view right now.";
 
   return (
-    <div className="grid gap-4 py-4 lg:grid-cols-[15rem_minmax(0,1fr)] lg:items-start">
+    <div className="grid gap-3 py-3 md:gap-4 md:py-4 lg:grid-cols-[15rem_minmax(0,1fr)] lg:items-start">
       <CampaignViewSidebar
         activeMode={activeMode}
         campaignCount={campaignCount}
@@ -284,7 +284,7 @@ function CreatorCampaignView({
       />
 
       <section className="min-w-0 space-y-4">
-        <div className="rounded-[1rem] border border-slate-200/70 bg-white/75 px-3.5 py-2.5 backdrop-blur-xl dark:border-white/10 dark:bg-white/[0.04]">
+        <div className="hidden rounded-[1rem] border border-slate-200/70 bg-white/75 px-3.5 py-2.5 backdrop-blur-xl dark:border-white/10 dark:bg-white/[0.04] md:block">
           <p className="text-[0.68rem] font-semibold uppercase tracking-[0.2em] text-slate-500 dark:text-slate-400">
             Campaign feed
           </p>
