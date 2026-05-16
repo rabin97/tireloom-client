@@ -142,6 +142,36 @@ export type CreatorWorkHighlight = {
   updatedAt: string;
 };
 
+export type CreatorToolkit = {
+  skills: string[];
+};
+
+export type CreatorAchievement = {
+  id: string;
+  creatorProfileId: string;
+  key: string;
+  title: string;
+  description: string;
+  metric: string;
+  threshold: number;
+  unlockedAt: string | null;
+  createdAt: string;
+  updatedAt: string;
+};
+
+export type CreatorServicePackage = {
+  id: string;
+  creatorProfileId: string;
+  name: string;
+  duration: string;
+  price: string;
+  features: string[];
+  iconKey: string | null;
+  sortOrder: number;
+  createdAt: string;
+  updatedAt: string;
+};
+
 export type CreatorProfileFull = {
   id: string;
   userId: string;
@@ -178,6 +208,7 @@ export type CreatorProfileFull = {
   socialProfiles: CreatorSocialProfile[];
   portfolioItems: CreatorPortfolioItem[];
   workHighlights: CreatorWorkHighlight[];
+  servicePackages: CreatorServicePackage[];
   careerExperiences: CreatorCareerEntry[];
   educations: CreatorEducationEntry[];
   certifications: CreatorCertification[];
@@ -246,6 +277,10 @@ export type UpdateCreatorContextPayload = {
   currency?: string;
   skills?: string[];
   tags?: string[];
+};
+
+export type UpdateCreatorToolkitPayload = {
+  skills: string[];
 };
 
 export type CreatePortfolioItemPayload = {
@@ -328,6 +363,18 @@ export type CreateWorkHighlightPayload = {
 };
 
 export type UpdateWorkHighlightPayload = Partial<CreateWorkHighlightPayload>;
+
+export type CreateServicePackagePayload = {
+  name: string;
+  duration: string;
+  price: string;
+  features?: string[];
+  iconKey?: string;
+  sortOrder?: number;
+};
+
+export type UpdateServicePackagePayload =
+  Partial<CreateServicePackagePayload>;
 
 // ── Internal request helper ───────────────────────────────────────────────────
 
@@ -546,6 +593,61 @@ export function updateCreatorContext(
   return req<CreatorProfileFull>("/influencer/me/context", token, {
     method: "PATCH",
     body: JSON.stringify(payload),
+  });
+}
+
+// ── Toolkit ──────────────────────────────────────────────────────────────────
+
+export function getCreatorToolkit(token: string) {
+  return req<CreatorToolkit>("/influencer/me/toolkit", token);
+}
+
+export function updateCreatorToolkit(
+  token: string,
+  payload: UpdateCreatorToolkitPayload,
+) {
+  return req<CreatorProfileFull>("/influencer/me/toolkit", token, {
+    method: "PATCH",
+    body: JSON.stringify(payload),
+  });
+}
+
+// ── Achievements ─────────────────────────────────────────────────────────────
+
+export function listCreatorAchievements(token: string) {
+  return req<CreatorAchievement[]>("/influencer/me/achievements", token);
+}
+
+// ── Services & rates ─────────────────────────────────────────────────────────
+
+export function listServicePackages(token: string) {
+  return req<CreatorServicePackage[]>("/influencer/me/services", token);
+}
+
+export function createServicePackage(
+  token: string,
+  payload: CreateServicePackagePayload,
+) {
+  return req<CreatorServicePackage>("/influencer/me/services", token, {
+    method: "POST",
+    body: JSON.stringify(payload),
+  });
+}
+
+export function updateServicePackage(
+  token: string,
+  id: string,
+  payload: UpdateServicePackagePayload,
+) {
+  return req<CreatorServicePackage>(`/influencer/me/services/${id}`, token, {
+    method: "PATCH",
+    body: JSON.stringify(payload),
+  });
+}
+
+export function deleteServicePackage(token: string, id: string) {
+  return req<{ id: string }>(`/influencer/me/services/${id}`, token, {
+    method: "DELETE",
   });
 }
 

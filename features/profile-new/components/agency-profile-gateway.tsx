@@ -263,7 +263,7 @@ export function AgencyProfileGateway({
           </div>
 
           <div className="flex flex-col gap-6 lg:col-span-4">
-            <div className="sticky top-20 flex flex-col gap-6">
+            <div className="flex flex-col gap-6">
               <AgencyContextRail
                 data={data.context}
                 agencyName={data.hero.agencyName}
