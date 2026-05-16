@@ -1,13 +1,9 @@
 "use client";
 
 import {
-  BadgeCheck,
   BriefcaseBusiness,
-  Building2,
-  CalendarClock,
   FileText,
   MessageSquareText,
-  Sparkles,
   UsersRound,
 } from "lucide-react";
 import Link from "next/link";
@@ -31,16 +27,14 @@ const searchTabs: Array<{
   label: string;
   icon: typeof MessageSquareText;
 }> = [
-    { type: "posts", label: "Posts", icon: MessageSquareText },
-    { type: "creators", label: "Creators", icon: UsersRound },
-    { type: "campaigns", label: "Campaigns", icon: BriefcaseBusiness },
-    { type: "brands", label: "Brands", icon: Building2 },
-  ];
+  { type: "posts", label: "Posts", icon: MessageSquareText },
+  { type: "creators", label: "Creators", icon: UsersRound },
+  { type: "campaigns", label: "Campaigns", icon: BriefcaseBusiness },
+];
 
 function normalizeType(value: string | null): SearchEntityType {
   if (value === "people" || value === "creators") return "creators";
   if (value === "campaigns") return "campaigns";
-  if (value === "brands") return "brands";
   return "posts";
 }
 
@@ -221,15 +215,6 @@ function ResultMeta({ result }: { result: GlobalSearchResult }) {
 
 function ResultCard({ result }: { result: GlobalSearchResult }) {
   const href = resultHref(result);
-  const Icon =
-    result.type === "posts"
-      ? MessageSquareText
-      : result.type === "creators"
-        ? Sparkles
-        : result.type === "campaigns"
-          ? CalendarClock
-          : BadgeCheck;
-
   const content = (
     <article className="group rounded-sm border border-slate-200/80 bg-white p-4  transition hover:border-cyan-200  dark:border-white/[0.08] dark:bg-[#0f1a2e] dark:hover:border-cyan-300/20">
       <div className="flex gap-3">
@@ -390,7 +375,7 @@ export function SearchPage() {
                     <span>{tab.label}</span>
                     <span
                       className={cn(
-                        "rounded-full px-1.5 py-0.5 text-[0.68rem]",
+                        "hidden rounded-full px-1.5 py-0.5 text-[0.68rem] lg:inline-flex",
                         active
                           ? "bg-white/18 text-white"
                           : "bg-slate-100 text-slate-500 dark:bg-white/8 dark:text-slate-300",
@@ -415,7 +400,7 @@ export function SearchPage() {
                 <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
                   {hasQuery
                     ? `${formatCount(searchResult.total)} indexed result${searchResult.total === 1 ? "" : "s"}`
-                    : "Find posts first, then switch filters for creators, campaigns, or brands."}
+                    : "Find posts first, then switch filters for creators or campaigns."}
                 </p>
               </div>
             </div>

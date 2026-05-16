@@ -348,13 +348,13 @@ function NotificationRow({
         </div>
 
         <div className="mt-2 min-w-0">
-          <div 
+          <div
             className="text-sm font-semibold text-slate-950 dark:text-white"
           >
             {item.title}
           </div>
           {item.body ? (
-            <div 
+            <div
               className="mt-1 max-w-2xl text-sm leading-6 text-slate-600 dark:text-slate-300"
             >
               {item.body}
@@ -451,13 +451,13 @@ function LockedNotificationRow({ item }: { item: ApiNotification }) {
           </div>
 
           <div className="mt-2 min-w-0">
-            <div 
+            <div
               className="text-sm font-semibold text-slate-950 dark:text-white"
             >
               {item.title}
             </div>
             {item.body ? (
-              <div 
+              <div
                 className="mt-1 max-w-2xl text-sm leading-6 text-slate-500 dark:text-slate-400"
               >
                 {item.body}
@@ -597,15 +597,105 @@ export function NotificationsPage() {
     .filter((group) => group.items.length > 0);
 
   return (
-    <main className="app-shell">
+    <main className="app-shell px-3">
       <div className="app-shell-overlay" />
       <div className="app-shell-grid" />
 
       <div className="relative mx-auto w-full max-w-6xl pb-12 pt-6">
-        <section className="grid gap-4 lg:grid-cols-[17rem_minmax(0,1fr)] lg:items-start">
+        <section className="grid gap-4 md:grid-cols-[17rem_minmax(0,1fr)] md:items-start">
+          {/* ── Mobile controls ── */}
+          <section className=" rounded-sm border border-slate-200/70 bg-white/92 p-3 shadow-[0_14px_34px_rgba(2,6,23,0.08)] backdrop-blur-xl dark:border-white/10 dark:bg-white/[0.04] md:hidden">
+            <div className="flex items-center justify-between gap-3">
+              <div className="min-w-0">
+                <div className="flex items-center gap-2">
+                  <p className="text-[0.62rem] font-semibold uppercase tracking-[0.18em] text-slate-500 dark:text-slate-400">
+                    Triage
+                  </p>
+                  <Badge
+                    variant="outline"
+                    className="h-6 rounded-full border-emerald-200 bg-emerald-50 px-2 text-[0.68rem] text-emerald-700 dark:border-emerald-300/16 dark:bg-emerald-300/10 dark:text-emerald-100"
+                  >
+                    Live
+                  </Badge>
+                </div>
+                <p className="mt-1 text-xl font-semibold leading-none text-slate-950 dark:text-white">
+                  {unreadCount} unread
+                </p>
+              </div>
+              <Button
+                type="button"
+                variant="outline"
+                className="h-9 shrink-0 rounded-full border-slate-200 bg-white px-3 text-xs text-slate-900 hover:bg-slate-50 dark:border-white/10 dark:bg-white/[0.04] dark:text-white dark:hover:bg-white/[0.08]"
+                onClick={handleMarkAllRead}
+                disabled={!unreadCount || isMarkingAllRead}
+              >
+                <CheckCheck className="size-3.5" />
+                Read all
+              </Button>
+            </div>
+
+            <div className="mt-3">
+              <div className="flex flex-wrap gap-2">
+                {filterOptions.map((filter) => (
+                  <button
+                    key={filter.value}
+                    type="button"
+                    onClick={() => setActiveFilter(filter.value)}
+                    className={cn(
+                      "inline-flex h-9 items-center gap-2 rounded-full border px-3 text-sm font-medium transition-colors",
+                      activeFilter === filter.value
+                        ? "border-[#0a66c2] bg-[#0a66c2] text-white"
+                        : "border-slate-200 bg-white text-slate-600 hover:border-cyan-200 hover:text-cyan-700 dark:border-white/10 dark:bg-white/[0.05] dark:text-slate-200 dark:hover:border-cyan-300/20 dark:hover:text-cyan-100",
+                      filter.value === "LOCKED" &&
+                      activeFilter !== "LOCKED" &&
+                      "border-amber-200 text-amber-600 dark:border-amber-400/20 dark:text-amber-300",
+                    )}
+                  >
+                    {filter.value === "LOCKED" ? (
+                      <Lock className="size-3.5 shrink-0" />
+                    ) : null}
+                    <span>
+                      {filter.value === "ALL"
+                        ? "All"
+                        : filter.value === "ACTION"
+                          ? "Action"
+                          : filter.value === "LOCKED"
+                            ? "Premium"
+                            : filter.label}
+                    </span>
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div className="mt-3 flex flex-wrap gap-2 border-t border-slate-200/70 pt-3 dark:border-white/10">
+              {breakdown.length ? (
+                breakdown.map((entry) => (
+                  <span
+                    key={entry.label}
+                    className={cn(
+                      "inline-flex h-7 items-center gap-1.5 rounded-full px-2.5 text-xs font-medium",
+                      entry.label === "Premium (locked)"
+                        ? "bg-amber-100 text-amber-700 dark:bg-amber-400/15 dark:text-amber-300"
+                        : "bg-slate-100 text-slate-600 dark:bg-white/[0.07] dark:text-slate-300",
+                    )}
+                  >
+                    {entry.label === "Premium (locked)" ? (
+                      <Lock className="size-3" />
+                    ) : null}
+                    {entry.label === "Premium (locked)" ? "Premium" : entry.label}
+                  </span>
+                ))
+              ) : (
+                <span className="text-xs text-slate-500 dark:text-slate-400">
+                  Feed mix will appear as activity arrives.
+                </span>
+              )}
+            </div>
+          </section>
 
           {/* ── Sidebar ── */}
-          <aside className="space-y-4 lg:sticky lg:top-20">
+          <aside className="hidden space-y-4 md:sticky md:top-20 md:block">
 
             {/* Triage summary */}
             <section className="rounded-sm border border-slate-200/70 bg-white/90 p-4 shadow-[0_18px_48px_rgba(2,6,23,0.08)] backdrop-blur-xl dark:border-white/10 dark:bg-white/[0.04]">
@@ -658,8 +748,8 @@ export function NotificationsPage() {
                         : "border-transparent text-slate-600 hover:bg-slate-50 dark:text-slate-300 dark:hover:bg-white/[0.05]",
                       // Locked filter gets a gold accent
                       filter.value === "LOCKED" &&
-                        activeFilter !== "LOCKED" &&
-                        "text-amber-600 dark:text-amber-400",
+                      activeFilter !== "LOCKED" &&
+                      "text-amber-600 dark:text-amber-400",
                     )}
                   >
                     <span className="flex items-center gap-2 text-sm font-medium">

@@ -8,10 +8,8 @@ import {
   Compass,
   Crown,
   FileText,
-  Home,
   HelpCircle,
   LogOut,
-  Menu,
   Megaphone,
   MessageSquareMore,
   Search,
@@ -23,6 +21,13 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation";
 
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import {
   Sheet,
   SheetClose,
@@ -71,6 +76,7 @@ export function AppNav({
     searchParams.get("q") ?? searchParams.get("query") ?? "";
   const [navSearchQuery, setNavSearchQuery] =
     React.useState(currentSearchQuery);
+  const [isMobileSearchOpen, setIsMobileSearchOpen] = React.useState(false);
   const [isSigningOut, startSignOutTransition] = React.useTransition();
   const { unreadInboxCount } = useGetInboxSummaryQuery(undefined, {
     pollingInterval: 30_000,
@@ -99,7 +105,6 @@ export function AppNav({
       label: "Discover",
       href: "/discover",
       icon: Compass,
-      mobileIcon: Home,
     },
     ...(systemRole === "CREATOR"
       ? [
@@ -130,7 +135,6 @@ export function AppNav({
     },
   ];
   const mobileNavItems = [
-    desktopNavItems[0],
     { id: "search", label: "Search", href: "/search", icon: Search },
     ...desktopNavItems.slice(1),
   ];
@@ -229,22 +233,24 @@ export function AppNav({
 
     if (!query) {
       router.push("/search");
+      setIsMobileSearchOpen(false);
       return;
     }
 
     router.push(
       `/search?${new URLSearchParams({ q: query, type: "posts" }).toString()}`,
     );
+    setIsMobileSearchOpen(false);
   }
 
   const userTone = toneStyles[currentActorTone(systemRole)];
   return (
     <header className="sticky top-0 z-50 border-b border-slate-200 bg-white/[0.97] backdrop-blur-md dark:border-white/[0.07] dark:bg-[#0a1220]/[0.97]">
-      <div className="mx-auto flex h-14 max-w-[1280px] items-center gap-1.5 px-2 sm:gap-2 sm:px-6 lg:gap-3 lg:px-8">
+      <div className="mx-auto flex h-14 max-w-[1280px] items-center gap-1.5 px-2 sm:gap-2 sm:px-6 md:gap-3 lg:px-8">
         {/* Logo */}
         <Link
           href="/discover"
-          className="flex shrink-0 items-center gap-2.5 lg:mr-1"
+          className="flex shrink-0 items-center gap-2.5 md:mr-1"
         >
           <div className="flex size-8 items-center justify-center rounded-[0.3rem] bg-[#0a66c2] text-sm font-bold text-white shadow-sm">
             T
@@ -255,12 +261,41 @@ export function AppNav({
         </Link>
 
         <nav
-          className="flex min-w-0 flex-1 items-stretch justify-around sm:mx-auto sm:max-w-56 sm:flex-[0_1_14rem] sm:justify-between lg:hidden"
+          className="flex min-w-0 flex-1 items-stretch justify-around sm:mx-auto sm:max-w-56 sm:flex-[0_1_14rem] sm:justify-between md:hidden"
           aria-label="Primary"
         >
           {mobileNavItems.map((item) => {
-            const Icon = item.mobileIcon ?? item.icon;
+            const Icon = item.icon;
             const active = isActive(item.href);
+            if (item.id === "search") {
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  aria-label="Open search"
+                  aria-haspopup="dialog"
+                  aria-expanded={isMobileSearchOpen}
+                  onClick={() => setIsMobileSearchOpen(true)}
+                  className={cn(
+                    "relative flex h-14 min-w-0 flex-1 items-center justify-center px-1 transition sm:min-w-10 sm:flex-none sm:px-0",
+                    active
+                      ? "text-slate-950 dark:text-white"
+                      : "text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200",
+                  )}
+                >
+                  <Icon
+                    className={cn(
+                      "size-5",
+                      active ? "stroke-[2.4]" : "stroke-[1.8]",
+                    )}
+                  />
+                  {active && (
+                    <span className="absolute bottom-0 left-1/2 h-[2px] w-8 -translate-x-1/2 rounded-t-sm bg-slate-900 dark:bg-white" />
+                  )}
+                </button>
+              );
+            }
+
             return (
               <Link
                 key={item.id}
@@ -299,16 +334,64 @@ export function AppNav({
           })}
         </nav>
 
+        <Dialog open={isMobileSearchOpen} onOpenChange={setIsMobileSearchOpen}>
+          <DialogContent className="w-[calc(100vw-2rem)] max-w-sm gap-0 overflow-hidden p-0 dark:border-white/10 dark:bg-[#0f1a2e] sm:max-w-md">
+            <DialogHeader className="border-b border-slate-200/70 p-5 pr-12 dark:border-white/10">
+              <DialogTitle className="flex items-center gap-2 text-base">
+                <Search className="size-4 text-[#0a66c2]" />
+                Search Tierloom
+              </DialogTitle>
+              <DialogDescription>
+                Find posts, creators, or campaigns.
+              </DialogDescription>
+            </DialogHeader>
+
+            <form onSubmit={handleNavSearch} className="space-y-4 p-5">
+              <div
+                className="flex h-11 items-center gap-2 rounded-full border border-slate-200 bg-slate-50 px-3 focus-within:border-cyan-400 focus-within:bg-white focus-within:ring-2 focus-within:ring-cyan-500/15 dark:border-white/10 dark:bg-white/[0.06] dark:focus-within:border-cyan-300/40 dark:focus-within:bg-white/[0.08]"
+                role="search"
+              >
+                <Search className="size-4 shrink-0 text-slate-400" />
+                <input
+                  autoFocus
+                  value={navSearchQuery}
+                  onChange={(event) => setNavSearchQuery(event.target.value)}
+                  className="min-w-0 flex-1 bg-transparent text-sm text-slate-950 outline-none placeholder:text-slate-400 dark:text-white"
+                  placeholder="Search posts, creators, campaigns"
+                  aria-label="Search Tierloom"
+                />
+              </div>
+              <Button type="submit" className="h-10 w-full rounded-full">
+                Search
+              </Button>
+            </form>
+          </DialogContent>
+        </Dialog>
+
         <Sheet>
           <SheetTrigger asChild>
-            <Button
-              size="icon"
-              variant="ghost"
-              className="ml-0.5 size-9 shrink-0 text-slate-600 hover:bg-slate-100 hover:text-slate-950 dark:text-slate-300 dark:hover:bg-white/[0.06] dark:hover:text-white lg:hidden"
-              aria-label="Open menu"
+            <button
+              type="button"
+              className="ml-0.5 flex h-14 shrink-0 items-center justify-center px-1 transition md:hidden"
+              aria-label="Open user menu"
             >
-              <Menu className="size-5" />
-            </Button>
+              <Avatar className="size-9 border border-slate-200 dark:border-white/10">
+                {avatarUrl ? (
+                  <AvatarImage
+                    src={avatarUrl}
+                    alt={`${fullName || identity || "User"} profile picture`}
+                  />
+                ) : null}
+                <AvatarFallback
+                  className={cn(
+                    "bg-gradient-to-br font-semibold text-slate-950",
+                    userTone.accent,
+                  )}
+                >
+                  {getInitials(fullName || identity || "User")}
+                </AvatarFallback>
+              </Avatar>
+            </button>
           </SheetTrigger>
           <SheetContent>
             <SheetHeader className="pr-12">
@@ -408,7 +491,7 @@ export function AppNav({
         </form>
 
         {/* Center nav */}
-        <nav className="mx-auto hidden items-stretch lg:flex">
+        <nav className="mx-auto hidden items-stretch md:flex">
           {desktopNavItems.map((item) => {
             const Icon = item.icon;
             const active = isActive(item.href);
@@ -451,7 +534,7 @@ export function AppNav({
         </nav>
 
         {/* Right actions */}
-        <div className="ml-auto hidden shrink-0 items-center gap-2 lg:flex">
+        <div className="ml-auto hidden shrink-0 items-center gap-2 md:flex">
           {/* User Profile Dropdown */}
           <div className="relative" ref={profileMenuRef}>
             <button

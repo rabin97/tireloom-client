@@ -190,6 +190,12 @@ function resolveEditorState(
   return { status: "ready", session, user };
 }
 
+function buildCampaignBoardHref(slug: string, brandId?: string | null) {
+  const params = new URLSearchParams({ section: "campaign-board" });
+  if (brandId) params.set("brandId", brandId);
+  return `/workspace/${slug}?${params}`;
+}
+
 const NAV_SECTIONS = [
   { id: "campaign-setup", label: "Campaign setup" },
   { id: "targeting", label: "Targeting" },
@@ -424,7 +430,7 @@ export function WorkspaceCampaignEditorPage({
   function saveCampaignToLocalWorkspace(values: WorkspaceCampaignFormValues) {
     persistLocalCampaignDraft(values, "Saved locally");
     setIsDirtyGuardActive(false);
-    router.push(`/workspace/${slug}?brandId=${values.brandId}`);
+    router.push(buildCampaignBoardHref(slug, values.brandId));
   }
 
   async function handleImageUpload(file?: File | null) {
@@ -548,7 +554,7 @@ export function WorkspaceCampaignEditorPage({
 
         clearWorkspaceCampaignDraft(slug, campaignId);
         setIsDirtyGuardActive(false);
-        router.push(`/workspace/${slug}?brandId=${values.brandId}`);
+        router.push(buildCampaignBoardHref(slug, values.brandId));
         return;
       } else {
         // Create new campaign
@@ -560,7 +566,7 @@ export function WorkspaceCampaignEditorPage({
         }
 
         setIsDirtyGuardActive(false);
-        router.push(`/workspace/${slug}?brandId=${values.brandId}`);
+        router.push(buildCampaignBoardHref(slug, values.brandId));
         return;
       }
     } catch (error) {
@@ -628,7 +634,7 @@ export function WorkspaceCampaignEditorPage({
         description={`You have the ${state.workspaceRole} role in this workspace. Campaign creation requires Owner, Admin, or Manager access.`}
         actions={
           <Button asChild className="rounded-full bg-white text-slate-950 hover:bg-cyan-50">
-            <Link href={`/workspace/${slug}`}>Back to workspace</Link>
+            <Link href={buildCampaignBoardHref(slug)}>Back to workspace</Link>
           </Button>
         }
       />
@@ -658,7 +664,7 @@ export function WorkspaceCampaignEditorPage({
         description="This campaign may have been removed or the campaign id is no longer available in this workspace."
         actions={
           <Button asChild className="rounded-full bg-white text-slate-950 hover:bg-cyan-50">
-            <Link href={`/workspace/${slug}`}>Back to workspace</Link>
+            <Link href={buildCampaignBoardHref(slug)}>Back to workspace</Link>
           </Button>
         }
       />
@@ -684,7 +690,7 @@ export function WorkspaceCampaignEditorPage({
               variant="ghost"
               className="rounded-full border border-white/20 text-white hover:bg-white/10"
             >
-              <Link href={`/workspace/${slug}`}>Back to workspace</Link>
+              <Link href={buildCampaignBoardHref(slug)}>Back to workspace</Link>
             </Button>
           </>
         }
@@ -705,7 +711,7 @@ export function WorkspaceCampaignEditorPage({
             variant="ghost"
             className="rounded-full border border-slate-200/70 bg-white/82 px-4 text-slate-950 hover:bg-white dark:border-white/10 dark:bg-white/[0.05] dark:text-white dark:hover:bg-white/[0.1]"
           >
-            <Link href={`/workspace/${slug}`}>
+            <Link href={buildCampaignBoardHref(slug, selectedBrandId)}>
               <ArrowLeft className="size-4" />
               Back to workspace
             </Link>
@@ -1350,7 +1356,7 @@ export function WorkspaceCampaignEditorPage({
               <div className="fixed bottom-0 left-1/2 z-50 w-full max-w-[1280px] -translate-x-1/2 overflow-hidden px-4 lg:px-8">
                 <div className="flex items-center justify-between px-4 py-4 sm:px-6 lg:px-8 rounded-t-[1.5rem] border border-b-0 border-slate-200/80 bg-white/90 shadow-[0_-8px_32px_rgba(15,23,42,0.07)] backdrop-blur-xl dark:border-white/10 dark:bg-slate-950/90">
                   <Button asChild type="button" variant="outline" className="rounded-full">
-                    <Link href={`/workspace/${slug}`}>Cancel</Link>
+                    <Link href={buildCampaignBoardHref(slug, selectedBrandId)}>Cancel</Link>
                   </Button>
 
                   <div className="flex items-center gap-3">
