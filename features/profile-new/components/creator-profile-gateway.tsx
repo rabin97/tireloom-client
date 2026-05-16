@@ -2,6 +2,8 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
+import Link from "next/link";
+import { MessageSquare, Send } from "lucide-react";
 import { toast } from "sonner";
 
 import { ApiError, fetchCurrentUser, updateCurrentUser } from "@/features/auth/api";
@@ -132,6 +134,98 @@ function mapTrackedCreatorProfile(response: ProfileApiResponse) {
     profileUser,
     isFollowing: response.viewerContext.isFollowing,
   };
+}
+
+type HireCardProps = {
+  firstName: string;
+  rateMin: string;
+  rateMax: string;
+  currency: string;
+  availability: ProfileNewData["hero"]["availability"];
+  availabilityNote: string;
+  messageHref?: string;
+  offerHref?: string;
+};
+
+function HireCard({
+  firstName,
+  rateMin,
+  rateMax,
+  currency,
+  availability,
+  availabilityNote,
+  messageHref = "#",
+  offerHref = "#",
+}: HireCardProps) {
+  const isAvailable = availability === "open";
+  const currencySymbol = currency === "INR" ? "₹" : currency === "USD" ? "$" : currency;
+
+  const rateLabel =
+    rateMin && rateMax
+      ? `${currencySymbol}${rateMin} – ${currencySymbol}${rateMax}`
+      : rateMin
+        ? `From ${currencySymbol}${rateMin}`
+        : "Rate on request";
+
+  const eyebrow = isAvailable
+    ? "Available for work"
+    : availability === "selective"
+      ? "Selective availability"
+      : "Currently unavailable";
+
+  return (
+    <div
+      className="relative overflow-hidden rounded-2xl p-5 text-white shadow-lg"
+      style={{
+        background:
+          "linear-gradient(135deg, oklch(0.523 0.128 223), oklch(0.46 0.13 223) 60%, oklch(0.4 0.13 230))",
+      }}
+    >
+      <div className="pointer-events-none absolute -right-10 -top-10 size-44 rounded-full bg-white/[0.07]" />
+
+      <p className="text-sm font-bold uppercase tracking-widest opacity-75">{eyebrow}</p>
+      <h3 className="font-heading mt-1.5 text-xl font-semibold leading-tight">
+        Hire {firstName}
+      </h3>
+      {availabilityNote && (
+        <p className="mt-1 text-sm opacity-90">
+          <strong className="font-bold">{availabilityNote}</strong>
+        </p>
+      )}
+
+      <div className="relative z-10 mt-4 space-y-0 divide-y divide-white/15">
+        <div className="flex items-center justify-between py-2.5 text-sm">
+          <span className="opacity-75">Rate range</span>
+          <span className="font-bold tabular-nums">{rateLabel}</span>
+        </div>
+        <div className="flex items-center justify-between py-2.5 text-sm">
+          <span className="opacity-75">Earliest start</span>
+          <span className="font-bold">This week</span>
+        </div>
+        <div className="flex items-center justify-between py-2.5 text-sm">
+          <span className="opacity-75">Booked through</span>
+          <span className="font-bold">3 weeks</span>
+        </div>
+      </div>
+
+      <div className="relative z-10 mt-4 flex flex-col gap-2.5">
+        <Link
+          href={offerHref}
+          className="flex h-11 items-center justify-center gap-2 rounded-xl bg-white font-bold text-[oklch(0.4_0.13_230)] transition hover:bg-slate-100"
+        >
+          <Send className="size-4" />
+          Send an offer
+        </Link>
+        <Link
+          href={messageHref}
+          className="flex h-11 items-center justify-center gap-2 rounded-xl border border-white/45 font-semibold text-white transition hover:bg-white/10"
+        >
+          <MessageSquare className="size-4" />
+          Message first
+        </Link>
+      </div>
+    </div>
+  );
 }
 
 export function CreatorProfileGateway({
@@ -529,7 +623,9 @@ export function CreatorProfileGateway({
 
   const { data, errorMessage, isSaving, profileUser } = state;
   const isOwner = !viewOnly;
+  const firstName = data.hero.fullName.trim().split(" ")[0] ?? profileUser.firstName ?? "Creator";
   const messageHref = isOwner ? undefined : buildInboxRecipientHref(profileUser.username, profileUser.id);
+  const offerHref = isOwner ? undefined : buildInboxRecipientHref(profileUser.username, profileUser.id);
 
   return (
     <div className="app-shell min-h-screen pb-20 text-slate-900">
@@ -584,13 +680,25 @@ export function CreatorProfileGateway({
               onSave={handleProofSave}
               onCoverUpload={handleProofCoverUpload}
             />
-            <PortfolioGallery items={data.portfolioItems} isOwner={isOwner} username={profileUser.username} onSave={handlePortfolioSave} />
+            {/* <PortfolioGallery items={data.portfolioItems} isOwner={isOwner} username={profileUser.username} onSave={handlePortfolioSave} /> */}
             <CareerArc entries={data.careerEntries} isOwner={isOwner} onSave={handleCareerSave} />
             <EducationCertifications entries={data.credentials} isOwner={isOwner} onSave={handleCredentialsSave} />
           </div>
 
           <div className="flex flex-col gap-6 lg:col-span-4">
             <div className="flex flex-col gap-6">
+              {!isOwner && (
+                <HireCard
+                  firstName={firstName}
+                  rateMin={data.context.rateMin}
+                  rateMax={data.context.rateMax}
+                  currency={data.context.currency}
+                  availability={data.hero.availability}
+                  availabilityNote={data.hero.availabilityNote}
+                  messageHref={messageHref}
+                  offerHref={offerHref}
+                />
+              )}
               <CreatorToolkitSection
                 skills={data.skills}
                 isOwner={isOwner}

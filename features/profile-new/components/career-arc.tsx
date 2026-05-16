@@ -7,6 +7,12 @@ import { useState } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Calendar } from "@/components/ui/calendar";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import type { CareerEntry } from "@/features/profile-new/types";
 import { genId } from "@/features/profile-new/utils";
@@ -223,6 +229,8 @@ function EntryForm({
 export function CareerArc({ entries, isOwner, onSave }: CareerArcProps) {
   const [adding, setAdding] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
+  const [managing, setManaging] = useState(false);
+  const [deletingId, setDeletingId] = useState<string | null>(null);
 
   function addEntry(data: Omit<CareerEntry, "id">) {
     onSave([{ id: genId(), ...data }, ...entries]);
@@ -240,36 +248,130 @@ export function CareerArc({ entries, isOwner, onSave }: CareerArcProps) {
 
   return (
     <section
-      className="app-deep-card rounded-sm border border-[#d6d9dc] px-5 py-5 shadow-none dark:border-white/10 sm:px-6 sm:py-6"
+      className="app-deep-card rounded-sm border border-[#d6d9dc] bg-white px-5 py-5 shadow-none dark:border-white/10 dark:bg-[#1b1b1b] sm:px-6 sm:py-6"
       style={{ fontFamily: LINKEDIN_FONT_FAMILY }}
     >
       <div className="flex items-start justify-between gap-4">
         <div className="min-w-0">
-          <h2 className="text-[20px] font-semibold leading-7 tracking-[0] text-[#191919] dark:text-white">
+        <h2 className="text-[20px] font-semibold leading-7 tracking-[0] text-[#191919] dark:text-white">
             Career arc
-          </h2>
+        </h2>
           <p className="mt-1 max-w-3xl break-words text-[14px] leading-5 tracking-[0] text-[#666666] dark:text-slate-300">
             Past roles, brand partnerships, and the relationships that shaped how I work today.
           </p>
         </div>
         {isOwner && (
-          <Button
-            type="button"
-            size="sm"
-            variant="outline"
-            onClick={() => setAdding(true)}
-            className="flex shrink-0 items-center gap-1.5 rounded-full border border-[#d6d9dc] bg-white px-3 py-1.5 text-[14px] font-semibold text-[#191919] shadow-none transition hover:border-[#0a66c2] hover:text-[#0a66c2] dark:border-white/10 dark:bg-white/[0.06] dark:text-white"
-          >
-            <Plus className="size-3.5" /> Add entry
-          </Button>
+          <div className="flex items-center gap-2">
+            <Button
+              type="button"
+              size="icon"
+              variant="ghost"
+              onClick={() => setAdding(true)}
+              className="h-10 w-10 rounded-full text-[#666666] transition hover:bg-[#f3f2ef] dark:text-slate-300 dark:hover:bg-white/[0.08]"
+              aria-label="Add entry"
+            >
+              <Plus className="size-6" />
+            </Button>
+            <Button
+              type="button"
+              size="icon"
+              variant="ghost"
+              onClick={() => setManaging(true)}
+              className="h-10 w-10 rounded-full text-[#666666] transition hover:bg-[#f3f2ef] dark:text-slate-300 dark:hover:bg-white/[0.08]"
+              aria-label="Manage section"
+            >
+              <Pencil className="size-5" />
+            </Button>
+          </div>
         )}
       </div>
 
-      {adding && (
-        <div className="mt-6">
-          <EntryForm initial={emptyEntry} onConfirm={addEntry} onCancel={() => setAdding(false)} />
-        </div>
-      )}
+      <Dialog open={managing} onOpenChange={setManaging}>
+        <DialogContent className="max-h-[90vh] flex flex-col sm:max-w-2xl gap-0 p-0 rounded-sm shadow-2xl dark:border-white/10 dark:bg-[#0f1a2e] overflow-hidden">
+          <DialogHeader className="shrink-0 border-b border-slate-200/70 p-5 dark:border-white/10">
+            <DialogTitle className="text-base font-semibold text-slate-900 dark:text-white">
+              Manage Career
+            </DialogTitle>
+          </DialogHeader>
+          <div className="flex-1 overflow-y-auto p-6 space-y-4">
+            {entries.length === 0 ? (
+              <p className="text-slate-500 text-sm">No experience entries to manage.</p>
+            ) : (
+              entries.map(entry => (
+                <div key={entry.id} className="flex items-start gap-4 p-4 rounded-xl border border-slate-200 dark:border-slate-800">
+                  <div className="flex h-12 w-12 shrink-0 items-center justify-center bg-[#f3f2ef] dark:bg-white/5">
+                    <Building2 className="size-6 text-[#666666] dark:text-slate-400" />
+                  </div>
+                  <div className="min-w-0 flex-1">
+                    <div className="flex justify-between items-start">
+                      <div>
+                        <h4 className="font-semibold text-slate-900 dark:text-white break-words">{entry.title}</h4>
+                        {entry.organization && <p className="text-sm text-slate-700 dark:text-slate-300 break-words mt-0.5">{entry.organization}</p>}
+                        {entry.dateRange && <p className="text-sm text-slate-500 dark:text-slate-400 break-words mt-0.5">{entry.dateRange}</p>}
+                        {entry.location && <p className="text-sm text-slate-500 dark:text-slate-400 break-words mt-0.5">{entry.location}</p>}
+                        {entry.isVerified && (
+                          <Badge
+                            variant="outline"
+                            className="mt-2 w-fit rounded border-none bg-[#e8f3ff] text-[12px] font-semibold text-[#0a66c2] dark:bg-[#0a66c2]/15 dark:text-sky-200"
+                          >
+                            <CheckCircle2 className="mr-1 size-3" /> Verified
+                          </Badge>
+                        )}
+                      </div>
+                      <div className="flex gap-2 shrink-0 ml-4">
+                        <Button
+                          size="icon-sm"
+                          variant="ghost"
+                          onClick={() => setEditingId(entry.id)}
+                          className="rounded-full text-slate-500 hover:text-cyan-600 hover:bg-cyan-50 dark:hover:bg-cyan-900/20"
+                        >
+                          <Pencil className="size-4" />
+                        </Button>
+                        <Button
+                          size="icon-sm"
+                          variant="ghost"
+                          onClick={() => setDeletingId(entry.id)}
+                          className="rounded-full text-slate-500 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-900/20"
+                        >
+                          <X className="size-4" />
+                        </Button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              ))
+            )}
+          </div>
+        </DialogContent>
+      </Dialog>
+
+      <Dialog open={!!deletingId} onOpenChange={(open) => !open && setDeletingId(null)}>
+        <DialogContent className="sm:max-w-md rounded-sm p-6 shadow-2xl dark:border-white/10 dark:bg-[#0f1a2e]">
+          <DialogHeader>
+            <DialogTitle className="text-lg font-semibold text-slate-900 dark:text-white">Delete Experience</DialogTitle>
+          </DialogHeader>
+          <div className="py-4">
+            <p className="text-slate-600 dark:text-slate-300">Are you sure you want to delete this experience entry? This action cannot be undone.</p>
+          </div>
+          <div className="flex justify-end gap-3 pt-4">
+            <Button variant="outline" onClick={() => setDeletingId(null)} className="rounded-full">Cancel</Button>
+            <Button onClick={() => { if (deletingId) removeEntry(deletingId); setDeletingId(null); }} className="rounded-full bg-rose-600 text-white hover:bg-rose-700">Delete</Button>
+          </div>
+        </DialogContent>
+      </Dialog>
+
+      <Dialog open={adding} onOpenChange={setAdding}>
+        <DialogContent className="max-h-[90vh] flex flex-col sm:max-w-2xl gap-0 p-0 rounded-sm shadow-2xl dark:border-white/10 dark:bg-[#0f1a2e] overflow-hidden">
+          <DialogHeader className="shrink-0 border-b border-slate-200/70 p-5 dark:border-white/10">
+            <DialogTitle className="text-base font-semibold text-slate-900 dark:text-white">
+              Add Experience
+            </DialogTitle>
+          </DialogHeader>
+          <div className="flex-1 overflow-y-auto p-6">
+            <EntryForm initial={emptyEntry} onConfirm={addEntry} onCancel={() => setAdding(false)} />
+          </div>
+        </DialogContent>
+      </Dialog>
 
       {entries.length === 0 && !adding && isOwner && (
         <div className="mt-6 rounded-sm border border-dashed border-[#d6d9dc] bg-[#f3f2ef]/50 p-8 text-center dark:border-white/10 dark:bg-white/[0.03]">
@@ -290,93 +392,79 @@ export function CareerArc({ entries, isOwner, onSave }: CareerArcProps) {
       )}
 
       {entries.length > 0 && (
-        <ol className="relative mt-6 space-y-8 pl-9 before:absolute before:bottom-0 before:left-[10px] before:top-0 before:w-[3px] before:rounded-full before:bg-[#e6e8eb] dark:before:bg-white/10">
-          {entries.map((entry) => (
-            <li key={entry.id} className="group relative min-h-24">
-              <span className="absolute -left-[35px] top-1 flex size-[28px] items-center justify-center rounded-full bg-white dark:bg-[#101827]">
-                <span className="size-[22px] rounded-full border-[3px] border-[#0a86a8] bg-white dark:bg-[#101827]" />
-              </span>
-              {editingId === entry.id ? (
-                <EntryForm
-                  initial={{
-                    title: entry.title,
-                    organization: entry.organization,
-                    dateRange: entry.dateRange,
-                    location: entry.location,
-                    description: entry.description,
-                    isVerified: entry.isVerified,
-                  }}
-                  onConfirm={(data) => updateEntry(entry.id, data)}
-                  onCancel={() => setEditingId(null)}
-                />
-              ) : (
-                <>
-                  <div className="flex min-w-0 items-start justify-between gap-4">
-                    <div className="min-w-0">
-                      {entry.dateRange && (
-                        <p className="break-words text-[14px] font-semibold uppercase leading-5 tracking-[0.16em] text-[#666666] dark:text-slate-400">
-                          {entry.dateRange}
-                        </p>
-                      )}
-                      <h3 className="mt-2 break-words text-[14px] font-semibold leading-5 tracking-[0] text-[#191919] dark:text-white">
-                        {entry.title}
-                      </h3>
-                      {entry.organization && (
-                        <p className="mt-1 break-words text-[14px] leading-5 tracking-[0] text-[#666666] dark:text-slate-300">
-                          {entry.organization}
-                        </p>
-                      )}
-                      {entry.location && (
-                        <p className="mt-1 break-words text-[14px] leading-5 tracking-[0] text-[#666666] dark:text-slate-300">
-                          {entry.location}
-                        </p>
-                      )}
-                    </div>
-                    <div className="flex shrink-0 items-center gap-2">
-                      {entry.isVerified && (
-                        <Badge
-                          variant="outline"
-                          className="w-fit rounded border-none bg-[#e8f3ff] text-[14px] font-semibold text-[#0a66c2] dark:bg-[#0a66c2]/15 dark:text-sky-200"
-                        >
-                          <CheckCircle2 className="mr-1 size-3.5" /> Deal Verified
-                        </Badge>
-                      )}
-                      {isOwner && (
-                        <div className="flex gap-1.5 opacity-100 transition sm:opacity-0 sm:group-hover:opacity-100">
-                          <Button
-                            type="button"
-                            size="icon-sm"
-                            variant="ghost"
-                            onClick={() => setEditingId(entry.id)}
-                            className="rounded-full p-1.5 text-[#666666] transition hover:bg-[#f3f2ef] hover:text-[#0a66c2] dark:text-slate-300 dark:hover:bg-white/[0.08]"
-                            aria-label={`Edit ${entry.title}`}
-                          >
-                            <Pencil className="size-4" />
-                          </Button>
-                          <Button
-                            type="button"
-                            size="icon-sm"
-                            variant="ghost"
-                            onClick={() => removeEntry(entry.id)}
-                            className="rounded-full p-1.5 text-[#666666] transition hover:bg-[#f3f2ef] hover:text-rose-600 dark:text-slate-300 dark:hover:bg-white/[0.08]"
-                            aria-label={`Remove ${entry.title}`}
-                          >
-                            <X className="size-4" />
-                          </Button>
-                        </div>
-                      )}
-                    </div>
+        <ul className="mt-4 flex flex-col">
+          {entries.map((entry, idx) => (
+            <li key={entry.id} className={`group relative py-5 ${idx !== entries.length - 1 ? 'border-b border-[#e6e8eb] dark:border-white/10' : ''}`}>
+              <Dialog open={editingId === entry.id} onOpenChange={(open) => !open && setEditingId(null)}>
+                <DialogContent className="max-h-[90vh] flex flex-col sm:max-w-2xl gap-0 p-0 rounded-sm shadow-2xl dark:border-white/10 dark:bg-[#0f1a2e] overflow-hidden">
+                  <DialogHeader className="shrink-0 border-b border-slate-200/70 p-5 dark:border-white/10">
+                    <DialogTitle className="text-base font-semibold text-slate-900 dark:text-white">
+                      Edit Experience
+                    </DialogTitle>
+                  </DialogHeader>
+                  <div className="flex-1 overflow-y-auto p-6">
+                    <EntryForm
+                      initial={{
+                        title: entry.title,
+                        organization: entry.organization,
+                        dateRange: entry.dateRange,
+                        location: entry.location,
+                        description: entry.description,
+                        isVerified: entry.isVerified,
+                      }}
+                      onConfirm={(data) => updateEntry(entry.id, data)}
+                      onCancel={() => setEditingId(null)}
+                    />
                   </div>
-                  {entry.description && (
-                    <p className="mt-3 break-words text-[14px] leading-6 tracking-[0] text-[#666666] dark:text-slate-300">
-                      {entry.description}
-                    </p>
-                  )}
-                </>
-              )}
+                </DialogContent>
+              </Dialog>
+              <div className="flex items-start gap-4">
+                  <div className="flex h-12 w-12 shrink-0 items-center justify-center bg-[#f3f2ef] dark:bg-white/5">
+                    <Building2 className="size-6 text-[#666666] dark:text-slate-400" />
+                  </div>
+                  <div className="flex min-w-0 flex-1 flex-col">
+                    <div className="flex items-start justify-between">
+                      <div>
+                        <h3 className="break-words text-[16px] font-semibold leading-snug tracking-[0] text-[#191919] dark:text-white">
+                          {entry.title}
+                        </h3>
+                        {entry.organization && (
+                          <p className="mt-0.5 break-words text-[14px] leading-snug tracking-[0] text-[#191919] dark:text-white">
+                            {entry.organization}
+                          </p>
+                        )}
+                        {entry.dateRange && (
+                          <p className="mt-0.5 break-words text-[14px] leading-snug tracking-[0] text-[#666666] dark:text-slate-400">
+                            {entry.dateRange}
+                          </p>
+                        )}
+                        {entry.location && (
+                          <p className="mt-0.5 break-words text-[14px] leading-snug tracking-[0] text-[#666666] dark:text-slate-400">
+                            {entry.location}
+                          </p>
+                        )}
+                      </div>
+                      <div className="flex shrink-0 items-center gap-2">
+                        {entry.isVerified && (
+                          <Badge
+                            variant="outline"
+                            className="w-fit rounded border-none bg-[#e8f3ff] text-[14px] font-semibold text-[#0a66c2] dark:bg-[#0a66c2]/15 dark:text-sky-200"
+                          >
+                            <CheckCircle2 className="mr-1 size-3.5" /> Verified
+                          </Badge>
+                        )}
+                      </div>
+                    </div>
+                    {entry.description && (
+                      <p className="mt-3 whitespace-pre-wrap break-words text-[14px] leading-5 tracking-[0] text-[#191919] dark:text-slate-300">
+                        {entry.description}
+                      </p>
+                    )}
+                  </div>
+                </div>
             </li>
           ))}
-        </ol>
+        </ul>
       )}
     </section>
   );

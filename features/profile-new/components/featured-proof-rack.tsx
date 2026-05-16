@@ -24,6 +24,13 @@ import { z } from "zod";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
+    Carousel,
+    CarouselContent,
+    CarouselItem,
+    CarouselNext,
+    CarouselPrevious,
+} from "@/components/ui/carousel";
+import {
     Dialog,
     DialogContent,
     DialogDescription,
@@ -975,17 +982,6 @@ export function FeaturedProofRack({
                     </p>
                 </div>
                 <div className="flex shrink-0 items-center gap-2 pt-1">
-                    {items.length > 2 && (
-                        <Button
-                            type="button"
-                            size="sm"
-                            variant="ghost"
-                            className="rounded-full text-sm font-medium text-cyan-600 hover:text-cyan-700"
-                        >
-                            View all {items.length}{" "}
-                            <ArrowUpRight className="size-4" />
-                        </Button>
-                    )}
                     {isOwner && (
                         <Button
                             type="button"
@@ -1040,15 +1036,12 @@ export function FeaturedProofRack({
                 </DialogContent>
             </Dialog>
 
-            <div
-                className={cn(
-                    "grid grid-cols-1 gap-4 sm:gap-6",
-                    items.length > 1 && "md:grid-cols-2",
-                )}
-            >
+            <Carousel opts={{ align: "start" }} className="w-full">
+                <CarouselContent className="-ml-4 sm:-ml-6">
                 {items.map((item, idx) => (
-                    <div key={item.id}>
-                        <Dialog open={editingId === item.id} onOpenChange={(open) => !open && setEditingId(null)}>
+                    <CarouselItem key={item.id} className="pl-4 sm:pl-6 basis-full md:basis-1/2 lg:basis-1/3">
+                        <div className="h-full">
+                            <Dialog open={editingId === item.id} onOpenChange={(open) => !open && setEditingId(null)}>
                             <DialogContent className="max-h-[90vh] flex flex-col sm:max-w-2xl gap-0 p-0 rounded-sm shadow-2xl dark:border-white/10 dark:bg-[#0f1a2e] overflow-hidden">
                                 <DialogHeader className="shrink-0 border-b border-slate-200/70 p-5 dark:border-white/10">
                                     <DialogTitle className="text-base font-semibold text-slate-900 dark:text-white">
@@ -1152,9 +1145,17 @@ export function FeaturedProofRack({
                                 </div>
                             </div>
                         )}
-                    </div>
+                        </div>
+                    </CarouselItem>
                 ))}
-            </div>
+                </CarouselContent>
+                {items.length > 1 && (
+                    <div className="mt-6 flex justify-end gap-2 pr-1">
+                        <CarouselPrevious className="static translate-x-0 translate-y-0" />
+                        <CarouselNext className="static translate-x-0 translate-y-0" />
+                    </div>
+                )}
+            </Carousel>
         </section>
     );
 }
