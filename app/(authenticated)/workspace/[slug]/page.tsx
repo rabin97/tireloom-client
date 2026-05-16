@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
 
 import { WORKSPACE_SLUG_REGEX } from "@/features/auth/constants";
+import { fetchCurrentUser } from "@/features/auth/api";
 import { getProductHomeHref, getWorkspaceContext } from "@/features/auth/utils";
 import type { CurrentUser } from "@/features/auth/types";
 import { WorkspacePage } from "@/features/workspace/components/workspace-page";
@@ -99,7 +100,10 @@ export default async function WorkspaceRoute({
     redirect(getProductHomeHref());
   }
 
-  const workspace = getWorkspaceContext(session.user);
+  const currentUser = await fetchCurrentUser(session.accessToken).catch(
+    () => session.user,
+  );
+  const workspace = getWorkspaceContext(currentUser);
 
   if (workspace.slug !== normalizedSlug) {
     redirect(workspace.href);
@@ -107,7 +111,7 @@ export default async function WorkspaceRoute({
 
   // Prefetch overview data on the server so the first paint is not a skeleton.
   // The client-side RTK Query hook will take over and poll every 5 min afterwards.
-  const workspaceId = resolveWorkspaceIdFromUser(session.user);
+  const workspaceId = resolveWorkspaceIdFromUser(currentUser);
   const initialOverviewData = workspaceId
     ? await prefetchWorkspaceOverview(workspaceId, session.accessToken)
     : null;
@@ -115,7 +119,7 @@ export default async function WorkspaceRoute({
   return (
     <WorkspacePage
       slug={normalizedSlug}
-      initialUser={session.user}
+      initialUser={currentUser}
       initialOverviewData={initialOverviewData}
     />
   );

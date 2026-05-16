@@ -11,20 +11,29 @@ import {
   LockKeyhole,
   Mail,
   Save,
-  Settings,
   ShieldCheck,
   SlidersHorizontal,
   UserCheck,
+  type LucideIcon,
 } from "lucide-react";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { WORKSPACE_SLUG_REGEX } from "@/features/auth/constants";
+import type { CurrentUser } from "@/features/auth/types";
+import { getOwnedWorkspace } from "@/features/auth/utils";
 import { WorkspaceSectionHeader } from "@/features/workspace/components/workspace-section-header";
 import { cn } from "@/lib/utils";
+import {
+  useGetWorkspaceSettingsQuery,
+  useUpdateWorkspaceIdentityMutation,
+  useUpdateWorkspaceSettingsMutation,
+} from "@/redux/features/workspace/workspaceApi";
+import type { WorkspaceNotificationPreferences } from "@/redux/features/workspace/workspaceTypes";
 
 type SettingToggle = {
-  id: string;
+  id: keyof WorkspaceNotificationPreferences;
   label: string;
   description: string;
   enabled: boolean;
@@ -39,48 +48,65 @@ type PolicyRow = {
 
 const initialToggles: SettingToggle[] = [
   {
-    id: "creator-approval-alerts",
+    id: "creatorApprovalAlerts",
     label: "New creator applications",
-    description: "Notify campaign owners when a creator applies or changes application status.",
+    description:
+      "Notify campaign owners when a creator applies or changes application status.",
     enabled: true,
   },
   {
-    id: "message-mentions",
+    id: "messageMentions",
     label: "Messages and mentions",
-    description: "Send alerts when a teammate, creator, or brand contact needs a response.",
+    description:
+      "Send alerts when a teammate, creator, or brand contact needs a response.",
     enabled: true,
   },
   {
-    id: "offer-contract-updates",
+    id: "offerContractUpdates",
     label: "Offer and contract movement",
-    description: "Track counter-offers, signature status, and contract stage changes.",
+    description:
+      "Track counter-offers, signature status, and contract stage changes.",
     enabled: true,
   },
   {
-    id: "deliverable-review",
+    id: "deliverableReview",
     label: "Deliverable review deadlines",
-    description: "Warn owners before approval windows close or feedback becomes overdue.",
+    description:
+      "Warn owners before approval windows close or feedback becomes overdue.",
     enabled: true,
   },
   {
-    id: "payment-risk-alerts",
+    id: "paymentRiskAlerts",
     label: "Payment and escrow risk",
-    description: "Flag unfunded work, delayed escrow, and payout-sensitive exceptions.",
+    description:
+      "Flag unfunded work, delayed escrow, and payout-sensitive exceptions.",
     enabled: true,
   },
   {
-    id: "premium-intent-teasers",
+    id: "premiumIntentTeasers",
     label: "Premium insight teasers",
-    description: "Show anonymized signals without exposing identity or private details.",
+    description:
+      "Show anonymized signals without exposing identity or private details.",
     enabled: true,
   },
   {
-    id: "weekly-brand-digest",
+    id: "weeklyBrandDigest",
     label: "Weekly workspace digest",
     description: "Send a summary of campaign, creator, and approval movement.",
     enabled: false,
   },
 ];
+
+type WorkspaceIdentityForm = {
+  workspaceName: string;
+  workspaceSlug: string;
+  workspaceNote: string;
+};
+
+type WorkspaceSettingsSnapshot = {
+  identity: WorkspaceIdentityForm;
+  toggles: WorkspaceNotificationPreferences;
+};
 
 const campaignDefaults: PolicyRow[] = [
   {
@@ -154,6 +180,105 @@ const insightTeasers = [
   },
 ];
 
+function normalizeWorkspaceSlugInput(value: string) {
+  return value
+    .replace(/^@+/, "")
+    .toLowerCase()
+    .replace(/[^a-z0-9-]/g, "-")
+    .replace(/-+/g, "-")
+    .slice(0, 50);
+}
+
+function trimIdentity(identity: WorkspaceIdentityForm): WorkspaceIdentityForm {
+  return {
+    workspaceName: identity.workspaceName.trim(),
+    workspaceSlug: identity.workspaceSlug.trim().toLowerCase(),
+    workspaceNote: identity.workspaceNote.trim(),
+  };
+}
+
+function getOrganizationName(user: CurrentUser) {
+  return user.systemRole === "AGENCY"
+    ? user.agencyProfile?.agencyName
+    : user.brandProfile?.companyName;
+}
+
+function isWorkspaceIdentityRole(
+  role: CurrentUser["systemRole"],
+): role is "BRAND" | "AGENCY" {
+  return role === "BRAND" || role === "AGENCY";
+}
+
+function buildInitialIdentity(
+  user: CurrentUser,
+  workspaceSlug: string,
+): WorkspaceIdentityForm {
+  const workspace = getOwnedWorkspace(user, user.systemRole);
+  const organizationName = getOrganizationName(user);
+  const workspaceName =
+    workspace?.name ||
+    organizationName ||
+    `${user.firstName} ${user.lastName} workspace`;
+
+  return {
+    workspaceName,
+    workspaceSlug: workspace?.slug || workspaceSlug,
+    workspaceNote:
+      (user.systemRole === "AGENCY"
+        ? user.agencyProfile?.description
+        : user.brandProfile?.description) ??
+      "Creator commerce workspace for brand campaigns, contracts, and payouts.",
+  };
+}
+
+const defaultNotificationPreferences: WorkspaceNotificationPreferences = {
+  creatorApprovalAlerts: true,
+  messageMentions: true,
+  offerContractUpdates: true,
+  deliverableReview: true,
+  paymentRiskAlerts: true,
+  premiumIntentTeasers: true,
+  weeklyBrandDigest: false,
+};
+
+function applyNotificationPreferences(
+  preferences?: Partial<WorkspaceNotificationPreferences>,
+) {
+  return initialToggles.map((item) => ({
+    ...item,
+    enabled: preferences?.[item.id] ?? item.enabled,
+  }));
+}
+
+function togglesToRecord(
+  toggles: SettingToggle[],
+): WorkspaceNotificationPreferences {
+  return {
+    ...defaultNotificationPreferences,
+    ...Object.fromEntries(toggles.map((item) => [item.id, item.enabled])),
+  };
+}
+
+function snapshotsMatch(
+  snapshot: WorkspaceSettingsSnapshot,
+  identity: WorkspaceIdentityForm,
+  toggles: SettingToggle[],
+) {
+  const trimmedIdentity = trimIdentity(identity);
+  const nextToggleRecord = togglesToRecord(toggles);
+
+  return (
+    snapshot.identity.workspaceName === trimmedIdentity.workspaceName &&
+    snapshot.identity.workspaceSlug === trimmedIdentity.workspaceSlug &&
+    snapshot.identity.workspaceNote === trimmedIdentity.workspaceNote &&
+    (
+      Object.keys(
+        nextToggleRecord,
+      ) as (keyof WorkspaceNotificationPreferences)[]
+    ).every((key) => snapshot.toggles[key] === nextToggleRecord[key])
+  );
+}
+
 function SettingMetric({
   label,
   value,
@@ -163,7 +288,7 @@ function SettingMetric({
   label: string;
   value: string;
   detail: string;
-  icon: typeof Settings;
+  icon: LucideIcon;
 }) {
   return (
     <div className="rounded-[1rem] border border-slate-200/70 bg-white/82 p-4 shadow-[0_14px_36px_rgba(2,6,23,0.07)] backdrop-blur-xl dark:border-white/10 dark:bg-white/[0.04]">
@@ -187,10 +312,12 @@ function SettingMetric({
 
 function ToggleRow({
   item,
+  disabled,
   onToggle,
 }: {
   item: SettingToggle;
-  onToggle: (id: string) => void;
+  disabled?: boolean;
+  onToggle: (id: keyof WorkspaceNotificationPreferences) => void;
 }) {
   return (
     <div className="flex items-center justify-between gap-4 rounded-xl border border-slate-200/70 bg-slate-50/78 px-3 py-3 dark:border-white/10 dark:bg-white/[0.03]">
@@ -205,9 +332,11 @@ function ToggleRow({
       <button
         type="button"
         aria-pressed={item.enabled}
+        disabled={disabled}
         onClick={() => onToggle(item.id)}
         className={cn(
           "relative h-6 w-11 shrink-0 rounded-full border transition",
+          disabled && "cursor-not-allowed opacity-60",
           item.enabled
             ? "border-cyan-500 bg-cyan-500"
             : "border-slate-300 bg-slate-200 dark:border-white/10 dark:bg-white/[0.08]",
@@ -270,11 +399,7 @@ function CompactStatusRow({
   );
 }
 
-function InsightTeaser({
-  item,
-}: {
-  item: (typeof insightTeasers)[number];
-}) {
+function InsightTeaser({ item }: { item: (typeof insightTeasers)[number] }) {
   return (
     <div className="rounded-xl border border-amber-200/70 bg-amber-50/70 px-3 py-3 text-amber-900 dark:border-amber-300/15 dark:bg-amber-300/[0.06] dark:text-amber-100">
       <div className="flex items-start gap-3">
@@ -290,13 +415,7 @@ function InsightTeaser({
   );
 }
 
-function AccessSummaryRow({
-  label,
-  value,
-}: {
-  label: string;
-  value: string;
-}) {
+function AccessSummaryRow({ label, value }: { label: string; value: string }) {
   return (
     <div className="flex items-center justify-between gap-3 rounded-xl border border-slate-200/70 bg-slate-50/78 px-3 py-3 dark:border-white/10 dark:bg-white/[0.03]">
       <div className="min-w-0">
@@ -311,15 +430,194 @@ function AccessSummaryRow({
   );
 }
 
-export function WorkspaceSettingsPage() {
-  const [toggles, setToggles] = useState(initialToggles);
+type WorkspaceSettingsPageProps = {
+  user: CurrentUser;
+  workspaceSlug: string;
+  workspaceId: string | null;
+  workspaceRole: string;
+  canWrite: boolean;
+  onWorkspaceIdentitySaved?: (slug: string) => void;
+};
 
-  function handleToggle(id: string) {
+export function WorkspaceSettingsPage(props: WorkspaceSettingsPageProps) {
+  const workspaceId = props.workspaceId ?? "";
+  const {
+    data: settings,
+    isLoading,
+    isFetching,
+    isError,
+  } = useGetWorkspaceSettingsQuery(workspaceId, {
+    skip: !workspaceId,
+  });
+
+  if (!workspaceId) {
+    return (
+      <section className="flex min-h-0 flex-1 items-center justify-center overflow-auto pb-8">
+        <div className="max-w-xl rounded-[1.8rem] border border-slate-200/70 bg-white/84 p-8 text-center shadow-sm backdrop-blur-xl dark:border-white/10 dark:bg-white/[0.04]">
+          <h1 className="font-heading text-3xl font-semibold tracking-[-0.04em] text-slate-950 dark:text-white">
+            Workspace settings need a workspace ID.
+          </h1>
+          <p className="mt-3 text-sm leading-6 text-slate-600 dark:text-slate-300">
+            Complete workspace onboarding before changing notification
+            preferences.
+          </p>
+        </div>
+      </section>
+    );
+  }
+
+  if (isLoading && !settings) {
+    return (
+      <section className="flex min-h-0 flex-1 items-center justify-center overflow-auto pb-8">
+        <div className="max-w-xl rounded-[1.8rem] border border-slate-200/70 bg-white/84 p-8 text-center shadow-sm backdrop-blur-xl dark:border-white/10 dark:bg-white/[0.04]">
+          <h1 className="font-heading text-3xl font-semibold tracking-[-0.04em] text-slate-950 dark:text-white">
+            Loading workspace settings...
+          </h1>
+        </div>
+      </section>
+    );
+  }
+
+  return (
+    <WorkspaceSettingsForm
+      key={`${workspaceId}:${settings?.updatedAt ?? "defaults"}`}
+      {...props}
+      workspaceId={workspaceId}
+      notificationPreferences={
+        settings?.notificationPreferences ?? defaultNotificationPreferences
+      }
+      settingsLoadError={isError}
+      isSettingsFetching={isFetching}
+    />
+  );
+}
+
+function WorkspaceSettingsForm({
+  user,
+  workspaceSlug,
+  workspaceId,
+  workspaceRole,
+  canWrite,
+  onWorkspaceIdentitySaved,
+  notificationPreferences,
+  settingsLoadError,
+  isSettingsFetching,
+}: WorkspaceSettingsPageProps & {
+  workspaceId: string;
+  notificationPreferences: WorkspaceNotificationPreferences;
+  settingsLoadError: boolean;
+  isSettingsFetching: boolean;
+}) {
+  const initialIdentity = useMemo(
+    () => buildInitialIdentity(user, workspaceSlug),
+    [user, workspaceSlug],
+  );
+  const [identity, setIdentity] =
+    useState<WorkspaceIdentityForm>(initialIdentity);
+  const [toggles, setToggles] = useState(() =>
+    applyNotificationPreferences(notificationPreferences),
+  );
+  const [savedSnapshot, setSavedSnapshot] = useState<WorkspaceSettingsSnapshot>(
+    () => ({
+      identity: trimIdentity(initialIdentity),
+      toggles: togglesToRecord(
+        applyNotificationPreferences(notificationPreferences),
+      ),
+    }),
+  );
+  const [status, setStatus] = useState<{
+    tone: "success" | "error";
+    message: string;
+  } | null>(null);
+  const [updateWorkspaceIdentity, { isLoading: isSavingIdentity }] =
+    useUpdateWorkspaceIdentityMutation();
+  const [updateWorkspaceSettings, { isLoading: isSavingSettings }] =
+    useUpdateWorkspaceSettingsMutation();
+  const isSaving = isSavingIdentity || isSavingSettings;
+  const canEditIdentity =
+    canWrite && (user.systemRole === "BRAND" || user.systemRole === "AGENCY");
+  const hasChanges = !snapshotsMatch(savedSnapshot, identity, toggles);
+
+  function handleToggle(id: keyof WorkspaceNotificationPreferences) {
+    if (!canEditIdentity) return;
+
     setToggles((current) =>
       current.map((item) =>
         item.id === id ? { ...item, enabled: !item.enabled } : item,
       ),
     );
+  }
+
+  function handleReset() {
+    setIdentity(savedSnapshot.identity);
+    setToggles(applyNotificationPreferences(savedSnapshot.toggles));
+    setStatus(null);
+  }
+
+  async function handleSave() {
+    if (!canEditIdentity || isSaving) return;
+    if (!isWorkspaceIdentityRole(user.systemRole)) return;
+
+    const nextIdentity = trimIdentity(identity);
+    const nextToggles = togglesToRecord(toggles);
+    const organizationName =
+      getOrganizationName(user)?.trim() || nextIdentity.workspaceName;
+
+    if (nextIdentity.workspaceName.length < 2) {
+      setStatus({
+        tone: "error",
+        message: "Workspace name must be at least 2 characters.",
+      });
+      return;
+    }
+
+    if (!WORKSPACE_SLUG_REGEX.test(nextIdentity.workspaceSlug)) {
+      setStatus({
+        tone: "error",
+        message:
+          "Handle must be 3-50 lowercase letters, numbers, or hyphens, and cannot start or end with a hyphen.",
+      });
+      return;
+    }
+
+    try {
+      const result = await updateWorkspaceIdentity({
+        role: user.systemRole,
+        organizationName,
+        workspaceName: nextIdentity.workspaceName,
+        workspaceSlug: nextIdentity.workspaceSlug,
+        workspaceNote: nextIdentity.workspaceNote,
+      }).unwrap();
+
+      await updateWorkspaceSettings({
+        workspaceId,
+        notificationPreferences: nextToggles,
+      }).unwrap();
+
+      const savedIdentity = {
+        ...nextIdentity,
+        workspaceSlug: result.workspace?.slug ?? nextIdentity.workspaceSlug,
+        workspaceName: result.workspace?.name ?? nextIdentity.workspaceName,
+      };
+
+      setIdentity(savedIdentity);
+      setSavedSnapshot({
+        identity: savedIdentity,
+        toggles: nextToggles,
+      });
+      setStatus({
+        tone: "success",
+        message: "Workspace settings saved.",
+      });
+      onWorkspaceIdentitySaved?.(savedIdentity.workspaceSlug);
+    } catch (error) {
+      const message =
+        (error as { data?: { message?: string }; message?: string })?.data
+          ?.message ??
+        (error as { message?: string })?.message ??
+        "We could not save these settings. Please try again.";
+      setStatus({ tone: "error", message });
+    }
   }
 
   return (
@@ -332,19 +630,56 @@ export function WorkspaceSettingsPage() {
           actions={
             <>
               <Button
+                type="button"
                 variant="ghost"
+                disabled={!hasChanges || isSaving}
+                onClick={handleReset}
                 className="h-9 rounded-full border border-slate-200/70 bg-white/84 px-3 text-xs text-slate-950 hover:bg-white dark:border-white/10 dark:bg-white/[0.06] dark:text-white dark:hover:bg-white/[0.1]"
               >
                 <UserCheck className="size-4" />
-                Owner review
+                Reset
               </Button>
-              <Button className="h-9 rounded-full bg-slate-950 px-3 text-xs text-white hover:bg-slate-800 dark:bg-white dark:text-slate-950 dark:hover:bg-slate-100">
+              <Button
+                type="button"
+                disabled={
+                  !canEditIdentity ||
+                  !hasChanges ||
+                  isSaving ||
+                  settingsLoadError
+                }
+                onClick={handleSave}
+                className="h-9 rounded-full bg-slate-950 px-3 text-xs text-white hover:bg-slate-800 dark:bg-white dark:text-slate-950 dark:hover:bg-slate-100"
+              >
                 <Save className="size-4" />
-                Save changes
+                {isSaving ? "Saving..." : "Save changes"}
               </Button>
             </>
           }
         />
+
+        {status ? (
+          <div
+            className={cn(
+              "mt-4 rounded-xl border px-4 py-3 text-sm font-medium",
+              status.tone === "success"
+                ? "border-emerald-300/30 bg-emerald-300/10 text-emerald-800 dark:text-emerald-100"
+                : "border-rose-300/30 bg-rose-300/10 text-rose-700 dark:text-rose-100",
+            )}
+          >
+            {status.message}
+          </div>
+        ) : null}
+
+        {settingsLoadError ? (
+          <div className="mt-4 rounded-xl border border-amber-300/30 bg-amber-300/10 px-4 py-3 text-sm font-medium text-amber-800 dark:text-amber-100">
+            Notification preferences could not be loaded from the server. Try
+            again before saving changes.
+          </div>
+        ) : isSettingsFetching ? (
+          <div className="mt-4 rounded-xl border border-slate-200/70 bg-white/70 px-4 py-3 text-sm font-medium text-slate-600 dark:border-white/10 dark:bg-white/[0.04] dark:text-slate-300">
+            Syncing workspace settings...
+          </div>
+        ) : null}
 
         <section className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
           <SettingMetric
@@ -388,7 +723,14 @@ export function WorkspaceSettingsPage() {
                     Workspace name
                   </span>
                   <Input
-                    defaultValue="Tierloom Agency Studio"
+                    value={identity.workspaceName}
+                    disabled={!canEditIdentity || isSaving}
+                    onChange={(event) =>
+                      setIdentity((current) => ({
+                        ...current,
+                        workspaceName: event.target.value,
+                      }))
+                    }
                     className="h-9 rounded-xl border-slate-200/70 bg-white/90 text-sm dark:border-white/10 dark:bg-white/[0.05]"
                   />
                 </label>
@@ -397,7 +739,16 @@ export function WorkspaceSettingsPage() {
                     Public handle
                   </span>
                   <Input
-                    defaultValue="@tierloom-studio"
+                    value={`@${identity.workspaceSlug}`}
+                    disabled={!canEditIdentity || isSaving}
+                    onChange={(event) =>
+                      setIdentity((current) => ({
+                        ...current,
+                        workspaceSlug: normalizeWorkspaceSlugInput(
+                          event.target.value,
+                        ),
+                      }))
+                    }
                     className="h-9 rounded-xl border-slate-200/70 bg-white/90 text-sm dark:border-white/10 dark:bg-white/[0.05]"
                   />
                 </label>
@@ -406,10 +757,23 @@ export function WorkspaceSettingsPage() {
                     Workspace note
                   </span>
                   <Input
-                    defaultValue="Creator commerce workspace for brand campaigns, contracts, and payouts."
+                    value={identity.workspaceNote}
+                    disabled={!canEditIdentity || isSaving}
+                    onChange={(event) =>
+                      setIdentity((current) => ({
+                        ...current,
+                        workspaceNote: event.target.value,
+                      }))
+                    }
                     className="h-9 rounded-xl border-slate-200/70 bg-white/90 text-sm dark:border-white/10 dark:bg-white/[0.05]"
                   />
                 </label>
+                {!canEditIdentity ? (
+                  <p className="sm:col-span-2 text-xs leading-5 text-amber-700 dark:text-amber-100">
+                    Your current workspace role is {workspaceRole}. Ask an
+                    owner, admin, or manager to change workspace settings.
+                  </p>
+                ) : null}
               </div>
             </div>
 
@@ -422,7 +786,12 @@ export function WorkspaceSettingsPage() {
               </div>
               <div className="mt-4 space-y-2">
                 {toggles.map((item) => (
-                  <ToggleRow key={item.id} item={item} onToggle={handleToggle} />
+                  <ToggleRow
+                    key={item.id}
+                    item={item}
+                    disabled={!canEditIdentity || isSaving}
+                    onToggle={handleToggle}
+                  />
                 ))}
               </div>
             </div>
@@ -494,8 +863,14 @@ export function WorkspaceSettingsPage() {
               </div>
               <div className="mt-4 space-y-2">
                 <AccessSummaryRow label="Owner seats" value="1 active" />
-                <AccessSummaryRow label="Admin seats" value="2 active" />
-                <AccessSummaryRow label="Pending invites" value="1 review" />
+                <AccessSummaryRow
+                  label="Current role"
+                  value={workspaceRole.toLowerCase()}
+                />
+                <AccessSummaryRow
+                  label="Settings access"
+                  value={canEditIdentity ? "enabled" : "view only"}
+                />
               </div>
             </div>
 
@@ -532,8 +907,8 @@ export function WorkspaceSettingsPage() {
                 <div>
                   <p className="text-sm font-semibold">Workspace healthy</p>
                   <p className="mt-1 text-xs leading-5">
-                    Notifications, approval defaults, and owner controls are ready
-                    for normal campaign operations.
+                    Notifications, approval defaults, and owner controls are
+                    ready for normal campaign operations.
                   </p>
                 </div>
               </div>
