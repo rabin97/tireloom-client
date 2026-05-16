@@ -14,15 +14,13 @@ import {
   Menu,
   Megaphone,
   MessageSquareMore,
-  Moon,
+  Search,
   Settings,
   ShieldCheck,
-  Sun,
 } from "lucide-react";
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 
-import { useTheme } from "@/components/theme-provider";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import {
@@ -68,6 +66,11 @@ export function AppNav({
 }: AppNavProps) {
   const pathname = usePathname();
   const router = useRouter();
+  const searchParams = useSearchParams();
+  const currentSearchQuery =
+    searchParams.get("q") ?? searchParams.get("query") ?? "";
+  const [navSearchQuery, setNavSearchQuery] =
+    React.useState(currentSearchQuery);
   const [isSigningOut, startSignOutTransition] = React.useTransition();
   const { unreadInboxCount } = useGetInboxSummaryQuery(undefined, {
     pollingInterval: 30_000,
@@ -78,15 +81,19 @@ export function AppNav({
       unreadInboxCount: data?.totalUnread ?? 0,
     }),
   });
-  const inboxBadgeLabel = unreadInboxCount > 99 ? "99+" : String(unreadInboxCount);
+  const inboxBadgeLabel =
+    unreadInboxCount > 99 ? "99+" : String(unreadInboxCount);
 
   const notifPollingInterval = usePollingInterval(30_000);
   const { data: unreadNotifCount = 0, refetch: refetchNotifCount } =
-    useGetUnreadNotificationCountQuery(undefined, { pollingInterval: notifPollingInterval });
+    useGetUnreadNotificationCountQuery(undefined, {
+      pollingInterval: notifPollingInterval,
+    });
   useRefetchOnFocus(refetchNotifCount);
-  const notifBadgeLabel = unreadNotifCount > 99 ? "99+" : String(unreadNotifCount);
+  const notifBadgeLabel =
+    unreadNotifCount > 99 ? "99+" : String(unreadNotifCount);
 
-  const navItems = [
+  const desktopNavItems = [
     {
       id: "discover",
       label: "Discover",
@@ -115,7 +122,17 @@ export function AppNav({
           },
         ]
       : []),
-    { id: "notifications", label: "Notifications", href: "/notifications", icon: Bell },
+    {
+      id: "notifications",
+      label: "Notifications",
+      href: "/notifications",
+      icon: Bell,
+    },
+  ];
+  const mobileNavItems = [
+    desktopNavItems[0],
+    { id: "search", label: "Search", href: "/search", icon: Search },
+    ...desktopNavItems.slice(1),
   ];
   const mobileMenuItems = [
     {
@@ -143,54 +160,56 @@ export function AppNav({
 
   const [signOut] = useSignOutMutation();
 
- async function handleSignOut() {
-  startSignOutTransition(async () => {
-    try {
-      await signOut().unwrap(); // calls POST /auth/sign-out, sends token via baseQueryWithReauth
-    } catch {
-      // best-effort — even if backend call fails, clear session locally
-    } finally {
-      await DeleteSessionCookie(); // server action deletes httpOnly cookie
-      router.replace('/login');
-      router.refresh();
-    }
-  });
-}
+  async function handleSignOut() {
+    startSignOutTransition(async () => {
+      try {
+        await signOut().unwrap(); // calls POST /auth/sign-out, sends token via baseQueryWithReauth
+      } catch {
+        // best-effort — even if backend call fails, clear session locally
+      } finally {
+        await DeleteSessionCookie(); // server action deletes httpOnly cookie
+        router.replace("/login");
+        router.refresh();
+      }
+    });
+  }
 
-function getInitials(name: string) {
-  return name
-    .split(" ")
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((part) => part[0]?.toUpperCase())
-    .join("");
-}
+  function getInitials(name: string) {
+    return name
+      .split(" ")
+      .filter(Boolean)
+      .slice(0, 2)
+      .map((part) => part[0]?.toUpperCase())
+      .join("");
+  }
 
-const toneStyles = {
-  cyan: {
-    accent: "from-cyan-300 via-sky-500 to-teal-300",
-  },
-  amber: {
-    accent: "from-amber-300 via-orange-400 to-yellow-300",
-  },
-  violet: {
-    accent: "from-violet-300 via-fuchsia-400 to-sky-300",
-  },
-} as const;
+  const toneStyles = {
+    cyan: {
+      accent: "from-cyan-300 via-sky-500 to-teal-300",
+    },
+    amber: {
+      accent: "from-amber-300 via-orange-400 to-yellow-300",
+    },
+    violet: {
+      accent: "from-violet-300 via-fuchsia-400 to-sky-300",
+    },
+  } as const;
 
-function currentActorTone(role?: SystemRole): keyof typeof toneStyles {
-  if (role === "BRAND") return "amber";
-  if (role === "AGENCY") return "violet";
-  return "cyan";
-}
+  function currentActorTone(role?: SystemRole): keyof typeof toneStyles {
+    if (role === "BRAND") return "amber";
+    if (role === "AGENCY") return "violet";
+    return "cyan";
+  }
 
-  const { theme, setTheme } = useTheme();
   const [profileMenuOpen, setProfileMenuOpen] = React.useState(false);
   const profileMenuRef = React.useRef<HTMLDivElement>(null);
 
   React.useEffect(() => {
     function handleClickOutside(event: MouseEvent) {
-      if (profileMenuRef.current && !profileMenuRef.current.contains(event.target as Node)) {
+      if (
+        profileMenuRef.current &&
+        !profileMenuRef.current.contains(event.target as Node)
+      ) {
         setProfileMenuOpen(false);
       }
     }
@@ -198,12 +217,35 @@ function currentActorTone(role?: SystemRole): keyof typeof toneStyles {
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
 
+  React.useEffect(() => {
+    if (pathname.startsWith("/search")) {
+      setNavSearchQuery(currentSearchQuery);
+    }
+  }, [currentSearchQuery, pathname]);
+
+  function handleNavSearch(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const query = navSearchQuery.trim();
+
+    if (!query) {
+      router.push("/search");
+      return;
+    }
+
+    router.push(
+      `/search?${new URLSearchParams({ q: query, type: "posts" }).toString()}`,
+    );
+  }
+
   const userTone = toneStyles[currentActorTone(systemRole)];
   return (
     <header className="sticky top-0 z-50 border-b border-slate-200 bg-white/[0.97] backdrop-blur-md dark:border-white/[0.07] dark:bg-[#0a1220]/[0.97]">
       <div className="mx-auto flex h-14 max-w-[1280px] items-center gap-1.5 px-2 sm:gap-2 sm:px-6 lg:gap-3 lg:px-8">
         {/* Logo */}
-        <Link href="/discover" className="flex shrink-0 items-center gap-2.5 lg:mr-1">
+        <Link
+          href="/discover"
+          className="flex shrink-0 items-center gap-2.5 lg:mr-1"
+        >
           <div className="flex size-8 items-center justify-center rounded-[0.3rem] bg-[#0a66c2] text-sm font-bold text-white shadow-sm">
             T
           </div>
@@ -216,7 +258,7 @@ function currentActorTone(role?: SystemRole): keyof typeof toneStyles {
           className="flex min-w-0 flex-1 items-stretch justify-around sm:mx-auto sm:max-w-56 sm:flex-[0_1_14rem] sm:justify-between lg:hidden"
           aria-label="Primary"
         >
-          {navItems.map((item) => {
+          {mobileNavItems.map((item) => {
             const Icon = item.mobileIcon ?? item.icon;
             const active = isActive(item.href);
             return (
@@ -231,13 +273,20 @@ function currentActorTone(role?: SystemRole): keyof typeof toneStyles {
                     : "text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200",
                 )}
               >
-                <Icon className={cn("size-5", active ? "stroke-[2.4]" : "stroke-[1.8]")} />
+                <Icon
+                  className={cn(
+                    "size-5",
+                    active ? "stroke-[2.4]" : "stroke-[1.8]",
+                  )}
+                />
                 {item.id === "inbox" && unreadInboxCount > 0 ? (
                   <span className="absolute right-1 top-2 flex h-4 min-w-4 items-center justify-center rounded-full bg-emerald-500 px-1 text-[0.6rem] font-bold leading-none text-white ring-2 ring-white dark:ring-[#0a1220]">
                     {inboxBadgeLabel}
                   </span>
                 ) : null}
-                {item.id === "notifications" && unreadNotifCount > 0 && !active ? (
+                {item.id === "notifications" &&
+                unreadNotifCount > 0 &&
+                !active ? (
                   <span className="absolute right-1 top-2 flex h-4 min-w-4 items-center justify-center rounded-full bg-rose-500 px-1 text-[0.6rem] font-bold leading-none text-white ring-2 ring-white dark:ring-[#0a1220]">
                     {notifBadgeLabel}
                   </span>
@@ -343,9 +392,24 @@ function currentActorTone(role?: SystemRole): keyof typeof toneStyles {
           </SheetContent>
         </Sheet>
 
+        <form
+          onSubmit={handleNavSearch}
+          className="app-search hidden h-10 min-w-[14rem] max-w-[24rem] flex-[0_1_22rem] items-center gap-2 rounded-full px-3 md:flex"
+          role="search"
+        >
+          <Search className="app-search-icon size-4" />
+          <input
+            value={navSearchQuery}
+            onChange={(event) => setNavSearchQuery(event.target.value)}
+            className="app-search-input min-w-0"
+            placeholder="Search"
+            aria-label="Search Tierloom"
+          />
+        </form>
+
         {/* Center nav */}
         <nav className="mx-auto hidden items-stretch lg:flex">
-          {navItems.map((item) => {
+          {desktopNavItems.map((item) => {
             const Icon = item.icon;
             const active = isActive(item.href);
             return (
@@ -359,13 +423,20 @@ function currentActorTone(role?: SystemRole): keyof typeof toneStyles {
                     : "text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200",
                 )}
               >
-                <Icon className={cn("size-[1.2rem]", active ? "stroke-[2]" : "stroke-[1.6]")} />
+                <Icon
+                  className={cn(
+                    "size-[1.2rem]",
+                    active ? "stroke-[2]" : "stroke-[1.6]",
+                  )}
+                />
                 {item.id === "inbox" && unreadInboxCount > 0 ? (
                   <span className="absolute right-2 top-1.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-emerald-500 px-1 text-[0.6rem] font-bold leading-none text-white ring-2 ring-white dark:ring-[#0a1220]">
                     {inboxBadgeLabel}
                   </span>
                 ) : null}
-                {item.id === "notifications" && unreadNotifCount > 0 && !active ? (
+                {item.id === "notifications" &&
+                unreadNotifCount > 0 &&
+                !active ? (
                   <span className="absolute right-2 top-1.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-rose-500 px-1 text-[0.6rem] font-bold leading-none text-white ring-2 ring-white dark:ring-[#0a1220]">
                     {notifBadgeLabel}
                   </span>
@@ -392,12 +463,15 @@ function currentActorTone(role?: SystemRole): keyof typeof toneStyles {
             >
               <Avatar className="size-9 border border-slate-200 dark:border-white/10">
                 {avatarUrl ? (
-                  <AvatarImage src={avatarUrl} alt={`${fullName || identity || "User"} profile picture`} />
+                  <AvatarImage
+                    src={avatarUrl}
+                    alt={`${fullName || identity || "User"} profile picture`}
+                  />
                 ) : null}
-                <AvatarFallback 
+                <AvatarFallback
                   className={cn(
                     "bg-gradient-to-br font-semibold text-slate-950",
-                    userTone.accent
+                    userTone.accent,
                   )}
                 >
                   {getInitials(fullName || identity || "User")}
@@ -405,25 +479,31 @@ function currentActorTone(role?: SystemRole): keyof typeof toneStyles {
               </Avatar>
               <div className="flex items-center gap-0.5">
                 <span>Me</span>
-                <ChevronDown className={cn("size-3 transition-transform duration-200", profileMenuOpen && "rotate-180")} />
+                <ChevronDown
+                  className={cn(
+                    "size-3 transition-transform duration-200",
+                    profileMenuOpen && "rotate-180",
+                  )}
+                />
               </div>
             </button>
 
             {profileMenuOpen && (
-              <div 
-                className="absolute right-0 top-full z-50 mt-2 w-64 origin-top-right overflow-hidden rounded-sm border border-slate-200 bg-white shadow-xl ring-1 ring-black/5 dark:border-white/10 dark:bg-[#0f172a]"
-              >
+              <div className="absolute right-0 top-full z-50 mt-2 w-64 origin-top-right overflow-hidden rounded-sm border border-slate-200 bg-white shadow-xl ring-1 ring-black/5 dark:border-white/10 dark:bg-[#0f172a]">
                 {/* User Info Section */}
                 <div className="px-4 py-4 border-b border-slate-100 dark:border-white/6">
                   <div className="flex items-center gap-3">
                     <Avatar className="size-10">
                       {avatarUrl ? (
-                        <AvatarImage src={avatarUrl} alt={`${fullName || identity || "User"} profile picture`} />
+                        <AvatarImage
+                          src={avatarUrl}
+                          alt={`${fullName || identity || "User"} profile picture`}
+                        />
                       ) : null}
-                      <AvatarFallback 
+                      <AvatarFallback
                         className={cn(
                           "bg-linear-to-br font-bold text-slate-950",
-                          userTone.accent
+                          userTone.accent,
                         )}
                       >
                         {getInitials(fullName || identity || "User")}
@@ -438,8 +518,8 @@ function currentActorTone(role?: SystemRole): keyof typeof toneStyles {
                       </p>
                     </div>
                   </div>
-                  
-                  <Link 
+
+                  <Link
                     href={profileHref}
                     className="mt-4 flex h-8 w-full items-center justify-center rounded-md border border-slate-200 bg-white text-[0.8rem] font-medium text-slate-900 transition hover:bg-slate-50 dark:border-white/10 dark:bg-white/5 dark:text-white dark:hover:bg-white/10"
                     onClick={() => setProfileMenuOpen(false)}
@@ -450,8 +530,10 @@ function currentActorTone(role?: SystemRole): keyof typeof toneStyles {
 
                 {/* Manage Section */}
                 <div className="py-1.5 border-t border-slate-100 dark:border-white/[0.06]">
-                  <p className="px-4 py-1 text-[0.65rem] font-bold text-slate-500 uppercase tracking-wider dark:text-slate-400">Manage</p>
-                  <Link 
+                  <p className="px-4 py-1 text-[0.65rem] font-bold text-slate-500 uppercase tracking-wider dark:text-slate-400">
+                    Manage
+                  </p>
+                  <Link
                     href="/settings"
                     className="flex items-center gap-3 px-4 py-2 text-[0.8rem] font-medium text-slate-700 transition hover:bg-slate-50 dark:text-slate-300 dark:hover:bg-white/5"
                     onClick={() => setProfileMenuOpen(false)}
@@ -459,7 +541,7 @@ function currentActorTone(role?: SystemRole): keyof typeof toneStyles {
                     <Settings className="size-3.5" />
                     <span>Settings & Privacy</span>
                   </Link>
-                  <Link 
+                  <Link
                     href="/premium/upgrade"
                     className="flex items-center gap-3 px-4 py-2 text-[0.8rem] font-medium text-slate-700 transition hover:bg-slate-50 dark:text-slate-300 dark:hover:bg-white/5"
                     onClick={() => setProfileMenuOpen(false)}
@@ -471,8 +553,10 @@ function currentActorTone(role?: SystemRole): keyof typeof toneStyles {
 
                 {/* Support Section */}
                 <div className="py-1.5 border-t border-slate-100 dark:border-white/[0.06]">
-                  <p className="px-4 py-1 text-[0.65rem] font-bold text-slate-500 uppercase tracking-wider dark:text-slate-400">Support</p>
-                  <Link 
+                  <p className="px-4 py-1 text-[0.65rem] font-bold text-slate-500 uppercase tracking-wider dark:text-slate-400">
+                    Support
+                  </p>
+                  <Link
                     href="/help"
                     className="flex items-center gap-3 px-4 py-2 text-[0.8rem] font-medium text-slate-700 transition hover:bg-slate-50 dark:text-slate-300 dark:hover:bg-white/5"
                     onClick={() => setProfileMenuOpen(false)}
@@ -480,7 +564,7 @@ function currentActorTone(role?: SystemRole): keyof typeof toneStyles {
                     <HelpCircle className="size-3.5" />
                     <span>Help Center</span>
                   </Link>
-                  <Link 
+                  <Link
                     href="/privacy-policy"
                     className="flex items-center gap-3 px-4 py-2 text-[0.8rem] font-medium text-slate-700 transition hover:bg-slate-50 dark:text-slate-300 dark:hover:bg-white/5"
                     onClick={() => setProfileMenuOpen(false)}
