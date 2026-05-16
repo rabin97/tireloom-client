@@ -397,8 +397,13 @@
   .profile-new-surface :is(.app-deep-card, .app-panel, .glass-panel) {
     border-color: var(--profile-card-border) !important;
     border-radius: var(--profile-card-radius) !important;
-    background-color: #ffffff;
+    background: #ffffff;
     box-shadow: none !important;
+  }
+
+  .dark .profile-new-surface :is(.profile-stack, .profile-rail) > section,
+  .dark .profile-new-surface :is(.app-deep-card, .app-panel, .glass-panel) {
+    background: rgba(15, 23, 42, 0.35);
   }
 
   .profile-new-surface :is(section, article, [class*="border-slate-100"], [class*="border-slate-200"], [class*="border-cyan-100"]) {

@@ -458,7 +458,7 @@ function ProofForm({
             id={formId}
             noValidate
             onSubmit={form.handleSubmit(onSubmit)}
-            className="space-y-3 rounded-2xl border border-cyan-200/60 bg-cyan-50/40 p-5 dark:border-cyan-900/30 dark:bg-cyan-950/20"
+            className="space-y-3 rounded-sm border border-cyan-200/60 bg-cyan-50/40 p-5 dark:border-cyan-900/30 dark:bg-cyan-950/20"
         >
             <FieldGroup>
                 <div className="grid gap-3 sm:grid-cols-2">
@@ -558,7 +558,7 @@ function ProofForm({
                                 className={cn(
                                     "rounded-xl border-slate-200 bg-white focus-within:border-cyan-400 focus-within:ring-cyan-400/20 dark:border-slate-700 dark:bg-slate-900",
                                     fieldState.invalid &&
-                                        "border-rose-300 focus-within:border-rose-400 focus-within:ring-rose-400/20",
+                                    "border-rose-300 focus-within:border-rose-400 focus-within:ring-rose-400/20",
                                 )}
                             >
                                 <ProofSummaryEditor
@@ -576,7 +576,7 @@ function ProofForm({
                                         className={cn(
                                             "tabular-nums text-slate-400",
                                             fieldState.invalid &&
-                                                "text-rose-600",
+                                            "text-rose-600",
                                         )}
                                     >
                                         {characterCount(field.value)}/
@@ -650,7 +650,7 @@ function ProofForm({
                                 className={cn(
                                     "flex flex-col gap-4 rounded-xl border border-dashed border-slate-200 bg-white p-4 transition dark:border-slate-700 dark:bg-slate-900 sm:flex-row sm:items-center",
                                     (fieldState.invalid || coverUploadError) &&
-                                        "border-rose-300 bg-rose-50/50 dark:border-rose-500/50 dark:bg-rose-950/20",
+                                    "border-rose-300 bg-rose-50/50 dark:border-rose-500/50 dark:bg-rose-950/20",
                                 )}
                             >
                                 {field.value ? (
@@ -699,8 +699,8 @@ function ProofForm({
                                         {isCoverUploading
                                             ? "Uploading..."
                                             : field.value
-                                              ? "Replace"
-                                              : "Upload"}
+                                                ? "Replace"
+                                                : "Upload"}
                                     </Button>
                                     {field.value ? (
                                         <Button
@@ -741,11 +741,13 @@ function ProofForm({
                                 {field.value.map((tag) => (
                                     <span
                                         key={tag}
-                                        className="inline-flex items-center gap-1 rounded-full border border-slate-200 bg-white px-2.5 py-1 text-sm font-medium text-slate-700"
+                                        className="inline-flex items-center gap-1 rounded-sm border border-slate-200 bg-white px-2.5 py-1 text-sm font-medium text-slate-700"
                                     >
                                         {tag}
-                                        <button
+                                        <Button
                                             type="button"
+                                            size="icon-xs"
+                                            variant="ghost"
                                             onClick={() =>
                                                 removeTag(
                                                     field.value,
@@ -753,10 +755,10 @@ function ProofForm({
                                                     field.onChange,
                                                 )
                                             }
-                                            className="text-slate-400 hover:text-rose-500"
+                                            className="h-auto w-auto rounded-sm p-0 text-slate-400 hover:bg-transparent hover:text-rose-500"
                                         >
                                             <X className="size-2.5" />
-                                        </button>
+                                        </Button>
                                     </span>
                                 ))}
                             </div>
@@ -778,15 +780,17 @@ function ProofForm({
                                         }
                                     }}
                                 />
-                                <button
+                                <Button
                                     type="button"
+                                    size="icon"
+                                    variant="outline"
                                     onClick={() =>
                                         addTag(field.value, field.onChange)
                                     }
-                                    className="shrink-0 rounded-xl border border-slate-200 bg-white p-2 text-slate-500 hover:bg-slate-50"
+                                    className="rounded-sm border-slate-200 bg-white text-slate-500 hover:bg-slate-50"
                                 >
                                     <Plus className="size-4" />
-                                </button>
+                                </Button>
                             </div>
                             <FieldDescription>
                                 {field.value.length}/{TAG_MAX_COUNT} tags
@@ -838,13 +842,13 @@ function ProofDetailsDialog({
                     type="button"
                     size="sm"
                     variant="outline"
-                    className="rounded-full bg-white/90 px-3 text-slate-700 shadow-sm hover:border-cyan-300 hover:text-cyan-700 dark:border-white/10 dark:bg-white/10 dark:text-white dark:hover:bg-white/15 dark:hover:text-white"
+                    className="rounded-sm bg-white/90 px-3 text-slate-700 shadow-sm hover:border-cyan-300 hover:text-cyan-700 dark:border-white/10 dark:bg-white/10 dark:text-white dark:hover:bg-white/15 dark:hover:text-white"
                 >
                     View details <ArrowUpRight className="size-3.5" />
                 </Button>
             </DialogTrigger>
             <DialogContent className="max-h-[88vh] max-w-4xl overflow-y-auto p-0">
-                <div className="relative h-64 w-full overflow-hidden rounded-t-[var(--radius-3xl)] bg-slate-900 sm:h-80">
+                <div className="relative h-64 w-full overflow-hidden rounded-t-sm bg-slate-900 sm:h-80">
                     {item.coverUrl ? (
                         <Image
                             fill
@@ -957,7 +961,7 @@ export function FeaturedProofRack({
     }
 
     return (
-        <section className="rounded-2xl border border-slate-200/60 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900/60">
+        <section className="app-deep-card rounded-sm border border-slate-200/60 p-6 shadow-sm dark:border-slate-800">
             <div className="mb-6 flex items-start justify-between gap-4">
                 <div>
                     <h2 className="profile-section-title font-heading text-2xl font-semibold text-slate-900 dark:text-white">
@@ -972,29 +976,33 @@ export function FeaturedProofRack({
                 </div>
                 <div className="flex shrink-0 items-center gap-2 pt-1">
                     {items.length > 2 && (
-                        <button
+                        <Button
                             type="button"
-                            className="flex items-center gap-1 text-sm font-medium text-cyan-600 hover:text-cyan-700"
+                            size="sm"
+                            variant="ghost"
+                            className="rounded-full text-sm font-medium text-cyan-600 hover:text-cyan-700"
                         >
                             View all {items.length}{" "}
                             <ArrowUpRight className="size-4" />
-                        </button>
+                        </Button>
                     )}
                     {isOwner && (
-                        <button
+                        <Button
                             type="button"
+                            size="sm"
+                            variant="outline"
                             onClick={() => setAdding(true)}
-                            className="flex items-center gap-1.5 rounded-full border border-slate-200 bg-white px-3 py-1.5 text-sm font-semibold text-slate-700 shadow-sm hover:border-cyan-300 hover:text-cyan-700"
+                            className="rounded-full border-slate-200 bg-white text-sm font-semibold text-slate-700 hover:border-cyan-300 hover:text-cyan-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300"
                         >
                             <Plus className="size-3.5" /> Add proof
-                        </button>
+                        </Button>
                     )}
                 </div>
             </div>
 
             {/* Owner instruction */}
             {isOwner && items.length === 0 && !adding && (
-                <div className="mb-6 rounded-2xl border border-dashed border-slate-200 bg-slate-50/60 p-8 text-center dark:border-slate-800 dark:bg-slate-900/20">
+                <div className="mb-6 rounded-sm border border-dashed border-slate-200 bg-slate-50/60 p-8 text-center dark:border-slate-700 dark:bg-slate-800/30">
                     <CheckCircle2 className="mx-auto mb-3 size-8 text-slate-300" />
                     <p className="text-sm font-semibold text-slate-700 dark:text-slate-300">
                         No proof cases yet
@@ -1003,13 +1011,14 @@ export function FeaturedProofRack({
                         Add your best campaign outcomes to show brands what you
                         can deliver.
                     </p>
-                    <button
+                    <Button
                         type="button"
+                        size="sm"
                         onClick={() => setAdding(true)}
-                        className="mt-4 inline-flex items-center gap-1.5 rounded-full bg-slate-900 px-4 py-2 text-sm font-semibold text-white hover:bg-slate-800"
+                        className="mt-4 rounded-full bg-slate-900 text-sm font-semibold text-white hover:bg-slate-800"
                     >
                         <Plus className="size-3.5" /> Add your first proof case
-                    </button>
+                    </Button>
                 </div>
             )}
 
@@ -1065,9 +1074,9 @@ export function FeaturedProofRack({
                             </DialogContent>
                         </Dialog>
                         {editingId !== item.id && (
-                            <div className="group relative flex h-full flex-col overflow-hidden rounded-[1.75rem] border border-slate-200/70 bg-white/90 shadow-[0_18px_50px_rgba(15,23,42,0.08)]  hover:border-cyan-200 hover:shadow-[0_24px_70px_rgba(15,23,42,0.12)] dark:border-slate-800 dark:bg-slate-900/95 dark:shadow-[0_24px_70px_rgba(2,6,23,0.35)]">
+                            <div className="group relative flex h-full flex-col overflow-hidden rounded-sm border border-slate-200/70 bg-white/90 shadow-[0_18px_50px_rgba(15,23,42,0.08)]  hover:border-cyan-200 hover:shadow-[0_24px_70px_rgba(15,23,42,0.12)] dark:border-slate-800 dark:bg-slate-900/95 dark:shadow-[0_24px_70px_rgba(2,6,23,0.35)]">
                                 {/* Visual header */}
-                                <div className="relative h-64 w-full overflow-hidden rounded-[1.35rem] bg-slate-900 sm:h-80">
+                                <div className="relative h-64 w-full overflow-hidden rounded-sm bg-slate-900 sm:h-80">
                                     {item.coverUrl ? (
                                         <Image
                                             fill
@@ -1100,24 +1109,28 @@ export function FeaturedProofRack({
                                     )}
                                     {isOwner && (
                                         <div className="absolute right-4 top-4 hidden gap-1.5 group-hover:flex">
-                                            <button
+                                            <Button
                                                 type="button"
+                                                size="icon-xs"
+                                                variant="ghost"
                                                 onClick={() =>
                                                     setEditingId(item.id)
                                                 }
-                                                className="rounded-full bg-white/90 p-1.5 text-slate-700 shadow backdrop-blur hover:bg-white"
+                                                className="rounded-full bg-white/90 text-slate-700 shadow backdrop-blur hover:bg-white"
                                             >
                                                 <Pencil className="size-3.5" />
-                                            </button>
-                                            <button
+                                            </Button>
+                                            <Button
                                                 type="button"
+                                                size="icon-xs"
+                                                variant="ghost"
                                                 onClick={() =>
                                                     removeItem(item.id)
                                                 }
-                                                className="rounded-full bg-white/90 p-1.5 text-rose-500 shadow backdrop-blur hover:bg-white"
+                                                className="rounded-full bg-white/90 text-rose-500 shadow backdrop-blur hover:bg-white"
                                             >
                                                 <Trash2 className="size-3.5" />
-                                            </button>
+                                            </Button>
                                         </div>
                                     )}
                                 </div>

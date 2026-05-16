@@ -17,6 +17,7 @@ import {
   toCreatorEducationPayload,
   toCreatorHeroPayload,
   toCreatorPortfolioPayload,
+  toCreatorServicePackagePayload,
   toWorkHighlightPayload,
 } from "@/features/profile-new/data-mappers";
 import { syncById } from "@/features/profile-new/sync";
@@ -26,6 +27,8 @@ import {
   type PortfolioEntry,
   type ProfileNewData,
   type ProofItem,
+  type ServicePackageEntry,
+  type SkillEntry,
 } from "@/features/profile-new/types";
 import {
   WORK_HIGHLIGHT_COVER_IMAGE_MAX_MB,
@@ -44,6 +47,11 @@ import { useAppDispatch } from "@/redux/hooks";
 import { ActivitySection } from "./activity-section";
 import { CareerArc } from "./career-arc";
 import { ContextRail } from "./context-rail";
+import { CreatorServicesRates } from "./creator-services-rates";
+import {
+  CreatorAchievementsSection,
+  CreatorToolkitSection,
+} from "./creator-toolkit-achievements";
 import { EducationCertifications } from "./education-certifications";
 import { FeaturedProofRack } from "./featured-proof-rack";
 import { HeroIdentityCanvas } from "./hero-identity-canvas";
@@ -55,12 +63,12 @@ type GatewayState =
   | { status: "loading" }
   | { status: "error"; message: string }
   | {
-      status: "ready";
-      data: ProfileNewData;
-      profileUser: CurrentUser;
-      errorMessage: string | null;
-      isSaving: boolean;
-    };
+    status: "ready";
+    data: ProfileNewData;
+    profileUser: CurrentUser;
+    errorMessage: string | null;
+    isSaving: boolean;
+  };
 
 type CreatorProfileGatewayProps = {
   session: SessionPayload;
@@ -157,14 +165,21 @@ export function CreatorProfileGateway({
       );
     }
 
-    const [profile, freshUser] = await Promise.all([
+    const [profile, freshUser, toolkit, achievements, services] = await Promise.all([
       creatorProfileApi.getCreatorProfile(accessToken),
       fetchCurrentUser(accessToken),
+      creatorProfileApi.getCreatorToolkit(accessToken),
+      creatorProfileApi.listCreatorAchievements(accessToken),
+      creatorProfileApi.listServicePackages(accessToken),
     ]);
     const profileUser = freshUser.username ? freshUser : user;
 
     return {
-      data: mapCreatorProfileToProfileNewData(profile, profileUser),
+      data: mapCreatorProfileToProfileNewData(profile, profileUser, {
+        skills: toolkit.skills,
+        achievements,
+        services,
+      }),
       profileUser,
       isFollowing: false,
     };
@@ -228,10 +243,10 @@ export function CreatorProfileGateway({
       setState((current) =>
         current.status === "ready"
           ? {
-              ...current,
-              isSaving: false,
-              errorMessage: getErrorMessage(error),
-            }
+            ...current,
+            isSaving: false,
+            errorMessage: getErrorMessage(error),
+          }
           : current,
       );
     }
@@ -320,6 +335,44 @@ export function CreatorProfileGateway({
   function handleContextSave(nextContext: ProfileNewData["context"]) {
     void commit(async () => {
       await creatorProfileApi.updateCreatorContext(accessToken, toCreatorContextPayload(nextContext));
+    });
+  }
+
+  function handleToolkitSave(nextSkills: SkillEntry[]) {
+    void commit(async () => {
+      await creatorProfileApi.updateCreatorToolkit(accessToken, {
+        skills: nextSkills.map((skill) => skill.name),
+      });
+    });
+  }
+
+  function handleServicesSave(nextServices: ServicePackageEntry[]) {
+    if (state.status !== "ready") {
+      return;
+    }
+
+    const previousServices = state.data.services;
+    void commit(async () => {
+      await syncById({
+        previous: previousServices,
+        next: nextServices,
+        create: async (item, index) => {
+          await creatorProfileApi.createServicePackage(
+            accessToken,
+            toCreatorServicePackagePayload(item, index),
+          );
+        },
+        update: async (previousItem, item, index) => {
+          await creatorProfileApi.updateServicePackage(
+            accessToken,
+            previousItem.id,
+            toCreatorServicePackagePayload(item, index),
+          );
+        },
+        remove: async (item) => {
+          await creatorProfileApi.deleteServicePackage(accessToken, item.id);
+        },
+      });
     });
   }
 
@@ -519,6 +572,12 @@ export function CreatorProfileGateway({
               displayName={data.hero.fullName}
               showPostAction={isOwner}
             />
+            <CreatorServicesRates
+              services={data.services}
+              isOwner={isOwner}
+              messageHref={messageHref}
+              onSave={handleServicesSave}
+            />
             <FeaturedProofRack
               items={data.proofItems}
               isOwner={isOwner}
@@ -531,7 +590,16 @@ export function CreatorProfileGateway({
           </div>
 
           <div className="flex flex-col gap-6 lg:col-span-4">
-            <div className="sticky top-20 flex flex-col gap-6">
+            <div className="flex flex-col gap-6">
+              <CreatorToolkitSection
+                skills={data.skills}
+                isOwner={isOwner}
+                onSave={handleToolkitSave}
+              />
+              <CreatorAchievementsSection
+                achievements={data.achievements}
+                isOwner={isOwner}
+              />
               <ContextRail
                 data={data.context}
                 isOwner={isOwner}

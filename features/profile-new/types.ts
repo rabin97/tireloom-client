@@ -83,12 +83,30 @@ export type SkillEntry = {
   count: number;
 };
 
+export type AchievementEntry = {
+  id: string;
+  title: string;
+  description: string;
+  meta: string;
+};
+
+export type ServicePackageEntry = {
+  id: string;
+  name: string;
+  duration: string;
+  price: string;
+  features: string[];
+  iconKey: string;
+};
+
 export type ProfileNewData = {
   hero: HeroSectionData;
   context: ContextSectionData;
+  services: ServicePackageEntry[];
   proofItems: ProofItem[];
   careerEntries: CareerEntry[];
   credentials: CredentialEntry[];
   portfolioItems: PortfolioEntry[];
   skills: SkillEntry[];
+  achievements: AchievementEntry[];
 };

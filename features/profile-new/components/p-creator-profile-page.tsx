@@ -308,36 +308,17 @@ type ServiceItem = {
   features: string[];
 };
 
-const demoCreatorServices: ServiceItem[] = [
-  {
-    icon: <Briefcase className="size-4" />,
-    name: "Campaign concept sprint",
-    duration: "3-5 days",
-    price: "₹45,000",
-    features: ["Creative direction", "Shot list + caption angles", "Usage notes included"],
-  },
-  {
-    icon: <Zap className="size-4" />,
-    name: "Reels production bundle",
-    duration: "2 weeks",
-    price: "₹85,000",
-    features: ["3 short-form videos", "Raw clips handoff", "One revision round"],
-  },
-  {
-    icon: <Star className="size-4" />,
-    name: "Launch day takeover",
-    duration: "1 day live + prep",
-    price: "₹1.2L",
-    features: ["Stories + live coverage", "Audience Q&A prompts", "Performance recap"],
-  },
-  {
-    icon: <Wrench className="size-4" />,
-    name: "UGC asset pack",
-    duration: "7 days",
-    price: "₹38,000",
-    features: ["5 product-led assets", "Hook variants", "Paid usage add-on ready"],
-  },
-];
+function servicePackageIcon(iconKey: string, index: number) {
+  const normalized = iconKey.toLowerCase();
+
+  if (normalized === "zap") return <Zap className="size-4" />;
+  if (normalized === "star") return <Star className="size-4" />;
+  if (normalized === "wrench") return <Wrench className="size-4" />;
+  if (index % 4 === 1) return <Zap className="size-4" />;
+  if (index % 4 === 2) return <Star className="size-4" />;
+  if (index % 4 === 3) return <Wrench className="size-4" />;
+  return <Briefcase className="size-4" />;
+}
 
 type ServicesRatesSectionProps = {
   services: ServiceItem[];
@@ -845,14 +826,19 @@ export function PCreatorProfilePage({
       );
     }
 
-    const [profile, freshUser] = await Promise.all([
+    const [profile, freshUser, toolkit, achievements] = await Promise.all([
       creatorProfileApi.getCreatorProfile(accessToken),
       fetchCurrentUser(accessToken),
+      creatorProfileApi.getCreatorToolkit(accessToken),
+      creatorProfileApi.listCreatorAchievements(accessToken),
     ]);
     const profileUser = freshUser.username ? freshUser : user;
 
     return {
-      data: mapCreatorProfileToProfileNewData(profile, profileUser),
+      data: mapCreatorProfileToProfileNewData(profile, profileUser, {
+        skills: toolkit.skills,
+        achievements,
+      }),
       profileUser,
       isFollowing: false,
     };
@@ -1100,11 +1086,16 @@ export function PCreatorProfilePage({
   const offerHref = buildInboxRecipientHref(profileUser.username, profileUser.id);
   const collaborationBrands = deriveCollaborationBrands(data);
 
-  // Demo-only until service packages and partner reviews are backed by API models.
-  const creatorServices = demoCreatorServices;
+  const creatorServices = data.services.map((service, index) => ({
+    icon: servicePackageIcon(service.iconKey, index),
+    name: service.name,
+    duration: service.duration,
+    price: service.price,
+    features: service.features,
+  }));
+  // Demo-only until partner reviews are backed by API models.
   const creatorTestimonials = demoCreatorTestimonials;
-  // Achievements: no API model yet — empty until wired up
-  const creatorAchievements: AchievementItem[] = [];
+  const creatorAchievements: AchievementItem[] = data.achievements;
   const portfolioItems = data.portfolioItems.length > 0 ? data.portfolioItems : demoPortfolioItems;
   const careerEntries = data.careerEntries.length > 0 ? data.careerEntries : demoCareerEntries;
   const credentialEntries = data.credentials.length > 0 ? data.credentials : demoCredentialEntries;
@@ -1203,7 +1194,7 @@ export function PCreatorProfilePage({
 
           {/* ── Right: sidebar ─────────────────────────────────────────── */}
           <div className="flex flex-col gap-5 lg:col-span-4">
-            <div className="profile-rail sticky top-20 flex flex-col gap-5">
+            <div className="profile-rail flex flex-col gap-5">
               {/* Hire card — only shown to non-owners */}
               {!isOwner && (
                 <HireCard

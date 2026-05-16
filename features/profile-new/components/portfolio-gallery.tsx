@@ -20,19 +20,19 @@ import type { PortfolioEntry } from "@/features/profile-new/types";
 import { genId } from "@/features/profile-new/utils";
 
 const inputCls =
-  "w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-cyan-400 focus:outline-none focus:ring-2 focus:ring-cyan-400/20 dark:bg-slate-900 dark:border-slate-700 dark:text-white dark:placeholder:text-slate-500";
+  "w-full rounded-sm border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-cyan-400 focus:outline-none focus:ring-2 focus:ring-cyan-400/20 dark:bg-slate-900 dark:border-slate-700 dark:text-white dark:placeholder:text-slate-500";
 const labelCls =
   "block text-sm font-semibold uppercase tracking-wider text-slate-500 mb-1.5";
 
 const CONTENT_TYPES = ["video", "carousel", "post", "image"] as const;
 
 const portfolioGradients = [
-  "from-orange-400 via-rose-500 to-pink-700",
-  "from-cyan-700 via-cyan-500 to-teal-300",
-  "from-violet-700 via-purple-500 to-fuchsia-300",
-  "from-emerald-800 via-emerald-500 to-teal-200",
-  "from-orange-700 via-amber-500 to-yellow-200",
-  "from-blue-900 via-blue-600 to-sky-300",
+  "from-orange-300 via-rose-400 to-pink-500",
+  "from-cyan-500 via-cyan-400 to-teal-300",
+  "from-violet-500 via-purple-400 to-fuchsia-300",
+  "from-emerald-500 via-emerald-400 to-teal-200",
+  "from-orange-500 via-amber-400 to-yellow-200",
+  "from-blue-600 via-blue-400 to-sky-300",
 ];
 
 type PortfolioGalleryProps = {
@@ -87,19 +87,21 @@ function PortfolioForm({
         <label className={labelCls}>Content type</label>
         <div className="flex flex-wrap gap-2">
           {CONTENT_TYPES.map((t) => (
-            <button
+            <Button
               key={t}
               type="button"
+              size="sm"
+              variant="outline"
               onClick={() => setForm((f) => ({ ...f, type: t }))}
               className={cn(
-                "rounded-full border px-3 py-1 text-sm font-semibold capitalize transition",
+                "rounded-sm capitalize",
                 form.type === t
-                  ? "border-slate-900 bg-slate-900 text-white"
+                  ? "border-slate-900 bg-slate-900 text-white hover:bg-slate-800"
                   : "border-slate-200 bg-white text-slate-700 hover:bg-slate-50",
               )}
             >
               {t}
-            </button>
+            </Button>
           ))}
         </div>
       </div>
@@ -184,11 +186,11 @@ function PortfolioForm({
           size="sm"
           onClick={() => onConfirm(form)}
           disabled={!form.title.trim()}
-          className="rounded-full bg-slate-900 text-white hover:bg-slate-800"
+          className="rounded-sm bg-slate-900 text-white hover:bg-slate-800"
         >
           <Save className="mr-1 size-3.5" /> Save item
         </Button>
-        <Button size="sm" variant="outline" onClick={onCancel} className="rounded-full">
+        <Button size="sm" variant="outline" onClick={onCancel} className="rounded-sm">
           Cancel
         </Button>
       </div>
@@ -217,7 +219,7 @@ export function PortfolioGallery({ items, isOwner, username, onSave }: Portfolio
   const visibleItems = items.slice(0, 6);
 
   return (
-    <section className="rounded-sm border border-slate-200/80 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-950/70 sm:p-8">
+    <section className="app-deep-card rounded-sm border border-slate-200/60 p-6 shadow-sm dark:border-slate-800 sm:p-8">
       <div className="mb-6 flex items-start justify-between gap-4">
         <div>
           <h2 className="profile-section-title font-heading text-2xl font-semibold leading-tight text-slate-950 dark:text-white">
@@ -237,12 +239,14 @@ export function PortfolioGallery({ items, isOwner, username, onSave }: Portfolio
             </Link>
           )}
           {isOwner && (
-            <button
+            <Button
               onClick={() => setAdding(true)}
-              className="flex items-center gap-1.5 rounded-full border border-slate-200 bg-white px-3 py-1.5 text-sm font-semibold text-slate-700 shadow-sm hover:border-cyan-300 hover:text-cyan-700"
+              size="sm"
+              variant="outline"
+              className="rounded-sm border-slate-200 bg-white text-sm font-semibold text-slate-700 hover:border-cyan-300 hover:text-cyan-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300"
             >
               <Plus className="size-3.5" /> Add item
-            </button>
+            </Button>
           )}
         </div>
       </div>
@@ -258,16 +262,17 @@ export function PortfolioGallery({ items, isOwner, username, onSave }: Portfolio
       )}
 
       {items.length === 0 && !adding && isOwner && (
-        <div className="mb-4 rounded-sm border border-dashed border-slate-200 bg-slate-50/60 p-8 text-center dark:border-slate-800 dark:bg-slate-900/20">
+        <div className="mb-4 rounded-sm border border-dashed border-slate-200 bg-slate-50/60 p-8 text-center dark:border-slate-700 dark:bg-slate-800/30">
           <ImageIcon className="mx-auto mb-3 size-8 text-slate-300" />
           <p className="text-sm font-semibold text-slate-700 dark:text-slate-300">Portfolio is empty</p>
           <p className="mt-1 text-sm text-slate-500">Add your best content pieces so brands can see your output quality.</p>
-          <button
+          <Button
             onClick={() => setAdding(true)}
-            className="mt-4 inline-flex items-center gap-1.5 rounded-full bg-slate-900 px-4 py-2 text-sm font-semibold text-white hover:bg-slate-800"
+            size="sm"
+            className="mt-4 rounded-sm bg-slate-900 text-sm font-semibold text-white hover:bg-slate-800"
           >
             <Plus className="size-3.5" /> Add your first piece
-          </button>
+          </Button>
         </div>
       )}
 
@@ -298,7 +303,7 @@ export function PortfolioGallery({ items, isOwner, username, onSave }: Portfolio
               ) : (
                 <div
                   className={cn(
-                    "group relative isolate flex overflow-hidden rounded-md bg-gradient-to-br shadow-sm transition duration-300 hover:-translate-y-0.5 hover:shadow-lg",
+                    "group relative isolate flex overflow-hidden rounded-sm bg-gradient-to-br shadow-sm transition duration-300 hover:-translate-y-0.5 hover:shadow-lg",
                     portfolioGradients[index % portfolioGradients.length],
                     isFeature ? "min-h-[290px] md:min-h-[300px]" : "min-h-[300px]",
                   )}
@@ -312,27 +317,31 @@ export function PortfolioGallery({ items, isOwner, username, onSave }: Portfolio
                     />
                   ) : null}
                   <div className="absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-slate-950/80 via-slate-950/35 to-transparent" />
-                  <div className="absolute left-4 top-4 inline-flex items-center gap-2 rounded-full bg-slate-950/70 px-3 py-2 text-sm font-semibold uppercase tracking-[0.16em] text-white shadow-sm backdrop-blur">
+                  <div className="absolute left-4 top-4 inline-flex items-center gap-2 rounded-sm bg-slate-950/70 px-3 py-2 text-sm font-semibold uppercase tracking-[0.16em] text-white shadow-sm backdrop-blur">
                     <KindIcon className="size-3.5" />
                     {kind.label}
                   </div>
 
                   {isOwner && (
                     <div className="absolute right-4 top-4 flex gap-1.5 opacity-0 transition group-hover:opacity-100">
-                      <button
+                      <Button
                         onClick={() => setEditingId(item.id)}
-                        className="rounded-full bg-white/90 p-1.5 text-slate-700 shadow backdrop-blur hover:bg-white"
+                        size="icon-xs"
+                        variant="ghost"
+                        className="rounded-sm bg-white/90 text-slate-700 shadow backdrop-blur hover:bg-white"
                         aria-label={`Edit ${item.title}`}
                       >
                         <Pencil className="size-3.5" />
-                      </button>
-                      <button
+                      </Button>
+                      <Button
                         onClick={() => removeItem(item.id)}
-                        className="rounded-full bg-white/90 p-1.5 text-rose-500 shadow backdrop-blur hover:bg-white"
+                        size="icon-xs"
+                        variant="ghost"
+                        className="rounded-sm bg-white/90 text-rose-500 shadow backdrop-blur hover:bg-white"
                         aria-label={`Remove ${item.title}`}
                       >
                         <Trash2 className="size-3.5" />
-                      </button>
+                      </Button>
                     </div>
                   )}
 

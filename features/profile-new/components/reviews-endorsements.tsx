@@ -87,7 +87,7 @@ export function ReviewsEndorsements({ skills, isOwner, onSave }: ReviewsEndorsem
         </div>
 
         <div className="md:col-span-4">
-          <div className="sticky top-28 app-deep-card rounded-sm border border-slate-200/60 p-6 dark:border-slate-800">
+          <div className="app-deep-card rounded-sm border border-slate-200/60 p-6 dark:border-slate-800">
             <div className="mb-5 flex items-center justify-between">
               <h3 className="font-heading text-[20px] font-semibold text-slate-900 dark:text-white">
                 Top Capabilities

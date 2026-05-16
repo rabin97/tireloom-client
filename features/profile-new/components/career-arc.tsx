@@ -176,7 +176,7 @@ function EntryForm({
   }
 
   return (
-    <div className="space-y-3 rounded-2xl border border-cyan-200/60 bg-cyan-50/40 p-5 dark:border-cyan-900/30 dark:bg-cyan-950/20">
+    <div className="space-y-3 rounded-sm border border-cyan-200/60 bg-cyan-50/40 p-5 dark:border-cyan-900/30 dark:bg-cyan-950/20">
       <div className="grid gap-3 sm:grid-cols-2">
         <div>
           <label className={labelCls}>Job title / Role</label>
@@ -240,7 +240,7 @@ export function CareerArc({ entries, isOwner, onSave }: CareerArcProps) {
 
   return (
     <section
-      className="rounded-[14px] border border-[#d6d9dc] bg-white px-5 py-5 shadow-none dark:border-white/10 dark:bg-white/[0.04] sm:px-6 sm:py-6"
+      className="app-deep-card rounded-sm border border-[#d6d9dc] px-5 py-5 shadow-none dark:border-white/10 sm:px-6 sm:py-6"
       style={{ fontFamily: LINKEDIN_FONT_FAMILY }}
     >
       <div className="flex items-start justify-between gap-4">
@@ -253,12 +253,15 @@ export function CareerArc({ entries, isOwner, onSave }: CareerArcProps) {
           </p>
         </div>
         {isOwner && (
-          <button
+          <Button
+            type="button"
+            size="sm"
+            variant="outline"
             onClick={() => setAdding(true)}
             className="flex shrink-0 items-center gap-1.5 rounded-full border border-[#d6d9dc] bg-white px-3 py-1.5 text-[14px] font-semibold text-[#191919] shadow-none transition hover:border-[#0a66c2] hover:text-[#0a66c2] dark:border-white/10 dark:bg-white/[0.06] dark:text-white"
           >
             <Plus className="size-3.5" /> Add entry
-          </button>
+          </Button>
         )}
       </div>
 
@@ -269,18 +272,20 @@ export function CareerArc({ entries, isOwner, onSave }: CareerArcProps) {
       )}
 
       {entries.length === 0 && !adding && isOwner && (
-        <div className="mt-6 rounded-[12px] border border-dashed border-[#d6d9dc] bg-[#f3f2ef]/50 p-8 text-center dark:border-white/10 dark:bg-white/[0.03]">
+        <div className="mt-6 rounded-sm border border-dashed border-[#d6d9dc] bg-[#f3f2ef]/50 p-8 text-center dark:border-white/10 dark:bg-white/[0.03]">
           <Building2 className="mx-auto mb-3 size-8 text-slate-300" />
           <p className="text-[14px] font-semibold leading-5 text-[#191919] dark:text-white">No career entries yet</p>
           <p className="mt-1 text-[14px] leading-5 text-[#666666] dark:text-slate-300">
             Add past roles, brand partnerships, and experience.
           </p>
-          <button
+          <Button
+            type="button"
+            size="sm"
             onClick={() => setAdding(true)}
             className="mt-4 inline-flex items-center gap-1.5 rounded-full bg-[#0a66c2] px-4 py-2 text-[14px] font-semibold text-white transition hover:bg-[#084f97]"
           >
             <Plus className="size-3.5" /> Add your first entry
-          </button>
+          </Button>
         </div>
       )}
 
@@ -338,20 +343,26 @@ export function CareerArc({ entries, isOwner, onSave }: CareerArcProps) {
                       )}
                       {isOwner && (
                         <div className="flex gap-1.5 opacity-100 transition sm:opacity-0 sm:group-hover:opacity-100">
-                          <button
+                          <Button
+                            type="button"
+                            size="icon-sm"
+                            variant="ghost"
                             onClick={() => setEditingId(entry.id)}
                             className="rounded-full p-1.5 text-[#666666] transition hover:bg-[#f3f2ef] hover:text-[#0a66c2] dark:text-slate-300 dark:hover:bg-white/[0.08]"
                             aria-label={`Edit ${entry.title}`}
                           >
                             <Pencil className="size-4" />
-                          </button>
-                          <button
+                          </Button>
+                          <Button
+                            type="button"
+                            size="icon-sm"
+                            variant="ghost"
                             onClick={() => removeEntry(entry.id)}
                             className="rounded-full p-1.5 text-[#666666] transition hover:bg-[#f3f2ef] hover:text-rose-600 dark:text-slate-300 dark:hover:bg-white/[0.08]"
                             aria-label={`Remove ${entry.title}`}
                           >
                             <X className="size-4" />
-                          </button>
+                          </Button>
                         </div>
                       )}
                     </div>

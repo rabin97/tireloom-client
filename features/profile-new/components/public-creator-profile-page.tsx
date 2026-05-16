@@ -19,6 +19,11 @@ import { buildInboxRecipientHref } from "@/features/profile/profile-routing";
 import { ActivitySection } from "./activity-section";
 import { CareerArc } from "./career-arc";
 import { ContextRail } from "./context-rail";
+import { CreatorServicesRates } from "./creator-services-rates";
+import {
+  CreatorAchievementsSection,
+  CreatorToolkitSection,
+} from "./creator-toolkit-achievements";
 import { EducationCertifications } from "./education-certifications";
 import { FeaturedProofRack } from "./featured-proof-rack";
 import { HeroIdentityCanvas } from "./hero-identity-canvas";
@@ -174,6 +179,11 @@ export function PublicCreatorProfilePage({
               displayName={data.hero.fullName}
               showPostAction={false}
             />
+            <CreatorServicesRates
+              services={data.services}
+              isOwner={false}
+              messageHref={buildInboxRecipientHref(state.username, state.userId)}
+            />
             <FeaturedProofRack
               items={data.proofItems}
               isOwner={false}
@@ -197,7 +207,15 @@ export function PublicCreatorProfilePage({
           </div>
 
           <div className="flex flex-col gap-6 lg:col-span-4">
-            <div className="profile-rail sticky top-20 flex flex-col gap-6">
+            <div className="profile-rail flex flex-col gap-6">
+              <CreatorToolkitSection
+                skills={data.skills}
+                isOwner={false}
+              />
+              <CreatorAchievementsSection
+                achievements={data.achievements}
+                isOwner={false}
+              />
               <ContextRail
                 data={data.context}
                 isOwner={false}
