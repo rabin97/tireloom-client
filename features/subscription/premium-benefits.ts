@@ -100,7 +100,7 @@ export const brandPremiumBenefits: PremiumBenefit[] = [
 export const premiumSignals = [
   { label: "Auto-renews", value: "Monthly" },
   { label: "Plan", value: "Premium" },
-  { label: "Price", value: "INR 999" },
+  { label: "Price", value: "Loading" },
   { label: "Cancel", value: "Anytime" },
 ];
 
