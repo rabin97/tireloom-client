@@ -94,7 +94,8 @@ export async function GetSession(): Promise<SessionPayload | null> {
   } else {
     console.error('Failed to verify session');
   }
-  redirect('/login');
+  (await cookies()).delete('session');
+  return null;
 }
 
 let _activeRefreshPromise: Promise<SessionPayload | null> | null = null;

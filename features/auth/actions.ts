@@ -164,3 +164,29 @@ export async function serverSignIn(
   // redirect() must be called OUTSIDE try/catch
   redirect(nextHref);
 }
+
+export async function serverForgotPassword(
+  values: { email: string },
+): Promise<{ success: boolean; message: string }> {
+  try {
+    // Call api function
+    const res = await fetch(`${process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000"}/api/v1/auth/forgot-password`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(values),
+    }).catch(() => null);
+
+    const data = res ? await res.json().catch(() => null) : null;
+    return {
+      success: true,
+      message: data?.message || "If an account exists with that email, we have sent a password reset link.",
+    };
+  } catch {
+    return {
+      success: false,
+      message: "We could not process your request right now. Please try again.",
+    };
+  }
+}
+
+

@@ -1,19 +1,19 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { type FormEvent, startTransition, useState } from "react";
 import { useForm, useWatch } from "react-hook-form";
+import Link from "next/link";
+import { motion } from "framer-motion";
+import { Sparkles, Landmark, Building2, User, Mail, AtSign, Lock, AlertCircle } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import {
   AuthInput,
   Field,
-  FormSection,
   FormNotice,
 } from "@/features/auth/components/auth-form-primitives";
-import { AuthRoleExperiencePanel } from "@/features/auth/components/auth-role-experience-panel";
 import {
   SIGNUP_DISABLED_ROLES,
   SIGNUP_DISABLED_ROLE_MESSAGE,
@@ -28,22 +28,11 @@ import type { RegisterResult } from "@/features/auth/types";
 import { getOnboardingHref } from "@/features/auth/utils";
 import { useRegisterMutation } from "@/redux/features/auth/authApi";
 
-const registerRoleCopy: Record<
-  RegisterFormValues["role"],
-  {
-    railDescription: string;
-  }
-> = {
-  CREATOR: {
-    railDescription: "Profile, proof, and creator-ready setup",
-  },
-  BRAND: {
-    railDescription: "Team identity, targeting, and campaign setup",
-  },
-  AGENCY: {
-    railDescription: "Services, clients, talent, and delivery flow",
-  },
-};
+const ROLE_OPTIONS = [
+  { id: "CREATOR", label: "Creator", icon: Sparkles },
+  { id: "BRAND", label: "Brand", icon: Landmark },
+  { id: "AGENCY", label: "Agency", icon: Building2 },
+] as const;
 
 export function RegisterForm() {
   const router = useRouter();
@@ -70,11 +59,10 @@ export function RegisterForm() {
     },
   });
 
-  const selectedRole = useWatch({
+  const selectedRoleValue = (useWatch({
     control: form.control,
     name: "role",
-  });
-  const selectedRoleValue = (selectedRole ?? "CREATOR") as RegisterFormValues["role"];
+  }) ?? "CREATOR") as RegisterFormValues["role"];
 
   function blockNonCreatorSignup() {
     form.setError("role", {
@@ -186,37 +174,7 @@ export function RegisterForm() {
       : null;
 
     return (
-      <div className="space-y-4">
-        <div className="space-y-1.5">
-          <p className="text-sm font-semibold uppercase tracking-[0.24em] text-slate-500">
-            Verify email
-          </p>
-          <h2 className="font-heading text-3xl font-semibold tracking-[-0.04em] text-slate-950">
-            {pendingVerification.verificationEmailQueued
-              ? "Check your inbox."
-              : "Account created. Verify next."}
-          </h2>
-          <p className="max-w-2xl text-sm leading-6 text-slate-600">
-            {pendingVerification.verificationEmailQueued ? (
-              <>
-                We sent a magic link to{" "}
-                <span className="font-semibold text-slate-950">
-                  {pendingVerification.email}
-                </span>
-                . Open it to verify your account and continue onboarding.
-              </>
-            ) : (
-              <>
-                Your account was created for{" "}
-                <span className="font-semibold text-slate-950">
-                  {pendingVerification.email}
-                </span>
-                , but the verification email could not be queued right away.
-              </>
-            )}
-          </p>
-        </div>
-
+      <div className="space-y-3">
         <FormNotice
           tone={pendingVerification.verificationEmailQueued ? "success" : "default"}
           title={
@@ -227,16 +185,16 @@ export function RegisterForm() {
           description={
             pendingVerification.verificationEmailQueued
               ? expiresInMinutes
-                ? `The link expires in ${expiresInMinutes} minutes. If it expires, sign in with this email and password and the server will send a fresh link automatically.`
-                : "If the link expires, sign in with this email and password and the server will send a fresh link automatically."
-              : "Sign in with this email and password. The server will automatically send a new verification link if the account is still unverified."
+                ? `We sent a verification link to ${pendingVerification.email}. The link expires in ${expiresInMinutes} minutes.`
+                : `We sent a verification link to ${pendingVerification.email}.`
+              : "Sign in with your email and password to receive a fresh verification link."
           }
         />
 
-        <p className="text-sm text-slate-600">
+        <p className="text-xs text-slate-600 dark:text-slate-400 font-medium text-center pt-1">
           Need another link later?{" "}
           <Link
-            className="font-semibold text-slate-950"
+            className="font-bold text-[#0a66c2] dark:text-cyan-400 hover:underline"
             href={`/login?email=${encodeURIComponent(pendingVerification.email)}`}
           >
             Sign in
@@ -248,20 +206,7 @@ export function RegisterForm() {
   }
 
   return (
-    <div className="space-y-3">
-      <div className="space-y-1.5">
-        <p className="text-sm font-semibold uppercase tracking-[0.24em] text-slate-500">
-          Account Setup
-        </p>
-        <h2 className="font-heading text-3xl font-semibold tracking-[-0.04em] text-slate-950">
-          Create your account and keep moving.
-        </h2>
-        <p className="max-w-2xl text-sm leading-5 text-slate-600">
-          Choose your role, add your details, and we will move you straight into
-          the setup flow that fits your workspace.
-        </p>
-      </div>
-
+    <div className="space-y-4">
       {submissionError ? (
         <FormNotice
           tone="error"
@@ -270,147 +215,180 @@ export function RegisterForm() {
         />
       ) : null}
 
-      <form className="space-y-3" onSubmit={handleFormSubmit}>
-        <AuthRoleExperiencePanel
-          value={selectedRoleValue}
-          onChange={handleRoleSelect}
-          error={form.formState.errors.role?.message}
-          disabled={form.formState.isSubmitting}
-          disabledRoles={SIGNUP_DISABLED_ROLES}
-          disabledRoleMessage={SIGNUP_DISABLED_ROLE_MESSAGE}
-          sectionEyebrow="Role"
-          sectionDescription="Pick your workspace lane."
-          fieldLabel="Join Tierloom as"
-          copyByRole={registerRoleCopy}
-        />
+      <form className="space-y-4" onSubmit={handleFormSubmit}>
+        {/* Ultra-Minimalist Compact Segmented Role Selector */}
+        <div className="space-y-1.5">
+          <label className="text-[0.65rem] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+            1. Select Account Type
+          </label>
+          <div className="flex items-center gap-1.5 p-1 bg-slate-100 dark:bg-slate-800/40 rounded-xl border border-slate-200/60 dark:border-white/5 relative isolate">
+            {ROLE_OPTIONS.map((opt) => {
+              const Icon = opt.icon;
+              const isSelected = selectedRoleValue === opt.id;
+              const isDisabled = SIGNUP_DISABLED_ROLES.includes(opt.id);
 
-        <FormSection
-          title="Account details"
-          description="Add the basics for the account you want to start with."
-          className="p-4 sm:p-4"
-        >
-          <div className="grid gap-4 sm:grid-cols-2">
-            <Field
-              label="First name"
-              error={form.formState.errors.firstName?.message}
-            >
-              <AuthInput
-                {...form.register("firstName")}
-                autoComplete="given-name"
-                className="h-11"
-                placeholder="Rabin"
-                error={Boolean(form.formState.errors.firstName)}
-              />
+              return (
+                <button
+                  key={opt.id}
+                  type="button"
+                  onClick={() => handleRoleSelect(opt.id)}
+                  className={`relative flex-1 flex items-center justify-center gap-1.5 py-2 px-3 rounded-lg transition-all text-xs font-bold ${
+                    isSelected ? "text-white shadow-sm" : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
+                  } ${isDisabled ? "opacity-40 cursor-not-allowed" : ""}`}
+                >
+                  {isSelected && (
+                    <motion.div
+                      layoutId="activeRolePill"
+                      transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
+                      className="absolute inset-0 rounded-lg bg-gradient-to-r from-[#0a66c2] to-cyan-600 -z-10"
+                    />
+                  )}
+                  <Icon className={`size-3.5 ${isSelected ? "text-white" : "text-slate-500 dark:text-slate-400"}`} />
+                  <span>{opt.label}</span>
+                  {isDisabled && (
+                    <span className="flex size-3 items-center justify-center rounded-full bg-slate-200 dark:bg-slate-700 text-slate-500 dark:text-slate-300 ml-0.5">
+                      <AlertCircle className="size-2" />
+                    </span>
+                  )}
+                </button>
+              );
+            })}
+          </div>
+          {form.formState.errors.role?.message ? (
+            <p className="text-[0.65rem] font-bold text-rose-600 dark:text-rose-400 pt-0.5">
+              {form.formState.errors.role.message}
+            </p>
+          ) : null}
+        </div>
+
+        {/* Compact Two-Column Input Grid */}
+        <div className="space-y-1.5 pt-1">
+          <label className="text-[0.65rem] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+            2. Account Details
+          </label>
+          <div className="grid gap-2.5 sm:grid-cols-2">
+            <Field label="First name" error={form.formState.errors.firstName?.message}>
+              <div className="relative">
+                <User className="pointer-events-none absolute left-3 top-1/2 size-3.5 -translate-y-1/2 text-slate-400" />
+                <AuthInput
+                  {...form.register("firstName")}
+                  autoComplete="given-name"
+                  className="pl-8 h-10 rounded-lg border-slate-200 dark:border-white/10 bg-white dark:bg-[#0a1220] shadow-sm focus:ring-2 focus:ring-cyan-500/20 focus:border-cyan-500 transition-all text-xs font-medium"
+                  placeholder="Rabin"
+                  error={Boolean(form.formState.errors.firstName)}
+                />
+              </div>
             </Field>
 
-            <Field
-              label="Last name"
-              error={form.formState.errors.lastName?.message}
-            >
-              <AuthInput
-                {...form.register("lastName")}
-                autoComplete="family-name"
-                className="h-11"
-                placeholder="Karmakar"
-                error={Boolean(form.formState.errors.lastName)}
-              />
+            <Field label="Last name" error={form.formState.errors.lastName?.message}>
+              <div className="relative">
+                <User className="pointer-events-none absolute left-3 top-1/2 size-3.5 -translate-y-1/2 text-slate-400" />
+                <AuthInput
+                  {...form.register("lastName")}
+                  autoComplete="family-name"
+                  className="pl-8 h-10 rounded-lg border-slate-200 dark:border-white/10 bg-white dark:bg-[#0a1220] shadow-sm focus:ring-2 focus:ring-cyan-500/20 focus:border-cyan-500 transition-all text-xs font-medium"
+                  placeholder="Karmakar"
+                  error={Boolean(form.formState.errors.lastName)}
+                />
+              </div>
             </Field>
 
             <Field label="Email" error={form.formState.errors.email?.message}>
-              <AuthInput
-                {...form.register("email")}
-                autoComplete="email"
-                className="h-11"
-                placeholder="you@company.com"
-                error={Boolean(form.formState.errors.email)}
-              />
+              <div className="relative">
+                <Mail className="pointer-events-none absolute left-3 top-1/2 size-3.5 -translate-y-1/2 text-slate-400" />
+                <AuthInput
+                  {...form.register("email")}
+                  autoComplete="email"
+                  className="pl-8 h-10 rounded-lg border-slate-200 dark:border-white/10 bg-white dark:bg-[#0a1220] shadow-sm focus:ring-2 focus:ring-cyan-500/20 focus:border-cyan-500 transition-all text-xs font-medium"
+                  placeholder="you@company.com"
+                  error={Boolean(form.formState.errors.email)}
+                />
+              </div>
             </Field>
 
-            <Field
-              label="Username"
-              error={form.formState.errors.username?.message}
-            >
-              <AuthInput
-                {...form.register("username")}
-                autoCapitalize="none"
-                autoComplete="username"
-                className="h-11"
-                placeholder="rabin.builds"
-                error={Boolean(form.formState.errors.username)}
-              />
+            <Field label="Username" error={form.formState.errors.username?.message}>
+              <div className="relative">
+                <AtSign className="pointer-events-none absolute left-3 top-1/2 size-3.5 -translate-y-1/2 text-slate-400" />
+                <AuthInput
+                  {...form.register("username")}
+                  autoCapitalize="none"
+                  autoComplete="username"
+                  className="pl-8 h-10 rounded-lg border-slate-200 dark:border-white/10 bg-white dark:bg-[#0a1220] shadow-sm focus:ring-2 focus:ring-cyan-500/20 focus:border-cyan-500 transition-all text-xs font-medium"
+                  placeholder="rabin.builds"
+                  error={Boolean(form.formState.errors.username)}
+                />
+              </div>
             </Field>
 
-            <Field
-              label="Password"
-              error={form.formState.errors.password?.message}
-            >
-              <AuthInput
-                {...form.register("password")}
-                autoComplete="new-password"
-                className="h-11"
-                placeholder="StrongPass123!"
-                type="password"
-                error={Boolean(form.formState.errors.password)}
-              />
+            <Field label="Password" error={form.formState.errors.password?.message}>
+              <div className="relative">
+                <Lock className="pointer-events-none absolute left-3 top-1/2 size-3.5 -translate-y-1/2 text-slate-400" />
+                <AuthInput
+                  {...form.register("password")}
+                  autoComplete="new-password"
+                  className="pl-8 h-10 rounded-lg border-slate-200 dark:border-white/10 bg-white dark:bg-[#0a1220] shadow-sm focus:ring-2 focus:ring-cyan-500/20 focus:border-cyan-500 transition-all text-xs font-medium"
+                  placeholder="StrongPass123!"
+                  type="password"
+                  error={Boolean(form.formState.errors.password)}
+                />
+              </div>
             </Field>
 
-            <Field
-              label="Confirm password"
-              error={form.formState.errors.confirmPassword?.message}
-            >
-              <AuthInput
-                {...form.register("confirmPassword")}
-                autoComplete="new-password"
-                className="h-11"
-                placeholder="Repeat password"
-                type="password"
-                error={Boolean(form.formState.errors.confirmPassword)}
-              />
+            <Field label="Confirm password" error={form.formState.errors.confirmPassword?.message}>
+              <div className="relative">
+                <Lock className="pointer-events-none absolute left-3 top-1/2 size-3.5 -translate-y-1/2 text-slate-400" />
+                <AuthInput
+                  {...form.register("confirmPassword")}
+                  autoComplete="new-password"
+                  className="pl-8 h-10 rounded-lg border-slate-200 dark:border-white/10 bg-white dark:bg-[#0a1220] shadow-sm focus:ring-2 focus:ring-cyan-500/20 focus:border-cyan-500 transition-all text-xs font-medium"
+                  placeholder="Repeat password"
+                  type="password"
+                  error={Boolean(form.formState.errors.confirmPassword)}
+                />
+              </div>
             </Field>
           </div>
+        </div>
 
-          <label className="auth-panel mt-4 flex items-start gap-3 rounded-[1.3rem] p-3.5">
-            <input
-              type="checkbox"
-              className="mt-1 size-4 rounded border-slate-300 text-slate-950 focus:ring-cyan-300"
-              {...form.register("acceptTermsAndConditions")}
-            />
-            <span className="space-y-1 text-sm text-slate-600">
-              <span className="block font-medium text-slate-950">
-                I accept the platform terms and account policies.
+        {/* Minimalist Terms Card */}
+        <label className="flex items-center gap-2.5 rounded-lg p-2.5 border border-slate-200/60 dark:border-white/5 bg-white/50 dark:bg-white/[0.01] shadow-sm cursor-pointer hover:bg-white dark:hover:bg-white/[0.04] transition-all">
+          <input
+            type="checkbox"
+            className="size-3.5 rounded border-slate-300 text-[#0a66c2] focus:ring-cyan-300"
+            {...form.register("acceptTermsAndConditions")}
+          />
+          <span className="text-[0.7rem] text-slate-600 dark:text-slate-400 font-medium select-none flex items-center gap-1">
+            <span className="font-bold text-slate-950 dark:text-white">I accept terms & policies.</span>
+            {form.formState.errors.acceptTermsAndConditions?.message ? (
+              <span className="font-bold text-rose-600 dark:text-rose-400">
+                ({form.formState.errors.acceptTermsAndConditions.message})
               </span>
-              <span className="block leading-6">
-                This lets us create your account and continue into setup.
-              </span>
-              {form.formState.errors.acceptTermsAndConditions?.message ? (
-                <span className="block font-medium text-rose-600">
-                  {form.formState.errors.acceptTermsAndConditions.message}
-                </span>
-              ) : null}
-            </span>
-          </label>
-        </FormSection>
+            ) : null}
+          </span>
+        </label>
 
         <Button
           type="submit"
           size="lg"
-          className="h-11 w-full rounded-full bg-slate-950 text-base text-white shadow-[0_18px_40px_rgba(15,23,42,0.16)] hover:bg-slate-800"
+          className="h-10 w-full rounded-lg bg-gradient-to-r from-[#0a66c2] to-cyan-600 text-xs font-bold text-white shadow-md hover:from-[#004182] hover:to-cyan-700 dark:from-[#0a66c2] dark:to-cyan-500 transition-all hover:shadow-lg hover:scale-[1.01]"
           disabled={
             form.formState.isSubmitting || !isSignupRoleAllowed(selectedRoleValue)
           }
         >
           {form.formState.isSubmitting
-            ? "Creating account and sending magic link..."
+            ? "Creating account..."
             : "Create account"}
         </Button>
       </form>
 
-      <p className="text-sm text-slate-600">
-        Already have an account?{" "}
-        <Link className="font-semibold text-slate-950" href="/login">
-          Sign in
-        </Link>
-      </p>
+      <div className="pt-3 border-t border-slate-100 dark:border-white/10 text-center space-y-1">
+        <p className="text-xs leading-6 text-slate-600 dark:text-slate-400 font-medium">
+          Already have an account?{" "}
+          <Link className="font-bold text-[#0a66c2] dark:text-cyan-400 hover:underline" href="/login">
+            Sign in
+          </Link>
+        </p>
+      </div>
     </div>
   );
 }

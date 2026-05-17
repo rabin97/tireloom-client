@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "dev": "next dev",
+    "dev": "next dev --webpack",
     "build": "next build",
     "start": "next start",
     "lint": "eslint"
@@ -23,6 +23,7 @@
     "date-fns": "^4.1.0",
     "dompurify": "^3.4.2",
     "embla-carousel-react": "^8.6.0",
+    "framer-motion": "^12.38.0",
     "jose": "^6.2.2",
     "lucide-react": "^1.7.0",
     "marked": "^18.0.3",

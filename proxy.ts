@@ -2,7 +2,13 @@ import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
 import { GetSession } from './lib/session';
 
-const publicRoutes = ['/', '/login', '/register',"/auth/verify-account"] as const;
+const publicRoutes = [
+  '/',
+  '/login',
+  '/register',
+  '/forgot-password',
+  '/auth/verify-account',
+] as const;
 
 function matchesRoute(pathname: string, route: string) {
   return pathname === route || pathname.startsWith(`${route}/`);
@@ -22,9 +28,7 @@ export async function proxy(req: NextRequest) {
 
   // 1. Redirect authenticated users away from public pages
   if (isAuthenticated && isPublicRoute) {
-    const destination =
-      !onboardingCompleted && role ? `/onboarding/${role}` : '/discover';
-    return NextResponse.redirect(new URL(destination, req.url));
+    return NextResponse.redirect(new URL('/discover', req.url));
   }
 
   // 2. Redirect unauthenticated users away from protected pages

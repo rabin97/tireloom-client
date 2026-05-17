@@ -141,6 +141,15 @@ export function signIn(payload: { email: string; password: string }) {
   });
 }
 
+export function forgotPassword(payload: { email: string }) {
+  return request<{ success: boolean; message?: string }>("/auth/forgot-password", {
+    method: "POST",
+    body: JSON.stringify(payload),
+    unwrapEnvelope: false,
+  });
+}
+
+
 export function verifyRegistrationMagicLink(payload: { token: string }) {
   return request<RegistrationMagicLinkVerificationResult>(
     "/auth/registration-magic-link/verify",

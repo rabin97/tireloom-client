@@ -236,8 +236,14 @@ export const agencyOnboardingSchema = z.object({
     .or(z.literal("")),
 });
 
+export const forgotPasswordSchema = z.object({
+  email: z.string().trim().email("Enter a valid email address."),
+});
+
 export type RegisterFormValues = z.infer<typeof registerSchema>;
 export type LoginFormValues = z.infer<typeof loginSchema>;
 export type CreatorOnboardingValues = z.infer<typeof creatorOnboardingSchema>;
 export type BrandOnboardingValues = z.infer<typeof brandOnboardingSchema>;
 export type AgencyOnboardingValues = z.infer<typeof agencyOnboardingSchema>;
+export type ForgotPasswordFormValues = z.infer<typeof forgotPasswordSchema>;
+
