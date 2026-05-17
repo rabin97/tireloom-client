@@ -1,4 +1,5 @@
 import { formatDistanceToNowStrict } from "date-fns";
+import type { JSONContent } from "@tiptap/core";
 
 import { ApiError } from "@/features/auth/api";
 import { API_BASE_URL } from "@/features/auth/constants";
@@ -25,6 +26,19 @@ type Envelope<T> = {
   items?: T extends Array<unknown> ? T : never;
   posts?: T extends Array<unknown> ? T : never;
 };
+
+function getApiBaseUrl() {
+  if (typeof window !== "undefined") {
+    return API_BASE_URL;
+  }
+
+  const upstream =
+    process.env.NODE_ENV === "production"
+      ? process.env.API_URL
+      : process.env.DEV_API_URL || process.env.API_URL;
+
+  return upstream ? `${upstream}/api/v1` : API_BASE_URL;
+}
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null;
@@ -75,6 +89,62 @@ function asStringArray(value: unknown) {
   return asArray(value)
     .map((item) => asString(item))
     .filter((item): item is string => Boolean(item));
+}
+
+function asRichTextJson(value: unknown): JSONContent | undefined {
+  if (typeof value === "string" && value.trim()) {
+    try {
+      return asRichTextJson(JSON.parse(value));
+    } catch {
+      return undefined;
+    }
+  }
+
+  if (!isRecord(value) || typeof value.type !== "string") {
+    return undefined;
+  }
+
+  return value as JSONContent;
+}
+
+function resolveRichTextJson(...values: unknown[]) {
+  for (const value of values) {
+    const content = asRichTextJson(value);
+
+    if (content) {
+      return content;
+    }
+  }
+
+  return undefined;
+}
+
+function richTextJsonToPlainText(value?: JSONContent): string {
+  if (!value) {
+    return "";
+  }
+
+  if (typeof value.text === "string") {
+    return value.text;
+  }
+
+  const children = Array.isArray(value.content)
+    ? value.content.map(richTextJsonToPlainText).join("")
+    : "";
+
+  if (value.type === "paragraph" || value.type === "heading") {
+    return `${children}\n`;
+  }
+
+  if (value.type === "hardBreak") {
+    return "\n";
+  }
+
+  return children;
+}
+
+function trimRichTextJson(value?: JSONContent) {
+  return richTextJsonToPlainText(value).replace(/\s+/g, " ").trim();
 }
 
 function stripAwsSignature(value: string) {
@@ -398,12 +468,34 @@ function resolveActorAvatarUrl(
   input: Record<string, unknown>,
   author: Record<string, unknown> | null,
 ) {
+  const creatorProfile = isRecord(author?.creatorProfile)
+    ? author.creatorProfile
+    : isRecord(input.creatorProfile)
+      ? input.creatorProfile
+      : null;
+  const brandProfile = isRecord(author?.brandProfile)
+    ? author.brandProfile
+    : isRecord(input.brandProfile)
+      ? input.brandProfile
+      : null;
+  const agencyProfile = isRecord(author?.agencyProfile)
+    ? author.agencyProfile
+    : isRecord(input.agencyProfile)
+      ? input.agencyProfile
+      : null;
+
   return resolveDisplayMediaUrl(
     input.actorAvatarUrl,
     input.authorAvatarUrl,
     input.avatarUrl,
+    input.logoUrl,
     author?.avatarUrl,
     author?.imageUrl,
+    author?.profileImageUrl,
+    author?.logoUrl,
+    creatorProfile?.avatarUrl,
+    brandProfile?.logoUrl,
+    agencyProfile?.logoUrl,
   );
 }
 
@@ -525,30 +617,50 @@ function normalizeComment(
   const author = isRecord(input.author) ? input.author : null;
   const authorName =
     asString(input.authorName) ?? asString(input.name) ?? "Tierloom member";
+  const bodyJson = resolveRichTextJson(
+    input.bodyJson,
+    input.contentJson,
+    input.jsonContent,
+    input.bodyContent,
+    input.content,
+  );
   const body =
     asString(input.body) ?? asString(input.content) ?? asString(input.text);
+  const bodyFallback = body ?? trimRichTextJson(bodyJson);
 
-  if (!body) {
+  if (!bodyFallback) {
     return null;
   }
 
+  const authorAvatarUrl = resolveDisplayMediaUrl(
+    input.authorAvatarUrl,
+    input.avatarUrl,
+    author?.avatarUrl,
+    author?.imageUrl,
+    author?.profileImageUrl,
+    isRecord(author?.creatorProfile)
+      ? author.creatorProfile.avatarUrl
+      : undefined,
+    isRecord(author?.brandProfile) ? author.brandProfile.logoUrl : undefined,
+    isRecord(author?.agencyProfile) ? author.agencyProfile.logoUrl : undefined,
+  );
+
   return {
     id: asString(input.id) ?? `server-comment-${index}`,
+    authorId: asString(input.authorId) ?? asString(author?.id) ?? "unknown",
     authorName,
-    authorAvatarUrl: resolveDisplayMediaUrl(
-      input.authorAvatarUrl,
-      input.avatarUrl,
-      author?.avatarUrl,
-      author?.imageUrl,
-      author?.profileImageUrl,
-    ),
+    authorHandle: asString(input.authorHandle) ?? asString(author?.handle) ?? "@tierloom",
+    authorAvatarUrl,
     authorRoleLabel:
       asString(input.authorRoleLabel) ??
       resolveRoleLabel(resolveRole(input.authorRole ?? input.role)),
-    body,
+    body: bodyFallback,
+    bodyJson,
     timestampLabel: buildTimestampLabel(
       asString(input.createdAt) ?? asString(input.timestamp),
     ),
+    liked: asBoolean(input.viewerHasLiked) ?? asBoolean(input.liked) ?? false,
+    likeCount: asNumber(input.likeCount) ?? asNumber(input.likes) ?? 0,
   };
 }
 
@@ -592,12 +704,20 @@ function normalizeRepostOriginal(
   const mediaKind = resolveMediaKind(input);
   const media = isRecord(input.media) ? input.media : null;
   const visual = resolveVisualSource(input, mediaKind);
+  const bodyJson = resolveRichTextJson(
+    input.bodyJson,
+    input.contentJson,
+    input.jsonContent,
+    input.bodyContent,
+    input.content,
+  );
+  const bodyText = trimRichTextJson(bodyJson);
   const title =
     asString(input.title) ??
     asString(input.campaignName) ??
     asString(input.name) ??
     asString(input.body) ??
-    "Original post";
+    (bodyText || "Original post");
 
   return {
     id: asString(input.id) ?? title,
@@ -626,6 +746,7 @@ function normalizeRepostOriginal(
       asString(input.body) ??
       asString(input.description) ??
       asString(input.caption),
+    bodyJson,
     formatLabel:
       asString(input.formatLabel) ??
       asString(input.postFormat) ??
@@ -708,6 +829,13 @@ export function normalizeServerPost(
     const media = isRecord(input.media) ? input.media : null;
     const author = isRecord(input.author) ? input.author : null;
     const visual = resolveVisualSource(input, mediaKind);
+    const bodyJson = resolveRichTextJson(
+      input.bodyJson,
+      input.contentJson,
+      input.jsonContent,
+      input.bodyContent,
+      input.content,
+    );
 
     return {
       id: asString(input.id) ?? createPostId("server-post", index),
@@ -734,7 +862,8 @@ export function normalizeServerPost(
       formatLabel: asString(input.formatLabel) ?? "Post",
       typeLabel: asString(input.typeLabel) ?? "Creator post",
       title: asString(input.title) ?? "Untitled post",
-      body: asString(input.body) ?? "",
+      body: asString(input.body) ?? trimRichTextJson(bodyJson),
+      bodyJson,
       mediaKind,
       mediaTitle:
         asString(input.mediaTitle) ?? asString(input.title) ?? "Post preview",
@@ -778,12 +907,20 @@ export function normalizeServerPost(
   const media = isRecord(input.media) ? input.media : null;
   const author = isRecord(input.author) ? input.author : null;
   const visual = resolveVisualSource(input, mediaKind);
+  const bodyJson = resolveRichTextJson(
+    input.bodyJson,
+    input.contentJson,
+    input.jsonContent,
+    input.bodyContent,
+    input.content,
+  );
   const body =
     asString(input.body) ??
     asString(input.content) ??
     asString(input.caption) ??
     asString(input.description) ??
     asString(input.text) ??
+    trimRichTextJson(bodyJson) ??
     "";
   const title =
     asString(input.title) ??
@@ -859,6 +996,7 @@ export function normalizeServerPost(
       "Creator post",
     title,
     body,
+    bodyJson,
     mediaKind,
     mediaTitle: asString(input.mediaTitle) ?? asString(media?.title) ?? title,
     mediaMeta:
@@ -1040,7 +1178,7 @@ export async function fetchPublicDiscoverPost(
   postId: string,
 ): Promise<DiscoverPost> {
   const response = await fetch(
-    `${API_BASE_URL}/discovery/public/posts/${encodeURIComponent(postId)}`,
+    `${getApiBaseUrl()}/discovery/public/posts/${encodeURIComponent(postId)}`,
     {
       method: "GET",
       cache: "no-store",
@@ -1090,12 +1228,14 @@ export async function fetchDiscoverFeed(
 
   const query = params.toString();
   const response = await fetch(
-    `${API_BASE_URL}/discovery/feed${query ? `?${query}` : ""}`,
+    `${getApiBaseUrl()}/discovery/feed${query ? `?${query}` : ""}`,
     {
       method: "GET",
       cache: "no-store",
       headers: {
-        Authorization: `Bearer ${token}`,
+        ...(token && typeof window === "undefined"
+          ? { Authorization: `Bearer ${token}` }
+          : {}),
         "Content-Type": "application/json",
       },
     },

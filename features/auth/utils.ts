@@ -6,6 +6,7 @@ import type {
 } from "@/features/auth/schemas";
 import type {
   AgencyProfile,
+  AuthUser,
   BrandProfile,
   ContentCategory,
   CreatorProfile,
@@ -125,7 +126,7 @@ export function getWorkspaceHref(user: CurrentUser) {
   return getWorkspaceContext(user).href;
 }
 
-export function hasCompletedOnboarding(user: CurrentUser, role: SystemRole) {
+export function hasCompletedOnboarding(user: CurrentUser | AuthUser, role: SystemRole) {
   if (role === "CREATOR") {
     return Boolean(user.creatorProfile?.id);
   }
@@ -137,7 +138,7 @@ export function hasCompletedOnboarding(user: CurrentUser, role: SystemRole) {
   return Boolean(user.agencyProfile?.id);
 }
 
-export function resolvePostSignInHref(user: CurrentUser) {
+export function resolvePostSignInHref(user: CurrentUser | AuthUser) {
   return hasCompletedOnboarding(user, user.systemRole)
     ? getProductHomeHref()
     : getOnboardingHref(user.systemRole);
@@ -226,11 +227,11 @@ export function buildAgencyDefaults(
 
 export function getOwnedWorkspace(user: CurrentUser, role: SystemRole) {
   if (role === "BRAND") {
-    return user.ownedWorkspaces.find((workspace) => workspace.brandProfileId);
+    return user?.ownedWorkspaces?.find((workspace) => workspace.brandProfileId);
   }
 
   if (role === "AGENCY") {
-    return user.ownedWorkspaces.find((workspace) => workspace.agencyProfileId);
+    return user?.ownedWorkspaces?.find((workspace) => workspace.agencyProfileId);
   }
 
   return undefined;
@@ -315,4 +316,37 @@ export function toAgencyPayload(values: AgencyOnboardingValues) {
 
 export function isSystemRole(value: string): value is SystemRole {
   return SYSTEM_ROLES.includes(value as SystemRole);
+}
+
+export function isUserPremium(user: CurrentUser | null | undefined): boolean {
+  if (!user) return false;
+
+  const record = user as Record<string, unknown>;
+  const subscription =
+    (record.subscription as Record<string, unknown>) ??
+    (record.workspaceSubscription as Record<string, unknown>) ??
+    (record.plan as Record<string, unknown>);
+
+  const features =
+    (subscription?.features as Record<string, unknown>) ??
+    (record.features as Record<string, unknown>);
+
+  // Check for direct feature access first if available
+  if (features && typeof features.isPremium === "boolean") {
+    return features.isPremium;
+  }
+
+  if (!subscription) return false;
+
+  const status = String(subscription.status ?? "").toUpperCase();
+  const planName = String(
+    subscription.tier ?? subscription.name ?? subscription.plan ?? "",
+  ).toUpperCase();
+
+  return (
+    ["ACTIVE", "TRIALING"].includes(status) &&
+    ["PREMIUM", "PRO", "BRAND_COMMAND", "AGENCY_COMMAND"].some((token) =>
+      planName.includes(token),
+    )
+  );
 }

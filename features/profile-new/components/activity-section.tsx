@@ -15,6 +15,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useMemo } from "react";
 
+import { TiptapRichTextPreview } from "@/components/rich-text/tiptap-rich-text";
 import { Button } from "@/components/ui/button";
 import type { DiscoverPost } from "@/features/discover/data";
 import { cn } from "@/lib/utils";
@@ -44,11 +45,6 @@ function postPreviewImage(post: DiscoverPost) {
     post.mediaImages?.[0] ||
     (post.mediaKind === "photo" ? post.mediaUrl : undefined)
   );
-}
-
-function postBodyPreview(post: DiscoverPost) {
-  const text = post.body.trim() || post.mediaTitle.trim() || "Shared a new update.";
-  return text.length > 130 ? `${text.slice(0, 127).trimEnd()}...` : text;
 }
 
 function MediaIcon({ post }: { post: DiscoverPost }) {
@@ -87,7 +83,7 @@ function ActivityMedia({ post }: { post: DiscoverPost }) {
           className="h-full w-full object-cover"
         />
         <div className="absolute inset-0 bg-gradient-to-t from-slate-950/60 via-transparent to-transparent" />
-        <div className="absolute left-3 top-3 flex items-center gap-1.5 rounded-full bg-white/90 px-2.5 py-1 text-[0.68rem] font-semibold text-slate-900 shadow-sm">
+        <div className="absolute left-3 top-3 flex items-center gap-1.5 rounded-full bg-white/90 px-2.5 py-1 text-sm font-semibold text-slate-900 shadow-sm">
           <PlayCircle className="size-3.5 text-cyan-600" />
           Video
         </div>
@@ -107,7 +103,7 @@ function ActivityMedia({ post }: { post: DiscoverPost }) {
           className="object-cover transition-transform duration-500 group-hover:scale-105"
         />
         <div className="absolute inset-0 bg-gradient-to-t from-slate-950/55 via-transparent to-transparent" />
-        <div className="absolute left-3 top-3 flex items-center gap-1.5 rounded-full bg-white/90 px-2.5 py-1 text-[0.68rem] font-semibold text-slate-900 shadow-sm">
+        <div className="absolute left-3 top-3 flex items-center gap-1.5 rounded-full bg-white/90 px-2.5 py-1 text-sm font-semibold text-slate-900 shadow-sm">
           <MediaIcon post={post} />
           {post.mediaKind === "video"
             ? "Video"
@@ -126,7 +122,7 @@ function ActivityMedia({ post }: { post: DiscoverPost }) {
           <FileText className="size-6" />
         </div>
         <div>
-          <p className="text-[0.68rem] font-semibold uppercase tracking-[0.18em] text-cyan-700 dark:text-cyan-100">
+          <p className="text-sm font-semibold uppercase tracking-[0.18em] text-cyan-700 dark:text-cyan-100">
             PDF / Doc
           </p>
           <p className="mt-1 line-clamp-2 text-sm font-semibold text-slate-950 dark:text-white">
@@ -143,7 +139,7 @@ function ActivityMedia({ post }: { post: DiscoverPost }) {
         <MediaIcon post={post} />
       </div>
       <div>
-        <p className="text-[0.68rem] font-semibold uppercase tracking-[0.18em] text-slate-500 dark:text-slate-400">
+        <p className="text-sm font-semibold uppercase tracking-[0.18em] text-slate-500 dark:text-slate-400">
           {post.mediaKind === "text" ? "Text" : post.formatLabel || "Post"}
         </p>
         <p className="mt-1 line-clamp-2 text-sm font-semibold text-slate-950 dark:text-white">
@@ -184,21 +180,18 @@ export function ActivitySection({
     refetch,
   } = useGetDiscoverFeedQuery({
     creator: normalizedUsername || undefined,
-    limit: 12,
+    limit: 4,
   });
   const recentPosts = useMemo(
-    () =>
-      (data?.posts ?? [])
-        .filter((post) => normalizeHandle(post.actorHandle) === normalizedUsername)
-        .slice(0, 3),
-    [data?.posts, normalizedUsername],
+    () => (data?.posts ?? []).slice(0, 3),
+    [data?.posts],
   );
 
   return (
     <section className="app-deep-card rounded-sm border border-slate-200/60 p-5 shadow-sm dark:border-slate-800 sm:p-6">
       <div className="mb-5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h2 className="font-heading text-2xl font-bold text-slate-900 dark:text-white">
+          <h2 className="profile-section-title font-heading text-2xl font-semibold text-slate-900 dark:text-white">
             Activity
           </h2>
           <p className="mt-1 text-sm text-slate-500">
@@ -243,24 +236,26 @@ export function ActivitySection({
               <Link
                 key={post.id}
                 href={`/discover/${encodeURIComponent(post.id)}`}
-                className="group flex h-full min-h-72 flex-col overflow-hidden rounded-[1.1rem] border border-slate-200/70 bg-white/90 transition hover:-translate-y-0.5 hover:border-cyan-200 hover:bg-white hover:shadow-md dark:border-slate-800 dark:bg-slate-900/50 dark:hover:border-cyan-400/30"
+                className="group flex h-full min-h-72 flex-col overflow-hidden rounded-sm border border-slate-200/70 bg-white/90 transition hover:-translate-y-0.5 hover:border-cyan-200 hover:bg-white hover:shadow-md dark:border-slate-800 dark:bg-slate-900/50 dark:hover:border-cyan-400/30"
               >
-                <div className="relative aspect-[4/3] overflow-hidden">
+                <div className="relative aspect-4/3 overflow-hidden">
                   <ActivityMedia post={post} />
                 </div>
                 <div className="flex flex-1 flex-col p-4">
-                  <div className="flex min-w-0 items-center gap-2 text-[0.7rem] font-semibold uppercase tracking-[0.14em] text-slate-400">
+                  <div className="flex min-w-0 items-center gap-2 text-sm font-semibold uppercase tracking-[0.14em] text-slate-400">
                     <span className="truncate">{post.formatLabel}</span>
                     <span>•</span>
                     <span className="shrink-0">{post.timestampLabel}</span>
                   </div>
-                  <h3 className="mt-1 line-clamp-1 text-sm font-semibold text-slate-950 dark:text-white">
+                  <h3 className="mt-1 line-clamp-1 text-[20px] font-semibold text-slate-950 dark:text-white">
                     {post.title || "Creator post"}
                   </h3>
-                  <p className="mt-1 line-clamp-2 text-xs leading-5 text-slate-500 dark:text-slate-400">
-                    {postBodyPreview(post)}
-                  </p>
-                  <div className="mt-auto flex items-center gap-3 pt-4 text-[0.7rem] font-medium text-slate-400">
+                  <TiptapRichTextPreview
+                    content={post.bodyJson}
+                    fallbackHtml={post.body || post.mediaTitle || "Shared a new update."}
+                    className="mt-1 line-clamp-2 text-sm leading-5 text-slate-500 dark:text-slate-400"
+                  />
+                  <div className="mt-auto flex items-center gap-3 pt-4 text-sm font-medium text-slate-400">
                     <span className="flex items-center gap-1">
                       <Heart className="size-3" />
                       {formatCount(engagement.likes)}
@@ -286,7 +281,7 @@ export function ActivitySection({
           <p className="text-sm font-semibold text-slate-700 dark:text-slate-300">
             No recent activity yet
           </p>
-          <p className="mt-1 text-xs text-slate-500">
+          <p className="mt-1 text-sm text-slate-500">
             New Discover posts will appear here.
           </p>
         </div>

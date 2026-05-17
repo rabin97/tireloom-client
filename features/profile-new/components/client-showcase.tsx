@@ -10,7 +10,7 @@ import { genId } from "@/features/profile-new/utils";
 const inputCls =
   "w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-cyan-400 focus:outline-none focus:ring-2 focus:ring-cyan-400/20 dark:bg-slate-900 dark:border-slate-700 dark:text-white dark:placeholder:text-slate-500";
 const labelCls =
-  "block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1.5";
+  "block text-sm font-semibold uppercase tracking-wider text-slate-500 mb-1.5";
 
 type ClientShowcaseProps = {
   items: AgencyClientEntry[];
@@ -95,7 +95,7 @@ export function ClientShowcase({ items, isOwner, onSave }: ClientShowcaseProps) 
     <section className="app-deep-card rounded-[2rem] border border-slate-200/60 p-6 shadow-sm dark:border-slate-800">
       <div className="mb-5 flex items-center justify-between">
         <div>
-          <h2 className="font-heading flex items-center gap-2 text-xl font-semibold text-slate-900 dark:text-white">
+          <h2 className="profile-section-title font-heading flex items-center gap-2 text-2xl font-semibold text-slate-900 dark:text-white">
             <Building2 className="size-5 text-emerald-500" />
             Client showcase
           </h2>
@@ -150,24 +150,24 @@ export function ClientShowcase({ items, isOwner, onSave }: ClientShowcaseProps) 
                     )}
                   </div>
 
-                  <h3 className="font-heading mt-3 text-base font-semibold text-slate-900 dark:text-white">
+                  <h3 className="font-heading mt-3 text-[20px] font-semibold text-slate-900 dark:text-white">
                     {item.name}
                   </h3>
                   {item.industry && (
-                    <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">{item.industry}</p>
+                    <p className="mt-0.5 text-sm text-slate-500 dark:text-slate-400">{item.industry}</p>
                   )}
                   {item.engagementType && (
-                    <p className="mt-2 text-xs font-medium text-emerald-600 dark:text-emerald-400">
+                    <p className="mt-2 text-sm font-medium text-emerald-600 dark:text-emerald-400">
                       {item.engagementType}
                     </p>
                   )}
                   {item.outcome && (
-                    <p className="mt-2 text-xs leading-relaxed text-slate-600 dark:text-slate-300">
+                    <p className="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-300">
                       {item.outcome}
                     </p>
                   )}
                   {item.year && (
-                    <p className="mt-3 text-[10px] font-semibold uppercase tracking-wider text-slate-400">
+                    <p className="mt-3 text-sm font-semibold uppercase tracking-wider text-slate-400">
                       {item.year}
                     </p>
                   )}

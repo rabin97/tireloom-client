@@ -22,7 +22,7 @@ import type { AgencyHeroData, AgencyPartnershipStatus } from "@/features/profile
 const inputCls =
   "w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-cyan-400 focus:outline-none focus:ring-2 focus:ring-cyan-400/20 dark:bg-slate-900 dark:border-slate-700 dark:text-white dark:placeholder:text-slate-500";
 const labelCls =
-  "block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1.5";
+  "block text-sm font-semibold uppercase tracking-wider text-slate-500 mb-1.5";
 
 const STATUS_CONFIG: Record<AgencyPartnershipStatus, { label: string; cls: string }> = {
   open: {
@@ -70,7 +70,7 @@ function ChipEditor({
       <label className={labelCls}>{label}</label>
       <div className="mb-2 flex flex-wrap gap-1.5">
         {items.map((item) => (
-          <span key={item} className="inline-flex items-center gap-1 rounded-full border border-slate-200 bg-white px-2.5 py-1 text-xs font-medium text-slate-700">
+          <span key={item} className="inline-flex items-center gap-1 rounded-full border border-slate-200 bg-white px-2.5 py-1 text-sm font-medium text-slate-700">
             {item}
             <button onClick={() => onChange(items.filter((i) => i !== item))} className="text-slate-400 hover:text-rose-500">
               <X className="size-2.5" />
@@ -123,7 +123,7 @@ export function HeroAgencyCanvas({ data, isOwner, onSave }: HeroAgencyCanvasProp
         {isOwner && !isEditing && (
           <button
             onClick={openEdit}
-            className="absolute right-4 top-4 flex items-center gap-1.5 rounded-full border border-white/30 bg-black/40 px-3 py-1.5 text-xs font-medium text-white backdrop-blur-sm hover:bg-black/60"
+            className="absolute right-4 top-4 flex items-center gap-1.5 rounded-full border border-white/30 bg-black/40 px-3 py-1.5 text-sm font-medium text-white backdrop-blur-sm hover:bg-black/60"
           >
             <Pencil className="size-3" /> Edit profile
           </button>
@@ -248,7 +248,7 @@ export function HeroAgencyCanvas({ data, isOwner, onSave }: HeroAgencyCanvasProp
             {data.trustChips.length > 0 && (
               <div className="mt-4 flex flex-wrap gap-2">
                 {data.trustChips.map((chip) => (
-                  <span key={chip} className="rounded-full border border-slate-200 bg-white/80 px-3 py-1 text-xs font-medium text-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200">
+                  <span key={chip} className="rounded-full border border-slate-200 bg-white/80 px-3 py-1 text-sm font-medium text-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200">
                     {chip}
                   </span>
                 ))}
@@ -260,7 +260,7 @@ export function HeroAgencyCanvas({ data, isOwner, onSave }: HeroAgencyCanvasProp
               <div>
                 <p className="text-sm font-semibold">{statusConfig.label}</p>
                 {data.partnershipNote && (
-                  <p className="mt-0.5 text-xs opacity-80">{data.partnershipNote}</p>
+                  <p className="mt-0.5 text-sm opacity-80">{data.partnershipNote}</p>
                 )}
               </div>
             </div>

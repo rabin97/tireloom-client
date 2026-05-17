@@ -1,29 +1,16 @@
-import { createSlice, type PayloadAction } from '@reduxjs/toolkit';
+import { createSlice } from '@reduxjs/toolkit';
 
-type AuthState = {
-  accessToken: string | null;
-  refreshToken: string | null;
-};
+type AuthState = Record<string, never>;
 
-const initialState: AuthState = {
-  accessToken: null,
-  refreshToken: null,
-};
+const initialState: AuthState = {};
 
 const authSlice = createSlice({
   name: 'auth',
   initialState,
   reducers: {
-    setTokens(state, action: PayloadAction<{ accessToken: string; refreshToken: string }>) {
-      state.accessToken = action.payload.accessToken;
-      state.refreshToken = action.payload.refreshToken;
-    },
-    clearTokens(state) {
-      state.accessToken = null;
-      state.refreshToken = null;
-    },
+    clearAuthState: () => initialState,
   },
 });
 
-export const { setTokens, clearTokens } = authSlice.actions;
+export const { clearAuthState } = authSlice.actions;
 export default authSlice.reducer;

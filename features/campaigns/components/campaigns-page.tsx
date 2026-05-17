@@ -13,6 +13,7 @@ import {
 } from "react";
 
 import { Button } from "@/components/ui/button";
+import { Skeleton } from "@/components/ui/skeleton";
 import { CampaignSummaryCard } from "@/features/campaigns/components/campaign-summary-card";
 import {
   creatorCampaignModes,
@@ -98,7 +99,7 @@ function CampaignsStatePage({
             <div className="flex flex-wrap gap-3">{actions}</div>
           </section>
 
-          <section className="grid gap-4 rounded-[2.3rem] border border-slate-200/70 bg-white/80 p-5 shadow-[0_40px_120px_rgba(2,6,23,0.35)] backdrop-blur-2xl dark:border-white/10 dark:bg-white/[0.04] sm:grid-cols-2">
+          <section className="grid gap-4 rounded-[2.3rem] border border-slate-200/70 bg-white/80 p-5 backdrop-blur-2xl dark:border-white/10 dark:bg-white/[0.04] sm:grid-cols-2">
             {[
               {
                 label: "Compact feed",
@@ -163,7 +164,7 @@ function CreatorCampaignCardView({
         <Button
           size="sm"
           className={cn(
-            "h-8 rounded-full px-3 text-xs font-semibold shadow-sm hover:opacity-95",
+            "h-8 rounded-full px-3 text-xs font-semibold hover:opacity-95",
             isApplied
               ? "bg-emerald-100 text-emerald-700 dark:bg-emerald-400/18 dark:text-emerald-100"
               : "bg-slate-950 text-white hover:bg-slate-800 dark:bg-white dark:text-slate-950 dark:hover:bg-slate-100",
@@ -200,8 +201,8 @@ function CampaignViewSidebar({
   onModeChange: (mode: CampaignMode) => void;
 }) {
   return (
-    <aside className="rounded-[1rem] border border-slate-200/70 bg-white/80 p-2.5 shadow-[0_14px_36px_rgba(2,6,23,0.07)] backdrop-blur-xl dark:border-white/10 dark:bg-white/[0.04] lg:sticky lg:top-20">
-      <div className="mb-2 flex items-center justify-between gap-3">
+    <aside className="md:rounded-[1rem] md:border md:border-slate-200/70 md:bg-white/80 md:p-2.5 md:backdrop-blur-xl md:dark:border-white/10 md:dark:bg-white/[0.04] lg:sticky lg:top-20">
+      <div className="mb-2 hidden items-center justify-between gap-3 md:flex">
         <div>
           <p className="text-[0.68rem] font-semibold uppercase tracking-[0.2em] text-slate-500 dark:text-slate-400">
             Views
@@ -215,14 +216,14 @@ function CampaignViewSidebar({
         </span>
       </div>
 
-      <div className="space-y-1.5">
+      <div className="flex flex-wrap gap-2 md:block md:space-y-1.5">
         {creatorCampaignModes.map((mode) => {
           const active = activeMode === mode.value;
 
           return (
             <div
               key={mode.value}
-              className={mode.value === "APPLIED" ? "border-t border-slate-200/70 pt-1.5 dark:border-white/10" : undefined}
+              className={mode.value === "APPLIED" ? "md:border-t md:border-slate-200/70 md:pt-1.5 md:dark:border-white/10" : undefined}
             >
               <button
                 type="button"
@@ -232,10 +233,10 @@ function CampaignViewSidebar({
                   });
                 }}
                 className={cn(
-                  "flex w-full items-center justify-between gap-3 rounded-xl border px-3 py-1.5 text-left text-xs transition",
+                  "inline-flex items-center justify-center rounded-full border px-3 py-1.5 text-left text-xs transition md:flex md:w-full md:justify-between md:gap-3 md:rounded-xl",
                   active
                     ? "border-cyan-300/30 bg-cyan-300/12 text-cyan-700 dark:text-cyan-50"
-                    : "border-transparent text-slate-600 hover:border-slate-200/70 hover:bg-white/70 hover:text-slate-950 dark:text-slate-300 dark:hover:border-white/10 dark:hover:bg-white/[0.06] dark:hover:text-white",
+                    : "border-slate-200/70 bg-white/70 text-slate-600 hover:border-slate-300 hover:bg-white hover:text-slate-950 dark:border-white/10 dark:bg-white/[0.04] dark:text-slate-300 dark:hover:border-white/20 dark:hover:bg-white/[0.08] dark:hover:text-white md:border-transparent md:bg-transparent md:hover:border-slate-200/70 md:hover:bg-white/70 md:dark:border-transparent md:dark:bg-transparent md:dark:hover:border-white/10 md:dark:hover:bg-white/[0.06]",
                 )}
               >
                 <span className="font-semibold">{mode.label}</span>
@@ -275,7 +276,7 @@ function CreatorCampaignView({
       : "No campaigns match this view right now.";
 
   return (
-    <div className="grid gap-4 py-4 lg:grid-cols-[15rem_minmax(0,1fr)] lg:items-start">
+    <div className="grid gap-3 py-3 md:gap-4 md:py-4 lg:grid-cols-[15rem_minmax(0,1fr)] lg:items-start">
       <CampaignViewSidebar
         activeMode={activeMode}
         campaignCount={campaignCount}
@@ -283,7 +284,7 @@ function CreatorCampaignView({
       />
 
       <section className="min-w-0 space-y-4">
-        <div className="rounded-[1rem] border border-slate-200/70 bg-white/75 px-3.5 py-2.5 shadow-[0_14px_36px_rgba(2,6,23,0.07)] backdrop-blur-xl dark:border-white/10 dark:bg-white/[0.04]">
+        <div className="hidden rounded-[1rem] border border-slate-200/70 bg-white/75 px-3.5 py-2.5 backdrop-blur-xl dark:border-white/10 dark:bg-white/[0.04] md:block">
           <p className="text-[0.68rem] font-semibold uppercase tracking-[0.2em] text-slate-500 dark:text-slate-400">
             Campaign feed
           </p>
@@ -297,7 +298,7 @@ function CreatorCampaignView({
           </div>
         </div>
 
-        <div className="space-y-3">
+        <div className="grid gap-3 md:grid-cols-2 2xl:grid-cols-3">
           {campaigns.length ? (
             campaigns.map((card) => (
               <CreatorCampaignCardView
@@ -312,7 +313,7 @@ function CreatorCampaignView({
               />
             ))
           ) : (
-            <div className="rounded-[1.5rem] border border-slate-200/70 bg-white/80 p-6 text-center shadow-[0_24px_70px_rgba(2,6,23,0.12)] backdrop-blur-2xl dark:border-white/10 dark:bg-white/[0.04]">
+            <div className="col-span-full rounded-[1.5rem] border border-slate-200/70 bg-white/80 p-6 text-center backdrop-blur-2xl dark:border-white/10 dark:bg-white/[0.04]">
               <p className="text-[0.7rem] font-semibold uppercase tracking-[0.2em] text-cyan-700/80 dark:text-cyan-100/80">
                 No campaigns
               </p>
@@ -330,16 +331,96 @@ function CreatorCampaignView({
   );
 }
 
+function CampaignsLoadingView() {
+  return (
+    <main className="app-shell">
+      <div className="app-shell-overlay" />
+      <div className="app-shell-grid" />
+
+      <div className="relative mx-auto w-full max-w-6xl px-4 pb-14 pt-4 sm:px-6 lg:px-8">
+        <div className="grid gap-4 py-4 lg:grid-cols-[15rem_minmax(0,1fr)] lg:items-start">
+          <aside className="rounded-[1rem] border border-slate-200/70 bg-white/80 p-2.5 backdrop-blur-xl dark:border-white/10 dark:bg-white/[0.04]">
+            <div className="mb-4 flex items-center justify-between gap-3">
+              <div className="flex flex-col gap-2">
+                <Skeleton className="h-3 w-16" />
+                <Skeleton className="h-4 w-24" />
+              </div>
+              <Skeleton className="h-8 w-14 rounded-full" />
+            </div>
+
+            <div className="flex flex-col gap-2">
+              <Skeleton className="h-9 w-full rounded-xl" />
+              <Skeleton className="h-9 w-full rounded-xl" />
+              <Skeleton className="h-9 w-full rounded-xl" />
+              <div className="border-t border-slate-200/70 pt-2 dark:border-white/10">
+                <Skeleton className="h-9 w-full rounded-xl" />
+              </div>
+            </div>
+          </aside>
+
+          <section className="min-w-0">
+            <div className="rounded-[1rem] border border-slate-200/70 bg-white/75 px-3.5 py-2.5 backdrop-blur-xl dark:border-white/10 dark:bg-white/[0.04]">
+              <Skeleton className="h-3 w-28" />
+              <div className="mt-3 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+                <Skeleton className="h-7 w-36" />
+                <Skeleton className="h-4 w-full max-w-xl" />
+              </div>
+            </div>
+
+            <div className="mt-4 grid gap-3 md:grid-cols-2 2xl:grid-cols-3">
+              {Array.from({ length: 6 }).map((_, index) => (
+                <article
+                  key={index}
+                  className="flex min-h-[18.5rem] flex-col overflow-hidden rounded-[1.1rem] border border-slate-200/70 bg-white dark:border-white/10 dark:bg-slate-950"
+                >
+                  <Skeleton className="h-[4.8rem] rounded-none" />
+                  <div className="flex items-start gap-2.5 px-3.5 pb-1 pt-3">
+                    <Skeleton className="size-10 shrink-0 rounded-xl" />
+                    <div className="flex flex-1 flex-col gap-2 pt-2">
+                      <Skeleton className="h-3 w-28" />
+                      <Skeleton className="h-3 w-20" />
+                    </div>
+                  </div>
+                  <div className="flex flex-1 flex-col gap-3 px-3.5 pb-3 pt-2">
+                    <Skeleton className="h-5 w-full" />
+                    <Skeleton className="h-5 w-4/5" />
+                    <Skeleton className="h-4 w-2/3" />
+                    <div className="flex gap-2">
+                      <Skeleton className="h-6 w-20 rounded-full" />
+                      <Skeleton className="h-6 w-24 rounded-full" />
+                    </div>
+                  </div>
+                  <div className="flex items-center justify-between gap-2 border-t border-slate-200 bg-slate-100 px-3.5 py-2.5 dark:border-white/10 dark:bg-white/[0.06]">
+                    <div className="flex items-center gap-2">
+                      <Skeleton className="size-7 rounded-full" />
+                      <div className="flex flex-col gap-2">
+                        <Skeleton className="h-3 w-20" />
+                        <Skeleton className="h-3 w-16" />
+                      </div>
+                    </div>
+                    <Skeleton className="h-8 w-24 rounded-full" />
+                  </div>
+                </article>
+              ))}
+            </div>
+          </section>
+        </div>
+      </div>
+    </main>
+  );
+}
+
 export function CampaignsPage() {
   const [activeMode, setActiveMode] = useState<CampaignMode>("FOR_YOU");
   const [sendingInterestIds, setSendingInterestIds] = useState<Set<string>>(new Set());
   const applicationState = campaignApplicationStateByMode[activeMode];
+  const campaignStatus = activeMode === "APPLIED" ? undefined : "OPEN";
   const {
     data: searchResult,
     isLoading: isCampaignsLoading,
     error: campaignsError,
   } = useSearchCampaignsQuery(
-    { page: 1, limit: 24, status: "OPEN", applicationState },
+    { page: 1, limit: 24, status: campaignStatus, applicationState },
     { refetchOnMountOrArgChange: true },
   );
   const [applyToCampaign] = useApplyToCampaignMutation();
@@ -410,14 +491,7 @@ export function CampaignsPage() {
   }
 
   if (isCampaignsLoading && campaigns.length === 0) {
-    return (
-      <CampaignsStatePage
-        eyebrow="Campaign market"
-        title="Loading live campaigns..."
-        description="We are pulling the latest creator-visible campaigns from the server."
-        actions={null}
-      />
-    );
+    return <CampaignsLoadingView />;
   }
 
   return (

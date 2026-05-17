@@ -2,20 +2,23 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { startTransition, useEffect, useState, type ReactNode } from "react";
+import { startTransition, useEffect, type ReactNode } from "react";
 
 import { Button } from "@/components/ui/button";
-import { resolveAuthSession } from "@/features/auth/client-session";
 import { getProductHomeHref } from "@/features/auth/utils";
 import type { SystemRole } from "@/features/auth/types";
 import { AgencyProfileStudioPage } from "@/features/profile/components/agency-profile-studio-page";
 import { BrandProfileStudioPage } from "@/features/profile/components/brand-profile-studio-page";
 import { CreatorProfileStudioPage } from "@/features/profile/components/creator-profile-studio-page";
+import type { SessionPayload } from "@/lib/session-verify";
 
 type GatewayState =
-  | { status: "loading" }
   | { status: "unauthenticated" }
   | { status: "ready"; role: SystemRole };
+
+type ProfileStudioGatewayProps = {
+  initialSession?: SessionPayload | null;
+};
 
 function ProfileStudioAccessState({
   title,
@@ -85,44 +88,23 @@ function ProfileStudioAccessState({
   );
 }
 
-export function ProfileStudioGateway() {
+export function ProfileStudioGateway({
+  initialSession,
+}: ProfileStudioGatewayProps) {
   const router = useRouter();
-  const [state, setState] = useState<GatewayState>({ status: "loading" });
+  const state: GatewayState = initialSession?.user
+    ? { status: "ready", role: initialSession.user.systemRole }
+    : { status: "unauthenticated" };
 
   useEffect(() => {
-    let active = true;
-
-    async function bootstrap() {
-      const session = await resolveAuthSession();
-
-      if (!session) {
-        startTransition(() => {
-          router.replace("/login");
-        });
-        return;
-      }
-
-      if (active) {
-        setState({ status: "ready", role: session.user.systemRole });
-      }
+    if (state.status !== "unauthenticated") {
+      return;
     }
 
-    void bootstrap();
-
-    return () => {
-      active = false;
-    };
-  }, [router]);
-
-  if (state.status === "loading") {
-    return (
-      <ProfileStudioAccessState
-        title="Opening the right profile studio…"
-        description="We are checking the authenticated role so the correct workspace opens automatically."
-        actions={null}
-      />
-    );
-  }
+    startTransition(() => {
+      router.replace("/login");
+    });
+  }, [router, state.status]);
 
   if (state.status === "unauthenticated") {
     return (
@@ -148,15 +130,15 @@ export function ProfileStudioGateway() {
   }
 
   if (state.role === "CREATOR") {
-    return <CreatorProfileStudioPage />;
+    return <CreatorProfileStudioPage initialSession={initialSession} />;
   }
 
   if (state.role === "BRAND") {
-    return <BrandProfileStudioPage />;
+    return <BrandProfileStudioPage initialSession={initialSession} />;
   }
 
   if (state.role === "AGENCY") {
-    return <AgencyProfileStudioPage />;
+    return <AgencyProfileStudioPage initialSession={initialSession} />;
   }
 
   return (

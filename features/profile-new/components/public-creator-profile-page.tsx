@@ -19,6 +19,11 @@ import { buildInboxRecipientHref } from "@/features/profile/profile-routing";
 import { ActivitySection } from "./activity-section";
 import { CareerArc } from "./career-arc";
 import { ContextRail } from "./context-rail";
+import { CreatorServicesRates } from "./creator-services-rates";
+import {
+  CreatorAchievementsSection,
+  CreatorToolkitSection,
+} from "./creator-toolkit-achievements";
 import { EducationCertifications } from "./education-certifications";
 import { FeaturedProofRack } from "./featured-proof-rack";
 import { HeroIdentityCanvas } from "./hero-identity-canvas";
@@ -69,7 +74,7 @@ function mapPublicCreatorProfile(
   );
 }
 
-const noopHeroSave: (data: ProfileNewData["hero"]) => void = () => {};
+
 const noopContextSave: (data: ProfileNewData["context"]) => void = () => {};
 const noopProofSave: (items: ProofItem[]) => void = () => {};
 const noopPortfolioSave: (items: PortfolioEntry[]) => void = () => {};
@@ -157,23 +162,27 @@ export function PublicCreatorProfilePage({
   const { data } = state;
 
   return (
-    <div className="app-shell min-h-screen pb-20 text-slate-900">
+    <div className="app-shell profile-new-surface min-h-screen pb-20 text-slate-900">
       <div className="app-shell-overlay pointer-events-none" />
       <div className="app-shell-grid pointer-events-none" />
 
       <main className="relative mx-auto mt-6 max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
-          <div className="flex flex-col gap-4 lg:col-span-8">
+          <div className="profile-stack flex flex-col gap-4 lg:col-span-8">
             <HeroIdentityCanvas
               data={data.hero}
               isOwner={false}
               messageHref={buildInboxRecipientHref(state.username, state.userId)}
-              onSave={noopHeroSave}
             />
             <ActivitySection
               username={state.username}
               displayName={data.hero.fullName}
               showPostAction={false}
+            />
+            <CreatorServicesRates
+              services={data.services}
+              isOwner={false}
+              messageHref={buildInboxRecipientHref(state.username, state.userId)}
             />
             <FeaturedProofRack
               items={data.proofItems}
@@ -198,7 +207,15 @@ export function PublicCreatorProfilePage({
           </div>
 
           <div className="flex flex-col gap-6 lg:col-span-4">
-            <div className="sticky top-20 flex flex-col gap-6">
+            <div className="profile-rail flex flex-col gap-6">
+              <CreatorToolkitSection
+                skills={data.skills}
+                isOwner={false}
+              />
+              <CreatorAchievementsSection
+                achievements={data.achievements}
+                isOwner={false}
+              />
               <ContextRail
                 data={data.context}
                 isOwner={false}

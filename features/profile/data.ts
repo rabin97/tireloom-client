@@ -737,7 +737,9 @@ export function mapCurrentUserToPublicBrandProfile(
   }
 
   const profile: BrandProfile = user.brandProfile;
-  const workspace = user.ownedWorkspaces.find((w) => w.brandProfileId) ?? user.ownedWorkspaces[0];
+  const workspace =
+    user.ownedWorkspaces?.find((w) => w.brandProfileId) ??
+    user.ownedWorkspaces?.[0];
   const slug = workspace?.slug ?? user.username;
   const base = generateFallbackPublicBrandProfile(slug);
 

@@ -15,12 +15,15 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { startTransition, useEffect, useState, type ReactNode } from "react";
+import { startTransition, useState, type ReactNode } from "react";
 import { Controller, useForm, useWatch } from "react-hook-form";
 
 import { Button } from "@/components/ui/button";
 import { ApiError, fetchCurrentUser, onboardCreator } from "@/features/auth/api";
-import { resolveCurrentUserSession, signOutEverywhere } from "@/features/auth/client-session";
+import {
+  authSessionFromPayload,
+  currentUserFromPayload,
+} from "@/features/auth/session-adapter";
 import {
   AuthInput,
   AuthSelect,
@@ -46,6 +49,8 @@ import {
 } from "@/features/profile/storage";
 import { cn } from "@/lib/utils";
 import { ModeToggle } from "@/components/mode-toggle";
+import { DeleteSessionCookie } from "@/lib/session";
+import type { SessionPayload } from "@/lib/session-verify";
 
 type StudioState =
   | { status: "loading" }
@@ -53,6 +58,27 @@ type StudioState =
   | { status: "wrong-role"; actualRole: string }
   | { status: "error"; message: string }
   | { status: "ready"; session: AuthSession; user: CurrentUser };
+
+type CreatorProfileStudioPageProps = {
+  initialSession?: SessionPayload | null;
+};
+
+function resolveCreatorStudioState(
+  initialSession?: SessionPayload | null,
+): StudioState {
+  const session = authSessionFromPayload(initialSession);
+  const user = currentUserFromPayload(initialSession);
+
+  if (!session || !user) {
+    return { status: "unauthenticated" };
+  }
+
+  if (user.systemRole !== "CREATOR") {
+    return { status: "wrong-role", actualRole: user.systemRole };
+  }
+
+  return { status: "ready", session, user };
+}
 
 const languageSuggestions = ["English", "Hindi", "Bengali", "Spanish", "French", "Arabic"] as const;
 
@@ -464,7 +490,7 @@ function CreatorProfileStudioWorkspace({
                 size="sm"
                 className="rounded-full bg-white text-slate-950 hover:bg-cyan-50"
                 onClick={async () => {
-                  await signOutEverywhere();
+                  await DeleteSessionCookie();
                   startTransition(() => {
                     router.replace("/login");
                   });
@@ -1328,53 +1354,12 @@ function CreatorProfileStudioWorkspace({
   );
 }
 
-export function CreatorProfileStudioPage() {
-  const router = useRouter();
-  const [state, setState] = useState<StudioState>({ status: "loading" });
-
-  useEffect(() => {
-    let active = true;
-
-    async function bootstrap() {
-      try {
-        const resolved = await resolveCurrentUserSession();
-
-        if (!resolved) {
-          startTransition(() => {
-            router.replace("/login");
-          });
-          return;
-        }
-
-        const { session, user } = resolved;
-
-        if (user.systemRole !== "CREATOR") {
-          if (active) {
-            setState({ status: "wrong-role", actualRole: user.systemRole });
-          }
-          return;
-        }
-
-        if (active) {
-          setState({ status: "ready", session, user });
-        }
-      } catch (error) {
-        if (active) {
-          setState({
-            status: "error",
-            message:
-              error instanceof ApiError ? error.message : "We could not open the creator profile studio right now.",
-          });
-        }
-      }
-    }
-
-    void bootstrap();
-
-    return () => {
-      active = false;
-    };
-  }, [router]);
+export function CreatorProfileStudioPage({
+  initialSession,
+}: CreatorProfileStudioPageProps) {
+  const [state, setState] = useState<StudioState>(() =>
+    resolveCreatorStudioState(initialSession),
+  );
 
   if (state.status === "loading") {
     return (

@@ -1,12 +1,12 @@
 import {
   createApi,
   type FetchBaseQueryError,
-} from '@reduxjs/toolkit/query/react';
-import { publicBaseQuery, baseQueryWithReauth } from '@/redux/store/api';
+} from "@reduxjs/toolkit/query/react";
+import { publicBaseQuery, baseQueryWithReauth } from "@/redux/store/api";
 import {
   SIGNUP_DISABLED_ROLE_MESSAGE,
   isSignupRoleAllowed,
-} from '@/features/auth/constants';
+} from "@/features/auth/constants";
 import type {
   SignInRequest,
   RegisterRequest,
@@ -15,18 +15,18 @@ import type {
   CurrentUser,
   CreatorOnboardingResult,
   OrganizationOnboardingResult,
-} from './types';
+} from "./types";
 
 type Envelope<T> = { data: T };
 
 export const AuthApi = createApi({
-  reducerPath: 'authApi',
+  reducerPath: "authApi",
   baseQuery: publicBaseQuery,
   endpoints: (builder) => ({
     signIn: builder.mutation<AuthSession, SignInRequest>({
       query: (credentials) => ({
-        url: '/auth/sign-in',
-        method: 'POST',
+        url: "/auth/sign-in",
+        method: "POST",
         body: credentials,
       }),
     }),
@@ -46,13 +46,11 @@ export const AuthApi = createApi({
           };
         }
 
-        const result = await baseQuery(
-          {
-            url: '/user/register',
-            method: 'POST',
-            body: data,
-          },
-        );
+        const result = await baseQuery({
+          url: "/user/register",
+          method: "POST",
+          body: data,
+        });
 
         if (result.error) {
           return { error: result.error as FetchBaseQueryError };
@@ -67,46 +65,66 @@ export const AuthApi = createApi({
 });
 
 export const UserApi = createApi({
-  reducerPath: 'userApi',
+  reducerPath: "userApi",
   baseQuery: baseQueryWithReauth,
-  tagTypes: ['CurrentUser'],
+  tagTypes: ["CurrentUser"],
   endpoints: (builder) => ({
     getCurrentUser: builder.query<CurrentUser, void>({
-      query: () => '/user/me',
-      providesTags: ['CurrentUser'],
+      query: () => "/user/me",
+      providesTags: ["CurrentUser"],
       transformResponse: (res: Envelope<CurrentUser>) => res.data,
     }),
-    onboardCreator: builder.mutation<CreatorOnboardingResult, Record<string, unknown>>({
+    signOut: builder.mutation<void, void>({
+      query: () => ({
+        url: "/auth/sign-out",
+        method: "POST",
+      }),
+    }),
+    onboardCreator: builder.mutation<
+      CreatorOnboardingResult,
+      Record<string, unknown>
+    >({
       query: (payload) => ({
-        url: '/user/onboard/creator',
-        method: 'PUT',
+        url: "/user/onboard/creator",
+        method: "PUT",
         body: payload,
       }),
       transformResponse: (res: Envelope<CreatorOnboardingResult>) => res.data,
-      invalidatesTags: ['CurrentUser'],
+      invalidatesTags: ["CurrentUser"],
     }),
-    onboardBrand: builder.mutation<OrganizationOnboardingResult, Record<string, unknown>>({
+    onboardBrand: builder.mutation<
+      OrganizationOnboardingResult,
+      Record<string, unknown>
+    >({
       query: (payload) => ({
-        url: '/user/onboard/brand',
-        method: 'PUT',
+        url: "/user/onboard/brand",
+        method: "PUT",
         body: payload,
       }),
-      transformResponse: (res: Envelope<OrganizationOnboardingResult>) => res.data,
-      invalidatesTags: ['CurrentUser'],
+      transformResponse: (res: Envelope<OrganizationOnboardingResult>) =>
+        res.data,
+      invalidatesTags: ["CurrentUser"],
     }),
-    onboardAgency: builder.mutation<OrganizationOnboardingResult, Record<string, unknown>>({
+    onboardAgency: builder.mutation<
+      OrganizationOnboardingResult,
+      Record<string, unknown>
+    >({
       query: (payload) => ({
-        url: '/user/onboard/agency',
-        method: 'PUT',
+        url: "/user/onboard/agency",
+        method: "PUT",
         body: payload,
       }),
-      transformResponse: (res: Envelope<OrganizationOnboardingResult>) => res.data,
-      invalidatesTags: ['CurrentUser'],
+      transformResponse: (res: Envelope<OrganizationOnboardingResult>) =>
+        res.data,
+      invalidatesTags: ["CurrentUser"],
     }),
   }),
 });
 
-export const { useSignInMutation, useRegisterMutation } = AuthApi;
+export const {
+  useSignInMutation,
+  useRegisterMutation,
+} = AuthApi;
 
 export const {
   useGetCurrentUserQuery,
@@ -114,4 +132,5 @@ export const {
   useOnboardCreatorMutation,
   useOnboardBrandMutation,
   useOnboardAgencyMutation,
+  useSignOutMutation
 } = UserApi;

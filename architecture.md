@@ -8,7 +8,7 @@ The backend Prisma schema is already rich and opinionated. That means the client
 
 > Tierloom is an identity-first creator platform where trust, reputation, and career progression sit at the center, and marketplace workflows are built on top of that foundation.
 
-This makes Tierloom closer to LinkedIn for creators than to a plain campaign board.
+This makes Tierloom a creator identity network, not a plain campaign board.
 
 ## Source of Truth
 

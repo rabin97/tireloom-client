@@ -19,15 +19,14 @@ import {
   SIGNUP_DISABLED_ROLE_MESSAGE,
   isSignupRoleAllowed,
 } from "@/features/auth/constants";
+import { serverSignIn } from "@/features/auth/actions";
 import {
   type RegisterFormValues,
   registerSchema,
 } from "@/features/auth/schemas";
+import type { RegisterResult } from "@/features/auth/types";
 import { getOnboardingHref } from "@/features/auth/utils";
-import { CreateSession } from "@/lib/session";
-import { useRegisterMutation, useSignInMutation } from "@/redux/features/auth/authApi";
-import { setTokens } from "@/redux/features/auth/authSlice";
-import { useAppDispatch } from "@/redux/hooks";
+import { useRegisterMutation } from "@/redux/features/auth/authApi";
 
 const registerRoleCopy: Record<
   RegisterFormValues["role"],
@@ -48,11 +47,14 @@ const registerRoleCopy: Record<
 
 export function RegisterForm() {
   const router = useRouter();
-  const dispatch = useAppDispatch();
   const [submissionError, setSubmissionError] = useState<string | null>(null);
+  const [pendingVerification, setPendingVerification] = useState<{
+    email: string;
+    verificationEmailQueued: boolean;
+    expiresIn?: number;
+  } | null>(null);
 
   const [register] = useRegisterMutation();
-  const [signIn] = useSignInMutation();
 
   const form = useForm<RegisterFormValues>({
     resolver: zodResolver(registerSchema as never),
@@ -103,8 +105,9 @@ export function RegisterForm() {
       return;
     }
 
+    let registration: RegisterResult;
     try {
-      await register({
+      registration = await register({
         firstName: values.firstName,
         lastName: values.lastName,
         email: values.email,
@@ -132,24 +135,29 @@ export function RegisterForm() {
       return;
     }
 
+    if (registration.verificationRequired) {
+      setPendingVerification({
+        email: values.email.trim().toLowerCase(),
+        verificationEmailQueued: registration.verificationEmailQueued !== false,
+        expiresIn: registration.expiresIn,
+      });
+      form.reset({
+        ...values,
+        password: "",
+        confirmPassword: "",
+        acceptTermsAndConditions: false,
+      });
+      return;
+    }
+
     try {
-      const session = await signIn({
-        email: values.email,
-        password: values.password,
-      }).unwrap();
-
-      dispatch(setTokens({ accessToken: session.accessToken, refreshToken: session.refreshToken }));
-
-      await CreateSession({
-        user: session.user,
-        accessToken: session.accessToken,
-        refreshToken: session.refreshToken,
-        onboardingCompleted: false,
-      });
-
-      startTransition(() => {
-        router.push(getOnboardingHref(values.role));
-      });
+      await serverSignIn(
+        {
+          email: values.email,
+          password: values.password,
+        },
+        getOnboardingHref(values.role),
+      );
     } catch (error) {
       if (error instanceof Error) {
         setSubmissionError(error.message);
@@ -170,6 +178,73 @@ export function RegisterForm() {
     }
 
     void form.handleSubmit(onSubmit)(event);
+  }
+
+  if (pendingVerification) {
+    const expiresInMinutes = pendingVerification.expiresIn
+      ? Math.max(1, Math.round(pendingVerification.expiresIn / 60))
+      : null;
+
+    return (
+      <div className="space-y-4">
+        <div className="space-y-1.5">
+          <p className="text-sm font-semibold uppercase tracking-[0.24em] text-slate-500">
+            Verify email
+          </p>
+          <h2 className="font-heading text-3xl font-semibold tracking-[-0.04em] text-slate-950">
+            {pendingVerification.verificationEmailQueued
+              ? "Check your inbox."
+              : "Account created. Verify next."}
+          </h2>
+          <p className="max-w-2xl text-sm leading-6 text-slate-600">
+            {pendingVerification.verificationEmailQueued ? (
+              <>
+                We sent a magic link to{" "}
+                <span className="font-semibold text-slate-950">
+                  {pendingVerification.email}
+                </span>
+                . Open it to verify your account and continue onboarding.
+              </>
+            ) : (
+              <>
+                Your account was created for{" "}
+                <span className="font-semibold text-slate-950">
+                  {pendingVerification.email}
+                </span>
+                , but the verification email could not be queued right away.
+              </>
+            )}
+          </p>
+        </div>
+
+        <FormNotice
+          tone={pendingVerification.verificationEmailQueued ? "success" : "default"}
+          title={
+            pendingVerification.verificationEmailQueued
+              ? "Magic link sent"
+              : "How to get a fresh link"
+          }
+          description={
+            pendingVerification.verificationEmailQueued
+              ? expiresInMinutes
+                ? `The link expires in ${expiresInMinutes} minutes. If it expires, sign in with this email and password and the server will send a fresh link automatically.`
+                : "If the link expires, sign in with this email and password and the server will send a fresh link automatically."
+              : "Sign in with this email and password. The server will automatically send a new verification link if the account is still unverified."
+          }
+        />
+
+        <p className="text-sm text-slate-600">
+          Need another link later?{" "}
+          <Link
+            className="font-semibold text-slate-950"
+            href={`/login?email=${encodeURIComponent(pendingVerification.email)}`}
+          >
+            Sign in
+          </Link>
+          {" "}and the server will handle it automatically.
+        </p>
+      </div>
+    );
   }
 
   return (
@@ -325,7 +400,7 @@ export function RegisterForm() {
           }
         >
           {form.formState.isSubmitting
-            ? "Creating account and starting onboarding..."
+            ? "Creating account and sending magic link..."
             : "Create account"}
         </Button>
       </form>

@@ -1079,7 +1079,7 @@ export function buildInboxExperience(user: CurrentUser): InboxExperience {
     kicker: "Direct relationship layer",
     title: "Keep brand and agency conversations moving without losing trust context.",
     description:
-      "Messaging on Tierloom should feel closer to LinkedIn than to a generic support chat. Every room is one-to-one, identity-rich, and connected to proof, timing, and deal motion.",
+      "Messaging on Tierloom should feel identity-rich and relationship-aware. Every room is one-to-one and connected to proof, timing, and deal motion.",
     roleLabel: "Creator inbox",
     composerHint: "Reply with confidence, protect your positioning, and keep the next step explicit.",
     emptyStateTitle: "No creator threads match that search.",

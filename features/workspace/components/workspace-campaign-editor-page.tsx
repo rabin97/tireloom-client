@@ -2,7 +2,6 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { ArrowLeft, ImagePlus, Lock, Rocket, Sparkles, Loader2 } from "lucide-react";
-import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { startTransition, useEffect, useMemo, useState, type ReactNode } from "react";
@@ -22,8 +21,7 @@ import {
   AuthTextarea,
   AuthNumberInput,
 } from "@/features/auth/components/auth-form-primitives";
-import { resolveCurrentUserSession } from "@/features/auth/client-session";
-import type { AuthSession, CurrentUser } from "@/features/auth/types";
+import type { CurrentUser } from "@/features/auth/types";
 import {
   getProductHomeHref,
   getWorkspaceContext,
@@ -56,23 +54,32 @@ import {
 } from "@/features/workspace/campaign-api-mappers";
 import {
   useCreateCampaignMutation,
+  useCreateCampaignProductImageUploadMutation,
   useUpdateCampaignMutation,
   useGetCampaignQuery,
   usePublishCampaignMutation,
 } from "@/redux/features/campaigns/campaignApi";
+import { useGetMySubscriptionQuery } from "@/redux/features/subscription/subscriptionApi";
+import type { SessionPayload } from "@/lib/session-verify";
 import { cn } from "@/lib/utils";
 
 // ── Role constants ──────────────────────────────────────────────────────────
 const CAMPAIGN_WRITE_WORKSPACE_ROLES = ["OWNER", "ADMIN", "MANAGER"] as const;
+const CAMPAIGN_PRODUCT_IMAGE_MAX_BYTES = 10 * 1024 * 1024;
+const CAMPAIGN_PRODUCT_IMAGE_TYPES = new Set([
+  "image/avif",
+  "image/gif",
+  "image/jpeg",
+  "image/png",
+  "image/webp",
+]);
 
 type EditorState =
-  | { status: "loading" }
   | { status: "unauthenticated" }
   | { status: "creator-blocked" }
   | { status: "insufficient-permissions"; workspaceRole: string }
   | { status: "wrong-workspace"; expectedHref: string; workspaceName: string }
-  | { status: "error"; message: string }
-  | { status: "ready"; session: AuthSession; user: CurrentUser };
+  | { status: "ready"; session: SessionPayload; user: CurrentUser };
 
 type SubmitFeedback =
   | { type: "error"; message: string }
@@ -152,6 +159,43 @@ function buildCampaignFormDefaults({
   };
 }
 
+function resolveEditorState(
+  session: SessionPayload | null,
+  slug: string,
+): EditorState {
+  if (!session) {
+    return { status: "unauthenticated" };
+  }
+
+  const user = session.user;
+
+  if (user.systemRole === "CREATOR") {
+    return { status: "creator-blocked" };
+  }
+
+  const workspace = getWorkspaceContext(user);
+  if (workspace.slug !== slug) {
+    return {
+      status: "wrong-workspace",
+      expectedHref: workspace.href,
+      workspaceName: workspace.name,
+    };
+  }
+
+  const workspaceRole = resolveWorkspaceRole(user);
+  if (!CAMPAIGN_WRITE_WORKSPACE_ROLES.includes(workspaceRole as typeof CAMPAIGN_WRITE_WORKSPACE_ROLES[number])) {
+    return { status: "insufficient-permissions", workspaceRole };
+  }
+
+  return { status: "ready", session, user };
+}
+
+function buildCampaignBoardHref(slug: string, brandId?: string | null) {
+  const params = new URLSearchParams({ section: "campaign-board" });
+  if (brandId) params.set("brandId", brandId);
+  return `/workspace/${slug}?${params}`;
+}
+
 const NAV_SECTIONS = [
   { id: "campaign-setup", label: "Campaign setup" },
   { id: "targeting", label: "Targeting" },
@@ -164,18 +208,30 @@ export function WorkspaceCampaignEditorPage({
   slug,
   campaignId,
   initialBrandId,
+  initialSession,
 }: {
   slug: string;
   campaignId?: string;
   initialBrandId?: string;
+  initialSession: SessionPayload | null;
 }) {
   const router = useRouter();
-  const [state, setState] = useState<EditorState>({ status: "loading" });
+  const state = useMemo(
+    () => resolveEditorState(initialSession, slug),
+    [initialSession, slug],
+  );
   const [submitFeedback, setSubmitFeedback] = useState<SubmitFeedback>(null);
   const [submitMode, setSubmitMode] = useState<"Draft" | "Live">("Draft");
   const [isDirtyGuardActive, setIsDirtyGuardActive] = useState(false);
+  const [isUploadingProductImage, setIsUploadingProductImage] = useState(false);
+  const [productImageFeedback, setProductImageFeedback] = useState<string | null>(null);
+  const [productImagePreviewUrl, setProductImagePreviewUrl] = useState<string | null>(null);
 
   // ── RTK Query mutations ────────────────────────────────────────────────────
+  const [
+    createCampaignProductImageUpload,
+    { isLoading: isCreatingProductImageUpload },
+  ] = useCreateCampaignProductImageUploadMutation();
   const [createCampaign, { isLoading: isCreating }] = useCreateCampaignMutation();
   const [updateCampaign, { isLoading: isUpdating }] = useUpdateCampaignMutation();
   const [publishCampaign, { isLoading: isPublishing }] = usePublishCampaignMutation();
@@ -186,70 +242,23 @@ export function WorkspaceCampaignEditorPage({
     { skip: !campaignId },
   );
 
-  const isSubmitting = isCreating || isUpdating || isPublishing;
+  const isSubmitting =
+    isCreating ||
+    isUpdating ||
+    isPublishing ||
+    isUploadingProductImage ||
+    isCreatingProductImageUpload;
   const isEditing = Boolean(campaignId);
 
-  // ── Bootstrap auth + role check ────────────────────────────────────────────
   useEffect(() => {
-    let active = true;
-
-    async function bootstrap() {
-      try {
-        const resolved = await resolveCurrentUserSession();
-
-        if (!resolved) {
-          if (active) setState({ status: "unauthenticated" });
-          return;
-        }
-
-        if (resolved.user.systemRole === "CREATOR") {
-          if (active) setState({ status: "creator-blocked" });
-          startTransition(() => {
-            router.replace(getProductHomeHref());
-          });
-          return;
-        }
-
-        const workspace = getWorkspaceContext(resolved.user);
-        if (workspace.slug !== slug) {
-          if (active) {
-            setState({
-              status: "wrong-workspace",
-              expectedHref: workspace.href,
-              workspaceName: workspace.name,
-            });
-          }
-          return;
-        }
-
-        // ── Phase 6: workspace-role check ───────────────────────────────────
-        const workspaceRole = resolveWorkspaceRole(resolved.user);
-        if (!CAMPAIGN_WRITE_WORKSPACE_ROLES.includes(workspaceRole as typeof CAMPAIGN_WRITE_WORKSPACE_ROLES[number])) {
-          if (active) {
-            setState({ status: "insufficient-permissions", workspaceRole });
-          }
-          return;
-        }
-
-        if (active) {
-          setState({ status: "ready", session: resolved.session, user: resolved.user });
-        }
-      } catch (error) {
-        if (active) {
-          setState({
-            status: "error",
-            message:
-              error instanceof Error
-                ? error.message
-                : "We could not open the campaign editor right now.",
-          });
-        }
-      }
+    if (state.status !== "creator-blocked") {
+      return;
     }
 
-    void bootstrap();
-    return () => { active = false; };
-  }, [router, slug]);
+    startTransition(() => {
+      router.replace(getProductHomeHref());
+    });
+  }, [router, state.status]);
 
   const managedBrands = useMemo(
     () =>
@@ -327,6 +336,14 @@ export function WorkspaceCampaignEditorPage({
 
   // ── Phase 7: dirty-state beforeunload guard ────────────────────────────────
   useEffect(() => {
+    return () => {
+      if (productImagePreviewUrl) {
+        URL.revokeObjectURL(productImagePreviewUrl);
+      }
+    };
+  }, [productImagePreviewUrl]);
+
+  useEffect(() => {
     const handler = (e: BeforeUnloadEvent) => {
       if (isDirtyGuardActive && form.formState.isDirty) {
         e.preventDefault();
@@ -357,7 +374,6 @@ export function WorkspaceCampaignEditorPage({
         values,
         brandName,
         draftId,
-        "Draft",
         "Auto-saved",
       );
       upsertWorkspaceCampaign(slug, draft);
@@ -370,13 +386,18 @@ export function WorkspaceCampaignEditorPage({
   const includeFreeProduct = useWatch({ control: form.control, name: "includeFreeProduct" });
   const selectedBrandId = useWatch({ control: form.control, name: "brandId" });
   const productImageUrl = useWatch({ control: form.control, name: "freeProductImageUrl" });
+  const displayedProductImageUrl = productImagePreviewUrl ?? productImageUrl;
   const watchedAgeMin = useWatch({ control: form.control, name: "ageMin" });
   const watchedAgeMax = useWatch({ control: form.control, name: "ageMax" });
   const watchedLocation = useWatch({ control: form.control, name: "influencerLocation" });
   const watchedTone = useWatch({ control: form.control, name: "tone" }) as
     | "cyan" | "amber" | "emerald" | "violet" | "rose"
     | undefined;
-  const isPremium = Boolean(experience?.canManageMultipleBrands);
+  const { data: subscription } = useGetMySubscriptionQuery();
+  const isPremium =
+    subscription?.features.canInviteCreators ??
+    subscription?.features.canAccessEliteCampaigns ??
+    false;
 
   const selectedBrand = experience?.brands.find((brand) => brand.id === selectedBrandId);
 
@@ -391,7 +412,7 @@ export function WorkspaceCampaignEditorPage({
       .slice(0, 40)}`;
   }
 
-  function saveCampaignToLocalWorkspace(values: WorkspaceCampaignFormValues) {
+  function persistLocalCampaignDraft(values: WorkspaceCampaignFormValues, updatedAt: string) {
     const brandName =
       experience?.brands.find((brand) => brand.id === values.brandId)?.name ??
       "Brand";
@@ -399,25 +420,93 @@ export function WorkspaceCampaignEditorPage({
       values,
       brandName,
       buildCampaignIdentifier(values),
-      submitMode,
-      submitMode === "Live" ? "Went live just now" : "Saved just now",
+      updatedAt,
     );
 
     upsertWorkspaceCampaign(slug, draft);
+    return draft;
+  }
+
+  function saveCampaignToLocalWorkspace(values: WorkspaceCampaignFormValues) {
+    persistLocalCampaignDraft(values, "Saved locally");
     setIsDirtyGuardActive(false);
-    router.push(`/workspace/${slug}?brandId=${values.brandId}`);
+    router.push(buildCampaignBoardHref(slug, values.brandId));
   }
 
   async function handleImageUpload(file?: File | null) {
     if (!file) return;
-    const reader = new FileReader();
-    reader.onload = () => {
-      form.setValue("freeProductImageUrl", String(reader.result ?? ""), {
+
+    const contentType = file.type.toLowerCase();
+    setProductImageFeedback(null);
+
+    if (!CAMPAIGN_PRODUCT_IMAGE_TYPES.has(contentType)) {
+      setProductImageFeedback("Choose an AVIF, GIF, JPEG, PNG, or WebP image.");
+      return;
+    }
+
+    if (file.size <= 0) {
+      setProductImageFeedback("Choose an image with content before uploading.");
+      return;
+    }
+
+    if (file.size > CAMPAIGN_PRODUCT_IMAGE_MAX_BYTES) {
+      setProductImageFeedback("Choose an image smaller than 10 MB.");
+      return;
+    }
+
+    const previewUrl = URL.createObjectURL(file);
+    setProductImagePreviewUrl((current) => {
+      if (current) URL.revokeObjectURL(current);
+      return previewUrl;
+    });
+    setIsUploadingProductImage(true);
+
+    try {
+      const presigned = await createCampaignProductImageUpload({
+        fileName: file.name || "campaign-product-image.jpg",
+        contentType,
+        contentLength: file.size,
+      }).unwrap();
+
+      if (presigned.maxBytes && file.size > presigned.maxBytes) {
+        throw new Error("Choose a smaller image before uploading.");
+      }
+
+      const uploadResponse = await fetch(presigned.uploadUrl, {
+        method: presigned.method,
+        headers: presigned.headers,
+        body: file,
+      });
+
+      if (!uploadResponse.ok) {
+        throw new Error("We could not upload that image. Please try another file.");
+      }
+
+      form.setValue("freeProductImageUrl", presigned.publicUrl, {
         shouldDirty: true,
         shouldValidate: true,
       });
-    };
-    reader.readAsDataURL(file);
+      setProductImagePreviewUrl((current) => {
+        if (current) URL.revokeObjectURL(current);
+        return null;
+      });
+      setIsUploadingProductImage(false);
+    } catch (error) {
+      setProductImageFeedback(
+        error instanceof Error
+          ? error.message
+          : "We could not upload that image. Please try another file.",
+      );
+      form.setValue("freeProductImageUrl", "", {
+        shouldDirty: true,
+        shouldValidate: true,
+      });
+      setProductImagePreviewUrl((current) => {
+        if (current) URL.revokeObjectURL(current);
+        return null;
+      });
+      setIsUploadingProductImage(false);
+    }
   }
 
   // ── Phase 5: main submit handler ──────────────────────────────────────────
@@ -425,6 +514,23 @@ export function WorkspaceCampaignEditorPage({
     setSubmitFeedback(null);
 
     try {
+      if (isUploadingProductImage || isCreatingProductImageUpload) {
+        setProductImageFeedback("Wait for the product image upload to finish before saving.");
+        return;
+      }
+
+      if (
+        values.includeFreeProduct &&
+        values.freeProductImageUrl?.trim().startsWith("data:")
+      ) {
+        setProductImageFeedback("Replace this product image so it can upload before saving.");
+        form.setError("freeProductImageUrl", {
+          type: "validate",
+          message: "Replace this product image so it can upload before saving.",
+        });
+        return;
+      }
+
       const shouldUseLocalAgencyCampaign =
         state.status === "ready" &&
         state.user.systemRole === "AGENCY" &&
@@ -448,7 +554,7 @@ export function WorkspaceCampaignEditorPage({
 
         clearWorkspaceCampaignDraft(slug, campaignId);
         setIsDirtyGuardActive(false);
-        router.push(`/workspace/${slug}?brandId=${values.brandId}`);
+        router.push(buildCampaignBoardHref(slug, values.brandId));
         return;
       } else {
         // Create new campaign
@@ -460,21 +566,25 @@ export function WorkspaceCampaignEditorPage({
         }
 
         setIsDirtyGuardActive(false);
-        router.push(`/workspace/${slug}?brandId=${values.brandId}`);
+        router.push(buildCampaignBoardHref(slug, values.brandId));
         return;
       }
     } catch (error) {
+      persistLocalCampaignDraft(values, "Saved locally after network issue");
       const message =
         error instanceof Error
           ? error.message
           : (error as { data?: { message?: string } })?.data?.message ??
             "We could not save this campaign right now.";
-      setSubmitFeedback({ type: "error", message });
+      setSubmitFeedback({
+        type: "error",
+        message: `${message} Your work is saved locally as a draft. Launch again from the workspace when the server is reachable.`,
+      });
     }
   }
 
   // ── Early-exit render states ───────────────────────────────────────────────
-  if (state.status === "loading" || (isEditing && isFetchingCampaign && !localDraftCampaign)) {
+  if (isEditing && isFetchingCampaign && !localDraftCampaign) {
     return (
       <EditorStatePage
         eyebrow="Campaign editor"
@@ -524,7 +634,7 @@ export function WorkspaceCampaignEditorPage({
         description={`You have the ${state.workspaceRole} role in this workspace. Campaign creation requires Owner, Admin, or Manager access.`}
         actions={
           <Button asChild className="rounded-full bg-white text-slate-950 hover:bg-cyan-50">
-            <Link href={`/workspace/${slug}`}>Back to workspace</Link>
+            <Link href={buildCampaignBoardHref(slug)}>Back to workspace</Link>
           </Button>
         }
       />
@@ -546,24 +656,6 @@ export function WorkspaceCampaignEditorPage({
     );
   }
 
-  if (state.status === "error") {
-    return (
-      <EditorStatePage
-        eyebrow="Campaign editor"
-        title="We could not open the campaign editor."
-        description={state.message}
-        actions={
-          <Button
-            className="rounded-full bg-white text-slate-950 hover:bg-cyan-50"
-            onClick={() => window.location.reload()}
-          >
-            Try again
-          </Button>
-        }
-      />
-    );
-  }
-
   if (isEditing && !serverCampaign && !localDraftCampaign && !isFetchingCampaign) {
     return (
       <EditorStatePage
@@ -572,8 +664,35 @@ export function WorkspaceCampaignEditorPage({
         description="This campaign may have been removed or the campaign id is no longer available in this workspace."
         actions={
           <Button asChild className="rounded-full bg-white text-slate-950 hover:bg-cyan-50">
-            <Link href={`/workspace/${slug}`}>Back to workspace</Link>
+            <Link href={buildCampaignBoardHref(slug)}>Back to workspace</Link>
           </Button>
+        }
+      />
+    );
+  }
+
+  // ── Live campaign lock ─────────────────────────────────────────────────────
+  if (isEditing && serverCampaign && serverCampaign.status !== "DRAFT") {
+    return (
+      <EditorStatePage
+        eyebrow="Campaign is live"
+        title="This campaign cannot be edited."
+        description="Once a campaign goes live, its details are locked to keep things fair for every creator who has seen or applied to it. To make changes, archive this campaign and create a new one."
+        actions={
+          <>
+            <Button asChild className="rounded-full bg-white text-slate-950 hover:bg-cyan-50">
+              <Link href={`/workspace/${slug}/campaigns/${campaignId}/applications`}>
+                View applications
+              </Link>
+            </Button>
+            <Button
+              asChild
+              variant="ghost"
+              className="rounded-full border border-white/20 text-white hover:bg-white/10"
+            >
+              <Link href={buildCampaignBoardHref(slug)}>Back to workspace</Link>
+            </Button>
+          </>
         }
       />
     );
@@ -588,14 +707,13 @@ export function WorkspaceCampaignEditorPage({
         {/* Top bar */}
         <div className="mb-8 flex flex-wrap items-center gap-3 sticky top-24 z-10">
           <Button
-            asChild
+            type="button"
             variant="ghost"
             className="rounded-full border border-slate-200/70 bg-white/82 px-4 text-slate-950 hover:bg-white dark:border-white/10 dark:bg-white/[0.05] dark:text-white dark:hover:bg-white/[0.1]"
+            onClick={() => router.back()}
           >
-            <Link href={`/workspace/${slug}`}>
-              <ArrowLeft className="size-4" />
-              Back to workspace
-            </Link>
+            <ArrowLeft className="size-4" />
+            Back
           </Button>
           <span className="rounded-full border border-slate-200/70 bg-white/82 px-4 py-2 text-sm text-slate-600 dark:border-white/10 dark:bg-white/[0.05] dark:text-slate-300">
             {isEditing ? "Edit campaign" : "New campaign"}
@@ -652,7 +770,8 @@ export function WorkspaceCampaignEditorPage({
               </h1>
               <p className="mt-2 max-w-2xl text-sm leading-7 text-slate-600 dark:text-slate-300">
                 Build the full campaign brief here, save it as a draft first, and launch it when
-                the targeting and deliverables are ready.
+                the targeting and deliverables are ready. Once a campaign goes live it is locked
+                and cannot be edited.
               </p>
             </div>
 
@@ -1115,31 +1234,42 @@ export function WorkspaceCampaignEditorPage({
                       {/* Product image upload */}
                       <Field
                         label="Product image"
-                        error={form.formState.errors.freeProductImageUrl?.message}
+                        error={
+                          productImageFeedback ??
+                          form.formState.errors.freeProductImageUrl?.message
+                        }
                       >
                         <label className="flex cursor-pointer flex-col items-center justify-center gap-3 rounded-[1.5rem] border-2 border-dashed border-slate-200 bg-slate-50/60 p-8 transition hover:border-slate-300 hover:bg-slate-50 dark:border-white/10 dark:bg-white/[0.02]">
-                          {productImageUrl ? (
-                            <div className="relative size-24 overflow-hidden rounded-2xl">
-                              <Image
-                                src={productImageUrl}
-                                alt="Product"
-                                fill
-                                className="object-cover"
-                              />
-                            </div>
+                          {displayedProductImageUrl ? (
+                            <div
+                              aria-label="Product"
+                              className="size-24 overflow-hidden rounded-2xl bg-cover bg-center"
+                              role="img"
+                              style={{
+                                backgroundImage: `url(${JSON.stringify(displayedProductImageUrl)})`,
+                              }}
+                            />
                           ) : (
                             <div className="flex size-12 items-center justify-center rounded-2xl border border-slate-200 bg-white shadow-sm">
                               <ImagePlus className="size-5 text-slate-400" />
                             </div>
                           )}
                           <p className="text-sm text-slate-500">
-                            {productImageUrl ? "Click to replace" : "Click to upload product image"}
+                            {isUploadingProductImage || isCreatingProductImageUpload
+                              ? "Uploading product image..."
+                              : productImageUrl
+                                ? "Click to replace"
+                                : "Click to upload product image"}
                           </p>
                           <input
                             type="file"
                             accept="image/*"
                             className="sr-only"
-                            onChange={(e) => handleImageUpload(e.target.files?.[0])}
+                            disabled={isUploadingProductImage || isCreatingProductImageUpload}
+                            onChange={(e) => {
+                              void handleImageUpload(e.target.files?.[0]);
+                              e.currentTarget.value = "";
+                            }}
                           />
                         </label>
                       </Field>
@@ -1225,7 +1355,7 @@ export function WorkspaceCampaignEditorPage({
               <div className="fixed bottom-0 left-1/2 z-50 w-full max-w-[1280px] -translate-x-1/2 overflow-hidden px-4 lg:px-8">
                 <div className="flex items-center justify-between px-4 py-4 sm:px-6 lg:px-8 rounded-t-[1.5rem] border border-b-0 border-slate-200/80 bg-white/90 shadow-[0_-8px_32px_rgba(15,23,42,0.07)] backdrop-blur-xl dark:border-white/10 dark:bg-slate-950/90">
                   <Button asChild type="button" variant="outline" className="rounded-full">
-                    <Link href={`/workspace/${slug}`}>Cancel</Link>
+                    <Link href={buildCampaignBoardHref(slug, selectedBrandId)}>Cancel</Link>
                   </Button>
 
                   <div className="flex items-center gap-3">

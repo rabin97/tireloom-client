@@ -8,7 +8,7 @@ Here's a professionally rewritten version of your Discover Page prompt:
 
 ## Overview
 
-The Discover page is the main feed of the platform — similar in function to LinkedIn's feed, but purpose-built for creators. Users can view posts from people they follow and from trending creators outside their network. The page includes a search bar, engagement features, and contextual sidebars.
+The Discover page is the main feed of the platform, purpose-built for creators. Users can view posts from people they follow and from trending creators outside their network. The page includes a search bar, engagement features, and contextual sidebars.
 
 ---
 
@@ -134,4 +134,3 @@ pnpm dlx shadcn@latest add carousel
 - Use shadcn/ui for all UI primitives
 - Left profile card must be sticky on scroll
 - Expand-only behaviour throughout — no "view less" buttons anywhere
-

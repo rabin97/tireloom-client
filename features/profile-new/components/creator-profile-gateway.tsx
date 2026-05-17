@@ -1,10 +1,13 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import { useSearchParams } from "next/navigation";
+import Link from "next/link";
+import { MessageSquare, Send } from "lucide-react";
 import { toast } from "sonner";
 
 import { ApiError, fetchCurrentUser, updateCurrentUser } from "@/features/auth/api";
-import type { AuthSession, CurrentUser } from "@/features/auth/types";
+import type { CurrentUser } from "@/features/auth/types";
 import { creatorProfileApi } from "@/features/profile-new/api";
 import type { CreatorProfileFull } from "@/features/profile-new/api/creator-profile.api";
 import { buildInboxRecipientHref } from "@/features/profile/profile-routing";
@@ -16,6 +19,7 @@ import {
   toCreatorEducationPayload,
   toCreatorHeroPayload,
   toCreatorPortfolioPayload,
+  toCreatorServicePackagePayload,
   toWorkHighlightPayload,
 } from "@/features/profile-new/data-mappers";
 import { syncById } from "@/features/profile-new/sync";
@@ -25,6 +29,8 @@ import {
   type PortfolioEntry,
   type ProfileNewData,
   type ProofItem,
+  type ServicePackageEntry,
+  type SkillEntry,
 } from "@/features/profile-new/types";
 import {
   WORK_HIGHLIGHT_COVER_IMAGE_MAX_MB,
@@ -43,24 +49,31 @@ import { useAppDispatch } from "@/redux/hooks";
 import { ActivitySection } from "./activity-section";
 import { CareerArc } from "./career-arc";
 import { ContextRail } from "./context-rail";
+import { CreatorServicesRates } from "./creator-services-rates";
+import {
+  CreatorAchievementsSection,
+  CreatorToolkitSection,
+} from "./creator-toolkit-achievements";
 import { EducationCertifications } from "./education-certifications";
 import { FeaturedProofRack } from "./featured-proof-rack";
 import { HeroIdentityCanvas } from "./hero-identity-canvas";
 import { PortfolioGallery } from "./portfolio-gallery";
+import { ProfileEditModal } from "./profile-edit-modal";
+import { SessionPayload } from "@/lib/session-verify";
 
 type GatewayState =
   | { status: "loading" }
   | { status: "error"; message: string }
   | {
-      status: "ready";
-      data: ProfileNewData;
-      profileUser: CurrentUser;
-      errorMessage: string | null;
-      isSaving: boolean;
-    };
+    status: "ready";
+    data: ProfileNewData;
+    profileUser: CurrentUser;
+    errorMessage: string | null;
+    isSaving: boolean;
+  };
 
 type CreatorProfileGatewayProps = {
-  session: AuthSession;
+  session: SessionPayload;
   user: CurrentUser;
   username?: string;
   viewOnly?: boolean;
@@ -123,6 +136,98 @@ function mapTrackedCreatorProfile(response: ProfileApiResponse) {
   };
 }
 
+type HireCardProps = {
+  firstName: string;
+  rateMin: string;
+  rateMax: string;
+  currency: string;
+  availability: ProfileNewData["hero"]["availability"];
+  availabilityNote: string;
+  messageHref?: string;
+  offerHref?: string;
+};
+
+function HireCard({
+  firstName,
+  rateMin,
+  rateMax,
+  currency,
+  availability,
+  availabilityNote,
+  messageHref = "#",
+  offerHref = "#",
+}: HireCardProps) {
+  const isAvailable = availability === "open";
+  const currencySymbol = currency === "INR" ? "₹" : currency === "USD" ? "$" : currency;
+
+  const rateLabel =
+    rateMin && rateMax
+      ? `${currencySymbol}${rateMin} – ${currencySymbol}${rateMax}`
+      : rateMin
+        ? `From ${currencySymbol}${rateMin}`
+        : "Rate on request";
+
+  const eyebrow = isAvailable
+    ? "Available for work"
+    : availability === "selective"
+      ? "Selective availability"
+      : "Currently unavailable";
+
+  return (
+    <div
+      className="relative overflow-hidden rounded-2xl p-5 text-white shadow-lg"
+      style={{
+        background:
+          "linear-gradient(135deg, oklch(0.523 0.128 223), oklch(0.46 0.13 223) 60%, oklch(0.4 0.13 230))",
+      }}
+    >
+      <div className="pointer-events-none absolute -right-10 -top-10 size-44 rounded-full bg-white/[0.07]" />
+
+      <p className="text-sm font-bold uppercase tracking-widest opacity-75">{eyebrow}</p>
+      <h3 className="font-heading mt-1.5 text-xl font-semibold leading-tight">
+        Hire {firstName}
+      </h3>
+      {availabilityNote && (
+        <p className="mt-1 text-sm opacity-90">
+          <strong className="font-bold">{availabilityNote}</strong>
+        </p>
+      )}
+
+      <div className="relative z-10 mt-4 space-y-0 divide-y divide-white/15">
+        <div className="flex items-center justify-between py-2.5 text-sm">
+          <span className="opacity-75">Rate range</span>
+          <span className="font-bold tabular-nums">{rateLabel}</span>
+        </div>
+        <div className="flex items-center justify-between py-2.5 text-sm">
+          <span className="opacity-75">Earliest start</span>
+          <span className="font-bold">This week</span>
+        </div>
+        <div className="flex items-center justify-between py-2.5 text-sm">
+          <span className="opacity-75">Booked through</span>
+          <span className="font-bold">3 weeks</span>
+        </div>
+      </div>
+
+      <div className="relative z-10 mt-4 flex flex-col gap-2.5">
+        <Link
+          href={offerHref}
+          className="flex h-11 items-center justify-center gap-2 rounded-xl bg-white font-bold text-[oklch(0.4_0.13_230)] transition hover:bg-slate-100"
+        >
+          <Send className="size-4" />
+          Send an offer
+        </Link>
+        <Link
+          href={messageHref}
+          className="flex h-11 items-center justify-center gap-2 rounded-xl border border-white/45 font-semibold text-white transition hover:bg-white/10"
+        >
+          <MessageSquare className="size-4" />
+          Message first
+        </Link>
+      </div>
+    </div>
+  );
+}
+
 export function CreatorProfileGateway({
   session,
   user,
@@ -133,29 +238,46 @@ export function CreatorProfileGateway({
   const [state, setState] = useState<GatewayState>({ status: "loading" });
   const [isProfileFollowing, setIsProfileFollowing] = useState(false);
   const [isProfileFollowPending, setIsProfileFollowPending] = useState(false);
+  const [isEditModalOpen, setIsEditModalOpen] = useState(false);
+  const searchParams = useSearchParams();
   const dispatch = useAppDispatch();
   const [followUser] = useFollowUserMutation();
   const [unfollowUser] = useUnfollowUserMutation();
+  const accessToken = session.accessToken ?? "";
+
+  // Auto-open edit modal when redirected from settings with ?editProfile=true
+  useEffect(() => {
+    if (searchParams.get("editProfile") === "true" && !viewOnly && state.status === "ready") {
+      setIsEditModalOpen(true);
+    }
+  }, [searchParams, viewOnly, state.status]);
 
   const loadProfile = useCallback(async () => {
     if (viewOnly && username) {
       return mapTrackedCreatorProfile(
-        viewedProfile ?? (await getUnifiedProfile(session.accessToken, username)),
+        viewedProfile ?? (await getUnifiedProfile(accessToken, username)),
       );
     }
 
-    const [profile, freshUser] = await Promise.all([
-      creatorProfileApi.getCreatorProfile(session.accessToken),
-      fetchCurrentUser(session.accessToken),
+    const [profile, freshUser, toolkit, achievements, services] = await Promise.all([
+      creatorProfileApi.getCreatorProfile(accessToken),
+      fetchCurrentUser(accessToken),
+      creatorProfileApi.getCreatorToolkit(accessToken),
+      creatorProfileApi.listCreatorAchievements(accessToken),
+      creatorProfileApi.listServicePackages(accessToken),
     ]);
     const profileUser = freshUser.username ? freshUser : user;
 
     return {
-      data: mapCreatorProfileToProfileNewData(profile, profileUser),
+      data: mapCreatorProfileToProfileNewData(profile, profileUser, {
+        skills: toolkit.skills,
+        achievements,
+        services,
+      }),
       profileUser,
       isFollowing: false,
     };
-  }, [session.accessToken, user, username, viewOnly, viewedProfile]);
+  }, [accessToken, user, username, viewOnly, viewedProfile]);
 
   useEffect(() => {
     let active = true;
@@ -215,10 +337,10 @@ export function CreatorProfileGateway({
       setState((current) =>
         current.status === "ready"
           ? {
-              ...current,
-              isSaving: false,
-              errorMessage: getErrorMessage(error),
-            }
+            ...current,
+            isSaving: false,
+            errorMessage: getErrorMessage(error),
+          }
           : current,
       );
     }
@@ -233,10 +355,10 @@ export function CreatorProfileGateway({
 
     void commit(async () => {
       if (normalizeFullName(nextHero.fullName) !== normalizeFullName(previousFullName)) {
-        await updateCurrentUser(session.accessToken, splitFullName(nextHero.fullName));
+        await updateCurrentUser(accessToken, splitFullName(nextHero.fullName));
       }
 
-      await creatorProfileApi.updateCreatorHero(session.accessToken, toCreatorHeroPayload(nextHero));
+      await creatorProfileApi.updateCreatorHero(accessToken, toCreatorHeroPayload(nextHero));
     });
   }
 
@@ -276,10 +398,10 @@ export function CreatorProfileGateway({
     const nextHero = { ...state.data.hero };
 
     return commit(async () => {
-      const imageUrl = await creatorProfileApi.uploadCreatorProfileImage(session.accessToken, file);
+      const imageUrl = await creatorProfileApi.uploadCreatorProfileImage(accessToken, file);
 
       await creatorProfileApi.updateCreatorHero(
-        session.accessToken,
+        accessToken,
         toCreatorHeroPayload({ ...nextHero, [field]: imageUrl }),
       );
     });
@@ -291,7 +413,7 @@ export function CreatorProfileGateway({
     }
 
     return creatorProfileApi.uploadCreatorProfileImage(
-      session.accessToken,
+      accessToken,
       file,
       {
         allowedContentTypes: WORK_HIGHLIGHT_COVER_IMAGE_TYPES,
@@ -306,7 +428,45 @@ export function CreatorProfileGateway({
 
   function handleContextSave(nextContext: ProfileNewData["context"]) {
     void commit(async () => {
-      await creatorProfileApi.updateCreatorContext(session.accessToken, toCreatorContextPayload(nextContext));
+      await creatorProfileApi.updateCreatorContext(accessToken, toCreatorContextPayload(nextContext));
+    });
+  }
+
+  function handleToolkitSave(nextSkills: SkillEntry[]) {
+    void commit(async () => {
+      await creatorProfileApi.updateCreatorToolkit(accessToken, {
+        skills: nextSkills.map((skill) => skill.name),
+      });
+    });
+  }
+
+  function handleServicesSave(nextServices: ServicePackageEntry[]) {
+    if (state.status !== "ready") {
+      return;
+    }
+
+    const previousServices = state.data.services;
+    void commit(async () => {
+      await syncById({
+        previous: previousServices,
+        next: nextServices,
+        create: async (item, index) => {
+          await creatorProfileApi.createServicePackage(
+            accessToken,
+            toCreatorServicePackagePayload(item, index),
+          );
+        },
+        update: async (previousItem, item, index) => {
+          await creatorProfileApi.updateServicePackage(
+            accessToken,
+            previousItem.id,
+            toCreatorServicePackagePayload(item, index),
+          );
+        },
+        remove: async (item) => {
+          await creatorProfileApi.deleteServicePackage(accessToken, item.id);
+        },
+      });
     });
   }
 
@@ -321,17 +481,17 @@ export function CreatorProfileGateway({
         previous: previousItems,
         next: nextItems,
         create: async (item, index) => {
-          await creatorProfileApi.createWorkHighlight(session.accessToken, toWorkHighlightPayload(item, index));
+          await creatorProfileApi.createWorkHighlight(accessToken, toWorkHighlightPayload(item, index));
         },
         update: async (previousItem, item, index) => {
           await creatorProfileApi.updateWorkHighlight(
-            session.accessToken,
+            accessToken,
             previousItem.id,
             toWorkHighlightPayload(item, index),
           );
         },
         remove: async (item) => {
-          await creatorProfileApi.deleteWorkHighlight(session.accessToken, item.id);
+          await creatorProfileApi.deleteWorkHighlight(accessToken, item.id);
         },
       });
     });
@@ -344,25 +504,25 @@ export function CreatorProfileGateway({
 
     const previousItems = state.data.portfolioItems;
     void commit(async () => {
-      const profile = await creatorProfileApi.getCreatorProfile(session.accessToken);
+      const profile = await creatorProfileApi.getCreatorProfile(accessToken);
 
       await syncById({
         previous: previousItems,
         next: nextItems,
         create: async (item) => {
-          await creatorProfileApi.createPortfolioItem(session.accessToken, toCreatorPortfolioPayload(item));
+          await creatorProfileApi.createPortfolioItem(accessToken, toCreatorPortfolioPayload(item));
         },
         update: async (previousItem, item) => {
           const existing = profile.portfolioItems.find((portfolioItem) => portfolioItem.id === previousItem.id);
 
           await creatorProfileApi.updatePortfolioItem(
-            session.accessToken,
+            accessToken,
             previousItem.id,
             toCreatorPortfolioPayload(item, existing),
           );
         },
         remove: async (item) => {
-          await creatorProfileApi.deletePortfolioItem(session.accessToken, item.id);
+          await creatorProfileApi.deletePortfolioItem(accessToken, item.id);
         },
       });
     });
@@ -379,13 +539,13 @@ export function CreatorProfileGateway({
         previous: previousEntries,
         next: nextEntries,
         create: async (item) => {
-          await creatorProfileApi.createCareerEntry(session.accessToken, toCreatorCareerPayload(item));
+          await creatorProfileApi.createCareerEntry(accessToken, toCreatorCareerPayload(item));
         },
         update: async (previousItem, item) => {
-          await creatorProfileApi.updateCareerEntry(session.accessToken, previousItem.id, toCreatorCareerPayload(item));
+          await creatorProfileApi.updateCareerEntry(accessToken, previousItem.id, toCreatorCareerPayload(item));
         },
         remove: async (item) => {
-          await creatorProfileApi.deleteCareerEntry(session.accessToken, item.id);
+          await creatorProfileApi.deleteCareerEntry(accessToken, item.id);
         },
       });
     });
@@ -406,17 +566,17 @@ export function CreatorProfileGateway({
         previous: previousEducation,
         next: nextEducation,
         create: async (item) => {
-          await creatorProfileApi.createEducationEntry(session.accessToken, toCreatorEducationPayload(item));
+          await creatorProfileApi.createEducationEntry(accessToken, toCreatorEducationPayload(item));
         },
         update: async (previousItem, item) => {
           await creatorProfileApi.updateEducationEntry(
-            session.accessToken,
+            accessToken,
             previousItem.id,
             toCreatorEducationPayload(item),
           );
         },
         remove: async (item) => {
-          await creatorProfileApi.deleteEducationEntry(session.accessToken, item.id);
+          await creatorProfileApi.deleteEducationEntry(accessToken, item.id);
         },
       });
 
@@ -424,17 +584,17 @@ export function CreatorProfileGateway({
         previous: previousCertification,
         next: nextCertification,
         create: async (item) => {
-          await creatorProfileApi.createCertification(session.accessToken, toCreatorCertificationPayload(item));
+          await creatorProfileApi.createCertification(accessToken, toCreatorCertificationPayload(item));
         },
         update: async (previousItem, item) => {
           await creatorProfileApi.updateCertification(
-            session.accessToken,
+            accessToken,
             previousItem.id,
             toCreatorCertificationPayload(item),
           );
         },
         remove: async (item) => {
-          await creatorProfileApi.deleteCertification(session.accessToken, item.id);
+          await creatorProfileApi.deleteCertification(accessToken, item.id);
         },
       });
     });
@@ -463,7 +623,9 @@ export function CreatorProfileGateway({
 
   const { data, errorMessage, isSaving, profileUser } = state;
   const isOwner = !viewOnly;
+  const firstName = data.hero.fullName.trim().split(" ")[0] ?? profileUser.firstName ?? "Creator";
   const messageHref = isOwner ? undefined : buildInboxRecipientHref(profileUser.username, profileUser.id);
+  const offerHref = isOwner ? undefined : buildInboxRecipientHref(profileUser.username, profileUser.id);
 
   return (
     <div className="app-shell min-h-screen pb-20 text-slate-900">
@@ -490,13 +652,27 @@ export function CreatorProfileGateway({
               isFollowing={isProfileFollowing}
               isFollowPending={isProfileFollowPending}
               onToggleFollow={isOwner ? undefined : handleProfileFollowToggle}
-              onSave={handleHeroSave}
+              onEditClick={() => setIsEditModalOpen(true)}
               onImageUpload={handleHeroImageUpload}
             />
+            {isOwner && (
+              <ProfileEditModal
+                data={data.hero}
+                open={isEditModalOpen}
+                onOpenChange={setIsEditModalOpen}
+                onSave={handleHeroSave}
+              />
+            )}
             <ActivitySection
               username={profileUser.username}
               displayName={data.hero.fullName}
               showPostAction={isOwner}
+            />
+            <CreatorServicesRates
+              services={data.services}
+              isOwner={isOwner}
+              messageHref={messageHref}
+              onSave={handleServicesSave}
             />
             <FeaturedProofRack
               items={data.proofItems}
@@ -504,13 +680,34 @@ export function CreatorProfileGateway({
               onSave={handleProofSave}
               onCoverUpload={handleProofCoverUpload}
             />
-            <PortfolioGallery items={data.portfolioItems} isOwner={isOwner} onSave={handlePortfolioSave} />
+            {/* <PortfolioGallery items={data.portfolioItems} isOwner={isOwner} username={profileUser.username} onSave={handlePortfolioSave} /> */}
             <CareerArc entries={data.careerEntries} isOwner={isOwner} onSave={handleCareerSave} />
             <EducationCertifications entries={data.credentials} isOwner={isOwner} onSave={handleCredentialsSave} />
           </div>
 
           <div className="flex flex-col gap-6 lg:col-span-4">
-            <div className="sticky top-20 flex flex-col gap-6">
+            <div className="flex flex-col gap-6">
+              {!isOwner && (
+                <HireCard
+                  firstName={firstName}
+                  rateMin={data.context.rateMin}
+                  rateMax={data.context.rateMax}
+                  currency={data.context.currency}
+                  availability={data.hero.availability}
+                  availabilityNote={data.hero.availabilityNote}
+                  messageHref={messageHref}
+                  offerHref={offerHref}
+                />
+              )}
+              <CreatorToolkitSection
+                skills={data.skills}
+                isOwner={isOwner}
+                onSave={handleToolkitSave}
+              />
+              <CreatorAchievementsSection
+                achievements={data.achievements}
+                isOwner={isOwner}
+              />
               <ContextRail
                 data={data.context}
                 isOwner={isOwner}

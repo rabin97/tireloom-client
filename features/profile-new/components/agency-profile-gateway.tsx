@@ -3,7 +3,6 @@
 import { useEffect, useState } from "react";
 
 import { ApiError } from "@/features/auth/api";
-import type { AuthSession } from "@/features/auth/types";
 import { agencyProfileApi } from "@/features/profile-new/api";
 import {
   mapAgencyProfileToProfileNewData,
@@ -14,6 +13,7 @@ import {
 } from "@/features/profile-new/data-mappers";
 import { syncById } from "@/features/profile-new/sync";
 import type { AgencyProfileData } from "@/features/profile-new/agency-types";
+import type { SessionPayload } from "@/lib/session-verify";
 import { UserApi } from "@/redux/features/auth/authApi";
 import { useAppDispatch } from "@/redux/hooks";
 
@@ -28,7 +28,7 @@ type GatewayState =
   | { status: "ready"; data: AgencyProfileData; errorMessage: string | null; isSaving: boolean };
 
 type AgencyProfileGatewayProps = {
-  session: AuthSession;
+  session: SessionPayload;
 };
 
 function getErrorMessage(error: unknown) {
@@ -39,18 +39,24 @@ function getErrorMessage(error: unknown) {
   return "We could not save your agency profile changes right now.";
 }
 
+function requireAccessToken(accessToken?: string | null) {
+  return accessToken ?? "";
+}
+
 export function AgencyProfileGateway({
   session,
 }: AgencyProfileGatewayProps) {
   const [state, setState] = useState<GatewayState>({ status: "loading" });
   const dispatch = useAppDispatch();
+  const accessToken = session.accessToken;
 
   useEffect(() => {
     let active = true;
 
     async function bootstrap() {
       try {
-        const profile = await agencyProfileApi.getAgencyProfile(session.accessToken);
+        const token = requireAccessToken(accessToken);
+        const profile = await agencyProfileApi.getAgencyProfile(token);
         if (active) {
           setState({
             status: "ready",
@@ -71,10 +77,11 @@ export function AgencyProfileGateway({
     return () => {
       active = false;
     };
-  }, [session.accessToken]);
+  }, [accessToken]);
 
   async function reloadProfile() {
-    const profile = await agencyProfileApi.getAgencyProfile(session.accessToken);
+    const token = requireAccessToken(accessToken);
+    const profile = await agencyProfileApi.getAgencyProfile(token);
     return mapAgencyProfileToProfileNewData(profile);
   }
 
@@ -114,8 +121,9 @@ export function AgencyProfileGateway({
 
   function handleHeroSave(nextHero: AgencyProfileData["hero"]) {
     void commit(async () => {
+      const token = requireAccessToken(accessToken);
       await agencyProfileApi.updateAgencyHero(
-        session.accessToken,
+        token,
         toAgencyHeroPayload(nextHero),
       );
     });
@@ -123,8 +131,9 @@ export function AgencyProfileGateway({
 
   function handleContextSave(nextContext: AgencyProfileData["context"]) {
     void commit(async () => {
+      const token = requireAccessToken(accessToken);
       await agencyProfileApi.updateAgencyContext(
-        session.accessToken,
+        token,
         toAgencyContextPayload(nextContext),
       );
     });
@@ -137,24 +146,25 @@ export function AgencyProfileGateway({
 
     const previousServices = state.data.services;
     void commit(async () => {
+      const token = requireAccessToken(accessToken);
       await syncById({
         previous: previousServices,
         next: nextServices,
         create: async (item, index) => {
           await agencyProfileApi.createAgencyService(
-            session.accessToken,
+            token,
             toAgencyServicePayload(item, index),
           );
         },
         update: async (previousItem, item, index) => {
           await agencyProfileApi.updateAgencyService(
-            session.accessToken,
+            token,
             previousItem.id,
             toAgencyServicePayload(item, index),
           );
         },
         remove: async (item) => {
-          await agencyProfileApi.deleteAgencyService(session.accessToken, item.id);
+          await agencyProfileApi.deleteAgencyService(token, item.id);
         },
       });
     });
@@ -167,24 +177,25 @@ export function AgencyProfileGateway({
 
     const previousClients = state.data.clients;
     void commit(async () => {
+      const token = requireAccessToken(accessToken);
       await syncById({
         previous: previousClients,
         next: nextClients,
         create: async (item, index) => {
           await agencyProfileApi.createAgencyClient(
-            session.accessToken,
+            token,
             toAgencyClientPayload(item, index),
           );
         },
         update: async (previousItem, item, index) => {
           await agencyProfileApi.updateAgencyClient(
-            session.accessToken,
+            token,
             previousItem.id,
             toAgencyClientPayload(item, index),
           );
         },
         remove: async (item) => {
-          await agencyProfileApi.deleteAgencyClient(session.accessToken, item.id);
+          await agencyProfileApi.deleteAgencyClient(token, item.id);
         },
       });
     });
@@ -252,7 +263,7 @@ export function AgencyProfileGateway({
           </div>
 
           <div className="flex flex-col gap-6 lg:col-span-4">
-            <div className="sticky top-20 flex flex-col gap-6">
+            <div className="flex flex-col gap-6">
               <AgencyContextRail
                 data={data.context}
                 agencyName={data.hero.agencyName}
