@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Logo } from "@/components/logo";
 import { Button } from "@/components/ui/button";
 import { ModeToggle } from "@/components/mode-toggle";
 import type { LucideIcon } from "lucide-react";
@@ -308,9 +309,7 @@ export default function Home() {
             href="#"
             className="flex min-w-0 items-center gap-3 rounded-full px-2 py-1.5 text-slate-950 transition-colors hover:bg-slate-950/5 dark:text-white dark:hover:bg-white/8"
           >
-            <div className="flex size-10 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-cyan-300 via-blue-500 to-teal-300 text-sm font-bold text-slate-950 shadow-[0_10px_28px_rgba(34,211,238,0.32)]">
-              T
-            </div>
+            <Logo className="size-10" />
             <div className="hidden min-w-0 sm:block">
               <p className="font-heading text-lg font-semibold leading-none tracking-tight">
                 Tierloom
@@ -883,13 +882,16 @@ export default function Home() {
           </div>
 
           <footer className="flex flex-col gap-6 px-1 pb-4 pt-10 text-sm text-slate-500 md:flex-row md:items-center md:justify-between">
-            <div>
-              <p className="font-heading text-lg font-semibold text-slate-900">
-                Tierloom
-              </p>
-              <p className="mt-1">
-                Creator commerce infrastructure for modern networks, brands, and agencies.
-              </p>
+            <div className="flex items-center gap-3">
+              <Logo className="size-8" />
+              <div>
+                <p className="font-heading text-lg font-semibold text-slate-900 dark:text-white">
+                  Tierloom
+                </p>
+                <p className="mt-1">
+                  Creator commerce infrastructure for modern networks, brands, and agencies.
+                </p>
+              </div>
             </div>
             <div className="flex flex-wrap gap-5">
               {navigation.map((item) => (
