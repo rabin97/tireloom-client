@@ -17,6 +17,7 @@ import {
   ShieldCheck,
 } from "lucide-react";
 import Link from "next/link";
+import { Logo } from "@/components/logo";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -252,9 +253,7 @@ export function AppNav({
           href="/discover"
           className="flex shrink-0 items-center gap-2.5 md:mr-1"
         >
-          <div className="flex size-8 items-center justify-center rounded-[0.3rem] bg-[#0a66c2] text-sm font-bold text-white shadow-sm">
-            T
-          </div>
+          <Logo className="size-8" />
           <span className="font-heading hidden text-[1.05rem] font-semibold tracking-tight text-slate-950 dark:text-white sm:block">
             Tierloom
           </span>
@@ -396,9 +395,7 @@ export function AppNav({
           <SheetContent>
             <SheetHeader className="pr-12">
               <div className="flex items-center gap-2.5">
-                <div className="flex size-9 items-center justify-center rounded-[0.3rem] bg-[#0a66c2] text-base font-bold text-white shadow-sm">
-                  T
-                </div>
+                <Logo className="size-9" />
                 <div className="min-w-0">
                   <SheetTitle>Tierloom</SheetTitle>
                   <SheetDescription className="truncate">
