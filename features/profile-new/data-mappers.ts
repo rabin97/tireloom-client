@@ -16,15 +16,18 @@ import type {
   UpdateBrandHeroPayload,
 } from "@/features/profile-new/api/brand-profile.api";
 import type {
+  CreatorAchievement,
   ContentCategory as CreatorContentCategory,
   CreateCareerPayload,
   CreateCertificationPayload,
   CreateEducationPayload,
   CreatePortfolioItemPayload,
+  CreateServicePackagePayload,
   CreateWorkHighlightPayload,
   CreatorCertification as CreatorCertificationApi,
   CreatorPortfolioItem,
   CreatorProfileFull,
+  CreatorServicePackage,
   MediaType as CreatorMediaType,
   PlatformType as CreatorPlatformType,
   UpdateCreatorContextPayload,
@@ -49,10 +52,12 @@ import type {
   CareerEntry,
   ContextSectionData,
   CredentialEntry,
+  AchievementEntry,
   HeroSectionData,
   PortfolioEntry,
   ProfileNewData,
   ProofItem,
+  ServicePackageEntry,
 } from "@/features/profile-new/types";
 
 const HIDDEN_RESULT_TAG = "__tierloom_result__:";
@@ -107,6 +112,12 @@ const knownCampaignOutcomes = [
 
 type CreatorProfileWithAvatar = CreatorProfileFull & {
   avatarUrl?: string | null;
+};
+
+type CreatorProfileMappingOptions = {
+  skills?: string[];
+  achievements?: CreatorAchievement[];
+  services?: CreatorServicePackage[];
 };
 
 function formatCompactNumber(value: number) {
@@ -469,14 +480,40 @@ function toBrandCampaignOutcome(value: string): BrandCampaignOutcome {
   return match ?? "Performance lift";
 }
 
+function mapCreatorAchievements(
+  achievements: readonly CreatorAchievement[] | undefined,
+): AchievementEntry[] {
+  return (achievements ?? []).map((item) => ({
+    id: item.id,
+    title: item.title,
+    description: item.description,
+    meta: item.unlockedAt ? `Unlocked ${formatMonthYear(item.unlockedAt)}` : "",
+  }));
+}
+
+function mapCreatorServices(
+  services: readonly CreatorServicePackage[] | undefined,
+): ServicePackageEntry[] {
+  return (services ?? []).map((item) => ({
+    id: item.id,
+    name: item.name,
+    duration: item.duration,
+    price: item.price,
+    features: item.features,
+    iconKey: item.iconKey ?? "",
+  }));
+}
+
 export function mapCreatorProfileToProfileNewData(
   profile: CreatorProfileFull,
   user: CurrentUser,
+  options: CreatorProfileMappingOptions = {},
 ): ProfileNewData {
   const creator = profile as CreatorProfileWithAvatar;
   const galleryItems = profile.portfolioItems.filter((item) => !item.isFeatured);
   const displayName =
     `${user.firstName} ${user.lastName}`.trim() || user.username;
+  const skills = options.skills ?? profile.skills;
 
   const hero: HeroSectionData = {
     coverUrl: creator.coverImageUrl ?? "",
@@ -576,11 +613,27 @@ export function mapCreatorProfileToProfileNewData(
   return {
     hero,
     context,
+    services: mapCreatorServices(options.services ?? creator.servicePackages),
     proofItems,
     careerEntries,
     credentials,
     portfolioItems,
-    skills: profile.skills.map((name) => ({ name, count: 1 })),
+    skills: skills.map((name) => ({ name, count: 1 })),
+    achievements: mapCreatorAchievements(options.achievements),
+  };
+}
+
+export function toCreatorServicePackagePayload(
+  data: ServicePackageEntry,
+  sortOrder = 0,
+): CreateServicePackagePayload {
+  return {
+    name: data.name.trim(),
+    duration: data.duration.trim(),
+    price: data.price.trim(),
+    features: cleanStringArray(data.features),
+    iconKey: trimOptional(data.iconKey),
+    sortOrder,
   };
 }
 
@@ -737,7 +790,8 @@ export function mapBrandProfileToProfileNewData(profile: BrandProfileFull): Bran
     targetAudienceMarkets: profile.targetAudienceCountries,
   };
 
-  const campaigns: BrandCampaignEntry[] = profile.campaignShowcases.map((item) => ({
+  const campaignShowcases = profile.campaignShowcase ?? profile.campaignShowcases ?? [];
+  const campaigns: BrandCampaignEntry[] = campaignShowcases.map((item) => ({
     id: item.id,
     year: item.year,
     title: item.title,
@@ -857,7 +911,8 @@ export function mapAgencyProfileToProfileNewData(
     tags: item.tags,
   }));
 
-  const clients: AgencyClientEntry[] = profile.clientShowcases.map((item) => ({
+  const clientShowcases = profile.clientShowcase ?? profile.clientShowcases ?? [];
+  const clients: AgencyClientEntry[] = clientShowcases.map((item) => ({
     id: item.id,
     name: item.name,
     industry: item.industry ?? "",

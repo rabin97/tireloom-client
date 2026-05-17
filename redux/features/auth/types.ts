@@ -9,6 +9,7 @@ export type {
   AgencyProfile,
   WorkspaceSummary,
   RegisterResult,
+  RegistrationMagicLinkVerificationResult,
   CreatorOnboardingResult,
   OrganizationOnboardingResult,
 } from '@/features/auth/types';
@@ -27,4 +28,8 @@ export type RegisterRequest = {
   password: string;
   systemRole: string;
   acceptTermsAndConditions: boolean;
+};
+
+export type VerifyRegistrationMagicLinkRequest = {
+  token: string;
 };

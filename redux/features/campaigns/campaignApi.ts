@@ -5,13 +5,17 @@ import type {
   PaginatedCampaignResult,
   CampaignStatus,
   CreateCampaignPayload,
+  CreateCampaignProductImageUploadPayload,
   UpdateCampaignPayload,
   CampaignApplicationRecord,
+  PresignedCampaignProductImageUpload,
 } from "./campaignTypes";
 
 type Envelope<T> = { data?: T; success?: boolean; message?: string };
 
 export type CampaignApplicationState =
+  | "ALL"
+  | "AVAILABLE"
   | "FOR_YOU"
   | "OPEN_CALL"
   | "PREMIUM_TARGETED"
@@ -88,6 +92,27 @@ export const CampaignApi = createApi({
     }),
 
     // ── CREATE campaign ────────────────────────────────────────────────────
+    createCampaignProductImageUpload: builder.mutation<
+      PresignedCampaignProductImageUpload,
+      CreateCampaignProductImageUploadPayload
+    >({
+      query: (body) => ({
+        url: "/campaigns/uploads/product-image/presign",
+        method: "POST",
+        body,
+      }),
+      transformResponse: (
+        res:
+          | Envelope<PresignedCampaignProductImageUpload>
+          | PresignedCampaignProductImageUpload,
+      ) => {
+        if (res && typeof res === "object" && "data" in res && res.data) {
+          return res.data;
+        }
+        return res as PresignedCampaignProductImageUpload;
+      },
+    }),
+
     createCampaign: builder.mutation<CampaignRecord, CreateCampaignPayload>({
       query: (body) => ({
         url: "/campaigns",
@@ -251,6 +276,7 @@ export const {
   useGetCampaignQuery,
   useListWorkspaceCampaignsQuery,
   useSearchCampaignsQuery,
+  useCreateCampaignProductImageUploadMutation,
   useCreateCampaignMutation,
   useUpdateCampaignMutation,
   usePublishCampaignMutation,

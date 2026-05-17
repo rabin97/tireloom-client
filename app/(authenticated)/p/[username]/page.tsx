@@ -2,15 +2,21 @@ import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
 
 import { ApiError } from "@/features/auth/api";
-import { resolveCurrentUserSessionSafe } from "@/features/auth/client-session";
-import { getSessionSafe } from "@/lib/session";
-import { getUnifiedProfile, getUnifiedProfileSummary, type ProfileViewQuery } from "@/features/profile-unified/api";
-import { ProfileStatePage, UnifiedProfilePage } from "@/features/profile-unified/components";
-import { resolveProfilePermissions } from "@/features/profile-unified/permissions";
-import { buildSummaryMetadata, buildUnifiedProfileViewModel } from "@/features/profile-unified/view-model";
+import { PProfileGateway } from "@/features/profile-new/components/p-profile-gateway";
+import {
+  getUnifiedProfile,
+  type ProfileViewQuery,
+} from "@/features/profile-unified/api";
+import { ProfileStatePage } from "@/features/profile-unified/components";
 import { normalizeProfileHandle } from "@/features/profile/profile-routing";
+import { GetSession } from "@/lib/session";
 
-type UnifiedProfileRouteProps = {
+export const metadata: Metadata = {
+  title: "Profile | Tierloom",
+  description: "Identity, proof, and readiness for Tierloom creators, brands, and agencies.",
+};
+
+type PUsernameRouteProps = {
   params: Promise<{
     username: string;
   }>;
@@ -21,11 +27,12 @@ function firstSearchParam(value: string | string[] | undefined) {
   if (Array.isArray(value)) {
     return value[0];
   }
-
   return value;
 }
 
-async function readRouteQuery(searchParams?: UnifiedProfileRouteProps["searchParams"]): Promise<ProfileViewQuery> {
+async function readRouteQuery(
+  searchParams?: PUsernameRouteProps["searchParams"],
+): Promise<ProfileViewQuery> {
   const resolved = searchParams ? await searchParams : {};
 
   return {
@@ -37,115 +44,71 @@ async function readRouteQuery(searchParams?: UnifiedProfileRouteProps["searchPar
   };
 }
 
-function fallbackMetadata(username: string): Metadata {
-  const displayName =
-    username
-      .split(/[-_.]/)
-      .filter(Boolean)
-      .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
-      .join(" ") || username;
+export default async function PUsernameRoute({
+  params,
+  searchParams,
+}: PUsernameRouteProps) {
+  const [{ username }, session] = await Promise.all([params, GetSession()]);
+  const profileUsername = normalizeProfileHandle(username);
 
-  return {
-    title: `${displayName} | Tierloom Profile`,
-    description: "View this creator, brand, or agency profile on Tierloom.",
-  };
-}
-
-export async function generateMetadata({ params }: UnifiedProfileRouteProps): Promise<Metadata> {
-  const { username } = await params;
-  const normalizedUsername = normalizeProfileHandle(username);
-
-  if (!normalizedUsername) {
-    return fallbackMetadata("Profile");
-  }
-
-  const session = await getSessionSafe();
-
-  if (!session?.accessToken) {
-    return fallbackMetadata(normalizedUsername);
-  }
-
-  try {
-    const summary = await getUnifiedProfileSummary(session.accessToken, normalizedUsername);
-    const metadata = buildSummaryMetadata(summary);
-
-    return {
-      title: metadata.title,
-      description: metadata.description,
-      openGraph: {
-        title: metadata.title,
-        description: metadata.description,
-        images: metadata.imageUrl ? [{ url: metadata.imageUrl }] : undefined,
-        type: "profile",
-      },
-      twitter: {
-        card: metadata.imageUrl ? "summary_large_image" : "summary",
-        title: metadata.title,
-        description: metadata.description,
-        images: metadata.imageUrl ? [metadata.imageUrl] : undefined,
-      },
-    };
-  } catch {
-    return fallbackMetadata(normalizedUsername);
-  }
-}
-
-export default async function UnifiedProfileRedirectRoute({ params }: UnifiedProfileRouteProps) {
-  const { username } = await params;
-  const normalizedUsername = normalizeProfileHandle(username);
-
-  if (!normalizedUsername) {
+  if (!profileUsername) {
     notFound();
   }
 
-  redirect(`/profile-new/${encodeURIComponent(normalizedUsername)}`);
-}
-
-export async function UnifiedProfileLegacyRoute({ params, searchParams }: UnifiedProfileRouteProps) {
-  const { username } = await params;
-  const normalizedUsername = normalizeProfileHandle(username);
-
-  if (!normalizedUsername) {
-    notFound();
+  if (!session?.user) {
+    redirect(`/login?next=${encodeURIComponent(`/p/${profileUsername}`)}`);
   }
 
-  const current = await resolveCurrentUserSessionSafe();
+  const viewOnly =
+    normalizeProfileHandle(session.user.username) !== profileUsername;
+  let viewedProfile: Awaited<ReturnType<typeof getUnifiedProfile>> | undefined;
 
-  if (!current) {
-    redirect(`/login?next=${encodeURIComponent(`/profile-new/${normalizedUsername}`)}`);
-  }
-
-  let profile;
-
-  try {
-    profile = await getUnifiedProfile(
-      current.session.accessToken,
-      normalizedUsername,
-      await readRouteQuery(searchParams),
-    );
-  } catch (error) {
-    if (error instanceof ApiError && error.statusCode === 404) {
-      notFound();
-    }
-
-    if (error instanceof ApiError && error.statusCode === 403) {
-      return (
-        <ProfileStatePage
-          title="This profile is not available."
-          description="The account may be private, blocked, suspended, or unavailable from your current session."
-        />
+  if (viewOnly) {
+    try {
+      viewedProfile = await getUnifiedProfile(
+        session.accessToken ?? "",
+        profileUsername,
+        await readRouteQuery(searchParams),
       );
+    } catch (error) {
+      if (error instanceof ApiError && error.statusCode === 404) {
+        notFound();
+      }
+
+      if (error instanceof ApiError && error.statusCode === 403) {
+        return (
+          <ProfileStatePage
+            title="This profile is not available."
+            description="The account may be private, blocked, suspended, or unavailable from your current session."
+          />
+        );
+      }
+
+      throw error;
     }
-
-    throw error;
   }
 
-  if (!profile.profile) {
-    notFound();
+  if (viewOnly && viewedProfile?.profileType === "AGENCY") {
+    return (
+      <ProfileStatePage
+        title="This profile is not available here yet."
+        description="This page currently supports public creator and brand profiles."
+      />
+    );
   }
 
-  const permissions = resolveProfilePermissions(current.user, profile);
-  const viewModel = buildUnifiedProfileViewModel(profile, permissions);
+  const clientSession = {
+    user: session.user,
+    onboardingCompleted: session.onboardingCompleted,
+  };
 
-  return <UnifiedProfilePage profile={viewModel} />;
+  return (
+    <PProfileGateway
+      session={clientSession}
+      user={session.user}
+      username={profileUsername}
+      viewOnly={viewOnly}
+      viewedProfile={viewedProfile}
+    />
+  );
 }

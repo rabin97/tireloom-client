@@ -33,6 +33,9 @@ export type AuthUser = {
   avatarUrl: string | null;
   coverImageUrl?: string | null;
   systemRole: SystemRole;
+  isActive?: boolean;
+  isVerified?: boolean;
+  isSuspended?: boolean;
   followerCount?: number | string | null;
   followersCount?: number | string | null;
   followingCount?: number | string | null;
@@ -40,6 +43,21 @@ export type AuthUser = {
   profileViewCount?: number | string | null;
   totalProfileViews?: number | string | null;
   profileViewState?: ProfileViewState | null;
+  profileSlug?: string | null;
+  creatorProfile?: CreatorProfile | null;
+  brandProfile?: BrandProfile | null;
+  agencyProfile?: AgencyProfile | null;
+  subscription?: UserSubscription | null;
+};
+
+export type UserSubscription = {
+  tier?: "FREE" | "PREMIUM" | string;
+  name?: string | null;
+  plan?: string | null;
+  status?: string | null;
+  currentPeriodEnd?: string | null;
+  cancelAtPeriodEnd?: boolean | null;
+  features?: Record<string, unknown> | null;
 };
 
 export type ProfileViewState = {
@@ -59,13 +77,30 @@ export type RegisterResult = AuthUser & {
   isVerified: boolean;
   createdAt: string;
   onboardingRequired: boolean;
+  verificationRequired?: boolean;
+  verificationEmailQueued?: boolean;
+  expiresAt?: number;
+  expiresIn?: number;
 };
 
 export type AuthSession = {
   accessToken: string;
   refreshToken: string;
   user: AuthUser;
+  creatorProfile: CreatorProfile | null;
+  brandProfile: BrandProfile | null;
+  agencyProfile?: AgencyProfile | null;
 };
+
+export type RegistrationMagicLinkVerificationResult = {
+  accessToken: string;
+  refreshToken: string;
+  user: AuthUser;
+  onboardingRequired: boolean;
+  redirectTo?: string;
+};
+
+export type SessionUser = Pick<AuthUser, 'id' | 'email' | 'username' | 'firstName' | 'lastName' | 'avatarUrl' | 'coverImageUrl' | 'systemRole' | 'creatorProfile' | 'brandProfile' | 'agencyProfile'>;
 
 export type WorkspaceSummary = {
   id: string;
@@ -150,7 +185,7 @@ export type CurrentUser = AuthUser & {
   creatorProfile?: CreatorProfile | null;
   brandProfile?: BrandProfile | null;
   agencyProfile?: AgencyProfile | null;
-  ownedWorkspaces: WorkspaceSummary[];
+  ownedWorkspaces?: WorkspaceSummary[];
 };
 
 export type SubmitState<T = unknown> = {

@@ -1,136 +1,113 @@
 import { io, type Socket } from "socket.io-client";
+
 import type { ApiMessage } from "@/features/inbox/api";
 
-const WS_URL =
-  process.env.NEXT_PUBLIC_WS_URL ?? "http://localhost:8000";
+type SocketAck<T = unknown> = {
+  success?: boolean;
+  error?: string;
+} & T;
 
-// ── Event payload types ────────────────────────────────────────
-
-export type WsNewMessagePayload = {
-  conversationId: string;
-  message: ApiMessage;
+export type InboxSocketServerEvents = {
+  new_message: (payload: { conversationId: string; message: ApiMessage }) => void;
+  message_delivered: (
+    payload: {
+      conversationId: string;
+      messageId: string;
+      deliveredTo: string;
+      deliveredAt: string;
+    },
+  ) => void;
+  messages_read: (payload: { conversationId: string; readBy: string; readAt: string }) => void;
+  typing: (payload: { conversationId: string; userId: string; isTyping: boolean }) => void;
+  offer_card_update: (
+    payload: {
+      conversationId: string;
+      offerId: string;
+      status?: string;
+      round?: number;
+      deliveryDeadline?: string;
+    },
+  ) => void;
 };
 
-export type WsMessagesReadPayload = {
-  conversationId: string;
-  readBy: string;
-  readAt: string;
+export type InboxSocketClientEvents = {
+  join_conversation: (
+    payload: { conversationId: string },
+    ack?: (response: SocketAck) => void,
+  ) => void;
+  leave_conversation: (payload: { conversationId: string }) => void;
+  send_message: (
+    payload: { conversationId: string; content: string; mediaUrls?: string[] },
+    ack?: (response: SocketAck<{ message?: ApiMessage }>) => void,
+  ) => void;
+  mark_read: (
+    payload: { conversationId: string },
+    ack?: (response: SocketAck) => void,
+  ) => void;
+  typing_start: (
+    payload: { conversationId: string },
+    ack?: (response: SocketAck) => void,
+  ) => void;
+  typing_stop: (
+    payload: { conversationId: string },
+    ack?: (response: SocketAck) => void,
+  ) => void;
 };
 
-export type WsTypingPayload = {
-  conversationId: string;
-  userId: string;
-  isTyping: boolean;
+export type InboxSocket = Socket<InboxSocketServerEvents, InboxSocketClientEvents>;
+
+type SocketTicketResponse = {
+  ticket: string;
+  scope: "messaging";
+  expiresAt: number;
+  expiresIn: number;
 };
 
-// ── Socket instance (lazily created, one per session) ──────────
+let inboxSocket: InboxSocket | null = null;
 
-let socket: Socket | null = null;
-let currentToken: string | null = null;
+function getSocketBaseUrl() {
+  const configured = process.env.NEXT_PUBLIC_WS_URL?.trim();
+  if (configured) return configured.replace(/\/+$/, "");
+  return typeof window !== "undefined" ? window.location.origin : "";
+}
 
-export function getInboxSocket(token: string): Socket {
-  if (socket && currentToken === token && socket.connected) {
-    return socket;
-  }
-
-  // Disconnect stale socket if token changed
-  if (socket) {
-    socket.disconnect();
-    socket = null;
-  }
-
-  currentToken = token;
-
-  socket = io(`${WS_URL}/messaging`, {
-    auth: { token },
-    transports: ["websocket", "polling"],
-    reconnection: true,
-    reconnectionAttempts: 10,
-    reconnectionDelay: 1000,
-    reconnectionDelayMax: 10000,
-    timeout: 10000,
+async function fetchSocketTicket(): Promise<string> {
+  const response = await fetch("/api/socket-ticket?scope=messaging", {
+    method: "POST",
+    credentials: "same-origin",
+    cache: "no-store",
+    headers: {
+      "X-Requested-With": "XMLHttpRequest",
+    },
   });
 
-  return socket;
+  const body = await response.json().catch(() => null) as Partial<SocketTicketResponse> | null;
+  if (!response.ok || typeof body?.ticket !== "string" || body.scope !== "messaging") {
+    throw new Error("Unable to mint socket ticket");
+  }
+
+  return body.ticket;
+}
+
+export function getInboxSocket(): InboxSocket {
+  if (inboxSocket) return inboxSocket;
+
+  inboxSocket = io(`${getSocketBaseUrl()}/messaging`, {
+    autoConnect: false,
+    withCredentials: true,
+    auth: async (callback) => {
+      try {
+        callback({ ticket: await fetchSocketTicket() });
+      } catch {
+        callback({});
+      }
+    },
+  });
+
+  return inboxSocket;
 }
 
 export function disconnectInboxSocket() {
-  if (socket) {
-    socket.disconnect();
-    socket = null;
-    currentToken = null;
-  }
-}
-
-// ── Typed helpers wrapping raw socket.emit ─────────────────────
-
-export function joinConversation(
-  s: Socket,
-  conversationId: string,
-): Promise<{ success?: boolean; error?: string }> {
-  return new Promise((resolve) => {
-    s.emit("join_conversation", { conversationId }, resolve);
-  });
-}
-
-export function leaveConversation(s: Socket, conversationId: string) {
-  s.emit("leave_conversation", { conversationId });
-}
-
-export function emitSendMessage(
-  s: Socket,
-  conversationId: string,
-  content: string,
-  mediaUrls?: string[],
-): Promise<{ success?: boolean; error?: string; message?: ApiMessage }> {
-  return new Promise((resolve) => {
-    s.emit(
-      "send_message",
-      { conversationId, content, mediaUrls },
-      resolve,
-    );
-  });
-}
-
-export function emitMarkRead(
-  s: Socket,
-  conversationId: string,
-): Promise<{ success?: boolean; error?: string }> {
-  return new Promise((resolve) => {
-    s.emit("mark_read", { conversationId }, resolve);
-  });
-}
-
-export function emitTypingStart(s: Socket, conversationId: string) {
-  s.emit("typing_start", { conversationId });
-}
-
-export function emitTypingStop(s: Socket, conversationId: string) {
-  s.emit("typing_stop", { conversationId });
-}
-
-// ── Listener helpers (return cleanup functions) ────────────────
-
-export function onNewMessage(
-  s: Socket,
-  handler: (payload: WsNewMessagePayload) => void,
-): () => void {
-  s.on("new_message", handler);
-  return () => s.off("new_message", handler);
-}
-
-export function onMessagesRead(
-  s: Socket,
-  handler: (payload: WsMessagesReadPayload) => void,
-): () => void {
-  s.on("messages_read", handler);
-  return () => s.off("messages_read", handler);
-}
-
-export function onTyping(
-  s: Socket,
-  handler: (payload: WsTypingPayload) => void,
-): () => void {
-  s.on("typing", handler);
-  return () => s.off("typing", handler);
+  inboxSocket?.disconnect();
+  inboxSocket = null;
 }

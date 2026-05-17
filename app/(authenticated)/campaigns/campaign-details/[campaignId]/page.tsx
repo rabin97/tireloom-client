@@ -2,8 +2,7 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 
 import { CampaignDetailsPage } from "@/features/campaigns/components/campaign-details-page";
-import { resolveCurrentUserSession } from "@/features/auth/client-session";
-import { getProductHomeHref } from "@/features/auth/utils";
+import { GetSession } from "@/lib/session";
 
 type CampaignDetailsRouteProps = {
   params: Promise<{
@@ -24,12 +23,16 @@ export async function generateMetadata({
 export default async function CampaignDetailsRoute({
   params,
 }: CampaignDetailsRouteProps) {
-  const current = await resolveCurrentUserSession();
+  const session = await GetSession();
 
-  if (!current) redirect("/login");
-  if (current.user.systemRole !== "CREATOR") redirect(getProductHomeHref());
+  if (!session) redirect("/login");
 
   const { campaignId } = await params;
 
-  return <CampaignDetailsPage campaignId={campaignId} />;
+  return (
+    <CampaignDetailsPage
+      campaignId={campaignId}
+      canSendInterest={session.user?.systemRole === "CREATOR"}
+    />
+  );
 }

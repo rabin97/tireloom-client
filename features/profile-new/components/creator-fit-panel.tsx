@@ -10,7 +10,7 @@ import type { BrandContextData } from "@/features/profile-new/brand-types";
 const inputCls =
   "w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-cyan-400 focus:outline-none focus:ring-2 focus:ring-cyan-400/20 dark:bg-slate-900 dark:border-slate-700 dark:text-white dark:placeholder:text-slate-500";
 const labelCls =
-  "block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1.5";
+  "block text-sm font-semibold uppercase tracking-wider text-slate-500 mb-1.5";
 
 type CreatorFitPanelProps = {
   data: BrandContextData;
@@ -45,7 +45,7 @@ function TagEditor({
         {items.map((item) => (
           <span
             key={item}
-            className="inline-flex items-center gap-1 rounded-full border border-slate-200 bg-white px-2.5 py-1 text-xs font-medium text-slate-700"
+            className="inline-flex items-center gap-1 rounded-full border border-slate-200 bg-white px-2.5 py-1 text-sm font-medium text-slate-700"
           >
             {item}
             <button onClick={() => onChange(items.filter((i) => i !== item))} className="text-slate-400 hover:text-rose-500">
@@ -79,7 +79,7 @@ type FitGridProps = {
 function FitGrid({ eyebrow, chips, accentClass }: FitGridProps) {
   return (
     <div className="rounded-[1.4rem] border border-slate-200/60 bg-white/60 p-4 dark:border-slate-700/60 dark:bg-slate-800/40">
-      <p className="mb-3 text-[0.7rem] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">{eyebrow}</p>
+      <p className="mb-3 text-sm font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">{eyebrow}</p>
       <div className="flex flex-wrap gap-1.5">
         {chips.length > 0 ? (
           chips.map((chip) => (
@@ -88,7 +88,7 @@ function FitGrid({ eyebrow, chips, accentClass }: FitGridProps) {
             </Badge>
           ))
         ) : (
-          <span className="text-xs text-slate-400">Not set</span>
+          <span className="text-sm text-slate-400">Not set</span>
         )}
       </div>
     </div>
@@ -118,7 +118,7 @@ export function CreatorFitPanel({ data, isOwner, onSave }: CreatorFitPanelProps)
     <section className="app-deep-card rounded-[2rem] border border-slate-200/60 p-6 shadow-sm dark:border-slate-800">
       <div className="mb-5 flex items-center justify-between">
         <div>
-          <h2 className="font-heading flex items-center gap-2 text-xl font-semibold text-slate-900 dark:text-white">
+          <h2 className="profile-section-title font-heading flex items-center gap-2 text-2xl font-semibold text-slate-900 dark:text-white">
             <Target className="size-5 text-amber-500" />
             Creator fit
           </h2>

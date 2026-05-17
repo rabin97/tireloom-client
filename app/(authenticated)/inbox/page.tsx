@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 
-import type { AuthSession } from "@/features/auth/types";
 import { InboxPage } from "@/features/inbox/components/inbox-page";
 import { GetSession } from "@/lib/session";
 
@@ -31,19 +30,13 @@ export default async function InboxRoute({ searchParams }: InboxRouteProps) {
   );
   const session = await GetSession();
 
-  if (!session?.accessToken || !session.refreshToken) {
+  if (!session?.user) {
     redirect(expiredSessionLoginHref);
   }
 
-  const authSession: AuthSession = {
-    user: session.user,
-    accessToken: session.accessToken,
-    refreshToken: session.refreshToken,
-  };
-
   return (
     <InboxPage
-      session={authSession}
+      user={session.user}
       initialRecipientHandle={initialRecipientHandle}
       initialRecipientId={initialRecipientId}
     />

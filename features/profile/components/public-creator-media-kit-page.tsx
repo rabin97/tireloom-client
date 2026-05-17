@@ -7,7 +7,7 @@ import { startTransition, useEffect, useMemo, useState } from "react";
 
 import { ModeToggle } from "@/components/mode-toggle";
 import { Button } from "@/components/ui/button";
-import { resolveCurrentUserSession } from "@/features/auth/client-session";
+import { currentUserFromPayload } from "@/features/auth/session-adapter";
 import {
   createFallbackCreatorMediaKit,
   mapCurrentUserToCreatorMediaKit,
@@ -16,9 +16,11 @@ import {
 import { creatorProfileApi } from "@/features/profile-new/api";
 import { TierBadge } from "@/features/profile-new/components/tier-badge";
 import { mapCreatorProfileToProfileNewData } from "@/features/profile-new/data-mappers";
+import type { SessionPayload } from "@/lib/session-verify";
 
 type PublicCreatorMediaKitPageProps = {
   username: string;
+  initialSession?: SessionPayload | null;
 };
 
 const sectionLinks = [
@@ -244,7 +246,10 @@ function ProofCard({ proof, index }: { proof: CreatorMediaKit["proofCases"][numb
   );
 }
 
-export function PublicCreatorMediaKitPage({ username }: PublicCreatorMediaKitPageProps) {
+export function PublicCreatorMediaKitPage({
+  username,
+  initialSession,
+}: PublicCreatorMediaKitPageProps) {
   const fallbackKit = useMemo(() => createFallbackCreatorMediaKit(username), [username]);
   const [kit, setKit] = useState<CreatorMediaKit>(fallbackKit);
   const [isSessionBacked, setIsSessionBacked] = useState(false);
@@ -255,15 +260,19 @@ export function PublicCreatorMediaKitPage({ username }: PublicCreatorMediaKitPag
     let active = true;
 
     async function hydrateFromProfileStudio() {
-      const current = await resolveCurrentUserSession();
+      const currentUser = currentUserFromPayload(initialSession);
 
-      if (!current || current.user.username !== username) {
+      if (
+        !initialSession?.accessToken ||
+        !currentUser ||
+        currentUser.username !== username
+      ) {
         return;
       }
 
-      const profile = await creatorProfileApi.getCreatorProfile(current.session.accessToken);
-      const studioData = mapCreatorProfileToProfileNewData(profile, current.user);
-      const nextKit = mapCurrentUserToCreatorMediaKit(current.user, studioData);
+      const profile = await creatorProfileApi.getCreatorProfile(initialSession.accessToken);
+      const studioData = mapCreatorProfileToProfileNewData(profile, currentUser);
+      const nextKit = mapCurrentUserToCreatorMediaKit(currentUser, studioData);
 
       if (!nextKit || !active) {
         return;
@@ -280,7 +289,7 @@ export function PublicCreatorMediaKitPage({ username }: PublicCreatorMediaKitPag
     return () => {
       active = false;
     };
-  }, [username]);
+  }, [initialSession, username]);
 
   return (
     <main className="app-shell">

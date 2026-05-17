@@ -27,20 +27,36 @@ function buildProfileQuery(query?: ProfileViewQuery) {
   return serialized ? `?${serialized}` : "";
 }
 
+function getApiBaseUrl() {
+  if (typeof window !== "undefined") {
+    return API_BASE_URL;
+  }
+
+  const upstream =
+    process.env.NODE_ENV === "production"
+      ? process.env.API_URL
+      : process.env.DEV_API_URL || process.env.API_URL;
+
+  return upstream ? `${upstream}/api/v1` : API_BASE_URL;
+}
+
 async function request<T>(
   path: string,
-  token: string,
+  token?: string,
   options: RequestInit = {},
 ): Promise<T> {
   let response: Response;
 
   try {
-    response = await fetch(`${API_BASE_URL}${path}`, {
+    response = await fetch(`${getApiBaseUrl()}${path}`, {
       ...options,
       cache: "no-store",
+      credentials: "include",
       headers: {
         "Content-Type": "application/json",
-        Authorization: `Bearer ${token}`,
+        ...(token && typeof window === "undefined"
+          ? { Authorization: `Bearer ${token}` }
+          : {}),
         ...(options.headers ?? {}),
       },
     });

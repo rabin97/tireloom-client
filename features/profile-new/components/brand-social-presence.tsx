@@ -10,7 +10,7 @@ import { genId } from "@/features/profile-new/utils";
 const inputCls =
   "w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-cyan-400 focus:outline-none focus:ring-2 focus:ring-cyan-400/20 dark:bg-slate-900 dark:border-slate-700 dark:text-white dark:placeholder:text-slate-500";
 const labelCls =
-  "block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1.5";
+  "block text-sm font-semibold uppercase tracking-wider text-slate-500 mb-1.5";
 
 type BrandSocialPresenceProps = {
   items: BrandSocialLink[];
@@ -83,7 +83,7 @@ export function BrandSocialPresence({ items, isOwner, onSave }: BrandSocialPrese
     <section className="app-deep-card rounded-[2rem] border border-slate-200/60 p-6 shadow-sm dark:border-slate-800">
       <div className="mb-5 flex items-center justify-between">
         <div>
-          <h2 className="font-heading flex items-center gap-2 text-xl font-semibold text-slate-900 dark:text-white">
+          <h2 className="profile-section-title font-heading flex items-center gap-2 text-2xl font-semibold text-slate-900 dark:text-white">
             <Share2 className="size-5 text-cyan-600" />
             Social presence
           </h2>
@@ -137,16 +137,16 @@ export function BrandSocialPresence({ items, isOwner, onSave }: BrandSocialPrese
                       </div>
                     )}
                   </div>
-                  <p className="mt-3 font-heading text-base font-semibold text-slate-900 dark:text-white">{item.platform}</p>
+                  <p className="mt-3 font-heading text-[20px] font-semibold text-slate-900 dark:text-white">{item.platform}</p>
                   {item.contentLabel && (
-                    <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">{item.contentLabel}</p>
+                    <p className="mt-0.5 text-sm text-slate-500 dark:text-slate-400">{item.contentLabel}</p>
                   )}
                   {item.url && (
                     <a
                       href={item.url}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="mt-3 inline-flex items-center gap-1.5 rounded-full border border-amber-200/60 bg-amber-50 px-3 py-1.5 text-xs font-medium text-amber-700 transition hover:bg-amber-100 dark:border-amber-800/60 dark:bg-amber-950/30 dark:text-amber-300"
+                      className="mt-3 inline-flex items-center gap-1.5 rounded-full border border-amber-200/60 bg-amber-50 px-3 py-1.5 text-sm font-medium text-amber-700 transition hover:bg-amber-100 dark:border-amber-800/60 dark:bg-amber-950/30 dark:text-amber-300"
                     >
                       View channel <ArrowUpRight className="size-3" />
                     </a>

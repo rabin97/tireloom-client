@@ -11,7 +11,7 @@ import { genId } from "@/features/profile-new/utils";
 const inputCls =
   "w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-cyan-400 focus:outline-none focus:ring-2 focus:ring-cyan-400/20 dark:bg-slate-900 dark:border-slate-700 dark:text-white dark:placeholder:text-slate-500";
 const labelCls =
-  "block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1.5";
+  "block text-sm font-semibold uppercase tracking-wider text-slate-500 mb-1.5";
 
 const OUTCOME_CLASSES: Record<BrandCampaignOutcome, string> = {
   "Repeat collab": "border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-800 dark:bg-emerald-950/30 dark:text-emerald-300",
@@ -75,7 +75,7 @@ function CampaignForm({ initial, onConfirm, onCancel }: CampaignFormProps) {
         <label className={labelCls}>Tags (press Enter)</label>
         <div className="mb-2 flex flex-wrap gap-1.5">
           {form.chips.map((chip) => (
-            <span key={chip} className="inline-flex items-center gap-1 rounded-full border border-slate-200 bg-white px-2.5 py-1 text-xs font-medium text-slate-700">
+            <span key={chip} className="inline-flex items-center gap-1 rounded-full border border-slate-200 bg-white px-2.5 py-1 text-sm font-medium text-slate-700">
               {chip}
               <button onClick={() => setForm((f) => ({ ...f, chips: f.chips.filter((c) => c !== chip) }))} className="text-slate-400 hover:text-rose-500">
                 <X className="size-2.5" />
@@ -128,7 +128,7 @@ export function CampaignTrackRecord({ items, isOwner, onSave }: CampaignTrackRec
     <section className="app-deep-card rounded-[2rem] border border-slate-200/60 p-6 shadow-sm dark:border-slate-800">
       <div className="mb-5 flex items-center justify-between">
         <div>
-          <h2 className="font-heading flex items-center gap-2 text-xl font-semibold text-slate-900 dark:text-white">
+          <h2 className="profile-section-title font-heading flex items-center gap-2 text-2xl font-semibold text-slate-900 dark:text-white">
             <TrendingUp className="size-5 text-amber-500" />
             Campaign track record
           </h2>
@@ -169,15 +169,15 @@ export function CampaignTrackRecord({ items, isOwner, onSave }: CampaignTrackRec
             >
               <div className="flex items-start justify-between gap-3">
                 <div>
-                  <p className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                  <p className="text-sm font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
                     {item.year}
                   </p>
-                  <h3 className="font-heading mt-1.5 text-lg font-semibold text-slate-900 dark:text-white">
+                  <h3 className="font-heading mt-1.5 text-[20px] font-semibold text-slate-900 dark:text-white">
                     {item.title}
                   </h3>
                 </div>
                 <div className="flex shrink-0 items-center gap-2">
-                  <span className={cn("rounded-full border px-3 py-1 text-xs font-semibold", OUTCOME_CLASSES[item.outcome])}>
+                  <span className={cn("rounded-full border px-3 py-1 text-sm font-semibold", OUTCOME_CLASSES[item.outcome])}>
                     {item.outcome}
                   </span>
                   {isOwner && (
@@ -200,7 +200,7 @@ export function CampaignTrackRecord({ items, isOwner, onSave }: CampaignTrackRec
                   {item.chips.map((chip) => (
                     <span
                       key={chip}
-                      className="rounded-full border border-slate-200/70 bg-white/80 px-2.5 py-1 text-xs font-medium text-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
+                      className="rounded-full border border-slate-200/70 bg-white/80 px-2.5 py-1 text-sm font-medium text-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
                     >
                       {chip}
                     </span>

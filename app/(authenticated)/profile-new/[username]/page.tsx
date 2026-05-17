@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
 
 import { ApiError } from "@/features/auth/api";
-import { resolveCurrentUserSession } from "@/features/auth/client-session";
 import { ProfileNewGateway } from "@/features/profile-new/components/profile-new-gateway";
 import {
   getUnifiedProfile,
@@ -10,6 +9,8 @@ import {
 } from "@/features/profile-unified/api";
 import { ProfileStatePage } from "@/features/profile-unified/components";
 import { normalizeProfileHandle } from "@/features/profile/profile-routing";
+import { GetSession } from "@/lib/session";
+
 
 export const metadata: Metadata = {
   title: "Profile | Tierloom",
@@ -49,9 +50,9 @@ export default async function ProfileNewUsernameRoute({
   params,
   searchParams,
 }: ProfileNewUsernameRouteProps) {
-  const [{ username }, current] = await Promise.all([
+  const [{ username }, session] = await Promise.all([
     params,
-    resolveCurrentUserSession(),
+    GetSession(),
   ]);
   const profileUsername = normalizeProfileHandle(username);
 
@@ -59,18 +60,18 @@ export default async function ProfileNewUsernameRoute({
     notFound();
   }
 
-  if (!current) {
+  if (!session?.user) {
     redirect(`/login?next=${encodeURIComponent(`/profile-new/${profileUsername}`)}`);
   }
 
   const viewOnly =
-    normalizeProfileHandle(current.user.username) !== profileUsername;
+    normalizeProfileHandle(session.user.username) !== profileUsername;
   let viewedProfile: Awaited<ReturnType<typeof getUnifiedProfile>> | undefined;
 
   if (viewOnly) {
     try {
       viewedProfile = await getUnifiedProfile(
-        current.session.accessToken,
+        session.accessToken ?? "",
         profileUsername,
         await readRouteQuery(searchParams),
       );
@@ -92,19 +93,24 @@ export default async function ProfileNewUsernameRoute({
     }
   }
 
-  if (viewOnly && viewedProfile?.profileType !== "CREATOR") {
+  if (viewOnly && viewedProfile?.profileType === "AGENCY") {
     return (
       <ProfileStatePage
         title="This profile is not available here yet."
-        description="This page currently supports public creator profiles."
+        description="This page currently supports public creator and brand profiles."
       />
     );
   }
 
+  const clientSession = {
+    user: session.user,
+    onboardingCompleted: session.onboardingCompleted,
+  };
+
   return (
     <ProfileNewGateway
-      session={current.session}
-      user={current.user}
+      session={clientSession}
+      user={session?.user}
       username={profileUsername}
       viewOnly={viewOnly}
       viewedProfile={viewedProfile}

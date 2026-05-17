@@ -154,7 +154,7 @@ export function TierBadge({ tier, size = 28, showLabel = false, className }: Tie
       </svg>
 
       {showLabel && (
-        <span className="text-xs font-semibold" style={{ color: cfg.from }}>
+        <span className="text-sm font-semibold" style={{ color: cfg.from }}>
           {cfg.label}
         </span>
       )}

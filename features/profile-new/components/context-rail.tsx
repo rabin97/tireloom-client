@@ -50,12 +50,15 @@ function TagEditor({
             className="inline-flex items-center gap-1 rounded-full border border-slate-200 bg-white px-2.5 py-1 text-xs font-medium text-slate-700"
           >
             {item}
-            <button
+            <Button
+              type="button"
+              size="icon-xs"
+              variant="ghost"
               onClick={() => onChange(items.filter((i) => i !== item))}
               className="text-slate-400 hover:text-rose-500"
             >
               <X className="size-2.5" />
-            </button>
+            </Button>
           </span>
         ))}
       </div>
@@ -67,13 +70,15 @@ function TagEditor({
           onChange={(e) => setInput(e.target.value)}
           onKeyDown={(e) => e.key === "Enter" && (e.preventDefault(), add())}
         />
-        <button
+        <Button
           type="button"
+          size="icon"
+          variant="outline"
           onClick={add}
           className="shrink-0 rounded-xl border border-slate-200 bg-white p-2 text-slate-500 hover:bg-slate-50"
         >
           <Plus className="size-4" />
-        </button>
+        </Button>
       </div>
     </div>
   );
@@ -110,13 +115,16 @@ export function ContextRail({ data, isOwner, onSave }: ContextRailProps) {
             Quick Fit
           </h3>
           {isOwner && !isEditing && (
-            <button
+            <Button
+              type="button"
+              size="icon-sm"
+              variant="outline"
               onClick={openEdit}
               className="rounded-full border border-slate-200 bg-white p-1.5 text-slate-400 shadow-sm transition hover:border-cyan-300 hover:text-cyan-600"
               aria-label="Edit context"
             >
               <Pencil className="size-3.5" />
-            </button>
+            </Button>
           )}
         </div>
 
@@ -169,9 +177,9 @@ export function ContextRail({ data, isOwner, onSave }: ContextRailProps) {
                 </span>
                 <div className="flex flex-wrap gap-1.5">
                   {d.niches.map((n) => (
-                    <Badge key={n} variant="secondary" className="bg-slate-100 font-medium text-slate-700">
+                    <span key={n} className="inline-flex items-center gap-1.5 rounded-full bg-slate-100 px-2.5 py-1 text-sm font-medium text-slate-700 dark:bg-slate-800 dark:text-slate-300">
                       {n}
-                    </Badge>
+                    </span>
                   ))}
                 </div>
               </div>
@@ -183,9 +191,9 @@ export function ContextRail({ data, isOwner, onSave }: ContextRailProps) {
                 </span>
                 <div className="flex flex-wrap gap-1.5">
                   {d.formats.map((f) => (
-                    <Badge key={f} variant="outline" className="border-slate-200 text-slate-600">
+                    <span key={f} className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 px-2.5 py-1 text-sm font-medium text-slate-600 dark:border-slate-700 dark:text-slate-300">
                       {f}
-                    </Badge>
+                    </span>
                   ))}
                 </div>
               </div>
@@ -203,7 +211,7 @@ export function ContextRail({ data, isOwner, onSave }: ContextRailProps) {
       </section>
 
       {/* Media Kit Entry */}
-      <section className="glass-panel group relative overflow-hidden rounded-sm border border-cyan-100/50 shadow-sm">
+      <section className="glass-panel group relative overflow-hidden rounded-sm border border-cyan-100/50 shadow-sm dark:border-cyan-900/40">
         <div className="absolute inset-0 -z-10 bg-gradient-to-br from-cyan-50/50 to-blue-50/50 dark:from-cyan-950/20 dark:to-blue-900/20" />
         <ComingSoonLock className="min-h-0 rounded-sm">
           <div className="p-6">

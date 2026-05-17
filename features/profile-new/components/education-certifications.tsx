@@ -4,15 +4,20 @@ import { Award, ExternalLink, GraduationCap, Pencil, Plus, Save, X } from "lucid
 import { useState } from "react";
 
 import { Button } from "@/components/ui/button";
-import { ComingSoonLock } from "@/features/profile-new/components/coming-soon-lock";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import type { CredentialEntry } from "@/features/profile-new/types";
 import { genId } from "@/features/profile-new/utils";
 import { cn } from "@/lib/utils";
 
 const inputCls =
-  "w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-cyan-400 focus:outline-none focus:ring-2 focus:ring-cyan-400/20 dark:bg-slate-900 dark:border-slate-700 dark:text-white dark:placeholder:text-slate-500";
+  "w-full rounded-full border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-cyan-400 focus:outline-none focus:ring-2 focus:ring-cyan-400/20 dark:bg-slate-900 dark:border-slate-700 dark:text-white dark:placeholder:text-slate-500";
 const labelCls =
-  "block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1.5";
+  "block text-sm font-semibold uppercase tracking-wider text-slate-500 mb-1.5";
 
 type EducationCertificationsProps = {
   entries: CredentialEntry[];
@@ -40,24 +45,26 @@ function CredentialForm({
   const [form, setForm] = useState(initial);
 
   return (
-    <div className="space-y-3 rounded-2xl border border-cyan-200/60 bg-cyan-50/40 p-5 dark:border-cyan-900/30 dark:bg-cyan-950/20">
+    <div className="space-y-3 rounded-sm border border-cyan-200/60 bg-cyan-50/40 p-5 dark:border-cyan-900/30 dark:bg-cyan-950/20">
       <div>
         <label className={labelCls}>Type</label>
         <div className="flex gap-3">
           {(["education", "certification"] as const).map((t) => (
-            <button
+            <Button
               key={t}
               type="button"
+              size="sm"
+              variant="outline"
               onClick={() => setForm((f) => ({ ...f, type: t }))}
               className={cn(
-                "flex-1 rounded-xl border px-3 py-2 text-sm font-medium transition",
+                "flex-1 rounded-full text-sm font-medium",
                 form.type === t
-                  ? "border-slate-900 bg-slate-900 text-white"
+                  ? "border-slate-900 bg-slate-900 text-white hover:bg-slate-800"
                   : "border-slate-200 bg-white text-slate-700 hover:bg-slate-50",
               )}
             >
               {t === "education" ? "Education" : "Certification"}
-            </button>
+            </Button>
           ))}
         </div>
       </div>
@@ -135,11 +142,10 @@ export function EducationCertifications({ entries, isOwner, onSave }: EducationC
   }
 
   return (
-    <section>
-      <ComingSoonLock>
-      <div className="mb-6 flex items-center justify-between px-1">
+    <section className="app-deep-card rounded-sm border border-slate-200/60 p-6 shadow-sm dark:border-slate-800">
+      <div className="mb-6 flex items-start justify-between gap-4">
         <div>
-          <h2 className="font-heading text-2xl font-bold text-slate-900 dark:text-white">
+          <h2 className="profile-section-title font-heading text-2xl font-semibold text-slate-900 dark:text-white">
             Credentials
           </h2>
           <p className="mt-1 text-sm text-slate-500">
@@ -147,98 +153,136 @@ export function EducationCertifications({ entries, isOwner, onSave }: EducationC
           </p>
         </div>
         {isOwner && (
-          <button
-            onClick={() => setAdding(true)}
-            className="flex items-center gap-1.5 rounded-full border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 shadow-sm hover:border-cyan-300 hover:text-cyan-700"
-          >
-            <Plus className="size-3.5" /> Add credential
-          </button>
+          <div className="flex shrink-0 items-center gap-2 pt-1">
+            <Button
+              type="button"
+              size="sm"
+              variant="outline"
+              onClick={() => setAdding(true)}
+              className="rounded-full border-slate-200 bg-white text-sm font-semibold text-slate-700 hover:border-cyan-300 hover:text-cyan-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300"
+            >
+              <Plus className="size-3.5" /> Add credential
+            </Button>
+          </div>
         )}
       </div>
 
-      {adding && (
-        <div className="mb-6">
-          <CredentialForm
-            initial={emptyEntry}
-            onConfirm={addEntry}
-            onCancel={() => setAdding(false)}
-          />
-        </div>
-      )}
+      <Dialog open={adding} onOpenChange={setAdding}>
+        <DialogContent className="max-h-[90vh] flex flex-col sm:max-w-xl gap-0 p-0 rounded-sm shadow-2xl dark:border-white/10 dark:bg-[#0f1a2e] overflow-hidden">
+          <DialogHeader className="shrink-0 border-b border-slate-200/70 p-5 dark:border-white/10">
+            <DialogTitle className="text-base font-semibold text-slate-900 dark:text-white">
+              Add Credential
+            </DialogTitle>
+          </DialogHeader>
+          <div className="flex-1 overflow-y-auto p-6">
+            <CredentialForm
+              initial={emptyEntry}
+              onConfirm={addEntry}
+              onCancel={() => setAdding(false)}
+            />
+          </div>
+        </DialogContent>
+      </Dialog>
 
       {entries.length === 0 && !adding && isOwner && (
-        <div className="mb-4 rounded-2xl border border-dashed border-slate-200 bg-slate-50/60 p-8 text-center dark:border-slate-800 dark:bg-slate-900/20">
+        <div className="mb-4 rounded-sm border border-dashed border-slate-200 bg-slate-50/60 p-8 text-center dark:border-slate-700 dark:bg-slate-800/30">
           <GraduationCap className="mx-auto mb-3 size-8 text-slate-300" />
           <p className="text-sm font-semibold text-slate-700 dark:text-slate-300">No credentials yet</p>
-          <p className="mt-1 text-xs text-slate-500">Add degrees, certifications, and courses that back your expertise.</p>
-          <button
+          <p className="mt-1 text-sm text-slate-500">Add degrees, certifications, and courses that back your expertise.</p>
+          <Button
+            type="button"
+            size="sm"
             onClick={() => setAdding(true)}
-            className="mt-4 inline-flex items-center gap-1.5 rounded-full bg-slate-900 px-4 py-2 text-xs font-semibold text-white hover:bg-slate-800"
+            className="mt-4 rounded-full bg-slate-900 text-sm font-semibold text-white hover:bg-slate-800"
           >
             <Plus className="size-3.5" /> Add your first credential
-          </button>
+          </Button>
         </div>
       )}
 
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
         {entries.map((entry) => (
           <div key={entry.id}>
-            {editingId === entry.id ? (
-              <CredentialForm
-                initial={{ type: entry.type, title: entry.title, institution: entry.institution, date: entry.date, credentialUrl: entry.credentialUrl }}
-                onConfirm={(data) => updateEntry(entry.id, data)}
-                onCancel={() => setEditingId(null)}
-              />
-            ) : (
-              <div className="group app-deep-card relative flex items-start gap-4 rounded-sm border border-slate-200/60 p-6 dark:border-slate-800">
-                <div className="shrink-0 rounded-2xl bg-slate-100 p-3 text-slate-600 dark:bg-slate-800">
+            <Dialog open={editingId === entry.id} onOpenChange={(open) => !open && setEditingId(null)}>
+              <DialogContent className="max-h-[90vh] flex flex-col sm:max-w-xl gap-0 p-0 rounded-sm shadow-2xl dark:border-white/10 dark:bg-[#0f1a2e] overflow-hidden">
+                <DialogHeader className="shrink-0 border-b border-slate-200/70 p-5 dark:border-white/10">
+                  <DialogTitle className="text-base font-semibold text-slate-900 dark:text-white">
+                    Edit Credential
+                  </DialogTitle>
+                </DialogHeader>
+                <div className="flex-1 overflow-y-auto p-6">
+                  <CredentialForm
+                    initial={{ type: entry.type, title: entry.title, institution: entry.institution, date: entry.date, credentialUrl: entry.credentialUrl }}
+                    onConfirm={(data) => updateEntry(entry.id, data)}
+                    onCancel={() => setEditingId(null)}
+                  />
+                </div>
+              </DialogContent>
+            </Dialog>
+
+            <div className="group relative flex h-full flex-col rounded-xl border border-[#d6d9dc] bg-white p-5 shadow-none transition-all dark:border-slate-700/60 dark:bg-slate-800/40">
+              <div className="flex items-start gap-4">
+                <div className="flex h-12 w-12 shrink-0 items-center justify-center bg-[#f3f2ef] dark:bg-white/5">
                   {entry.type === "education" ? (
-                    <GraduationCap className="size-6" />
+                    <GraduationCap className="size-6 text-[#666666] dark:text-slate-400" />
                   ) : (
-                    <Award className="size-6" />
+                    <Award className="size-6 text-[#666666] dark:text-slate-400" />
                   )}
                 </div>
-                <div className="flex-1 min-w-0">
-                  <h3 className="font-bold text-slate-900 dark:text-white">{entry.title}</h3>
-                  <p className="mt-1 text-sm font-semibold text-slate-700 dark:text-slate-300">
-                    {entry.institution}
-                  </p>
-                  <div className="mt-2 flex items-center gap-3 text-xs text-slate-500">
-                    <span>{entry.date}</span>
-                    {entry.credentialUrl && (
+                <div className="min-w-0 flex-1">
+                  <div className="flex items-start justify-between">
+                    <div>
+                      <h3 className="break-words text-[16px] font-semibold leading-snug text-[#191919] dark:text-white">
+                        {entry.title}
+                      </h3>
+                      <p className="mt-0.5 break-words text-[14px] leading-snug text-[#191919] dark:text-white">
+                        {entry.institution}
+                      </p>
+                      <p className="mt-0.5 text-[14px] leading-snug text-[#666666] dark:text-slate-400">
+                        {entry.date}
+                      </p>
+                    </div>
+                    {isOwner && (
+                      <div className="ml-4 flex shrink-0 gap-1 opacity-100 transition sm:opacity-0 sm:group-hover:opacity-100">
+                        <Button
+                          type="button"
+                          size="icon-sm"
+                          variant="ghost"
+                          onClick={() => setEditingId(entry.id)}
+                          className="h-8 w-8 rounded-full text-[#666666] transition hover:bg-[#f3f2ef] hover:text-[#191919] dark:text-slate-300 dark:hover:bg-white/[0.08]"
+                        >
+                          <Pencil className="size-4" />
+                        </Button>
+                        <Button
+                          type="button"
+                          size="icon-sm"
+                          variant="ghost"
+                          onClick={() => removeEntry(entry.id)}
+                          className="h-8 w-8 rounded-full text-[#666666] transition hover:bg-[#f3f2ef] hover:text-rose-600 dark:text-slate-300 dark:hover:bg-white/[0.08]"
+                        >
+                          <X className="size-4" />
+                        </Button>
+                      </div>
+                    )}
+                  </div>
+                  {entry.credentialUrl && (
+                    <div className="mt-3">
                       <a
                         href={entry.credentialUrl}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="flex items-center gap-1 text-cyan-600 underline hover:text-cyan-700"
+                        className="inline-flex items-center gap-1.5 rounded-full border border-[#666666] px-3 py-1 font-semibold text-[#666666] transition hover:bg-[#666666]/10 hover:text-[#191919] dark:border-slate-400 dark:text-slate-300 dark:hover:bg-white/10 dark:hover:text-white text-[14px]"
                       >
-                        View credential <ExternalLink className="size-3" />
+                        Show credential <ExternalLink className="size-3.5" />
                       </a>
-                    )}
-                  </div>
+                    </div>
+                  )}
                 </div>
-                {isOwner && (
-                  <div className="flex shrink-0 gap-1.5 opacity-0 transition group-hover:opacity-100">
-                    <button
-                      onClick={() => setEditingId(entry.id)}
-                      className="rounded-full border border-slate-200 bg-white p-1.5 text-slate-400 hover:border-cyan-300 hover:text-cyan-600"
-                    >
-                      <Pencil className="size-3.5" />
-                    </button>
-                    <button
-                      onClick={() => removeEntry(entry.id)}
-                      className="rounded-full border border-slate-200 bg-white p-1.5 text-slate-400 hover:border-rose-300 hover:text-rose-500"
-                    >
-                      <X className="size-3.5" />
-                    </button>
-                  </div>
-                )}
               </div>
-            )}
+            </div>
           </div>
         ))}
       </div>
-      </ComingSoonLock>
     </section>
   );
 }
