@@ -10,6 +10,7 @@ export type DiscoverCommentDto = {
   authorName: string;
   authorHandle: string;
   authorAvatarUrl: string | null;
+  authorIsPremium?: boolean;
   authorRoleLabel: string;
   body: string;
   isEdited: boolean;

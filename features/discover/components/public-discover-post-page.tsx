@@ -19,6 +19,7 @@ import ReactPlayer from "react-player";
 import { useEffect, useRef, useState } from "react";
 import type { ReactNode } from "react";
 
+import { Logo } from "@/components/logo";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import type { SystemRole } from "@/features/auth/types";
@@ -84,23 +85,47 @@ function getInitials(name: string) {
 function ActorAvatar({
   name,
   avatarUrl,
+  isPremium = false,
   className,
   fallbackClassName,
 }: {
   name: string;
   avatarUrl?: string;
+  isPremium?: boolean;
   className?: string;
   fallbackClassName?: string;
 }) {
   return (
-    <Avatar className={className}>
+    <Avatar
+      className={cn(
+        className,
+        isPremium &&
+          "border-transparent bg-[conic-gradient(from_210deg,#8f5b12,#f7d67a,#fff4bd,#d39a2d,#8f5b12)] p-[2px] shadow-[0_0_0_1px_rgba(217,160,54,0.35),0_8px_22px_rgba(217,160,54,0.18)] after:border-amber-200/70 dark:after:border-amber-200/60",
+      )}
+    >
       {avatarUrl ? (
-        <AvatarImage src={avatarUrl} alt={`${name} profile picture`} />
+        <AvatarImage
+          src={avatarUrl}
+          alt={`${name} profile picture`}
+        />
       ) : null}
       <AvatarFallback className={fallbackClassName}>
         {getInitials(name)}
       </AvatarFallback>
+      {isPremium ? <PremiumLogoMark /> : null}
     </Avatar>
+  );
+}
+
+function PremiumLogoMark() {
+  return (
+    <span
+      aria-label="Premium member"
+      title="Premium member"
+      className="absolute -right-1 -bottom-1 z-10 inline-flex size-5 items-center justify-center rounded-full border border-amber-200/80 bg-white shadow-[0_2px_8px_rgba(146,92,19,0.32)] ring-2 ring-background dark:bg-slate-950"
+    >
+      <Logo className="size-3 drop-shadow-[0_1px_2px_rgba(146,92,19,0.45)] [&_path]:fill-amber-500" />
+    </span>
   );
 }
 
@@ -335,6 +360,7 @@ export function PublicDiscoverPostPage({
   const actorProfileHref = buildPublicProfileHref(post.actorHandle);
   const actorAvatarUrl = safeText(post.actorAvatarUrl, "");
   const actorCoverImageUrl = safeText(post.actorCoverImageUrl, "");
+  const actorIsPremium = Boolean(post.actorIsPremium);
   const actorRoleLabel = safeText(post.actorRoleLabel, "Creator");
   const timestampLabel = safeText(post.timestampLabel, "Just now");
   const title = safeText(post.title, "Creator post");
@@ -476,6 +502,7 @@ export function PublicDiscoverPostPage({
                 <ActorAvatar
                   name={actorName}
                   avatarUrl={actorAvatarUrl}
+                  isPremium={actorIsPremium}
                   className="size-12 bg-white"
                   fallbackClassName={cn(
                     "bg-gradient-to-br text-sm font-semibold text-slate-950",

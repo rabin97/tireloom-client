@@ -48,6 +48,7 @@ import {
     DiscoverSkeleton,
     FeedSkeleton,
 } from "@/components/skeletons/discover-skeleton";
+import { Logo } from "@/components/logo";
 import {
     richTextJsonFromText,
     richTextHtmlToPlainText,
@@ -202,23 +203,51 @@ function getInitials(name: string) {
 function ActorAvatar({
     name,
     avatarUrl,
+    isPremium = false,
+    showPremiumMark = true,
     className,
     fallbackClassName,
 }: {
     name: string;
     avatarUrl?: string;
+    isPremium?: boolean;
+    showPremiumMark?: boolean;
     className?: string;
     fallbackClassName?: string;
 }) {
     return (
-        <Avatar className={className}>
+        <Avatar
+            className={cn(
+                className,
+                isPremium &&
+                    "border-transparent bg-[conic-gradient(from_210deg,#8f5b12,#f7d67a,#fff4bd,#d39a2d,#8f5b12)] p-[2px] shadow-[0_0_0_1px_rgba(217,160,54,0.35),0_8px_22px_rgba(217,160,54,0.18)] after:border-amber-200/70 dark:after:border-amber-200/60",
+            )}
+        >
             {avatarUrl ? (
-                <AvatarImage src={avatarUrl} alt={`${name} profile picture`} />
+                <AvatarImage
+                    src={avatarUrl}
+                    alt={`${name} profile picture`}
+                />
             ) : null}
-            <AvatarFallback className={fallbackClassName}>
+            <AvatarFallback
+                className={fallbackClassName}
+            >
                 {getInitials(name)}
             </AvatarFallback>
+            {isPremium && showPremiumMark ? <PremiumLogoMark /> : null}
         </Avatar>
+    );
+}
+
+function PremiumLogoMark() {
+    return (
+        <span
+            aria-label="Premium member"
+            title="Premium member"
+            className="absolute -right-1 -bottom-1 z-10 inline-flex size-5 items-center justify-center rounded-full border border-amber-200/80 bg-white shadow-[0_2px_8px_rgba(146,92,19,0.32)] ring-2 ring-background dark:bg-slate-950"
+        >
+            <Logo className="size-3 drop-shadow-[0_1px_2px_rgba(146,92,19,0.45)] [&_path]:fill-amber-500" />
+        </span>
     );
 }
 
@@ -369,6 +398,19 @@ function resolveDiscoverToneStyle(tone: unknown, role: SystemRole) {
 
 function safeText(value: unknown, fallback: string) {
     return typeof value === "string" && value.trim() ? value.trim() : fallback;
+}
+
+function resolvePremiumFlag(...values: unknown[]) {
+    return values.some((value) => {
+        if (typeof value === "boolean") return value;
+        if (typeof value === "number") return value === 1;
+        if (typeof value === "string") {
+            const normalized = value.trim().toLowerCase();
+            return normalized === "true" || normalized === "premium";
+        }
+
+        return false;
+    });
 }
 
 function isRecordValue(value: unknown): value is Record<string, unknown> {
@@ -602,10 +644,12 @@ function ProfileRail({
     user,
     circleCount,
     profileViewsCount,
+    isPremium,
 }: {
     user: DiscoverViewer;
     circleCount: number;
     profileViewsCount: number;
+    isPremium: boolean;
 }) {
     const tone = toneStyles[currentActorTone(user.systemRole)];
     const name = currentActorName(user);
@@ -639,6 +683,7 @@ function ProfileRail({
                             <ActorAvatar
                                 name={name}
                                 avatarUrl={avatarUrl}
+                                isPremium={isPremium}
                                 className="size-16 border-[3px] border-white bg-white shadow-md dark:border-[#0f1a2e]"
                                 fallbackClassName={cn(
                                     "bg-gradient-to-br text-lg font-semibold text-slate-950",
@@ -842,6 +887,7 @@ export function formatComposerUploadError(error: unknown) {
 
 export function PostComposerTrigger({
     user,
+    isPremium = false,
     open,
     onOpenChange,
     composerTitle,
@@ -858,6 +904,7 @@ export function PostComposerTrigger({
     onResetDraft,
 }: {
     user: DiscoverViewer;
+    isPremium?: boolean;
     open: boolean;
     onOpenChange: (open: boolean) => void;
     composerTitle: string;
@@ -892,6 +939,8 @@ export function PostComposerTrigger({
                     <ActorAvatar
                         name={name}
                         avatarUrl={avatarUrl}
+                        isPremium={isPremium}
+                        showPremiumMark={false}
                         className="size-10 shrink-0 border border-slate-200 bg-white dark:border-white/10"
                         fallbackClassName={cn(
                             "bg-gradient-to-br text-sm font-semibold text-slate-950",
@@ -2369,6 +2418,10 @@ export function DiscoverPostCard({
         (isCurrentUserActor(post, currentUser)
             ? currentActorAvatarUrl(currentUser) || ""
             : "");
+    const actorIsPremium = resolvePremiumFlag(
+        post.actorIsPremium,
+        isCurrentUserActor(post, currentUser) && isUserPremium(currentUser),
+    );
     const actorRoleLabel = safeText(
         post.actorRoleLabel,
         currentActorRoleLabel(role),
@@ -2614,6 +2667,7 @@ export function DiscoverPostCard({
                     <ActorAvatar
                         name={actorName}
                         avatarUrl={actorAvatarUrl}
+                        isPremium={actorIsPremium}
                         className="size-12 bg-white"
                         fallbackClassName={cn(
                             "bg-gradient-to-br text-sm font-semibold text-slate-950",
@@ -3001,6 +3055,14 @@ function InsightRail({
             : undefined;
     }
 
+    function currentUserPremiumForActor(actorId: unknown, handle: unknown) {
+        return (typeof actorId === "string" && actorId === currentUser.id) ||
+            normalizeActorHandle(handle) ===
+                normalizeActorHandle(currentUser.username)
+            ? isUserPremium(currentUser)
+            : undefined;
+    }
+
     return (
         <div className="sticky top-20 space-y-4">
             {/* Trending posts */}
@@ -3039,6 +3101,15 @@ function InsightRail({
                                 );
                                 const tone =
                                     toneStyles[currentActorTone(post.role)];
+                                const postIsPremium = resolvePremiumFlag(
+                                    currentUserPremiumForActor(
+                                        post.actorId,
+                                        post.actorHandle,
+                                    ),
+                                    post.actorIsPremium,
+                                    post.authorIsPremium,
+                                    post.isPremium,
+                                );
 
                                 return (
                                     <Link
@@ -3057,6 +3128,8 @@ function InsightRail({
                                                 post.avatarUrl ??
                                                 undefined
                                             }
+                                            isPremium={postIsPremium}
+                                            showPremiumMark={false}
                                             className="size-9 shrink-0 border border-slate-200 dark:border-white/10"
                                             fallbackClassName={cn(
                                                 "bg-gradient-to-br text-[0.7rem] font-semibold text-slate-950",
@@ -3110,6 +3183,15 @@ function InsightRail({
                                         toneStyles[
                                             currentActorTone(creator.role)
                                         ];
+                                    const creatorIsPremium = resolvePremiumFlag(
+                                        currentUserPremiumForActor(
+                                            creator.actorId,
+                                            creator.handle,
+                                        ),
+                                        creator.actorIsPremium,
+                                        creator.authorIsPremium,
+                                        creator.isPremium,
+                                    );
                                     const following = resolveFollowing(creator);
                                     const followable = canFollow(creator);
                                     return (
@@ -3135,6 +3217,8 @@ function InsightRail({
                                                                 creator.avatarUrl ??
                                                                 undefined
                                                             }
+                                                            isPremium={creatorIsPremium}
+                                                            showPremiumMark={false}
                                                             className="size-10 shrink-0 border border-slate-200 transition-transform group-hover/creator:scale-105 dark:border-white/10"
                                                             fallbackClassName={cn(
                                                                 "bg-gradient-to-br text-sm font-semibold text-slate-950",
@@ -4046,6 +4130,7 @@ function DiscoverReadyPage({
             actorName: currentActorName(user),
             actorHandle: `@${user.username}`,
             actorAvatarUrl: currentActorAvatarUrl(user),
+            actorIsPremium: isUserPremium(user),
             actorTagline: currentActorTagline(user),
             actorRoleLabel: currentActorRoleLabel(user.systemRole),
             location: currentActorLocation(user),
@@ -4182,6 +4267,7 @@ function DiscoverReadyPage({
                             user={user}
                             circleCount={circleCount}
                             profileViewsCount={profileViewsCount}
+                            isPremium={isPremium}
                         />
                         {!isPremium && <PremiumUpgradeCard />}
                     </aside>
@@ -4189,6 +4275,7 @@ function DiscoverReadyPage({
                     <section className="order-1 min-w-0 space-y-2 lg:order-2">
                         <PostComposerTrigger
                             user={user}
+                            isPremium={isPremium}
                             open={composerOpen}
                             onOpenChange={setComposerOpen}
                             composerTitle={composerTitle}

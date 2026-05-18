@@ -36,6 +36,9 @@ export type DiscoverTrendingPost = {
   actorHandle: string;
   actorName: string;
   role: DiscoverPost['role'];
+  actorIsPremium?: boolean;
+  authorIsPremium?: boolean;
+  isPremium?: boolean;
   authorAvatarUrl: string | null;
   avatarUrl: string | null;
   likeCount: number;
@@ -52,6 +55,9 @@ export type DiscoverSuggestedPerson = {
   tagline: string;
   role: Extract<DiscoverPost['role'], 'CREATOR' | 'BRAND' | 'AGENCY'>;
   avatarUrl: string | null;
+  actorIsPremium?: boolean;
+  authorIsPremium?: boolean;
+  isPremium?: boolean;
   metricLabel: string;
   metricValue: string;
   trendingScore: number;
