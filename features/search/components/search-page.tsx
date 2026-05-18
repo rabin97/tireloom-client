@@ -367,7 +367,7 @@ export function SearchPage() {
                     className={cn(
                       "inline-flex h-9 items-center gap-2 rounded-full border px-3 text-sm font-semibold transition",
                       active
-                        ? "border-[#0a66c2] bg-[#0a66c2] text-white"
+                        ? "border-primary bg-primary text-primary-foreground"
                         : "border-slate-200 bg-white text-slate-700 hover:border-cyan-200 hover:text-cyan-700 dark:border-white/10 dark:bg-[#0f1a2e] dark:text-slate-200 dark:hover:border-cyan-300/20 dark:hover:text-cyan-100",
                     )}
                   >

@@ -45,7 +45,7 @@ const SheetContent = forwardRef<
       {...props}
     >
       {children}
-      <SheetPrimitive.Close className="absolute right-4 top-4 rounded-md p-1.5 text-slate-500 transition hover:bg-slate-100 hover:text-slate-900 focus:outline-none focus:ring-2 focus:ring-cyan-500 focus:ring-offset-2 disabled:pointer-events-none dark:text-slate-400 dark:hover:bg-white/[0.06] dark:hover:text-white dark:focus:ring-offset-slate-950">
+      <SheetPrimitive.Close className="absolute right-4 top-4 rounded-md p-1.5 text-slate-500 transition hover:bg-slate-100 hover:text-slate-900 focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 disabled:pointer-events-none dark:text-slate-400 dark:hover:bg-white/[0.06] dark:hover:text-white dark:focus:ring-offset-slate-950">
         <X className="size-4" />
         <span className="sr-only">Close</span>
       </SheetPrimitive.Close>

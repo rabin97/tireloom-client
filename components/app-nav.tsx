@@ -337,7 +337,7 @@ export function AppNav({
           <DialogContent className="w-[calc(100vw-2rem)] max-w-sm gap-0 overflow-hidden p-0 dark:border-white/10 dark:bg-[#0f1a2e] sm:max-w-md">
             <DialogHeader className="border-b border-slate-200/70 p-5 pr-12 dark:border-white/10">
               <DialogTitle className="flex items-center gap-2 text-base">
-                <Search className="size-4 text-[#0a66c2]" />
+                <Search className="size-4 text-primary" />
                 Search Tierloom
               </DialogTitle>
               <DialogDescription>

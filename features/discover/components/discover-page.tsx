@@ -1883,7 +1883,7 @@ function InlineCommentArea({
                         onClick={() =>
                             onOpenServerComments({ focusComposer: true })
                         }
-                        className="min-h-10 min-w-0 flex-1 rounded-full border border-slate-300/80 bg-slate-50 px-4 py-2 text-left text-[0.9rem] text-slate-500 shadow-[inset_0_1px_0_rgba(255,255,255,0.86)] transition hover:border-[#0a66c2]/40 hover:bg-white hover:text-slate-700 dark:border-white/15 dark:bg-white/[0.04] dark:text-slate-400 dark:hover:bg-white/[0.07] dark:hover:text-slate-200"
+                        className="min-h-10 min-w-0 flex-1 rounded-full border border-slate-300/80 bg-slate-50 px-4 py-2 text-left text-[0.9rem] text-slate-500 shadow-[inset_0_1px_0_rgba(255,255,255,0.86)] transition hover:border-primary/40 hover:bg-white hover:text-slate-700 dark:border-white/15 dark:bg-white/[0.04] dark:text-slate-400 dark:hover:bg-white/[0.07] dark:hover:text-slate-200"
                     >
                         Add a comment…
                     </button>
@@ -1898,7 +1898,7 @@ function InlineCommentArea({
                                 placeholder="Add a comment…"
                                 rows={1}
                                 maxLength={2000}
-                                className="min-h-10 w-full resize-none rounded-full border border-slate-300/80 bg-white px-4 py-2 text-[0.9rem] leading-6 text-slate-900 shadow-[inset_0_1px_0_rgba(255,255,255,0.8)] placeholder:text-slate-400 focus:border-[#0a66c2]/50 focus:outline-none focus:ring-2 focus:ring-[#0a66c2]/10 dark:border-white/15 dark:bg-white/[0.04] dark:text-white"
+                                className="min-h-10 w-full resize-none rounded-full border border-slate-300/80 bg-white px-4 py-2 text-[0.9rem] leading-6 text-slate-900 shadow-[inset_0_1px_0_rgba(255,255,255,0.8)] placeholder:text-slate-400 focus:border-primary/50 focus:outline-none focus:ring-2 focus:ring-primary/10 dark:border-white/15 dark:bg-white/[0.04] dark:text-white"
                             />
                         </div>
                         <div className="mt-2 flex justify-end">
@@ -1906,7 +1906,7 @@ function InlineCommentArea({
                                 type="button"
                                 size="sm"
                                 disabled={!draft.trim()}
-                                className="h-8 rounded-full bg-[#0a66c2] px-4 text-sm font-semibold text-white hover:bg-[#004182] disabled:bg-[#0a66c2]/12 disabled:text-[#0a66c2]/45 dark:disabled:bg-[#0a66c2]/20 dark:disabled:text-[#8ec5ff]"
+                                className="h-8 rounded-full bg-primary px-4 text-sm font-semibold text-primary-foreground hover:bg-primary/85 disabled:bg-primary/12 disabled:text-primary/45 dark:disabled:bg-primary/20 dark:disabled:text-primary"
                                 onClick={handleLocalCommentSubmit}
                             >
                                 Comment
@@ -2241,7 +2241,7 @@ function InlineCommentRow({
                                     placeholder={`Reply to ${authorName}…`}
                                     rows={1}
                                     maxLength={2000}
-                                    className="min-h-10 w-full resize-none rounded-full border border-slate-300/80 bg-white px-4 py-2 text-[0.88rem] leading-6 text-slate-900 shadow-[inset_0_1px_0_rgba(255,255,255,0.8)] placeholder:text-slate-400 focus:border-[#0a66c2]/50 focus:outline-none focus:ring-2 focus:ring-[#0a66c2]/10 dark:border-white/15 dark:bg-white/[0.04] dark:text-white"
+                                    className="min-h-10 w-full resize-none rounded-full border border-slate-300/80 bg-white px-4 py-2 text-[0.88rem] leading-6 text-slate-900 shadow-[inset_0_1px_0_rgba(255,255,255,0.8)] placeholder:text-slate-400 focus:border-primary/50 focus:outline-none focus:ring-2 focus:ring-primary/10 dark:border-white/15 dark:bg-white/[0.04] dark:text-white"
                                 />
                             </div>
                             <div className="mt-2 flex justify-end gap-2">
@@ -2259,7 +2259,7 @@ function InlineCommentRow({
                                         type="button"
                                         size="sm"
                                         disabled={!replyDraft.trim()}
-                                        className="h-8 rounded-full bg-[#0a66c2] px-4 text-sm font-semibold text-white hover:bg-[#004182] disabled:bg-[#0a66c2]/12 disabled:text-[#0a66c2]/45 dark:disabled:bg-[#0a66c2]/20 dark:disabled:text-[#8ec5ff]"
+                                        className="h-8 rounded-full bg-primary px-4 text-sm font-semibold text-primary-foreground hover:bg-primary/85 disabled:bg-primary/12 disabled:text-primary/45 dark:disabled:bg-primary/20 dark:disabled:text-primary"
                                         onClick={handleLocalReply}
                                     >
                                         Reply

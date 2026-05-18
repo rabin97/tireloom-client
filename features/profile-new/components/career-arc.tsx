@@ -312,7 +312,7 @@ export function CareerArc({ entries, isOwner, onSave }: CareerArcProps) {
                         {entry.isVerified && (
                           <Badge
                             variant="outline"
-                            className="mt-2 w-fit rounded border-none bg-[#e8f3ff] text-[12px] font-semibold text-[#0a66c2] dark:bg-[#0a66c2]/15 dark:text-sky-200"
+                            className="mt-2 w-fit rounded border-none bg-primary/10 text-[12px] font-semibold text-primary dark:bg-primary/15 dark:text-primary"
                           >
                             <CheckCircle2 className="mr-1 size-3" /> Verified
                           </Badge>
@@ -384,7 +384,7 @@ export function CareerArc({ entries, isOwner, onSave }: CareerArcProps) {
             type="button"
             size="sm"
             onClick={() => setAdding(true)}
-            className="mt-4 inline-flex items-center gap-1.5 rounded-full bg-[#0a66c2] px-4 py-2 text-[14px] font-semibold text-white transition hover:bg-[#084f97]"
+            className="mt-4 inline-flex items-center gap-1.5 rounded-full bg-primary px-4 py-2 text-[14px] font-semibold text-primary-foreground transition hover:bg-primary/85"
           >
             <Plus className="size-3.5" /> Add your first entry
           </Button>
@@ -448,7 +448,7 @@ export function CareerArc({ entries, isOwner, onSave }: CareerArcProps) {
                         {entry.isVerified && (
                           <Badge
                             variant="outline"
-                            className="w-fit rounded border-none bg-[#e8f3ff] text-[14px] font-semibold text-[#0a66c2] dark:bg-[#0a66c2]/15 dark:text-sky-200"
+                            className="w-fit rounded border-none bg-primary/10 text-[14px] font-semibold text-primary dark:bg-primary/15 dark:text-primary"
                           >
                             <CheckCircle2 className="mr-1 size-3.5" /> Verified
                           </Badge>
