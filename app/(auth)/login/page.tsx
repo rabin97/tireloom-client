@@ -1,7 +1,7 @@
-import { redirect } from "next/navigation";
-import { GetSession } from "@/lib/session";
 import { AuthShell } from "@/features/auth/components/auth-shell";
 import { LoginForm } from "@/features/auth/components/login-form";
+import { GetSession } from "@/lib/session";
+import { redirect } from "next/navigation";
 
 type LoginPageProps = {
   searchParams: Promise<{

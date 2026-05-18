@@ -255,17 +255,17 @@ function CreatorCard({ item }: { item: CardItem }) {
 
   return (
     <article
-      className={`group relative min-h-[16rem] overflow-hidden rounded-[1.5rem] border border-white/70 bg-gradient-to-br ${item.accentClass} p-4 shadow-[0_18px_60px_rgba(15,23,42,0.12)] transition-transform duration-300 hover:-translate-y-1 sm:p-5 ${item.className}`}
+      className={`group relative min-h-[16rem] overflow-hidden rounded-2xl border border-slate-200/80 bg-gradient-to-br ${item.accentClass} dark:border-white/[0.08] dark:bg-[#0f1a2e] dark:bg-none p-5 shadow-sm backdrop-blur-xl transition-all duration-300 hover:shadow-md hover:-translate-y-0.5 ${item.className}`}
     >
       <div
-        className="absolute inset-0 bg-cover bg-center opacity-[0.12] grayscale transition duration-300 group-hover:scale-105 group-hover:opacity-[0.18]"
+        className="absolute inset-0 bg-cover bg-center opacity-5 grayscale transition duration-300 group-hover:scale-105 group-hover:opacity-10 pointer-events-none"
         style={{ backgroundImage: `url(${item.imageUrl})` }}
       />
-      <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(255,255,255,0.45),transparent_35%)] opacity-70" />
-      <div className="absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-white/78 to-transparent" />
+      <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(255,255,255,0.45),transparent_35%)] opacity-70 dark:opacity-10" />
+      <div className="absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-white/78 dark:from-slate-950/50 to-transparent" />
       <div className="relative flex min-h-[14rem] flex-col gap-4">
         <div className="space-y-3">
-          <div className="inline-flex rounded-full bg-white/60 p-3 text-slate-900 ring-1 ring-slate-950/10 backdrop-blur-sm">
+          <div className="inline-flex rounded-xl bg-slate-100 dark:bg-white/[0.06] p-3 text-slate-900 dark:text-white ring-1 ring-slate-200/50 dark:ring-white/10">
             <Icon className="size-5" />
           </div>
           <div className="space-y-2">
@@ -304,7 +304,7 @@ export default function Home() {
       <div className="absolute inset-x-0 top-0 -z-10 h-[44rem] bg-[radial-gradient(circle_at_top_left,rgba(56,189,248,0.2),transparent_28%),radial-gradient(circle_at_top_right,rgba(251,191,36,0.18),transparent_22%),linear-gradient(180deg,rgba(15,23,42,0.95),rgba(15,23,42,0.86)_45%,transparent)]" />
 
       <header className="sticky top-0 z-50 w-full px-4 py-3 sm:px-6 lg:px-8">
-        <div className="mx-auto flex h-16 w-full max-w-7xl items-center justify-between rounded-full border border-slate-200/80 bg-white/88 px-3 shadow-[0_18px_60px_rgba(15,23,42,0.12)] backdrop-blur-xl dark:border-white/10 dark:bg-slate-950/74 sm:px-4">
+        <div className="mx-auto flex h-16 w-full max-w-[90rem] items-center justify-between rounded-full border border-slate-200/80 bg-white/88 px-3 shadow-sm backdrop-blur-xl dark:border-white/[0.08] dark:bg-slate-950/80 sm:px-4">
           <a
             href="#"
             className="flex min-w-0 items-center gap-3 rounded-full px-2 py-1.5 text-slate-950 transition-colors hover:bg-slate-950/5 dark:text-white dark:hover:bg-white/8"
@@ -368,8 +368,8 @@ export default function Home() {
       </header>
 
       <section className="relative">
-        <div className="mx-auto flex w-full max-w-7xl flex-col gap-12 px-6 pb-20 pt-8 lg:px-8 lg:pb-28 lg:pt-12">
-          <div className="dark-panel relative overflow-hidden rounded-[2.25rem] border border-slate-200/70 px-6 py-8 soft-ring dark:border-white/10 lg:px-9 lg:py-9">
+        <div className="mx-auto flex w-full max-w-[90rem] flex-col gap-12 px-6 pb-20 pt-8 lg:px-8 lg:pb-28 lg:pt-12">
+          <div className="relative overflow-hidden rounded-3xl border border-slate-200/80 bg-white/90 dark:border-white/[0.08] dark:bg-[#0f1a2e] px-6 py-8 shadow-sm backdrop-blur-2xl lg:px-12 lg:py-12">
             <div className="grid-surface absolute inset-0 opacity-15" />
             <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_left,rgba(56,189,248,0.18),transparent_26%),radial-gradient(circle_at_86%_18%,rgba(251,191,36,0.1),transparent_18%),linear-gradient(180deg,rgba(255,255,255,0.05),transparent_38%)]" />
             <div className="relative grid gap-10 lg:grid-cols-[0.92fr_1.08fr] lg:items-center">
@@ -415,7 +415,7 @@ export default function Home() {
                   {trustStats.map((stat) => (
                     <div
                       key={stat.value}
-                      className="rounded-3xl border border-slate-200/70 dark:border-white/12 bg-white/88 dark:bg-slate-950/22 p-4 text-slate-950 dark:text-white backdrop-blur-md"
+                      className="rounded-2xl border border-slate-200/80 dark:border-white/[0.08] bg-white dark:bg-white/[0.04] p-5 text-slate-950 dark:text-white shadow-sm backdrop-blur-md"
                     >
                       <p className="font-heading text-lg font-semibold">{stat.value}</p>
                       <p className="mt-2 text-sm leading-6 text-slate-700 dark:text-slate-200">
@@ -427,7 +427,7 @@ export default function Home() {
               </div>
 
               <div className="relative">
-                <div className="dark-panel relative overflow-hidden rounded-[2rem] border border-slate-200/70 p-5 text-slate-950 soft-ring dark:border-white/10 dark:text-white">
+                <div className="relative overflow-hidden rounded-3xl border border-slate-200/80 bg-white/80 dark:border-white/[0.08] dark:bg-[#0f1a2e] p-6 text-slate-950 dark:text-white shadow-sm backdrop-blur-xl">
                   <div className="grid-surface absolute inset-0 opacity-25" />
                   <div
                     className="absolute inset-x-5 top-5 h-56 rounded-[1.7rem] bg-cover bg-center opacity-20 grayscale"
@@ -436,7 +436,7 @@ export default function Home() {
                   <div className="absolute inset-x-5 top-5 h-56 rounded-[1.7rem] bg-gradient-to-br from-white/80 via-white/62 to-cyan-100/40 dark:from-slate-950/74 dark:via-slate-950/54 dark:to-cyan-950/40" />
 
                   <div className="relative grid gap-4 md:grid-cols-2">
-                    <div className="rounded-[1.5rem] border border-white/60 bg-white/78 p-5 text-slate-900 shadow-[0_18px_48px_rgba(15,23,42,0.08)] backdrop-blur-xl md:col-span-2">
+                    <div className="rounded-2xl border border-slate-200/80 bg-white/90 dark:border-white/[0.08] dark:bg-white/[0.04] p-6 text-slate-900 dark:text-white shadow-sm backdrop-blur-xl md:col-span-2">
                       <div className="flex items-start justify-between gap-4">
                         <div>
                           <p className="text-sm font-medium text-slate-500">
@@ -476,7 +476,7 @@ export default function Home() {
                       </div>
                     </div>
 
-                    <div className="animate-float rounded-[1.5rem] border border-slate-200/70 bg-white/84 p-5 backdrop-blur-sm dark:border-white/12 dark:bg-white/6">
+                    <div className="animate-float rounded-2xl border border-slate-200/80 bg-white/90 p-5 backdrop-blur-xl dark:border-white/[0.08] dark:bg-white/[0.04] shadow-sm">
                       <p className="text-xs uppercase tracking-[0.2em] text-cyan-600 dark:text-cyan-200">
                         Creator card
                       </p>
@@ -505,7 +505,7 @@ export default function Home() {
                       </div>
                     </div>
 
-                    <div className="animate-float-delayed rounded-[1.5rem] border border-slate-200/70 bg-slate-100/92 p-5 backdrop-blur-sm dark:border-white/12 dark:bg-slate-950/55">
+                    <div className="animate-float-delayed rounded-2xl border border-slate-200/80 bg-slate-50/90 p-5 backdrop-blur-xl dark:border-white/[0.08] dark:bg-white/[0.02] shadow-sm">
                       <p className="text-xs uppercase tracking-[0.2em] text-amber-500 dark:text-amber-200">
                         Brand workspace
                       </p>
@@ -536,7 +536,7 @@ export default function Home() {
             </div>
           </div>
 
-          <div className="glass-panel soft-ring rounded-[2rem] border border-white/70 px-6 py-5">
+          <div className="rounded-2xl border border-slate-200/80 bg-white/80 dark:border-white/[0.08] dark:bg-[#0f1a2e] px-8 py-6 shadow-sm backdrop-blur-xl">
             <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
               <div>
                 <p className="text-sm font-semibold uppercase tracking-[0.24em] text-slate-500">
@@ -566,8 +566,8 @@ export default function Home() {
       </section>
 
       <section id="creators" className="relative pb-20 lg:pb-28">
-        <div className="mx-auto w-full max-w-7xl px-6 lg:px-8">
-          <div className="relative overflow-hidden rounded-[2.5rem] border border-slate-200/80 bg-[linear-gradient(180deg,rgba(255,255,255,0.94),rgba(247,250,252,0.98))] px-6 py-8 text-slate-900 shadow-[0_24px_80px_rgba(15,23,42,0.08)] lg:px-10 lg:py-10">
+        <div className="mx-auto w-full max-w-[90rem] px-6 lg:px-8">
+          <div className="relative overflow-hidden rounded-3xl border border-slate-200/80 bg-white/80 dark:border-white/[0.08] dark:bg-[#0f1a2e] px-6 py-8 text-slate-900 dark:text-white shadow-sm backdrop-blur-xl lg:px-12 lg:py-12">
             <div className="grid-surface absolute inset-0 opacity-50" />
             <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_left,rgba(125,211,252,0.2),transparent_28%),radial-gradient(circle_at_85%_15%,rgba(253,224,71,0.18),transparent_24%),radial-gradient(circle_at_bottom_right,rgba(147,197,253,0.18),transparent_26%)]" />
             <div className="relative grid gap-10 lg:grid-cols-[0.84fr_1.16fr]">
@@ -625,7 +625,7 @@ export default function Home() {
       </section>
 
       <section id="platform" className="pb-20 lg:pb-28">
-        <div className="mx-auto w-full max-w-7xl px-6 lg:px-8">
+        <div className="mx-auto w-full max-w-[90rem] px-6 lg:px-8">
           <div className="mx-auto max-w-3xl text-center">
             <p className="text-sm font-semibold uppercase tracking-[0.24em] text-slate-500">
               Platform pillars
@@ -647,7 +647,7 @@ export default function Home() {
               return (
                 <article
                   key={feature.title}
-                  className="glass-panel soft-ring rounded-[1.75rem] border border-white/70 p-6"
+                  className="rounded-2xl border border-slate-200/80 bg-white/80 dark:border-white/[0.08] dark:bg-[#0f1a2e] p-6 shadow-sm backdrop-blur-xl transition-all hover:shadow-md"
                 >
                   <div className="flex size-12 items-center justify-center rounded-2xl bg-slate-950 text-cyan-300">
                     <Icon className="size-5" />
@@ -666,7 +666,7 @@ export default function Home() {
       </section>
 
       <section id="workflow" className="pb-20 lg:pb-28">
-        <div className="mx-auto grid w-full max-w-7xl gap-10 px-6 lg:grid-cols-[0.9fr_1.1fr] lg:px-8">
+        <div className="mx-auto grid w-full max-w-[90rem] gap-10 px-6 lg:grid-cols-[0.9fr_1.1fr] lg:px-8">
           <div className="space-y-5">
             <p className="text-sm font-semibold uppercase tracking-[0.24em] text-slate-500">
               Workflow
@@ -679,7 +679,7 @@ export default function Home() {
               deal, reporting, then trust compounding back into discovery.
             </p>
 
-            <div className="glass-panel soft-ring rounded-[1.75rem] border border-white/70 p-6">
+            <div className="rounded-2xl border border-slate-200/80 bg-white/80 dark:border-white/[0.08] dark:bg-[#0f1a2e] p-6 shadow-sm backdrop-blur-xl">
               <div className="flex items-center gap-3">
                 <div className="flex size-11 items-center justify-center rounded-2xl bg-cyan-100 text-cyan-700">
                   <ShieldCheck className="size-5" />
@@ -704,7 +704,7 @@ export default function Home() {
               return (
                 <article
                   key={step.title}
-                  className="glass-panel soft-ring rounded-[1.75rem] border border-white/70 p-6"
+                  className="rounded-2xl border border-slate-200/80 bg-white/80 dark:border-white/[0.08] dark:bg-[#0f1a2e] p-6 shadow-sm backdrop-blur-xl transition-all hover:shadow-md"
                 >
                   <div className="flex flex-col gap-5 sm:flex-row sm:items-start">
                     <div className="flex items-center gap-4">
@@ -732,9 +732,9 @@ export default function Home() {
       </section>
 
       <section id="testimonials" className="pb-20 lg:pb-28">
-        <div className="mx-auto w-full max-w-7xl px-6 lg:px-8">
+        <div className="mx-auto w-full max-w-[90rem] px-6 lg:px-8">
           <div className="grid gap-6 lg:grid-cols-[1fr_0.8fr]">
-            <div className="dark-panel rounded-[2.25rem] border border-slate-200/70 dark:border-white/10 p-8 text-slate-950 dark:text-white">
+            <div className="rounded-3xl border border-slate-200/80 bg-white/80 dark:border-white/[0.08] dark:bg-[#0f1a2e] p-8 text-slate-950 dark:text-white shadow-sm backdrop-blur-xl">
               <p className="text-sm font-semibold uppercase tracking-[0.24em] text-cyan-700 dark:text-cyan-100">
                 Testimonials
               </p>
@@ -750,7 +750,7 @@ export default function Home() {
                 {testimonials.map((testimonial) => (
                   <article
                     key={testimonial.name}
-                    className="rounded-[1.5rem] border border-slate-200/70 dark:border-white/10 bg-white/84 dark:bg-white/6 p-5"
+                    className="rounded-2xl border border-slate-200/80 bg-white/90 dark:border-white/[0.08] dark:bg-white/[0.04] p-6 shadow-sm backdrop-blur-xl"
                   >
                     <div className="flex items-center gap-1 text-amber-300">
                       {Array.from({ length: 5 }).map((_, index) => (
@@ -775,7 +775,7 @@ export default function Home() {
               {reviewCards.map((review) => (
                 <article
                   key={review.title}
-                  className="glass-panel soft-ring rounded-[1.75rem] border border-white/70 p-6"
+                  className="rounded-2xl border border-slate-200/80 bg-white/80 dark:border-white/[0.08] dark:bg-[#0f1a2e] p-6 shadow-sm backdrop-blur-xl"
                 >
                   <div className="flex items-center justify-between gap-4">
                     <div>
@@ -803,7 +803,7 @@ export default function Home() {
       </section>
 
       <section id="faq" className="pb-20 lg:pb-28">
-        <div className="mx-auto grid w-full max-w-7xl gap-10 px-6 lg:grid-cols-[0.86fr_1.14fr] lg:px-8">
+        <div className="mx-auto grid w-full max-w-[90rem] gap-10 px-6 lg:grid-cols-[0.86fr_1.14fr] lg:px-8">
           <div>
             <p className="text-sm font-semibold uppercase tracking-[0.24em] text-slate-500">
               FAQ
@@ -822,9 +822,9 @@ export default function Home() {
             {faqs.map((faq) => (
               <details
                 key={faq.question}
-                className="glass-panel soft-ring group rounded-[1.5rem] border border-white/70 p-6"
+                className="group rounded-2xl border border-slate-200/80 bg-white/80 dark:border-white/[0.08] dark:bg-[#0f1a2e] p-6 shadow-sm backdrop-blur-xl transition-all"
               >
-                <summary className="flex cursor-pointer list-none items-center justify-between gap-4 font-heading text-xl font-semibold text-slate-950">
+                <summary className="flex cursor-pointer list-none items-center justify-between gap-4 font-heading text-xl font-semibold text-slate-950 dark:text-white">
                   {faq.question}
                   <span className="rounded-full bg-slate-950 px-3 py-1 text-xs font-medium text-white transition-transform group-open:rotate-45">
                     +
@@ -840,8 +840,8 @@ export default function Home() {
       </section>
 
       <section id="cta" className="pb-16">
-        <div className="mx-auto w-full max-w-7xl px-6 lg:px-8">
-          <div className="dark-panel relative overflow-hidden rounded-[2.5rem] border border-slate-200/70 dark:border-white/10 px-6 py-10 text-slate-950 dark:text-white sm:px-8 sm:py-12 lg:px-12">
+        <div className="mx-auto w-full max-w-[90rem] px-6 lg:px-8">
+          <div className="relative overflow-hidden rounded-3xl border border-slate-200/80 bg-white/90 dark:border-white/[0.08] dark:bg-[#0f1a2e] px-6 py-10 text-slate-950 dark:text-white shadow-sm backdrop-blur-xl sm:px-8 sm:py-12 lg:px-12">
             <div className="absolute inset-y-0 right-0 w-1/2 bg-[radial-gradient(circle_at_center,rgba(255,255,255,0.1),transparent_55%)]" />
             <div className="relative flex flex-col gap-8 lg:flex-row lg:items-end lg:justify-between">
               <div className="max-w-3xl">
