@@ -381,6 +381,7 @@ export function RegisterForm() {
                 <Link
                   href="/terms-and-conditions"
                   target="_blank"
+                  rel="noopener noreferrer"
                   className="text-cyan-600 underline underline-offset-2 hover:text-cyan-700"
                   onClick={(e) => e.stopPropagation()}
                 >
@@ -390,6 +391,7 @@ export function RegisterForm() {
                 <Link
                   href="/privacy-policy"
                   target="_blank"
+                  rel="noopener noreferrer"
                   className="text-cyan-600 underline underline-offset-2 hover:text-cyan-700"
                   onClick={(e) => e.stopPropagation()}
                 >

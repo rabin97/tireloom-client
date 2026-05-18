@@ -2,15 +2,19 @@
 
 import React from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { Logo } from "@/components/logo";
 import { Button } from "@/components/ui/button";
 import { ModeToggle } from "@/components/mode-toggle";
+import { DeleteSessionCookie } from "@/lib/session";
 
 type AuthNavProps = {
   mode?: "login" | "register" | "onboarding";
 };
 
 export function AuthNav({ mode = "login" }: AuthNavProps) {
+  const router = useRouter();
+
   return (
     <header className="sticky top-0 z-50 w-full border-b border-slate-200/80 bg-white/95 backdrop-blur-md dark:border-white/[0.08] dark:bg-slate-950/90 px-4 py-3 sm:px-6 lg:px-8">
       <div className="mx-auto flex h-14 w-full max-w-[90rem] items-center justify-between">
@@ -31,7 +35,7 @@ export function AuthNav({ mode = "login" }: AuthNavProps) {
           {mode === "login" && (
             <div className="flex items-center gap-2">
               <span className="hidden text-sm text-slate-500 dark:text-slate-400 sm:inline">
-                Don't have an account?
+                Don&apos;t have an account?
               </span>
               <Button
                 asChild
@@ -58,11 +62,14 @@ export function AuthNav({ mode = "login" }: AuthNavProps) {
           )}
           {mode === "onboarding" && (
             <Button
-              asChild
               variant="ghost"
               className="rounded-full text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-white/[0.06]"
+              onClick={async () => {
+                await DeleteSessionCookie();
+                router.push("/login");
+              }}
             >
-              <Link href="/login">Switch account</Link>
+              Switch account
             </Button>
           )}
         </div>
