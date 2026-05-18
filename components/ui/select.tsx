@@ -22,15 +22,15 @@ const SelectTrigger = React.forwardRef<
       // Placeholder
       "data-[placeholder]:text-slate-400",
       // Focus
-      "focus:border-cyan-400/60 focus:ring-2 focus:ring-cyan-400/20",
+      "focus:border-ring/60 focus:ring-2 focus:ring-ring/20",
       // Open state
-      "data-[state=open]:border-cyan-400/60 data-[state=open]:ring-2 data-[state=open]:ring-cyan-400/20",
+      "data-[state=open]:border-ring/60 data-[state=open]:ring-2 data-[state=open]:ring-ring/20",
       // Hover
       "hover:border-slate-300 hover:bg-white",
       // Disabled
       "disabled:cursor-not-allowed disabled:opacity-50",
       // Dark
-      "dark:border-white/10 dark:bg-white/[0.06] dark:text-white dark:data-[placeholder]:text-slate-500 dark:hover:border-white/15 dark:hover:bg-white/[0.08] dark:focus:border-cyan-400/40 dark:focus:ring-cyan-400/10 dark:data-[state=open]:border-cyan-400/40 dark:data-[state=open]:ring-cyan-400/10",
+      "dark:border-white/10 dark:bg-white/[0.06] dark:text-white dark:data-[placeholder]:text-slate-500 dark:hover:border-white/15 dark:hover:bg-white/[0.08] dark:focus:border-ring/40 dark:focus:ring-ring/10 dark:data-[state=open]:border-ring/40 dark:data-[state=open]:ring-ring/10",
       className,
     )}
     {...props}

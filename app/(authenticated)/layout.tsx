@@ -2,6 +2,8 @@ import { type ReactNode } from "react";
 
 import { AppNav } from "@/components/app-nav";
 import { fetchCurrentUser } from "@/features/auth/api";
+import type { CurrentUser } from "@/features/auth/types";
+import { isUserPremium } from "@/features/auth/utils";
 import { InboxRealtimeProvider } from "@/features/inbox/components/inbox-realtime-provider";
 import { GetSession } from "@/lib/session";
 import { redirect } from "next/navigation";
@@ -49,6 +51,7 @@ export default async function AuthenticatedLayout({ children }: { children: Reac
         systemRole={currentUser.systemRole}
         profileHref={`/profile-new/${encodeURIComponent(currentUser.username)}`}
         avatarUrl={avatarUrl}
+        isPremium={isUserPremium(currentUser as CurrentUser)}
         fullName={displayName}
         headline={headline}
       />

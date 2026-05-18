@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { ArrowRight, Crown, Sparkles } from "lucide-react";
 
+import { Logo } from "@/components/logo";
 import { Button } from "@/components/ui/button";
 import {
   brandPremiumBenefits,
@@ -12,44 +13,37 @@ import {
 } from "@/features/subscription/premium-benefits";
 import { useListPlansQuery } from "@/redux/features/subscription/subscriptionApi";
 
-function formatPrice(value?: number) {
-  if (!value) return "Free";
+function formatPrice(value?: number, failed = false) {
+  if (failed) return "Unavailable";
+  if (value === undefined) return "Loading";
+  if (value === 0) return "Free";
   return `INR ${value.toLocaleString("en-IN")}`;
 }
 
+function formatPremiumPriceSignal(plans: { priceInr: number }[], failed: boolean) {
+  if (failed) return "Unavailable";
+  const prices = Array.from(new Set(plans.map((plan) => plan.priceInr))).sort((a, b) => a - b);
+  if (prices.length === 0) return "Loading";
+  if (prices.length === 1) return formatPrice(prices[0]);
+  return `${formatPrice(prices[0])} - ${formatPrice(prices[prices.length - 1])}`;
+}
+
 export function PremiumPlansPage() {
-  const { data } = useListPlansQuery();
+  const { data, isError: plansError } = useListPlansQuery();
   const freePlan = data?.plans.find((plan) => plan.tier === "FREE");
-  const premiumPlans =
-    data?.plans.filter((plan) => plan.tier === "PREMIUM") ?? [
-      {
-        code: "creator-early-bird" as const,
-        tier: "PREMIUM" as const,
-        label: "Creator Premium Early Bird",
-        description: "Creator visibility, media-kit polish, and profile intelligence.",
-        audience: "creator" as const,
-        priceInr: 299,
-        features: null,
-      },
-      {
-        code: "business-early-bird" as const,
-        tier: "PREMIUM" as const,
-        label: "Brand & Agency Premium Early Bird",
-        description: "Unlimited campaigns, creator outreach, and hiring insights.",
-        audience: "business" as const,
-        priceInr: 999,
-        features: null,
-      },
-    ];
+  const premiumPlans = data?.plans.filter((plan) => plan.tier === "PREMIUM") ?? [];
+  const signalItems = premiumSignals.map((signal) =>
+    signal.label === "Price"
+      ? { ...signal, value: formatPremiumPriceSignal(premiumPlans, plansError) }
+      : signal,
+  );
 
   return (
     <main className="min-h-screen bg-[#f6faf8] text-slate-950">
       <header className="border-b border-slate-200 bg-white/95 backdrop-blur">
         <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-5 sm:px-6 lg:px-8">
           <Link href="/" className="flex items-center gap-3">
-            <span className="flex size-9 items-center justify-center rounded-md bg-slate-950 text-sm font-bold text-white">
-              T
-            </span>
+            <Logo className="size-9" />
             <span className="font-heading text-xl font-semibold">Tierloom</span>
           </Link>
           <Button asChild className="h-10 rounded-md bg-slate-950 text-white hover:bg-slate-800">
@@ -89,7 +83,7 @@ export function PremiumPlansPage() {
           </div>
 
           <div className="grid content-start gap-4 sm:grid-cols-2">
-            {premiumSignals.map((signal) => (
+            {signalItems.map((signal) => (
               <div key={signal.label} className="rounded-lg border border-slate-200 bg-[#f8fbff] p-5">
                 <p className="text-xs font-semibold uppercase text-slate-500">{signal.label}</p>
                 <p className="mt-2 font-heading text-3xl font-semibold">{signal.value}</p>
@@ -120,9 +114,9 @@ export function PremiumPlansPage() {
             <p className="mt-2 text-sm leading-6 text-slate-600">
               {freePlan?.description ?? "Start with profile, discovery, and campaign access."}
             </p>
-            <p className="mt-6 font-heading text-4xl font-semibold">{formatPrice(freePlan?.priceInr)}</p>
+            <p className="mt-6 font-heading text-4xl font-semibold">{formatPrice(freePlan?.priceInr, plansError)}</p>
           </article>
-          {premiumPlans.map((plan) => (
+          {premiumPlans.length > 0 ? premiumPlans.map((plan) => (
             <article key={plan.code} className="rounded-lg border border-emerald-300 bg-emerald-50 p-6 shadow-sm">
               <div className="flex items-center justify-between gap-3">
                 <p className="text-sm font-semibold text-emerald-800">
@@ -140,7 +134,20 @@ export function PremiumPlansPage() {
                 <p className="pb-1 text-sm text-slate-600">per month</p>
               </div>
             </article>
-          ))}
+          )) : (
+            <article className="rounded-lg border border-emerald-300 bg-emerald-50 p-6 shadow-sm lg:col-span-2">
+              <p className="text-sm font-semibold text-emerald-800">Premium</p>
+              <h2 className="font-heading mt-3 text-3xl font-semibold">
+                {plansError ? "Unable to load plans" : "Loading plans"}
+              </h2>
+              <p className="mt-2 text-sm leading-6 text-slate-700">
+                {plansError
+                  ? "Premium pricing could not be fetched. Please try again later."
+                  : "Fetching current Premium pricing from the server."}
+              </p>
+              <p className="mt-6 font-heading text-4xl font-semibold">{formatPrice(undefined, plansError)}</p>
+            </article>
+          )}
         </div>
 
         <div className="mt-10 grid gap-8 lg:grid-cols-2">

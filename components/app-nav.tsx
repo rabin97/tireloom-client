@@ -56,9 +56,63 @@ type AppNavProps = {
   workspaceHref?: string;
   profileHref?: string;
   avatarUrl?: string | null;
+  isPremium?: boolean;
   fullName?: string;
   headline?: string | null;
 };
+
+function getInitials(name: string) {
+  return name
+    .split(" ")
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((part) => part[0]?.toUpperCase())
+    .join("");
+}
+
+function AppNavUserAvatar({
+  avatarUrl,
+  fullName,
+  identity,
+  accent,
+  isPremium,
+  className,
+}: {
+  avatarUrl?: string | null;
+  fullName?: string;
+  identity?: string;
+  accent: string;
+  isPremium: boolean;
+  className?: string;
+}) {
+  const fallbackName = fullName || identity || "User";
+
+  return (
+    <Avatar
+      className={cn(
+        "border border-slate-200 dark:border-white/10",
+        className,
+        isPremium &&
+          "border-transparent bg-[conic-gradient(from_210deg,#8f5b12,#f7d67a,#fff4bd,#d39a2d,#8f5b12)] p-[2px] shadow-[0_0_0_1px_rgba(217,160,54,0.35),0_6px_16px_rgba(217,160,54,0.16)] after:border-amber-200/70 dark:after:border-amber-200/60",
+      )}
+    >
+      {avatarUrl ? (
+        <AvatarImage
+          src={avatarUrl}
+          alt={`${fallbackName} profile picture`}
+        />
+      ) : null}
+      <AvatarFallback
+        className={cn(
+          "bg-gradient-to-br font-semibold text-slate-950",
+          accent,
+        )}
+      >
+        {getInitials(fallbackName)}
+      </AvatarFallback>
+    </Avatar>
+  );
+}
 
 export function AppNav({
   identity,
@@ -67,6 +121,7 @@ export function AppNav({
   workspaceHref = "/workspace",
   profileHref = "/profile-new",
   avatarUrl,
+  isPremium = false,
   fullName,
   headline,
 }: AppNavProps) {
@@ -178,15 +233,6 @@ export function AppNav({
         router.refresh();
       }
     });
-  }
-
-  function getInitials(name: string) {
-    return name
-      .split(" ")
-      .filter(Boolean)
-      .slice(0, 2)
-      .map((part) => part[0]?.toUpperCase())
-      .join("");
   }
 
   const toneStyles = {
@@ -338,7 +384,7 @@ export function AppNav({
           <DialogContent className="w-[calc(100vw-2rem)] max-w-sm gap-0 overflow-hidden p-0 dark:border-white/10 dark:bg-[#0f1a2e] sm:max-w-md">
             <DialogHeader className="border-b border-slate-200/70 p-5 pr-12 dark:border-white/10">
               <DialogTitle className="flex items-center gap-2 text-base">
-                <Search className="size-4 text-[#0a66c2]" />
+                <Search className="size-4 text-primary" />
                 Search Tierloom
               </DialogTitle>
               <DialogDescription>
@@ -375,22 +421,14 @@ export function AppNav({
               className="ml-0.5 flex h-14 shrink-0 items-center justify-center px-1 transition md:hidden"
               aria-label="Open user menu"
             >
-              <Avatar className="size-9 border border-slate-200 dark:border-white/10">
-                {avatarUrl ? (
-                  <AvatarImage
-                    src={avatarUrl}
-                    alt={`${fullName || identity || "User"} profile picture`}
-                  />
-                ) : null}
-                <AvatarFallback
-                  className={cn(
-                    "bg-gradient-to-br font-semibold text-slate-950",
-                    userTone.accent,
-                  )}
-                >
-                  {getInitials(fullName || identity || "User")}
-                </AvatarFallback>
-              </Avatar>
+              <AppNavUserAvatar
+                avatarUrl={avatarUrl}
+                fullName={fullName}
+                identity={identity}
+                accent={userTone.accent}
+                isPremium={isPremium}
+                className="size-9"
+              />
             </button>
           </SheetTrigger>
           <SheetContent>
@@ -542,22 +580,14 @@ export function AppNav({
               aria-label="User menu"
               aria-expanded={profileMenuOpen}
             >
-              <Avatar className="size-9 border border-slate-200 dark:border-white/10">
-                {avatarUrl ? (
-                  <AvatarImage
-                    src={avatarUrl}
-                    alt={`${fullName || identity || "User"} profile picture`}
-                  />
-                ) : null}
-                <AvatarFallback
-                  className={cn(
-                    "bg-gradient-to-br font-semibold text-slate-950",
-                    userTone.accent,
-                  )}
-                >
-                  {getInitials(fullName || identity || "User")}
-                </AvatarFallback>
-              </Avatar>
+              <AppNavUserAvatar
+                avatarUrl={avatarUrl}
+                fullName={fullName}
+                identity={identity}
+                accent={userTone.accent}
+                isPremium={isPremium}
+                className="size-9"
+              />
               <div className="flex items-center gap-0.5">
                 <span>Me</span>
                 <ChevronDown
@@ -574,22 +604,14 @@ export function AppNav({
                 {/* User Info Section */}
                 <div className="px-4 py-4 border-b border-slate-100 dark:border-white/6">
                   <div className="flex items-center gap-3">
-                    <Avatar className="size-10">
-                      {avatarUrl ? (
-                        <AvatarImage
-                          src={avatarUrl}
-                          alt={`${fullName || identity || "User"} profile picture`}
-                        />
-                      ) : null}
-                      <AvatarFallback
-                        className={cn(
-                          "bg-linear-to-br font-bold text-slate-950",
-                          userTone.accent,
-                        )}
-                      >
-                        {getInitials(fullName || identity || "User")}
-                      </AvatarFallback>
-                    </Avatar>
+                    <AppNavUserAvatar
+                      avatarUrl={avatarUrl}
+                      fullName={fullName}
+                      identity={identity}
+                      accent={userTone.accent}
+                      isPremium={isPremium}
+                      className="size-10"
+                    />
                     <div className="min-w-0 flex-1">
                       <p className="text-sm font-semibold text-slate-950 dark:text-white truncate">
                         {fullName || identity}

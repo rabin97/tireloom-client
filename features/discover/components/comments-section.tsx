@@ -180,7 +180,7 @@ export function CommentsSection({
                 onChange={(e) => setComposerBody(e.target.value)}
                 placeholder="Add a comment…"
                 rows={1}
-                className="min-h-11 w-full resize-none rounded-full border border-slate-300/80 bg-white px-4 py-2.5 text-[0.9rem] leading-6 text-slate-900 shadow-[inset_0_1px_0_rgba(255,255,255,0.8)] placeholder:text-slate-400 focus:border-[#0a66c2]/50 focus:outline-none focus:ring-2 focus:ring-[#0a66c2]/10 dark:border-white/15 dark:bg-white/[0.04] dark:text-white dark:focus:border-[#8ec5ff]/40"
+                className="min-h-11 w-full resize-none rounded-full border border-slate-300/80 bg-white px-4 py-2.5 text-[0.9rem] leading-6 text-slate-900 shadow-[inset_0_1px_0_rgba(255,255,255,0.8)] placeholder:text-slate-400 focus:border-primary/50 focus:outline-none focus:ring-2 focus:ring-primary/10 dark:border-white/15 dark:bg-white/[0.04] dark:text-white dark:focus:border-primary/40"
                 maxLength={2000}
               />
               <div className="mt-2 flex justify-end">
@@ -188,7 +188,7 @@ export function CommentsSection({
                   type="submit"
                   size="sm"
                   disabled={creating || !composerBody.trim()}
-                  className="h-8 rounded-full bg-[#0a66c2] px-4 text-sm font-semibold text-white hover:bg-[#004182] disabled:bg-[#0a66c2]/12 disabled:text-[#0a66c2]/45 dark:disabled:bg-[#0a66c2]/20 dark:disabled:text-[#8ec5ff]"
+                  className="h-8 rounded-full bg-primary px-4 text-sm font-semibold text-primary-foreground hover:bg-primary/85 disabled:bg-primary/12 disabled:text-primary/45 dark:disabled:bg-primary/20 dark:disabled:text-primary"
                 >
                   <Send className="size-3.5" />
                   Comment
@@ -769,7 +769,7 @@ function ReplyComposer({
             placeholder="Write a reply…"
             rows={1}
             maxLength={2000}
-            className="min-h-10 w-full resize-none rounded-full border border-slate-300/80 bg-white px-4 py-2 text-[0.88rem] leading-6 text-slate-900 shadow-[inset_0_1px_0_rgba(255,255,255,0.8)] placeholder:text-slate-400 focus:border-[#0a66c2]/50 focus:outline-none focus:ring-2 focus:ring-[#0a66c2]/10 dark:border-white/15 dark:bg-white/[0.04] dark:text-white"
+            className="min-h-10 w-full resize-none rounded-full border border-slate-300/80 bg-white px-4 py-2 text-[0.88rem] leading-6 text-slate-900 shadow-[inset_0_1px_0_rgba(255,255,255,0.8)] placeholder:text-slate-400 focus:border-primary/50 focus:outline-none focus:ring-2 focus:ring-primary/10 dark:border-white/15 dark:bg-white/[0.04] dark:text-white"
           />
           <div className="mt-2 flex items-center justify-end gap-2">
             <Button
@@ -785,7 +785,7 @@ function ReplyComposer({
               type="submit"
               size="sm"
               disabled={isLoading || !body.trim()}
-              className="h-8 rounded-full bg-[#0a66c2] px-4 text-sm font-semibold text-white hover:bg-[#004182] disabled:bg-[#0a66c2]/12 disabled:text-[#0a66c2]/45 dark:disabled:bg-[#0a66c2]/20 dark:disabled:text-[#8ec5ff]"
+              className="h-8 rounded-full bg-primary px-4 text-sm font-semibold text-primary-foreground hover:bg-primary/85 disabled:bg-primary/12 disabled:text-primary/45 dark:disabled:bg-primary/20 dark:disabled:text-primary"
             >
               <Send className="size-3.5" />
               Reply
@@ -841,7 +841,7 @@ function EditForm({
         rows={3}
         maxLength={2000}
         autoFocus
-        className="w-full resize-none rounded-xl border border-slate-300 bg-white p-3 text-[0.92rem] leading-6 text-slate-900 focus:border-[#0a66c2]/50 focus:outline-none focus:ring-2 focus:ring-[#0a66c2]/10 dark:border-white/15 dark:bg-white/[0.04] dark:text-white"
+        className="w-full resize-none rounded-xl border border-slate-300 bg-white p-3 text-[0.92rem] leading-6 text-slate-900 focus:border-primary/50 focus:outline-none focus:ring-2 focus:ring-primary/10 dark:border-white/15 dark:bg-white/[0.04] dark:text-white"
       />
       <div className="flex justify-end gap-2">
         <Button
@@ -857,7 +857,7 @@ function EditForm({
           type="submit"
           size="sm"
           disabled={isLoading || !body.trim()}
-          className="rounded-full bg-[#0a66c2] text-white hover:bg-[#004182] disabled:bg-[#0a66c2]/12 disabled:text-[#0a66c2]/45 dark:disabled:bg-[#0a66c2]/20 dark:disabled:text-[#8ec5ff]"
+          className="rounded-full bg-primary text-primary-foreground hover:bg-primary/85 disabled:bg-primary/12 disabled:text-primary/45 dark:disabled:bg-primary/20 dark:disabled:text-primary"
         >
           Save
         </Button>

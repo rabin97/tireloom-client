@@ -9,6 +9,7 @@ import type { SystemRole } from "@/features/auth/types";
 import {
   useConfirmSubscriptionCheckoutMutation,
   useInitiateSubscriptionCheckoutMutation,
+  useListPlansQuery,
 } from "@/redux/features/subscription/subscriptionApi";
 
 declare global {
@@ -44,6 +45,10 @@ function formatPrice(amount: number) {
   }).format(amount);
 }
 
+function planAudienceForRole(role: SystemRole) {
+  return role === "CREATOR" ? "creator" : "business";
+}
+
 export function PremiumUpgradeCheckout({
   role,
   billingProfile,
@@ -52,13 +57,19 @@ export function PremiumUpgradeCheckout({
   const router = useRouter();
   const scriptLoadedRef = useRef(false);
   const [checkoutOpen, setCheckoutOpen] = useState(false);
+  const { data: planData, isError: plansError, isLoading: plansLoading } = useListPlansQuery();
   const [initiateCheckout, checkoutState] = useInitiateSubscriptionCheckoutMutation();
   const [confirmCheckout] = useConfirmSubscriptionCheckoutMutation();
-  const isCreator = role === "CREATOR";
-  const priceText = formatPrice(isCreator ? 299 : 999);
-  const fallbackPlanLabel = isCreator
-    ? "Creator Premium Early Bird"
-    : "Brand & Agency Premium Early Bird";
+  const premiumPlan = planData?.plans.find(
+    (plan) => plan.tier === "PREMIUM" && plan.audience === planAudienceForRole(role),
+  );
+  const plansUnavailable = !plansLoading && !premiumPlan;
+  const priceText = plansUnavailable ? "Price unavailable" : premiumPlan ? formatPrice(premiumPlan.priceInr) : "Loading price";
+  const planStatusText = plansError
+    ? "Could not load Premium pricing. Try again later."
+    : plansUnavailable
+      ? "Premium pricing is unavailable right now."
+      : "Cancel anytime, for any reason.";
   const checkoutTheme: CheckoutTheme =
     role === "BRAND"
       ? {
@@ -149,7 +160,7 @@ export function PremiumUpgradeCheckout({
         notes: {
           ...checkoutTheme.notes,
           planCode: checkout.planCode,
-          planLabel: checkout.planLabel ?? fallbackPlanLabel,
+          planLabel: checkout.planLabel ?? premiumPlan?.label ?? "Tierloom Premium",
           billingCadence: "monthly",
           entrypoint: "premium_upgrade_page",
         },
@@ -205,7 +216,7 @@ export function PremiumUpgradeCheckout({
     <>
       <button
         className={buttonClassName}
-        disabled={checkoutState.isLoading || checkoutOpen}
+        disabled={checkoutState.isLoading || checkoutOpen || plansLoading || !premiumPlan}
         onClick={handleUpgrade}
         type="button"
       >
@@ -214,6 +225,8 @@ export function PremiumUpgradeCheckout({
             <Loader2 className="size-4 animate-spin" />
             Opening checkout
           </span>
+        ) : plansUnavailable ? (
+          "Pricing unavailable"
         ) : (
           "Upgrade to Premium"
         )}
@@ -224,7 +237,7 @@ export function PremiumUpgradeCheckout({
           {priceText} <span className="text-sm font-normal text-slate-500">/ month</span>
         </div>
         <p className="text-xs text-slate-500 dark:text-slate-400 mb-6">
-          Cancel anytime, for any reason.
+          {plansLoading ? "Plan price is loading." : planStatusText}
         </p>
 
         <div className="flex items-center justify-center gap-1.5 text-xs font-semibold text-slate-500 dark:text-slate-400">

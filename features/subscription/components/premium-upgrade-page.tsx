@@ -16,6 +16,7 @@ import {
   useConfirmSubscriptionCheckoutMutation,
   useGetMySubscriptionQuery,
   useInitiateSubscriptionCheckoutMutation,
+  useListPlansQuery,
 } from "@/redux/features/subscription/subscriptionApi";
 import type { SystemRole } from "@/features/auth/types";
 
@@ -53,10 +54,15 @@ function formatPrice(amount: number) {
   }).format(amount);
 }
 
+function planAudienceForRole(role: SystemRole) {
+  return role === "CREATOR" ? "creator" : "business";
+}
+
 export function PremiumUpgradePage({ billingProfile, role = "CREATOR" }: PremiumUpgradePageProps) {
   const router = useRouter();
   const scriptLoadedRef = useRef(false);
   const [checkoutOpen, setCheckoutOpen] = useState(false);
+  const { data: planData, isError: plansError, isLoading: plansLoading } = useListPlansQuery();
   const { data: subscription, isLoading, refetch } = useGetMySubscriptionQuery();
   const [initiateCheckout, checkoutState] = useInitiateSubscriptionCheckoutMutation();
   const [confirmCheckout] = useConfirmSubscriptionCheckoutMutation();
@@ -64,10 +70,12 @@ export function PremiumUpgradePage({ billingProfile, role = "CREATOR" }: Premium
 
   const isPremium = subscription?.tier === "PREMIUM" && subscription.status === "active";
   const isCreator = role === "CREATOR";
+  const premiumPlan = planData?.plans.find(
+    (candidate) =>
+      candidate.tier === "PREMIUM" && candidate.audience === planAudienceForRole(role),
+  );
   const plan = isCreator
     ? {
-        label: "Creator Premium Early Bird",
-        price: 299,
         headline: "Upgrade to Creator Premium and unlock the early-bird rate.",
         description:
           "Creator Premium auto-renews monthly through Razorpay at the early-bird price. You keep access until the current billing period ends if you cancel.",
@@ -76,8 +84,6 @@ export function PremiumUpgradePage({ billingProfile, role = "CREATOR" }: Premium
         checkoutDescription: "Monthly Creator Premium Early Bird subscription",
       }
     : {
-        label: "Brand & Agency Premium Early Bird",
-        price: 999,
         headline: "Upgrade to Premium and run creator programs without the ceiling.",
         description:
           "Brand and agency Premium auto-renews monthly through Razorpay at the early-bird price. Owners can cancel before the next renewal from settings.",
@@ -87,7 +93,14 @@ export function PremiumUpgradePage({ billingProfile, role = "CREATOR" }: Premium
       };
   const primaryBenefits = isCreator ? creatorPremiumBenefits : brandPremiumBenefits;
   const secondaryBenefits = isCreator ? brandPremiumBenefits : creatorPremiumBenefits;
-  const priceText = formatPrice(plan.price);
+  const planLabel = premiumPlan?.label ?? "Premium";
+  const plansUnavailable = !plansLoading && !premiumPlan;
+  const priceText = plansUnavailable ? "Price unavailable" : premiumPlan ? formatPrice(premiumPlan.priceInr) : "Loading price";
+  const planStatusText = plansError
+    ? "Could not load Premium pricing. Try again later."
+    : plansUnavailable
+      ? "Premium pricing is unavailable right now."
+      : null;
 
   useEffect(() => {
     if (scriptLoadedRef.current || typeof window === "undefined") return;
@@ -114,7 +127,7 @@ export function PremiumUpgradePage({ billingProfile, role = "CREATOR" }: Premium
       const rzp = new window.Razorpay({
         key: checkout.keyId,
         subscription_id: checkout.subscriptionId,
-        name: checkout.planLabel ?? plan.label,
+        name: checkout.planLabel ?? premiumPlan?.label ?? "Tierloom Premium",
         description: plan.checkoutDescription,
         currency: checkout.currency,
         method: "card",
@@ -197,7 +210,7 @@ export function PremiumUpgradePage({ billingProfile, role = "CREATOR" }: Premium
           <section className="rounded-lg border border-slate-200 bg-white p-6">
             <span className="inline-flex items-center gap-2 rounded-md bg-emerald-50 px-3 py-2 text-sm font-semibold text-emerald-800">
               <Crown className="size-4" />
-              {plan.label}
+              {planLabel}
             </span>
             <h1 className="font-heading mt-5 text-4xl font-semibold sm:text-5xl">
               {plan.headline}
@@ -214,8 +227,13 @@ export function PremiumUpgradePage({ billingProfile, role = "CREATOR" }: Premium
                 <span className="font-heading text-4xl font-semibold text-slate-950">
                   {priceText}
                 </span>
-                <span className="pb-1 text-sm font-medium text-slate-600">/ month</span>
+                {premiumPlan ? (
+                  <span className="pb-1 text-sm font-medium text-slate-600">/ month</span>
+                ) : null}
               </div>
+              {planStatusText ? (
+                <p className="mt-3 text-sm font-medium text-red-700">{planStatusText}</p>
+              ) : null}
             </div>
 
             <div className="mt-6 rounded-lg border border-slate-200 bg-[#f8fbff] p-5">
@@ -262,7 +280,7 @@ export function PremiumUpgradePage({ billingProfile, role = "CREATOR" }: Premium
               ) : (
                 <Button
                   onClick={handleUpgrade}
-                  disabled={checkoutState.isLoading || checkoutOpen}
+                  disabled={checkoutState.isLoading || checkoutOpen || plansLoading || !premiumPlan}
                   className="min-h-11 whitespace-normal rounded-md bg-slate-950 px-5 py-2 text-white hover:bg-slate-800"
                 >
                   {checkoutState.isLoading || checkoutOpen ? (
@@ -270,7 +288,7 @@ export function PremiumUpgradePage({ billingProfile, role = "CREATOR" }: Premium
                   ) : (
                     <Sparkles className="size-4" />
                   )}
-                  Start {plan.label} for {priceText}/month
+                  {plansUnavailable ? "Premium pricing unavailable" : `Start ${planLabel} for ${priceText}/month`}
                 </Button>
               )}
               <Button asChild variant="outline" className="h-11 rounded-md border-slate-300 bg-white px-5">

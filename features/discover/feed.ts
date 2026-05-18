@@ -81,6 +81,31 @@ function asBoolean(value: unknown) {
   return undefined;
 }
 
+function resolveIsPremium(
+  input: Record<string, unknown>,
+  author?: Record<string, unknown> | null,
+) {
+  const direct =
+    asBoolean(input.actorIsPremium) ??
+    asBoolean(input.authorIsPremium) ??
+    asBoolean(input.isPremium) ??
+    asBoolean(author?.isPremium);
+
+  if (typeof direct === "boolean") {
+    return direct;
+  }
+
+  const subscription = isRecord(author?.subscription)
+    ? author.subscription
+    : isRecord(input.subscription)
+      ? input.subscription
+      : null;
+  const status = asString(subscription?.status)?.toLowerCase();
+  const tier = asString(subscription?.tier)?.toUpperCase();
+
+  return tier === "PREMIUM" && ["active", "trialing"].includes(status ?? "");
+}
+
 function asArray(value: unknown) {
   return Array.isArray(value) ? value : [];
 }
@@ -651,6 +676,7 @@ function normalizeComment(
     authorName,
     authorHandle: asString(input.authorHandle) ?? asString(author?.handle) ?? "@tierloom",
     authorAvatarUrl,
+    authorIsPremium: resolveIsPremium(input, author),
     authorRoleLabel:
       asString(input.authorRoleLabel) ??
       resolveRoleLabel(resolveRole(input.authorRole ?? input.role)),
@@ -742,6 +768,7 @@ function normalizeRepostOriginal(
       (asString(author?.username)
         ? `@${asString(author?.username)}`
         : undefined),
+    actorIsPremium: resolveIsPremium(input, author),
     body:
       asString(input.body) ??
       asString(input.description) ??
@@ -848,6 +875,7 @@ export function normalizeServerPost(
       actorName: asString(input.actorName) ?? "Tierloom creator",
       actorHandle: asString(input.actorHandle) ?? "@tierloom",
       actorAvatarUrl: resolveActorAvatarUrl(input, author),
+      actorIsPremium: resolveIsPremium(input, author),
       actorCoverImageUrl: resolveActorCoverImageUrl(input, author),
       actorTagline:
         asString(input.actorTagline) ?? "Publishing creator proof in public",
@@ -963,6 +991,7 @@ export function normalizeServerPost(
       asString(author?.handle) ??
       `@${asString(input.username) ?? asString(author?.username) ?? "tierloom"}`,
     actorAvatarUrl: resolveActorAvatarUrl(input, author),
+    actorIsPremium: resolveIsPremium(input, author),
     actorCoverImageUrl: resolveActorCoverImageUrl(input, author),
     actorTagline:
       asString(input.actorTagline) ??

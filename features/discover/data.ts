@@ -29,6 +29,7 @@ export type DiscoverComment = {
   authorName: string;
   authorHandle: string;
   authorAvatarUrl?: string;
+  authorIsPremium?: boolean;
   authorRoleLabel: string;
   body: string;
   bodyJson?: JSONContent;
@@ -45,6 +46,7 @@ export type DiscoverRepostContext = {
     title: string;
     actorName?: string;
     actorHandle?: string;
+    actorIsPremium?: boolean;
     body?: string;
     bodyJson?: JSONContent;
     formatLabel?: string;
@@ -69,6 +71,7 @@ export type DiscoverPost = {
   actorName: string;
   actorHandle: string;
   actorAvatarUrl?: string;
+  actorIsPremium?: boolean;
   actorCoverImageUrl?: string;
   actorTagline: string;
   actorRoleLabel: string;

@@ -62,7 +62,7 @@ function ActionIcon({ id }: { id: string }) {
 
 function actionClassName(tone: ProfileAction["tone"]) {
   if (tone === "primary") {
-    return "bg-[#0a66c2] text-white hover:bg-[#084f97]";
+    return "bg-primary text-primary-foreground hover:bg-primary/85";
   }
 
   if (tone === "secondary") {
@@ -219,7 +219,7 @@ export function ProfileHero({ profile }: { profile: ProfileViewModel }) {
             {hero.websiteUrl ? (
               <Link
                 href={hero.websiteUrl}
-                className="inline-flex items-center gap-1 font-medium text-[#0a66c2] hover:underline"
+                className="inline-flex items-center gap-1 font-medium text-primary hover:underline"
               >
                 <Globe2 className="size-4" />
                 Website
@@ -660,7 +660,7 @@ export function ExperienceSection({ profile }: { profile: ProfileViewModel }) {
                 {item.href ? (
                   <Link
                     href={item.href}
-                    className="shrink-0 text-[#666666] transition hover:text-[#0a66c2] dark:text-slate-400"
+                    className="shrink-0 text-[#666666] transition hover:text-primary dark:text-slate-400"
                   >
                     <ExternalLink className="size-4" />
                   </Link>
@@ -841,7 +841,7 @@ export function ProfileStatePage({
         {children ? (
           <div className="mt-6 flex justify-center">{children}</div>
         ) : (
-          <Button asChild className="mt-6 rounded-md bg-[#0a66c2] px-4 text-white hover:bg-[#084f97]">
+          <Button asChild className="mt-6 rounded-md bg-primary px-4 text-primary-foreground hover:bg-primary/85">
             <Link href={actionHref}>{actionLabel}</Link>
           </Button>
         )}
