@@ -126,6 +126,7 @@ export function AppNav({
   headline,
 }: AppNavProps) {
   const pathname = usePathname();
+  if (pathname === "/premium/upgrade") return null;
   const router = useRouter();
   const searchParams = useSearchParams();
   const currentSearchQuery =

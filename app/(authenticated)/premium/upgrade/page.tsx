@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
+import Link from "next/link";
 import { CheckCircle2, Sparkles } from "lucide-react";
 
 import { PremiumUpgradeCheckout } from "@/features/subscription/components/premium-upgrade-checkout";
 import { GetSession } from "@/lib/session";
+import { Logo } from "@/components/logo";
 
 export const metadata: Metadata = {
   title: "Tierloom Premium",
@@ -168,6 +170,16 @@ export default async function PremiumUpgradePage() {
 
   return (
     <div className={`min-h-screen bg-slate-50 dark:bg-slate-950 font-sans text-slate-900 dark:text-slate-100 ${colors.selection}`}>
+      <header className="sticky top-0 z-50 border-b border-slate-200/60 bg-white/80 backdrop-blur-md dark:border-slate-800 dark:bg-slate-950/80">
+        <div className="mx-auto flex h-16 max-w-[1280px] items-center justify-between px-4 sm:px-6 lg:px-8">
+          <Link href="/" className="flex items-center gap-2.5 font-heading text-lg font-bold">
+            <Logo className="size-7" /> Tierloom
+          </Link>
+          <Link href="/discover" className="text-sm font-semibold text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition-colors">
+            Go back to Tierloom
+          </Link>
+        </div>
+      </header>
       {/* Main Header */}
       <div className="pb-8 pt-12 text-center sm:pt-16">
         <div className="mx-auto max-w-4xl px-4">

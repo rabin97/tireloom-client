@@ -2,6 +2,7 @@ import { redirect } from "next/navigation";
 
 import { AuthShell } from "@/features/auth/components/auth-shell";
 import { VerifyAccountFallback } from "@/features/auth/components/verify-account-fallback";
+import { VerifyAccountClient } from "@/features/auth/components/verify-account-client";
 import { ApiError, verifyRegistrationMagicLink } from "@/features/auth/api";
 import {
   getOnboardingHref,
@@ -33,50 +34,72 @@ function getFallbackReason(error: unknown) {
 export default async function VerifyAccountPage({
   searchParams,
 }: VerifyAccountPageProps) {
+  const session = await GetSession();
+  if (session) {
+    const nextHref = !session.onboardingCompleted
+      ? getOnboardingHref(session.user.systemRole)
+      : resolvePostSignInHref(session.user);
+    redirect(nextHref);
+  }
+
   const params = await searchParams;
   const token = getToken(params.token);
 
   if (!token) {
-    const session = await GetSession();
-    if (session) redirect(resolvePostSignInHref(session.user));
+    return (
+      <AuthShell
+        eyebrow="Verify your account"
+        title="This verification link is no longer usable."
+        description="Magic links are single-use and time-limited so registration stays protected before onboarding begins."
+        insightTitle="What happens next"
+        insightBody="Sign in with the same credentials you used during registration. If the account is still pending verification, the server sends a fresh magic link automatically."
+        footer={
+          <p>
+            Account already verified? Sign in and continue where your workspace left off.
+          </p>
+        }
+      >
+        <VerifyAccountFallback reason="This verification link is missing its token. Request a fresh link and use the newest email in your inbox." />
+      </AuthShell>
+    );
   }
-  let nextHref: string | null = null;
-  let reason =
-    "This verification link is missing its token. Request a fresh link and use the newest email in your inbox.";
 
-  if (token) {
+  async function verifyMagicLinkAction(tokenStr: string) {
+    "use server";
     try {
-      const result = await verifyRegistrationMagicLink({ token });
+      const result = await verifyRegistrationMagicLink({ token: tokenStr });
 
       if (!result?.accessToken || !result.refreshToken || !result.user?.id) {
-        reason =
-          "We received an unexpected verification response. Request a fresh link and try again.";
-      } else {
-        await CreateSession({
-          user: result.user,
-          accessToken: result.accessToken,
-          refreshToken: result.refreshToken,
-          onboardingCompleted: !result.onboardingRequired,
-        });
-
-        nextHref = result.onboardingRequired
-          ? getOnboardingHref(result.user.systemRole)
-          : resolvePostSignInHref(result.user);
+        return {
+          success: false,
+          reason: "We received an unexpected verification response. Request a fresh link and try again.",
+        };
       }
+
+      await CreateSession({
+        user: result.user,
+        accessToken: result.accessToken,
+        refreshToken: result.refreshToken,
+        onboardingCompleted: !result.onboardingRequired,
+      });
+
+      const nextHref = result.onboardingRequired
+        ? getOnboardingHref(result.user.systemRole)
+        : resolvePostSignInHref(result.user);
+
+      return { success: true, nextHref };
     } catch (error) {
-      reason = getFallbackReason(error);
       logger.warn("[VerifyAccountPage] Magic link verification failed", {
         message: error instanceof Error ? error.message : "Unknown error",
       });
+      return { success: false, reason: getFallbackReason(error) };
     }
   }
-
-  if (nextHref) redirect(nextHref);
 
   return (
     <AuthShell
       eyebrow="Verify your account"
-      title="This verification link is no longer usable."
+      title="Authenticating your session..."
       description="Magic links are single-use and time-limited so registration stays protected before onboarding begins."
       insightTitle="What happens next"
       insightBody="Sign in with the same credentials you used during registration. If the account is still pending verification, the server sends a fresh magic link automatically."
@@ -86,7 +109,7 @@ export default async function VerifyAccountPage({
         </p>
       }
     >
-      <VerifyAccountFallback reason={reason} />
+      <VerifyAccountClient token={token} verifyAction={verifyMagicLinkAction} />
     </AuthShell>
   );
 }

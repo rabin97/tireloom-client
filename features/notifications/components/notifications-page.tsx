@@ -365,7 +365,9 @@ function NotificationRow({
     </div>
   );
 
-  if (item.actionUrl) {
+  const isPrivacyAction = item.actionUrl?.includes("privacy");
+
+  if (item.actionUrl && !isPrivacyAction) {
     return (
       <Link
         href={item.actionUrl}
@@ -383,10 +385,12 @@ function NotificationRow({
   return (
     <button
       type="button"
-      onClick={handleActivate}
+      onClick={isPrivacyAction ? undefined : handleActivate}
+      disabled={isPrivacyAction}
       className={cn(
         "block w-full border-l-2 border-l-transparent px-4 py-4 text-left transition-colors hover:bg-slate-50/80 dark:hover:bg-white/[0.03] sm:px-5",
         !item.isRead && toneClass.unreadRow,
+        isPrivacyAction && "cursor-not-allowed opacity-50 hover:bg-transparent dark:hover:bg-transparent pointer-events-none"
       )}
     >
       {rowContent}
@@ -600,6 +604,8 @@ export function NotificationsPage() {
     <main className="app-shell px-3">
       <div className="app-shell-overlay" />
       <div className="app-shell-grid" />
+      <div className="absolute -left-40 top-20 size-96 rounded-full bg-cyan-400/12 blur-3xl pointer-events-none" />
+      <div className="absolute -bottom-32 -right-16 size-104 rounded-full bg-violet-400/12 blur-3xl pointer-events-none" />
 
       <div className="relative mx-auto w-full max-w-6xl pb-12 pt-6">
         <section className="grid gap-4 md:grid-cols-[17rem_minmax(0,1fr)] md:items-start">

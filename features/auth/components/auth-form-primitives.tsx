@@ -562,43 +562,46 @@ type StepperProps = {
 
 export function Stepper({ steps, currentStep }: StepperProps) {
   return (
-    <div className="space-y-4">
-      <div className="flex items-center gap-2">
+    <div className="relative w-full py-2">
+      {/* Background connecting line */}
+      <div className="absolute left-14 right-14 sm:left-16 sm:right-16 top-[1.875rem] h-1.5 -translate-y-1/2 rounded-full bg-slate-100 dark:bg-white/10 overflow-hidden">
+        <div
+          className="h-full rounded-full bg-gradient-to-r from-cyan-500 to-blue-600 dark:from-cyan-400 dark:to-blue-500 transition-all duration-500 shadow-sm"
+          style={{ width: `${(currentStep / Math.max(1, steps.length - 1)) * 100}%` }}
+        />
+      </div>
+
+      {/* Steps container */}
+      <div className="relative flex justify-between items-start">
         {steps.map((step, index) => {
           const active = index === currentStep;
           const completed = index < currentStep;
 
           return (
-            <div key={step} className="flex flex-1 items-center gap-2">
+            <div key={step} className="flex flex-col items-center gap-2.5 w-28 sm:w-32 text-center">
               <div
                 className={cn(
-                  "flex size-9 shrink-0 items-center justify-center rounded-full border text-sm font-semibold",
-                  active && "border-cyan-300 bg-cyan-300 text-slate-950 shadow-[0_10px_24px_rgba(34,211,238,0.2)]",
-                  completed && "border-emerald-300 bg-emerald-300 text-slate-950",
-                  !active && !completed && "border-white/15 bg-white/5 text-slate-300",
+                  "flex size-11 shrink-0 items-center justify-center rounded-full border text-sm transition-all duration-300 relative z-10",
+                  active && "border-cyan-500 bg-cyan-500 text-white shadow-[0_0_20px_rgba(6,182,212,0.4)] dark:border-cyan-400 dark:bg-cyan-400 dark:text-slate-950 font-bold ring-4 ring-cyan-500/20 dark:ring-cyan-400/20 scale-105",
+                  completed && "border-emerald-500/40 bg-emerald-50 text-emerald-600 dark:border-emerald-500/30 dark:bg-[#13273e] dark:text-emerald-400 font-semibold",
+                  !active && !completed && "border-slate-200 bg-slate-50 text-slate-400 dark:border-white/10 dark:bg-[#13273e] dark:text-slate-500 font-medium",
                 )}
               >
-                {completed ? <Check className="size-4" /> : index + 1}
+                {completed ? <Check className="size-5 stroke-[2.5]" /> : index + 1}
               </div>
-              <div className="min-w-0">
-                <p
-                  className={cn(
-                    "text-sm font-medium",
-                    active || completed ? "text-white" : "text-slate-300",
-                  )}
-                >
-                  {step}
-                </p>
-              </div>
+              <p
+                className={cn(
+                  "text-xs sm:text-sm transition-colors duration-300 max-w-full px-1 line-clamp-2 leading-tight",
+                  active && "font-bold text-slate-950 dark:text-white",
+                  completed && "font-semibold text-emerald-700 dark:text-emerald-300",
+                  !active && !completed && "font-medium text-slate-400 dark:text-slate-500",
+                )}
+              >
+                {step}
+              </p>
             </div>
           );
         })}
-      </div>
-      <div className="h-2 rounded-full bg-white/8">
-        <div
-          className="h-full rounded-full bg-cyan-300 transition-all"
-          style={{ width: `${((currentStep + 1) / steps.length) * 100}%` }}
-        />
       </div>
     </div>
   );
