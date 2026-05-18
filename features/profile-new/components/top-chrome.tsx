@@ -1,7 +1,8 @@
 "use client";
 
-import { Layout, Search } from "lucide-react";
+import { Search } from "lucide-react";
 import Link from "next/link";
+import { Logo } from "@/components/logo";
 import { Button } from "@/components/ui/button";
 
 type ProfileRole = "CREATOR" | "BRAND" | "AGENCY";
@@ -35,9 +36,7 @@ export function TopChrome({ isOwner, role = "CREATOR" }: TopChromeProps) {
   return (
     <header className="app-chrome flex items-center justify-between rounded-full px-5 py-3 transition-colors glass-panel border border-slate-200/50">
       <div className="flex items-center gap-4">
-        <div className="flex h-8 w-8 items-center justify-center rounded-full bg-cyan-600 shadow-lg">
-          <Layout className="h-4 w-4 text-white" />
-        </div>
+        <Logo className="size-8" />
         <div className="hidden sm:flex flex-col">
           <span className="text-sm font-semibold tracking-tight text-slate-900">
             Tierloom

@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { ArrowRight, Crown, Sparkles } from "lucide-react";
 
+import { Logo } from "@/components/logo";
 import { Button } from "@/components/ui/button";
 import {
   brandPremiumBenefits,
@@ -42,9 +43,7 @@ export function PremiumPlansPage() {
       <header className="border-b border-slate-200 bg-white/95 backdrop-blur">
         <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-5 sm:px-6 lg:px-8">
           <Link href="/" className="flex items-center gap-3">
-            <span className="flex size-9 items-center justify-center rounded-md bg-slate-950 text-sm font-bold text-white">
-              T
-            </span>
+            <Logo className="size-9" />
             <span className="font-heading text-xl font-semibold">Tierloom</span>
           </Link>
           <Button asChild className="h-10 rounded-md bg-slate-950 text-white hover:bg-slate-800">
