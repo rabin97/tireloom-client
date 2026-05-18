@@ -101,9 +101,9 @@ export default function TermsPage() {
           <div className="mt-4 flex flex-wrap items-center gap-3 text-xs text-slate-400">
             <span className="flex items-center gap-1"><Globe className="size-3.5" /> Website only</span>
             <span className="text-slate-300 dark:text-slate-600">·</span>
-            <span>Effective: May 2025</span>
+            <span>Effective: May 2026</span>
             <span className="text-slate-300 dark:text-slate-600">·</span>
-            <span>Last Updated: May 2025</span>
+            <span>Last Updated: May 2026</span>
           </div>
         </div>
 
@@ -184,7 +184,7 @@ export default function TermsPage() {
               <H>A. Profile and Verified Data</H>
               <Bullets items={[
                 "All information you submit — including your bio, work history, education, and portfolio — must be accurate and truthful. Misrepresentation may result in account suspension.",
-                "Your career tier (Newcomer, Rising, Trusted, Pro, Elite) is calculated automatically by the platform based on verified campaign history, delivery record, and client ratings. Tiers are system-assigned and cannot be self-requested or purchased.",
+                "Your career tier (Nano, Micro, Mid, Macro, Mega) is calculated automatically by the platform based on verified campaign history, delivery record, and client ratings. Tiers are system-assigned and cannot be self-requested or purchased.",
                 "Completed campaign records and received reviews become a permanent part of your professional history on Tierloom, much like a verified resume. These cannot be deleted at will, as they are the trust foundation of the platform.",
               ]} />
               <H>B. Campaign Applications and Deliverables</H>
@@ -276,7 +276,7 @@ export default function TermsPage() {
               <p>Unless explicitly stated otherwise in a campaign brief or deal agreement:</p>
               <Bullets items={[
                 "The creator grants the brand a non-exclusive, time-limited licence to use the deliverable for the purposes described in the campaign brief",
-                "Usage rights beyond the agreed scope (e.g., paid advertisements, third-party licensing, TV/broadcast) must be negotiated and agreed in writing before work begins",
+                "Usage rights beyond the agreed scope (e.g., paid advertisements, third-party licensing, TV/broadcast, etc.) must be negotiated and agreed in writing before work begins",
                 "Full intellectual property buyouts must be explicitly agreed and are typically priced accordingly",
               ]} />
               <p>Tierloom is not a party to these IP arrangements. Disputes about content usage beyond the platform must be resolved between the Creator and Brand directly under applicable copyright law.</p>
@@ -437,7 +437,7 @@ export default function TermsPage() {
             {/* Footer */}
             <div className="rounded-2xl border border-slate-200/80 bg-slate-50/60 px-6 py-5 text-center dark:border-white/[0.06] dark:bg-white/[0.02]">
               <p className="text-xs text-slate-400 dark:text-slate-500">
-                © 2025 Tierloom Technologies Private Limited. All rights reserved.
+                © {new Date().getFullYear()} Tierloom Technologies Private Limited. All rights reserved.
               </p>
               <div className="mt-2 flex justify-center gap-4 text-xs">
                 <Link href="/terms-and-conditions" className="text-cyan-600 dark:text-cyan-400">

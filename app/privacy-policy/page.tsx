@@ -161,9 +161,9 @@ export default function PrivacyPolicyPage() {
               <Globe className="size-3.5" /> Website only
             </span>
             <span className="text-slate-300 dark:text-slate-600">·</span>
-            <span>Effective: May 2025</span>
+            <span>Effective: May 2026</span>
             <span className="text-slate-300 dark:text-slate-600">·</span>
-            <span>Last Updated: May 2025</span>
+            <span>Last Updated: May 2026</span>
           </div>
         </div>
 
@@ -339,7 +339,7 @@ export default function PrivacyPolicyPage() {
                   items={[
                     "With other users, as intended: Creator profiles are visible to brands and other platform users as per your visibility settings. Brand and agency profiles are similarly visible to creators. This is the core function of the platform.",
                     "With payment processors: We share necessary transaction data with Razorpay and Stripe to process payments. These providers have their own privacy policies and security standards.",
-                    "With infrastructure providers: We use trusted cloud service providers (including AWS S3 for media storage) to operate the platform. These providers process data only on our behalf.",
+                    "With infrastructure providers: We use trusted cloud service providers (including AWS, GCP) to operate the platform. These providers process data only on our behalf.",
                     "For legal compliance: We may disclose information when required by law, in response to valid legal processes, or to protect the rights, safety, and property of Tierloom and its users.",
                     "In business transfers: If Tierloom is acquired or merges with another company, user data may be transferred as part of that transaction. We will notify users of any such change.",
                   ]}
@@ -360,7 +360,7 @@ export default function PrivacyPolicyPage() {
                 </p>
                 <BulletList
                   items={[
-                    "Career tiers (Newcomer, Rising, Trusted, Pro, Elite) are calculated by the platform based on objective criteria including verified campaign completions, delivery rates, and client ratings. They are system-generated and cannot be self-assigned.",
+                    "Career tiers (Nano, Micro, Mid, Macro, Mega) are calculated by the platform based on objective criteria including verified campaign completions, delivery rates, and client ratings. They are system-generated and cannot be self-assigned.",
                     "Completed campaign records and client reviews become part of a creator's permanent professional history on the platform. These records are maintained to protect the integrity of the ecosystem.",
                   ]}
                 />
@@ -419,7 +419,7 @@ export default function PrivacyPolicyPage() {
                     "Right to Access: You can request a copy of the personal data we hold about you.",
                     "Right to Correction: You can update most of your personal information directly through your account settings. For data that cannot be self-edited (such as verified metrics), you can contact us to raise a concern.",
                     "Right to Deletion: You can request deletion of your account and associated personal data, subject to our legal retention obligations.",
-                    "Right to Portability: You can request your data in a portable format.",
+                    "Right to Portability: You can request your data in a portable format (under certain conditions).",
                     "Right to Withdraw Consent: You can opt out of marketing communications at any time.",
                   ]}
                 />
@@ -454,7 +454,7 @@ export default function PrivacyPolicyPage() {
                 </p>
                 <BulletList
                   items={[
-                    "Passwords are hashed using bcrypt or argon2 — we never store plain-text credentials",
+                    "Passwords are hashed — we never store plain-text credentials",
                     "Sensitive communications are transmitted over HTTPS/TLS encryption",
                     "We maintain comprehensive audit logs of critical account and transaction events",
                     "Our platform uses role-based access controls to limit internal data access to authorised personnel only",
@@ -577,7 +577,7 @@ export default function PrivacyPolicyPage() {
             {/* Footer note */}
             <div className="rounded-2xl border border-slate-200/80 bg-slate-50/60 px-6 py-5 text-center dark:border-white/[0.06] dark:bg-white/[0.02]">
               <p className="text-xs text-slate-400 dark:text-slate-500">
-                © 2025 Tierloom Technologies Private Limited. All rights
+                © {new Date().getFullYear()} Tierloom Technologies Private Limited. All rights
                 reserved.
               </p>
               <div className="mt-2 flex justify-center gap-4 text-xs">
