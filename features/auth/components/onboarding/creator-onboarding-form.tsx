@@ -7,6 +7,7 @@ import { useEffect, useMemo, useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 
 import { Button } from "@/components/ui/button";
+import { TiptapRichTextEditor } from "@/components/rich-text/tiptap-rich-text";
 import { useOnboardCreatorMutation } from "@/redux/features/auth/authApi";
 import {
   AuthInput,
@@ -393,10 +394,19 @@ export function CreatorOnboardingForm({ user }: { user: CurrentUser }) {
                 optional
                 error={form.formState.errors.bio?.message}
               >
-                <AuthTextarea
-                  {...form.register("bio")}
-                  placeholder="Tell brands what you make, how you think, and what kinds of collaborations fit best."
-                  error={Boolean(form.formState.errors.bio)}
+                <Controller
+                  control={form.control}
+                  name="bio"
+                  render={({ field }) => (
+                    <div className="auth-input-surface rounded-[1rem] border border-slate-200/80 p-1 focus-within:border-slate-300 focus-within:ring-4 focus-within:ring-slate-100 dark:border-white/10 dark:focus-within:border-white/20 dark:focus-within:ring-white/5">
+                      <TiptapRichTextEditor
+                        value={field.value || ""}
+                        onChange={(val) => field.onChange(val)}
+                        placeholder="Tell brands what you make, how you think, and what kinds of collaborations fit best."
+                        editorClassName="min-h-[128px] max-h-[240px] overflow-y-auto scrollbar-hide w-full px-3.5 py-3 text-[0.95rem] text-slate-950 dark:text-white outline-none prose-composer"
+                      />
+                    </div>
+                  )}
                 />
               </Field>
 
