@@ -14,15 +14,15 @@ export function AuthFooter() {
           <Link href="/privacy-policy" className="transition-colors hover:text-slate-900 dark:hover:text-white">
             Privacy Policy
           </Link>
-          <Link href="/terms" className="transition-colors hover:text-slate-900 dark:hover:text-white">
-            Terms of Service
+          <Link href="/terms-and-conditions" className="transition-colors hover:text-slate-900 dark:hover:text-white">
+            Terms &amp; Conditions
           </Link>
           <Link href="/help" className="transition-colors hover:text-slate-900 dark:hover:text-white">
             Help Center
           </Link>
-          <a href="mailto:hello@tierloom.io" className="transition-colors hover:text-slate-900 dark:hover:text-white">
-            Contact
-          </a>
+          <Link href="/contact" className="transition-colors hover:text-slate-900 dark:hover:text-white">
+            Contact Us
+          </Link>
         </div>
       </div>
     </footer>

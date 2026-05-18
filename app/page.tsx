@@ -893,16 +893,26 @@ export default function Home() {
                 </p>
               </div>
             </div>
-            <div className="flex flex-wrap gap-5">
+            <div className="flex flex-wrap items-center gap-5">
               {navigation.map((item) => (
                 <a
                   key={item.href}
                   href={item.href}
-                  className="transition-colors hover:text-slate-900"
+                  className="transition-colors hover:text-slate-900 dark:hover:text-white"
                 >
                   {item.label}
                 </a>
               ))}
+              <span className="text-slate-300 dark:text-slate-700">·</span>
+              <Link href="/privacy-policy" className="transition-colors hover:text-slate-900 dark:hover:text-white">
+                Privacy Policy
+              </Link>
+              <Link href="/terms-and-conditions" className="transition-colors hover:text-slate-900 dark:hover:text-white">
+                Terms &amp; Conditions
+              </Link>
+              <Link href="/contact" className="transition-colors hover:text-slate-900 dark:hover:text-white">
+                Contact Us
+              </Link>
             </div>
           </footer>
         </div>
