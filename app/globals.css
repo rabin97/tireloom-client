@@ -280,7 +280,7 @@
 
   .dark .app-shell {
     color: #ffffff;
-    background: #0a1220;
+    background: var(--background);
   }
 
   .app-shell-overlay {

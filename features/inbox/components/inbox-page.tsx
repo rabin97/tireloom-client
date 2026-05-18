@@ -1675,6 +1675,8 @@ function InboxLayout({
       >
         <div className="app-shell-overlay" />
         <div className="app-shell-grid" />
+        <div className="absolute -left-40 top-20 size-96 rounded-full bg-cyan-400/12 blur-3xl pointer-events-none" />
+        <div className="absolute -bottom-32 -right-16 size-104 rounded-full bg-violet-400/12 blur-3xl pointer-events-none" />
 
         <div className="relative h-full overflow-hidden p-3 sm:p-4">
           <div className="mx-auto flex h-full max-w-7xl min-w-0">

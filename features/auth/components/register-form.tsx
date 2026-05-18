@@ -377,7 +377,25 @@ export function RegisterForm() {
             />
             <span className="space-y-1 text-sm text-slate-600">
               <span className="block font-medium text-slate-950">
-                I accept the platform terms and account policies.
+                I accept the platform{" "}
+                <Link
+                  href="/terms-and-conditions"
+                  target="_blank"
+                  className="text-cyan-600 underline underline-offset-2 hover:text-cyan-700"
+                  onClick={(e) => e.stopPropagation()}
+                >
+                  Terms &amp; Conditions
+                </Link>{" "}
+                and{" "}
+                <Link
+                  href="/privacy-policy"
+                  target="_blank"
+                  className="text-cyan-600 underline underline-offset-2 hover:text-cyan-700"
+                  onClick={(e) => e.stopPropagation()}
+                >
+                  Privacy Policy
+                </Link>
+                .
               </span>
               <span className="block leading-6">
                 This lets us create your account and continue into setup.

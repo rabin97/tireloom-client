@@ -18,7 +18,7 @@ const tabs = [
   { id: "security", label: "Sign in and security", icon: Shield, disabled: false },
   { id: "subscriptions", label: "Subscriptions and payments", icon: CreditCard, disabled: false },
   { id: "visibility", label: "Visibility", icon: Eye, disabled: true },
-  { id: "privacy", label: "Data privacy", icon: Database, disabled: false },
+  { id: "privacy", label: "Data privacy", icon: Database, disabled: true },
 ] as const;
 
 export default function SettingsPage() {
@@ -40,12 +40,17 @@ export default function SettingsPage() {
   }, [tabParam, pathname, router]);
 
   return (
-    <main className="min-h-screen bg-[#f3f2ef] pb-16 pt-14 dark:bg-black">
-      <div className="mx-auto flex w-full max-w-[1128px] flex-col gap-6 px-0 sm:px-4 lg:flex-row lg:justify-center lg:px-6">
+    <main className="app-shell pb-16 pt-14">
+      <div className="app-shell-overlay" />
+      <div className="app-shell-grid" />
+      <div className="absolute -left-40 top-20 size-96 rounded-full bg-cyan-400/12 blur-3xl pointer-events-none" />
+      <div className="absolute -bottom-32 -right-16 size-104 rounded-full bg-violet-400/12 blur-3xl pointer-events-none" />
+
+      <div className="relative mx-auto flex w-full max-w-[1128px] flex-col gap-6 px-0 sm:px-4 lg:flex-row lg:justify-center lg:px-6">
         
         {/* Left Sidebar */}
         <aside className="w-full shrink-0 px-4 sm:px-0 lg:w-[225px] xl:w-[280px]">
-          <div className="sticky top-20 overflow-hidden rounded-lg border border-slate-200/60 bg-white shadow-sm dark:border-white/10 dark:bg-[#1b1f23]">
+          <div className="sticky top-20 overflow-hidden rounded-lg border border-slate-200/60 bg-white shadow-sm dark:border-white/10 dark:bg-[#0f1a2e]">
             <div className="border-b border-slate-100 p-4 dark:border-white/10">
               <h1 className="text-lg font-bold text-slate-900 dark:text-white">Settings</h1>
             </div>
@@ -80,7 +85,7 @@ export default function SettingsPage() {
 
         {/* Main Content Area */}
         <main className="flex-1 min-w-0 px-4 sm:px-0">
-          <div className="overflow-hidden rounded-lg border border-slate-200/60 bg-white shadow-sm dark:border-white/10 dark:bg-[#1b1f23]">
+          <div className="overflow-hidden rounded-lg border border-slate-200/60 bg-white shadow-sm dark:border-white/10 dark:bg-[#0f1a2e]">
             {activeTab === "account" && <AccountPreferencesTab />}
             {activeTab === "security" && <SecurityTab />}
             {activeTab === "subscriptions" && <SubscriptionsTab />}
