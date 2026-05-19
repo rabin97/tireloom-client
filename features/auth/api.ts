@@ -175,6 +175,16 @@ export function updateCurrentUser(
   );
 }
 
+export function changePassword(payload: {
+  currentPassword: string;
+  newPassword: string;
+}) {
+  return request<{ changed: boolean }>("/auth/password", {
+    method: "PATCH",
+    body: JSON.stringify(payload),
+  });
+}
+
 export function onboardCreator(
   token: string,
   payload: Record<string, unknown>,
