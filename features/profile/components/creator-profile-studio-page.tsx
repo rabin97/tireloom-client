@@ -681,7 +681,7 @@ function CreatorProfileStudioWorkspace({
                 {profileMessage ? (
                   <FormNotice
                     tone={profileMessage.tone}
-                    title={profileMessage.tone === "success" ? "Profile saved" : "Profile save blocked"}
+                    title={profileMessage.tone === "success" ? "Profile saved" : "Profile save failed"}
                     description={profileMessage.description}
                   />
                 ) : null}

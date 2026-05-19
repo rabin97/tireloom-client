@@ -2,6 +2,8 @@ import Link from "next/link";
 import { Logo } from "@/components/logo";
 import { Button } from "@/components/ui/button";
 import { ModeToggle } from "@/components/mode-toggle";
+import { LandingNav } from "@/components/landing-nav";
+import { PublicFooter } from "@/components/public-footer";
 import type { LucideIcon } from "lucide-react";
 import {
   ArrowRight,
@@ -303,72 +305,10 @@ export default function Home() {
     <main className="relative overflow-x-hidden">
       <div className="absolute inset-x-0 top-0 -z-10 h-[44rem] bg-[radial-gradient(circle_at_top_left,rgba(56,189,248,0.2),transparent_28%),radial-gradient(circle_at_top_right,rgba(251,191,36,0.18),transparent_22%),linear-gradient(180deg,rgba(15,23,42,0.95),rgba(15,23,42,0.86)_45%,transparent)]" />
 
-      <header className="sticky top-0 z-50 w-full px-4 py-3 sm:px-6 lg:px-8">
-        <div className="mx-auto flex h-16 w-full max-w-[90rem] items-center justify-between rounded-full border border-slate-200/80 bg-white/88 px-3 shadow-sm backdrop-blur-xl dark:border-white/[0.08] dark:bg-slate-950/80 sm:px-4">
-          <a
-            href="#"
-            className="flex min-w-0 items-center gap-3 rounded-full px-2 py-1.5 text-slate-950 transition-colors hover:bg-slate-950/5 dark:text-white dark:hover:bg-white/8"
-          >
-            <Logo className="size-10" />
-            <div className="hidden min-w-0 sm:block">
-              <p className="font-heading text-lg font-semibold leading-none tracking-tight">
-                Tierloom
-              </p>
-              <p className="mt-1 text-[0.68rem] uppercase tracking-[0.16em] text-slate-500 dark:text-slate-400">
-                creator commerce
-              </p>
-            </div>
-          </a>
-
-          <nav className="hidden items-center rounded-full border border-slate-200/70 bg-slate-50/80 p-1 text-sm text-slate-600 shadow-inner shadow-white/60 dark:border-white/10 dark:bg-white/6 dark:text-slate-300 lg:flex">
-            {navigation.map((item) => (
-              <a
-                key={item.href}
-                href={item.href}
-                className="rounded-full px-4 py-2 transition-colors hover:bg-white hover:text-slate-950 hover:shadow-sm dark:hover:bg-white/10 dark:hover:text-white"
-              >
-                {item.label}
-              </a>
-            ))}
-          </nav>
-
-          <div className="hidden items-center gap-3 sm:flex">
-            <ModeToggle />
-            <Button
-              asChild
-              variant="ghost"
-              className="rounded-full px-5 text-slate-700 hover:bg-slate-950/5 hover:text-slate-950 dark:text-slate-200 dark:hover:bg-white/10 dark:hover:text-white"
-            >
-              <Link href="/login">Login</Link>
-            </Button>
-            <Button
-              asChild
-              className="animate-pulse-glow rounded-full bg-slate-950 px-5 text-white hover:bg-slate-800 dark:bg-white dark:text-slate-950 dark:hover:bg-slate-100"
-            >
-              <Link href="/register">Create account</Link>
-            </Button>
-          </div>
-
-          <div className="flex items-center gap-2 sm:hidden">
-            <Button
-              asChild
-              variant="ghost"
-              className="h-9 rounded-full px-3 text-sm text-slate-700 hover:bg-slate-950/5 hover:text-slate-950 dark:text-slate-200 dark:hover:bg-white/10 dark:hover:text-white"
-            >
-              <Link href="/login">Login</Link>
-            </Button>
-            <Button
-              asChild
-              className="h-9 rounded-full bg-slate-950 px-3 text-sm text-white hover:bg-slate-800 dark:bg-white dark:text-slate-950 dark:hover:bg-slate-100"
-            >
-              <Link href="/register">Sign up</Link>
-            </Button>
-          </div>
-        </div>
-      </header>
+      <LandingNav />
 
       <section className="relative">
-        <div className="mx-auto flex w-full max-w-[90rem] flex-col gap-12 px-6 pb-20 pt-8 lg:px-8 lg:pb-28 lg:pt-12">
+        <div className="mx-auto flex w-full max-w-[90rem] flex-col gap-12 px-6 pb-20 pt-24 lg:px-8 lg:pb-28 lg:pt-28">
           <div className="relative overflow-hidden rounded-3xl border border-slate-200/80 bg-white/90 dark:border-white/[0.08] dark:bg-[#0f1a2e] px-6 py-8 shadow-sm backdrop-blur-2xl lg:px-12 lg:py-12">
             <div className="grid-surface absolute inset-0 opacity-15" />
             <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_left,rgba(56,189,248,0.18),transparent_26%),radial-gradient(circle_at_86%_18%,rgba(251,191,36,0.1),transparent_18%),linear-gradient(180deg,rgba(255,255,255,0.05),transparent_38%)]" />
@@ -880,43 +820,10 @@ export default function Home() {
               </div>
             </div>
           </div>
-
-          <footer className="flex flex-col gap-6 px-1 pb-4 pt-10 text-sm text-slate-500 md:flex-row md:items-center md:justify-between">
-            <div className="flex items-center gap-3">
-              <Logo className="size-8" />
-              <div>
-                <p className="font-heading text-lg font-semibold text-slate-900 dark:text-white">
-                  Tierloom
-                </p>
-                <p className="mt-1">
-                  Creator commerce infrastructure for modern networks, brands, and agencies.
-                </p>
-              </div>
-            </div>
-            <div className="flex flex-wrap items-center gap-5">
-              {navigation.map((item) => (
-                <a
-                  key={item.href}
-                  href={item.href}
-                  className="transition-colors hover:text-slate-900 dark:hover:text-white"
-                >
-                  {item.label}
-                </a>
-              ))}
-              <span className="text-slate-300 dark:text-slate-700">·</span>
-              <Link href="/privacy-policy" className="transition-colors hover:text-slate-900 dark:hover:text-white">
-                Privacy Policy
-              </Link>
-              <Link href="/terms-and-conditions" className="transition-colors hover:text-slate-900 dark:hover:text-white">
-                Terms &amp; Conditions
-              </Link>
-              <Link href="/contact" className="transition-colors hover:text-slate-900 dark:hover:text-white">
-                Contact Us
-              </Link>
-            </div>
-          </footer>
         </div>
       </section>
+
+      <PublicFooter />
     </main>
   );
 }
