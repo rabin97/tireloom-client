@@ -184,58 +184,6 @@ const composerCategories = [
 
 export type ComposerCategoryId = (typeof composerCategories)[number]["id"];
 
-const discoveryModes = [
-    { id: "all", label: "All studio" },
-    { id: "reels", label: "Reels" },
-    { id: "posts", label: "Posts" },
-    { id: "brand_ready", label: "Brand-ready" },
-] as const;
-
-type DiscoveryModeId = (typeof discoveryModes)[number]["id"];
-
-type ReelMoment = {
-    id: string;
-    actorName: string;
-    actorHandle: string;
-    title: string;
-    meta: string;
-    metric: string;
-    accent: keyof typeof toneStyles;
-    videoUrl?: string;
-    posterUrl?: string;
-    href?: string;
-};
-
-const fallbackReelMoments: ReelMoment[] = [
-    {
-        id: "demo-reel-behind-the-brief",
-        actorName: "Mira Studio",
-        actorHandle: "@mirastudio",
-        title: "30-sec skincare hook test",
-        meta: "Reel concept",
-        metric: "81% watch-through",
-        accent: "rose",
-    },
-    {
-        id: "demo-reel-packaging-loop",
-        actorName: "Avi Frames",
-        actorHandle: "@aviframes",
-        title: "Unboxing loop for launch week",
-        meta: "UGC reel",
-        metric: "12 brand saves",
-        accent: "emerald",
-    },
-    {
-        id: "demo-reel-street-style",
-        actorName: "Naya Creates",
-        actorHandle: "@nayacreates",
-        title: "Street-style voiceover cut",
-        meta: "Creator reel",
-        metric: "4 collab signals",
-        accent: "amber",
-    },
-];
-
 function formatCount(value: number) {
     if (value >= 1000) {
         return `${(value / 1000).toFixed(value >= 10000 ? 0 : 1)}k`;
@@ -717,16 +665,15 @@ function ProfileRail({
 
     return (
         <div className="sticky top-20">
-            <section className="group overflow-hidden rounded-[1.5rem] border border-white/70 bg-white/82 shadow-[0_24px_70px_rgba(15,23,42,0.08)] backdrop-blur-xl dark:border-white/[0.08] dark:bg-white/[0.045] dark:shadow-black/20">
+            <section className="group overflow-hidden rounded-sm border border-slate-200/80 bg-white shadow-sm dark:border-white/[0.08] dark:bg-[#0f1a2e]">
                 <Link
                     href={profileHref}
-                    className="relative block h-24 overflow-hidden"
+                    className="relative block h-20 overflow-hidden"
                 >
                     <div
                         className="h-full bg-cover bg-center transition-transform duration-500 group-hover:scale-110"
                         style={{ backgroundImage: `url(${coverImageUrl})` }}
                     />
-                    <div className="absolute inset-0 bg-gradient-to-b from-transparent via-transparent to-white/90 dark:to-[#101827]/95" />
                 </Link>
                 <div className="px-4 pb-4">
                     <div className="-mt-8 flex items-end justify-between gap-3">
@@ -738,7 +685,7 @@ function ProfileRail({
                                 name={name}
                                 avatarUrl={avatarUrl}
                                 isPremium={isPremium}
-                                className="size-16 border-[3px] border-white bg-white shadow-md dark:border-[#101827]"
+                                className="size-16 border-[3px] border-white bg-white shadow-md dark:border-[#0f1a2e]"
                                 fallbackClassName={cn(
                                     "bg-gradient-to-br text-lg font-semibold text-slate-950",
                                     tone.accent,
@@ -747,7 +694,7 @@ function ProfileRail({
                         </Link>
                         <span
                             className={cn(
-                                "rounded-full border px-2.5 py-0.5 text-[0.65rem] font-semibold uppercase tracking-[0.12em] shadow-sm",
+                                "rounded-full border px-2.5 py-0.5 text-[0.65rem] font-semibold uppercase tracking-[0.12em]",
                                 roleChipClasses[user.systemRole],
                             )}
                         >
@@ -773,20 +720,20 @@ function ProfileRail({
                         </div>
                     </div>
 
-                    <div className="mt-4 grid grid-cols-2 gap-2">
+                    <div className="mt-3 grid grid-cols-2 divide-x divide-slate-200/70 rounded-lg border border-slate-200/70 bg-slate-50/60 dark:divide-white/[0.07] dark:border-white/[0.07] dark:bg-white/[0.03]">
                         <div className="px-3 py-2 text-center">
-                            <p className="text-[0.68rem] font-medium uppercase tracking-[0.12em] text-slate-400 dark:text-slate-500">
+                            <p className="text-[0.7rem] text-slate-500 dark:text-slate-400">
                                 Circle
                             </p>
-                            <p className="mt-1 rounded-xl bg-cyan-50 px-2 py-1 text-sm font-semibold text-cyan-700 dark:bg-cyan-400/10 dark:text-cyan-100">
+                            <p className="mt-0.5 text-sm font-semibold text-cyan-700 dark:text-cyan-400">
                                 {formatCount(circleCount)}
                             </p>
                         </div>
                         <div className="px-3 py-2 text-center">
-                            <p className="text-[0.68rem] font-medium uppercase tracking-[0.12em] text-slate-400 dark:text-slate-500">
-                                Views
+                            <p className="text-[0.7rem] text-slate-500 dark:text-slate-400">
+                                Profile views
                             </p>
-                            <p className="mt-1 rounded-xl bg-violet-50 px-2 py-1 text-sm font-semibold text-violet-700 dark:bg-violet-400/10 dark:text-violet-100">
+                            <p className="mt-0.5 text-sm font-semibold text-slate-950 dark:text-white">
                                 {formatCount(profileViewsCount)}
                             </p>
                         </div>
@@ -988,7 +935,7 @@ export function PostComposerTrigger({
     return (
         <Dialog open={open} onOpenChange={onOpenChange}>
             {/* Post composer trigger card */}
-            <section className="overflow-hidden rounded-[1.45rem] border border-white/70 bg-white/86 p-4 shadow-[0_18px_55px_rgba(15,23,42,0.08)] backdrop-blur-xl dark:border-white/[0.08] dark:bg-white/[0.045]">
+            <section className="rounded-sm border border-slate-200/80 bg-white p-4 shadow-sm dark:border-white/8 dark:bg-[#0f1a2e]">
                 <div className="flex items-center gap-3">
                     <ActorAvatar
                         name={name}
@@ -1004,16 +951,16 @@ export function PostComposerTrigger({
                     <DialogTrigger asChild>
                         <button
                             type="button"
-                            className="h-11 flex-1 rounded-full border border-slate-200/80 bg-slate-50/80 px-4 text-left text-sm font-medium text-slate-400 transition hover:border-cyan-200 hover:bg-white hover:text-slate-500 dark:border-white/[0.09] dark:bg-white/[0.04] dark:text-slate-500 dark:hover:bg-white/[0.07]"
+                            className="flex-1 h-10 rounded-full border border-slate-200 bg-slate-50 px-4 text-left text-sm text-slate-400 transition hover:border-slate-300 hover:bg-white dark:border-white/[0.09] dark:bg-white/[0.04] dark:text-slate-500 dark:hover:bg-white/[0.07]"
                         >
-                            Share a reel, proof post, or brand signal...
+                            Start a post…
                         </button>
                     </DialogTrigger>
                     <DialogTrigger asChild>
                         <Button
                             type="button"
                             size="sm"
-                            className="hidden h-10 shrink-0 rounded-full bg-slate-950 px-4 text-white hover:bg-slate-800 dark:bg-white dark:text-slate-950 dark:hover:bg-slate-100 sm:flex"
+                            className="hidden shrink-0 rounded-full bg-cyan-600 text-white hover:bg-cyan-700 dark:bg-cyan-500 dark:hover:bg-cyan-600 sm:flex"
                         >
                             <Plus className="size-4" />
                             Post
@@ -1458,98 +1405,6 @@ function resolveMediaPresentation(post: DiscoverPost): MediaPresentation {
     return "landscape";
 }
 
-function isReelPost(post: DiscoverPost) {
-    return (
-        post.mediaKind === "video" &&
-        (resolveMediaPresentation(post) === "reel" ||
-            /\b(reel|short|ugc|story|tiktok|vertical)\b/i.test(
-                [
-                    post.formatLabel,
-                    post.typeLabel,
-                    post.mediaTitle,
-                    post.mediaMeta,
-                    post.body,
-                ]
-                    .filter(Boolean)
-                    .join(" "),
-            ))
-    );
-}
-
-function isBrandReadyPost(post: DiscoverPost) {
-    const role = resolveDiscoverRole(post.role);
-    const content = [
-        post.formatLabel,
-        post.typeLabel,
-        post.title,
-        post.body,
-        ...safeStringArray(post.tags),
-    ]
-        .join(" ")
-        .toLowerCase();
-
-    return (
-        role === "BRAND" ||
-        content.includes("brand") ||
-        content.includes("collab") ||
-        content.includes("brief") ||
-        content.includes("ugc") ||
-        content.includes("campaign")
-    );
-}
-
-function postMatchesDiscoveryMode(post: DiscoverPost, mode: DiscoveryModeId) {
-    if (mode === "reels") {
-        return isReelPost(post);
-    }
-
-    if (mode === "posts") {
-        return !isReelPost(post);
-    }
-
-    if (mode === "brand_ready") {
-        return isBrandReadyPost(post);
-    }
-
-    return true;
-}
-
-function resolveToneKey(post: DiscoverPost): keyof typeof toneStyles {
-    const role = resolveDiscoverRole(post.role);
-    const tone = typeof post.tone === "string" ? post.tone.toLowerCase() : "";
-
-    if (
-        tone === "cyan" ||
-        tone === "amber" ||
-        tone === "emerald" ||
-        tone === "violet" ||
-        tone === "rose"
-    ) {
-        return tone;
-    }
-
-    return currentActorTone(role);
-}
-
-function buildReelMoments(posts: DiscoverPost[]): ReelMoment[] {
-    const liveReels = posts.filter(isReelPost).slice(0, 5).map((post) => ({
-        id: post.id,
-        actorName: safeText(post.actorName, "Tierloom creator"),
-        actorHandle: safeText(post.actorHandle, "@tierloom"),
-        title: safeText(post.mediaTitle || post.title, "Creator reel"),
-        meta: safeText(post.formatLabel, "Reel"),
-        metric:
-            safeText(post.mediaMetric, "") ||
-            `${formatCount(resolvePostEngagement(post.engagement).likes)} reactions`,
-        accent: resolveToneKey(post),
-        videoUrl: resolveVideoSource(post),
-        posterUrl: post.previewImageUrl,
-        href: `/discover/${encodeURIComponent(post.id)}`,
-    }));
-
-    return [...liveReels, ...fallbackReelMoments].slice(0, 6);
-}
-
 function resolveAspectRatioClass(post: DiscoverPost) {
     const presentation = resolveMediaPresentation(post);
 
@@ -1809,15 +1664,11 @@ function PostMediaSurface({ post }: { post: DiscoverPost }) {
 
     if (post.mediaKind === "video") {
         if (!videoSource) return null;
-        const isReel = resolveMediaPresentation(displayPost) === "reel";
         return (
             <div className={frameClassName}>
                 <div
                     className={cn(
-                        "overflow-hidden border border-slate-200/70 bg-slate-950 shadow-[0_18px_40px_rgba(15,23,42,0.12)] dark:border-white/10",
-                        isReel
-                            ? "rounded-[1.8rem] ring-8 ring-slate-950/[0.03] dark:ring-white/[0.04]"
-                            : "rounded-xl",
+                        "overflow-hidden rounded-xl border border-slate-200/70 bg-slate-950 shadow-[0_18px_40px_rgba(15,23,42,0.12)] dark:border-white/10",
                         aspectRatioClass,
                     )}
                 >
@@ -1845,25 +1696,6 @@ function PostMediaSurface({ post }: { post: DiscoverPost }) {
                                 }
                             }}
                         />
-                        {isReel ? (
-                            <div className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-slate-950/80 via-slate-950/18 to-transparent p-4">
-                                <div className="flex items-end justify-between gap-3 text-white">
-                                    <div className="min-w-0">
-                                        <p className="text-[0.68rem] font-semibold uppercase tracking-[0.16em] text-cyan-100">
-                                            Reel preview
-                                        </p>
-                                        <p className="mt-1 line-clamp-1 text-sm font-semibold">
-                                            {post.mediaTitle}
-                                        </p>
-                                    </div>
-                                    {post.durationLabel ? (
-                                        <span className="rounded-full bg-white/18 px-2 py-1 text-[0.68rem] font-semibold backdrop-blur">
-                                            {post.durationLabel}
-                                        </span>
-                                    ) : null}
-                                </div>
-                            </div>
-                        ) : null}
                     </div>
                 </div>
             </div>
@@ -2716,7 +2548,6 @@ export function DiscoverPostCard({
     const mediaKindLabel = safeText(post.formatLabel, "Post");
     const nicheTag = tags[0];
     const secondaryTags = tags.slice(1, 4);
-    const isReel = isReelPost(mediaPost);
 
     useEffect(() => {
         const element = bodyRef.current;
@@ -2815,17 +2646,8 @@ export function DiscoverPostCard({
     return (
         <article
             ref={articleRef}
-            className={cn(
-                "group/post relative min-w-0 overflow-hidden rounded-[1.55rem] border border-white/70 bg-white/90 font-sans text-slate-900 shadow-[0_24px_70px_rgba(15,23,42,0.09)] backdrop-blur-xl transition duration-300 hover:-translate-y-0.5 hover:shadow-[0_30px_90px_rgba(15,23,42,0.13)] dark:border-white/[0.08] dark:bg-white/[0.045] dark:text-slate-100 dark:shadow-black/20",
-                isReel && "border-slate-950/10 dark:border-cyan-300/18",
-            )}
+            className="min-w-0 overflow-hidden rounded-sm border border-slate-200/80 bg-white font-sans text-slate-900 shadow-[0_16px_40px_rgba(15,23,42,0.06)] dark:border-white/[0.08] dark:bg-[#0f1a2e] dark:text-slate-100"
         >
-            <div
-                className={cn(
-                    "absolute left-0 top-0 h-full w-1 bg-gradient-to-b opacity-90",
-                    tone.accent,
-                )}
-            />
             {repostContextLabel ? (
                 <div className="flex items-center gap-2 border-b border-slate-100 px-5 py-2 text-[0.74rem] font-medium text-slate-500 dark:border-white/[0.06] dark:text-slate-400">
                     <Repeat2 className="size-3.5 shrink-0" />
@@ -2977,7 +2799,7 @@ export function DiscoverPostCard({
 
             <div className="mt-3 px-5">
                 {title && (
-                    <div className="font-heading text-[1.28rem] font-semibold leading-7 text-slate-950 dark:text-white">
+                    <div className="text-[1rem] font-semibold leading-6 text-slate-950 dark:text-white">
                         {title}
                     </div>
                 )}
@@ -3008,7 +2830,7 @@ export function DiscoverPostCard({
             {mediaPost.mediaKind === "video" ||
             mediaPost.mediaKind === "document" ||
             mediaPost.mediaKind === "photo" ? (
-                <div className={cn("mt-4 px-5", isReel && "px-4 sm:px-5")}>
+                <div className="mt-3 px-5">
                     <PostMediaSurface post={mediaPost} />
                 </div>
             ) : null}
@@ -3065,7 +2887,7 @@ export function DiscoverPostCard({
                 </div>
             </div>
 
-            <div className="mt-3 grid grid-cols-4 gap-0.5 border-t border-slate-200/70 bg-slate-50/60 px-1 py-1 dark:border-white/10 dark:bg-white/[0.025]">
+            <div className="mt-1 grid grid-cols-4 gap-0.5 border-t border-slate-200/70 px-1 py-0.5 dark:border-white/10">
                 <FeedActionButton
                     label="Like"
                     icon={
@@ -3467,239 +3289,6 @@ function InsightRail({
     );
 }
 
-function DiscoveryModeSwitch({
-    activeMode,
-    counts,
-    onModeChange,
-}: {
-    activeMode: DiscoveryModeId;
-    counts: Record<DiscoveryModeId, number>;
-    onModeChange: (mode: DiscoveryModeId) => void;
-}) {
-    return (
-        <div className="flex gap-2 overflow-x-auto pb-1">
-            {discoveryModes.map((mode) => {
-                const isActive = activeMode === mode.id;
-                return (
-                    <button
-                        key={mode.id}
-                        type="button"
-                        onClick={() => onModeChange(mode.id)}
-                        aria-pressed={isActive}
-                        className={cn(
-                            "inline-flex shrink-0 items-center gap-2 rounded-full border px-3.5 py-2 text-[0.78rem] font-semibold transition",
-                            isActive
-                                ? "border-slate-950 bg-slate-950 text-white shadow-[0_14px_30px_rgba(15,23,42,0.18)] dark:border-white dark:bg-white dark:text-slate-950"
-                                : "border-slate-200/80 bg-white/80 text-slate-600 hover:border-slate-300 hover:bg-white hover:text-slate-950 dark:border-white/10 dark:bg-white/[0.04] dark:text-slate-300 dark:hover:bg-white/[0.08] dark:hover:text-white",
-                        )}
-                    >
-                        <span>{mode.label}</span>
-                        <span
-                            className={cn(
-                                "rounded-full px-1.5 py-0.5 text-[0.66rem]",
-                                isActive
-                                    ? "bg-white/16 text-white dark:bg-slate-950/10 dark:text-slate-950"
-                                    : "bg-slate-100 text-slate-500 dark:bg-white/[0.08] dark:text-slate-400",
-                            )}
-                        >
-                            {formatCount(counts[mode.id])}
-                        </span>
-                    </button>
-                );
-            })}
-        </div>
-    );
-}
-
-function ReelMomentCard({ moment }: { moment: ReelMoment }) {
-    const tone = toneStyles[moment.accent];
-    const content = (
-        <article className="group/reel relative h-80 w-44 shrink-0 overflow-hidden rounded-[1.65rem] bg-slate-950 text-white shadow-[0_24px_54px_rgba(15,23,42,0.22)] ring-1 ring-white/10 transition duration-300 hover:-translate-y-1 hover:shadow-[0_30px_70px_rgba(15,23,42,0.26)]">
-            {moment.videoUrl ? (
-                <video
-                    src={moment.videoUrl}
-                    poster={moment.posterUrl}
-                    playsInline
-                    muted
-                    preload="metadata"
-                    className="absolute inset-0 h-full w-full object-cover opacity-92"
-                />
-            ) : (
-                <div
-                    className={cn(
-                        "absolute inset-0 bg-gradient-to-br",
-                        tone.accent,
-                    )}
-                />
-            )}
-            <div className="absolute inset-0 bg-[radial-gradient(circle_at_30%_18%,rgba(255,255,255,0.45),transparent_18%),linear-gradient(180deg,rgba(15,23,42,0.05),rgba(15,23,42,0.88))]" />
-            <div className="absolute left-3 top-3 inline-flex size-9 items-center justify-center rounded-full bg-white/18 text-white backdrop-blur">
-                <Video className="size-4 fill-white/20" />
-            </div>
-            <div className="absolute inset-x-0 bottom-0 p-4">
-                <p className="text-[0.68rem] font-semibold uppercase tracking-[0.16em] text-white/70">
-                    {moment.meta}
-                </p>
-                <h3 className="mt-2 line-clamp-2 text-base font-semibold leading-5">
-                    {moment.title}
-                </h3>
-                <div className="mt-3 flex items-center justify-between gap-2">
-                    <div className="min-w-0">
-                        <p className="truncate text-[0.76rem] font-semibold">
-                            {moment.actorName}
-                        </p>
-                        <p className="truncate text-[0.7rem] text-white/62">
-                            {moment.actorHandle}
-                        </p>
-                    </div>
-                    <span className="shrink-0 rounded-full bg-white/16 px-2 py-1 text-[0.64rem] font-semibold text-white backdrop-blur">
-                        {moment.metric}
-                    </span>
-                </div>
-            </div>
-        </article>
-    );
-
-    return moment.href ? (
-        <Link href={moment.href} className="block">
-            {content}
-        </Link>
-    ) : (
-        content
-    );
-}
-
-function ReelRunway({ moments }: { moments: ReelMoment[] }) {
-    return (
-        <section className="overflow-hidden rounded-[1.75rem] border border-white/70 bg-white/72 p-4 shadow-[0_24px_70px_rgba(15,23,42,0.08)] backdrop-blur-xl dark:border-white/[0.08] dark:bg-white/[0.04]">
-            <div className="flex items-center justify-between gap-3">
-                <div>
-                    <h2 className="font-heading text-2xl font-semibold text-slate-950 dark:text-white">
-                        Reel runway
-                    </h2>
-                    <p className="mt-1 text-sm leading-6 text-slate-500 dark:text-slate-400">
-                        Vertical ideas, proof clips, and UGC loops without losing the full feed below.
-                    </p>
-                </div>
-                <div className="hidden size-11 items-center justify-center rounded-full bg-slate-950 text-white dark:bg-white dark:text-slate-950 sm:flex">
-                    <Aperture className="size-5" />
-                </div>
-            </div>
-            <div className="mt-4 flex gap-3 overflow-x-auto pb-2">
-                {moments.map((moment) => (
-                    <ReelMomentCard key={moment.id} moment={moment} />
-                ))}
-            </div>
-        </section>
-    );
-}
-
-function DiscoveryCommandDeck({
-    posts,
-    activeMode,
-    creatorFilterLabel,
-    isSinglePostView,
-    onModeChange,
-}: {
-    posts: DiscoverPost[];
-    activeMode: DiscoveryModeId;
-    creatorFilterLabel: string;
-    isSinglePostView: boolean;
-    onModeChange: (mode: DiscoveryModeId) => void;
-}) {
-    const reelCount = posts.filter(isReelPost).length;
-    const brandReadyCount = posts.filter(isBrandReadyPost).length;
-    const counts: Record<DiscoveryModeId, number> = {
-        all: posts.length,
-        reels: reelCount,
-        posts: posts.length - reelCount,
-        brand_ready: brandReadyCount,
-    };
-    const reelMoments = buildReelMoments(posts);
-
-    return (
-        <div className="space-y-5">
-            <section className="overflow-hidden rounded-[2rem] border border-white/70 bg-[linear-gradient(135deg,rgba(255,255,255,0.94),rgba(236,254,255,0.72)_36%,rgba(255,247,237,0.75))] p-5 shadow-[0_28px_90px_rgba(15,23,42,0.1)] backdrop-blur-2xl dark:border-white/[0.08] dark:bg-[linear-gradient(135deg,rgba(15,23,42,0.78),rgba(7,35,44,0.52)_42%,rgba(45,24,18,0.45))]">
-                <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_18rem] lg:items-end">
-                    <div>
-                        <div className="flex flex-wrap items-center gap-2 text-[0.72rem] font-semibold uppercase tracking-[0.16em] text-slate-500 dark:text-slate-400">
-                            <span>Discover studio</span>
-                            {creatorFilterLabel ? (
-                                <>
-                                    <span className="text-slate-300 dark:text-slate-600">
-                                        /
-                                    </span>
-                                    <span className="text-cyan-700 dark:text-cyan-200">
-                                        {creatorFilterLabel}
-                                    </span>
-                                </>
-                            ) : null}
-                            {isSinglePostView ? (
-                                <>
-                                    <span className="text-slate-300 dark:text-slate-600">
-                                        /
-                                    </span>
-                                    <span>Shared post</span>
-                                </>
-                            ) : null}
-                        </div>
-                        <h1 className="font-heading mt-3 max-w-3xl text-4xl font-semibold leading-[1.02] text-slate-950 dark:text-white sm:text-5xl">
-                            A creator feed with motion, proof, and brand intent in one place.
-                        </h1>
-                        <p className="mt-3 max-w-2xl text-sm leading-7 text-slate-600 dark:text-slate-300 sm:text-base">
-                            Browse reels when a creator is showing the work, scan posts when the context matters, and keep the collaboration signal visible.
-                        </p>
-                    </div>
-                    <div className="grid grid-cols-3 gap-2 lg:grid-cols-1">
-                        {[
-                            {
-                                label: "Live posts",
-                                value: formatCount(posts.length),
-                                tone: "bg-slate-950 text-white dark:bg-white dark:text-slate-950",
-                            },
-                            {
-                                label: "Reels",
-                                value: formatCount(reelCount),
-                                tone: "bg-cyan-50 text-cyan-700 dark:bg-cyan-400/10 dark:text-cyan-100",
-                            },
-                            {
-                                label: "Brand-ready",
-                                value: formatCount(brandReadyCount),
-                                tone: "bg-amber-50 text-amber-700 dark:bg-amber-400/10 dark:text-amber-100",
-                            },
-                        ].map((stat) => (
-                            <div
-                                key={stat.label}
-                                className="rounded-2xl border border-white/70 bg-white/72 p-3 shadow-sm dark:border-white/8 dark:bg-white/[0.045]"
-                            >
-                                <p className="text-[0.66rem] font-semibold uppercase tracking-[0.14em] text-slate-400 dark:text-slate-500">
-                                    {stat.label}
-                                </p>
-                                <p
-                                    className={cn(
-                                        "mt-2 inline-flex rounded-full px-2.5 py-1 text-sm font-semibold",
-                                        stat.tone,
-                                    )}
-                                >
-                                    {stat.value}
-                                </p>
-                            </div>
-                        ))}
-                    </div>
-                </div>
-                <div className="mt-5">
-                    <DiscoveryModeSwitch
-                        activeMode={activeMode}
-                        counts={counts}
-                        onModeChange={onModeChange}
-                    />
-                </div>
-            </section>
-            {!isSinglePostView ? <ReelRunway moments={reelMoments} /> : null}
-        </div>
-    );
-}
-
 function DiscoverReadyPage({
     user,
     singlePostId,
@@ -3741,8 +3330,6 @@ function DiscoverReadyPage({
     >({});
     const [pendingFollowKeys, setPendingFollowKeys] = useState<string[]>([]);
     const [composerOpen, setComposerOpen] = useState(false);
-    const [activeDiscoveryMode, setActiveDiscoveryMode] =
-        useState<DiscoveryModeId>("all");
     const [isCompactFeed, setIsCompactFeed] = useState(false);
     const [visibleCount, setVisibleCount] = useState(6);
     const [feedCursor, setFeedCursor] = useState<string | undefined>(undefined);
@@ -3858,13 +3445,6 @@ function DiscoverReadyPage({
                 : posts,
         [creatorFilter, posts],
     );
-    const modeFilteredPosts = useMemo(
-        () =>
-            activePosts.filter((post) =>
-                postMatchesDiscoveryMode(post, activeDiscoveryMode),
-            ),
-        [activeDiscoveryMode, activePosts],
-    );
     const postsById = useMemo(
         () => new Map(posts.map((post) => [post.id, post])),
         [posts],
@@ -3904,13 +3484,13 @@ function DiscoverReadyPage({
             : `We could not load ${isSinglePostView ? "this post" : "Discover"} right now. Please try again.`;
 
     const visiblePosts = isCompactFeed
-        ? modeFilteredPosts.slice(0, visibleCount)
-        : modeFilteredPosts;
+        ? activePosts.slice(0, visibleCount)
+        : activePosts;
     const circleCount = resolveUserCircleCount(user);
     const profileViewsCount = resolveUserProfileViews(user);
     const shouldShowLoadMore =
         !isSinglePostView &&
-        ((isCompactFeed && visibleCount < modeFilteredPosts.length) ||
+        ((isCompactFeed && visibleCount < activePosts.length) ||
             Boolean(feedData?.hasMore) ||
             isFeedFetching);
 
@@ -3956,7 +3536,7 @@ function DiscoverReadyPage({
 
     useEffect(() => {
         setVisibleCount(6);
-    }, [activeDiscoveryMode, isCompactFeed]);
+    }, [isCompactFeed]);
 
     useEffect(() => {
         const node = loadMoreRef.current;
@@ -3973,9 +3553,9 @@ function DiscoverReadyPage({
                     return;
                 }
 
-                if (isCompactFeed && visibleCount < modeFilteredPosts.length) {
+                if (isCompactFeed && visibleCount < activePosts.length) {
                     setVisibleCount((current) =>
-                        Math.min(modeFilteredPosts.length, current + 4),
+                        Math.min(activePosts.length, current + 4),
                     );
                     return;
                 }
@@ -4002,7 +3582,7 @@ function DiscoverReadyPage({
         feedCursor,
         feedData?.hasMore,
         feedData?.nextCursor,
-        modeFilteredPosts.length,
+        activePosts.length,
         isCompactFeed,
         isFeedFetching,
         isSinglePostView,
@@ -4678,17 +4258,11 @@ function DiscoverReadyPage({
         <main className="app-shell">
             <div className="app-shell-overlay" />
             <div className="app-shell-grid" />
+            <div className="absolute -left-40 top-20 size-96 rounded-full bg-cyan-400/12 blur-3xl" />
+            <div className="absolute -bottom-32 -right-16 size-104 rounded-full bg-violet-400/12 blur-3xl" />
 
             <div className="relative mx-auto w-full max-w-7xl px-4 pb-14 pt-6 sm:px-6 lg:px-8">
-                <DiscoveryCommandDeck
-                    posts={activePosts}
-                    activeMode={activeDiscoveryMode}
-                    creatorFilterLabel={creatorFilterLabel}
-                    isSinglePostView={isSinglePostView}
-                    onModeChange={setActiveDiscoveryMode}
-                />
-
-                <section className="mt-5 grid gap-5 md:grid-cols-[16rem_minmax(0,1fr)] lg:grid-cols-[17rem_minmax(0,1fr)_20rem] lg:items-start">
+                <section className="grid gap-5 md:grid-cols-[16rem_minmax(0,1fr)] lg:grid-cols-[17rem_minmax(0,1fr)_20rem] lg:items-start">
                     <aside className="order-2 hidden self-start md:order-1 md:block md:sticky md:top-20">
                         <ProfileRail
                             user={user}
@@ -4699,7 +4273,7 @@ function DiscoverReadyPage({
                         {!isPremium && <PremiumUpgradeCard />}
                     </aside>
 
-                    <section className="order-1 min-w-0 space-y-3 lg:order-2">
+                    <section className="order-1 min-w-0 space-y-2 lg:order-2">
                         <PostComposerTrigger
                             user={user}
                             isPremium={isPremium}
@@ -4874,8 +4448,7 @@ function DiscoverReadyPage({
                                             className="rounded-sm border border-slate-200/70 bg-white px-4 py-3 text-center text-sm text-slate-500 shadow-sm dark:border-white/10 dark:bg-[#0f1a2e] dark:text-slate-400"
                                         >
                                             {isCompactFeed &&
-                                            visibleCount <
-                                                modeFilteredPosts.length
+                                            visibleCount < activePosts.length
                                                 ? "Loading more posts..."
                                                 : isFeedFetching
                                                   ? "Fetching the next page..."
@@ -4919,21 +4492,11 @@ function DiscoverReadyPage({
                                     <p className="text-[0.72rem] font-semibold uppercase tracking-[0.22em] text-cyan-700/80 dark:text-cyan-100/80">
                                         {creatorFilterLabel
                                             ? "No posts found"
-                                            : activeDiscoveryMode === "reels"
-                                              ? "No reels yet"
-                                              : activeDiscoveryMode ===
-                                                  "brand_ready"
-                                                ? "No brand-ready signals yet"
-                                                : "No posts yet"}
+                                            : "No posts yet"}
                                     </p>
                                     <h3 className="font-heading mt-3 text-3xl font-semibold tracking-[-0.04em] text-slate-950 dark:text-white">
                                         {creatorFilterLabel
                                             ? `${creatorFilterLabel} has no visible Discover posts yet.`
-                                            : activeDiscoveryMode === "reels"
-                                              ? "Reels will appear here as creators upload vertical video."
-                                              : activeDiscoveryMode ===
-                                                  "brand_ready"
-                                                ? "Brand-ready posts will collect here when the feed has collab signals."
                                             : "Publish the first Discover post."}
                                     </h3>
                                     <p className="mt-3 text-sm leading-7 text-slate-600 dark:text-slate-300">
