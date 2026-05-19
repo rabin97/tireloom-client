@@ -2,8 +2,10 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import {
   ArrowLeft, FileText, Users, ShieldAlert, CreditCard,
-  Scale, Mail, Globe, AlertTriangle, Ban, Gavel, BookOpen, Settings,
+  Scale, Mail, Globe, AlertTriangle, Ban, Gavel, BookOpen, Settings, ArrowUpRight,
 } from "lucide-react";
+import { LandingNav } from "@/components/landing-nav";
+import { PublicFooter } from "@/components/public-footer";
 
 export const metadata: Metadata = {
   title: "Terms and Conditions | Tierloom",
@@ -16,17 +18,16 @@ function Tag({ label }: { label: string }) {
 
 function Sec({ num, icon: Icon, title, children }: { num: string; icon: React.ElementType; title: string; children: React.ReactNode }) {
   return (
-    <section id={`s${num}`} className="app-deep-card rounded-2xl p-6 md:p-8">
-      <div className="mb-5 flex items-start gap-4">
-        <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-cyan-50 text-cyan-700 dark:bg-cyan-400/10 dark:text-cyan-300">
-          <Icon className="size-5" />
+    <section id={`s${num}`} className="scroll-mt-28 pt-4">
+      <div className="mb-6 flex items-center gap-3 border-b border-slate-200/80 pb-4 dark:border-white/[0.08]">
+        <span className="flex size-8 items-center justify-center rounded-lg bg-slate-100 font-mono text-xs font-semibold text-slate-700 dark:bg-white/10 dark:text-slate-200">
+          {num}
         </span>
-        <div>
-          <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-slate-400 dark:text-slate-500">Section {num}</p>
-          <h2 className="font-heading text-xl font-semibold tracking-tight text-slate-950 dark:text-white">{title}</h2>
-        </div>
+        <h2 className="font-heading text-xl font-semibold tracking-tight text-slate-900 dark:text-white">
+          {title}
+        </h2>
       </div>
-      <div className="space-y-4 text-sm leading-7 text-slate-600 dark:text-slate-300">{children}</div>
+      <div className="space-y-4 text-sm leading-relaxed text-slate-600 dark:text-slate-300">{children}</div>
     </section>
   );
 }
@@ -75,58 +76,63 @@ export default function TermsPage() {
 
   return (
     <div className="app-shell min-h-screen">
-      <header className="sticky top-0 z-30 border-b border-slate-200/80 bg-white/80 backdrop-blur-xl dark:border-white/[0.07] dark:bg-[#0a1220]/80">
-        <div className="mx-auto flex h-14 max-w-5xl items-center gap-4 px-4 md:px-6">
-          <Link href="/" className="flex items-center gap-2 text-sm font-medium text-slate-500 transition hover:text-slate-950 dark:text-slate-400 dark:hover:text-white">
-            <ArrowLeft className="size-4" />
-            <span className="hidden sm:inline">Back to Tierloom</span>
-          </Link>
-          <div className="flex-1" />
-          <div className="flex items-center gap-2 text-sm text-slate-400 dark:text-slate-500">
-            <FileText className="size-4 text-cyan-600 dark:text-cyan-400" />
-            <span className="hidden sm:inline">Terms and Conditions</span>
-          </div>
-        </div>
-      </header>
+      <div className="absolute inset-x-0 top-0 -z-10 h-[36rem] bg-[radial-gradient(circle_at_top_left,rgba(56,189,248,0.15),transparent_35%),radial-gradient(circle_at_top_right,rgba(251,191,36,0.12),transparent_30%),linear-gradient(180deg,rgba(15,23,42,0.92),rgba(15,23,42,0.82)_40%,transparent)]" />
+      <LandingNav />
 
-      <main className="mx-auto max-w-5xl px-4 py-10 md:px-6 md:py-14">
-        <div className="mb-10">
-          <Tag label="Legal" />
-          <h1 className="font-heading text-4xl font-bold tracking-tight text-slate-950 dark:text-white md:text-5xl">
-            Terms &amp; Conditions
-          </h1>
-          <p className="mt-3 max-w-2xl text-base text-slate-500 dark:text-slate-400">
-            These Terms govern your use of the Tierloom platform. Please read them carefully before using our services.
-          </p>
-          <div className="mt-4 flex flex-wrap items-center gap-3 text-xs text-slate-400">
-            <span className="flex items-center gap-1"><Globe className="size-3.5" /> Website only</span>
-            <span className="text-slate-300 dark:text-slate-600">·</span>
-            <span>Effective: May 2026</span>
-            <span className="text-slate-300 dark:text-slate-600">·</span>
-            <span>Last Updated: May 2026</span>
+      <main className="mx-auto max-w-[90rem] px-4 pt-24 pb-20 sm:px-6 lg:px-8">
+        {/* ── Modern Professional Hero ── */}
+        <div className="relative mb-16 rounded-2xl border border-slate-200/80 bg-white/60 px-8 py-12 backdrop-blur-xl dark:border-white/[0.08] dark:bg-slate-950/40 lg:px-12 lg:py-16">
+          <div className="absolute inset-0 rounded-2xl bg-[radial-gradient(circle_at_top_left,rgba(56,189,248,0.08),transparent_40%)] pointer-events-none" />
+          <div className="relative z-10 max-w-3xl">
+            <div className="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white px-3 py-1 text-xs font-medium text-slate-600 shadow-sm dark:border-white/10 dark:bg-white/5 dark:text-slate-300 mb-6">
+              <FileText className="size-3.5 text-cyan-500" />
+              <span>Legal &amp; Compliance</span>
+            </div>
+            <h1 className="font-heading text-3xl font-bold tracking-tight text-slate-950 dark:text-white sm:text-4xl lg:text-5xl">
+              Terms &amp; Conditions
+            </h1>
+            <p className="mt-4 text-base leading-relaxed text-slate-600 dark:text-slate-300">
+              These Terms govern your use of the Tierloom platform. Please read them carefully before using our services, network, or marketplace.
+            </p>
+            <div className="mt-8 flex flex-wrap items-center gap-4 border-t border-slate-200/80 pt-6 text-xs text-slate-500 dark:border-white/[0.08] dark:text-slate-400">
+              <span className="flex items-center gap-1 font-medium text-slate-700 dark:text-slate-300">
+                <Globe className="size-3.5 text-slate-400" /> Global Platform
+              </span>
+              <span>·</span>
+              <span>Effective Date: May 2026</span>
+              <span>·</span>
+              <span>Version: 2026.1</span>
+            </div>
           </div>
         </div>
 
-        <div className="grid grid-cols-1 gap-6 lg:grid-cols-[240px_1fr]">
-          {/* TOC */}
-          <aside className="hidden lg:block">
-            <nav className="app-deep-card sticky top-20 rounded-2xl p-5">
-              <p className="mb-3 text-[10px] font-bold uppercase tracking-[0.2em] text-slate-400">Contents</p>
-              <ol className="space-y-1">
+        {/* ── Modern 2-Column Structural Grid ── */}
+        <div className="grid grid-cols-1 gap-12 lg:grid-cols-[260px_1fr] lg:items-start">
+          {/* ── Left Rail: Sticky Modern TOC ── */}
+          <aside className="hidden lg:block sticky top-8">
+            <div className="rounded-xl border border-slate-200/80 bg-white/60 p-6 backdrop-blur-xl dark:border-white/[0.08] dark:bg-slate-950/40">
+              <p className="mb-4 text-xs font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500">
+                Contents
+              </p>
+              <nav className="flex flex-col space-y-1">
                 {toc.map((item, i) => (
-                  <li key={i}>
-                    <a href={`#s${i + 1}`} className="flex gap-2 rounded-lg px-2 py-1 text-xs text-slate-500 transition hover:bg-slate-100 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-white/[0.06] dark:hover:text-white">
-                      <span className="shrink-0 font-mono text-slate-300 dark:text-slate-600">{String(i + 1).padStart(2, "0")}</span>
-                      {item}
-                    </a>
-                  </li>
+                  <a
+                    key={i}
+                    href={`#s${i + 1}`}
+                    className="group flex items-center justify-between rounded-lg px-3 py-2 text-xs text-slate-600 transition-colors hover:bg-slate-100 hover:text-slate-950 dark:text-slate-400 dark:hover:bg-white/[0.06] dark:hover:text-white"
+                  >
+                    <span className="truncate">{item}</span>
+                    <span className="font-mono text-[10px] text-slate-400 opacity-0 transition-opacity group-hover:opacity-100 dark:text-slate-500">
+                      {String(i + 1).padStart(2, "0")}
+                    </span>
+                  </a>
                 ))}
-              </ol>
-            </nav>
+              </nav>
+            </div>
           </aside>
 
-          {/* Body */}
-          <div className="space-y-6">
+          {/* ── Main Content Area ── */}
+          <div className="rounded-xl border border-slate-200/80 bg-white/60 p-8 backdrop-blur-xl dark:border-white/[0.08] dark:bg-slate-950/40 lg:p-12 space-y-12 max-w-4xl">
 
             {/* 1 */}
             <Sec num="1" icon={BookOpen} title="Introduction and Acceptance of Terms">
@@ -409,50 +415,33 @@ export default function TermsPage() {
 
             {/* 17 */}
             <Sec num="17" icon={Mail} title="Contact Us">
-              <p>For questions about these Terms and Conditions:</p>
-              <div className="rounded-xl border border-slate-200 bg-slate-50 p-4 dark:border-white/[0.07] dark:bg-white/[0.03]">
-                <div className="space-y-2 text-sm">
-                  <div className="flex items-center gap-3">
-                    <Mail className="size-4 shrink-0 text-cyan-600 dark:text-cyan-400" />
-                    <span>
-                      <span className="text-slate-500 dark:text-slate-400">General Support: </span>
-                      <a href="mailto:support@tierloom.com" className="font-medium text-slate-900 underline-offset-2 hover:underline dark:text-white">
-                        support@tierloom.com
-                      </a>
-                    </span>
-                  </div>
-                  <div className="flex items-center gap-3">
-                    <Globe className="size-4 shrink-0 text-cyan-600 dark:text-cyan-400" />
-                    <span>
-                      <span className="text-slate-500 dark:text-slate-400">Website: </span>
-                      <a href="https://tierloom.com/terms-and-conditions" className="font-medium text-slate-900 underline-offset-2 hover:underline dark:text-white">
-                        tierloom.com/terms-and-conditions
-                      </a>
-                    </span>
-                  </div>
+              <p>
+                If you have any questions, concerns, or requests regarding these Terms and Conditions or your platform account, our dedicated support team is here to help.
+              </p>
+              <div className="mt-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-6 rounded-2xl border border-slate-200/80 bg-slate-50/80 p-6 backdrop-blur-md dark:border-white/[0.08] dark:bg-white/[0.02] sm:p-8 shadow-sm">
+                <div className="space-y-1">
+                  <h4 className="font-heading text-base font-semibold text-slate-900 dark:text-white">
+                    Visit our Contact Portal
+                  </h4>
+                  <p className="text-sm text-slate-500 dark:text-slate-400">
+                    Submit a direct inquiry or explore our specialized support channels.
+                  </p>
                 </div>
+                <Link
+                  href="/contact"
+                  className="inline-flex items-center justify-center gap-2 rounded-xl bg-cyan-600 px-6 py-3 text-sm font-medium text-white shadow-sm transition hover:bg-cyan-500 dark:bg-cyan-500 dark:text-slate-950 dark:hover:bg-cyan-400 shrink-0"
+                >
+                  <span>Contact Us</span>
+                  <ArrowUpRight className="size-4" />
+                </Link>
               </div>
             </Sec>
-
-            {/* Footer */}
-            <div className="rounded-2xl border border-slate-200/80 bg-slate-50/60 px-6 py-5 text-center dark:border-white/[0.06] dark:bg-white/[0.02]">
-              <p className="text-xs text-slate-400 dark:text-slate-500">
-                © {new Date().getFullYear()} Tierloom Technologies Private Limited. All rights reserved.
-              </p>
-              <div className="mt-2 flex justify-center gap-4 text-xs">
-                <Link href="/terms-and-conditions" className="text-cyan-600 dark:text-cyan-400">
-                  Terms &amp; Conditions
-                </Link>
-                <span className="text-slate-300 dark:text-slate-600">·</span>
-                <Link href="/privacy-policy" className="text-slate-500 underline-offset-2 hover:underline dark:text-slate-400">
-                  Privacy Policy
-                </Link>
-              </div>
-            </div>
 
           </div>
         </div>
       </main>
+
+      <PublicFooter />
     </div>
   );
 }

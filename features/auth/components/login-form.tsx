@@ -130,7 +130,7 @@ export function LoginForm({
       {submissionError ? (
         <FormNotice
           tone="error"
-          title="Sign-in blocked"
+          title="Sign-in Failed"
           description={submissionError}
         />
       ) : null}
