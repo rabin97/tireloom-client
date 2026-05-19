@@ -50,15 +50,15 @@ function Toggle({ checked, onChange }: { checked: boolean; onChange: (v: boolean
 }
 
 export function AccountPreferencesTab() {
-  const { theme, setTheme } = useTheme();
+  const { resolvedTheme, setTheme } = useTheme();
   const router = useRouter();
   const [isDarkMode, setIsDarkMode] = React.useState(false);
   const [autoplay, setAutoplay] = React.useState(true);
   const [isCloseAccountOpen, setIsCloseAccountOpen] = React.useState(false);
 
   React.useEffect(() => {
-    setIsDarkMode(theme === "dark");
-  }, [theme]);
+    setIsDarkMode(resolvedTheme === "dark");
+  }, [resolvedTheme]);
 
   const handleThemeChange = (checked: boolean) => {
     setIsDarkMode(checked);

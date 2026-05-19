@@ -4,7 +4,6 @@ import type { JSONContent } from "@tiptap/core";
 import {
     AlignLeft,
     ArrowRight,
-    Aperture,
     BadgeCheck,
     Building2,
     Copy,

@@ -1,61 +1,44 @@
 "use client";
 
 import * as React from "react";
+import {
+  ThemeProvider as NextThemesProvider,
+  useTheme as useNextTheme,
+} from "next-themes";
 
 type ThemeName = "light" | "dark";
+type ThemePreference = ThemeName | "system";
 
 type ThemeContextValue = {
   resolvedTheme: ThemeName;
-  setTheme: React.Dispatch<React.SetStateAction<ThemeName>>;
-  theme: ThemeName;
+  setTheme: (theme: ThemePreference) => void;
+  theme: ThemePreference;
 };
 
-const THEME_STORAGE_KEY = "theme";
-
-const ThemeContext = React.createContext<ThemeContextValue | null>(null);
-
-function applyTheme(theme: ThemeName) {
-  const root = document.documentElement;
-  root.classList.toggle("dark", theme === "dark");
-  root.style.colorScheme = theme;
-}
-
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
-  const [theme, setTheme] = React.useState<ThemeName>("light");
-
-  React.useEffect(() => {
-    const nextTheme = document.documentElement.classList.contains("dark") ? "dark" : "light";
-    setTheme(nextTheme);
-  }, []);
-
-  React.useEffect(() => {
-    applyTheme(theme);
-
-    try {
-      window.localStorage.setItem(THEME_STORAGE_KEY, theme);
-    } catch {
-      // Ignore storage access errors.
-    }
-  }, [theme]);
-
-  const value = React.useMemo<ThemeContextValue>(
-    () => ({
-      resolvedTheme: theme,
-      setTheme,
-      theme,
-    }),
-    [theme],
+  return (
+    <NextThemesProvider
+      attribute="class"
+      defaultTheme="system"
+      enableSystem
+      disableTransitionOnChange
+      storageKey="theme"
+    >
+      {children}
+    </NextThemesProvider>
   );
-
-  return <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>;
 }
 
-export function useTheme() {
-  const context = React.useContext(ThemeContext);
+export function useTheme(): ThemeContextValue {
+  const { resolvedTheme, setTheme, theme } = useNextTheme();
 
-  if (!context) {
-    throw new Error("useTheme must be used within ThemeProvider.");
-  }
+  const resolved = resolvedTheme === "dark" ? "dark" : "light";
+  const preference =
+    theme === "light" || theme === "dark" || theme === "system" ? theme : "system";
 
-  return context;
+  return {
+    resolvedTheme: resolved,
+    setTheme: (nextTheme) => setTheme(nextTheme),
+    theme: preference,
+  };
 }
