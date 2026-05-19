@@ -185,6 +185,15 @@ export function changePassword(payload: {
   });
 }
 
+export function closeCurrentUserAccount() {
+  return request<{ id: string; isTrash: boolean; deletedAt: string | null }>(
+    "/user/me",
+    {
+      method: "DELETE",
+    },
+  );
+}
+
 export function onboardCreator(
   token: string,
   payload: Record<string, unknown>,

@@ -3,7 +3,11 @@
 import * as React from "react";
 import { useRouter } from "next/navigation";
 import { User, Layers, Monitor, Globe, AlertTriangle, ArrowRight } from "lucide-react";
+import { toast } from "sonner";
+
 import { useTheme } from "@/components/theme-provider";
+import { closeCurrentUserAccount } from "@/features/auth/api";
+import { DeleteSessionCookie } from "@/lib/session";
 import { cn } from "@/lib/utils";
 
 import {
@@ -16,14 +20,6 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
-
 
 // Custom Toggle Component
 function Toggle({ checked, onChange }: { checked: boolean; onChange: (v: boolean) => void }) {
@@ -49,12 +45,21 @@ function Toggle({ checked, onChange }: { checked: boolean; onChange: (v: boolean
   );
 }
 
+function LanguageValue() {
+  return (
+    <div className="w-32 shrink-0 rounded-sm border border-slate-200 bg-slate-50 px-4 py-2 text-center text-sm font-medium text-slate-700 dark:border-white/10 dark:bg-white/5 dark:text-slate-200">
+      English
+    </div>
+  );
+}
+
 export function AccountPreferencesTab() {
   const { resolvedTheme, setTheme } = useTheme();
   const router = useRouter();
   const [isDarkMode, setIsDarkMode] = React.useState(false);
   const [autoplay, setAutoplay] = React.useState(true);
   const [isCloseAccountOpen, setIsCloseAccountOpen] = React.useState(false);
+  const [isClosingAccount, setIsClosingAccount] = React.useState(false);
 
   React.useEffect(() => {
     setIsDarkMode(resolvedTheme === "dark");
@@ -63,6 +68,23 @@ export function AccountPreferencesTab() {
   const handleThemeChange = (checked: boolean) => {
     setIsDarkMode(checked);
     setTheme(checked ? "dark" : "light");
+  };
+
+  const handleCloseAccount = async () => {
+    if (isClosingAccount) return;
+
+    setIsClosingAccount(true);
+
+    try {
+      await closeCurrentUserAccount();
+      await DeleteSessionCookie();
+      toast.success("Your account has been deactivated.");
+      router.replace("/login?account=closed");
+      router.refresh();
+    } catch {
+      toast.error("We could not close your account right now. Please try again.");
+      setIsClosingAccount(false);
+    }
   };
 
   return (
@@ -168,41 +190,19 @@ export function AccountPreferencesTab() {
             <h3 className="text-base font-semibold text-slate-900 dark:text-white">General preferences</h3>
           </div>
           <div className="ml-8 space-y-6">
-            <div className="flex items-center justify-between">
-              <div>
+            <div className="flex items-center justify-between gap-4">
+              <div className="min-w-0">
                 <p className="text-sm font-medium text-slate-900 dark:text-white">Language</p>
-                <p className="text-sm text-slate-500 dark:text-slate-400">Interface language.</p>
+                <p className="text-sm text-slate-500 dark:text-slate-400">English is the only supported interface language for now.</p>
               </div>
-              <div className="w-32">
-                <Select defaultValue="en">
-                  <SelectTrigger className="h-8 rounded-sm">
-                    <SelectValue placeholder="Language" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="en">English</SelectItem>
-                    <SelectItem value="es">Spanish</SelectItem>
-                    <SelectItem value="fr">French</SelectItem>
-                  </SelectContent>
-                </Select>
-              </div>
+              <LanguageValue />
             </div>
-            <div className="flex items-center justify-between">
-              <div>
+            <div className="flex items-center justify-between gap-4">
+              <div className="min-w-0">
                 <p className="text-sm font-medium text-slate-900 dark:text-white">Content language</p>
-                <p className="text-sm text-slate-500 dark:text-slate-400">Language for posts and discovery.</p>
+                <p className="text-sm text-slate-500 dark:text-slate-400">Posts and discovery are currently shown in English.</p>
               </div>
-              <div className="w-32">
-                <Select defaultValue="en">
-                  <SelectTrigger className="h-8 rounded-sm">
-                    <SelectValue placeholder="Language" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="en">English</SelectItem>
-                    <SelectItem value="es">Spanish</SelectItem>
-                    <SelectItem value="fr">French</SelectItem>
-                  </SelectContent>
-                </Select>
-              </div>
+              <LanguageValue />
             </div>
             <div className="flex items-center justify-between">
               <div>
@@ -250,13 +250,15 @@ export function AccountPreferencesTab() {
                   </DialogDescription>
                   <div className="flex w-full flex-col gap-2">
                     <button 
-                      onClick={() => setIsCloseAccountOpen(false)}
-                      className="w-full rounded-sm bg-rose-600 py-3.5 text-xs font-bold uppercase tracking-[0.15em] text-white transition-all hover:bg-rose-700 active:scale-[0.98] shadow-sm"
+                      onClick={handleCloseAccount}
+                      disabled={isClosingAccount}
+                      className="w-full rounded-sm bg-rose-600 py-3.5 text-xs font-bold uppercase tracking-[0.15em] text-white shadow-sm transition-all hover:bg-rose-700 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60"
                     >
-                      Confirm Deactivation
+                      {isClosingAccount ? "Deactivating..." : "Confirm Deactivation"}
                     </button>
                     <button 
                       onClick={() => setIsCloseAccountOpen(false)}
+                      disabled={isClosingAccount}
                       className="w-full rounded-sm py-3.5 text-xs font-bold uppercase tracking-[0.15em] text-slate-500 transition-all hover:bg-slate-50 hover:text-slate-700 dark:text-slate-400 dark:hover:bg-white/5 dark:hover:text-slate-200"
                     >
                       Cancel
