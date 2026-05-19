@@ -5,14 +5,21 @@ import type {
   MySubscription,
   ConfirmSubscriptionCheckoutPayload,
   PlanListResponse,
+  SubscriptionBillingHistory,
   SubscriptionCheckoutResponse,
+  SubscriptionInvoiceDownloadUrl,
   SubscriptionTier,
 } from "./subscriptionTypes";
 
 type Envelope<T> = { data?: T };
 
 function unwrap<T>(res: Envelope<T> | T): T {
-  if (res && typeof res === "object" && "data" in (res as Envelope<T>) && (res as Envelope<T>).data !== undefined) {
+  if (
+    res &&
+    typeof res === "object" &&
+    "data" in (res as Envelope<T>) &&
+    (res as Envelope<T>).data !== undefined
+  ) {
     return (res as Envelope<T>).data as T;
   }
   return res as T;
@@ -24,7 +31,8 @@ export const SubscriptionPlansApi = createApi({
   endpoints: (builder) => ({
     listPlans: builder.query<PlanListResponse, void>({
       query: () => "/subscription/plans",
-      transformResponse: (res: Envelope<PlanListResponse> | PlanListResponse) => unwrap(res),
+      transformResponse: (res: Envelope<PlanListResponse> | PlanListResponse) =>
+        unwrap(res),
     }),
   }),
 });
@@ -36,8 +44,31 @@ export const SubscriptionApi = createApi({
   endpoints: (builder) => ({
     getMySubscription: builder.query<MySubscription, void>({
       query: () => "/subscription/me",
-      transformResponse: (res: Envelope<MySubscription> | MySubscription) => unwrap(res),
+      transformResponse: (res: Envelope<MySubscription> | MySubscription) =>
+        unwrap(res),
       providesTags: ["Subscription"],
+    }),
+    getSubscriptionBillingHistory: builder.query<
+      SubscriptionBillingHistory,
+      void
+    >({
+      query: () => "/subscription/billing-history",
+      transformResponse: (
+        res: Envelope<SubscriptionBillingHistory> | SubscriptionBillingHistory,
+      ) => unwrap(res),
+      providesTags: ["Subscription"],
+    }),
+    getSubscriptionInvoiceDownloadUrl: builder.query<
+      SubscriptionInvoiceDownloadUrl,
+      string
+    >({
+      query: (invoiceId) =>
+        `/subscription/invoice/${encodeURIComponent(invoiceId)}/download`,
+      transformResponse: (
+        res:
+          | Envelope<SubscriptionInvoiceDownloadUrl>
+          | SubscriptionInvoiceDownloadUrl,
+      ) => unwrap(res),
     }),
     initiateSubscriptionCheckout: builder.mutation<
       SubscriptionCheckoutResponse,
@@ -49,7 +80,9 @@ export const SubscriptionApi = createApi({
         body,
       }),
       transformResponse: (
-        res: Envelope<SubscriptionCheckoutResponse> | SubscriptionCheckoutResponse,
+        res:
+          | Envelope<SubscriptionCheckoutResponse>
+          | SubscriptionCheckoutResponse,
       ) => unwrap(res),
     }),
     cancelSubscription: builder.mutation<MySubscription, void>({
@@ -57,7 +90,8 @@ export const SubscriptionApi = createApi({
         url: "/subscription/cancel",
         method: "POST",
       }),
-      transformResponse: (res: Envelope<MySubscription> | MySubscription) => unwrap(res),
+      transformResponse: (res: Envelope<MySubscription> | MySubscription) =>
+        unwrap(res),
       invalidatesTags: ["Subscription"],
     }),
     confirmSubscriptionCheckout: builder.mutation<
@@ -69,7 +103,8 @@ export const SubscriptionApi = createApi({
         method: "POST",
         body,
       }),
-      transformResponse: (res: Envelope<MySubscription> | MySubscription) => unwrap(res),
+      transformResponse: (res: Envelope<MySubscription> | MySubscription) =>
+        unwrap(res),
       invalidatesTags: ["Subscription"],
     }),
   }),
@@ -81,5 +116,7 @@ export const {
   useConfirmSubscriptionCheckoutMutation,
   useCancelSubscriptionMutation,
   useGetMySubscriptionQuery,
+  useLazyGetSubscriptionInvoiceDownloadUrlQuery,
+  useGetSubscriptionBillingHistoryQuery,
   useInitiateSubscriptionCheckoutMutation,
 } = SubscriptionApi;

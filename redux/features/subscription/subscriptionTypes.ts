@@ -1,5 +1,8 @@
 export type SubscriptionTier = "FREE" | "PREMIUM";
-export type SubscriptionPlanCode = "free" | "creator-early-bird" | "business-early-bird";
+export type SubscriptionPlanCode =
+  | "free"
+  | "creator-early-bird"
+  | "business-early-bird";
 export type SubscriptionPlanAudience = "all" | "creator" | "business";
 
 export type PlanFeatures = {
@@ -43,6 +46,39 @@ export type MySubscription = {
   currentPeriodEnd: string | null;
   cancelAtPeriodEnd: boolean;
   features: PlanFeatures;
+};
+
+export type SubscriptionInvoice = {
+  id: string;
+  invoiceNumber?: string | null;
+  planLabel?: string | null;
+  amount: number;
+  currency: string;
+  status: string;
+  paidAt?: string | null;
+  createdAt: string;
+  periodStart?: string | null;
+  periodEnd?: string | null;
+  paymentId?: string | null;
+  invoiceUrl?: string | null;
+  downloadUrl?: string | null;
+};
+
+export type SubscriptionHistoryItem = {
+  id: string;
+  label: string;
+  description?: string | null;
+  status: string;
+  occurredAt: string;
+};
+
+export type SubscriptionBillingHistory = {
+  invoices: SubscriptionInvoice[];
+  history: SubscriptionHistoryItem[];
+};
+
+export type SubscriptionInvoiceDownloadUrl = {
+  url: string;
 };
 
 export type SubscriptionCheckoutResponse = {
