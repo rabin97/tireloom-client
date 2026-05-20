@@ -4,7 +4,7 @@ import {
   ArrowLeft, FileText, Users, ShieldAlert, CreditCard,
   Scale, Mail, Globe, AlertTriangle, Ban, Gavel, BookOpen, Settings, ArrowUpRight,
 } from "lucide-react";
-import { LandingNav } from "@/components/landing-nav";
+import { MinimalHeader } from "@/components/minimal-header";
 import { PublicFooter } from "@/components/public-footer";
 
 export const metadata: Metadata = {
@@ -77,7 +77,7 @@ export default function TermsPage() {
   return (
     <div className="app-shell min-h-screen">
       <div className="absolute inset-x-0 top-0 -z-10 h-[36rem] bg-[radial-gradient(circle_at_top_left,rgba(56,189,248,0.15),transparent_35%),radial-gradient(circle_at_top_right,rgba(251,191,36,0.12),transparent_30%),linear-gradient(180deg,rgba(15,23,42,0.92),rgba(15,23,42,0.82)_40%,transparent)]" />
-      <LandingNav />
+      <MinimalHeader />
 
       <main className="mx-auto max-w-[90rem] px-4 pt-24 pb-20 sm:px-6 lg:px-8">
         {/* ── Modern Professional Hero ── */}
