@@ -130,25 +130,10 @@ export function PremiumUpgradePage({ billingProfile, role = "CREATOR" }: Premium
         name: checkout.planLabel ?? premiumPlan?.label ?? "Tierloom Premium",
         description: plan.checkoutDescription,
         currency: checkout.currency,
-        method: "card",
         prefill: {
           name: billingProfile?.name ?? undefined,
           email: billingProfile?.email ?? undefined,
           contact: billingProfile?.contact ?? undefined,
-        },
-        config: {
-          display: {
-            blocks: {
-              cards_only: {
-                name: "Pay via card",
-                instruments: [{ method: "card" }],
-              },
-            },
-            sequence: ["block.cards_only"],
-            preferences: {
-              show_default_blocks: false,
-            },
-          },
         },
         theme: { color: "#0f172a" },
         modal: {

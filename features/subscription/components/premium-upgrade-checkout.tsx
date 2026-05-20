@@ -133,29 +133,10 @@ export function PremiumUpgradeCheckout({
         name: "Tierloom Premium",
         description: checkoutTheme.description,
         currency: checkout.currency,
-        method: "card",
         prefill: {
           name: billingProfile?.name ?? undefined,
           email: billingProfile?.email ?? undefined,
           contact: billingProfile?.contact ?? undefined,
-        },
-        config: {
-          display: {
-            blocks: {
-              premium_card: {
-                name: "Premium checkout",
-                instruments: [
-                  {
-                    method: "card",
-                  },
-                ],
-              },
-            },
-            sequence: ["block.premium_card"],
-            preferences: {
-              show_default_blocks: false,
-            },
-          },
         },
         notes: {
           ...checkoutTheme.notes,
