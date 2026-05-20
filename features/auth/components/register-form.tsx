@@ -76,7 +76,7 @@ export function RegisterForm() {
   });
   const selectedRoleValue = (selectedRole ?? "CREATOR") as RegisterFormValues["role"];
 
-  function blockNonCreatorSignup() {
+  function blockDisabledSignup() {
     form.setError("role", {
       type: "manual",
       message: SIGNUP_DISABLED_ROLE_MESSAGE,
@@ -86,7 +86,7 @@ export function RegisterForm() {
 
   function handleRoleSelect(nextValue: RegisterFormValues["role"]) {
     if (!isSignupRoleAllowed(nextValue)) {
-      blockNonCreatorSignup();
+      blockDisabledSignup();
       return;
     }
 
@@ -101,7 +101,7 @@ export function RegisterForm() {
     setSubmissionError(null);
 
     if (!isSignupRoleAllowed(values.role)) {
-      blockNonCreatorSignup();
+      blockDisabledSignup();
       return;
     }
 
@@ -173,7 +173,7 @@ export function RegisterForm() {
   function handleFormSubmit(event: FormEvent<HTMLFormElement>) {
     if (!isSignupRoleAllowed(selectedRoleValue)) {
       event.preventDefault();
-      blockNonCreatorSignup();
+      blockDisabledSignup();
       return;
     }
 

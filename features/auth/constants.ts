@@ -2,15 +2,17 @@ export const API_BASE_URL = "/api/v1";
 
 export const SYSTEM_ROLES = ["CREATOR", "BRAND", "AGENCY"] as const;
 
-export const SIGNUP_ALLOWED_ROLE = "CREATOR" as const;
-export const SIGNUP_DISABLED_ROLES = ["BRAND", "AGENCY"] as const;
+export const SIGNUP_ALLOWED_ROLES = ["CREATOR", "BRAND"] as const;
+export const SIGNUP_DISABLED_ROLES = ["AGENCY"] as const;
 export const SIGNUP_DISABLED_ROLE_MESSAGE =
-  "Only creator signups are available right now.";
+  "Only creator and brand signups are available right now.";
 
 export function isSignupRoleAllowed(role: string | null | undefined) {
   const normalizedRole = role?.toUpperCase();
 
-  return normalizedRole === SIGNUP_ALLOWED_ROLE;
+  return SIGNUP_ALLOWED_ROLES.some(
+    (allowedRole) => allowedRole === normalizedRole,
+  );
 }
 
 export function isSignupRoleDisabled(role: string | null | undefined) {

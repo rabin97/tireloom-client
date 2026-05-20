@@ -1,7 +1,7 @@
-# Graph Report - /Users/rabinkarmakar/Desktop/projects/Tierloom/client  (2026-05-19)
+# Graph Report - /Users/rabinkarmakar/Desktop/projects/Tierloom/client  (2026-05-20)
 
 ## Corpus Check
-- 295 files · ~353,545 words
+- 295 files · ~353,553 words
 - Verdict: corpus is large enough that graph structure adds value.
 
 ## Summary
@@ -319,7 +319,7 @@ Nodes (7): buildCanonicalPostUrl(), getInitials(), handleCopyShareLink(), handle
 
 ### Community 24 - "Community 24"
 Cohesion: 0.29
-Nodes (7): registerUser(), isSignupRoleAllowed(), isSignupRoleDisabled(), handleSubmit(), blockNonCreatorSignup(), handleFormSubmit(), handleRoleSelect()
+Nodes (7): registerUser(), isSignupRoleAllowed(), isSignupRoleDisabled(), handleSubmit(), blockDisabledSignup(), handleFormSubmit(), handleRoleSelect()
 
 ### Community 25 - "Community 25"
 Cohesion: 0.22
@@ -1187,11 +1187,7 @@ Nodes (0):
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `join()` connect `Community 4` to `Community 0`, `Community 1`, `Community 2`, `Community 3`, `Community 5`, `Community 7`, `Community 8`, `Community 9`, `Community 10`, `Community 12`, `Community 13`, `Community 14`, `Community 17`, `Community 20`, `Community 21`, `Community 22`, `Community 23`, `Community 25`?**
-  _High betweenness centrality (0.205) - this node is a cross-community bridge._
-- **Why does `GetSession()` connect `Community 0` to `Community 17`, `Community 3`, `Community 1`?**
-  _High betweenness centrality (0.072) - this node is a cross-community bridge._
-- **Why does `Error()` connect `Community 1` to `Community 0`, `Community 5`?**
-  _High betweenness centrality (0.061) - this node is a cross-community bridge._
+  _High betweenness centrality (0.210) - this node is a cross-community bridge._
 - **Are the 45 inferred relationships involving `join()` (e.g. with `formatDisplayName()` and `formatWorkspaceTitle()`) actually correct?**
   _`join()` has 45 INFERRED edges - model-reasoned connections that need verification._
 - **Are the 45 inferred relationships involving `unwrap()` (e.g. with `handleCancelRenewal()` and `handleMarkReview()`) actually correct?**
@@ -1200,3 +1196,7 @@ _Questions this graph is uniquely positioned to answer:_
   _`unwrap()` has 40 INFERRED edges - model-reasoned connections that need verification._
 - **Are the 31 inferred relationships involving `GetSession()` (e.g. with `proxy()` and `PublicPostRoute()`) actually correct?**
   _`GetSession()` has 31 INFERRED edges - model-reasoned connections that need verification._
+- **Should `Community 0` be split into smaller, more focused modules?**
+  _Cohesion score 0.03 - nodes in this community are weakly interconnected._
+- **Should `Community 1` be split into smaller, more focused modules?**
+  _Cohesion score 0.03 - nodes in this community are weakly interconnected._

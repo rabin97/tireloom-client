@@ -3949,7 +3949,7 @@
       "label": "isSignupRoleDisabled()",
       "file_type": "code",
       "source_file": "/Users/rabinkarmakar/Desktop/projects/Tierloom/client/features/auth/constants.ts",
-      "source_location": "L16",
+      "source_location": "L18",
       "id": "constants_issignuproledisabled",
       "community": 24,
       "norm_label": "issignuproledisabled()"
@@ -4036,13 +4036,13 @@
       "norm_label": "register-form.tsx"
     },
     {
-      "label": "blockNonCreatorSignup()",
+      "label": "blockDisabledSignup()",
       "file_type": "code",
       "source_file": "/Users/rabinkarmakar/Desktop/projects/Tierloom/client/features/auth/components/register-form.tsx",
       "source_location": "L79",
-      "id": "register_form_blocknoncreatorsignup",
+      "id": "register_form_blockdisabledsignup",
       "community": 24,
-      "norm_label": "blocknoncreatorsignup()"
+      "norm_label": "blockdisabledsignup()"
     },
     {
       "label": "handleRoleSelect()",
@@ -23889,7 +23889,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "/Users/rabinkarmakar/Desktop/projects/Tierloom/client/features/auth/constants.ts",
-      "source_location": "L16",
+      "source_location": "L18",
       "weight": 1.0,
       "_src": "users_rabinkarmakar_desktop_projects_tierloom_client_features_auth_constants_ts",
       "_tgt": "constants_issignuproledisabled",
@@ -23901,7 +23901,7 @@
       "relation": "calls",
       "confidence": "EXTRACTED",
       "source_file": "/Users/rabinkarmakar/Desktop/projects/Tierloom/client/features/auth/constants.ts",
-      "source_location": "L17",
+      "source_location": "L19",
       "weight": 1.0,
       "_src": "constants_issignuproledisabled",
       "_tgt": "constants_issignuproleallowed",
@@ -24048,9 +24048,9 @@
       "source_location": "L79",
       "weight": 1.0,
       "_src": "users_rabinkarmakar_desktop_projects_tierloom_client_features_auth_components_register_form_tsx",
-      "_tgt": "register_form_blocknoncreatorsignup",
+      "_tgt": "register_form_blockdisabledsignup",
       "source": "users_rabinkarmakar_desktop_projects_tierloom_client_features_auth_components_register_form_tsx",
-      "target": "register_form_blocknoncreatorsignup",
+      "target": "register_form_blockdisabledsignup",
       "confidence_score": 1.0
     },
     {
@@ -24096,8 +24096,8 @@
       "source_location": "L89",
       "weight": 1.0,
       "_src": "register_form_handleroleselect",
-      "_tgt": "register_form_blocknoncreatorsignup",
-      "source": "register_form_blocknoncreatorsignup",
+      "_tgt": "register_form_blockdisabledsignup",
+      "source": "register_form_blockdisabledsignup",
       "target": "register_form_handleroleselect",
       "confidence_score": 1.0
     },
@@ -24108,8 +24108,8 @@
       "source_location": "L104",
       "weight": 1.0,
       "_src": "register_form_onsubmit",
-      "_tgt": "register_form_blocknoncreatorsignup",
-      "source": "register_form_blocknoncreatorsignup",
+      "_tgt": "register_form_blockdisabledsignup",
+      "source": "register_form_blockdisabledsignup",
       "target": "register_form_onsubmit",
       "confidence_score": 1.0
     },
@@ -24120,8 +24120,8 @@
       "source_location": "L176",
       "weight": 1.0,
       "_src": "register_form_handleformsubmit",
-      "_tgt": "register_form_blocknoncreatorsignup",
-      "source": "register_form_blocknoncreatorsignup",
+      "_tgt": "register_form_blockdisabledsignup",
+      "source": "register_form_blockdisabledsignup",
       "target": "register_form_handleformsubmit",
       "confidence_score": 1.0
     },
