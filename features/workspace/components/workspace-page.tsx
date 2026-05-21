@@ -1910,7 +1910,7 @@ function WorkspaceReadyView({
   }
 
   return (
-    <main className="relative h-[calc(100dvh-3.5rem)] min-h-[calc(100dvh-3.5rem)] overflow-hidden bg-background text-foreground">
+    <main className="relative h-dvh min-h-dvh pt-14 pb-14 md:h-[calc(100dvh-3.5rem)] md:min-h-[calc(100dvh-3.5rem)] md:pt-0 md:pb-0 overflow-hidden bg-background text-foreground">
       <div className="app-shell-overlay" />
       <div className="app-shell-grid" />
 

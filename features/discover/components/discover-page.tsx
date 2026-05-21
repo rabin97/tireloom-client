@@ -31,7 +31,7 @@ import {
     X,
 } from "lucide-react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import {
     startTransition,
     useCallback,
@@ -934,7 +934,7 @@ export function PostComposerTrigger({
     return (
         <Dialog open={open} onOpenChange={onOpenChange}>
             {/* Post composer trigger card */}
-            <section className="rounded-sm border border-slate-200/80 bg-white p-4 shadow-sm dark:border-white/8 dark:bg-[#0f1a2e]">
+            <section className="hidden md:block rounded-sm border border-slate-200/80 bg-white p-4 shadow-sm dark:border-white/8 dark:bg-[#0f1a2e]">
                 <div className="flex items-center gap-3">
                     <ActorAvatar
                         name={name}
@@ -2645,7 +2645,7 @@ export function DiscoverPostCard({
     return (
         <article
             ref={articleRef}
-            className="min-w-0 overflow-hidden rounded-sm border border-slate-200/80 bg-white font-sans text-slate-900 shadow-[0_16px_40px_rgba(15,23,42,0.06)] dark:border-white/[0.08] dark:bg-[#0f1a2e] dark:text-slate-100"
+            className="min-w-0 overflow-hidden rounded-none md:rounded-sm border-y md:border border-slate-200/80 bg-white font-sans text-slate-900 shadow-[0_16px_40px_rgba(15,23,42,0.06)] dark:border-white/[0.08] dark:bg-[#0f1a2e] dark:text-slate-100"
         >
             {repostContextLabel ? (
                 <div className="flex items-center gap-2 border-b border-slate-100 px-5 py-2 text-[0.74rem] font-medium text-slate-500 dark:border-white/[0.06] dark:text-slate-400">
@@ -3329,6 +3329,23 @@ function DiscoverReadyPage({
     >({});
     const [pendingFollowKeys, setPendingFollowKeys] = useState<string[]>([]);
     const [composerOpen, setComposerOpen] = useState(false);
+
+    useEffect(() => {
+        const handleOpenComposer = () => {
+            setComposerOpen(true);
+        };
+        window.addEventListener("open-post-composer", handleOpenComposer);
+        return () => window.removeEventListener("open-post-composer", handleOpenComposer);
+    }, []);
+
+    const searchParams = useSearchParams();
+    useEffect(() => {
+        if (searchParams.get("openComposer") === "true") {
+            setComposerOpen(true);
+            const newUrl = window.location.pathname;
+            window.history.replaceState({ path: newUrl }, "", newUrl);
+        }
+    }, [searchParams]);
     const [isCompactFeed, setIsCompactFeed] = useState(false);
     const [visibleCount, setVisibleCount] = useState(6);
     const [feedCursor, setFeedCursor] = useState<string | undefined>(undefined);
@@ -4260,7 +4277,7 @@ function DiscoverReadyPage({
             <div className="absolute -left-40 top-20 size-96 rounded-full bg-cyan-400/12 blur-3xl" />
             <div className="absolute -bottom-32 -right-16 size-104 rounded-full bg-violet-400/12 blur-3xl" />
 
-            <div className="relative mx-auto w-full max-w-7xl px-4 pb-14 pt-6 sm:px-6 lg:px-8">
+            <div className="relative mx-auto w-full max-w-7xl px-0 md:px-6 pb-[64px] md:pb-14 pt-[64px] md:pt-6 lg:px-8">
                 <section className="grid gap-5 md:grid-cols-[16rem_minmax(0,1fr)] lg:grid-cols-[17rem_minmax(0,1fr)_20rem] lg:items-start">
                     <aside className="order-2 hidden self-start md:order-1 md:block md:sticky md:top-20">
                         <ProfileRail
@@ -4296,7 +4313,7 @@ function DiscoverReadyPage({
                         />
 
                         {creatorFilterLabel && !isSinglePostView ? (
-                            <div className="flex items-center justify-between gap-3 rounded-sm border border-cyan-200/70 bg-cyan-50/80 px-4 py-3 text-sm text-cyan-800 shadow-sm dark:border-cyan-400/20 dark:bg-cyan-400/10 dark:text-cyan-100">
+                            <div className="flex items-center justify-between gap-3 rounded-none md:rounded-sm border-y md:border border-cyan-200/70 bg-cyan-50/80 px-4 py-3 text-sm text-cyan-800 shadow-sm dark:border-cyan-400/20 dark:bg-cyan-400/10 dark:text-cyan-100">
                                 <span className="min-w-0 truncate">
                                     Showing posts from {creatorFilterLabel}
                                 </span>
