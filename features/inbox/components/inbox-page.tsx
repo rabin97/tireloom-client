@@ -1670,17 +1670,17 @@ function InboxLayout({
   return (
     <>
       <main
-        className="app-shell text-foreground"
-        style={{ minHeight: 0, height: "calc(100dvh - 40px)", background: "var(--background)", overflow: "hidden" }}
+        className="app-shell text-foreground h-dvh sm:h-[calc(100dvh-40px)]"
+        style={{ minHeight: 0, background: "var(--background)", overflow: "hidden" }}
       >
         <div className="app-shell-overlay" />
         <div className="app-shell-grid" />
         <div className="absolute -left-40 top-20 size-96 rounded-full bg-cyan-400/12 blur-3xl pointer-events-none" />
         <div className="absolute -bottom-32 -right-16 size-104 rounded-full bg-violet-400/12 blur-3xl pointer-events-none" />
 
-        <div className="relative h-full overflow-hidden p-3 sm:p-4">
+        <div className="relative h-full overflow-hidden p-0 sm:p-4">
           <div className="mx-auto flex h-full max-w-7xl min-w-0">
-            <div className="grid min-h-0 min-w-0 flex-1 overflow-hidden rounded-t-sm border border-border bg-card text-card-foreground shadow-[0_18px_48px_rgba(15,23,42,0.08)] dark:shadow-[0_24px_64px_rgba(2,6,23,0.28)] lg:grid-cols-[minmax(320px,0.92fr)_minmax(0,2.08fr)]">
+            <div className="grid min-h-0 min-w-0 flex-1 overflow-hidden rounded-none sm:rounded-t-sm border-0 sm:border bg-card text-card-foreground shadow-none sm:shadow-[0_18px_48px_rgba(15,23,42,0.08)] dark:sm:shadow-[0_24px_64px_rgba(2,6,23,0.28)] lg:grid-cols-[minmax(320px,0.92fr)_minmax(0,2.08fr)]">
               {/* Sidebar */}
               <aside
                 className={cn(
@@ -1690,26 +1690,53 @@ function InboxLayout({
                 )}
               >
                 <div className="border-b border-border p-4">
-                  <div className="flex items-center justify-between gap-3">
-                    <div>
-                      <p className="text-xs uppercase tracking-[0.2em] text-slate-500 dark:text-slate-400">{roleLabel}</p>
-                      <h1 className="mt-1 text-xl font-semibold text-slate-950 dark:text-white">Inbox</h1>
+                  {/* Desktop Header */}
+                  <div className="hidden lg:block">
+                    <div className="flex items-center justify-between gap-3">
+                      <div>
+                        <p className="text-xs uppercase tracking-[0.2em] text-slate-500 dark:text-slate-400">{roleLabel}</p>
+                        <h1 className="mt-1 text-xl font-semibold text-slate-950 dark:text-white">Inbox</h1>
+                      </div>
+                      <span className="rounded-full border border-slate-200 px-3 py-1 text-xs text-slate-500 dark:border-white/10 dark:text-slate-400">
+                        {activeCount} active
+                      </span>
                     </div>
-                    <span className="rounded-full border border-slate-200 px-3 py-1 text-xs text-slate-500 dark:border-white/10 dark:text-slate-400">
-                      {activeCount} active
-                    </span>
+
+                    <label className="mt-4 flex items-center gap-2 rounded-xl border border-border bg-background/40 px-3 py-2">
+                      <Search className="size-4 text-slate-500 dark:text-slate-400" />
+                      <input
+                        type="search"
+                        value={query}
+                        onChange={(e) => setQuery(e.target.value)}
+                        placeholder="Search by name or username"
+                        className="w-full bg-transparent text-sm text-slate-950 outline-none placeholder:text-slate-400 dark:text-white dark:placeholder:text-slate-500"
+                      />
+                    </label>
                   </div>
 
-                  <label className="mt-4 flex items-center gap-2 rounded-xl border border-border bg-background/40 px-3 py-2">
-                    <Search className="size-4 text-slate-500 dark:text-slate-400" />
-                    <input
-                      type="search"
-                      value={query}
-                      onChange={(e) => setQuery(e.target.value)}
-                      placeholder="Search by name or username"
-                      className="w-full bg-transparent text-sm text-slate-950 outline-none placeholder:text-slate-400 dark:text-white dark:placeholder:text-slate-500"
-                    />
-                  </label>
+                  {/* Mobile Header (Back button + Search bar) */}
+                  <div className="flex lg:hidden items-center gap-3">
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="icon"
+                      onClick={() => router.push("/discover")}
+                      className="h-10 w-10 rounded-full shrink-0 flex items-center justify-center border border-border bg-background/40 hover:bg-slate-100 dark:hover:bg-white/5"
+                    >
+                      <ChevronLeft className="size-5" />
+                    </Button>
+
+                    <label className="flex-grow flex items-center gap-2 rounded-full border border-border bg-background/40 px-3.5 py-2">
+                      <Search className="size-4 text-slate-500 dark:text-slate-400 shrink-0" />
+                      <input
+                        type="search"
+                        value={query}
+                        onChange={(e) => setQuery(e.target.value)}
+                        placeholder="Search"
+                        className="w-full bg-transparent text-sm text-slate-950 outline-none placeholder:text-slate-400 dark:text-white dark:placeholder:text-slate-500"
+                      />
+                    </label>
+                  </div>
 
                   <div className="mt-3 flex gap-2 overflow-x-auto">
                     {filters.map((f) => (
