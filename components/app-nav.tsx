@@ -5,6 +5,7 @@ import {
   Bell,
   Briefcase,
   ChevronDown,
+  Clock,
   Compass,
   Crown,
   FileText,
@@ -15,7 +16,10 @@ import {
   Search,
   Settings,
   ShieldCheck,
+  Trash2,
+  User,
   Wallet,
+  X,
 } from "lucide-react";
 import Link from "next/link";
 import { Logo } from "@/components/logo";
@@ -23,13 +27,7 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation";
 
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
+
 import {
   Sheet,
   SheetClose,
@@ -134,7 +132,8 @@ export function AppNav({
     searchParams.get("q") ?? searchParams.get("query") ?? "";
   const [navSearchQuery, setNavSearchQuery] =
     React.useState(currentSearchQuery);
-  const [isMobileSearchOpen, setIsMobileSearchOpen] = React.useState(false);
+  const [isMobileSearchActive, setIsMobileSearchActive] = React.useState(false);
+
   const [isSigningOut, startSignOutTransition] = React.useTransition();
   const { unreadInboxCount } = useGetInboxSummaryQuery(undefined, {
     pollingInterval: 30_000,
@@ -198,20 +197,31 @@ export function AppNav({
   ];
   const mobileMenuItems = [
     {
-      id: "notifications",
-      label: "Notifications",
-      href: "/notifications",
-      icon: Bell,
+      id: "profile",
+      label: "View profile",
+      href: profileHref,
+      icon: User,
     },
-    { id: "settings", label: "Settings", href: "/profile", icon: Settings },
     { id: "wallet", label: "Wallet", href: "/wallet", icon: Wallet },
     {
+      id: "settings",
+      label: "Settings & Privacy",
+      href: "/settings",
+      icon: Settings,
+    },
+    {
+      id: "premium",
+      label: "Premium Subscription",
+      href: "/premium/upgrade",
+      icon: Crown,
+    },
+    { id: "help", label: "Help Center", href: "/help", icon: HelpCircle },
+    {
       id: "privacy",
-      label: "Privacy policy",
+      label: "Privacy Policy",
       href: "/privacy-policy",
       icon: ShieldCheck,
     },
-    { id: "billing", label: "Plans", href: "/premium/upgrade", icon: FileText },
   ];
 
   function isActive(href: string) {
@@ -258,6 +268,24 @@ export function AppNav({
   const [profileMenuOpen, setProfileMenuOpen] = React.useState(false);
   const profileMenuRef = React.useRef<HTMLDivElement>(null);
 
+  const [searchHistory, setSearchHistory] = React.useState<string[]>([]);
+  const [showDesktopSuggestions, setShowDesktopSuggestions] = React.useState(false);
+  const [showMobileSuggestions, setShowMobileSuggestions] = React.useState(false);
+
+  const desktopSearchRef = React.useRef<HTMLFormElement>(null);
+  const mobileSearchRef = React.useRef<HTMLFormElement>(null);
+
+  React.useEffect(() => {
+    const historyJson = localStorage.getItem("search_history");
+    if (historyJson) {
+      try {
+        setSearchHistory(JSON.parse(historyJson));
+      } catch {
+        setSearchHistory([]);
+      }
+    }
+  }, []);
+
   React.useEffect(() => {
     function handleClickOutside(event: MouseEvent) {
       if (
@@ -266,6 +294,18 @@ export function AppNav({
       ) {
         setProfileMenuOpen(false);
       }
+      if (
+        desktopSearchRef.current &&
+        !desktopSearchRef.current.contains(event.target as Node)
+      ) {
+        setShowDesktopSuggestions(false);
+      }
+      if (
+        mobileSearchRef.current &&
+        !mobileSearchRef.current.contains(event.target as Node)
+      ) {
+        setShowMobileSuggestions(false);
+      }
     }
     document.addEventListener("mousedown", handleClickOutside);
     return () => document.removeEventListener("mousedown", handleClickOutside);
@@ -273,24 +313,61 @@ export function AppNav({
 
   React.useEffect(() => {
     if (pathname.startsWith("/search")) {
-      setNavSearchQuery(currentSearchQuery);
+      setNavSearchQuery(currentSearchQuery.toLowerCase());
     }
   }, [currentSearchQuery, pathname]);
 
-  function handleNavSearch(event: React.FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    const query = navSearchQuery.trim();
+  const filteredSuggestions = React.useMemo(() => {
+    const trimmed = navSearchQuery.trim().toLowerCase();
+    if (!trimmed) return searchHistory;
+    return searchHistory.filter((item) => item.includes(trimmed));
+  }, [navSearchQuery, searchHistory]);
 
-    if (!query) {
+  function saveToSearchHistory(query: string) {
+    const trimmed = query.trim();
+    if (!trimmed) return;
+    const lowercaseQuery = trimmed.toLowerCase();
+    const updatedHistory = [
+      lowercaseQuery,
+      ...searchHistory.filter((item) => item !== lowercaseQuery),
+    ].slice(0, 10);
+    setSearchHistory(updatedHistory);
+    localStorage.setItem("search_history", JSON.stringify(updatedHistory));
+  }
+
+  function executeSearch(query: string) {
+    const trimmed = query.trim();
+    if (!trimmed) {
       router.push("/search");
-      setIsMobileSearchOpen(false);
       return;
     }
-
+    saveToSearchHistory(trimmed);
+    const lowercase = trimmed.toLowerCase();
+    setNavSearchQuery(lowercase);
+    setShowDesktopSuggestions(false);
+    setShowMobileSuggestions(false);
+    setIsMobileSearchActive(false);
     router.push(
-      `/search?${new URLSearchParams({ q: query, type: "posts" }).toString()}`,
+      `/search?${new URLSearchParams({ q: lowercase, type: "posts" }).toString()}`,
     );
-    setIsMobileSearchOpen(false);
+  }
+
+  function deleteHistoryItem(itemToDelete: string, event: React.MouseEvent) {
+    event.stopPropagation();
+    const updatedHistory = searchHistory.filter((item) => item !== itemToDelete);
+    setSearchHistory(updatedHistory);
+    localStorage.setItem("search_history", JSON.stringify(updatedHistory));
+  }
+
+  function clearAllHistory(event: React.MouseEvent) {
+    event.stopPropagation();
+    setSearchHistory([]);
+    localStorage.removeItem("search_history");
+  }
+
+  function handleNavSearch(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    executeSearch(navSearchQuery);
   }
 
   const userTone = toneStyles[currentActorTone(systemRole)];
@@ -300,7 +377,10 @@ export function AppNav({
         {/* Logo */}
         <Link
           href="/discover"
-          className="flex shrink-0 items-center gap-2.5 md:mr-1"
+          className={cn(
+            "flex shrink-0 items-center gap-2.5 md:mr-1",
+            isMobileSearchActive ? "hidden md:flex" : "flex"
+          )}
         >
           <Logo className="size-8" />
           <span className="font-heading hidden text-[1.05rem] font-semibold tracking-tight text-slate-950 dark:text-white sm:block">
@@ -308,22 +388,30 @@ export function AppNav({
           </span>
         </Link>
 
-        <nav
-          className="flex min-w-0 flex-1 items-stretch justify-around sm:mx-auto sm:max-w-56 sm:flex-[0_1_14rem] sm:justify-between md:hidden"
-          aria-label="Primary"
-        >
-          {mobileNavItems.map((item) => {
-            const Icon = item.icon;
-            const active = isActive(item.href);
-            if (item.id === "search") {
-              return (
+        {!isMobileSearchActive ? (
+          <nav
+            className="flex min-w-0 flex-1 items-stretch justify-around sm:mx-auto sm:max-w-56 sm:flex-[0_1_14rem] sm:justify-between md:hidden"
+            aria-label="Primary"
+          >
+            {mobileNavItems.map((item) => {
+              const Icon = item.icon;
+              const active = isActive(item.href);
+
+              return item.id === "search" ? (
                 <button
                   key={item.id}
                   type="button"
-                  aria-label="Open search"
-                  aria-haspopup="dialog"
-                  aria-expanded={isMobileSearchOpen}
-                  onClick={() => setIsMobileSearchOpen(true)}
+                  onClick={() => setIsMobileSearchActive(true)}
+                  aria-label={item.label}
+                  className="relative flex h-14 min-w-0 flex-1 items-center justify-center px-1 transition sm:min-w-10 sm:flex-none sm:px-0 text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200"
+                >
+                  <Icon className="size-5 stroke-[1.8]" />
+                </button>
+              ) : (
+                <Link
+                  key={item.id}
+                  href={item.href}
+                  aria-label={item.label}
                   className={cn(
                     "relative flex h-14 min-w-0 flex-1 items-center justify-center px-1 transition sm:min-w-10 sm:flex-none sm:px-0",
                     active
@@ -337,195 +425,272 @@ export function AppNav({
                       active ? "stroke-[2.4]" : "stroke-[1.8]",
                     )}
                   />
+                  {item.id === "inbox" && unreadInboxCount > 0 ? (
+                    <span className="absolute right-1 top-2 flex h-4 min-w-4 items-center justify-center rounded-full bg-emerald-500 px-1 text-[0.6rem] font-bold leading-none text-white ring-2 ring-white dark:ring-[#0a1220]">
+                      {inboxBadgeLabel}
+                    </span>
+                  ) : null}
+                  {item.id === "notifications" &&
+                  unreadNotifCount > 0 &&
+                  !active ? (
+                    <span className="absolute right-1 top-2 flex h-4 min-w-4 items-center justify-center rounded-full bg-rose-500 px-1 text-[0.6rem] font-bold leading-none text-white ring-2 ring-white dark:ring-[#0a1220]">
+                      {notifBadgeLabel}
+                    </span>
+                  ) : null}
                   {active && (
                     <span className="absolute bottom-0 left-1/2 h-[2px] w-8 -translate-x-1/2 rounded-t-sm bg-slate-900 dark:bg-white" />
                   )}
-                </button>
+                </Link>
               );
-            }
+            })}
+          </nav>
+        ) : (
+          <form
+            ref={mobileSearchRef}
+            onSubmit={(e) => {
+              handleNavSearch(e);
+              setIsMobileSearchActive(false);
+            }}
+            className="flex flex-grow items-center gap-2 md:hidden animate-in fade-in duration-200 relative"
+            role="search"
+          >
+            <div className="app-search flex h-10 flex-grow items-center gap-2 rounded-full pl-3 pr-2 w-full">
+              <Search className="app-search-icon size-4 shrink-0" />
+              <input
+                type="text"
+                value={navSearchQuery}
+                onChange={(event) => setNavSearchQuery(event.target.value)}
+                onFocus={() => setShowMobileSuggestions(true)}
+                className="app-search-input min-w-0 flex-grow"
+                placeholder="Search"
+                aria-label="Search Tierloom"
+                autoFocus
+              />
+              {navSearchQuery && (
+                <div className="flex items-center gap-1 shrink-0 animate-in fade-in-0 duration-200">
+                  <button
+                    type="button"
+                    onClick={() => setNavSearchQuery("")}
+                    className="p-1 text-slate-400 hover:text-slate-600 dark:text-slate-500 dark:hover:text-slate-300"
+                    aria-label="Clear search text"
+                  >
+                    <X className="size-4" />
+                  </button>
+                  <button
+                    type="submit"
+                    className="p-1.5 text-primary hover:text-primary/80 rounded-full bg-primary/10 hover:bg-primary/20 dark:bg-primary/25 dark:hover:bg-primary/35 transition-colors duration-150"
+                    aria-label="Submit search"
+                  >
+                    <Search className="size-3.5" />
+                  </button>
+                </div>
+              )}
+            </div>
 
-            return (
-              <Link
-                key={item.id}
-                href={item.href}
-                aria-label={item.label}
-                className={cn(
-                  "relative flex h-14 min-w-0 flex-1 items-center justify-center px-1 transition sm:min-w-10 sm:flex-none sm:px-0",
-                  active
-                    ? "text-slate-950 dark:text-white"
-                    : "text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200",
-                )}
-              >
-                <Icon
-                  className={cn(
-                    "size-5",
-                    active ? "stroke-[2.4]" : "stroke-[1.8]",
-                  )}
-                />
-                {item.id === "inbox" && unreadInboxCount > 0 ? (
-                  <span className="absolute right-1 top-2 flex h-4 min-w-4 items-center justify-center rounded-full bg-emerald-500 px-1 text-[0.6rem] font-bold leading-none text-white ring-2 ring-white dark:ring-[#0a1220]">
-                    {inboxBadgeLabel}
-                  </span>
-                ) : null}
-                {item.id === "notifications" &&
-                unreadNotifCount > 0 &&
-                !active ? (
-                  <span className="absolute right-1 top-2 flex h-4 min-w-4 items-center justify-center rounded-full bg-rose-500 px-1 text-[0.6rem] font-bold leading-none text-white ring-2 ring-white dark:ring-[#0a1220]">
-                    {notifBadgeLabel}
-                  </span>
-                ) : null}
-                {active && (
-                  <span className="absolute bottom-0 left-1/2 h-[2px] w-8 -translate-x-1/2 rounded-t-sm bg-slate-900 dark:bg-white" />
-                )}
-              </Link>
-            );
-          })}
-        </nav>
-
-        <Dialog open={isMobileSearchOpen} onOpenChange={setIsMobileSearchOpen}>
-          <DialogContent className="w-[calc(100vw-2rem)] max-w-sm gap-0 overflow-hidden p-0 dark:border-white/10 dark:bg-[#0f1a2e] sm:max-w-md">
-            <DialogHeader className="border-b border-slate-200/70 p-5 pr-12 dark:border-white/10">
-              <DialogTitle className="flex items-center gap-2 text-base">
-                <Search className="size-4 text-primary" />
-                Search Tierloom
-              </DialogTitle>
-              <DialogDescription>
-                Find posts, creators, or campaigns.
-              </DialogDescription>
-            </DialogHeader>
-
-            <form onSubmit={handleNavSearch} className="space-y-4 p-5">
-              <div
-                className="flex h-11 items-center gap-2 rounded-full border border-slate-200 bg-slate-50 px-3 focus-within:border-cyan-400 focus-within:bg-white focus-within:ring-2 focus-within:ring-cyan-500/15 dark:border-white/10 dark:bg-white/[0.06] dark:focus-within:border-cyan-300/40 dark:focus-within:bg-white/[0.08]"
-                role="search"
-              >
-                <Search className="size-4 shrink-0 text-slate-400" />
-                <input
-                  autoFocus
-                  value={navSearchQuery}
-                  onChange={(event) => setNavSearchQuery(event.target.value)}
-                  className="min-w-0 flex-1 bg-transparent text-sm text-slate-950 outline-none placeholder:text-slate-400 dark:text-white"
-                  placeholder="Search posts, creators, campaigns"
-                  aria-label="Search Tierloom"
-                />
-              </div>
-              <Button type="submit" className="h-10 w-full rounded-full">
-                Search
-              </Button>
-            </form>
-          </DialogContent>
-        </Dialog>
-
-        <Sheet>
-          <SheetTrigger asChild>
             <button
               type="button"
-              className="ml-0.5 flex h-14 shrink-0 items-center justify-center px-1 transition md:hidden"
-              aria-label="Open user menu"
+              onClick={() => {
+                setIsMobileSearchActive(false);
+                setNavSearchQuery("");
+              }}
+              className="text-xs font-medium text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200 px-2.5 py-1.5 transition-colors duration-200 shrink-0"
             >
-              <AppNavUserAvatar
-                avatarUrl={avatarUrl}
-                fullName={fullName}
-                identity={identity}
-                accent={userTone.accent}
-                isPremium={isPremium}
-                className="size-9"
-              />
+              Cancel
             </button>
-          </SheetTrigger>
-          <SheetContent>
-            <SheetHeader className="pr-12">
-              <div className="flex items-center gap-2.5">
-                <Logo className="size-9" />
-                <div className="min-w-0">
-                  <SheetTitle>Tierloom</SheetTitle>
-                  <SheetDescription className="truncate">
-                    {identity || roleLabel
-                      ? [identity, roleLabel].filter(Boolean).join(" · ")
-                      : "Creator commerce workspace"}
-                  </SheetDescription>
+
+            {showMobileSuggestions && filteredSuggestions.length > 0 && (
+              <div className="absolute top-[calc(100%+8px)] left-0 right-0 z-50 rounded-lg border border-slate-200 bg-white p-1.5 shadow-xl dark:border-white/10 dark:bg-[#0a1220] animate-in fade-in-0 slide-in-from-top-2 duration-150">
+                <div className="flex items-center justify-between px-2.5 py-1 text-[0.7rem] font-bold text-slate-500 uppercase tracking-wider dark:text-slate-400">
+                  <span>Recent Searches</span>
+                  <button
+                    type="button"
+                    onMouseDown={clearAllHistory}
+                    className="text-slate-400 hover:text-rose-500 transition-colors text-[0.68rem] font-medium normal-case"
+                  >
+                    Clear all
+                  </button>
+                </div>
+                <div className="mt-1 space-y-0.5 max-h-60 overflow-y-auto">
+                  {filteredSuggestions.map((item) => (
+                    <div
+                      key={item}
+                      onMouseDown={() => executeSearch(item)}
+                      className="flex items-center justify-between rounded-md px-2.5 py-2 text-sm text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-white/5 cursor-pointer transition-colors group"
+                    >
+                      <div className="flex items-center gap-2 min-w-0">
+                        <Clock className="size-3.5 text-slate-400 group-hover:text-slate-600 dark:group-hover:text-slate-300 shrink-0" />
+                        <span className="truncate">{item}</span>
+                      </div>
+                      <button
+                        type="button"
+                        onMouseDown={(e) => deleteHistoryItem(item, e)}
+                        className="p-1 rounded hover:bg-slate-100 dark:hover:bg-white/10 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200"
+                        aria-label={`Delete ${item} from history`}
+                      >
+                        <Trash2 className="size-3.5" />
+                      </button>
+                    </div>
+                  ))}
                 </div>
               </div>
-            </SheetHeader>
+            )}
+          </form>
+        )}
 
-            <div className="flex flex-1 flex-col gap-5 px-5 pb-5">
-              <SheetClose asChild>
-                <Link
-                  href="/premium/upgrade"
-                  className="rounded-lg border border-cyan-200 bg-cyan-50/80 p-4 text-slate-950 transition hover:border-cyan-300 hover:bg-cyan-50 dark:border-cyan-300/20 dark:bg-cyan-300/10 dark:text-white dark:hover:bg-cyan-300/14"
-                >
-                  <div className="flex items-start gap-3">
-                    <span className="flex size-9 shrink-0 items-center justify-center rounded-md bg-cyan-600 text-white">
-                      <Crown className="size-4" />
-                    </span>
-                    <span className="min-w-0">
-                      <span className="block text-sm font-semibold">
-                        Upgrade to Premium
-                      </span>
-                      <span className="mt-1 block text-xs leading-5 text-slate-600 dark:text-slate-300">
-                        Advanced targeting, richer analytics, and priority
-                        discovery tools.
-                      </span>
-                    </span>
+        {!isMobileSearchActive && (
+          <Sheet>
+            <SheetTrigger asChild>
+              <button
+                type="button"
+                className="ml-0.5 flex h-14 shrink-0 items-center justify-center px-1 transition md:hidden"
+                aria-label="Open user menu"
+              >
+                <AppNavUserAvatar
+                  avatarUrl={avatarUrl}
+                  fullName={fullName}
+                  identity={identity}
+                  accent={userTone.accent}
+                  isPremium={isPremium}
+                  className="size-9"
+                />
+              </button>
+            </SheetTrigger>
+            <SheetContent>
+              <SheetHeader className="pr-12">
+                <div className="flex items-center gap-2.5">
+                  <Logo className="size-9" />
+                  <div className="min-w-0">
+                    <SheetTitle>Tierloom</SheetTitle>
+                    <SheetDescription className="truncate">
+                      {fullName || roleLabel
+                        ? [fullName, roleLabel].filter(Boolean).join(" · ")
+                        : "Creator commerce workspace"}
+                    </SheetDescription>
                   </div>
-                </Link>
-              </SheetClose>
+                </div>
+              </SheetHeader>
 
-              <nav className="space-y-1" aria-label="Menu">
-                {mobileMenuItems.map((item) => {
-                  const Icon = item.icon;
-                  const active = isActive(item.href);
-
-                  return (
-                    <SheetClose asChild key={item.id}>
+              <div className="flex flex-1 flex-col min-h-0">
+                <div className="flex-1 overflow-y-auto px-5 py-3 space-y-5">
+                  {!isPremium && (
+                    <SheetClose asChild>
                       <Link
-                        href={item.href}
-                        className={cn(
-                          "flex items-center gap-3 rounded-md px-3 py-2.5 text-sm font-medium transition",
-                          active
-                            ? "bg-slate-100 text-slate-950 dark:bg-white/[0.06] dark:text-white"
-                            : "text-slate-600 hover:bg-slate-100 hover:text-slate-950 dark:text-slate-300 dark:hover:bg-white/[0.06] dark:hover:text-white",
-                        )}
+                        href="/premium/upgrade"
+                        className="block rounded-lg border border-cyan-200 bg-cyan-50/80 p-4 text-slate-950 transition hover:border-cyan-300 hover:bg-cyan-50 dark:border-cyan-300/20 dark:bg-cyan-300/10 dark:text-white dark:hover:bg-cyan-300/14"
                       >
-                        <Icon className="size-4" />
-                        <span>{item.label}</span>
+                        <div className="flex items-start gap-3">
+                          <span className="flex size-9 shrink-0 items-center justify-center rounded-md bg-cyan-600 text-white">
+                            <Crown className="size-4" />
+                          </span>
+                          <span className="min-w-0">
+                            <span className="block text-sm font-semibold">
+                              Upgrade to Premium
+                            </span>
+                            <span className="mt-1 block text-xs leading-5 text-slate-600 dark:text-slate-300">
+                              Advanced targeting, richer analytics, and priority
+                              discovery tools.
+                            </span>
+                          </span>
+                        </div>
                       </Link>
                     </SheetClose>
-                  );
-                })}
-              </nav>
+                  )}
 
-              <div className="mt-auto border-t border-slate-200 pt-4 dark:border-white/[0.08]">
-                <SheetClose asChild>
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    className="h-10 w-full justify-start gap-3 rounded-md px-3 text-sm font-medium text-slate-600 hover:bg-slate-100 hover:text-slate-950 dark:text-slate-300 dark:hover:bg-white/[0.06] dark:hover:text-white"
-                    onClick={handleSignOut}
-                    disabled={isSigningOut}
-                  >
-                    <LogOut className="size-4" />
-                    <span>{isSigningOut ? "Signing out..." : "Sign out"}</span>
-                  </Button>
-                </SheetClose>
+                  <nav className="space-y-1" aria-label="Menu">
+                    {mobileMenuItems.map((item) => {
+                      const Icon = item.icon;
+                      const active = isActive(item.href);
+
+                      return (
+                        <SheetClose asChild key={item.id}>
+                          <Link
+                            href={item.href}
+                            className={cn(
+                              "flex items-center gap-3 rounded-md px-3 py-2.5 text-sm font-medium transition",
+                              active
+                                ? "bg-slate-100 text-slate-950 dark:bg-white/[0.06] dark:text-white"
+                                : "text-slate-600 hover:bg-slate-100 hover:text-slate-950 dark:text-slate-300 dark:hover:bg-white/[0.06] dark:hover:text-white",
+                            )}
+                          >
+                            <Icon className="size-4" />
+                            <span>{item.label}</span>
+                          </Link>
+                        </SheetClose>
+                      );
+                    })}
+                  </nav>
+                </div>
+
+                <div className="border-t border-slate-200 p-5 dark:border-white/[0.08] bg-white dark:bg-[#0a1220]">
+                  <SheetClose asChild>
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      className="h-10 w-full justify-start gap-3 rounded-md px-3 text-sm font-medium text-slate-600 hover:bg-slate-100 hover:text-slate-950 dark:text-slate-300 dark:hover:bg-white/[0.06] dark:hover:text-white"
+                      onClick={handleSignOut}
+                      disabled={isSigningOut}
+                    >
+                      <LogOut className="size-4" />
+                      <span>{isSigningOut ? "Signing out..." : "Sign out"}</span>
+                    </Button>
+                  </SheetClose>
+                </div>
               </div>
-            </div>
-          </SheetContent>
-        </Sheet>
+            </SheetContent>
+          </Sheet>
+        )}
 
         <form
+          ref={desktopSearchRef}
           onSubmit={handleNavSearch}
-          className="app-search hidden h-10 min-w-[14rem] max-w-[24rem] flex-[0_1_22rem] items-center gap-2 rounded-full px-3 md:flex"
+          className="app-search hidden h-10 min-w-[14rem] max-w-[24rem] flex-[0_1_22rem] items-center gap-2 rounded-full px-3 md:flex relative"
           role="search"
         >
           <Search className="app-search-icon size-4" />
           <input
             value={navSearchQuery}
             onChange={(event) => setNavSearchQuery(event.target.value)}
+            onFocus={() => setShowDesktopSuggestions(true)}
             className="app-search-input min-w-0"
             placeholder="Search"
             aria-label="Search Tierloom"
           />
+          {showDesktopSuggestions && filteredSuggestions.length > 0 && (
+            <div className="absolute top-[calc(100%+8px)] left-0 right-0 z-50 rounded-lg border border-slate-200 bg-white p-1.5 shadow-xl dark:border-white/10 dark:bg-[#0f172a] animate-in fade-in-0 slide-in-from-top-2 duration-150">
+              <div className="flex items-center justify-between px-2.5 py-1 text-[0.7rem] font-bold text-slate-500 uppercase tracking-wider dark:text-slate-400">
+                <span>Recent Searches</span>
+                <button
+                  type="button"
+                  onMouseDown={clearAllHistory}
+                  className="text-slate-400 hover:text-rose-500 transition-colors text-[0.68rem] font-medium normal-case"
+                >
+                  Clear all
+                </button>
+              </div>
+              <div className="mt-1 space-y-0.5 max-h-60 overflow-y-auto">
+                {filteredSuggestions.map((item) => (
+                  <div
+                    key={item}
+                    onMouseDown={() => executeSearch(item)}
+                    className="flex items-center justify-between rounded-md px-2.5 py-2 text-sm text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-white/5 cursor-pointer transition-colors group"
+                  >
+                    <div className="flex items-center gap-2 min-w-0">
+                      <Clock className="size-3.5 text-slate-400 group-hover:text-slate-600 dark:group-hover:text-slate-300 shrink-0" />
+                      <span className="truncate">{item}</span>
+                    </div>
+                    <button
+                      type="button"
+                      onMouseDown={(e) => deleteHistoryItem(item, e)}
+                      className="p-1 rounded hover:bg-slate-100 dark:hover:bg-white/10 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200"
+                      aria-label={`Delete ${item} from history`}
+                    >
+                      <Trash2 className="size-3.5" />
+                    </button>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
         </form>
 
         {/* Center nav */}
