@@ -15,6 +15,7 @@ import {
   Search,
   Settings,
   ShieldCheck,
+  Wallet,
 } from "lucide-react";
 import Link from "next/link";
 import { Logo } from "@/components/logo";
@@ -203,6 +204,7 @@ export function AppNav({
       icon: Bell,
     },
     { id: "settings", label: "Settings", href: "/profile", icon: Settings },
+    { id: "wallet", label: "Wallet", href: "/wallet", icon: Wallet },
     {
       id: "privacy",
       label: "Privacy policy",
@@ -636,6 +638,14 @@ export function AppNav({
                   <p className="px-4 py-1 text-[0.65rem] font-bold text-slate-500 uppercase tracking-wider dark:text-slate-400">
                     Manage
                   </p>
+                  <Link
+                    href="/wallet"
+                    className="flex items-center gap-3 px-4 py-2 text-[0.8rem] font-medium text-slate-700 transition hover:bg-slate-50 dark:text-slate-300 dark:hover:bg-white/5"
+                    onClick={() => setProfileMenuOpen(false)}
+                  >
+                    <Wallet className="size-3.5" />
+                    <span>Wallet</span>
+                  </Link>
                   <Link
                     href="/settings"
                     className="flex items-center gap-3 px-4 py-2 text-[0.8rem] font-medium text-slate-700 transition hover:bg-slate-50 dark:text-slate-300 dark:hover:bg-white/5"
