@@ -82,18 +82,17 @@ function AppNavUserAvatar({
   fullName?: string;
   identity?: string;
   accent: string;
-  isPremium: boolean;
+  isPremium?: boolean;
   className?: string;
 }) {
   const fallbackName = fullName || identity || "User";
 
   return (
     <Avatar
+      isPremium={isPremium}
       className={cn(
         "border border-slate-200 dark:border-white/10",
         className,
-        isPremium &&
-          "border-transparent bg-[conic-gradient(from_210deg,#8f5b12,#f7d67a,#fff4bd,#d39a2d,#8f5b12)] p-[2px] shadow-[0_0_0_1px_rgba(217,160,54,0.35),0_6px_16px_rgba(217,160,54,0.16)] after:border-amber-200/70 dark:after:border-amber-200/60",
       )}
     >
       {avatarUrl ? (
@@ -121,7 +120,7 @@ export function AppNav({
   workspaceHref = "/workspace",
   profileHref = "/profile-new",
   avatarUrl,
-  isPremium = false,
+  isPremium,
   fullName,
   headline,
 }: AppNavProps) {

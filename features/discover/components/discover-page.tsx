@@ -203,7 +203,7 @@ function getInitials(name: string) {
 function ActorAvatar({
     name,
     avatarUrl,
-    isPremium = false,
+    isPremium,
     showPremiumMark = true,
     className,
     fallbackClassName,
@@ -217,11 +217,9 @@ function ActorAvatar({
 }) {
     return (
         <Avatar
-            className={cn(
-                className,
-                isPremium &&
-                    "border-transparent bg-[conic-gradient(from_210deg,#8f5b12,#f7d67a,#fff4bd,#d39a2d,#8f5b12)] p-[2px] shadow-[0_0_0_1px_rgba(217,160,54,0.35),0_8px_22px_rgba(217,160,54,0.18)] after:border-amber-200/70 dark:after:border-amber-200/60",
-            )}
+            isPremium={isPremium}
+            showPremiumMark={showPremiumMark}
+            className={className}
         >
             {avatarUrl ? (
                 <AvatarImage
@@ -229,25 +227,10 @@ function ActorAvatar({
                     alt={`${name} profile picture`}
                 />
             ) : null}
-            <AvatarFallback
-                className={fallbackClassName}
-            >
+            <AvatarFallback className={fallbackClassName}>
                 {getInitials(name)}
             </AvatarFallback>
-            {isPremium && showPremiumMark ? <PremiumLogoMark /> : null}
         </Avatar>
-    );
-}
-
-function PremiumLogoMark() {
-    return (
-        <span
-            aria-label="Premium member"
-            title="Premium member"
-            className="absolute -right-1 -bottom-1 z-10 inline-flex size-5 items-center justify-center rounded-full border border-amber-200/80 bg-white shadow-[0_2px_8px_rgba(146,92,19,0.32)] ring-2 ring-background dark:bg-slate-950"
-        >
-            <Logo className="size-3 drop-shadow-[0_1px_2px_rgba(146,92,19,0.45)] [&_path]:fill-amber-500" />
-        </span>
     );
 }
 
@@ -887,7 +870,7 @@ export function formatComposerUploadError(error: unknown) {
 
 export function PostComposerTrigger({
     user,
-    isPremium = false,
+    isPremium,
     open,
     onOpenChange,
     composerTitle,
@@ -940,7 +923,6 @@ export function PostComposerTrigger({
                         name={name}
                         avatarUrl={avatarUrl}
                         isPremium={isPremium}
-                        showPremiumMark={false}
                         className="size-10 shrink-0 border border-slate-200 bg-white dark:border-white/10"
                         fallbackClassName={cn(
                             "bg-gradient-to-br text-sm font-semibold text-slate-950",
@@ -2106,6 +2088,7 @@ function InlineCommentRow({
                 <ActorAvatar
                     name={authorName}
                     avatarUrl={authorAvatarUrl || undefined}
+                    isPremium={comment.authorIsPremium}
                     className="size-8 shrink-0 border border-slate-200 dark:border-white/10 sm:size-9"
                     fallbackClassName={cn(
                         "bg-gradient-to-br font-semibold text-slate-950 sm:text-[0.76rem] text-[0.72rem]",
@@ -3129,7 +3112,6 @@ function InsightRail({
                                                 undefined
                                             }
                                             isPremium={postIsPremium}
-                                            showPremiumMark={false}
                                             className="size-9 shrink-0 border border-slate-200 dark:border-white/10"
                                             fallbackClassName={cn(
                                                 "bg-gradient-to-br text-[0.7rem] font-semibold text-slate-950",
@@ -3218,7 +3200,6 @@ function InsightRail({
                                                                 undefined
                                                             }
                                                             isPremium={creatorIsPremium}
-                                                            showPremiumMark={false}
                                                             className="size-10 shrink-0 border border-slate-200 transition-transform group-hover/creator:scale-105 dark:border-white/10"
                                                             fallbackClassName={cn(
                                                                 "bg-gradient-to-br text-sm font-semibold text-slate-950",

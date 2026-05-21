@@ -213,7 +213,8 @@ export function HeroIdentityCanvas({
                 {/* Avatar Overlay */}
                 <div className="relative -mt-12 z-20 mb-4 flex items-end justify-between sm:-mt-16">
                     <div className="relative inline-block">
-                        <Avatar className="h-24 w-24 rounded-full border-4 border-white bg-white shadow-xl dark:border-slate-900 sm:h-32 sm:w-32">
+                        <Avatar
+                            className="h-24 w-24 rounded-full border-4 border-white bg-white shadow-xl dark:border-slate-900 sm:h-32 sm:w-32">
                             <AvatarImage
                                 src={displayData.avatarUrl || ""}
                                 alt="Profile avatar"
