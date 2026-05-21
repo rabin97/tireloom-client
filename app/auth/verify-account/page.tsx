@@ -34,16 +34,18 @@ function getFallbackReason(error: unknown) {
 export default async function VerifyAccountPage({
   searchParams,
 }: VerifyAccountPageProps) {
-  const session = await GetSession();
-  if (session) {
-    const nextHref = !session.onboardingCompleted
-      ? getOnboardingHref(session.user.systemRole)
-      : resolvePostSignInHref(session.user);
-    redirect(nextHref);
-  }
-
   const params = await searchParams;
   const token = getToken(params.token);
+
+  if (!token) {
+    const session = await GetSession();
+    if (session) {
+      const nextHref = !session.onboardingCompleted
+        ? getOnboardingHref(session.user.systemRole)
+        : resolvePostSignInHref(session.user);
+      redirect(nextHref);
+    }
+  }
 
   if (!token) {
     return (
