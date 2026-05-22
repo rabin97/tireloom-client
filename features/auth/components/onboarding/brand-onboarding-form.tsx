@@ -13,11 +13,11 @@ import { useEffect, useMemo, useState } from "react";
 import { Controller, useForm, useWatch } from "react-hook-form";
 
 import { Button } from "@/components/ui/button";
+import { TiptapRichTextEditor } from "@/components/rich-text/tiptap-rich-text";
 import { useOnboardBrandMutation } from "@/redux/features/auth/authApi";
 import {
   AuthInput,
   AuthSelect,
-  AuthTextarea,
   ChipMultiSelect,
   Field,
   FormNotice,
@@ -371,10 +371,19 @@ export function BrandOnboardingForm({ user }: { user: CurrentUser }) {
                 optional
                 error={form.formState.errors.description?.message}
               >
-                <AuthTextarea
-                  {...form.register("description")}
-                  placeholder="Describe what the brand sells, how it works with creators, and the kinds of outcomes it values."
-                  error={Boolean(form.formState.errors.description)}
+                <Controller
+                  control={form.control}
+                  name="description"
+                  render={({ field }) => (
+                    <div className="auth-input-surface rounded-[1rem] border border-slate-200/80 p-1 focus-within:border-slate-300 focus-within:ring-4 focus-within:ring-slate-100 dark:border-white/10 dark:focus-within:border-white/20 dark:focus-within:ring-white/5">
+                      <TiptapRichTextEditor
+                        value={field.value || ""}
+                        onChange={(val) => field.onChange(val)}
+                        placeholder="Describe what the brand sells, how it works with creators, and the kinds of outcomes it values."
+                        editorClassName="min-h-[128px] max-h-[240px] overflow-y-auto scrollbar-hide w-full px-3.5 py-3 text-[0.95rem] text-slate-950 dark:text-white outline-none prose-composer"
+                      />
+                    </div>
+                  )}
                 />
               </Field>
 

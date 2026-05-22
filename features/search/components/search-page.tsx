@@ -130,8 +130,15 @@ function ResultAvatar({ result }: { result: GlobalSearchResult }) {
           ? "from-cyan-300 via-sky-500 to-teal-300"
           : "from-violet-300 via-fuchsia-400 to-sky-300";
 
+  const isPremium =
+    entity.isPremium === true ||
+    (entity.author as Record<string, unknown> | undefined)?.isPremium === true;
+
   return (
-    <Avatar className="size-12 border border-slate-200 dark:border-white/10">
+    <Avatar
+      isPremium={isPremium}
+      className="size-12 border border-slate-200 dark:border-white/10"
+    >
       {avatarUrl ? (
         <AvatarImage src={avatarUrl} alt={`${name} avatar`} />
       ) : null}

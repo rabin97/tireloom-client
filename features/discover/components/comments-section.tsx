@@ -1096,6 +1096,7 @@ function CommentAvatar({ comment }: { comment: DiscoverCommentDto }) {
   return (
     <Avatar
       size="default"
+      isPremium={comment.authorIsPremium}
       className="border border-slate-200 dark:border-white/10"
     >
       {comment.authorAvatarUrl ? (
