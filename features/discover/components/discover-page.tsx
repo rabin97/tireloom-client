@@ -48,7 +48,6 @@ import {
     DiscoverSkeleton,
     FeedSkeleton,
 } from "@/components/skeletons/discover-skeleton";
-import { Logo } from "@/components/logo";
 import {
     richTextJsonFromText,
     richTextHtmlToPlainText,
@@ -2700,26 +2699,17 @@ export function DiscoverPostCard({
                         </Link>
 
                         <div className="flex shrink-0 items-center gap-1">
-                            {canFollow ? (
+                            {canFollow && !isFollowing ? (
                                 <Button
                                     type="button"
                                     size="sm"
                                     variant="ghost"
-                                    className={cn(
-                                        "cursor-pointer rounded-full px-2.5 sm:px-3",
-                                        isFollowing
-                                            ? "text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-white/[0.08] dark:hover:text-white"
-                                            : "text-sky-600 hover:bg-sky-50 hover:text-sky-700 dark:text-sky-400 dark:hover:bg-sky-400/10",
-                                    )}
+                                    className="cursor-pointer rounded-full px-2.5 text-sky-600 hover:bg-sky-50 hover:text-sky-700 dark:text-sky-400 dark:hover:bg-sky-400/10 sm:px-3"
                                     disabled={isFollowPending}
                                     onClick={onToggleFollow}
                                 >
-                                    {isFollowing ? (
-                                        <UsersRound className="size-4" />
-                                    ) : (
-                                        <Plus className="size-4" />
-                                    )}
-                                    {isFollowing ? "Following" : "Follow"}
+                                    <Plus className="size-4" />
+                                    Follow
                                 </Button>
                             ) : null}
 
@@ -2773,7 +2763,18 @@ export function DiscoverPostCard({
                                         </div>
                                     ) : null}
                                 </div>
-                            ) : null}
+                            ) : (
+                                <Button
+                                    type="button"
+                                    size="icon-sm"
+                                    variant="ghost"
+                                    aria-label="Share post"
+                                    className="cursor-pointer rounded-full text-slate-500 hover:bg-slate-100 hover:text-slate-950 dark:text-slate-300 dark:hover:bg-white/[0.08] dark:hover:text-white"
+                                    onClick={() => void handleShareClick()}
+                                >
+                                    <MoreHorizontal className="size-4" />
+                                </Button>
+                            )}
                         </div>
                     </div>
                 </div>
