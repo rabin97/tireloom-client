@@ -5,7 +5,10 @@ import { ApiError } from "@/features/auth/api";
 import { PublicDiscoverPostPage } from "@/features/discover/components/public-discover-post-page";
 import type { DiscoverPost } from "@/features/discover/data";
 import { fetchPublicDiscoverPost } from "@/features/discover/feed";
-import { buildDiscoverPostPath } from "@/features/discover/share";
+import {
+  buildDiscoverPostPath,
+  getDiscoverPostRouteKey,
+} from "@/features/discover/share";
 import { GetSession } from "@/lib/session";
 
 type PublicPostRouteProps = {
@@ -27,8 +30,11 @@ function decodePostSlug(slug: string) {
   }
 }
 
-function buildCanonicalPostUrl(postId: string) {
-  return new URL(buildDiscoverPostPath(postId), APP_ORIGIN).toString();
+function buildCanonicalPostUrl(post: DiscoverPost) {
+  return new URL(
+    buildDiscoverPostPath(getDiscoverPostRouteKey(post)),
+    APP_ORIGIN,
+  ).toString();
 }
 
 function buildSearchQuery(searchParams: Record<string, string | string[] | undefined>) {
@@ -93,7 +99,7 @@ export async function generateMetadata({
     const post = await fetchPublicDiscoverPost(postId);
     const title = `${post.title} | Tierloom`;
     const description = buildDescription(post);
-    const canonicalUrl = buildCanonicalPostUrl(post.id);
+    const canonicalUrl = buildCanonicalPostUrl(post);
     const image = resolveShareImage(post);
 
     return {
@@ -133,14 +139,9 @@ export default async function PublicPostRoute({
   const query = searchParams ? buildSearchQuery(await searchParams) : "";
   const postId = decodePostSlug(slug);
   let post: DiscoverPost;
-  const session = await GetSession();
 
   if (!postId.trim()) {
     notFound();
-  }
-
-  if (session?.accessToken) {
-    redirect(`/discover/${encodeURIComponent(postId)}${query}`);
   }
 
   try {
@@ -153,10 +154,18 @@ export default async function PublicPostRoute({
     throw error;
   }
 
+  const session = await GetSession();
+
+  if (session?.accessToken) {
+    redirect(
+      `/discover/${encodeURIComponent(getDiscoverPostRouteKey(post))}${query}`,
+    );
+  }
+
   return (
     <PublicDiscoverPostPage
       post={post}
-      canonicalUrl={buildCanonicalPostUrl(post.id)}
+      canonicalUrl={buildCanonicalPostUrl(post)}
     />
   );
 }
