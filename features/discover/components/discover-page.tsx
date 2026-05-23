@@ -83,6 +83,7 @@ import { normalizeServerPost } from "@/features/discover/feed";
 import {
     buildDiscoverPostShareUrl,
     copyTextToClipboard,
+    getDiscoverPostRouteKey,
 } from "@/features/discover/share";
 import { usePostImpressionTracker } from "@/features/discover/use-post-impression-tracker";
 import { resolveProfileCoverImageUrl } from "@/features/profile/cover-image";
@@ -3098,7 +3099,7 @@ function InsightRail({
                                 return (
                                     <Link
                                         key={post.id}
-                                        href={`/discover/${encodeURIComponent(post.id)}`}
+                                        href={`/discover/${encodeURIComponent(getDiscoverPostRouteKey(post))}`}
                                         className="group flex items-start gap-3 py-3 first:pt-1 last:pb-0"
                                     >
                                         <ActorAvatar
@@ -3694,6 +3695,7 @@ function DiscoverReadyPage({
                 : "http://localhost:3000";
         const shareUrl = buildDiscoverPostShareUrl({
             postId: post.id,
+            postSlug: post.slug,
             origin,
             referrer: user.username || user.id,
         });
@@ -4318,6 +4320,7 @@ function DiscoverReadyPage({
                                             shareUrl={buildDiscoverPostShareUrl(
                                                 {
                                                     postId: post.id,
+                                                    postSlug: post.slug,
                                                     origin: currentOrigin,
                                                     referrer:
                                                         user.username ||

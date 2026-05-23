@@ -42,6 +42,7 @@ export type DiscoverRepostContext = {
   kind: "SIMPLE" | "QUOTE" | string;
   original: {
     id: string;
+    slug?: string;
     type: "post" | "campaign";
     title: string;
     actorName?: string;
@@ -65,6 +66,7 @@ export type DiscoverRepostContext = {
 
 export type DiscoverPost = {
   id: string;
+  slug?: string;
   actorId?: string;
   role: SystemRole;
   dataSource?: "server" | "local";

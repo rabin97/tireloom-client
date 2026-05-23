@@ -747,6 +747,7 @@ function normalizeRepostOriginal(
 
   return {
     id: asString(input.id) ?? title,
+    slug: asString(input.slug),
     type:
       explicitType === "campaign" ||
       Boolean(brand || brandProfile || asString(input.brandProfileId))
@@ -866,6 +867,7 @@ export function normalizeServerPost(
 
     return {
       id: asString(input.id) ?? createPostId("server-post", index),
+      slug: asString(input.slug),
       actorId:
         asString(input.actorId) ??
         asString(input.authorId) ??
@@ -973,6 +975,7 @@ export function normalizeServerPost(
 
   return {
     id: asString(input.id) ?? createPostId("server-post", index),
+    slug: asString(input.slug),
     actorId:
       asString(input.actorId) ??
       asString(input.authorId) ??

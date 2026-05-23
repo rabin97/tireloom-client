@@ -47,6 +47,7 @@ import {
   type ComposerUpload,
   type DiscoverViewer,
 } from "@/features/discover/components/discover-page";
+import { getDiscoverPostRouteKey } from "@/features/discover/share";
 import { isUserPremium } from "@/features/auth/utils";
 import { fromCampaignRecordToCreatorCampaign } from "@/features/campaigns/campaign-api-mappers";
 import { CampaignSummaryCard } from "@/features/campaigns/components/campaign-summary-card";
@@ -802,7 +803,7 @@ function ProfileContent({
                 onOpenComments={() => {}}
                 onRepost={() => {}}
                 onShare={async () => true}
-                shareUrl={`/discover/${post.id}`}
+                shareUrl={`/discover/${getDiscoverPostRouteKey(post)}`}
                 onDelete={async () => false}
                 onAdjustCommentCount={() => {}}
                 onToggleProof={() => {}}

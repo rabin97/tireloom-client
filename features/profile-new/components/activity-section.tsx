@@ -18,6 +18,7 @@ import { useMemo } from "react";
 import { TiptapRichTextPreview } from "@/components/rich-text/tiptap-rich-text";
 import { Button } from "@/components/ui/button";
 import type { DiscoverPost } from "@/features/discover/data";
+import { getDiscoverPostRouteKey } from "@/features/discover/share";
 import { cn } from "@/lib/utils";
 import { useGetDiscoverFeedQuery } from "@/redux/features/discover/postsApi";
 
@@ -235,7 +236,7 @@ export function ActivitySection({
             return (
               <Link
                 key={post.id}
-                href={`/discover/${encodeURIComponent(post.id)}`}
+                href={`/discover/${encodeURIComponent(getDiscoverPostRouteKey(post))}`}
                 className="group flex h-full min-h-72 flex-col overflow-hidden rounded-sm border border-slate-200/70 bg-white/90 transition hover:-translate-y-0.5 hover:border-cyan-200 hover:bg-white hover:shadow-md dark:border-slate-800 dark:bg-slate-900/50 dark:hover:border-cyan-400/30"
               >
                 <div className="relative aspect-4/3 overflow-hidden">
