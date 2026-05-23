@@ -607,7 +607,7 @@ export function NotificationsPage() {
       <div className="absolute -left-40 top-20 size-96 rounded-full bg-cyan-400/12 blur-3xl pointer-events-none" />
       <div className="absolute -bottom-32 -right-16 size-104 rounded-full bg-violet-400/12 blur-3xl pointer-events-none" />
 
-      <div className="relative mx-auto w-full max-w-6xl pb-[68px] pt-[68px] md:pb-12 md:pt-6">
+      <div className="relative mx-auto w-full max-w-6xl pb-[68px] pt-[68px] md:pb-14 md:pt-4">
         <section className="grid gap-4 md:grid-cols-[17rem_minmax(0,1fr)] md:items-start">
           {/* ── Mobile controls ── */}
           <section className=" rounded-sm border border-slate-200/70 bg-white/92 p-3 shadow-[0_14px_34px_rgba(2,6,23,0.08)] backdrop-blur-xl dark:border-white/10 dark:bg-white/[0.04] md:hidden">

@@ -13,11 +13,18 @@ import { useEffect, useMemo, useState } from "react";
 import { Controller, useForm, useWatch } from "react-hook-form";
 
 import { Button } from "@/components/ui/button";
-import { TiptapRichTextEditor } from "@/components/rich-text/tiptap-rich-text";
+
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { useOnboardBrandMutation } from "@/redux/features/auth/authApi";
 import {
   AuthInput,
-  AuthSelect,
+  AuthTextarea,
   ChipMultiSelect,
   Field,
   FormNotice,
@@ -80,6 +87,11 @@ const countrySuggestions = [
   "UAE",
   "Singapore",
 ];
+
+const digitsOnly = (value: string, maxLength?: number) => {
+  const digits = value.replace(/\D/g, "");
+  return typeof maxLength === "number" ? digits.slice(0, maxLength) : digits;
+};
 
 export function BrandOnboardingForm({ user }: { user: CurrentUser }) {
   const workspace = getOwnedWorkspace(user, "BRAND");
@@ -277,7 +289,7 @@ export function BrandOnboardingForm({ user }: { user: CurrentUser }) {
               variant="outline"
               className="rounded-full bg-white/80"
             >
-              <Link href={getProductHomeHref()}>Explore creators</Link>
+              <Link href={getProductHomeHref()}>Explore our platform</Link>
             </Button>
           </div>
         </div>
@@ -322,7 +334,7 @@ export function BrandOnboardingForm({ user }: { user: CurrentUser }) {
           <p className="text-sm font-semibold uppercase tracking-[0.24em] text-slate-500">
             {BRAND_ONBOARDING_STEPS[currentStep]}
           </p>
-          <h2 className="font-heading text-3xl font-semibold tracking-[-0.03em] text-slate-950">
+          <h2 className="font-heading text-3xl font-semibold tracking-[-0.03em] text-slate-950 dark:text-white">
             {currentStep === 0 &&
               "Define the brand buyers and creators will meet"}
             {currentStep === 1 && "Set the targeting rules for creator fit"}
@@ -348,6 +360,7 @@ export function BrandOnboardingForm({ user }: { user: CurrentUser }) {
                 >
                   <AuthInput
                     {...form.register("companyName")}
+                    maxLength={100}
                     placeholder="Tierloom Labs"
                     error={Boolean(form.formState.errors.companyName)}
                   />
@@ -360,6 +373,7 @@ export function BrandOnboardingForm({ user }: { user: CurrentUser }) {
                 >
                   <AuthInput
                     {...form.register("tagline")}
+                    maxLength={150}
                     placeholder="Creator intelligence platform"
                     error={Boolean(form.formState.errors.tagline)}
                   />
@@ -371,19 +385,11 @@ export function BrandOnboardingForm({ user }: { user: CurrentUser }) {
                 optional
                 error={form.formState.errors.description?.message}
               >
-                <Controller
-                  control={form.control}
-                  name="description"
-                  render={({ field }) => (
-                    <div className="auth-input-surface rounded-[1rem] border border-slate-200/80 p-1 focus-within:border-slate-300 focus-within:ring-4 focus-within:ring-slate-100 dark:border-white/10 dark:focus-within:border-white/20 dark:focus-within:ring-white/5">
-                      <TiptapRichTextEditor
-                        value={field.value || ""}
-                        onChange={(val) => field.onChange(val)}
-                        placeholder="Describe what the brand sells, how it works with creators, and the kinds of outcomes it values."
-                        editorClassName="min-h-[128px] max-h-[240px] overflow-y-auto scrollbar-hide w-full px-3.5 py-3 text-[0.95rem] text-slate-950 dark:text-white outline-none prose-composer"
-                      />
-                    </div>
-                  )}
+                <AuthTextarea
+                  {...form.register("description")}
+                  maxLength={2000}
+                  placeholder="Describe what the brand sells, how it works with creators, and the kinds of outcomes it values."
+                  error={Boolean(form.formState.errors.description)}
                 />
               </Field>
 
@@ -395,6 +401,8 @@ export function BrandOnboardingForm({ user }: { user: CurrentUser }) {
                 >
                   <AuthInput
                     {...form.register("websiteUrl")}
+                    type="url"
+                    inputMode="url"
                     placeholder="https://example.com"
                     error={Boolean(form.formState.errors.websiteUrl)}
                   />
@@ -405,19 +413,27 @@ export function BrandOnboardingForm({ user }: { user: CurrentUser }) {
                   optional
                   error={form.formState.errors.companySize?.message}
                 >
-                  <AuthSelect
-                    {...form.register("companySize", {
-                      setValueAs: (value) => value || undefined,
-                    })}
-                    error={Boolean(form.formState.errors.companySize)}
-                  >
-                    <option value="">Select size</option>
-                    {COMPANY_SIZES.map((size) => (
-                      <option key={size} value={size}>
-                        {size}
-                      </option>
-                    ))}
-                  </AuthSelect>
+                  <Controller
+                    control={form.control}
+                    name="companySize"
+                    render={({ field }) => (
+                      <Select
+                        value={field.value || ""}
+                        onValueChange={(val) => field.onChange(val || undefined)}
+                      >
+                        <SelectTrigger className="h-11 rounded-[1rem]">
+                          <SelectValue placeholder="Select size" />
+                        </SelectTrigger>
+                        <SelectContent>
+                          {COMPANY_SIZES.map((size) => (
+                            <SelectItem key={size} value={size}>
+                              {size}
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                    )}
+                  />
                 </Field>
 
                 <Field
@@ -426,8 +442,14 @@ export function BrandOnboardingForm({ user }: { user: CurrentUser }) {
                   error={form.formState.errors.foundedYear?.message}
                 >
                   <AuthInput
-                    {...form.register("foundedYear")}
+                    {...form.register("foundedYear", {
+                      onChange: (event) => {
+                        event.target.value = digitsOnly(event.target.value, 4);
+                      },
+                    })}
                     inputMode="numeric"
+                    maxLength={4}
+                    pattern="[0-9]{4}"
                     placeholder="2023"
                     error={Boolean(form.formState.errors.foundedYear)}
                   />
@@ -609,8 +631,13 @@ export function BrandOnboardingForm({ user }: { user: CurrentUser }) {
                     error={form.formState.errors.avgCampaignBudget?.message}
                   >
                     <AuthInput
-                      {...form.register("avgCampaignBudget")}
+                      {...form.register("avgCampaignBudget", {
+                        onChange: (event) => {
+                          event.target.value = digitsOnly(event.target.value);
+                        },
+                      })}
                       inputMode="numeric"
+                      pattern="[0-9]*"
                       placeholder="150000"
                       error={Boolean(form.formState.errors.avgCampaignBudget)}
                     />
@@ -622,16 +649,27 @@ export function BrandOnboardingForm({ user }: { user: CurrentUser }) {
                     label="Currency"
                     error={form.formState.errors.currency?.message}
                   >
-                    <AuthSelect
-                      {...form.register("currency")}
-                      error={Boolean(form.formState.errors.currency)}
-                    >
-                      {CURRENCIES.map((currency) => (
-                        <option key={currency} value={currency}>
-                          {currency}
-                        </option>
-                      ))}
-                    </AuthSelect>
+                    <Controller
+                      control={form.control}
+                      name="currency"
+                      render={({ field }) => (
+                        <Select
+                          value={field.value}
+                          onValueChange={field.onChange}
+                        >
+                          <SelectTrigger className="h-11 rounded-[1rem]">
+                            <SelectValue />
+                          </SelectTrigger>
+                          <SelectContent>
+                            {CURRENCIES.map((currency) => (
+                              <SelectItem key={currency} value={currency}>
+                                {currency}
+                              </SelectItem>
+                            ))}
+                          </SelectContent>
+                        </Select>
+                      )}
+                    />
                   </Field>
                 </div>
               </div>
@@ -663,6 +701,8 @@ export function BrandOnboardingForm({ user }: { user: CurrentUser }) {
                 >
                   <AuthInput
                     {...form.register("instagramUrl")}
+                    type="url"
+                    inputMode="url"
                     placeholder="https://instagram.com/brand"
                     error={Boolean(form.formState.errors.instagramUrl)}
                   />
@@ -675,6 +715,8 @@ export function BrandOnboardingForm({ user }: { user: CurrentUser }) {
                 >
                   <AuthInput
                     {...form.register("linkedinUrl")}
+                    type="url"
+                    inputMode="url"
                     placeholder="https://linkedin.com/company/brand"
                     error={Boolean(form.formState.errors.linkedinUrl)}
                   />

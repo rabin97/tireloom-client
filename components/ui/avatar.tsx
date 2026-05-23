@@ -45,7 +45,9 @@ function Avatar({
   isPremium?: boolean
   showPremiumMark?: boolean
 }) {
-  const { data: currentUser } = useGetCurrentUserQuery()
+  const { data: currentUser } = useGetCurrentUserQuery(undefined, {
+    skip: isPremium !== undefined,
+  })
   // If isPremium is explicitly provided, trust it. Otherwise auto-detect from the current user.
   const premium = isPremium ?? isUserPremium(currentUser)
 

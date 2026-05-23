@@ -407,7 +407,7 @@ export function PortfolioParallaxPage({
       <main className="mx-auto max-w-7xl px-4 pt-8 sm:px-6 lg:px-8">
         <div className="mb-8">
           <Link
-            href={`/p/${profileUser.username}`}
+            href={`/profile-new/${profileUser.username}`}
             className="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-700 shadow-sm hover:bg-slate-50 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300 dark:hover:bg-slate-800/80"
           >
             <ArrowLeft className="size-4" />

@@ -8,11 +8,16 @@ import { Controller, useForm } from "react-hook-form";
 
 import { Button } from "@/components/ui/button";
 import { TiptapRichTextEditor } from "@/components/rich-text/tiptap-rich-text";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { useOnboardCreatorMutation } from "@/redux/features/auth/authApi";
 import {
   AuthInput,
-  AuthSelect,
-  AuthTextarea,
   CheckboxCard,
   ChipMultiSelect,
   Field,
@@ -80,6 +85,8 @@ const tagSuggestions = [
   "travel",
 ];
 
+const digitsOnly = (value: string) => value.replace(/\D/g, "");
+
 export function CreatorOnboardingForm({ user }: { user: CurrentUser }) {
   const defaults = useMemo(
     () => buildCreatorDefaults(user.creatorProfile) as CreatorOnboardingValues,
@@ -89,6 +96,8 @@ export function CreatorOnboardingForm({ user }: { user: CurrentUser }) {
   const form = useForm<CreatorOnboardingValues>({
     resolver: zodResolver(creatorOnboardingSchema as never),
     defaultValues: defaults,
+    mode: "onChange",
+    reValidateMode: "onChange",
   });
 
   const [onboardCreator] = useOnboardCreatorMutation();
@@ -345,7 +354,7 @@ export function CreatorOnboardingForm({ user }: { user: CurrentUser }) {
           <p className="text-sm font-semibold uppercase tracking-[0.24em] text-slate-500">
             {CREATOR_ONBOARDING_STEPS[currentStep]}
           </p>
-          <h2 className="font-heading text-3xl font-semibold tracking-[-0.03em] text-slate-950">
+          <h2 className="font-heading text-3xl font-semibold tracking-[-0.03em] text-slate-950 dark:text-white">
             {currentStep === 0 && "Introduce the creator behind the profile"}
             {currentStep === 1 && "Capture content fit and publishing context"}
             {currentStep === 2 && "Add rates, skills, and availability signals"}
@@ -371,6 +380,7 @@ export function CreatorOnboardingForm({ user }: { user: CurrentUser }) {
                 >
                   <AuthInput
                     {...form.register("tagline")}
+                    maxLength={150}
                     placeholder="AI educator | SaaS creator"
                     error={Boolean(form.formState.errors.tagline)}
                   />
@@ -383,6 +393,7 @@ export function CreatorOnboardingForm({ user }: { user: CurrentUser }) {
                 >
                   <AuthInput
                     {...form.register("headline")}
+                    maxLength={160}
                     placeholder="Helping B2B brands earn trust with educational content"
                     error={Boolean(form.formState.errors.headline)}
                   />
@@ -416,19 +427,29 @@ export function CreatorOnboardingForm({ user }: { user: CurrentUser }) {
                   optional
                   error={form.formState.errors.gender?.message}
                 >
-                  <AuthSelect
-                    {...form.register("gender", {
-                      setValueAs: (value) => value || undefined,
-                    })}
-                    error={Boolean(form.formState.errors.gender)}
-                  >
-                    <option value="">Select gender</option>
-                    {GENDERS.map((gender) => (
-                      <option key={gender} value={gender}>
-                        {formatEnumLabel(gender)}
-                      </option>
-                    ))}
-                  </AuthSelect>
+                  <Controller
+                    control={form.control}
+                    name="gender"
+                    render={({ field }) => (
+                      <Select
+                        value={field.value || ""}
+                        onValueChange={(value) =>
+                          field.onChange(value || undefined)
+                        }
+                      >
+                        <SelectTrigger className="h-11 rounded-[1rem]">
+                          <SelectValue placeholder="Select gender" />
+                        </SelectTrigger>
+                        <SelectContent>
+                          {GENDERS.map((gender) => (
+                            <SelectItem key={gender} value={gender}>
+                              {formatEnumLabel(gender)}
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                    )}
+                  />
                 </Field>
 
                 <Field
@@ -438,6 +459,7 @@ export function CreatorOnboardingForm({ user }: { user: CurrentUser }) {
                 >
                   <AuthInput
                     {...form.register("city")}
+                    maxLength={120}
                     placeholder="Kolkata"
                     error={Boolean(form.formState.errors.city)}
                   />
@@ -450,6 +472,7 @@ export function CreatorOnboardingForm({ user }: { user: CurrentUser }) {
                 >
                   <AuthInput
                     {...form.register("state")}
+                    maxLength={120}
                     placeholder="West Bengal"
                     error={Boolean(form.formState.errors.state)}
                   />
@@ -462,6 +485,7 @@ export function CreatorOnboardingForm({ user }: { user: CurrentUser }) {
                 >
                   <AuthInput
                     {...form.register("country")}
+                    maxLength={120}
                     placeholder="India"
                     error={Boolean(form.formState.errors.country)}
                   />
@@ -477,17 +501,27 @@ export function CreatorOnboardingForm({ user }: { user: CurrentUser }) {
                   label="Primary platform"
                   error={form.formState.errors.primaryPlatform?.message}
                 >
-                  <AuthSelect
-                    {...form.register("primaryPlatform")}
-                    error={Boolean(form.formState.errors.primaryPlatform)}
-                  >
-                    <option value="">Choose a platform</option>
-                    {PLATFORM_TYPES.map((platform) => (
-                      <option key={platform} value={platform}>
-                        {formatEnumLabel(platform)}
-                      </option>
-                    ))}
-                  </AuthSelect>
+                  <Controller
+                    control={form.control}
+                    name="primaryPlatform"
+                    render={({ field }) => (
+                      <Select
+                        value={field.value || ""}
+                        onValueChange={field.onChange}
+                      >
+                        <SelectTrigger className="h-11 rounded-[1rem]">
+                          <SelectValue placeholder="Choose a platform" />
+                        </SelectTrigger>
+                        <SelectContent>
+                          {PLATFORM_TYPES.map((platform) => (
+                            <SelectItem key={platform} value={platform}>
+                              {formatEnumLabel(platform)}
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                    )}
+                  />
                 </Field>
 
                 <Field
@@ -497,6 +531,7 @@ export function CreatorOnboardingForm({ user }: { user: CurrentUser }) {
                 >
                   <AuthInput
                     {...form.register("contentStyle")}
+                    maxLength={120}
                     placeholder="Educational, direct, product-led"
                     error={Boolean(form.formState.errors.contentStyle)}
                   />
@@ -573,8 +608,13 @@ export function CreatorOnboardingForm({ user }: { user: CurrentUser }) {
                   error={form.formState.errors.minRate?.message}
                 >
                   <AuthInput
-                    {...form.register("minRate")}
+                    {...form.register("minRate", {
+                      onChange: (event) => {
+                        event.target.value = digitsOnly(event.target.value);
+                      },
+                    })}
                     inputMode="numeric"
+                    pattern="[0-9]*"
                     placeholder="15000"
                     error={Boolean(form.formState.errors.minRate)}
                   />
@@ -586,8 +626,13 @@ export function CreatorOnboardingForm({ user }: { user: CurrentUser }) {
                   error={form.formState.errors.maxRate?.message}
                 >
                   <AuthInput
-                    {...form.register("maxRate")}
+                    {...form.register("maxRate", {
+                      onChange: (event) => {
+                        event.target.value = digitsOnly(event.target.value);
+                      },
+                    })}
                     inputMode="numeric"
+                    pattern="[0-9]*"
                     placeholder="50000"
                     error={Boolean(form.formState.errors.maxRate)}
                   />
@@ -597,16 +642,24 @@ export function CreatorOnboardingForm({ user }: { user: CurrentUser }) {
                   label="Currency"
                   error={form.formState.errors.currency?.message}
                 >
-                  <AuthSelect
-                    {...form.register("currency")}
-                    error={Boolean(form.formState.errors.currency)}
-                  >
-                    {CURRENCIES.map((currency) => (
-                      <option key={currency} value={currency}>
-                        {currency}
-                      </option>
-                    ))}
-                  </AuthSelect>
+                  <Controller
+                    control={form.control}
+                    name="currency"
+                    render={({ field }) => (
+                      <Select value={field.value} onValueChange={field.onChange}>
+                        <SelectTrigger className="h-11 rounded-[1rem]">
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                          {CURRENCIES.map((currency) => (
+                            <SelectItem key={currency} value={currency}>
+                              {currency}
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                    )}
+                  />
                 </Field>
               </div>
 

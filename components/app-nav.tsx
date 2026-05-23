@@ -61,6 +61,15 @@ type AppNavProps = {
   headline?: string | null;
 };
 
+type NavIcon = React.ComponentType<any>;
+
+type NavItem = {
+  id: string;
+  label: string;
+  href: string;
+  icon: NavIcon;
+};
+
 function getInitials(name: string) {
   return name
     .split(" ")
@@ -125,7 +134,6 @@ export function AppNav({
   headline,
 }: AppNavProps) {
   const pathname = usePathname();
-  if (pathname === "/premium/upgrade") return null;
 
   const [isNavVisible, setIsNavVisible] = React.useState(true);
   const lastScrollYRef = React.useRef(0);
@@ -184,7 +192,7 @@ export function AppNav({
   const notifBadgeLabel =
     unreadNotifCount > 99 ? "99+" : String(unreadNotifCount);
 
-  const baseDesktopNavItems = [
+  const baseDesktopNavItems: NavItem[] = [
     {
       id: "discover",
       label: "Discover",
@@ -220,20 +228,20 @@ export function AppNav({
     },
   ];
 
-  const desktopNavItems = baseDesktopNavItems;
+  const desktopNavItems: NavItem[] = baseDesktopNavItems;
 
-  const baseMobileNavItems = [
+  const baseMobileNavItems: NavItem[] = [
     { id: "search", label: "Search", href: "/search", icon: Search },
     ...baseDesktopNavItems.slice(1),
   ];
 
-  const mobileNavItems = [...baseMobileNavItems];
+  const mobileNavItems: NavItem[] = [...baseMobileNavItems];
   const midMobileIndex = Math.floor(mobileNavItems.length / 2);
   mobileNavItems.splice(midMobileIndex, 0, {
     id: "plus",
     label: "Post",
     href: "#",
-    icon: SquerPlusIcon as any,
+    icon: SquerPlusIcon,
   });
 
   const handleClickPlus = () => {
@@ -243,7 +251,7 @@ export function AppNav({
       window.dispatchEvent(new CustomEvent("open-post-composer"));
     }
   };
-  const mobileMenuItems = [
+  const mobileMenuItems: NavItem[] = [
     {
       id: "profile",
       label: "View profile",
@@ -327,7 +335,12 @@ export function AppNav({
     const historyJson = localStorage.getItem("search_history");
     if (historyJson) {
       try {
-        setSearchHistory(JSON.parse(historyJson));
+        const parsed = JSON.parse(historyJson);
+        if (Array.isArray(parsed) && parsed.every((item) => typeof item === "string")) {
+          setSearchHistory(parsed);
+        } else {
+          setSearchHistory([]);
+        }
       } catch {
         setSearchHistory([]);
       }
@@ -418,7 +431,11 @@ export function AppNav({
     executeSearch(navSearchQuery);
   }
 
-  const userTone = toneStyles[currentActorTone(systemRole)];  return (
+  const userTone = toneStyles[currentActorTone(systemRole)];
+
+  if (pathname === "/premium/upgrade") return null;
+
+  return (
     <>
       <header className="sticky top-0 z-50 hidden md:block border-b border-slate-200 bg-white/[0.97] backdrop-blur-md dark:border-white/[0.07] dark:bg-[#0a1220]/[0.97]">
         <div className="mx-auto flex h-14 max-w-[1280px] items-center gap-1.5 px-2 sm:gap-2 sm:px-6 md:gap-3 lg:px-8">
