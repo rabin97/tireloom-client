@@ -265,7 +265,7 @@ export function RegisterForm() {
       {submissionError ? (
         <FormNotice
           tone="error"
-          title="Registration hit a blocker"
+          title="Registration failed"
           description={submissionError}
         />
       ) : null}

@@ -8,14 +8,14 @@ export function normalizeProfileHandle(value: unknown) {
 
 export function buildPublicProfileHref(value: unknown) {
   const username = normalizeProfileHandle(value);
-  return username ? `/p/${encodeURIComponent(username)}` : "/discover";
+  return username ? `/profile-new/${encodeURIComponent(username)}` : "/discover";
 }
 
 /** @deprecated Use buildPublicProfileHref — kept for gradual migration */
-export function buildLegacyProfileHref(value: unknown) {
-  const username = normalizeProfileHandle(value);
-  return username ? `/profile-new/${encodeURIComponent(username)}` : "/discover";
-}
+// export function buildLegacyProfileHref(value: unknown) {
+//   const username = normalizeProfileHandle(value);
+//   return username ? `/profile-new/${encodeURIComponent(username)}` : "/discover";
+// }
 
 export function buildInboxRecipientHref(value: unknown, recipientId?: unknown) {
   const username = normalizeProfileHandle(value);

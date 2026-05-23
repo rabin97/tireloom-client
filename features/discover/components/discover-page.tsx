@@ -3323,7 +3323,9 @@ function DiscoverReadyPage({
     useEffect(() => {
         if (searchParams.get("openComposer") === "true") {
             setComposerOpen(true);
-            const newUrl = window.location.pathname;
+            const url = new URL(window.location.href);
+            url.searchParams.delete("openComposer");
+            const newUrl = url.pathname + (url.searchParams.toString() ? "?" + url.searchParams.toString() : "") + url.hash;
             window.history.replaceState({ path: newUrl }, "", newUrl);
         }
     }, [searchParams]);
