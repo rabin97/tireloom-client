@@ -49,6 +49,26 @@ function isSafeRedirect(value: string | undefined | null): value is string {
   }
 }
 
+function getAccountAccessMessage(message: string) {
+  if (/suspended/i.test(message)) {
+    return "This account has been suspended. Contact support to restore access.";
+  }
+
+  if (/deactivated|inactive/i.test(message)) {
+    return "This account has been deactivated. Contact support or an admin to reactivate it.";
+  }
+
+  if (/no longer available|deleted/i.test(message)) {
+    return "This account is no longer available. Contact support if you think this is a mistake.";
+  }
+
+  if (/not allowed to sign in/i.test(message)) {
+    return "This account is currently suspended or deactivated. Contact support to restore access.";
+  }
+
+  return null;
+}
+
 // ---------------------------------------------------------------------------
 // Server action
 // ---------------------------------------------------------------------------
@@ -127,14 +147,17 @@ export async function serverSignIn(
         };
       }
 
+      const accountAccessMessage =
+        error.statusCode === 401 ? getAccountAccessMessage(error.message) : null;
       const message =
-        error.statusCode === 401
+        accountAccessMessage ??
+        (error.statusCode === 401
           ? "Your email or password is incorrect."
           : error.statusCode === 403
           ? "Your account has been suspended. Contact support."
           : error.statusCode === 429
           ? "Too many sign-in attempts. Please wait a moment and try again."
-          : error.message || "We could not sign you in right now.";
+          : error.message || "We could not sign you in right now.");
 
       return {
         success: false,
