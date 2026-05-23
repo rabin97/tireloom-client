@@ -84,6 +84,9 @@ import {
 } from "./brand-profile-edit-modals";
 import { normalizeSocialUrl, SocialPlatformIcon } from "./brand-social-icons";
 import type { BrandGalleryCategory, BrandGalleryItem, BrandProfileFull } from "../api/brand-profile.api";
+import {
+    TiptapRichTextPreview,
+} from "@/components/rich-text/tiptap-rich-text";
 
 function labelFromEnum(value: string) {
   return value
@@ -406,7 +409,7 @@ function BrandRail({
         }
       >
         {about ? (
-          <p className="mb-5 text-sm leading-6 text-slate-700 dark:text-slate-300">{about}</p>
+          <TiptapRichTextPreview fallbackHtml={about} className="mb-5 text-sm leading-6 text-slate-700 dark:text-slate-300"/>
         ) : (
           <p className="mb-5 text-sm leading-6 text-slate-500 dark:text-slate-400">No brand description yet.</p>
         )}

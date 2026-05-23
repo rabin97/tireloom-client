@@ -23,6 +23,7 @@
     "date-fns": "^4.1.0",
     "dompurify": "^3.4.2",
     "embla-carousel-react": "^8.6.0",
+    "he": "^1.2.0",
     "jose": "^6.2.2",
     "lucide-react": "^1.7.0",
     "marked": "^18.0.3",
@@ -45,6 +46,7 @@
   },
   "devDependencies": {
     "@tailwindcss/postcss": "^4",
+    "@types/he": "^1.2.3",
     "@types/node": "^20",
     "@types/react": "^19",
     "@types/react-dom": "^19",

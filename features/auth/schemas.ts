@@ -1,3 +1,4 @@
+import he from "he";
 import { z } from "zod/v4";
 
 import {
@@ -26,7 +27,7 @@ const optionalTrimmedString = (max: number) =>
     .or(z.literal(""));
 
 const htmlToText = (value: string) =>
-  value
+  he.decode(value)
     .replace(/<[^>]*>/g, " ")
     .replace(/&nbsp;/g, " ")
     .replace(/\s+/g, " ")
