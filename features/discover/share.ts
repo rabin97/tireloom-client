@@ -8,16 +8,22 @@ export function buildDiscoverPostPath(postId: string) {
   return `/posts/${encodeURIComponent(postId)}`;
 }
 
+export function getDiscoverPostRouteKey(post: { id: string; slug?: string | null }) {
+  return post.slug?.trim() || post.id;
+}
+
 export function buildDiscoverPostShareUrl({
   postId,
+  postSlug,
   origin,
   referrer,
 }: {
   postId: string;
+  postSlug?: string | null;
   origin: string;
   referrer?: string | null;
 }) {
-  const url = new URL(buildDiscoverPostPath(postId), origin);
+  const url = new URL(buildDiscoverPostPath(postSlug?.trim() || postId), origin);
 
   for (const [key, value] of Object.entries(SHARE_UTM)) {
     url.searchParams.set(key, value);

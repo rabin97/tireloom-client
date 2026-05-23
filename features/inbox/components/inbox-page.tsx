@@ -95,6 +95,7 @@ export type InboxConversation = {
   participantHandle: string;
   participantRole: string;
   preview: string;
+  previewOfferId: string | null;
   lastActivityAt: number;
   unreadCount: number;
   isArchived: boolean;
@@ -174,6 +175,74 @@ function getParticipantName(user: ApiUser): string {
   return `${user.firstName} ${user.lastName}`;
 }
 
+function isOfferMessageType(messageType: MessageType | null | undefined) {
+  return messageType === "OFFER_CARD" || messageType === "DELIVERY_CARD";
+}
+
+function hasDisputeReviewPreview(body: string) {
+  const normalized = body.toLowerCase();
+  return normalized.includes("dispute") || normalized.includes("under review");
+}
+
+function getOfferStatusPreview(
+  offer: Pick<ApiOfferSnapshot, "status"> | null | undefined,
+  fallback: string,
+) {
+  if (!offer?.status) return fallback;
+
+  if (offer.status === "DISPUTED") {
+    return "Dispute raised - this offer is now under review by the platform.";
+  }
+
+  if (offer.status === "COMPLETED") {
+    return hasDisputeReviewPreview(fallback)
+      ? "Dispute resolved - offer completed."
+      : "Offer completed.";
+  }
+
+  if (offer.status === "REFUNDED") {
+    return hasDisputeReviewPreview(fallback)
+      ? "Dispute resolved - refund issued."
+      : "Offer refunded.";
+  }
+
+  if (offer.status === "CANCELLED") {
+    return hasDisputeReviewPreview(fallback)
+      ? "Dispute resolved - offer cancelled."
+      : "Offer cancelled.";
+  }
+
+  return fallback;
+}
+
+function getOfferAwarePreview({
+  body,
+  messageType,
+  offer,
+}: {
+  body: string;
+  messageType: MessageType | null | undefined;
+  offer: Pick<ApiOfferSnapshot, "status"> | null | undefined;
+}) {
+  if (!isOfferMessageType(messageType)) return body;
+  return getOfferStatusPreview(offer, body);
+}
+
+function getInboxMessagePreview(message: InboxMessage | undefined) {
+  if (!message) {
+    return { preview: "", previewOfferId: null };
+  }
+
+  return {
+    preview: getOfferAwarePreview({
+      body: message.body,
+      messageType: message.messageType,
+      offer: message.offerSnapshot,
+    }),
+    previewOfferId: message.offerId,
+  };
+}
+
 function mapApiMessage(msg: ApiMessage, currentUserId: string): InboxMessage {
   return {
     id: msg.id,
@@ -200,7 +269,11 @@ function mapApiConversation(conv: ApiConversation, currentUserId: string): Inbox
   const handle = otherUser ? `@${otherUser.username}` : "@unknown";
   const role = otherUser?.systemRole ?? "CREATOR";
   const lastMsg = conv.messages?.[0];
-  const preview = lastMsg?.content ?? "";
+  const preview = getOfferAwarePreview({
+    body: lastMsg?.content ?? "",
+    messageType: lastMsg?.messageType,
+    offer: lastMsg?.offer,
+  });
   const lastActivityAt = conv.lastMessageAt
     ? new Date(conv.lastMessageAt).getTime()
     : conv.createdAt
@@ -213,6 +286,7 @@ function mapApiConversation(conv: ApiConversation, currentUserId: string): Inbox
     participantHandle: handle,
     participantRole: role,
     preview,
+    previewOfferId: lastMsg?.offerId ?? null,
     lastActivityAt,
     unreadCount: conv.unreadCount ?? 0,
     isArchived: conv.isArchived ?? false,
@@ -230,6 +304,7 @@ function hasSameConversationSnapshot(c: InboxConversation, n: InboxConversation)
     c.participantHandle === n.participantHandle &&
     c.participantRole === n.participantRole &&
     c.preview === n.preview &&
+    c.previewOfferId === n.previewOfferId &&
     c.lastActivityAt === n.lastActivityAt &&
     c.unreadCount === n.unreadCount &&
     c.isArchived === n.isArchived &&
@@ -328,10 +403,11 @@ function inboxReducer(state: InboxStoreState, action: InboxAction): InboxStoreSt
           if (c.id !== action.conversationId) return c;
           const nextMessages = c.messages.filter((m) => m.id !== action.messageId);
           const lastMessage = nextMessages[nextMessages.length - 1];
+          const previewFields = getInboxMessagePreview(lastMessage);
           return {
             ...c,
             messages: nextMessages,
-            preview: lastMessage?.body ?? "",
+            ...previewFields,
             lastActivityAt: lastMessage?.sentAt ?? c.lastActivityAt,
           };
         }),
@@ -350,7 +426,12 @@ function inboxReducer(state: InboxStoreState, action: InboxAction): InboxStoreSt
         offerCache: newCache,
         conversations: state.conversations.map((c) =>
           c.id === action.conversationId
-            ? { ...c, messages: action.messages, messagesLoaded: true }
+            ? {
+                ...c,
+                ...getInboxMessagePreview(action.messages[action.messages.length - 1]),
+                messages: action.messages,
+                messagesLoaded: true,
+              }
             : c,
         ),
       };
@@ -393,11 +474,12 @@ function inboxReducer(state: InboxStoreState, action: InboxAction): InboxStoreSt
         ...state,
         conversations: state.conversations.map((c) => {
           if (c.id !== action.conversationId) return c;
+          const previewFields = getInboxMessagePreview(action.message);
           return {
             ...c,
             isArchived: false,
             lastActivityAt: action.message.sentAt,
-            preview: action.message.body,
+            ...previewFields,
             messages: [...c.messages, action.message],
           };
         }),
@@ -408,10 +490,11 @@ function inboxReducer(state: InboxStoreState, action: InboxAction): InboxStoreSt
         ...state,
         conversations: state.conversations.map((c) => {
           if (c.id !== action.conversationId) return c;
+          const previewFields = getInboxMessagePreview(action.message);
           return {
             ...c,
             lastActivityAt: action.message.sentAt,
-            preview: action.message.body,
+            ...previewFields,
             messages: c.messages.map((m) =>
               m.id === action.localMessageId ? action.message : m,
             ),
@@ -430,11 +513,12 @@ function inboxReducer(state: InboxStoreState, action: InboxAction): InboxStoreSt
         conversations: state.conversations.map((c) => {
           if (c.id !== action.conversationId) return c;
           const alreadyPresent = c.messages.some((m) => m.id === action.message.id);
+          const previewFields = getInboxMessagePreview(action.message);
           return {
             ...c,
             isArchived: false,
             lastActivityAt: action.message.sentAt,
-            preview: action.message.body,
+            ...previewFields,
             unreadCount: action.isConversationOpen ? 0 : c.unreadCount + 1,
             messages:
               c.messagesLoaded && !alreadyPresent
@@ -461,17 +545,27 @@ function inboxReducer(state: InboxStoreState, action: InboxAction): InboxStoreSt
         ),
       };
 
-    case "update_offer":
+    case "update_offer": {
+      const nextOffer = {
+        ...(state.offerCache[action.offerId] ?? {}),
+        ...action.patch,
+      } as ApiOfferSnapshot;
       return {
         ...state,
         offerCache: {
           ...state.offerCache,
-          [action.offerId]: {
-            ...(state.offerCache[action.offerId] ?? {}),
-            ...action.patch,
-          } as ApiOfferSnapshot,
+          [action.offerId]: nextOffer,
         },
+        conversations: state.conversations.map((c) =>
+          c.previewOfferId === action.offerId
+            ? {
+                ...c,
+                preview: getOfferStatusPreview(nextOffer, c.preview),
+              }
+            : c,
+        ),
       };
+    }
 
     default:
       return state;

@@ -369,6 +369,7 @@ export function PublicDiscoverPostPage({
       typeof window !== "undefined" ? window.location.origin : fallbackOrigin;
     const shareUrl = buildDiscoverPostShareUrl({
       postId: post.id,
+      postSlug: post.slug,
       origin,
     });
 
@@ -393,6 +394,7 @@ export function PublicDiscoverPostPage({
       typeof window !== "undefined"
         ? buildDiscoverPostShareUrl({
             postId: post.id,
+            postSlug: post.slug,
             origin: window.location.origin,
           })
         : canonicalUrl;

@@ -26,6 +26,7 @@ export type DiscoverInsightsQueryArgs = {
 
 export type DiscoverTrendingPost = {
   id: string;
+  slug?: string;
   title: string;
   description: string;
   body: string | null;
