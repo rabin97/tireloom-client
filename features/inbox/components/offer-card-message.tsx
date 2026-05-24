@@ -27,6 +27,12 @@ interface OfferCardMessageProps {
     /** Whether this is the latest offer-card message for this offerId in the thread */
     isLatest: boolean;
     currentUserId: string;
+    /** Whether the currently visible card was sent by the logged-in user */
+    sentByCurrentUser: boolean;
+    /** Amount captured from the message event, used for historical negotiation cards */
+    displayAmountOverride?: string | number | null;
+    /** Counter note captured from the message event, used for historical negotiation cards */
+    counterMessage?: string | null;
     /** Called after any action that changes offer state */
     onAction: (offerId: string, newStatus?: OfferStatus) => void;
     /** Open the Create/Counter offer modal */
@@ -99,7 +105,7 @@ const TERMINAL_STATUSES: OfferStatus[] = [
     "ARCHIVED_STALEMATE",
 ];
 
-function formatCurrency(amount: string | null | undefined, currency = "INR") {
+function formatCurrency(amount: string | number | null | undefined, currency = "INR") {
     if (!amount) return "—";
     const n = Number(amount);
     if (isNaN(n)) return amount;
@@ -132,6 +138,9 @@ export function OfferCardMessage({
     messageType,
     isLatest,
     currentUserId,
+    sentByCurrentUser,
+    displayAmountOverride,
+    counterMessage,
     onAction,
     onCounter,
     onDeliver,
@@ -153,7 +162,9 @@ export function OfferCardMessage({
     const isTerminal = TERMINAL_STATUSES.includes(status);
     const isBrand = currentUserId === offer.brandId;
     const isCreator = currentUserId === offer.creatorId;
-    const displayAmount = offer.finalAmount ?? offer.initialAmount;
+    const canRespondToOffer = (isBrand || isCreator) && !sentByCurrentUser;
+    const displayAmount =
+        displayAmountOverride ?? offer.finalAmount ?? offer.initialAmount;
     const deadline = formatDeadline(offer.deliveryDeadline);
     const reviewDeadline = formatDeadline(offer.reviewDeadline);
     const isUrgent =
@@ -301,6 +312,12 @@ export function OfferCardMessage({
                     : offer.description}
             </p>
 
+            {counterMessage && (
+                <p className="mt-2 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-sm leading-5 text-slate-700 dark:border-white/10 dark:bg-white/[0.04] dark:text-slate-300">
+                    {counterMessage}
+                </p>
+            )}
+
             {/* Deadline */}
             {deadline && (
                 <div
@@ -336,8 +353,9 @@ export function OfferCardMessage({
             {/* ── Action buttons (only on latest non-terminal card) ── */}
             {showActions && (
                 <div className="mt-3 flex flex-wrap gap-2">
-                    {/* SENT / NEGOTIATING — either party can accept or counter */}
-                    {(status === "SENT" || status === "NEGOTIATING") && (
+                    {/* SENT / NEGOTIATING - only the recipient of the latest offer can respond */}
+                    {(status === "SENT" || status === "NEGOTIATING") &&
+                        canRespondToOffer && (
                         <>
                             {/* Accept */}
                             <Button

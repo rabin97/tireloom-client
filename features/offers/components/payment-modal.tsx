@@ -25,7 +25,6 @@ import { formatCurrency } from "../data";
 // Razorpay global type declaration
 declare global {
   interface Window {
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     Razorpay: new (options: Record<string, unknown>) => { open(): void };
   }
 }
@@ -69,8 +68,10 @@ export function PaymentModal({ offer, open, onOpenChange, onSuccess }: PaymentMo
     }
   }, [open]);
 
-  const brandTotalCost = offer.brandTotalCost ?? (offer.finalAmount ?? offer.initialAmount) * 1.05;
-  const brandFeeWaived = offer.brandFeeAmount === 0;
+  const finalAmount = Number(offer.finalAmount ?? offer.initialAmount);
+  const brandFeeWaived = Number(offer.brandFeeAmount) === 0;
+  const brandFeeAmount = brandFeeWaived ? 0 : Number((finalAmount * 0.05).toFixed(2));
+  const brandTotalCost = Number((finalAmount + brandFeeAmount).toFixed(2));
 
   async function handlePay() {
     setState({ phase: "initiating" });

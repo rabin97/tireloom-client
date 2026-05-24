@@ -14,7 +14,7 @@ import {
   useAcceptOfferMutation,
 } from "@/redux/features/offers/offerApi";
 import type { DiscussionRecord, OfferRecord } from "@/redux/features/offers/offerTypes";
-import { formatCurrency, formatDate, getMyRole } from "../data";
+import { formatCurrency, formatDate, getMyRole, canAccept, canCounter } from "../data";
 
 // ── Counter form schema ────────────────────────────────────────────────────────
 
@@ -90,19 +90,21 @@ function DiscussionEntry({
           </Badge>
         </div>
 
-        <div className={`rounded-2xl px-4 py-3 ${isMine
-          ? "rounded-tr-[1px] bg-slate-900 text-white dark:bg-white dark:text-slate-900"
-          : "rounded-tl-[1px] bg-slate-100 text-slate-900 dark:bg-white/[0.06] dark:text-white"
-        }`}>
-          {entry.amountOffer != null && (
-            <p className="mb-1 text-base font-bold">
-              {formatCurrency(entry.amountOffer, currency)}
-            </p>
-          )}
-          {entry.message && (
-            <p className="text-sm leading-relaxed">{entry.message}</p>
-          )}
-        </div>
+        {(entry.amountOffer != null || entry.message) && (
+          <div className={`rounded-2xl px-4 py-3 ${isMine
+            ? "rounded-tr-[1px] bg-slate-900 text-white dark:bg-white dark:text-slate-900"
+            : "rounded-tl-[1px] bg-slate-100 text-slate-900 dark:bg-white/[0.06] dark:text-white"
+          }`}>
+            {entry.amountOffer != null && (
+              <p className="mb-1 text-base font-bold">
+                {formatCurrency(entry.amountOffer, currency)}
+              </p>
+            )}
+            {entry.message && (
+              <p className="text-sm leading-relaxed">{entry.message}</p>
+            )}
+          </div>
+        )}
 
         <span className="text-[10px] text-slate-400">
           {new Date(entry.createdAt).toLocaleString("en-IN", {
@@ -130,6 +132,7 @@ export function NegotiationThread({ offer, myId }: NegotiationThreadProps) {
   const isStalemate = offer.status === "ARCHIVED_STALEMATE";
   const canAct = !isStalemate && (offer.status === "SENT" || offer.status === "NEGOTIATING");
   const roundsLeft = 5 - offer.negotiationRound;
+  const hasActions = myRole ? (canAccept(offer, myRole) || canCounter(offer, myRole)) : false;
   const [showCounterForm, setShowCounterForm] = useState(false);
 
   const [counterOffer, { isLoading: countering }] = useCounterOfferMutation();
@@ -228,7 +231,7 @@ export function NegotiationThread({ offer, myId }: NegotiationThreadProps) {
       </Card>
 
       {/* ── Actions ──────────────────────────────────────────────────────── */}
-      {canAct && myRole && !isStalemate && (
+      {canAct && myRole && !isStalemate && hasActions && (
         <div className="flex flex-col gap-3">
           {/* Warning on last round */}
           {roundsLeft === 1 && (
@@ -244,16 +247,18 @@ export function NegotiationThread({ offer, myId }: NegotiationThreadProps) {
 
           {!showCounterForm ? (
             <div className="flex flex-wrap gap-2">
-              <Button
-                size="sm"
-                className="h-8 bg-emerald-600 text-xs hover:bg-emerald-700"
-                onClick={onAccept}
-                disabled={accepting}
-              >
-                <CheckCircle2 className="mr-1.5 h-3.5 w-3.5" />
-                {accepting ? "Accepting…" : "Accept Terms"}
-              </Button>
-              {roundsLeft > 0 && (
+              {canAccept(offer, myRole) && (
+                <Button
+                  size="sm"
+                  className="h-8 bg-emerald-600 text-xs hover:bg-emerald-700"
+                  onClick={onAccept}
+                  disabled={accepting}
+                >
+                  <CheckCircle2 className="mr-1.5 h-3.5 w-3.5" />
+                  {accepting ? "Accepting…" : "Accept Terms"}
+                </Button>
+              )}
+              {canCounter(offer, myRole) && roundsLeft > 0 && (
                 <Button
                   size="sm"
                   variant="outline"
@@ -327,6 +332,13 @@ export function NegotiationThread({ offer, myId }: NegotiationThreadProps) {
             </Card>
           )}
         </div>
+      )}
+
+      {/* Waiting for response label */}
+      {canAct && myRole && !isStalemate && !hasActions && (
+        <p className="text-center text-xs text-slate-500 italic mt-2">
+          Waiting for the {myRole === "BRAND" ? "creator" : "brand"} to respond to the latest terms...
+        </p>
       )}
 
       {/* Read-only label */}

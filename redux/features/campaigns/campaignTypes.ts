@@ -27,6 +27,11 @@ export type CampaignBrandProfile = {
   id?: string;
   companyName: string;
   logoUrl?: string | null;
+  coverImageUrl?: string | null;
+  username: string;
+  subscription?: {
+    tier?: string | null;
+  } | null;
 };
 
 export type CampaignRecord = {
@@ -79,6 +84,7 @@ export type CampaignRecord = {
   hasApplied?: boolean;
   brandProfile: CampaignBrandProfile;
   _count: { applications: number };
+  campaignImageUrl?: string | null;
   createdAt: string;
   updatedAt: string;
 };
@@ -234,6 +240,23 @@ export type CreateCampaignProductImageUploadPayload = {
   contentLength: number;
 };
 
+export type PresignedCampaignImageUpload = {
+  uploadUrl: string;
+  publicUrl: string;
+  key: string;
+  method: "PUT";
+  headers: Record<string, string>;
+  expiresIn: number;
+  maxBytes: number;
+  contentType: string;
+};
+
+export type CreateCampaignImageUploadPayload = {
+  fileName: string;
+  contentType: string;
+  contentLength: number;
+};
+
 export type CreateCampaignPayload = {
   title: string;
   type: CampaignType;
@@ -269,6 +292,7 @@ export type CreateCampaignPayload = {
   productName?: string;
   productDescription?: string;
   productImageUrl?: string;
+  campaignImageUrl?: string;
   usageRights?: string;
   matchScore?: number;
 };

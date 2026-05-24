@@ -1,6 +1,6 @@
 "use client";
 
-import { Clock, ExternalLink, AlertCircle, CheckCircle2, XCircle, RefreshCw } from "lucide-react";
+import { Clock, ExternalLink, AlertCircle, CheckCircle2, RefreshCw } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 
@@ -9,8 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import {
   useAcceptOfferMutation,
-  useConsentToOfferMutation,
-  useRequestMutualCancelMutation,
+  // useRequestMutualCancelMutation,
   useAcceptMutualCancelMutation,
   useRejectMutualCancelMutation,
 } from "@/redux/features/offers/offerApi";
@@ -29,7 +28,7 @@ import {
   canPay,
   canSubmitDeliverable,
   canReview,
-  canRequestMutualCancel,
+  // canRequestMutualCancel,
   canRespondToMutualCancel,
 } from "../data";
 import { ConsentModal } from "./consent-modal";
@@ -47,8 +46,7 @@ export function OfferCard({ offer, myId, onNegotiateClick }: OfferCardProps) {
   const [paymentOpen, setPaymentOpen] = useState(false);
 
   const [acceptOffer, { isLoading: accepting }] = useAcceptOfferMutation();
-  const [consentToOffer] = useConsentToOfferMutation();
-  const [requestMutualCancel, { isLoading: requestingCancel }] = useRequestMutualCancelMutation();
+  // const [requestMutualCancel, { isLoading: requestingCancel }] = useRequestMutualCancelMutation();
   const [acceptMutualCancel, { isLoading: acceptingCancel }] = useAcceptMutualCancelMutation();
   const [rejectMutualCancel, { isLoading: rejectingCancel }] = useRejectMutualCancelMutation();
 
@@ -67,13 +65,13 @@ export function OfferCard({ offer, myId, onNegotiateClick }: OfferCardProps) {
     }
   }
 
-  async function handleRequestCancel() {
-    try {
-      await requestMutualCancel({ offerId: offer.id }).unwrap();
-    } catch {
-      // ignore
-    }
-  }
+  // async function handleRequestCancel() {
+  //   try {
+  //     await requestMutualCancel({ offerId: offer.id }).unwrap();
+  //   } catch {
+  //     // ignore
+  //   }
+  // }
 
   async function handleAcceptCancel() {
     try {
@@ -231,9 +229,8 @@ export function OfferCard({ offer, myId, onNegotiateClick }: OfferCardProps) {
                 View
               </Link>
             </Button>
-
             {/* Accept (creator on SENT/NEGOTIATING, brand on NEGOTIATING) */}
-            {canAccept(offer.status, myRole) && (
+            {canAccept(offer, myRole) && (
               <Button
                 size="sm"
                 className="h-8 bg-emerald-600 text-xs hover:bg-emerald-700"
@@ -246,7 +243,7 @@ export function OfferCard({ offer, myId, onNegotiateClick }: OfferCardProps) {
             )}
 
             {/* Counter offer */}
-            {canCounter(offer.status) && (
+            {canCounter(offer, myRole) && (
               <Button
                 size="sm"
                 variant="outline"
@@ -298,8 +295,8 @@ export function OfferCard({ offer, myId, onNegotiateClick }: OfferCardProps) {
               </Button>
             )}
 
-            {/* Mutual cancel request (brand) */}
-            {canRequestMutualCancel(offer.status, myRole) && (
+            {/* TODO: Re-enable the brand request cancel button after the cancellation flow is finalized. */}
+            {/* {canRequestMutualCancel(offer.status, myRole) && (
               <Button
                 size="sm"
                 variant="ghost"
@@ -310,7 +307,7 @@ export function OfferCard({ offer, myId, onNegotiateClick }: OfferCardProps) {
                 <XCircle className="mr-1.5 h-3.5 w-3.5" />
                 {requestingCancel ? "Requesting…" : "Request Cancel"}
               </Button>
-            )}
+            )} */}
 
             {/* Mutual cancel response (creator) */}
             {canRespondToMutualCancel(offer.status, myRole) && (
