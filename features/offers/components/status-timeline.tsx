@@ -66,7 +66,7 @@ function getAuditLabel(action: string): string {
 
 // ── Entry ─────────────────────────────────────────────────────────────────────
 
-function TimelineEntry({ entry }: { entry: AuditLogRecord }) {
+function TimelineEntry({ entry, isLast }: { entry: AuditLogRecord; isLast?: boolean }) {
   const actorName = entry.user?.name ?? (entry.user?.systemRole === "ADMIN" ? "Tierloom Admin" : "System");
   const timestamp = new Date(entry.createdAt).toLocaleString("en-IN", {
     day: "numeric",
@@ -82,7 +82,7 @@ function TimelineEntry({ entry }: { entry: AuditLogRecord }) {
         <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-slate-200 bg-white dark:border-white/10 dark:bg-white/[0.06]">
           {getAuditIcon(entry.action)}
         </div>
-        <div className="mt-1 w-px flex-1 bg-slate-100 dark:bg-white/[0.06]" />
+        {!isLast && <div className="mt-1 w-px flex-1 bg-slate-100 dark:bg-white/[0.06]" />}
       </div>
 
       {/* Content */}
@@ -145,9 +145,7 @@ export function StatusTimeline({ offerId }: StatusTimelineProps) {
         Activity
       </p>
       {auditLogs.map((entry, index) => (
-        <div key={entry.id} className={index === auditLogs.length - 1 ? "[&>div>div:last-child]:hidden" : ""}>
-          <TimelineEntry entry={entry} />
-        </div>
+        <TimelineEntry key={entry.id} entry={entry} isLast={index === auditLogs.length - 1} />
       ))}
     </div>
   );

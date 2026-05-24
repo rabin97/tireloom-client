@@ -111,7 +111,10 @@ export function buildWorkspaceCampaignFromForm(
           description: values.freeProductDescription ?? "",
         }
       : undefined,
-    niche: values.niche?.trim() || undefined,
+    // Categories → requiredNiches (multi-select)
+    requiredNiches: values.categories?.length ? values.categories : undefined,
+    niche: values.categories?.[0] ?? undefined,
+    tierRequirement: values.tierRequirement || undefined,
     campaignNote: values.campaignNote,
     gender: values.gender,
     ageGroup: {

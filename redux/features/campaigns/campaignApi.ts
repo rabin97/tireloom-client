@@ -9,6 +9,8 @@ import type {
   UpdateCampaignPayload,
   CampaignApplicationRecord,
   PresignedCampaignProductImageUpload,
+  CreateCampaignImageUploadPayload,
+  PresignedCampaignImageUpload,
 } from "./campaignTypes";
 
 type Envelope<T> = { data?: T; success?: boolean; message?: string };
@@ -110,6 +112,27 @@ export const CampaignApi = createApi({
           return res.data;
         }
         return res as PresignedCampaignProductImageUpload;
+      },
+    }),
+ 
+    createCampaignImageUpload: builder.mutation<
+      PresignedCampaignImageUpload,
+      CreateCampaignImageUploadPayload
+    >({
+      query: (body) => ({
+        url: "/campaigns/uploads/campaign-image/presign",
+        method: "POST",
+        body,
+      }),
+      transformResponse: (
+        res:
+          | Envelope<PresignedCampaignImageUpload>
+          | PresignedCampaignImageUpload,
+      ) => {
+        if (res && typeof res === "object" && "data" in res && res.data) {
+          return res.data;
+        }
+        return res as PresignedCampaignImageUpload;
       },
     }),
 
@@ -277,6 +300,7 @@ export const {
   useListWorkspaceCampaignsQuery,
   useSearchCampaignsQuery,
   useCreateCampaignProductImageUploadMutation,
+  useCreateCampaignImageUploadMutation,
   useCreateCampaignMutation,
   useUpdateCampaignMutation,
   usePublishCampaignMutation,

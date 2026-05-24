@@ -179,6 +179,18 @@ function isOfferMessageType(messageType: MessageType | null | undefined) {
   return messageType === "OFFER_CARD" || messageType === "DELIVERY_CARD";
 }
 
+function getNegotiationMessageAmount(body: string) {
+  if (!/(offer sent|counter offer|offer accepted)/i.test(body)) return null;
+  const match = body.match(/\b[A-Z]{3}\s+([0-9][0-9,]*(?:\.\d+)?)/);
+  return match?.[1]?.replace(/,/g, "") ?? null;
+}
+
+function getCounterMessageNote(body: string) {
+  if (!/counter offer/i.test(body)) return null;
+  const match = body.match(/["“]([^"”]+)["”]/);
+  return match?.[1]?.trim() || null;
+}
+
 function hasDisputeReviewPreview(body: string) {
   const normalized = body.toLowerCase();
   return normalized.includes("dispute") || normalized.includes("under review");
@@ -703,7 +715,7 @@ const MessageBubble = memo(function MessageBubble({
   if (message.messageType === "OFFER_CARD" || message.messageType === "DELIVERY_CARD") {
     if (!message.offerId) return null;
     const liveOffer = message.offerId ? offerCache[message.offerId] : null;
-    const offer = liveOffer ?? message.offerSnapshot;
+    const offer = isLatestOfferCard ? (liveOffer ?? message.offerSnapshot) : message.offerSnapshot;
     return (
       <div className={cn("flex flex-col", mine ? "items-end" : "items-start")}>
         <OfferCardMessage
@@ -712,6 +724,9 @@ const MessageBubble = memo(function MessageBubble({
           messageType={message.messageType}
           isLatest={isLatestOfferCard}
           currentUserId={currentUserId}
+          sentByCurrentUser={mine}
+          displayAmountOverride={getNegotiationMessageAmount(message.body)}
+          counterMessage={getCounterMessageNote(message.body)}
           onAction={onOfferAction}
           onCounter={onCounter}
           onDeliver={onDeliver}

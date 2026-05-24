@@ -26,10 +26,32 @@ import {
   XCircle,
 } from "lucide-react";
 import Link from "next/link";
-import { useState, type ReactNode } from "react";
+import { useState, type ReactNode, type SVGProps } from "react";
+
+function YoutubeIcon(props: SVGProps<SVGSVGElement>) {
+  return (
+    <svg
+      xmlns="http://www.w3.org/2000/svg"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      {...props}
+    >
+      <path d="M2.5 17a24.12 24.12 0 0 1 0-10 2 2 0 0 1 1.4-1.4 49.56 49.56 0 0 1 16.2 0A2 2 0 0 1 21.5 7a24.12 24.12 0 0 1 0 10 2 2 0 0 1-1.4 1.4 49.55 49.55 0 0 1-16.2 0A2 2 0 0 1 2.5 17z" />
+      <polygon points="10 15 15 12 10 9 10 15" fill="currentColor" />
+    </svg>
+  );
+}
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
+import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
+import { TiptapRichTextPreview } from "@/components/rich-text/tiptap-rich-text";
+import { CampaignShareDialog } from "./campaign-share-dialog";
+import { CampaignDetailsSkeleton } from "@/components/skeletons/campaign-details-skeleton";
 import { fromCampaignRecordToCreatorCampaign } from "@/features/campaigns/campaign-api-mappers";
 import type { CreatorCampaign } from "@/features/campaigns/data";
 import {
@@ -40,7 +62,6 @@ import type {
   CampaignRecord,
   CampaignType,
 } from "@/redux/features/campaigns/campaignTypes";
-import { slugify } from "@/features/auth/utils";
 import { cn } from "@/lib/utils";
 
 type ParsedDeliverables = {
@@ -127,10 +148,10 @@ function parseDeliverables(raw?: string | null): ParsedDeliverables {
 
 function formatCampaignType(type: CampaignType) {
   const labels: Record<CampaignType, string> = {
-    SPONSORED_POST: "Sponsored post",
+    SPONSORED_POST: "Paid",
     PRODUCT_REVIEW: "Product review",
     BRAND_AMBASSADOR: "Ambassador",
-    AFFILIATE: "Affiliate",
+    AFFILIATE: "Barter",
     GIVEAWAY: "Giveaway",
     EVENT_COVERAGE: "Event coverage",
     LONG_TERM_PARTNERSHIP: "Long-term partnership",
@@ -231,15 +252,17 @@ function DetailSpec({
   muted,
   mono,
   children,
+  className,
 }: {
   label: string;
   value?: ReactNode;
   muted?: boolean;
   mono?: boolean;
   children?: ReactNode;
+  className?: string;
 }) {
   return (
-    <div className="flex flex-col gap-1 bg-white px-4 py-3.5 dark:bg-slate-950">
+    <div className={cn("flex flex-col gap-1 bg-white px-4 py-3.5 dark:bg-slate-950", className)}>
       <span className="text-[0.66rem] font-semibold uppercase tracking-[0.16em] text-slate-500 dark:text-slate-400">
         {label}
       </span>
@@ -352,6 +375,7 @@ export function CampaignDetailsPage({
 }) {
   const [interestError, setInterestError] = useState<string | null>(null);
   const [saved, setSaved] = useState(false);
+  const [isShareOpen, setIsShareOpen] = useState(false);
   const [applyToCampaign, { isLoading: isSendingInterest }] =
     useApplyToCampaignMutation();
   const {
@@ -364,14 +388,7 @@ export function CampaignDetailsPage({
   });
 
   if (isCampaignLoading && !serverCampaign) {
-    return (
-      <CampaignStatePage
-        eyebrow="Campaign details"
-        title="Opening campaign brief..."
-        description="We are loading the full campaign details."
-        actions={null}
-      />
-    );
+    return <CampaignDetailsSkeleton />;
   }
 
   if (campaignError && !serverCampaign) {
@@ -420,6 +437,8 @@ export function CampaignDetailsPage({
   const loadedCampaign = serverCampaign;
   const campaign = fromCampaignRecordToCreatorCampaign(loadedCampaign);
   const viewerState = resolveCampaignViewerState(campaign);
+  const isBrandPremium =
+    loadedCampaign.brandProfile.subscription?.tier === "PREMIUM";
   const hasSentInterest = viewerState.hasApplied;
   const parsedDeliverables = parseDeliverables(
     loadedCampaign.deliverablesDescription,
@@ -439,7 +458,6 @@ export function CampaignDetailsPage({
   const daysRemaining = getDaysRemaining(loadedCampaign.applicationDeadline);
   const brandName =
     loadedCampaign.brandProfile?.companyName?.trim() || campaign.brand;
-  const brandSlug = slugify(brandName);
   const initials = getInitials(brandName);
   const maxCreators = loadedCampaign.maxCreators ?? campaign.influencerCount;
   const applicationCount =
@@ -513,73 +531,114 @@ export function CampaignDetailsPage({
         <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_360px]">
           <div className="min-w-0">
             <section className="overflow-hidden rounded-[1.25rem] bg-white shadow-[0_0_0_1px_rgba(15,23,42,0.1)] dark:bg-slate-950 dark:shadow-[0_0_0_1px_rgba(255,255,255,0.1)]">
-              <div className="relative h-[200px] bg-[radial-gradient(circle_at_78%_22%,rgba(255,255,255,0.3),transparent_55%),radial-gradient(circle_at_18%_90%,rgba(34,211,238,0.45),transparent_60%),linear-gradient(135deg,#0c4a6e_0%,#0e7490_45%,#06b6d4_90%)]">
+              <div className="relative h-[200px] sm:h-[240px] bg-slate-100 dark:bg-white/[0.03]">
+                {serverCampaign.campaignImageUrl ? (
+                  <img
+                    src={serverCampaign.campaignImageUrl}
+                    alt={`${serverCampaign.title} cover`}
+                    className="absolute inset-0 size-full object-cover"
+                  />
+                ) : serverCampaign.brandProfile?.coverImageUrl ? (
+                  <img
+                    src={serverCampaign.brandProfile.coverImageUrl}
+                    alt={`${brandName} banner`}
+                    className="absolute inset-0 size-full object-cover"
+                  />
+                ) : (
+                  <div className="absolute inset-0 bg-[radial-gradient(circle_at_78%_22%,rgba(255,255,255,0.3),transparent_55%),radial-gradient(circle_at_18%_90%,rgba(34,211,238,0.45),transparent_60%),linear-gradient(135deg,#0c4a6e_0%,#0e7490_45%,#06b6d4_90%)]" />
+                )}
                 <div className="absolute left-4 right-4 top-4 flex flex-wrap items-center gap-2">
-                  <span className="inline-flex items-center gap-1.5 rounded-full bg-white/95 px-2.5 py-1 text-[0.7rem] font-bold uppercase tracking-[0.14em] text-emerald-900">
+                  <span className="inline-flex items-center gap-1.5 rounded-full bg-slate-950/60 px-2.5 py-1 text-[0.7rem] font-bold uppercase tracking-[0.14em] text-white backdrop-blur-md">
                     <span className="size-1.5 rounded-full bg-emerald-500 shadow-[0_0_0_4px_rgba(16,185,129,0.2)]" />
                     {serverCampaign.status}
                   </span>
                   {serverCampaign.isPublic ? (
-                    <span className="inline-flex items-center gap-1.5 rounded-full bg-white/20 px-2.5 py-1 text-[0.7rem] font-semibold text-white backdrop-blur-md">
+                    <span className="inline-flex items-center gap-1.5 rounded-full bg-slate-950/60 px-2.5 py-1 text-[0.7rem] font-semibold text-white backdrop-blur-md">
                       <Globe className="size-3" />
                       Public
                     </span>
                   ) : null}
                   {serverCampaign.isFeatured ? (
-                    <span className="inline-flex items-center gap-1.5 rounded-full bg-white/20 px-2.5 py-1 text-[0.7rem] font-semibold text-white backdrop-blur-md">
+                    <span className="inline-flex items-center gap-1.5 rounded-full bg-slate-950/60 px-2.5 py-1 text-[0.7rem] font-semibold text-white backdrop-blur-md">
                       <Star className="size-3" />
                       Featured
                     </span>
                   ) : null}
                 </div>
-                <span className="absolute bottom-4 left-4 text-[0.7rem] font-bold uppercase tracking-[0.22em] text-white/85">
-                  {typeLabel}
-                </span>
               </div>
 
-              <div className="relative -mt-8 flex items-start gap-4 px-6">
-                <div className="grid size-[78px] shrink-0 place-items-center overflow-hidden rounded-[18px] bg-white font-heading text-xl font-semibold text-slate-950 shadow-[0_14px_40px_rgba(2,6,23,0.22),0_0_0_1px_rgba(0,0,0,0.05)]">
-                  {serverCampaign.brandProfile?.logoUrl ? (
-                    <img
-                      src={serverCampaign.brandProfile.logoUrl}
-                      alt={brandName}
-                      className="size-full object-cover"
-                    />
-                  ) : (
-                    <span>{initials}</span>
-                  )}
+              <div className="px-6 py-5">
+                <div className="flex flex-wrap items-center gap-2 text-xs">
+                  <span className="inline-flex items-center rounded-md bg-cyan-300/10 px-2 py-0.5 text-[0.66rem] font-bold uppercase tracking-[0.08em] text-cyan-700 dark:text-cyan-400">
+                    {typeLabel}
+                  </span>
+                  <span className="size-1 rounded-full bg-slate-350 dark:bg-slate-650" />
+                  <span className="font-semibold text-slate-700 dark:text-slate-300">
+                    Budget: {formatBudget(serverCampaign)}
+                  </span>
                 </div>
-                <div className="min-w-0 flex-1 pt-10">
-                  <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
-                    {brandName}
-                  </p>
-                  <h1 className="font-heading mt-1 text-[1.9rem] font-semibold leading-[1.15] tracking-[-0.01em] text-slate-950 dark:text-white">
-                    {serverCampaign.title}
-                  </h1>
-                </div>
-              </div>
 
-              <div className="mt-1 flex flex-wrap items-center gap-2 px-6 pb-5 pt-4 text-xs text-slate-500 dark:text-slate-400">
-                <Eye className="size-3.5" />
-                <b className="text-slate-950 dark:text-white">
-                  {serverCampaign.viewCount}
-                </b>
-                view{serverCampaign.viewCount === 1 ? "" : "s"}
-                <span className="size-1 rounded-full bg-current opacity-50" />
-                <Users className="size-3.5" />
-                <b className="text-slate-950 dark:text-white">
-                  {applicationCount}
-                </b>
-                applicant{applicationCount === 1 ? "" : "s"}
-                <span className="size-1 rounded-full bg-current opacity-50" />
-                <Share2 className="size-3.5" />
-                <b className="text-slate-950 dark:text-white">
-                  {serverCampaign.shareCount ?? 0}
-                </b>
-                share{serverCampaign.shareCount === 1 ? "" : "s"}
-                <span className="size-1 rounded-full bg-current opacity-50" />
-                <Calendar className="size-3.5" />
-                Posted {formatDate(serverCampaign.createdAt)}
+                <h1 className="font-heading mt-3 text-2xl sm:text-3xl font-semibold leading-tight tracking-tight text-slate-950 dark:text-white">
+                  {serverCampaign.title}
+                </h1>
+
+                <div className="mt-5 flex flex-wrap items-center justify-between gap-4 border-t border-slate-100 pt-4 dark:border-white/5">
+                  <Link
+                    href={`/profile-new/${serverCampaign.brandProfile.username}`}
+                    className="group flex items-center gap-2.5 rounded-xl bg-slate-50 py-1.5 pl-2.5 pr-3.5 transition hover:bg-slate-100 dark:bg-white/[0.03] dark:hover:bg-white/[0.06]"
+                  >
+                  <Avatar isPremium={isBrandPremium} className="size-7 shrink-0 rounded-lg shadow-sm">
+                      {serverCampaign.brandProfile?.logoUrl && (
+                        <AvatarImage
+                          src={serverCampaign.brandProfile.logoUrl}
+                          alt={brandName}
+                        />
+                      )}
+                      <AvatarFallback className="bg-slate-200 text-slate-900 dark:bg-slate-800 dark:text-slate-100 font-heading text-xs font-bold rounded-lg">
+                        {initials}
+                      </AvatarFallback>
+                    </Avatar>
+                    <div className="text-left">
+                      <p className="text-[0.62rem] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">
+                        Campaign Creator
+                      </p>
+                      <p className="text-xs font-bold text-slate-800 group-hover:text-slate-950 dark:text-slate-200 dark:group-hover:text-white leading-none mt-0.5">
+                        {brandName}
+                      </p>
+                    </div>
+                  </Link>
+
+                  <div className="flex flex-wrap items-center gap-3.5 text-xs text-slate-500 dark:text-slate-400">
+                    <span className="flex items-center gap-1.5">
+                      <Eye className="size-3.5 text-slate-450" />
+                      <b className="text-slate-950 dark:text-white font-semibold">
+                        {serverCampaign.viewCount}
+                      </b>{" "}
+                      view{serverCampaign.viewCount === 1 ? "" : "s"}
+                    </span>
+                    <span className="size-1 rounded-full bg-slate-200 dark:bg-white/10" />
+                    <span className="flex items-center gap-1.5">
+                      <Users className="size-3.5 text-slate-450" />
+                      <b className="text-slate-950 dark:text-white font-semibold">
+                        {applicationCount}
+                      </b>{" "}
+                      creator{applicationCount === 1 ? "" : "s"} interested
+                    </span>
+                    <span className="size-1 rounded-full bg-slate-200 dark:bg-white/10" />
+                    <span className="flex items-center gap-1.5">
+                      <Share2 className="size-3.5 text-slate-450" />
+                      <b className="text-slate-950 dark:text-white font-semibold">
+                        {serverCampaign.shareCount ?? 0}
+                      </b>{" "}
+                      share{serverCampaign.shareCount === 1 ? "" : "s"}
+                    </span>
+                    <span className="size-1 rounded-full bg-slate-200 dark:bg-white/10" />
+                    <span className="flex items-center gap-1.5">
+                      <Calendar className="size-3.5 text-slate-450" />
+                      Posted {formatDate(serverCampaign.createdAt)}
+                    </span>
+                  </div>
+                </div>
               </div>
             </section>
 
@@ -587,29 +646,72 @@ export function CampaignDetailsPage({
               <h2 className="font-heading text-[1.15rem] font-semibold tracking-[-0.005em] text-slate-950 dark:text-white">
                 About this campaign
               </h2>
-              <p className="mt-3 text-[0.92rem] leading-6 text-slate-950 dark:text-slate-100">
-                {serverCampaign.description || "-"}
-              </p>
               <div className="mt-4 grid overflow-hidden rounded-xl bg-slate-200/80 dark:bg-white/10 md:grid-cols-2">
                 <DetailSpec label="Campaign type" value={typeLabel} />
                 <DetailSpec
                   label="Content type"
                   value={parsedDeliverables.contentType || campaign.contentType}
                 />
-                <DetailSpec label="Campaign ID" value={serverCampaign.slug} mono />
-                <DetailSpec
-                  label="Categories"
-                  value={
-                    serverCampaign.requiredNiches.length
-                      ? serverCampaign.requiredNiches
-                          .map(formatEnumValue)
-                          .join(", ")
-                      : "Uncategorized"
-                  }
-                  muted
-                />
+                <DetailSpec label="Categories" className="md:col-span-2">
+                  <div className="flex flex-wrap gap-1.5 pt-0.5">
+                    {serverCampaign.requiredNiches.length ? (
+                      serverCampaign.requiredNiches.map((niche) => (
+                        <TagChip
+                          key={niche}
+                          tone="cyan"
+                          icon={<Tag className="size-3" />}
+                        >
+                          {formatEnumValue(niche)}
+                        </TagChip>
+                      ))
+                    ) : (
+                      <span className="text-[0.98rem] font-semibold text-slate-500 dark:text-slate-400">
+                        Uncategorized
+                      </span>
+                    )}
+                  </div>
+                </DetailSpec>
+                {serverCampaign.exclusivityRequired &&
+                serverCampaign.exclusivityDurationDays ? (
+                  <DetailSpec
+                    label="Exclusivity"
+                    value={`${serverCampaign.exclusivityDurationDays} days`}
+                    className="md:col-start-2"
+                  />
+                ) : null}
               </div>
             </section>
+
+            {campaign.freeProduct ? (
+              <section className="mt-4 rounded-[1.25rem] bg-white px-6 py-5 shadow-[0_0_0_1px_rgba(15,23,42,0.1)] dark:bg-slate-950 dark:shadow-[0_0_0_1px_rgba(255,255,255,0.1)]">
+                <div className="flex flex-col gap-1">
+                  <h2 className="font-heading text-[1.15rem] font-semibold tracking-[-0.005em] text-slate-950 dark:text-white">
+                    Product Provided
+                  </h2>
+                  <p className="text-sm leading-6 text-slate-500 dark:text-slate-400">
+                    The brand will send this product to the selected creator for the campaign.
+                  </p>
+                </div>
+
+                <div className="mt-4 grid gap-4 overflow-hidden rounded-xl bg-slate-100 p-3 dark:bg-white/[0.06] sm:grid-cols-[10rem_1fr]">
+                  <div className="aspect-square overflow-hidden rounded-lg bg-white dark:bg-slate-950">
+                    <img
+                      src={campaign.freeProduct.imageUrl}
+                      alt={campaign.freeProduct.name}
+                      className="h-full w-full object-cover"
+                    />
+                  </div>
+                  <div className="flex min-w-0 flex-col justify-center py-1">
+                    <p className="font-heading text-lg font-semibold leading-tight text-slate-950 dark:text-white">
+                      {campaign.freeProduct.name}
+                    </p>
+                    <p className="mt-2 text-sm leading-6 text-slate-600 dark:text-slate-300">
+                      {campaign.freeProduct.description}
+                    </p>
+                  </div>
+                </div>
+              </section>
+            ) : null}
 
             <section className="mt-4 rounded-[1.25rem] bg-white px-6 py-5 shadow-[0_0_0_1px_rgba(15,23,42,0.1)] dark:bg-slate-950 dark:shadow-[0_0_0_1px_rgba(255,255,255,0.1)]">
               <h2 className="font-heading text-[1.15rem] font-semibold tracking-[-0.005em] text-slate-950 dark:text-white">
@@ -629,19 +731,14 @@ export function CampaignDetailsPage({
                     icon: CirclePlay,
                   },
                   {
-                    label: "Videos",
-                    value: serverCampaign.numberOfVideos ?? 0,
-                    icon: Video,
+                    label: "Seconds",
+                    value: campaign.deliverables.youtubeReviewSeconds,
+                    icon: YoutubeIcon,
                   },
                 ].map(({ label, value, icon: Icon }) => (
                   <div
                     key={label}
-                    className={cn(
-                      "flex flex-col items-start gap-1.5 bg-white p-4 dark:bg-slate-950",
-                      label === "Reels" &&
-                        inferredReels > 0 &&
-                        "bg-cyan-50/70 dark:bg-cyan-300/10",
-                    )}
+                    className="flex flex-col items-start gap-1.5 bg-white p-4 dark:bg-slate-950"
                   >
                     <span className="grid size-8 place-items-center rounded-lg bg-cyan-300/10 text-cyan-700 dark:text-cyan-100">
                       <Icon className="size-4" />
@@ -654,6 +751,17 @@ export function CampaignDetailsPage({
                     </span>
                   </div>
                 ))}
+              </div>
+
+              <div className="mt-4 border-t border-slate-200/60 dark:border-white/10 pt-4">
+                <h4 className="border-l-2 border-cyan-500 pl-2.5 font-heading text-sm font-semibold tracking-wide text-slate-900 dark:text-white mb-3">
+                  Deliverables Note
+                </h4>
+                <div className="prose-composer text-[0.92rem] leading-6 text-slate-950 dark:text-slate-100 max-w-none">
+                  <TiptapRichTextPreview
+                    fallbackHtml={serverCampaign.description || undefined}
+                  />
+                </div>
               </div>
 
               <div className="mt-3 grid gap-3 md:grid-cols-2">
@@ -683,7 +791,6 @@ export function CampaignDetailsPage({
                       ? `${serverCampaign.minFollowers ?? 0}-${serverCampaign.maxFollowers ?? "∞"}`
                       : "No minimum"
                   }
-                  muted
                 />
                 <DetailSpec
                   label="Min engagement rate"
@@ -692,10 +799,9 @@ export function CampaignDetailsPage({
                       ? `${serverCampaign.minEngagementRate}%`
                       : "Not specified"
                   }
-                  muted
                 />
                 <DetailSpec label="Required niches">
-                  <div className="flex flex-wrap gap-1.5">
+                  <div className="flex flex-wrap gap-1.5 pt-0.5">
                     {serverCampaign.requiredNiches.length ? (
                       serverCampaign.requiredNiches.map((niche) => (
                         <TagChip
@@ -706,7 +812,7 @@ export function CampaignDetailsPage({
                         </TagChip>
                       ))
                     ) : (
-                      <span className="text-sm text-slate-500 dark:text-slate-400">
+                      <span className="text-[0.98rem] font-semibold text-slate-500 dark:text-slate-400">
                         Any
                       </span>
                     )}
@@ -719,7 +825,6 @@ export function CampaignDetailsPage({
                       ? serverCampaign.targetPlatforms.map(formatEnumValue).join(", ")
                       : "Creator's choice"
                   }
-                  muted
                 />
                 <DetailSpec
                   label="Required content types"
@@ -730,7 +835,6 @@ export function CampaignDetailsPage({
                           .join(", ")
                       : "Flexible"
                   }
-                  muted
                 />
                 <DetailSpec
                   label="Required languages"
@@ -739,7 +843,6 @@ export function CampaignDetailsPage({
                       ? serverCampaign.requiredLanguages.join(", ")
                       : "Any"
                   }
-                  muted
                 />
                 <DetailSpec
                   label="Exclusivity"
@@ -748,7 +851,6 @@ export function CampaignDetailsPage({
                       ? `Required (${serverCampaign.exclusivityDurationDays ?? 0} days)`
                       : "Not required"
                   }
-                  muted
                 />
               </div>
             </section>
@@ -769,7 +871,6 @@ export function CampaignDetailsPage({
                       ? formatDate(serverCampaign.campaignStartDate)
                       : "After acceptance"
                   }
-                  muted
                 />
                 <DetailSpec
                   label="Campaign ends"
@@ -778,7 +879,6 @@ export function CampaignDetailsPage({
                       ? formatDate(serverCampaign.campaignEndDate)
                       : "TBD"
                   }
-                  muted
                 />
                 <DetailSpec
                   label="Content delivery"
@@ -787,17 +887,14 @@ export function CampaignDetailsPage({
                       ? formatDate(serverCampaign.contentDeadline)
                       : "TBD"
                   }
-                  muted
                 />
                 <DetailSpec
                   label="Posted on"
                   value={formatDate(serverCampaign.createdAt)}
-                  muted
                 />
                 <DetailSpec
                   label="Last updated"
                   value={formatDate(serverCampaign.updatedAt)}
-                  muted
                 />
               </div>
             </section>
@@ -808,16 +905,11 @@ export function CampaignDetailsPage({
               </h2>
               <div className="mt-4 grid overflow-hidden rounded-xl bg-slate-200/80 dark:bg-white/10 md:grid-cols-2">
                 <DetailSpec label="Currency" value={serverCampaign.currency} />
-                <DetailSpec label="Budget" value={formatBudget(serverCampaign)} muted />
-                <DetailSpec
-                  label="Payment method"
-                  value={serverCampaign.paymentMethod || "Tierloom Wallet"}
-                  muted
-                />
+                <DetailSpec label="Budget" value={formatBudget(serverCampaign)} />
                 <DetailSpec
                   label="Usage rights"
                   value={serverCampaign.usageRights || "Standard creator license"}
-                  muted
+                  className="md:col-span-2"
                 />
               </div>
             </section>
@@ -836,7 +928,7 @@ export function CampaignDetailsPage({
                       days remaining
                     </p>
                     <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
-                      Apply by {formatDate(serverCampaign.applicationDeadline)}
+                      Pitch by {formatDate(serverCampaign.applicationDeadline)}
                     </p>
                   </div>
                 </div>
@@ -870,7 +962,7 @@ export function CampaignDetailsPage({
 
                 <div className="rounded-xl bg-slate-100 px-3.5 py-3 dark:bg-white/[0.06]">
                   <div className="flex justify-between text-xs">
-                    <span>Applicants</span>
+                    <span>Interested Creators</span>
                     <b className="font-heading">
                       {applicationCount} / {maxCreators}
                     </b>
@@ -883,7 +975,7 @@ export function CampaignDetailsPage({
                   </div>
                   <div className="mt-1.5 flex justify-between text-[0.7rem] text-slate-500 dark:text-slate-400">
                     <span>
-                      {applicationCount ? "Applications open" : "Be the first to apply"}
+                      {applicationCount ? "Pitches open" : "Be the first to pitch"}
                     </span>
                     <span>
                       {spotsOpen} spot{spotsOpen === 1 ? "" : "s"} open
@@ -906,14 +998,14 @@ export function CampaignDetailsPage({
                     {hasSentInterest ? (
                       <>
                         <CheckCircle2 className="size-4" />
-                        Interest sent
+                        Pitch Sent
                       </>
                     ) : isSendingInterest ? (
-                      "Sending interest..."
+                      "Submitting pitch..."
                     ) : (
                       <>
                         <Send className="size-4" />
-                        Apply to campaign
+                        Pitch a Collaboration
                       </>
                     )}
                   </button>
@@ -925,35 +1017,34 @@ export function CampaignDetailsPage({
                   </p>
                 ) : hasSentInterest ? (
                   <p className="rounded-xl border border-emerald-200/70 bg-emerald-50 px-3 py-2 text-xs leading-5 text-emerald-700 dark:border-emerald-300/16 dark:bg-emerald-400/10 dark:text-emerald-100">
-                    The brand has been notified and can review your profile from
-                    this campaign.
+                    The brand has been notified and can review your creator profile and portfolio.
                   </p>
                 ) : null}
-
                 <div className="flex items-center justify-between gap-2">
                   <button
                     type="button"
-                    onClick={() => setSaved((current) => !current)}
-                    className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 px-2.5 py-1.5 text-[0.72rem] font-medium text-slate-500 hover:bg-slate-100 hover:text-slate-950 dark:border-white/10 dark:text-slate-300 dark:hover:bg-white/[0.06] dark:hover:text-white"
+                    disabled
+                    className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 px-2.5 py-1.5 text-[0.72rem] font-medium text-slate-500 opacity-50 cursor-not-allowed dark:border-white/10 dark:text-slate-300"
                   >
                     <Bookmark className="size-3" />
-                    {saved ? "Saved" : "Save"}
+                    Save
                   </button>
                   <button
                     type="button"
-                    onClick={() => void handleShare()}
+                    onClick={() => setIsShareOpen(true)}
                     className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 px-2.5 py-1.5 text-[0.72rem] font-medium text-slate-500 hover:bg-slate-100 hover:text-slate-950 dark:border-white/10 dark:text-slate-300 dark:hover:bg-white/[0.06] dark:hover:text-white"
                   >
                     <Share2 className="size-3" />
                     Share
                   </button>
-                  <a
-                    href={`mailto:support@tierloom.com?subject=Report campaign ${encodeURIComponent(serverCampaign.slug)}`}
-                    className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 px-2.5 py-1.5 text-[0.72rem] font-medium text-slate-500 hover:bg-slate-100 hover:text-slate-950 dark:border-white/10 dark:text-slate-300 dark:hover:bg-white/[0.06] dark:hover:text-white"
+                  <button
+                    type="button"
+                    disabled
+                    className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 px-2.5 py-1.5 text-[0.72rem] font-medium text-slate-500 opacity-50 cursor-not-allowed dark:border-white/10 dark:text-slate-300"
                   >
                     <Flag className="size-3" />
                     Report
-                  </a>
+                  </button>
                 </div>
               </div>
             </section>
@@ -962,8 +1053,8 @@ export function CampaignDetailsPage({
               <h3 className="font-heading text-base font-semibold tracking-[-0.005em] text-slate-950 dark:text-white">
                 Audience targeting
               </h3>
-              <div className="mt-3 flex flex-col gap-3">
-                <div className="flex items-start gap-2.5">
+              <div className="mt-3 divide-y divide-slate-100 dark:divide-white/5">
+                <div className="flex items-start gap-3 py-3 first:pt-0 last:pb-0">
                   <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-slate-100 text-slate-500 dark:bg-white/[0.06] dark:text-slate-300">
                     <MapPin className="size-3.5" />
                   </span>
@@ -990,7 +1081,7 @@ export function CampaignDetailsPage({
                     </div>
                   </div>
                 </div>
-                <div className="flex items-start gap-2.5">
+                <div className="flex items-start gap-3 py-3 first:pt-0 last:pb-0">
                   <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-slate-100 text-slate-500 dark:bg-white/[0.06] dark:text-slate-300">
                     <Users className="size-3.5" />
                   </span>
@@ -1017,7 +1108,7 @@ export function CampaignDetailsPage({
                     </div>
                   </div>
                 </div>
-                <div className="flex items-start gap-2.5">
+                <div className="flex items-start gap-3 py-3 first:pt-0 last:pb-0">
                   <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-slate-100 text-slate-500 dark:bg-white/[0.06] dark:text-slate-300">
                     <VenetianMask className="size-3.5" />
                   </span>
@@ -1034,7 +1125,7 @@ export function CampaignDetailsPage({
                     </p>
                   </div>
                 </div>
-                <div className="flex items-start gap-2.5">
+                <div className="flex items-start gap-3 py-3 first:pt-0 last:pb-0">
                   <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-slate-100 text-slate-500 dark:bg-white/[0.06] dark:text-slate-300">
                     <Briefcase className="size-3.5" />
                   </span>
@@ -1058,17 +1149,15 @@ export function CampaignDetailsPage({
                 About the brand
               </h3>
               <div className="mt-3 flex items-center gap-3">
-                <div className="grid size-13 shrink-0 place-items-center overflow-hidden rounded-xl bg-white font-heading font-semibold text-slate-950 shadow-[0_8px_24px_rgba(2,6,23,0.16),0_0_0_1px_rgba(15,23,42,0.1)]">
-                  {serverCampaign.brandProfile?.logoUrl ? (
-                    <img
+                <Avatar isPremium={isBrandPremium} className="size-13 shrink-0 font-heading font-semibold text-slate-950 shadow-[0_8px_24px_rgba(2,6,23,0.16),0_0_0_1px_rgba(15,23,42,0.1)]">
+                  {serverCampaign.brandProfile?.logoUrl && (
+                    <AvatarImage
                       src={serverCampaign.brandProfile.logoUrl}
                       alt=""
-                      className="size-full object-cover"
                     />
-                  ) : (
-                    <span>{initials}</span>
                   )}
-                </div>
+                  <AvatarFallback className="bg-slate-100 text-slate-900 dark:bg-slate-800 dark:text-slate-100 font-heading text-lg font-semibold">{initials}</AvatarFallback>
+                </Avatar>
                 <div className="min-w-0 flex-1">
                   <p className="font-heading text-sm font-semibold leading-tight text-slate-950 dark:text-white">
                     {brandName}
@@ -1083,7 +1172,7 @@ export function CampaignDetailsPage({
                 variant="ghost"
                 className="mt-3 h-8 w-full rounded-full border border-slate-200 bg-white text-xs text-slate-950 hover:bg-slate-100 dark:border-white/10 dark:bg-white/[0.06] dark:text-white dark:hover:bg-white/[0.1]"
               >
-                <Link href={`/b/${brandSlug}`}>
+                <Link href={`/profile-new/${serverCampaign.brandProfile.username}`}>
                   <ExternalLink className="size-3.5" />
                   View brand page
                 </Link>
@@ -1092,6 +1181,13 @@ export function CampaignDetailsPage({
           </aside>
         </div>
       </div>
+
+      <CampaignShareDialog
+        isOpen={isShareOpen}
+        onClose={() => setIsShareOpen(false)}
+        campaignTitle={serverCampaign.title}
+        campaignUrl={typeof window !== "undefined" ? window.location.href : ""}
+      />
     </main>
   );
 }

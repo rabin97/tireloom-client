@@ -268,6 +268,7 @@ export interface CreateOfferPayload {
   description: string;
   deliverableScope?: string;
   deliveryDeadline?: string;
+  conversationId?: string;
 }
 
 export interface CounterOfferPayload {

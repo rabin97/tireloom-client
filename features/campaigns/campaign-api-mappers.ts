@@ -36,6 +36,9 @@ export function fromCampaignRecordToCreatorCampaign(
     slug: campaign.slug,
     brand: brandName,
     brandLogoUrl: campaign.brandProfile?.logoUrl,
+    campaignImageUrl: campaign.campaignImageUrl,
+    brandCoverImageUrl: campaign.brandProfile?.coverImageUrl,
+    brandIsPremium: (campaign.brandProfile as any)?.isPremium === true || (campaign.brandProfile as any)?.subscription?.tier === "PREMIUM",
     campaignName: campaign.title,
     status: campaign.status,
     typeLabel: formatCampaignTypeLabel(campaign.type),
@@ -97,10 +100,10 @@ export function fromCampaignRecordToCreatorCampaign(
 
 export function formatCampaignTypeLabel(type: CampaignType) {
   const labels: Record<CampaignType, string> = {
-    SPONSORED_POST: "Sponsored post",
+    SPONSORED_POST: "Paid",
     PRODUCT_REVIEW: "Product review",
     BRAND_AMBASSADOR: "Ambassador",
-    AFFILIATE: "Affiliate",
+    AFFILIATE: "Barter",
     GIVEAWAY: "Giveaway",
     EVENT_COVERAGE: "Event coverage",
     LONG_TERM_PARTNERSHIP: "Long-term partnership",
