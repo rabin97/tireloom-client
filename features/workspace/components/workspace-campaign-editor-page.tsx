@@ -1,7 +1,7 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { ArrowLeft, ImagePlus, Lock, Rocket, Sparkles, Loader2 } from "lucide-react";
+import { ArrowLeft, CalendarDays, ImagePlus, Lock, Rocket, Sparkles, Loader2 } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { startTransition, useEffect, useMemo, useState, type ReactNode } from "react";
@@ -9,6 +9,14 @@ import { Controller, useForm, useWatch } from "react-hook-form";
 
 import { Button } from "@/components/ui/button";
 import { Slider } from "@/components/ui/slider";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { TiptapRichTextEditor } from "@/components/rich-text/tiptap-rich-text";
 import {
   CheckboxCard,
   Field,
@@ -38,9 +46,12 @@ import {
 } from "@/features/workspace/agency-brand-store";
 import {
   campaignTypeOptions,
+  contentCategoryOptions,
   contentTypeOptions,
   genderOptions,
-  nicheOptions,
+  mediaTypeOptions,
+  platformTypeOptions,
+  tierRequirementOptions,
   workspaceCampaignFormSchema,
   type WorkspaceCampaignFormValues,
 } from "@/features/workspace/campaign-form-schema";
@@ -55,6 +66,7 @@ import {
 import {
   useCreateCampaignMutation,
   useCreateCampaignProductImageUploadMutation,
+  useCreateCampaignImageUploadMutation,
   useUpdateCampaignMutation,
   useGetCampaignQuery,
   usePublishCampaignMutation,
@@ -67,6 +79,14 @@ import { cn } from "@/lib/utils";
 const CAMPAIGN_WRITE_WORKSPACE_ROLES = ["OWNER", "ADMIN", "MANAGER"] as const;
 const CAMPAIGN_PRODUCT_IMAGE_MAX_BYTES = 10 * 1024 * 1024;
 const CAMPAIGN_PRODUCT_IMAGE_TYPES = new Set([
+  "image/avif",
+  "image/gif",
+  "image/jpeg",
+  "image/png",
+  "image/webp",
+]);
+const CAMPAIGN_COVER_IMAGE_MAX_BYTES = 10 * 1024 * 1024;
+const CAMPAIGN_COVER_IMAGE_TYPES = new Set([
   "image/avif",
   "image/gif",
   "image/jpeg",
@@ -144,7 +164,19 @@ function buildCampaignFormDefaults({
     freeProductImageUrl: campaign?.freeProduct?.imageUrl ?? "",
     freeProductName: campaign?.freeProduct?.name ?? "",
     freeProductDescription: campaign?.freeProduct?.description ?? "",
-    niche: campaign?.niche ?? "",
+    // Categories (multi-select)
+    categories: campaign?.requiredNiches ?? [],
+    // New targeting fields
+    tierRequirement: campaign?.tierRequirement ?? "",
+    targetPlatforms: [],
+    requiredContentTypes: [],
+    requiredLanguages: [],
+    // Exclusivity
+    exclusivityRequired: false,
+    exclusivityDurationDays: undefined,
+    // Timeline
+    campaignEndDate: "",
+    contentDeadline: "",
     campaignNote: campaign?.campaignNote ?? "",
     gender: (campaign?.gender as WorkspaceCampaignFormValues["gender"]) ?? "All genders",
     ageMin: campaign?.ageGroup.min ?? 18,
@@ -200,9 +232,92 @@ const NAV_SECTIONS = [
   { id: "campaign-setup", label: "Campaign setup" },
   { id: "targeting", label: "Targeting" },
   { id: "deliverables", label: "Deliverables" },
-  { id: "free-product", label: "Free product" },
+  { id: "timeline", label: "Timeline" },
   { id: "brief-rules", label: "Do's & don'ts" },
 ] as const;
+
+// ── Pill multi-select component ─────────────────────────────────────────────
+function PillMultiSelect({
+  options,
+  value,
+  onChange,
+  disabled,
+}: {
+  options: readonly { value: string; label: string }[];
+  value: string[];
+  onChange: (value: string[]) => void;
+  disabled?: boolean;
+}) {
+  function toggle(optionValue: string) {
+    if (disabled) return;
+    onChange(
+      value.includes(optionValue)
+        ? value.filter((v) => v !== optionValue)
+        : [...value, optionValue],
+    );
+  }
+
+  return (
+    <div className="flex flex-wrap gap-2">
+      {options.map((option) => {
+        const isSelected = value.includes(option.value);
+        return (
+          <button
+            key={option.value}
+            type="button"
+            disabled={disabled}
+            onClick={() => toggle(option.value)}
+            className={cn(
+              "inline-flex items-center rounded-full border px-3 py-1 text-sm font-medium transition-all",
+              isSelected
+                ? "border-slate-900 bg-slate-900 text-white dark:border-white dark:bg-white dark:text-slate-900"
+                : "border-slate-200 bg-white text-slate-700 hover:border-slate-300 hover:bg-slate-50 dark:border-white/10 dark:bg-white/[0.03] dark:text-slate-300 dark:hover:border-white/20 dark:hover:bg-white/[0.07]",
+              disabled && "cursor-not-allowed opacity-40",
+            )}
+          >
+            {option.label}
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
+// ── Date input component ────────────────────────────────────────────────────
+function AuthDateInput({
+  value,
+  onChange,
+  error,
+  min,
+  disabled,
+}: {
+  value?: string;
+  onChange: (value: string) => void;
+  error?: boolean;
+  min?: string;
+  disabled?: boolean;
+}) {
+  return (
+    <div
+      className={cn(
+        "auth-input-surface flex items-center gap-2 rounded-[0.95rem] border px-3.5 py-2.5 transition dark:bg-slate-900 dark:text-white",
+        error
+          ? "border-rose-300 dark:border-rose-500/50"
+          : "border-slate-200/80 dark:border-white/10",
+      )}
+    >
+      <CalendarDays className="size-4 shrink-0 text-slate-400 dark:text-slate-500" />
+      <input
+        type="date"
+        value={value ?? ""}
+        min={min}
+        disabled={disabled}
+        onChange={(e) => onChange(e.target.value)}
+        className="w-full bg-transparent text-sm text-slate-900 outline-none placeholder:text-slate-400 dark:text-white dark:placeholder:text-slate-500 disabled:cursor-not-allowed disabled:opacity-50 [color-scheme:light] dark:[color-scheme:dark]"
+      />
+    </div>
+  );
+}
 
 export function WorkspaceCampaignEditorPage({
   slug,
@@ -226,12 +341,19 @@ export function WorkspaceCampaignEditorPage({
   const [isUploadingProductImage, setIsUploadingProductImage] = useState(false);
   const [productImageFeedback, setProductImageFeedback] = useState<string | null>(null);
   const [productImagePreviewUrl, setProductImagePreviewUrl] = useState<string | null>(null);
+  const [isUploadingCampaignImage, setIsUploadingCampaignImage] = useState(false);
+  const [campaignImageFeedback, setCampaignImageFeedback] = useState<string | null>(null);
+  const [campaignImagePreviewUrl, setCampaignImagePreviewUrl] = useState<string | null>(null);
 
   // ── RTK Query mutations ────────────────────────────────────────────────────
   const [
     createCampaignProductImageUpload,
     { isLoading: isCreatingProductImageUpload },
   ] = useCreateCampaignProductImageUploadMutation();
+  const [
+    createCampaignImageUpload,
+    { isLoading: isCreatingCampaignImage },
+  ] = useCreateCampaignImageUploadMutation();
   const [createCampaign, { isLoading: isCreating }] = useCreateCampaignMutation();
   const [updateCampaign, { isLoading: isUpdating }] = useUpdateCampaignMutation();
   const [publishCampaign, { isLoading: isPublishing }] = usePublishCampaignMutation();
@@ -247,7 +369,9 @@ export function WorkspaceCampaignEditorPage({
     isUpdating ||
     isPublishing ||
     isUploadingProductImage ||
-    isCreatingProductImageUpload;
+    isCreatingProductImageUpload ||
+    isUploadingCampaignImage ||
+    isCreatingCampaignImage;
   const isEditing = Boolean(campaignId);
 
   useEffect(() => {
@@ -340,8 +464,11 @@ export function WorkspaceCampaignEditorPage({
       if (productImagePreviewUrl) {
         URL.revokeObjectURL(productImagePreviewUrl);
       }
+      if (campaignImagePreviewUrl) {
+        URL.revokeObjectURL(campaignImagePreviewUrl);
+      }
     };
-  }, [productImagePreviewUrl]);
+  }, [productImagePreviewUrl, campaignImagePreviewUrl]);
 
   useEffect(() => {
     const handler = (e: BeforeUnloadEvent) => {
@@ -384,15 +511,19 @@ export function WorkspaceCampaignEditorPage({
   }, [experience, slug, form.formState.isDirty]);
 
   const includeFreeProduct = useWatch({ control: form.control, name: "includeFreeProduct" });
+  const watchedCampaignType = useWatch({ control: form.control, name: "campaignType" });
   const selectedBrandId = useWatch({ control: form.control, name: "brandId" });
   const productImageUrl = useWatch({ control: form.control, name: "freeProductImageUrl" });
   const displayedProductImageUrl = productImagePreviewUrl ?? productImageUrl;
+  const campaignImageUrl = useWatch({ control: form.control, name: "campaignImageUrl" });
+  const displayedCampaignImageUrl = campaignImagePreviewUrl ?? campaignImageUrl;
   const watchedAgeMin = useWatch({ control: form.control, name: "ageMin" });
   const watchedAgeMax = useWatch({ control: form.control, name: "ageMax" });
   const watchedLocation = useWatch({ control: form.control, name: "influencerLocation" });
   const watchedTone = useWatch({ control: form.control, name: "tone" }) as
     | "cyan" | "amber" | "emerald" | "violet" | "rose"
     | undefined;
+  const watchedExclusivity = useWatch({ control: form.control, name: "exclusivityRequired" });
   const { data: subscription } = useGetMySubscriptionQuery();
   const isPremium =
     subscription?.features.canInviteCreators ??
@@ -400,6 +531,12 @@ export function WorkspaceCampaignEditorPage({
     false;
 
   const selectedBrand = experience?.brands.find((brand) => brand.id === selectedBrandId);
+
+  useEffect(() => {
+    if (watchedCampaignType === "Barter") {
+      form.setValue("includeFreeProduct", true, { shouldValidate: true });
+    }
+  }, [watchedCampaignType, form]);
 
   function buildCampaignIdentifier(values: WorkspaceCampaignFormValues) {
     if (campaignId) return campaignId;
@@ -509,6 +646,82 @@ export function WorkspaceCampaignEditorPage({
     }
   }
 
+  async function handleCampaignImageUpload(file?: File | null) {
+    if (!file) return;
+
+    const contentType = file.type.toLowerCase();
+    setCampaignImageFeedback(null);
+
+    if (!CAMPAIGN_COVER_IMAGE_TYPES.has(contentType)) {
+      setCampaignImageFeedback("Choose an AVIF, GIF, JPEG, PNG, or WebP image.");
+      return;
+    }
+
+    if (file.size <= 0) {
+      setCampaignImageFeedback("Choose an image with content before uploading.");
+      return;
+    }
+
+    if (file.size > CAMPAIGN_COVER_IMAGE_MAX_BYTES) {
+      setCampaignImageFeedback("Choose an image smaller than 10 MB.");
+      return;
+    }
+
+    const previewUrl = URL.createObjectURL(file);
+    setCampaignImagePreviewUrl((current) => {
+      if (current) URL.revokeObjectURL(current);
+      return previewUrl;
+    });
+    setIsUploadingCampaignImage(true);
+
+    try {
+      const presigned = await createCampaignImageUpload({
+        fileName: file.name || "campaign-cover-image.jpg",
+        contentType,
+        contentLength: file.size,
+      }).unwrap();
+
+      if (presigned.maxBytes && file.size > presigned.maxBytes) {
+        throw new Error("Choose a smaller image before uploading.");
+      }
+
+      const uploadResponse = await fetch(presigned.uploadUrl, {
+        method: presigned.method,
+        headers: presigned.headers,
+        body: file,
+      });
+
+      if (!uploadResponse.ok) {
+        throw new Error("We could not upload that image. Please try another file.");
+      }
+
+      form.setValue("campaignImageUrl", presigned.publicUrl, {
+        shouldDirty: true,
+        shouldValidate: true,
+      });
+      setCampaignImagePreviewUrl((current) => {
+        if (current) URL.revokeObjectURL(current);
+        return null;
+      });
+      setIsUploadingCampaignImage(false);
+    } catch (error) {
+      setCampaignImageFeedback(
+        error instanceof Error
+          ? error.message
+          : "We could not upload that image. Please try another file.",
+      );
+      form.setValue("campaignImageUrl", "", {
+        shouldDirty: true,
+        shouldValidate: true,
+      });
+      setCampaignImagePreviewUrl((current) => {
+        if (current) URL.revokeObjectURL(current);
+        return null;
+      });
+      setIsUploadingCampaignImage(false);
+    }
+  }
+
   // ── Phase 5: main submit handler ──────────────────────────────────────────
   async function onSubmit(values: WorkspaceCampaignFormValues) {
     setSubmitFeedback(null);
@@ -516,6 +729,11 @@ export function WorkspaceCampaignEditorPage({
     try {
       if (isUploadingProductImage || isCreatingProductImageUpload) {
         setProductImageFeedback("Wait for the product image upload to finish before saving.");
+        return;
+      }
+
+      if (isUploadingCampaignImage || isCreatingCampaignImage) {
+        setCampaignImageFeedback("Wait for the campaign cover image upload to finish before saving.");
         return;
       }
 
@@ -564,6 +782,10 @@ export function WorkspaceCampaignEditorPage({
         if (submitMode === "Live") {
           await publishCampaign(created.id).unwrap();
         }
+
+        // Clear any auto-saved localStorage draft so the board doesn't show
+        // both the ghost draft and the real server campaign as duplicates.
+        clearWorkspaceCampaignDraft(slug, buildCampaignIdentifier(values));
 
         setIsDirtyGuardActive(false);
         router.push(buildCampaignBoardHref(slug, values.brandId));
@@ -698,6 +920,9 @@ export function WorkspaceCampaignEditorPage({
     );
   }
 
+  // today in yyyy-MM-dd for min date constraint on date pickers
+  const todayStr = new Date().toISOString().split("T")[0];
+
   return (
     <main className="app-shell min-h-screen">
       <div className="app-shell-overlay" />
@@ -794,20 +1019,88 @@ export function WorkspaceCampaignEditorPage({
                   description="Core brand-side details that define the campaign and who it is for."
                   tone={watchedTone}
                 >
+                  {/* Campaign Image Cover Uploader */}
+                  <div className="mb-6">
+                    <Field
+                      label="Campaign cover image"
+                      optional
+                      error={
+                        campaignImageFeedback ??
+                        form.formState.errors.campaignImageUrl?.message
+                      }
+                    >
+                      <label className="relative flex cursor-pointer flex-col items-center justify-center gap-3 overflow-hidden rounded-[1.5rem] border-2 border-dashed border-slate-200 bg-slate-50/60 p-8 min-h-[180px] transition hover:border-slate-300 hover:bg-slate-50 dark:border-white/10 dark:bg-white/[0.02] dark:hover:border-white/20 dark:hover:bg-white/[0.06]">
+                        {displayedCampaignImageUrl ? (
+                          <>
+                            <div
+                              aria-label="Campaign Cover"
+                              className="absolute inset-0 bg-cover bg-center"
+                              role="img"
+                              style={{
+                                backgroundImage: `url(${JSON.stringify(displayedCampaignImageUrl)})`,
+                              }}
+                            />
+                            <div className="absolute inset-0 bg-slate-950/40 backdrop-blur-[2px] transition hover:bg-slate-950/50 flex flex-col items-center justify-center gap-2">
+                              <div className="flex size-10 items-center justify-center rounded-xl bg-white/20 backdrop-blur-md text-white shadow-sm">
+                                <ImagePlus className="size-5" />
+                              </div>
+                              <p className="text-sm font-medium text-white">
+                                {isUploadingCampaignImage || isCreatingCampaignImage
+                                  ? "Uploading cover image..."
+                                  : "Click to replace cover image"}
+                              </p>
+                            </div>
+                          </>
+                        ) : (
+                          <div className="flex flex-col items-center justify-center gap-2">
+                            <div className="flex size-12 items-center justify-center rounded-2xl border border-slate-200 bg-white dark:border-white/10 dark:bg-white/[0.04] shadow-sm">
+                              <ImagePlus className="size-5 text-slate-400 dark:text-slate-500" />
+                            </div>
+                            <p className="text-sm text-slate-500 dark:text-slate-400">
+                              {isUploadingCampaignImage || isCreatingCampaignImage
+                                ? "Uploading cover image..."
+                                : "Click to upload campaign cover image"}
+                            </p>
+                            <p className="text-xs text-slate-400 dark:text-slate-500">
+                              Recommend banner ratio (e.g. 1200x400) up to 10 MB.
+                            </p>
+                          </div>
+                        )}
+                        <input
+                          type="file"
+                          accept="image/*"
+                          className="sr-only"
+                          disabled={isUploadingCampaignImage || isCreatingCampaignImage}
+                          onChange={(e) => {
+                            void handleCampaignImageUpload(e.target.files?.[0]);
+                            e.currentTarget.value = "";
+                          }}
+                        />
+                      </label>
+                    </Field>
+                  </div>
+
                   <div className={cn("grid gap-5", state.status === "ready" && state.user.systemRole !== "BRAND" ? "sm:grid-cols-2" : "sm:grid-cols-1")}>
                     {state.status === "ready" && state.user.systemRole !== "BRAND" && (
                       <Field label="Brand" error={form.formState.errors.brandId?.message}>
-                        <AuthSelect
-                          {...form.register("brandId")}
-                          error={Boolean(form.formState.errors.brandId)}
-                        >
-                          <option value="">Select brand</option>
-                          {experience?.brands.map((brand) => (
-                            <option key={brand.id} value={brand.id}>
-                              {brand.name}
-                            </option>
-                          ))}
-                        </AuthSelect>
+                        <Controller
+                          control={form.control}
+                          name="brandId"
+                          render={({ field }) => (
+                            <Select value={field.value} onValueChange={field.onChange}>
+                              <SelectTrigger className={cn(form.formState.errors.brandId && "border-rose-300 dark:border-rose-500/50")}>
+                                <SelectValue placeholder="Select brand" />
+                              </SelectTrigger>
+                              <SelectContent>
+                                {experience?.brands.map((brand) => (
+                                  <SelectItem key={brand.id} value={brand.id}>
+                                    {brand.name}
+                                  </SelectItem>
+                                ))}
+                              </SelectContent>
+                            </Select>
+                          )}
+                        />
                       </Field>
                     )}
 
@@ -873,17 +1166,98 @@ export function WorkspaceCampaignEditorPage({
                     </Field>
                   </div>
 
-                  <div className="mt-5">
-                    <Field
-                      label="Campaign note"
-                      error={form.formState.errors.campaignNote?.message}
-                    >
-                      <AuthTextarea
-                        {...form.register("campaignNote")}
-                        placeholder="Explain the brief clearly so creators understand the brand context, angle, and content intent."
-                        error={Boolean(form.formState.errors.campaignNote)}
+                  {/* Free product section moved here */}
+                  <div className="mt-5 border-t border-slate-100 dark:border-white/5 pt-5">
+                    <Field label="Include a free product" error={undefined}>
+                      <Controller
+                        control={form.control}
+                        name="includeFreeProduct"
+                        render={({ field }) => (
+                          <CheckboxCard
+                            checked={field.value}
+                            onCheckedChange={field.onChange}
+                            disabled={watchedCampaignType === "Barter"}
+                            title="Include a seeded product with this campaign"
+                            description={
+                              watchedCampaignType === "Barter"
+                                ? "Required for Barter collaborations."
+                                : "Creators receive this product as part of the collaboration."
+                            }
+                          />
+                        )}
                       />
                     </Field>
+
+                    {includeFreeProduct ? (
+                      <div className="mt-5 space-y-5 rounded-[1.2rem] border border-slate-200/60 bg-slate-50/50 p-4 dark:border-white/10 dark:bg-white/[0.02]">
+                        {/* Product image upload */}
+                        <Field
+                          label="Product image"
+                          error={
+                            productImageFeedback ??
+                            form.formState.errors.freeProductImageUrl?.message
+                          }
+                        >
+                          <label className="flex cursor-pointer flex-col items-center justify-center gap-3 rounded-[1.5rem] border-2 border-dashed border-slate-200 bg-slate-50/60 p-8 transition hover:border-slate-300 hover:bg-slate-50 dark:border-white/10 dark:bg-white/[0.02] dark:hover:border-white/20 dark:hover:bg-white/[0.06]">
+                            {displayedProductImageUrl ? (
+                              <div
+                                aria-label="Product"
+                                className="size-24 overflow-hidden rounded-2xl bg-cover bg-center"
+                                role="img"
+                                style={{
+                                  backgroundImage: `url(${JSON.stringify(displayedProductImageUrl)})`,
+                                }}
+                              />
+                            ) : (
+                              <div className="flex size-12 items-center justify-center rounded-2xl border border-slate-200 bg-white dark:border-white/10 dark:bg-white/[0.04] shadow-sm">
+                                <ImagePlus className="size-5 text-slate-400 dark:text-slate-500" />
+                              </div>
+                            )}
+                            <p className="text-sm text-slate-500 dark:text-slate-400">
+                              {isUploadingProductImage || isCreatingProductImageUpload
+                                ? "Uploading product image..."
+                                : productImageUrl
+                                  ? "Click to replace"
+                                  : "Click to upload product image"}
+                            </p>
+                            <input
+                              type="file"
+                              accept="image/*"
+                              className="sr-only"
+                              disabled={isUploadingProductImage || isCreatingProductImageUpload}
+                              onChange={(e) => {
+                                void handleImageUpload(e.target.files?.[0]);
+                                e.currentTarget.value = "";
+                              }}
+                            />
+                          </label>
+                        </Field>
+
+                        <div className="grid gap-5 sm:grid-cols-2">
+                          <Field
+                            label="Product name"
+                            error={form.formState.errors.freeProductName?.message}
+                          >
+                            <AuthInput
+                              {...form.register("freeProductName")}
+                              placeholder="GlowLab Barrier Serum Kit"
+                              error={Boolean(form.formState.errors.freeProductName)}
+                            />
+                          </Field>
+
+                          <Field
+                            label="Product description"
+                            error={form.formState.errors.freeProductDescription?.message}
+                          >
+                            <AuthTextarea
+                              {...form.register("freeProductDescription")}
+                              placeholder="Describe the seeded product and how creators are expected to show or use it in content."
+                              error={Boolean(form.formState.errors.freeProductDescription)}
+                            />
+                          </Field>
+                        </div>
+                      </div>
+                    ) : null}
                   </div>
                 </FormSection>
               </section>
@@ -896,7 +1270,7 @@ export function WorkspaceCampaignEditorPage({
                   tone={watchedTone}
                 >
                   {/* Free fields — always visible */}
-                  <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+                  <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
                     <Field
                       label="Number of influencers"
                       error={form.formState.errors.influencerCount?.message}
@@ -910,6 +1284,7 @@ export function WorkspaceCampaignEditorPage({
                             onChange={field.onChange}
                             min={1}
                             max={1000}
+                            type="number"
                             error={Boolean(form.formState.errors.influencerCount)}
                           />
                         )}
@@ -930,6 +1305,7 @@ export function WorkspaceCampaignEditorPage({
                             onChange={(val) => field.onChange(`${val} days`)}
                             min={1}
                             max={60}
+                            type="number"
                             error={Boolean(form.formState.errors.applicationWindow)}
                           />
                         )}
@@ -937,14 +1313,47 @@ export function WorkspaceCampaignEditorPage({
                     </Field>
 
                     <Field
-                      label="Campaign budget"
+                      label="Campaign budget (INR)"
                       optional
                       error={form.formState.errors.campaignBudget?.message}
                     >
                       <AuthInput
+                        type="number"
                         {...form.register("campaignBudget")}
-                        placeholder="INR 55k – 85k"
+                        placeholder="e.g. 25000"
+                        min={0}
+                        max={50000}
                         error={Boolean(form.formState.errors.campaignBudget)}
+                      />
+                    </Field>
+
+                    <Field
+                      label="Tier requirement"
+                      optional
+                      error={form.formState.errors.tierRequirement?.message}
+                    >
+                      <Controller
+                        control={form.control}
+                        name="tierRequirement"
+                        render={({ field }) => (
+                          <Select
+                            value={field.value === "" || field.value === undefined ? "ANY" : field.value}
+                            onValueChange={field.onChange}
+                          >
+                            <SelectTrigger className={cn(form.formState.errors.tierRequirement && "border-rose-300 dark:border-rose-500/50")}>
+                              <SelectValue placeholder="Open to all tiers" />
+                            </SelectTrigger>
+                            <SelectContent>
+                              {tierRequirementOptions
+                                .filter((opt) => opt.value !== "")
+                                .map((opt) => (
+                                  <SelectItem key={opt.value} value={opt.value}>
+                                    {opt.label}
+                                  </SelectItem>
+                                ))}
+                            </SelectContent>
+                          </Select>
+                        )}
                       />
                     </Field>
                   </div>
@@ -953,18 +1362,18 @@ export function WorkspaceCampaignEditorPage({
                   <div className={cn(
                     "relative mt-5 rounded-[1.5rem] border transition-all duration-300",
                     isPremium
-                      ? "border-violet-200/60 bg-violet-50/30 p-5"
-                      : "border-dashed border-slate-200 bg-slate-50/40 p-5",
+                      ? "border-violet-200/60 bg-violet-50/30 dark:border-violet-500/20 dark:bg-violet-950/10 p-5"
+                      : "border-dashed border-slate-200 bg-slate-50/40 dark:border-white/10 dark:bg-white/[0.02] p-5",
                   )}>
                     {/* Lock overlay when not premium */}
                     {!isPremium && (
-                      <div className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-3 rounded-[1.5rem] bg-white/70 backdrop-blur-[2px]">
-                        <div className="flex size-11 items-center justify-center rounded-2xl border border-slate-200 bg-white shadow-sm">
+                      <div className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-3 rounded-[1.5rem] bg-white/70 dark:bg-slate-950/75 backdrop-blur-[2px]">
+                        <div className="flex size-11 items-center justify-center rounded-2xl border border-slate-200 bg-white dark:border-white/10 dark:bg-slate-900 shadow-sm">
                           <Lock className="size-4 text-slate-400" />
                         </div>
                         <div className="text-center">
-                          <p className="text-sm font-semibold text-slate-700">Premium targeting filters</p>
-                          <p className="mt-0.5 text-xs text-slate-500">Upgrade to <span className="font-medium text-violet-600">Premium</span> to unlock advanced targeting</p>
+                          <p className="text-sm font-semibold text-slate-700 dark:text-slate-300">Premium targeting filters</p>
+                          <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">Upgrade to <span className="font-medium text-violet-600 dark:text-violet-400">Premium</span> to unlock advanced targeting</p>
                         </div>
                       </div>
                     )}
@@ -973,7 +1382,7 @@ export function WorkspaceCampaignEditorPage({
                       {isPremium && (
                         <div className="mb-4 flex items-center gap-2">
                           <Sparkles className="size-3.5 text-violet-500" />
-                          <p className="text-[0.7rem] font-semibold uppercase tracking-[0.16em] text-violet-600">Premium filters</p>
+                          <p className="text-[0.7rem] font-semibold uppercase tracking-[0.16em] text-violet-600 dark:text-violet-400">Premium filters</p>
                         </div>
                       )}
 
@@ -985,16 +1394,22 @@ export function WorkspaceCampaignEditorPage({
                             optional
                             error={form.formState.errors.influencerLocation?.message}
                           >
-                            <AuthSelect
-                              {...form.register("influencerLocation")}
-                              error={Boolean(form.formState.errors.influencerLocation)}
-                              disabled={!isPremium}
-                            >
-                              <option value="">Select location</option>
-                              <option value="Pan India">Pan India</option>
-                              <option value="State">State</option>
-                              <option value="City">City</option>
-                            </AuthSelect>
+                            <Controller
+                              control={form.control}
+                              name="influencerLocation"
+                              render={({ field }) => (
+                                <Select value={field.value} onValueChange={field.onChange} disabled={!isPremium}>
+                                  <SelectTrigger className={cn(form.formState.errors.influencerLocation && "border-rose-300 dark:border-rose-500/50")}>
+                                    <SelectValue placeholder="Select location" />
+                                  </SelectTrigger>
+                                  <SelectContent>
+                                    <SelectItem value="Pan India">Pan India</SelectItem>
+                                    <SelectItem value="State">State</SelectItem>
+                                    <SelectItem value="City">City</SelectItem>
+                                  </SelectContent>
+                                </Select>
+                              )}
+                            />
                           </Field>
                           {isPremium && (watchedLocation === "State" || watchedLocation === "City") && (
                             <AuthInput
@@ -1005,41 +1420,33 @@ export function WorkspaceCampaignEditorPage({
                         </div>
 
                         <Field
-                          label="Niche"
-                          optional
-                          error={form.formState.errors.niche?.message}
-                        >
-                          <AuthSelect
-                            {...form.register("niche")}
-                            error={Boolean(form.formState.errors.niche)}
-                            disabled={!isPremium}
-                          >
-                            <option value="">Open niche</option>
-                            {nicheOptions.map((option) => (
-                              <option key={option} value={option}>
-                                {option}
-                              </option>
-                            ))}
-                          </AuthSelect>
-                        </Field>
-
-                        <Field
                           label="Min followers"
                           optional
                           error={form.formState.errors.minFollowers?.message}
                         >
-                          <AuthSelect
-                            {...form.register("minFollowers", { valueAsNumber: true })}
-                            error={Boolean(form.formState.errors.minFollowers)}
-                            disabled={!isPremium}
-                          >
-                            <option value={0}>Any amount</option>
-                            <option value={1000}>1,000+</option>
-                            <option value={5000}>5,000+</option>
-                            <option value={10000}>10,000+</option>
-                            <option value={50000}>50,000+</option>
-                            <option value={100000}>1 Lakh+</option>
-                          </AuthSelect>
+                          <Controller
+                            control={form.control}
+                            name="minFollowers"
+                            render={({ field }) => (
+                              <Select
+                                value={field.value !== undefined ? String(field.value) : ""}
+                                onValueChange={(val) => field.onChange(val === "" ? undefined : Number(val))}
+                                disabled={!isPremium}
+                              >
+                                <SelectTrigger className={cn(form.formState.errors.minFollowers && "border-rose-300 dark:border-rose-500/50")}>
+                                  <SelectValue placeholder="Any amount" />
+                                </SelectTrigger>
+                                <SelectContent>
+                                  <SelectItem value="0">Any amount</SelectItem>
+                                  <SelectItem value="1000">1,000+</SelectItem>
+                                  <SelectItem value="5000">5,000+</SelectItem>
+                                  <SelectItem value="10000">10,000+</SelectItem>
+                                  <SelectItem value="50000">50,000+</SelectItem>
+                                  <SelectItem value="100000">1 Lakh+</SelectItem>
+                                </SelectContent>
+                              </Select>
+                            )}
+                          />
                         </Field>
 
                         <Field
@@ -1048,30 +1455,38 @@ export function WorkspaceCampaignEditorPage({
                           error={form.formState.errors.maxApplicants?.message}
                         >
                           <AuthInput
+                            type="number"
                             {...form.register("maxApplicants")}
-                            inputMode="numeric"
                             placeholder="40"
+                            min={1}
                             error={Boolean(form.formState.errors.maxApplicants)}
                             disabled={!isPremium}
                           />
                         </Field>
+
+                        <Field label="Gender" error={form.formState.errors.gender?.message}>
+                          <Controller
+                            control={form.control}
+                            name="gender"
+                            render={({ field }) => (
+                              <Select value={field.value} onValueChange={field.onChange} disabled={!isPremium}>
+                                <SelectTrigger className={cn(form.formState.errors.gender && "border-rose-300 dark:border-rose-500/50")}>
+                                  <SelectValue placeholder="All genders" />
+                                </SelectTrigger>
+                                <SelectContent>
+                                  {genderOptions.map((option) => (
+                                    <SelectItem key={option} value={option}>
+                                      {option}
+                                    </SelectItem>
+                                  ))}
+                                </SelectContent>
+                              </Select>
+                            )}
+                          />
+                        </Field>
                       </div>
 
-                      <div className="mt-5 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-                        <Field label="Gender" error={form.formState.errors.gender?.message}>
-                          <AuthSelect
-                            {...form.register("gender")}
-                            error={Boolean(form.formState.errors.gender)}
-                            disabled={!isPremium}
-                          >
-                            {genderOptions.map((option) => (
-                              <option key={option} value={option}>
-                                {option}
-                              </option>
-                            ))}
-                          </AuthSelect>
-                        </Field>
-
+                      <div className="mt-5 grid gap-5 sm:grid-cols-2">
                         {/* Visibility */}
                         <Field
                           label="Visibility"
@@ -1104,8 +1519,8 @@ export function WorkspaceCampaignEditorPage({
                         {/* Age range slider */}
                         <div className="space-y-2.5">
                           <div className="flex items-center justify-between gap-3">
-                            <span className="text-sm font-semibold text-slate-900">Age range</span>
-                            <span className="rounded-full border border-slate-200/80 bg-white px-3 py-0.5 text-xs font-semibold tabular-nums text-slate-700">
+                            <span className="text-sm font-semibold text-slate-900 dark:text-slate-200">Age range</span>
+                            <span className="rounded-full border border-slate-200/80 bg-white px-3 py-0.5 text-xs font-semibold tabular-nums text-slate-700 dark:border-white/10 dark:bg-white/[0.04] dark:text-slate-300">
                               {watchedAgeMin ?? 18} – {watchedAgeMax ?? 30}
                             </span>
                           </div>
@@ -1137,6 +1552,78 @@ export function WorkspaceCampaignEditorPage({
                           ) : null}
                         </div>
                       </div>
+
+                      {/* Categories multi-select */}
+                      <div className="mt-5">
+                        <Field
+                          label="Required categories"
+                          optional
+                          error={form.formState.errors.categories?.message}
+                        >
+                          <p className="mb-2.5 text-xs text-slate-500 dark:text-slate-400">
+                            Select the content categories creators must specialise in.
+                          </p>
+                          <Controller
+                            control={form.control}
+                            name="categories"
+                            render={({ field }) => (
+                              <PillMultiSelect
+                                options={contentCategoryOptions}
+                                value={field.value ?? []}
+                                onChange={field.onChange}
+                                disabled={!isPremium}
+                              />
+                            )}
+                          />
+                        </Field>
+                      </div>
+
+                      {/* Required platforms multi-select */}
+                      <div className="mt-5">
+                        <Field
+                          label="Required platforms"
+                          optional
+                          error={form.formState.errors.targetPlatforms?.message}
+                        >
+                          <p className="mb-2.5 text-xs text-slate-500 dark:text-slate-400">
+                            Restrict to creators active on these platforms.
+                          </p>
+                          <Controller
+                            control={form.control}
+                            name="targetPlatforms"
+                            render={({ field }) => (
+                              <PillMultiSelect
+                                options={platformTypeOptions}
+                                value={field.value ?? []}
+                                onChange={field.onChange}
+                                disabled={!isPremium}
+                              />
+                            )}
+                          />
+                        </Field>
+                      </div>
+
+                      {/* Required languages */}
+                      <div className="mt-5">
+                        <Field
+                          label="Required languages"
+                          optional
+                          error={form.formState.errors.requiredLanguages?.message}
+                        >
+                          <Controller
+                            control={form.control}
+                            name="requiredLanguages"
+                            render={({ field }) => (
+                              <TagsInput
+                                placeholder="Add a language (e.g. Hindi, English)"
+                                suggestions={["Hindi", "English", "Tamil", "Telugu", "Bengali", "Marathi", "Gujarati", "Kannada"]}
+                                value={field.value ?? []}
+                                onChange={field.onChange}
+                              />
+                            )}
+                          />
+                        </Field>
+                      </div>
                     </div>
                   </div>
                 </FormSection>
@@ -1159,6 +1646,8 @@ export function WorkspaceCampaignEditorPage({
                             value={field.value}
                             onChange={field.onChange}
                             min={0}
+                            max={50}
+                            type="number"
                             error={Boolean(form.formState.errors.reels)}
                           />
                         )}
@@ -1173,6 +1662,8 @@ export function WorkspaceCampaignEditorPage({
                             value={field.value}
                             onChange={field.onChange}
                             min={0}
+                            max={50}
+                            type="number"
                             error={Boolean(form.formState.errors.stories)}
                           />
                         )}
@@ -1187,6 +1678,8 @@ export function WorkspaceCampaignEditorPage({
                             value={field.value}
                             onChange={field.onChange}
                             min={0}
+                            max={50}
+                            type="number"
                             error={Boolean(form.formState.errors.posts)}
                           />
                         )}
@@ -1197,108 +1690,163 @@ export function WorkspaceCampaignEditorPage({
                       error={form.formState.errors.youtubeReviewSeconds?.message}
                     >
                       <AuthInput
+                        type="number"
                         {...form.register("youtubeReviewSeconds")}
-                        inputMode="numeric"
+                        min={0}
                         placeholder="90"
                         error={Boolean(form.formState.errors.youtubeReviewSeconds)}
+                      />
+                    </Field>
+                  </div>
+
+                  {/* Required content types */}
+                  <div className="mt-5">
+                    <Field
+                      label="Required content types"
+                      optional
+                      error={form.formState.errors.requiredContentTypes?.message}
+                    >
+                      <p className="mb-2.5 text-xs text-slate-500 dark:text-slate-400">
+                        Select the specific content formats creators must deliver.
+                      </p>
+                      <Controller
+                        control={form.control}
+                        name="requiredContentTypes"
+                        render={({ field }) => (
+                          <PillMultiSelect
+                            options={mediaTypeOptions}
+                            value={field.value ?? []}
+                            onChange={field.onChange}
+                          />
+                        )}
+                      />
+                    </Field>
+                  </div>
+
+                  {/* Exclusivity */}
+                  <div className="mt-5">
+                    <Field label="Exclusivity" error={undefined}>
+                      <Controller
+                        control={form.control}
+                        name="exclusivityRequired"
+                        render={({ field }) => (
+                          <CheckboxCard
+                            checked={field.value ?? false}
+                            onCheckedChange={field.onChange}
+                            title="Require exclusivity from creators"
+                            description="Creators cannot work with competing brands during the exclusivity period."
+                          />
+                        )}
+                      />
+                    </Field>
+                    {watchedExclusivity && (
+                      <div className="mt-3">
+                        <Field
+                          label="Exclusivity period (days)"
+                          error={form.formState.errors.exclusivityDurationDays?.message}
+                        >
+                          <Controller
+                            control={form.control}
+                            name="exclusivityDurationDays"
+                            render={({ field }) => (
+                              <AuthNumberInput
+                                value={field.value ?? 30}
+                                onChange={field.onChange}
+                                min={1}
+                                max={365}
+                                type="number"
+                                error={Boolean(form.formState.errors.exclusivityDurationDays)}
+                              />
+                            )}
+                          />
+                        </Field>
+                      </div>
+                    )}
+                  </div>
+
+                  <div className="mt-5">
+                    <Field
+                      label="Deliverables note"
+                      error={form.formState.errors.campaignNote?.message}
+                    >
+                      <Controller
+                        control={form.control}
+                        name="campaignNote"
+                        render={({ field }) => (
+                          <div className={cn(
+                            "auth-input-surface rounded-[1rem] border transition focus-within:border-slate-300 dark:focus-within:border-white/20 focus-within:ring-4 focus-within:ring-slate-100 dark:focus-within:ring-white/5 dark:bg-slate-900 dark:text-white overflow-hidden",
+                            form.formState.errors.campaignNote
+                              ? "border-rose-300 focus-within:border-rose-400 focus-within:ring-rose-100 dark:border-rose-500/50 dark:focus-within:border-rose-500 dark:focus-within:ring-rose-950/30"
+                              : "border-slate-200/80 dark:border-white/10"
+                          )}>
+                            <TiptapRichTextEditor
+                              value={field.value}
+                              onChange={(html) => field.onChange(html)}
+                              placeholder="Explain the deliverables clearly so creators understand the brand context, angle, and content requirements."
+                              invalid={Boolean(form.formState.errors.campaignNote)}
+                              showToolbar={true}
+                              editorClassName="h-[240px] overflow-y-auto scrollbar-hide w-full px-3.5 py-3 text-sm leading-7 text-slate-950 dark:text-white focus:outline-none prose-composer"
+                            />
+                          </div>
+                        )}
                       />
                     </Field>
                   </div>
                 </FormSection>
               </section>
 
-              {/* ── 4. Free product ── */}
-              <section id="free-product">
+              {/* ── 4. Timeline ── */}
+              <section id="timeline">
                 <FormSection
-                  title="Free product"
-                  description="Attach a product seeding offer to this campaign brief."
+                  title="Timeline"
+                  description="Set campaign end and content delivery dates to keep creators on schedule."
                   tone={watchedTone}
                 >
-                  <Field label="Include a free product" error={undefined}>
-                    <Controller
-                      control={form.control}
-                      name="includeFreeProduct"
-                      render={({ field }) => (
-                        <CheckboxCard
-                          checked={field.value}
-                          onCheckedChange={field.onChange}
-                          title="Include a seeded product with this campaign"
-                          description="Creators receive this product as part of the collaboration."
-                        />
-                      )}
-                    />
-                  </Field>
-
-                  {includeFreeProduct ? (
-                    <div className="mt-5 space-y-5">
-                      {/* Product image upload */}
-                      <Field
-                        label="Product image"
-                        error={
-                          productImageFeedback ??
-                          form.formState.errors.freeProductImageUrl?.message
-                        }
-                      >
-                        <label className="flex cursor-pointer flex-col items-center justify-center gap-3 rounded-[1.5rem] border-2 border-dashed border-slate-200 bg-slate-50/60 p-8 transition hover:border-slate-300 hover:bg-slate-50 dark:border-white/10 dark:bg-white/[0.02]">
-                          {displayedProductImageUrl ? (
-                            <div
-                              aria-label="Product"
-                              className="size-24 overflow-hidden rounded-2xl bg-cover bg-center"
-                              role="img"
-                              style={{
-                                backgroundImage: `url(${JSON.stringify(displayedProductImageUrl)})`,
-                              }}
-                            />
-                          ) : (
-                            <div className="flex size-12 items-center justify-center rounded-2xl border border-slate-200 bg-white shadow-sm">
-                              <ImagePlus className="size-5 text-slate-400" />
-                            </div>
-                          )}
-                          <p className="text-sm text-slate-500">
-                            {isUploadingProductImage || isCreatingProductImageUpload
-                              ? "Uploading product image..."
-                              : productImageUrl
-                                ? "Click to replace"
-                                : "Click to upload product image"}
-                          </p>
-                          <input
-                            type="file"
-                            accept="image/*"
-                            className="sr-only"
-                            disabled={isUploadingProductImage || isCreatingProductImageUpload}
-                            onChange={(e) => {
-                              void handleImageUpload(e.target.files?.[0]);
-                              e.currentTarget.value = "";
-                            }}
+                  <div className="grid gap-5 sm:grid-cols-2">
+                    <Field
+                      label="Campaign ends"
+                      optional
+                      error={form.formState.errors.campaignEndDate?.message}
+                    >
+                      <Controller
+                        control={form.control}
+                        name="campaignEndDate"
+                        render={({ field }) => (
+                          <AuthDateInput
+                            value={field.value}
+                            onChange={field.onChange}
+                            min={todayStr}
+                            error={Boolean(form.formState.errors.campaignEndDate)}
                           />
-                        </label>
-                      </Field>
+                        )}
+                      />
+                      <p className="mt-1.5 text-xs text-slate-500 dark:text-slate-400">
+                        The date this campaign stops accepting applications.
+                      </p>
+                    </Field>
 
-                      <div className="grid gap-5 sm:grid-cols-2">
-                        <Field
-                          label="Product name"
-                          error={form.formState.errors.freeProductName?.message}
-                        >
-                          <AuthInput
-                            {...form.register("freeProductName")}
-                            placeholder="GlowLab Barrier Serum Kit"
-                            error={Boolean(form.formState.errors.freeProductName)}
+                    <Field
+                      label="Content delivery deadline"
+                      optional
+                      error={form.formState.errors.contentDeadline?.message}
+                    >
+                      <Controller
+                        control={form.control}
+                        name="contentDeadline"
+                        render={({ field }) => (
+                          <AuthDateInput
+                            value={field.value}
+                            onChange={field.onChange}
+                            min={todayStr}
+                            error={Boolean(form.formState.errors.contentDeadline)}
                           />
-                        </Field>
-
-                        <Field
-                          label="Product description"
-                          error={form.formState.errors.freeProductDescription?.message}
-                        >
-                          <AuthTextarea
-                            {...form.register("freeProductDescription")}
-                            placeholder="Describe the seeded product and how creators are expected to show or use it in content."
-                            error={Boolean(form.formState.errors.freeProductDescription)}
-                          />
-                        </Field>
-                      </div>
-                    </div>
-                  ) : null}
+                        )}
+                      />
+                      <p className="mt-1.5 text-xs text-slate-500 dark:text-slate-400">
+                        When creators must submit their final content for review.
+                      </p>
+                    </Field>
+                  </div>
                 </FormSection>
               </section>
 
@@ -1321,6 +1869,15 @@ export function WorkspaceCampaignEditorPage({
                               "Share the content preview before upload.",
                               "Show the product in natural use.",
                               "Tag the brand in story frames.",
+                              "Tag our official brand account in the post.",
+                              "Use the provided campaign hashtags.",
+                              "Show the product packaging clearly.",
+                              "Disclose the partnership clearly (e.g. #ad or #sponsored).",
+                              "Highlight key features of the product in your caption.",
+                              "Post during peak hours (6 PM - 9 PM).",
+                              "Keep the video format vertical (9:16).",
+                              "Show the product in natural lighting.",
+                              "Add a clear Call to Action (CTA) to visit the link."
                             ]}
                             value={field.value}
                             onChange={field.onChange}
@@ -1340,6 +1897,15 @@ export function WorkspaceCampaignEditorPage({
                               "Avoid featuring competing brands.",
                               "Do not claim unapproved results.",
                               "Do not post before review.",
+                              "Do not feature competing brands in the same video.",
+                              "Do not use copyrighted music or audio.",
+                              "Do not use harsh lighting or low-resolution video.",
+                              "Do not delete or archive the post for at least 90 days.",
+                              "Do not mention pricing details in the video.",
+                              "Do not use heavy filters that alter the product color.",
+                              "Do not speak negatively about any other brand or product.",
+                              "Do not make medical or unverified health claims.",
+                              "Do not post without getting preview approval."
                             ]}
                             value={field.value}
                             onChange={field.onChange}
@@ -1362,7 +1928,7 @@ export function WorkspaceCampaignEditorPage({
                     <Button
                       type="submit"
                       variant="outline"
-                      className="rounded-full bg-white/80"
+                      className="rounded-full bg-white/80 dark:bg-white/[0.05] dark:hover:bg-white/[0.1] dark:border-white/10 dark:text-white"
                       onClick={() => setSubmitMode("Draft")}
                       disabled={isSubmitting}
                     >

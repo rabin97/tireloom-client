@@ -6,6 +6,7 @@ import type { ReactNode } from "react";
 
 import type { CreatorCampaign } from "@/features/campaigns/data";
 import { cn } from "@/lib/utils";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 
 const toneClasses = {
   cyan: "from-cyan-700 via-cyan-500 to-cyan-300",
@@ -92,34 +93,47 @@ export function CampaignSummaryCard({
 
   return (
     <article className="group flex min-h-[18.5rem] flex-col overflow-hidden rounded-[1.1rem] border border-slate-200/70 bg-white transition duration-200 hover:border-cyan-300/70 dark:border-white/10 dark:bg-slate-950">
-      <div
-        className={cn(
-          "relative h-[4.8rem] bg-gradient-to-br",
-          toneClasses[card.tone],
+      <div className="relative h-[4.8rem] overflow-hidden">
+        {card.campaignImageUrl ? (
+          <img
+            src={card.campaignImageUrl}
+            alt={card.campaignName}
+            className="absolute inset-0 size-full object-cover transition-transform duration-300 group-hover:scale-105"
+          />
+        ) : card.brandCoverImageUrl ? (
+          <img
+            src={card.brandCoverImageUrl}
+            alt={card.brand}
+            className="absolute inset-0 size-full object-cover transition-transform duration-300 group-hover:scale-105"
+          />
+        ) : (
+          <div className="absolute inset-0 bg-[radial-gradient(circle_at_78%_22%,rgba(255,255,255,0.3),transparent_55%),radial-gradient(circle_at_18%_90%,rgba(34,211,238,0.45),transparent_60%),linear-gradient(135deg,#0c4a6e_0%,#0e7490_45%,#06b6d4_90%)]" />
         )}
-      >
-        <div className="absolute inset-0 bg-[radial-gradient(circle_at_80%_20%,rgba(255,255,255,0.35),transparent_60%)]" />
-        <span className="absolute left-3 top-3 text-[0.62rem] font-bold uppercase tracking-[0.18em] text-white">
+        <div className="absolute inset-0 bg-slate-950/20" />
+        <span className="absolute left-3 top-3 text-[0.62rem] font-bold uppercase tracking-[0.18em] text-white z-10">
           {typeLabel}
         </span>
-        <span className="absolute right-3 top-2.5 inline-flex items-center gap-1.5 rounded-full bg-white/95 px-2.5 py-1 text-[0.65rem] font-bold uppercase tracking-[0.12em] text-slate-900">
+        <span className="absolute right-3 top-2.5 inline-flex items-center gap-1.5 rounded-full bg-white/95 px-2.5 py-1 text-[0.65rem] font-bold uppercase tracking-[0.12em] text-slate-900 z-10">
           <span className="size-1.5 rounded-full bg-emerald-500" />
           {status}
         </span>
       </div>
 
       <div className="relative -mt-4 flex items-start gap-2.5 px-3.5 pb-1">
-        <div className="grid size-10 shrink-0 place-items-center overflow-hidden rounded-xl border border-slate-200/70 bg-white font-heading text-sm font-semibold text-slate-950">
+        <Avatar
+          isPremium={card.brandIsPremium}
+          className="size-10 shrink-0 rounded-xl after:rounded-xl border border-slate-200/70 bg-white font-heading text-sm font-semibold text-slate-950 shadow-sm"
+        >
           {card.brandLogoUrl ? (
-            <img
+            <AvatarImage
               src={card.brandLogoUrl}
               alt={card.brand}
-              className="size-full object-cover"
             />
-          ) : (
-            <span>{initials}</span>
-          )}
-        </div>
+          ) : null}
+          <AvatarFallback className="bg-slate-100 text-slate-900 dark:bg-slate-800 dark:text-slate-100 font-heading text-sm font-bold rounded-xl">
+            {initials}
+          </AvatarFallback>
+        </Avatar>
         <div className="min-w-0 flex-1 pt-5 text-[0.7rem] font-medium leading-4 text-slate-500 dark:text-slate-400">
           <span className="block truncate" title={card.brand}>
             {card.brand}

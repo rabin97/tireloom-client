@@ -38,14 +38,15 @@ export function ReviewPage({ offerId }: ReviewPageProps) {
     );
   }
 
-  if (offer.status !== "UNDER_REVIEW") {
+  const validReviewStatuses = ["UNDER_REVIEW", "REVISION_REQUESTED", "DISPUTED", "COMPLETED"];
+  if (!validReviewStatuses.includes(offer.status)) {
     router.replace(`/offers/${offerId}`);
     return null;
   }
 
-  // Latest submitted deliverable
+  // Latest deliverable
   const latestDeliverable = deliverables
-    ?.filter((d) => d.status === "SUBMITTED")
+    ?.slice()
     .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())[0];
 
   if (!latestDeliverable) {

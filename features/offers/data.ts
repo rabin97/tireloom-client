@@ -1,4 +1,4 @@
-import type { OfferStatus } from "@/redux/features/offers/offerTypes";
+import type { OfferStatus, DiscussionRecord } from "@/redux/features/offers/offerTypes";
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Status helpers
@@ -100,14 +100,30 @@ export function getMyRole(
 // Action availability helpers
 // ─────────────────────────────────────────────────────────────────────────────
 
-export function canAccept(status: OfferStatus, myRole: "BRAND" | "CREATOR"): boolean {
-  if (myRole === "CREATOR" && (status === "SENT" || status === "NEGOTIATING")) return true;
-  if (myRole === "BRAND" && status === "NEGOTIATING") return true;
-  return false;
+export function getLatestNegotiatorRole(offer: { discussions?: DiscussionRecord[] }): "BRAND" | "CREATOR" {
+  const discussions = offer.discussions ?? [];
+  for (let i = discussions.length - 1; i >= 0; i--) {
+    const action = discussions[i].action;
+    if (action === "INITIAL_OFFER" || action === "COUNTER") {
+      const authorRole = discussions[i].authorRole;
+      if (authorRole === "BRAND" || authorRole === "CREATOR") {
+        return authorRole;
+      }
+    }
+  }
+  return "BRAND";
 }
 
-export function canCounter(status: OfferStatus): boolean {
-  return status === "SENT" || status === "NEGOTIATING";
+export function canAccept(offer: { status: OfferStatus; discussions?: DiscussionRecord[] }, myRole: "BRAND" | "CREATOR"): boolean {
+  if (offer.status !== "SENT" && offer.status !== "NEGOTIATING") return false;
+  const latestNegotiator = getLatestNegotiatorRole(offer);
+  return myRole !== latestNegotiator;
+}
+
+export function canCounter(offer: { status: OfferStatus; discussions?: DiscussionRecord[] }, myRole: "BRAND" | "CREATOR"): boolean {
+  if (offer.status !== "SENT" && offer.status !== "NEGOTIATING") return false;
+  const latestNegotiator = getLatestNegotiatorRole(offer);
+  return myRole !== latestNegotiator;
 }
 
 export function canConsent(status: OfferStatus, myRole: "BRAND" | "CREATOR"): boolean {

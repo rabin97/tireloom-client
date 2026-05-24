@@ -2,7 +2,7 @@
 
 import type { LucideIcon } from "lucide-react";
 import { Check, Plus, Minus, X } from "lucide-react";
-import { useId, useState } from "react";
+import { useId, useState, forwardRef } from "react";
 
 import { cn } from "@/lib/utils";
 
@@ -41,62 +41,65 @@ export function Field({
   );
 }
 
-export function AuthInput(
-  props: React.ComponentProps<"input"> & { error?: boolean },
-) {
-  const { error, className, ...inputProps } = props;
-
+export const AuthInput = forwardRef<
+  HTMLInputElement,
+  React.ComponentProps<"input"> & { error?: boolean }
+>(({ error, className, ...inputProps }, ref) => {
   return (
     <input
+      ref={ref}
       {...inputProps}
       className={cn(
-        "auth-input-surface h-11 w-full rounded-[1rem] border px-3.5 text-[0.95rem] text-slate-950 outline-none transition placeholder:text-slate-400 focus:-translate-y-px focus:border-slate-300 focus:ring-4 focus:ring-slate-100",
+        "auth-input-surface h-11 w-full rounded-[1rem] border px-3.5 text-[0.95rem] text-slate-950 dark:text-white dark:bg-slate-900 outline-none transition placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:-translate-y-px focus:border-slate-300 dark:focus:border-white/20 focus:ring-4 focus:ring-slate-100 dark:focus:ring-white/5",
         error
-          ? "border-rose-300 focus:border-rose-400 focus:ring-rose-100"
-          : "border-slate-200/80",
+          ? "border-rose-300 focus:border-rose-400 focus:ring-rose-100 dark:border-rose-500/50 dark:focus:border-rose-400 dark:focus:ring-rose-950/30"
+          : "border-slate-200/80 dark:border-white/10",
         className,
       )}
     />
   );
-}
+});
+AuthInput.displayName = "AuthInput";
 
-export function AuthTextarea(
-  props: React.ComponentProps<"textarea"> & { error?: boolean },
-) {
-  const { error, className, ...textareaProps } = props;
-
+export const AuthTextarea = forwardRef<
+  HTMLTextAreaElement,
+  React.ComponentProps<"textarea"> & { error?: boolean }
+>(({ error, className, ...textareaProps }, ref) => {
   return (
     <textarea
+      ref={ref}
       {...textareaProps}
       className={cn(
-        "auth-input-surface min-h-[128px] w-full rounded-[1rem] border px-3.5 py-3 text-[0.95rem] text-slate-950 outline-none transition placeholder:text-slate-400 focus:border-slate-300 focus:ring-4 focus:ring-slate-100",
+        "auth-input-surface min-h-[128px] w-full rounded-[1rem] border px-3.5 py-3 text-[0.95rem] text-slate-950 dark:text-white dark:bg-slate-900 outline-none transition placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:border-slate-300 dark:focus:border-white/20 focus:ring-4 focus:ring-slate-100 dark:focus:ring-white/5",
         error
-          ? "border-rose-300 focus:border-rose-400 focus:ring-rose-100"
-          : "border-slate-200/80",
+          ? "border-rose-300 focus:border-rose-400 focus:ring-rose-100 dark:border-rose-500/50 dark:focus:border-rose-400 dark:focus:ring-rose-950/30"
+          : "border-slate-200/80 dark:border-white/10",
         className,
       )}
     />
   );
-}
+});
+AuthTextarea.displayName = "AuthTextarea";
 
-export function AuthSelect(
-  props: React.ComponentProps<"select"> & { error?: boolean },
-) {
-  const { error, className, ...selectProps } = props;
-
+export const AuthSelect = forwardRef<
+  HTMLSelectElement,
+  React.ComponentProps<"select"> & { error?: boolean }
+>(({ error, className, ...selectProps }, ref) => {
   return (
     <select
+      ref={ref}
       {...selectProps}
       className={cn(
-        "auth-input-surface h-11 w-full rounded-[1rem] border px-3.5 text-[0.95rem] text-slate-950 outline-none transition focus:border-slate-300 focus:ring-4 focus:ring-slate-100",
+        "auth-input-surface h-11 w-full rounded-[1rem] border px-3.5 text-[0.95rem] text-slate-950 dark:text-white dark:bg-slate-900 outline-none transition focus:border-slate-300 dark:focus:border-white/20 focus:ring-4 focus:ring-slate-100 dark:focus:ring-white/5",
         error
-          ? "border-rose-300 focus:border-rose-400 focus:ring-rose-100"
-          : "border-slate-200/80",
+          ? "border-rose-300 focus:border-rose-400 focus:ring-rose-100 dark:border-rose-500/50 dark:focus:border-rose-400 dark:focus:ring-rose-950/30"
+          : "border-slate-200/80 dark:border-white/10",
         className,
       )}
     />
   );
-}
+});
+AuthSelect.displayName = "AuthSelect";
 
 type CampaignToneAccent = "cyan" | "amber" | "emerald" | "violet" | "rose";
 
@@ -134,7 +137,7 @@ export function FormSection({
   return (
     <div
       className={cn(
-        "auth-panel relative overflow-hidden rounded-[1.6rem] p-4 backdrop-blur-sm sm:p-5",
+        "auth-panel relative overflow-hidden rounded-[1.6rem] p-4 backdrop-blur-sm sm:p-5 dark:border-white/10 dark:bg-white/[0.04]",
         className,
       )}
       style={tone ? { backgroundImage: `linear-gradient(135deg, ${toneBgStyle[tone]} 0%, transparent 55%)` } : undefined}
@@ -143,7 +146,7 @@ export function FormSection({
       <div
         className={cn(
           "pointer-events-none absolute inset-x-0 top-0 bg-gradient-to-r from-transparent to-transparent",
-          tone ? `h-[2px] ${toneTopLineClass[tone]}` : "h-px via-slate-200/80",
+          tone ? `h-[2px] ${toneTopLineClass[tone]}` : "h-px via-slate-200/80 dark:via-white/10",
         )}
       />
       {title ? (
@@ -201,19 +204,19 @@ export function OptionCards({
             className={cn(
               "group relative min-h-[196px] overflow-hidden rounded-[1.6rem] border p-4 text-left transition duration-200",
               selected
-                ? "border-slate-200/90 bg-white shadow-[0_18px_42px_rgba(15,23,42,0.1)] ring-1 ring-white/80"
-                : "border-slate-200/80 bg-white/80 shadow-[inset_0_1px_0_rgba(255,255,255,0.78)] hover:-translate-y-0.5 hover:border-slate-300/80 hover:bg-white",
+                ? "border-slate-200/90 bg-white shadow-[0_18px_42px_rgba(15,23,42,0.1)] ring-1 ring-white/80 dark:border-white/20 dark:bg-slate-900 dark:shadow-[0_18px_42px_rgba(0,0,0,0.4)] dark:ring-white/10"
+                : "border-slate-200/80 bg-white/80 shadow-[inset_0_1px_0_rgba(255,255,255,0.78)] hover:-translate-y-0.5 hover:border-slate-300/80 hover:bg-white dark:border-white/10 dark:bg-white/5 dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.05)] dark:hover:border-white/20 dark:hover:bg-white/[0.08]",
             )}
           >
             {selected ? (
               <div
                 className={cn(
-                  "absolute inset-0 bg-gradient-to-br opacity-95",
-                  option.accent ?? "from-cyan-100 via-white to-slate-50",
+                  "absolute inset-0 bg-gradient-to-br opacity-95 dark:opacity-20",
+                  option.accent ?? "from-cyan-100 via-white to-slate-50 dark:from-cyan-950 dark:via-slate-900 dark:to-slate-950",
                 )}
               />
             ) : null}
-            <div className="absolute inset-x-0 top-0 h-16 bg-gradient-to-br from-white/70 to-transparent" />
+            <div className="absolute inset-x-0 top-0 h-16 bg-gradient-to-br from-white/70 to-transparent dark:from-white/5" />
             <div className="relative z-10 flex items-start justify-between gap-3">
               <div className="space-y-2">
                 <div className="flex items-center gap-2">
@@ -222,19 +225,19 @@ export function OptionCards({
                       className={cn(
                         "flex size-10 items-center justify-center rounded-2xl text-white shadow-[0_12px_24px_rgba(15,23,42,0.18)]",
                         selected
-                          ? "bg-slate-950"
-                          : "bg-slate-950/95 group-hover:bg-slate-900",
+                          ? "bg-slate-950 dark:bg-white dark:text-slate-950"
+                          : "bg-slate-950/95 group-hover:bg-slate-900 dark:bg-white/10 dark:group-hover:bg-white/20",
                       )}
                     >
                       <Icon className="size-4" />
                     </div>
                   ) : null}
-                  <p className="font-heading text-lg font-semibold text-slate-950">
+                  <p className="font-heading text-lg font-semibold text-slate-950 dark:text-white">
                     {option.label}
                   </p>
                 </div>
                 {option.description ? (
-                  <p className="text-sm leading-6 text-slate-600">
+                  <p className="text-sm leading-6 text-slate-600 dark:text-slate-400">
                     {option.description}
                   </p>
                 ) : null}
@@ -243,8 +246,8 @@ export function OptionCards({
                 className={cn(
                   "flex size-6 items-center justify-center rounded-full border",
                   selected
-                    ? "border-slate-950 bg-slate-950 text-white"
-                    : "border-slate-200 bg-white text-transparent",
+                    ? "border-slate-950 bg-slate-950 text-white dark:border-white dark:bg-white dark:text-slate-950"
+                    : "border-slate-200 bg-white text-transparent dark:border-white/10 dark:bg-slate-900",
                 )}
               >
                 <Check className="size-3.5" />
@@ -342,12 +345,12 @@ export function TagsInput({
   };
 
   return (
-    <div className="auth-panel space-y-3 rounded-[1.5rem] p-4">
+    <div className="auth-panel space-y-3 rounded-[1.5rem] p-4 dark:border-white/10 dark:bg-white/[0.04]">
       <div className="flex flex-wrap items-center gap-2">
         {items.map((item) => (
           <span
             key={item}
-            className="inline-flex items-center gap-2 rounded-full bg-slate-950 px-3 py-1.5 text-sm font-medium text-white shadow-[0_12px_24px_rgba(15,23,42,0.14)]"
+            className="inline-flex items-center gap-2 rounded-full bg-slate-950 px-3 py-1.5 text-sm font-medium text-white shadow-[0_12px_24px_rgba(15,23,42,0.14)] dark:bg-white/[0.08] dark:text-slate-200 dark:border dark:border-white/5"
           >
             {item}
             <button
@@ -382,7 +385,7 @@ export function TagsInput({
         <button
           type="button"
           onClick={() => addTag(draft)}
-          className="flex h-12 items-center justify-center rounded-[1.15rem] border border-slate-200/80 bg-slate-950 px-4 text-white transition hover:bg-slate-800"
+          className="flex h-12 items-center justify-center rounded-[1.15rem] border border-slate-200/80 bg-slate-950 px-4 text-white transition hover:bg-slate-800 dark:border-white/10 dark:bg-white dark:text-slate-950 dark:hover:bg-slate-200"
         >
           <Plus className="size-4" />
         </button>
@@ -395,7 +398,7 @@ export function TagsInput({
               key={item}
               type="button"
               onClick={() => addTag(item)}
-              className="rounded-full border border-slate-200/80 bg-white/80 px-3 py-1.5 text-sm text-slate-600 transition hover:border-slate-300 hover:bg-white"
+              className="rounded-full border border-slate-200/80 bg-white/80 px-3 py-1.5 text-sm text-slate-600 transition hover:border-slate-300 hover:bg-white dark:border-white/10 dark:bg-white/5 dark:text-slate-300 dark:hover:border-white/20 dark:hover:bg-white/10"
             >
               {item}
             </button>
@@ -428,14 +431,14 @@ export function SegmentedControl({ value, onChange, options }: SegmentedControlP
             className={cn(
               "relative flex flex-col gap-1 rounded-[1.25rem] border px-4 py-3.5 text-left transition-all duration-150",
               selected
-                ? "border-slate-300/80 bg-slate-100/80 shadow-sm"
-                : "border-slate-200/80 bg-white/80 hover:border-slate-300 hover:bg-white",
+                ? "border-slate-300/80 bg-slate-100/80 shadow-sm dark:border-white/20 dark:bg-white/[0.08] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.05)]"
+                : "border-slate-200/80 bg-white/80 hover:border-slate-300 hover:bg-white dark:border-white/10 dark:bg-white/5 dark:hover:border-white/20 dark:hover:bg-white/[0.08]",
             )}
           >
             <span
               className={cn(
                 "text-sm font-semibold",
-                selected ? "text-slate-950" : "text-slate-950",
+                selected ? "text-slate-950 dark:text-white" : "text-slate-950 dark:text-slate-300",
               )}
             >
               {option.label}
@@ -444,7 +447,7 @@ export function SegmentedControl({ value, onChange, options }: SegmentedControlP
               <span
                 className={cn(
                   "text-xs leading-5",
-                  selected ? "text-slate-600" : "text-slate-500",
+                  selected ? "text-slate-600 dark:text-slate-300" : "text-slate-500 dark:text-slate-400",
                 )}
               >
                 {option.description}
@@ -454,8 +457,8 @@ export function SegmentedControl({ value, onChange, options }: SegmentedControlP
               className={cn(
                 "absolute right-3 top-3 flex size-5 items-center justify-center rounded-full border transition-all",
                 selected
-                  ? "border-slate-300 bg-white text-slate-950 shadow-sm"
-                  : "border-slate-200 bg-white text-transparent",
+                  ? "border-slate-300 bg-white text-slate-950 shadow-sm dark:border-white/20 dark:bg-slate-800 dark:text-white"
+                  : "border-slate-200 bg-white text-transparent dark:border-white/10 dark:bg-slate-950",
               )}
             >
               <Check className="size-3" />
@@ -472,6 +475,7 @@ type CheckboxCardProps = {
   onCheckedChange: (checked: boolean) => void;
   title: string;
   description?: string;
+  disabled?: boolean;
 };
 
 export function CheckboxCard({
@@ -479,16 +483,19 @@ export function CheckboxCard({
   onCheckedChange,
   title,
   description,
+  disabled,
 }: CheckboxCardProps) {
   return (
     <button
       type="button"
+      disabled={disabled}
       onClick={() => onCheckedChange(!checked)}
       className={cn(
         "flex w-full items-start justify-between gap-4 rounded-[1.5rem] border p-4 text-left transition",
         checked
           ? "border-cyan-400/60 bg-gradient-to-br from-cyan-50 to-white shadow-[0_18px_36px_rgba(34,211,238,0.12)] dark:border-cyan-500/30 dark:from-cyan-950/20 dark:to-slate-900/40 dark:shadow-[0_18px_36px_rgba(34,211,238,0.04)]"
           : "border-slate-200/80 bg-white/82 hover:border-slate-300 hover:bg-white dark:border-white/10 dark:bg-white/5 dark:text-slate-300 dark:hover:bg-white/10 dark:hover:text-white",
+        disabled && "cursor-not-allowed opacity-50",
       )}
     >
       <div>
@@ -607,15 +614,16 @@ export function Stepper({ steps, currentStep }: StepperProps) {
   );
 }
 
-export function AuthNumberInput(
-  props: Omit<React.ComponentProps<"input">, "onChange" | "value"> & {
+export const AuthNumberInput = forwardRef<
+  HTMLInputElement,
+  Omit<React.ComponentProps<"input">, "onChange" | "value"> & {
     value?: number;
     onChange?: (value: number) => void;
     error?: boolean;
     min?: number;
     max?: number;
-  },
-) {
+  }
+>((props, ref) => {
   const { value = 0, onChange, error, min, max, className, ...inputProps } = props;
 
   const decrement = () => {
@@ -633,8 +641,8 @@ export function AuthNumberInput(
   return (
     <div
       className={cn(
-        "grid h-12 w-full items-center rounded-[1.15rem] border bg-white transition",
-        error ? "border-rose-300" : "border-slate-200/80",
+        "grid h-12 w-full items-center rounded-[1.15rem] border bg-white dark:bg-slate-900 transition",
+        error ? "border-rose-300 dark:border-rose-500/50" : "border-slate-200/80 dark:border-white/10",
       )}
       style={{ gridTemplateColumns: "2.5rem 1fr 2.5rem" }}
     >
@@ -643,13 +651,14 @@ export function AuthNumberInput(
         type="button"
         onClick={decrement}
         disabled={min !== undefined && value <= min}
-        className="mx-auto flex size-7 items-center justify-center rounded-full border border-slate-200 bg-slate-50 text-slate-400 transition hover:border-slate-300 hover:bg-slate-100 hover:text-slate-700 active:scale-95 active:bg-slate-200 disabled:cursor-not-allowed disabled:opacity-40"
+        className="mx-auto flex size-7 items-center justify-center rounded-full border border-slate-200 bg-slate-50 text-slate-400 transition hover:border-slate-300 hover:bg-slate-100 hover:text-slate-700 active:scale-95 active:bg-slate-200 disabled:cursor-not-allowed disabled:opacity-40 dark:border-white/10 dark:bg-white/5 dark:text-slate-400 dark:hover:border-white/20 dark:hover:bg-white/10 dark:hover:text-white dark:active:bg-white/[0.15]"
       >
         <Minus className="size-3" />
       </button>
 
       {/* Value input — center column, perfectly centered */}
       <input
+        ref={ref}
         {...inputProps}
         value={value}
         onChange={(e) => {
@@ -663,7 +672,7 @@ export function AuthNumberInput(
           }
         }}
         className={cn(
-          "h-full w-full bg-transparent text-center text-sm font-semibold text-slate-950 outline-none placeholder:text-slate-400",
+          "h-full w-full bg-transparent text-center text-sm font-semibold text-slate-950 dark:text-white outline-none placeholder:text-slate-400 dark:placeholder:text-slate-500",
           className,
         )}
       />
@@ -673,10 +682,11 @@ export function AuthNumberInput(
         type="button"
         onClick={increment}
         disabled={max !== undefined && value >= max}
-        className="mx-auto flex size-7 items-center justify-center rounded-full border border-slate-200 bg-slate-50 text-slate-400 transition hover:border-slate-300 hover:bg-slate-100 hover:text-slate-700 active:scale-95 active:bg-slate-200 disabled:cursor-not-allowed disabled:opacity-40"
+        className="mx-auto flex size-7 items-center justify-center rounded-full border border-slate-200 bg-slate-50 text-slate-400 transition hover:border-slate-300 hover:bg-slate-100 hover:text-slate-700 active:scale-95 active:bg-slate-200 disabled:cursor-not-allowed disabled:opacity-40 dark:border-white/10 dark:bg-white/5 dark:text-slate-400 dark:hover:border-white/20 dark:hover:bg-white/10 dark:hover:text-white dark:active:bg-white/[0.15]"
       >
         <Plus className="size-3" />
       </button>
     </div>
   );
-}
+});
+AuthNumberInput.displayName = "AuthNumberInput";

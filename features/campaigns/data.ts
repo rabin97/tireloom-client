@@ -81,6 +81,9 @@ export type CreatorCampaign = {
   viewerState?: {
     hasApplied: boolean;
   };
+  campaignImageUrl?: string | null;
+  brandCoverImageUrl?: string | null;
+  brandIsPremium?: boolean;
 };
 
 export function getPremiumFeatureLabels(campaign: CreatorCampaign) {

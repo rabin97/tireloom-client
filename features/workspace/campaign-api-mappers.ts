@@ -33,15 +33,35 @@ export function toCreateCampaignPayload(
     isPublic: values.visibility === "Open call",
     targetGenders: mapGender(values.gender),
     targetAgeGroups: mapAgeRange(values.ageMin, values.ageMax),
-    requiredNiches: values.niche ? [mapNiche(values.niche)] : [],
+    // Categories (multi-select)
+    requiredNiches: values.categories?.length ? values.categories : [],
     targetCountries: values.influencerLocation
       ? [values.influencerLocation]
       : [],
     applicationDeadline: parseApplicationWindow(values.applicationWindow),
+    // New targeting fields
+    tierRequirement: values.tierRequirement || undefined,
+    targetPlatforms: values.targetPlatforms?.length ? values.targetPlatforms : undefined,
+    requiredContentTypes: values.requiredContentTypes?.length ? values.requiredContentTypes : undefined,
+    requiredLanguages: values.requiredLanguages?.length ? values.requiredLanguages : undefined,
+    // Exclusivity
+    exclusivityRequired: values.exclusivityRequired ?? undefined,
+    exclusivityDurationDays:
+      values.exclusivityRequired && values.exclusivityDurationDays
+        ? values.exclusivityDurationDays
+        : undefined,
+    // Timeline
+    campaignEndDate: values.campaignEndDate
+      ? new Date(values.campaignEndDate).toISOString()
+      : undefined,
+    contentDeadline: values.contentDeadline
+      ? new Date(values.contentDeadline).toISOString()
+      : undefined,
     hasProduct: values.includeFreeProduct,
     productName: values.freeProductName?.trim() || undefined,
     productDescription: values.freeProductDescription?.trim() || undefined,
     productImageUrl,
+    campaignImageUrl: values.campaignImageUrl || undefined,
     deliverablesDescription: JSON.stringify({
       dos: values.dos,
       donts: values.donts,
@@ -78,7 +98,18 @@ export function workspaceCampaignToFormValues(
     freeProductImageUrl: campaign.freeProduct?.imageUrl ?? "",
     freeProductName: campaign.freeProduct?.name ?? "",
     freeProductDescription: campaign.freeProduct?.description ?? "",
-    niche: campaign.niche ?? "",
+    campaignImageUrl: campaign.campaignImageUrl ?? "",
+    // Categories from requiredNiches
+    categories: campaign.requiredNiches ?? [],
+    // New targeting fields (not stored in WorkspaceCampaignRecord, use defaults)
+    tierRequirement: campaign.tierRequirement ?? "",
+    targetPlatforms: [],
+    requiredContentTypes: [],
+    requiredLanguages: [],
+    exclusivityRequired: false,
+    exclusivityDurationDays: undefined,
+    campaignEndDate: "",
+    contentDeadline: "",
     campaignNote: campaign.campaignNote,
     gender: toWorkspaceCampaignGender(campaign.gender),
     ageMin: campaign.ageGroup.min,
@@ -142,10 +173,23 @@ export function fromCampaignToFormValues(
     gender: mapGenderFromApi(campaign.targetGenders),
     ageMin: mapAgeGroupToMin(campaign.targetAgeGroups),
     ageMax: mapAgeGroupToMax(campaign.targetAgeGroups),
-    niche:
-      campaign.requiredNiches.length > 0
-        ? mapNicheFromApi(campaign.requiredNiches[0])
-        : "",
+    // Multi-select categories
+    categories: campaign.requiredNiches ?? [],
+    // New targeting fields
+    tierRequirement: campaign.tierRequirement ?? "",
+    targetPlatforms: campaign.targetPlatforms ?? [],
+    requiredContentTypes: campaign.requiredContentTypes ?? [],
+    requiredLanguages: campaign.requiredLanguages ?? [],
+    // Exclusivity
+    exclusivityRequired: campaign.exclusivityRequired ?? false,
+    exclusivityDurationDays: campaign.exclusivityDurationDays ?? undefined,
+    // Timeline
+    campaignEndDate: campaign.campaignEndDate
+      ? toDateInputValue(campaign.campaignEndDate)
+      : "",
+    contentDeadline: campaign.contentDeadline
+      ? toDateInputValue(campaign.contentDeadline)
+      : "",
     dos: deliverables.dos ?? ["Share the content preview before upload."],
     donts: deliverables.donts ?? ["Avoid featuring competing brands."],
     applicationWindow: campaign.applicationDeadline
@@ -162,6 +206,7 @@ export function fromCampaignToFormValues(
     freeProductName: productName,
     freeProductDescription: productDescription,
     freeProductImageUrl: productImageUrl,
+    campaignImageUrl: campaign.campaignImageUrl ?? "",
   };
 }
 
@@ -205,10 +250,13 @@ export function fromCampaignRecordToWorkspaceCampaign(
               freeProductDescription || "Product details are attached to this campaign.",
           }
         : undefined,
+    // Keep backward-compat niche from first required niche
     niche:
       campaign.requiredNiches.length > 0
         ? mapNicheFromApi(campaign.requiredNiches[0])
         : undefined,
+    requiredNiches: campaign.requiredNiches ?? [],
+    tierRequirement: campaign.tierRequirement,
     campaignNote:
       campaign.description?.trim() || "Campaign brief details will be added soon.",
     gender: mapGenderFromApi(campaign.targetGenders),
@@ -297,20 +345,6 @@ function mapAgeGroupToMax(groups: string[]): number {
   if (groups.includes("AGE_25_34")) return 34;
   if (groups.includes("AGE_18_24")) return 24;
   return 17;
-}
-
-function mapNiche(niche: string): string {
-  const map: Record<string, string> = {
-    "Beauty & skincare": "BEAUTY",
-    "Finance & education": "FINANCE",
-    Lifestyle: "LIFESTYLE",
-    "SaaS & productivity": "SAAS",
-    "Education & student life": "EDUCATION",
-    "Fitness & wellness": "FITNESS",
-    "Food & beverage": "FOOD",
-    Travel: "TRAVEL",
-  };
-  return map[niche] ?? niche.toUpperCase().replace(/[^A-Z0-9]/g, "_");
 }
 
 function mapNicheFromApi(apiNiche: string): string {
@@ -424,6 +458,15 @@ function pickTone(seed: string): CampaignTone {
   }
 
   return tonePalette[hash % tonePalette.length];
+}
+
+/** Convert an ISO date string to yyyy-MM-dd for <input type="date"> */
+function toDateInputValue(isoDate: string): string {
+  try {
+    return new Date(isoDate).toISOString().split("T")[0];
+  } catch {
+    return "";
+  }
 }
 
 interface ParsedDeliverables {
