@@ -622,7 +622,6 @@ function CampaignBoard({
                 <input
                   value={searchQuery}
                   onChange={(event) => {
-                    setPageIndex(0);
                     setSearchQuery(event.target.value);
                   }}
                   placeholder="Search campaigns..."
