@@ -232,7 +232,7 @@ export function PortfolioGallery({ items, isOwner, username, onSave }: Portfolio
         <div className="flex shrink-0 items-center gap-2">
           {items.length > 4 && username && (
             <Link
-              href={`/p/${username}/portfolio`}
+              href={`/profile-new/${username}/portfolio`}
               className="inline-flex items-center gap-2 text-sm font-semibold text-slate-900 transition hover:text-cyan-700 dark:text-white dark:hover:text-cyan-300"
             >
               All work <ArrowRight className="size-4" />

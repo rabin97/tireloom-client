@@ -24,18 +24,18 @@ export function Field({
   return (
     <div className="block space-y-1.5">
       <div className="flex min-h-6 flex-wrap items-center gap-2">
-        <span className="text-sm font-semibold leading-5 text-slate-900">{label}</span>
+        <span className="text-sm font-semibold leading-5 text-slate-900 dark:text-slate-200">{label}</span>
         {optional ? (
-          <span className="rounded-full border border-slate-200/80 bg-white/70 px-2 py-0.5 text-[0.68rem] font-medium leading-4 text-slate-500">
+          <span className="rounded-full border border-slate-200/80 bg-white/70 dark:border-white/10 dark:bg-white/5 px-2 py-0.5 text-[0.68rem] font-medium leading-4 text-slate-500 dark:text-slate-400">
             Optional
           </span>
         ) : null}
       </div>
       {children}
       {error ? (
-        <p className="text-sm font-medium text-rose-600">{error}</p>
+        <p className="text-sm font-medium text-rose-600 dark:text-rose-400">{error}</p>
       ) : hint ? (
-        <p className="text-sm text-slate-500">{hint}</p>
+        <p className="text-sm text-slate-500 dark:text-slate-400">{hint}</p>
       ) : null}
     </div>
   );
@@ -148,11 +148,11 @@ export function FormSection({
       />
       {title ? (
         <div className="mb-4 space-y-1.5">
-          <p className="text-[0.72rem] font-semibold uppercase tracking-[0.22em] text-slate-500">
+          <p className="text-[0.72rem] font-semibold uppercase tracking-[0.22em] text-slate-500 dark:text-slate-400">
             {title}
           </p>
           {description ? (
-            <p className="text-sm leading-6 text-slate-600">{description}</p>
+            <p className="text-sm leading-6 text-slate-600 dark:text-slate-300">{description}</p>
           ) : null}
         </div>
       ) : null}
@@ -290,8 +290,8 @@ export function ChipMultiSelect({
             className={cn(
               "rounded-full border px-3 py-2 text-sm font-medium transition",
               selected
-                ? "border-slate-950 bg-slate-950 text-white shadow-[0_10px_24px_rgba(15,23,42,0.16)]"
-                : "border-slate-200/80 bg-white/85 text-slate-700 hover:border-slate-300 hover:bg-white",
+                ? "border-slate-950 bg-slate-950 text-white shadow-[0_10px_24px_rgba(15,23,42,0.16)] dark:bg-white dark:text-slate-950 dark:border-white"
+                : "border-slate-200/80 bg-white/85 text-slate-700 hover:border-slate-300 hover:bg-white dark:border-white/10 dark:bg-white/5 dark:text-slate-300 dark:hover:bg-white/10 dark:hover:text-white",
             )}
           >
             {option.label}
@@ -487,22 +487,22 @@ export function CheckboxCard({
       className={cn(
         "flex w-full items-start justify-between gap-4 rounded-[1.5rem] border p-4 text-left transition",
         checked
-          ? "border-cyan-400/60 bg-gradient-to-br from-cyan-50 to-white shadow-[0_18px_36px_rgba(34,211,238,0.12)]"
-          : "border-slate-200/80 bg-white/82 hover:border-slate-300 hover:bg-white",
+          ? "border-cyan-400/60 bg-gradient-to-br from-cyan-50 to-white shadow-[0_18px_36px_rgba(34,211,238,0.12)] dark:border-cyan-500/30 dark:from-cyan-950/20 dark:to-slate-900/40 dark:shadow-[0_18px_36px_rgba(34,211,238,0.04)]"
+          : "border-slate-200/80 bg-white/82 hover:border-slate-300 hover:bg-white dark:border-white/10 dark:bg-white/5 dark:text-slate-300 dark:hover:bg-white/10 dark:hover:text-white",
       )}
     >
       <div>
-        <p className="font-medium text-slate-950">{title}</p>
+        <p className="font-medium text-slate-950 dark:text-white">{title}</p>
         {description ? (
-          <p className="mt-1 text-sm leading-6 text-slate-600">{description}</p>
+          <p className="mt-1 text-sm leading-6 text-slate-600 dark:text-slate-400">{description}</p>
         ) : null}
       </div>
       <span
         className={cn(
           "mt-0.5 flex size-6 items-center justify-center rounded-full border",
           checked
-            ? "border-slate-950 bg-slate-950 text-white"
-            : "border-slate-200 bg-white text-transparent",
+            ? "border-slate-950 bg-slate-950 text-white dark:border-white dark:bg-white dark:text-slate-950"
+            : "border-slate-200 bg-white text-transparent dark:border-white/20 dark:bg-slate-950",
         )}
       >
         <Check className="size-3.5" />
@@ -525,18 +525,18 @@ export function FormNotice({
   return (
     <div
       className={cn(
-        "rounded-[1.5rem] border px-4 py-3 shadow-[inset_0_1px_0_rgba(255,255,255,0.72)] backdrop-blur-sm",
-        tone === "error" && "border-rose-200 bg-gradient-to-br from-rose-50 to-white",
-        tone === "success" && "border-emerald-200 bg-gradient-to-br from-emerald-50 to-white",
-        tone === "default" && "border-slate-200 bg-gradient-to-br from-slate-50 to-white",
+        "rounded-[1.5rem] border px-4 py-3 shadow-[inset_0_1px_0_rgba(255,255,255,0.72)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.05)] backdrop-blur-sm",
+        tone === "error" && "border-rose-200 bg-gradient-to-br from-rose-50 to-white dark:border-rose-950 dark:from-rose-950/20 dark:to-slate-900/40",
+        tone === "success" && "border-emerald-200 bg-gradient-to-br from-emerald-50 to-white dark:border-emerald-950 dark:from-emerald-950/20 dark:to-slate-900/40",
+        tone === "default" && "border-slate-200 bg-gradient-to-br from-slate-50 to-white dark:border-white/10 dark:from-white/5 dark:to-slate-900/40",
       )}
     >
       <p
         className={cn(
           "font-medium",
-          tone === "error" && "text-rose-700",
-          tone === "success" && "text-emerald-700",
-          tone === "default" && "text-slate-900",
+          tone === "error" && "text-rose-700 dark:text-rose-400",
+          tone === "success" && "text-emerald-700 dark:text-emerald-400",
+          tone === "default" && "text-slate-900 dark:text-slate-200",
         )}
       >
         {title}
@@ -544,9 +544,9 @@ export function FormNotice({
       <p
         className={cn(
           "mt-1 text-sm leading-6",
-          tone === "error" && "text-rose-600",
-          tone === "success" && "text-emerald-600",
-          tone === "default" && "text-slate-600",
+          tone === "error" && "text-rose-600 dark:text-rose-300/80",
+          tone === "success" && "text-emerald-600 dark:text-emerald-300/80",
+          tone === "default" && "text-slate-600 dark:text-slate-400",
         )}
       >
         {description}

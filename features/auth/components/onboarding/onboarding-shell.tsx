@@ -63,7 +63,7 @@ export function OnboardingShell({
               </div>
             </section>
 
-            <section className="auth-paper soft-ring relative isolate overflow-hidden rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm dark:border-white/[0.08] dark:bg-[#0f1a2e] text-slate-950 sm:p-6 lg:p-8">
+            <section className="auth-paper soft-ring relative isolate overflow-hidden rounded-2xl border border-slate-200/80 p-5 shadow-sm dark:border-white/[0.08] text-slate-950 dark:text-slate-200 sm:p-6 lg:p-8">
               <div className="absolute inset-0 rounded-[inherit] border border-white/45 pointer-events-none" />
               <div className="absolute -right-16 top-0 size-44 rounded-full bg-cyan-300/20 blur-3xl pointer-events-none" />
               <div className="absolute -left-12 bottom-0 size-40 rounded-full bg-amber-300/16 blur-3xl pointer-events-none" />

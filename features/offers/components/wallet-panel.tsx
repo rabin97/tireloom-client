@@ -125,9 +125,10 @@ function buildFeed(
   const feed: FeedRecord[] = [];
 
   for (const h of holds) {
-    if (h.status !== "ACTIVE") continue;
     let feedStatus: Exclude<ActiveFilter, "ALL"> = "ESCROW";
-    if (
+    if (h.status !== "ACTIVE") {
+      feedStatus = "SETTLED";
+    } else if (
       h.offer?.status === "UNDER_REVIEW" ||
       h.offer?.status === "REVISION_REQUESTED" ||
       h.offer?.status === "DISPUTED"
@@ -266,7 +267,11 @@ export function WalletPanel({ myId }: WalletPanelProps) {
     return allFeed.filter((item) => {
       if (activeFilter !== "ALL" && item.status !== activeFilter) return false;
       if (debouncedQuery) {
-        return item.title.toLowerCase().includes(debouncedQuery.toLowerCase());
+        const query = debouncedQuery.toLowerCase();
+        const titleMatch = item.title ? String(item.title).toLowerCase().includes(query) : false;
+        const txIdMatch = item.id ? String(item.id).toLowerCase().includes(query) : false;
+        const offerIdMatch = item.offerId ? String(item.offerId).toLowerCase().includes(query) : false;
+        return titleMatch || txIdMatch || offerIdMatch;
       }
       return true;
     });

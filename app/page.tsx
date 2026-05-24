@@ -1,7 +1,5 @@
 import Link from "next/link";
-import { Logo } from "@/components/logo";
 import { Button } from "@/components/ui/button";
-import { ModeToggle } from "@/components/mode-toggle";
 import { LandingNav } from "@/components/landing-nav";
 import { PublicFooter } from "@/components/public-footer";
 import type { LucideIcon } from "lucide-react";
@@ -26,14 +24,6 @@ import {
   Users,
   Video,
 } from "lucide-react";
-
-const navigation = [
-  { label: "Platform", href: "#platform" },
-  { label: "Creators", href: "#creators" },
-  { label: "Workflow", href: "#workflow" },
-  { label: "Testimonials", href: "#testimonials" },
-  { label: "FAQ", href: "#faq" },
-];
 
 const trustStats = [
   { value: "Trust layer", label: "verified profiles, tiers, badges, and proof" },
@@ -271,11 +261,11 @@ function CreatorCard({ item }: { item: CardItem }) {
             <Icon className="size-5" />
           </div>
           <div className="space-y-2">
-            <h3 className="font-heading text-2xl font-semibold leading-tight tracking-[-0.02em] text-slate-950 sm:text-[1.65rem]">
+            <h3 className="font-heading text-2xl font-semibold leading-tight tracking-[-0.02em] text-slate-950 dark:text-white sm:text-[1.65rem]">
               {item.title}
             </h3>
             <p
-              className={`text-slate-700 ${
+              className={`text-slate-700 dark:text-slate-300 ${
                 item.compact
                   ? "line-clamp-3 max-w-[18rem] text-sm leading-6"
                   : "line-clamp-4 max-w-sm text-[0.95rem] leading-6"
@@ -289,7 +279,7 @@ function CreatorCard({ item }: { item: CardItem }) {
           {chips.map((chip) => (
             <span
               key={chip}
-              className="rounded-full bg-white/85 px-3 py-1 text-xs font-medium text-slate-700 ring-1 ring-slate-950/8 backdrop-blur-sm"
+              className="rounded-full bg-white/85 px-3 py-1 text-xs font-medium text-slate-700 ring-1 ring-slate-950/8 backdrop-blur-sm dark:bg-white/[0.12] dark:text-slate-100 dark:ring-white/10"
             >
               {chip}
             </span>
@@ -379,7 +369,7 @@ export default function Home() {
                     <div className="rounded-2xl border border-slate-200/80 bg-white/90 dark:border-white/[0.08] dark:bg-white/[0.04] p-6 text-slate-900 dark:text-white shadow-sm backdrop-blur-xl md:col-span-2">
                       <div className="flex items-start justify-between gap-4">
                         <div>
-                          <p className="text-sm font-medium text-slate-500">
+                          <p className="text-sm font-medium text-slate-500 dark:text-slate-400">
                             Campaign command center
                           </p>
                           <h2 className="font-heading mt-2 max-w-xl text-2xl font-semibold leading-tight">
@@ -397,19 +387,19 @@ export default function Home() {
                             verified socials, badges, tiers
                           </p>
                         </div>
-                        <div className="rounded-2xl bg-white/90 px-4 py-3 ring-1 ring-slate-200">
-                          <p className="text-xs uppercase tracking-[0.2em] text-slate-500">
+                        <div className="rounded-2xl bg-white/90 px-4 py-3 ring-1 ring-slate-200 dark:bg-white/[0.08] dark:ring-white/10">
+                          <p className="text-xs uppercase tracking-[0.2em] text-slate-500 dark:text-slate-400">
                             Ops
                           </p>
-                          <p className="mt-2 text-sm font-medium text-slate-800">
+                          <p className="mt-2 text-sm font-medium text-slate-800 dark:text-slate-100">
                             workspaces, roles, approvals
                           </p>
                         </div>
-                        <div className="rounded-2xl bg-cyan-50 px-4 py-3 ring-1 ring-cyan-100">
-                          <p className="text-xs uppercase tracking-[0.2em] text-cyan-700">
+                        <div className="rounded-2xl bg-cyan-50 px-4 py-3 ring-1 ring-cyan-100 dark:bg-cyan-300/10 dark:ring-cyan-200/15">
+                          <p className="text-xs uppercase tracking-[0.2em] text-cyan-700 dark:text-cyan-200">
                             Revenue
                           </p>
-                          <p className="mt-2 text-sm font-medium text-slate-800">
+                          <p className="mt-2 text-sm font-medium text-slate-800 dark:text-slate-100">
                             deals, payments, reporting
                           </p>
                         </div>
@@ -425,7 +415,7 @@ export default function Home() {
                           AR
                         </div>
                         <div>
-                          <p className="font-heading text-lg font-semibold">
+                          <p className="font-heading text-lg font-semibold text-slate-950 dark:text-white">
                             Aisha Rao
                           </p>
                           <p className="text-sm text-slate-600 dark:text-slate-300">
@@ -450,7 +440,7 @@ export default function Home() {
                         Brand workspace
                       </p>
                       <div className="mt-4 flex items-center justify-between">
-                        <p className="font-heading text-lg font-semibold">
+                        <p className="font-heading text-lg font-semibold text-slate-950 dark:text-white">
                           Spring launch campaign
                         </p>
                         <span className="rounded-full bg-emerald-300/15 px-3 py-1 text-xs text-emerald-200">
@@ -479,21 +469,21 @@ export default function Home() {
           <div className="rounded-2xl border border-slate-200/80 bg-white/80 dark:border-white/[0.08] dark:bg-[#0f1a2e] px-8 py-6 shadow-sm backdrop-blur-xl">
             <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
               <div>
-                <p className="text-sm font-semibold uppercase tracking-[0.24em] text-slate-500">
+                <p className="text-sm font-semibold uppercase tracking-[0.24em] text-slate-500 dark:text-slate-400">
                   Built for creator ecosystems
                 </p>
-                <p className="mt-2 max-w-3xl text-base leading-7 text-slate-600">
+                <p className="mt-2 max-w-3xl text-base leading-7 text-slate-600 dark:text-slate-300">
                   Tierloom is designed for brands, agencies, creator networks, and
                   marketplace operators who need trust, collaboration, and revenue
                   operations to coexist in one platform.
                 </p>
               </div>
-              <div className="flex flex-wrap gap-3 text-sm font-medium text-slate-700">
+              <div className="flex flex-wrap gap-3 text-sm font-medium text-slate-700 dark:text-slate-100">
                 {["Creators", "Brands", "Agencies", "Operator teams", "Community platforms"].map(
                   (item) => (
                     <span
                       key={item}
-                      className="rounded-full bg-white px-4 py-2 ring-1 ring-slate-200"
+                      className="rounded-full bg-white px-4 py-2 ring-1 ring-slate-200 dark:bg-white/[0.08] dark:ring-white/10"
                     >
                       {item}
                     </span>
@@ -513,15 +503,15 @@ export default function Home() {
             <div className="relative grid gap-10 lg:grid-cols-[0.84fr_1.16fr]">
               <div className="flex flex-col justify-between gap-8">
                 <div className="space-y-5">
-                  <span className="inline-flex items-center gap-2 rounded-full border border-cyan-200 bg-white/80 px-4 py-2 text-sm text-cyan-700 shadow-sm">
+                  <span className="inline-flex items-center gap-2 rounded-full border border-cyan-200 bg-white/80 px-4 py-2 text-sm text-cyan-700 shadow-sm dark:border-cyan-200/20 dark:bg-cyan-300/10 dark:text-cyan-100">
                     <Sparkles className="size-4" />
                     Creator categories that feel curated
                   </span>
                   <div className="space-y-4">
-                    <h2 className="font-heading max-w-2xl text-4xl font-semibold tracking-[-0.03em] text-slate-950 sm:text-5xl">
+                    <h2 className="font-heading max-w-2xl text-4xl font-semibold tracking-[-0.03em] text-slate-950 dark:text-white sm:text-5xl">
                       From photographers to podcasters, every creator type gets a home.
                     </h2>
-                    <p className="max-w-xl text-base leading-7 text-slate-600">
+                    <p className="max-w-xl text-base leading-7 text-slate-600 dark:text-slate-300">
                       The backend already supports identity, trust, deliverables,
                       reviews, media kits, campaigns, and social analytics. This
                       section translates that power into a visual story buyers can
@@ -531,22 +521,22 @@ export default function Home() {
                 </div>
 
                 <div className="grid gap-4 sm:grid-cols-2">
-                  <div className="rounded-[1.5rem] border border-white/80 bg-white/75 p-5 shadow-[0_12px_36px_rgba(15,23,42,0.05)] backdrop-blur-sm">
-                    <p className="text-sm text-slate-500">Category coverage</p>
-                    <p className="font-heading mt-2 text-4xl font-semibold text-slate-950">
+                  <div className="rounded-[1.5rem] border border-white/80 bg-white/75 p-5 shadow-[0_12px_36px_rgba(15,23,42,0.05)] backdrop-blur-sm dark:border-white/10 dark:bg-white/[0.08]">
+                    <p className="text-sm text-slate-500 dark:text-slate-400">Category coverage</p>
+                    <p className="font-heading mt-2 text-4xl font-semibold text-slate-950 dark:text-white">
                       12+
                     </p>
-                    <p className="mt-2 text-sm leading-6 text-slate-600">
+                    <p className="mt-2 text-sm leading-6 text-slate-600 dark:text-slate-300">
                       Visual creators, editorial talent, educators, streamers, UGC
                       specialists, and agencies.
                     </p>
                   </div>
-                  <div className="rounded-[1.5rem] border border-white/80 bg-white/75 p-5 shadow-[0_12px_36px_rgba(15,23,42,0.05)] backdrop-blur-sm">
-                    <p className="text-sm text-slate-500">Trust built in</p>
-                    <p className="font-heading mt-2 text-4xl font-semibold text-slate-950">
+                  <div className="rounded-[1.5rem] border border-white/80 bg-white/75 p-5 shadow-[0_12px_36px_rgba(15,23,42,0.05)] backdrop-blur-sm dark:border-white/10 dark:bg-white/[0.08]">
+                    <p className="text-sm text-slate-500 dark:text-slate-400">Trust built in</p>
+                    <p className="font-heading mt-2 text-4xl font-semibold text-slate-950 dark:text-white">
                       1 layer
                     </p>
-                    <p className="mt-2 text-sm leading-6 text-slate-600">
+                    <p className="mt-2 text-sm leading-6 text-slate-600 dark:text-slate-300">
                       Verification, reviews, tiers, and performance reporting woven
                       into discovery.
                     </p>
@@ -567,13 +557,13 @@ export default function Home() {
       <section id="platform" className="pb-20 lg:pb-28">
         <div className="mx-auto w-full max-w-[90rem] px-6 lg:px-8">
           <div className="mx-auto max-w-3xl text-center">
-            <p className="text-sm font-semibold uppercase tracking-[0.24em] text-slate-500">
+            <p className="text-sm font-semibold uppercase tracking-[0.24em] text-slate-500 dark:text-slate-400">
               Platform pillars
             </p>
-            <h2 className="font-heading mt-4 text-4xl font-semibold tracking-[-0.03em] text-slate-950 sm:text-5xl">
+            <h2 className="font-heading mt-4 text-4xl font-semibold tracking-[-0.03em] text-slate-950 dark:text-white sm:text-5xl">
               A creator platform that sells the whole lifecycle, not just discovery.
             </h2>
-            <p className="mt-4 text-base leading-7 text-slate-600 sm:text-lg">
+            <p className="mt-4 text-base leading-7 text-slate-600 dark:text-slate-300 sm:text-lg">
               Every major concept in the NestJS backend becomes a clear marketing
               promise here: trust, workspaces, campaigns, collaboration, payments,
               and measurable outcomes.
@@ -592,10 +582,10 @@ export default function Home() {
                   <div className="flex size-12 items-center justify-center rounded-2xl bg-slate-950 text-cyan-300">
                     <Icon className="size-5" />
                   </div>
-                  <h3 className="font-heading mt-6 text-2xl font-semibold tracking-tight text-slate-950">
+                  <h3 className="font-heading mt-6 text-2xl font-semibold tracking-tight text-slate-950 dark:text-white">
                     {feature.title}
                   </h3>
-                  <p className="mt-3 text-sm leading-7 text-slate-600">
+                  <p className="mt-3 text-sm leading-7 text-slate-600 dark:text-slate-300">
                     {feature.body}
                   </p>
                 </article>
@@ -608,13 +598,13 @@ export default function Home() {
       <section id="workflow" className="pb-20 lg:pb-28">
         <div className="mx-auto grid w-full max-w-[90rem] gap-10 px-6 lg:grid-cols-[0.9fr_1.1fr] lg:px-8">
           <div className="space-y-5">
-            <p className="text-sm font-semibold uppercase tracking-[0.24em] text-slate-500">
+            <p className="text-sm font-semibold uppercase tracking-[0.24em] text-slate-500 dark:text-slate-400">
               Workflow
             </p>
-            <h2 className="font-heading text-4xl font-semibold tracking-[-0.03em] text-slate-950 sm:text-5xl">
+            <h2 className="font-heading text-4xl font-semibold tracking-[-0.03em] text-slate-950 dark:text-white sm:text-5xl">
               One operating system from profile creation to paid results.
             </h2>
-            <p className="max-w-xl text-base leading-7 text-slate-600 sm:text-lg">
+            <p className="max-w-xl text-base leading-7 text-slate-600 dark:text-slate-300 sm:text-lg">
               This flow mirrors the backend mental model: identity, profile, campaign,
               deal, reporting, then trust compounding back into discovery.
             </p>
@@ -625,10 +615,10 @@ export default function Home() {
                   <ShieldCheck className="size-5" />
                 </div>
                 <div>
-                  <p className="font-heading text-xl font-semibold text-slate-950">
+                  <p className="font-heading text-xl font-semibold text-slate-950 dark:text-white">
                     Trust compounds over time
                   </p>
-                  <p className="text-sm text-slate-600">
+                  <p className="text-sm text-slate-600 dark:text-slate-300">
                     Reviews, badges, analytics, and completion history increase
                     discoverability after each successful campaign.
                   </p>
@@ -656,10 +646,10 @@ export default function Home() {
                       </div>
                     </div>
                     <div>
-                      <h3 className="font-heading text-2xl font-semibold text-slate-950">
+                      <h3 className="font-heading text-2xl font-semibold text-slate-950 dark:text-white">
                         {step.title}
                       </h3>
-                      <p className="mt-3 text-sm leading-7 text-slate-600">
+                      <p className="mt-3 text-sm leading-7 text-slate-600 dark:text-slate-300">
                         {step.body}
                       </p>
                     </div>
@@ -719,10 +709,10 @@ export default function Home() {
                 >
                   <div className="flex items-center justify-between gap-4">
                     <div>
-                      <p className="text-sm font-medium text-slate-500">
+                      <p className="text-sm font-medium text-slate-500 dark:text-slate-400">
                         {review.title}
                       </p>
-                      <p className="font-heading mt-2 text-4xl font-semibold text-slate-950">
+                      <p className="font-heading mt-2 text-4xl font-semibold text-slate-950 dark:text-white">
                         {review.rating}
                       </p>
                     </div>
@@ -732,7 +722,7 @@ export default function Home() {
                       ))}
                     </div>
                   </div>
-                  <p className="mt-4 text-sm leading-7 text-slate-600">
+                  <p className="mt-4 text-sm leading-7 text-slate-600 dark:text-slate-300">
                     {review.body}
                   </p>
                 </article>
@@ -745,13 +735,13 @@ export default function Home() {
       <section id="faq" className="pb-20 lg:pb-28">
         <div className="mx-auto grid w-full max-w-[90rem] gap-10 px-6 lg:grid-cols-[0.86fr_1.14fr] lg:px-8">
           <div>
-            <p className="text-sm font-semibold uppercase tracking-[0.24em] text-slate-500">
+            <p className="text-sm font-semibold uppercase tracking-[0.24em] text-slate-500 dark:text-slate-400">
               FAQ
             </p>
-            <h2 className="font-heading mt-4 text-4xl font-semibold tracking-[-0.03em] text-slate-950 sm:text-5xl">
+            <h2 className="font-heading mt-4 text-4xl font-semibold tracking-[-0.03em] text-slate-950 dark:text-white sm:text-5xl">
               The questions buyers ask before they say yes.
             </h2>
-            <p className="mt-4 max-w-xl text-base leading-7 text-slate-600 sm:text-lg">
+            <p className="mt-4 max-w-xl text-base leading-7 text-slate-600 dark:text-slate-300 sm:text-lg">
               These answers are written to match the actual backend architecture,
               so the landing page is grounded in what the product is really built to
               support.
@@ -770,7 +760,7 @@ export default function Home() {
                     +
                   </span>
                 </summary>
-                <p className="mt-4 max-w-3xl text-sm leading-7 text-slate-600">
+                <p className="mt-4 max-w-3xl text-sm leading-7 text-slate-600 dark:text-slate-300">
                   {faq.answer}
                 </p>
               </details>

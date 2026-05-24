@@ -111,8 +111,8 @@ export function AuthShell({
                     </section>
 
                     <section className="order-1 lg:order-2 lg:justify-self-end lg:w-full lg:max-w-[34rem]">
-                        <div className="auth-paper soft-ring relative isolate overflow-hidden rounded-[2rem] border border-white/55 p-4 text-slate-950 sm:p-5 lg:max-h-[calc(100dvh-4rem)] lg:overflow-y-auto lg:p-5">
-                            <div className="absolute inset-0 rounded-[inherit] border border-white/45" />
+                        <div className="auth-paper soft-ring relative isolate overflow-hidden rounded-[2rem] border border-white/55 p-4 text-slate-950 dark:text-slate-100 sm:p-5 lg:p-5">
+                            <div className="pointer-events-none absolute inset-0 rounded-[inherit] border border-white/45 dark:border-white/10" />
                             <div className="absolute -right-16 top-0 size-44 rounded-full bg-cyan-300/20 blur-3xl" />
                             <div className="absolute -left-12 bottom-0 size-40 rounded-full bg-amber-300/16 blur-3xl" />
                             <div className="grid-surface absolute inset-0 opacity-[0.05] [mask-image:linear-gradient(180deg,rgba(255,255,255,0.92),transparent_90%)]" />

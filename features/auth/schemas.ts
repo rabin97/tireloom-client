@@ -20,9 +20,41 @@ import {
 const optionalTrimmedString = (max: number) =>
   z
     .string()
+    .trim()
     .max(max, `Must be ${max} characters or fewer.`)
     .optional()
     .or(z.literal(""));
+
+const htmlToText = (value: string) =>
+  value
+    .replace(/<[^>]*>/g, " ")
+    .replace(/&nbsp;/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+
+const optionalRichTextString = (max: number) =>
+  z
+    .string()
+    .refine((value) => htmlToText(value).length <= max, {
+      message: `Must be ${max} characters or fewer.`,
+    })
+    .optional()
+    .or(z.literal(""));
+
+const optionalFoundedYear = z
+  .string()
+  .trim()
+  .refine((value) => value === "" || /^\d{4}$/.test(value), {
+    message: "Founded year must be a valid year.",
+  })
+  .refine(
+    (value) => value === "" || Number(value) <= new Date().getFullYear(),
+    {
+      message: "Founded year cannot be in the future.",
+    },
+  )
+  .optional()
+  .or(z.literal(""));
 
 const optionalUrl = z
   .string()
@@ -103,8 +135,8 @@ export const loginSchema = z.object({
 
 export const creatorOnboardingSchema = z
   .object({
-    bio: optionalTrimmedString(1000),
-    tagline: optionalTrimmedString(120),
+    bio: optionalRichTextString(10000),
+    tagline: optionalTrimmedString(150),
     headline: optionalTrimmedString(160),
     gender: z.enum(GENDERS).optional(),
     city: optionalTrimmedString(120),
@@ -153,9 +185,9 @@ export const brandOnboardingSchema = z.object({
     .string()
     .trim()
     .min(2, "Company name must be at least 2 characters.")
-    .max(120, "Company name must be 120 characters or fewer."),
-  tagline: optionalTrimmedString(120),
-  description: optionalTrimmedString(2000),
+    .max(100, "Company name must be 100 characters or fewer."),
+  tagline: optionalTrimmedString(150),
+  description: optionalRichTextString(10000),
   logoUrl: optionalUrl,
   coverImageUrl: optionalUrl,
   websiteUrl: optionalUrl,
@@ -163,10 +195,7 @@ export const brandOnboardingSchema = z.object({
     .array(z.enum(CONTENT_CATEGORIES))
     .min(1, "Pick at least one industry."),
   companySize: z.enum(COMPANY_SIZES).optional().or(z.literal("")),
-  foundedYear: optionalNumberString.refine(
-    (value) => value === "" || (Number(value) >= 1800 && Number(value) <= 3000),
-    "Enter a valid year.",
-  ),
+  foundedYear: optionalFoundedYear,
   taxId: optionalTrimmedString(120),
   registrationNo: optionalTrimmedString(120),
   headquarters: optionalTrimmedString(120),
