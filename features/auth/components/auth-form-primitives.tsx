@@ -148,11 +148,11 @@ export function FormSection({
       />
       {title ? (
         <div className="mb-4 space-y-1.5">
-          <p className="text-[0.72rem] font-semibold uppercase tracking-[0.22em] text-slate-500">
+          <p className="text-[0.72rem] font-semibold uppercase tracking-[0.22em] text-slate-500 dark:text-slate-400">
             {title}
           </p>
           {description ? (
-            <p className="text-sm leading-6 text-slate-600">{description}</p>
+            <p className="text-sm leading-6 text-slate-600 dark:text-slate-300">{description}</p>
           ) : null}
         </div>
       ) : null}

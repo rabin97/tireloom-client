@@ -88,12 +88,12 @@ export function LoginForm({
       <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
         <div className="space-y-2.5">
           <div className="flex justify-between">
-            <div className="inline-flex items-center gap-2 rounded-full border border-slate-200/80 bg-white/85 px-3 py-2 text-xs font-semibold uppercase tracking-[0.18em] text-slate-600 shadow-[0_10px_24px_rgba(15,23,42,0.06)]">
-              <ShieldCheck className="size-3.5 text-cyan-600" />
+            <div className="inline-flex items-center gap-2 rounded-full border border-slate-200/80 bg-white/85 px-3 py-2 text-xs font-semibold uppercase tracking-[0.18em] text-slate-600 shadow-[0_10px_24px_rgba(15,23,42,0.06)] dark:border-white/10 dark:bg-white/[0.08] dark:text-slate-300 dark:shadow-none">
+              <ShieldCheck className="size-3.5 text-cyan-600 dark:text-cyan-300" />
               Secure sign-in
             </div>
             <Link
-              className="inline-flex items-center gap-2 self-start rounded-full border border-slate-200/80 bg-white/85 px-4 py-2 text-sm font-semibold text-slate-950 shadow-[0_12px_24px_rgba(15,23,42,0.06)] transition hover:-translate-y-0.5 hover:bg-white"
+              className="inline-flex items-center gap-2 self-start rounded-full border border-slate-200/80 bg-white/85 px-4 py-2 text-sm font-semibold text-slate-950 shadow-[0_12px_24px_rgba(15,23,42,0.06)] transition hover:-translate-y-0.5 hover:bg-white dark:border-white/10 dark:bg-white/[0.08] dark:text-white dark:shadow-none dark:hover:bg-white/[0.12]"
               href="/register"
             >
               New account
@@ -101,10 +101,10 @@ export function LoginForm({
             </Link>
           </div>
           <div className="space-y-2">
-            <h2 className="font-heading max-w-md text-3xl font-semibold tracking-[-0.05em] text-slate-950 sm:text-[2rem]">
+            <h2 className="font-heading max-w-md text-3xl font-semibold tracking-[-0.05em] text-slate-950 dark:text-white sm:text-[2rem]">
               Continue where your account left off.
             </h2>
-            <p className="max-w-2xl text-sm leading-6 text-slate-600">
+            <p className="max-w-2xl text-sm leading-6 text-slate-600 dark:text-slate-300">
               Sign in to reopen your campaigns, approvals, and conversations.
             </p>
           </div>
@@ -139,10 +139,10 @@ export function LoginForm({
         <section className="auth-panel rounded-[1.85rem] p-4 sm:p-5">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
             <div className="space-y-1.5">
-              <p className="text-[0.72rem] font-semibold uppercase tracking-[0.22em] text-slate-500">
+              <p className="text-[0.72rem] font-semibold uppercase tracking-[0.22em] text-slate-500 dark:text-slate-400">
                 Credentials
               </p>
-              <p className="max-w-2xl text-sm leading-6 text-slate-600">
+              <p className="max-w-2xl text-sm leading-6 text-slate-600 dark:text-slate-300">
                 Use the email and password connected to your Tierloom account.
               </p>
             </div>
@@ -151,7 +151,7 @@ export function LoginForm({
           <div className="mt-4 space-y-3">
             <Field label="Email" error={form.formState.errors.email?.message}>
               <div className="relative">
-                <Mail className="pointer-events-none absolute left-4 top-1/2 size-4 -translate-y-1/2 text-slate-400" />
+                <Mail className="pointer-events-none absolute left-4 top-1/2 size-4 -translate-y-1/2 text-slate-400 dark:text-slate-500" />
                 <AuthInput
                   {...form.register("email")}
                   autoComplete="email"
@@ -181,7 +181,7 @@ export function LoginForm({
                 <button
                   type="button"
                   aria-label={showPassword ? "Hide password" : "Show password"}
-                  className="absolute right-3 top-1/2 flex size-8 -translate-y-1/2 items-center justify-center rounded-full text-slate-500 transition hover:bg-slate-100 hover:text-slate-900"
+                  className="absolute right-3 top-1/2 flex size-8 -translate-y-1/2 items-center justify-center rounded-full text-slate-500 transition hover:bg-slate-100 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-white/[0.08] dark:hover:text-white"
                   onClick={() => setShowPassword((current) => !current)}
                 >
                   {showPassword ? (
@@ -197,7 +197,7 @@ export function LoginForm({
           <Button
             type="submit"
             size="lg"
-            className="mt-4 h-11 w-full rounded-full bg-slate-950 text-base text-white shadow-[0_18px_40px_rgba(15,23,42,0.16)] hover:bg-slate-800"
+            className="mt-4 h-11 w-full rounded-full bg-slate-950 text-base text-white shadow-[0_18px_40px_rgba(15,23,42,0.16)] hover:bg-slate-800 dark:bg-white dark:text-slate-950 dark:shadow-[0_18px_44px_rgba(0,0,0,0.34)] dark:hover:bg-slate-200"
             disabled={isBusy}
           >
             {isBusy ? (
@@ -215,9 +215,9 @@ export function LoginForm({
         </section>
       </form>
 
-      <p className="text-sm leading-6 text-slate-600">
+      <p className="text-sm leading-6 text-slate-600 dark:text-slate-400">
         New to Tierloom?{" "}
-        <Link className="font-semibold text-slate-950" href="/register">
+        <Link className="font-semibold text-slate-950 dark:text-white" href="/register">
           Create an account
         </Link>{" "}
         to start your first workspace.

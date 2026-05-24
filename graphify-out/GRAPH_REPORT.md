@@ -1,7 +1,7 @@
-# Graph Report - /Users/rabinkarmakar/Desktop/projects/Tierloom/client  (2026-05-23)
+# Graph Report - /Users/rabinkarmakar/Desktop/projects/Tierloom/client  (2026-05-24)
 
 ## Corpus Check
-- 297 files · ~358,022 words
+- 297 files · ~358,096 words
 - Verdict: corpus is large enough that graph structure adds value.
 
 ## Summary
@@ -1188,11 +1188,11 @@ Nodes (0):
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `join()` connect `Community 3` to `Community 0`, `Community 1`, `Community 2`, `Community 4`, `Community 5`, `Community 8`, `Community 9`, `Community 10`, `Community 11`, `Community 12`, `Community 14`, `Community 15`, `Community 16`, `Community 17`, `Community 22`, `Community 24`?**
-  _High betweenness centrality (0.203) - this node is a cross-community bridge._
+  _High betweenness centrality (0.247) - this node is a cross-community bridge._
 - **Why does `GetSession()` connect `Community 1` to `Community 3`, `Community 4`, `Community 6`?**
-  _High betweenness centrality (0.065) - this node is a cross-community bridge._
-- **Why does `Error()` connect `Community 1` to `Community 0`, `Community 5`, `Community 6`, `Community 15`?**
-  _High betweenness centrality (0.059) - this node is a cross-community bridge._
+  _High betweenness centrality (0.082) - this node is a cross-community bridge._
+- **Why does `Boolean()` connect `Community 11` to `Community 2`, `Community 4`, `Community 6`, `Community 9`, `Community 10`, `Community 14`, `Community 16`?**
+  _High betweenness centrality (0.071) - this node is a cross-community bridge._
 - **Are the 45 inferred relationships involving `join()` (e.g. with `formatDisplayName()` and `formatWorkspaceTitle()`) actually correct?**
   _`join()` has 45 INFERRED edges - model-reasoned connections that need verification._
 - **Are the 39 inferred relationships involving `unwrap()` (e.g. with `handleCancelRenewal()` and `handleMarkReview()`) actually correct?**

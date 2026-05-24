@@ -188,19 +188,19 @@ export function RegisterForm() {
     return (
       <div className="space-y-4">
         <div className="space-y-1.5">
-          <p className="text-sm font-semibold uppercase tracking-[0.24em] text-slate-500">
+          <p className="text-sm font-semibold uppercase tracking-[0.24em] text-slate-500 dark:text-slate-400">
             Verify email
           </p>
-          <h2 className="font-heading text-3xl font-semibold tracking-[-0.04em] text-slate-950">
+          <h2 className="font-heading text-3xl font-semibold tracking-[-0.04em] text-slate-950 dark:text-white">
             {pendingVerification.verificationEmailQueued
               ? "Check your inbox."
               : "Account created. Verify next."}
           </h2>
-          <p className="max-w-2xl text-sm leading-6 text-slate-600">
+          <p className="max-w-2xl text-sm leading-6 text-slate-600 dark:text-slate-300">
             {pendingVerification.verificationEmailQueued ? (
               <>
                 We sent a magic link to{" "}
-                <span className="font-semibold text-slate-950">
+                <span className="font-semibold text-slate-950 dark:text-white">
                   {pendingVerification.email}
                 </span>
                 . Open it to verify your account and continue onboarding.
@@ -208,7 +208,7 @@ export function RegisterForm() {
             ) : (
               <>
                 Your account was created for{" "}
-                <span className="font-semibold text-slate-950">
+                <span className="font-semibold text-slate-950 dark:text-white">
                   {pendingVerification.email}
                 </span>
                 , but the verification email could not be queued right away.
@@ -233,10 +233,10 @@ export function RegisterForm() {
           }
         />
 
-        <p className="text-sm text-slate-600">
+        <p className="text-sm text-slate-600 dark:text-slate-400">
           Need another link later?{" "}
           <Link
-            className="font-semibold text-slate-950"
+            className="font-semibold text-slate-950 dark:text-white"
             href={`/login?email=${encodeURIComponent(pendingVerification.email)}`}
           >
             Sign in
@@ -250,13 +250,13 @@ export function RegisterForm() {
   return (
     <div className="space-y-3">
       <div className="space-y-1.5">
-        <p className="text-sm font-semibold uppercase tracking-[0.24em] text-slate-500">
+        <p className="text-sm font-semibold uppercase tracking-[0.24em] text-slate-500 dark:text-slate-400">
           Account Setup
         </p>
-        <h2 className="font-heading text-3xl font-semibold tracking-[-0.04em] text-slate-950">
+        <h2 className="font-heading text-3xl font-semibold tracking-[-0.04em] text-slate-950 dark:text-white">
           Create your account and keep moving.
         </h2>
-        <p className="max-w-2xl text-sm leading-5 text-slate-600">
+        <p className="max-w-2xl text-sm leading-5 text-slate-600 dark:text-slate-300">
           Choose your role, add your details, and we will move you straight into
           the setup flow that fits your workspace.
         </p>
@@ -372,17 +372,17 @@ export function RegisterForm() {
           <label className="auth-panel mt-4 flex items-start gap-3 rounded-[1.3rem] p-3.5">
             <input
               type="checkbox"
-              className="mt-1 size-4 rounded border-slate-300 text-slate-950 focus:ring-cyan-300"
+              className="mt-1 size-4 rounded border-slate-300 text-slate-950 focus:ring-cyan-300 dark:border-white/20 dark:bg-slate-950 dark:text-cyan-300"
               {...form.register("acceptTermsAndConditions")}
             />
-            <span className="space-y-1 text-sm text-slate-600">
-              <span className="block font-medium text-slate-950">
+            <span className="space-y-1 text-sm text-slate-600 dark:text-slate-300">
+              <span className="block font-medium text-slate-950 dark:text-slate-100">
                 I accept the platform{" "}
                 <Link
                   href="/terms-and-conditions"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="text-cyan-600 underline underline-offset-2 hover:text-cyan-700"
+                  className="text-cyan-600 underline underline-offset-2 hover:text-cyan-700 dark:text-cyan-300 dark:hover:text-cyan-200"
                   onClick={(e) => e.stopPropagation()}
                 >
                   Terms &amp; Conditions
@@ -392,7 +392,7 @@ export function RegisterForm() {
                   href="/privacy-policy"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="text-cyan-600 underline underline-offset-2 hover:text-cyan-700"
+                  className="text-cyan-600 underline underline-offset-2 hover:text-cyan-700 dark:text-cyan-300 dark:hover:text-cyan-200"
                   onClick={(e) => e.stopPropagation()}
                 >
                   Privacy Policy
@@ -403,7 +403,7 @@ export function RegisterForm() {
                 This lets us create your account and continue into setup.
               </span>
               {form.formState.errors.acceptTermsAndConditions?.message ? (
-                <span className="block font-medium text-rose-600">
+                <span className="block font-medium text-rose-600 dark:text-rose-400">
                   {form.formState.errors.acceptTermsAndConditions.message}
                 </span>
               ) : null}
@@ -414,7 +414,7 @@ export function RegisterForm() {
         <Button
           type="submit"
           size="lg"
-          className="h-11 w-full rounded-full bg-slate-950 text-base text-white shadow-[0_18px_40px_rgba(15,23,42,0.16)] hover:bg-slate-800"
+          className="h-11 w-full rounded-full bg-slate-950 text-base text-white shadow-[0_18px_40px_rgba(15,23,42,0.16)] hover:bg-slate-800 dark:bg-white dark:text-slate-950 dark:shadow-[0_18px_44px_rgba(0,0,0,0.34)] dark:hover:bg-slate-200"
           disabled={
             form.formState.isSubmitting || !isSignupRoleAllowed(selectedRoleValue)
           }
@@ -425,9 +425,9 @@ export function RegisterForm() {
         </Button>
       </form>
 
-      <p className="text-sm text-slate-600">
+      <p className="text-sm text-slate-600 dark:text-slate-400">
         Already have an account?{" "}
-        <Link className="font-semibold text-slate-950" href="/login">
+        <Link className="font-semibold text-slate-950 dark:text-white" href="/login">
           Sign in
         </Link>
       </p>
