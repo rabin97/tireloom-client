@@ -1645,16 +1645,16 @@ function WorkspaceApplicationsTablePanel({
         </div>
 
         {/* Table controls */}
-        <section className="rounded-[1.7rem] border border-slate-200/70 bg-white/84 p-5 shadow-sm backdrop-blur-xl dark:border-white/10 dark:bg-white/[0.04] mb-6">
-          <div className="flex flex-col gap-4 xl:flex-row xl:items-end xl:justify-between mb-4">
-            <div>
+        <section className="mb-6 rounded-[1.7rem] border border-slate-200/70 bg-white/84 p-4 shadow-sm backdrop-blur-xl dark:border-white/10 dark:bg-white/[0.04] sm:p-5">
+          <div className="mb-5 flex min-w-0 flex-col gap-4">
+            <div className="max-w-2xl">
               <h2 className="text-lg font-semibold text-slate-950 dark:text-white">Application queue</h2>
               <p className="mt-1 text-sm leading-6 text-slate-500 dark:text-slate-400">
                 A unified listing of all active creator applications. Click the campaign name to open campaign-specific cards.
               </p>
             </div>
-            <div className="flex flex-col gap-3 lg:flex-row lg:items-center">
-              <label className="relative block min-w-0 lg:w-64">
+            <div className="grid w-full min-w-0 grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3 min-[1720px]:grid-cols-[minmax(14rem,1fr)_minmax(14rem,1fr)_minmax(11rem,0.75fr)_auto] min-[1720px]:items-center">
+              <label className="relative block min-w-0">
                 <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-slate-400" />
                 <input
                   value={searchQuery}
@@ -1669,7 +1669,7 @@ function WorkspaceApplicationsTablePanel({
                   setPageIndex(0);
                   setCampaignFilter(event.target.value);
                 }}
-                className="h-10 min-w-0 rounded-full border border-slate-200/70 bg-white/90 px-3 text-sm font-medium text-slate-700 outline-none transition focus:border-cyan-300 dark:border-white/10 dark:bg-slate-950 dark:text-white lg:w-64"
+                className="h-10 w-full min-w-0 rounded-full border border-slate-200/70 bg-white/90 px-3 text-sm font-medium text-slate-700 outline-none transition focus:border-cyan-300 dark:border-white/10 dark:bg-slate-950 dark:text-white"
                 aria-label="Filter applications by campaign"
               >
                 <option value="ALL">All campaigns</option>
@@ -1685,7 +1685,7 @@ function WorkspaceApplicationsTablePanel({
                   setPageIndex(0);
                   setSort(event.target.value as ApplicationSort);
                 }}
-                className="h-10 rounded-full border border-slate-200/70 bg-white/90 px-3 text-sm font-medium text-slate-700 outline-none transition focus:border-cyan-300 dark:border-white/10 dark:bg-slate-950 dark:text-white"
+                className="h-10 w-full min-w-0 rounded-full border border-slate-200/70 bg-white/90 px-3 text-sm font-medium text-slate-700 outline-none transition focus:border-cyan-300 dark:border-white/10 dark:bg-slate-950 dark:text-white"
                 aria-label="Sort applications"
               >
                 <option value="recent">Recent first</option>
@@ -1693,7 +1693,7 @@ function WorkspaceApplicationsTablePanel({
                 <option value="engagement">Highest engagement</option>
                 <option value="rating">Highest rating</option>
               </select>
-              <div className="flex rounded-full border border-slate-200/70 bg-white/84 p-1 shadow-sm dark:border-white/10 dark:bg-white/[0.04]">
+              <div className="grid grid-cols-2 gap-1 rounded-[1.25rem] border border-slate-200/70 bg-white/84 p-1 shadow-sm dark:border-white/10 dark:bg-white/[0.04] sm:col-span-2 sm:flex sm:flex-wrap xl:col-span-3 min-[1720px]:col-span-1 min-[1720px]:flex-nowrap">
                 {[
                   { id: "ALL", label: "All", count: allApplications.length },
                   { id: "PENDING", label: "Pending", count: pendingCount },
@@ -1708,7 +1708,7 @@ function WorkspaceApplicationsTablePanel({
                       setFilter(option.id as ApplicationFilter);
                     }}
                     className={cn(
-                      "rounded-full px-4 py-1.5 text-xs font-semibold transition-all",
+                      "min-w-0 whitespace-nowrap rounded-full px-3 py-1.5 text-center text-xs font-semibold transition-all sm:px-4",
                       filter === option.id
                         ? "bg-slate-950 text-white dark:bg-white dark:text-slate-950"
                         : "text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-white",
