@@ -15,6 +15,7 @@ import {
 } from "../features/subscription/subscriptionApi";
 import { BrandProfileApi } from "../features/brand/brandProfileApi";
 import { SearchApi } from "../features/search/searchApi";
+import { HashtagsApi } from "../features/hashtags/hashtagsApi";
 import authReducer from "../features/auth/authSlice";
 
 const rootReducer = combineReducers({
@@ -34,6 +35,7 @@ const rootReducer = combineReducers({
   [SubscriptionPlansApi.reducerPath]: SubscriptionPlansApi.reducer,
   [BrandProfileApi.reducerPath]: BrandProfileApi.reducer,
   [SearchApi.reducerPath]: SearchApi.reducer,
+  [HashtagsApi.reducerPath]: HashtagsApi.reducer,
 });
 
 export type RootState = ReturnType<typeof rootReducer>;

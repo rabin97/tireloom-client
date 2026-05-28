@@ -25,19 +25,174 @@ import {
     ListOrdered,
     Undo,
     Redo,
+    Hash,
+    Loader2,
+    TrendingUp,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { renderToReactElement } from "@tiptap/static-renderer/pm/react";
 import { marked } from "marked";
-import { useEffect, useMemo, type ReactNode, type Ref } from "react";
+import {
+    useCallback,
+    useEffect,
+    useMemo,
+    useRef,
+    useState,
+    type ReactNode,
+    type Ref,
+} from "react";
 
 import { sanitizeRichTextHtml } from "@/lib/sanitize-html";
 
 const MARKDOWN_PATTERN =
     /^#{1,6}\s|\*\*[^*]+\*\*|\*[^*]+\*|^[*-]\s|^>\s|^\d+\.\s|```|`[^`]+`/m;
 
+const HASHTAG_QUERY_PATTERN = /#([\p{L}\p{N}_]*)$/u;
+const INVALID_HASHTAG_PREFIX = /[\w./@]/;
+
 function looksLikeMarkdown(text: string): boolean {
     return MARKDOWN_PATTERN.test(text);
+}
+
+export type RichTextHashtagSuggestion = {
+    tag: string;
+    postCount?: number;
+    velocityLabel?: string;
+};
+
+type HashtagAutocompleteState = {
+    query: string;
+    from: number;
+    to: number;
+    top: number;
+    left: number;
+};
+
+function formatHashtagCount(n?: number): string | null {
+    if (typeof n !== "number") return null;
+    if (n >= 1_000_000) return `${(n / 1_000_000).toFixed(1)}M`;
+    if (n >= 1_000) return `${(n / 1_000).toFixed(1)}k`;
+    return `${n}`;
+}
+
+function getHashtagQueryFromEditor(editor: Editor) {
+    const { state } = editor;
+    const { selection } = state;
+
+    if (!selection.empty) return null;
+
+    const textBefore = selection.$from.parent.textBetween(
+        0,
+        selection.$from.parentOffset,
+        "\n",
+        "\0",
+    );
+    const match = textBefore.match(HASHTAG_QUERY_PATTERN);
+    if (!match) return null;
+
+    const hashOffset = selection.$from.parentOffset - match[0].length;
+    const charBefore = hashOffset > 0 ? textBefore[hashOffset - 1] : "";
+    if (INVALID_HASHTAG_PREFIX.test(charBefore)) return null;
+
+    return {
+        query: match[1].toLowerCase(),
+        from: selection.from - match[0].length,
+        to: selection.from,
+    };
+}
+
+function HashtagSuggestionDropdown({
+    state,
+    items,
+    isLoading,
+    activeIndex,
+    onSelect,
+}: {
+    state: HashtagAutocompleteState;
+    items: RichTextHashtagSuggestion[];
+    isLoading?: boolean;
+    activeIndex: number;
+    onSelect: (tag: string) => void;
+}) {
+    if (!isLoading && items.length === 0) return null;
+
+    return (
+        <div
+            role="listbox"
+            aria-label="Hashtag suggestions"
+            className="absolute z-50 w-64 overflow-hidden rounded-xl border border-slate-200/80 bg-white shadow-xl dark:border-white/10 dark:bg-[#0f1a2e]"
+            style={{ top: state.top, left: state.left }}
+        >
+            <div className="border-b border-slate-100 px-3 py-2 dark:border-white/[0.06]">
+                <p className="text-[0.65rem] font-semibold uppercase tracking-[0.15em] text-slate-400 dark:text-slate-500">
+                    {state.query
+                        ? `Hashtags matching "#${state.query}"`
+                        : "Trending hashtags"}
+                </p>
+            </div>
+            {isLoading ? (
+                <div className="flex items-center gap-2 px-3 py-3 text-xs text-slate-400 dark:text-slate-500">
+                    <Loader2 className="size-3.5 animate-spin" />
+                    Loading suggestions...
+                </div>
+            ) : (
+                <ul className="max-h-52 overflow-y-auto py-1 scrollbar-hide">
+                    {items.map((item, index) => {
+                        const isActive = index === activeIndex;
+                        const count = formatHashtagCount(item.postCount);
+
+                        return (
+                            <li
+                                key={item.tag}
+                                role="option"
+                                aria-selected={isActive}
+                            >
+                                <button
+                                    type="button"
+                                    onMouseDown={(event) => {
+                                        event.preventDefault();
+                                        onSelect(item.tag);
+                                    }}
+                                    className={cn(
+                                        "flex w-full items-center gap-2.5 px-3 py-2 text-left transition-colors",
+                                        isActive
+                                            ? "bg-cyan-50 text-cyan-700 dark:bg-cyan-400/10 dark:text-cyan-300"
+                                            : "text-slate-700 hover:bg-slate-50 dark:text-slate-300 dark:hover:bg-white/[0.04]",
+                                    )}
+                                >
+                                    <span
+                                        className={cn(
+                                            "flex size-6 shrink-0 items-center justify-center rounded-full",
+                                            isActive
+                                                ? "bg-cyan-100 dark:bg-cyan-400/20"
+                                                : "bg-slate-100 dark:bg-white/[0.08]",
+                                        )}
+                                    >
+                                        {item.velocityLabel ? (
+                                            <TrendingUp className="size-3 text-violet-500 dark:text-violet-400" />
+                                        ) : (
+                                            <Hash className="size-3 text-slate-500 dark:text-slate-400" />
+                                        )}
+                                    </span>
+                                    <span className="min-w-0 flex-1">
+                                        <span className="block truncate text-sm font-semibold">
+                                            #{item.tag}
+                                        </span>
+                                        <span className="block text-[0.68rem] text-slate-400 dark:text-slate-500">
+                                            {count ? `${count} posts` : "Hashtag"}
+                                            {item.velocityLabel
+                                                ? ` · ${item.velocityLabel}`
+                                                : ""}
+                                        </span>
+                                    </span>
+                                </button>
+                            </li>
+                        );
+                    })}
+                </ul>
+            )}
+        </div>
+    );
 }
 
 export const RichTextLinkExtension = LinkExtension.configure({
@@ -361,6 +516,9 @@ export function TiptapRichTextEditor({
     id,
     invalid,
     showToolbar = false,
+    hashtagSuggestions = [],
+    hashtagSuggestionsLoading = false,
+    onHashtagQueryChange,
 }: {
     value: string;
     onChange: (value: string, content: JSONContent) => void;
@@ -369,7 +527,44 @@ export function TiptapRichTextEditor({
     id?: string;
     invalid?: boolean;
     showToolbar?: boolean;
+    hashtagSuggestions?: RichTextHashtagSuggestion[];
+    hashtagSuggestionsLoading?: boolean;
+    onHashtagQueryChange?: (query: string | null) => void;
 }) {
+    const containerRef = useRef<HTMLDivElement>(null);
+    const editorRef = useRef<Editor | null>(null);
+    const hashtagStateRef = useRef<HashtagAutocompleteState | null>(null);
+    const hashtagSuggestionsRef = useRef<RichTextHashtagSuggestion[]>([]);
+    const hashtagActiveIndexRef = useRef(0);
+    const onHashtagQueryChangeRef = useRef(onHashtagQueryChange);
+    const [hashtagState, setHashtagState] =
+        useState<HashtagAutocompleteState | null>(null);
+    const [hashtagActiveIndex, setHashtagActiveIndex] = useState(0);
+    const hashtagAutocompleteEnabled = Boolean(onHashtagQueryChange);
+
+    const closeHashtagAutocomplete = useCallback(() => {
+        hashtagStateRef.current = null;
+        setHashtagState(null);
+        setHashtagActiveIndex(0);
+        onHashtagQueryChangeRef.current?.(null);
+    }, []);
+
+    const selectHashtagSuggestion = useCallback((tag: string) => {
+        const editorInstance = editorRef.current;
+        const state = hashtagStateRef.current;
+        if (!editorInstance || !state) return;
+
+        editorInstance
+            .chain()
+            .focus()
+            .insertContentAt(
+                { from: state.from, to: state.to },
+                `#${tag.replace(/^#+/, "").toLowerCase()} `,
+            )
+            .run();
+        closeHashtagAutocomplete();
+    }, [closeHashtagAutocomplete]);
+
     const editor = useEditor({
         extensions: [
             RichTextStarterKit,
@@ -390,11 +585,90 @@ export function TiptapRichTextEditor({
                     ? { "aria-invalid": String(invalid) }
                     : {}),
             },
+            handleKeyDown: (_view, event) => {
+                const state = hashtagStateRef.current;
+                const items = hashtagSuggestionsRef.current;
+
+                if (!state || items.length === 0) return false;
+
+                if (event.key === "ArrowDown") {
+                    event.preventDefault();
+                    setHashtagActiveIndex((index) =>
+                        Math.min(index + 1, items.length - 1),
+                    );
+                    return true;
+                }
+
+                if (event.key === "ArrowUp") {
+                    event.preventDefault();
+                    setHashtagActiveIndex((index) => Math.max(index - 1, 0));
+                    return true;
+                }
+
+                if (event.key === "Enter" || event.key === "Tab") {
+                    const item =
+                        items[
+                            Math.min(
+                                hashtagActiveIndexRef.current,
+                                items.length - 1,
+                            )
+                        ];
+                    if (!item) return false;
+
+                    event.preventDefault();
+                    selectHashtagSuggestion(item.tag);
+                    return true;
+                }
+
+                if (event.key === "Escape") {
+                    event.preventDefault();
+                    closeHashtagAutocomplete();
+                    return true;
+                }
+
+                return false;
+            },
         },
         onUpdate: ({ editor }) => {
             onChange(editor.getHTML(), editor.getJSON());
         },
     });
+
+    const updateHashtagAutocomplete = useCallback(() => {
+        if (!editor || !hashtagAutocompleteEnabled || !editor.isFocused) {
+            closeHashtagAutocomplete();
+            return;
+        }
+
+        const match = getHashtagQueryFromEditor(editor);
+        const container = containerRef.current;
+        if (!match || !container) {
+            closeHashtagAutocomplete();
+            return;
+        }
+
+        const coords = editor.view.coordsAtPos(match.to);
+        const containerRect = container.getBoundingClientRect();
+        const dropdownWidth = 256;
+        const left = Math.max(
+            8,
+            Math.min(coords.left - containerRect.left, containerRect.width - dropdownWidth),
+        );
+        const nextState: HashtagAutocompleteState = {
+            ...match,
+            top: coords.bottom - containerRect.top + 8,
+            left,
+        };
+        const previous = hashtagStateRef.current;
+
+        if (!previous || previous.query !== nextState.query) {
+            setHashtagActiveIndex(0);
+        }
+
+        hashtagStateRef.current = nextState;
+        setHashtagState(nextState);
+        onHashtagQueryChangeRef.current?.(nextState.query);
+    }, [closeHashtagAutocomplete, editor, hashtagAutocompleteEnabled]);
 
     useEffect(() => {
         if (!editor) return;
@@ -405,10 +679,67 @@ export function TiptapRichTextEditor({
         }
     }, [editor, value]);
 
+    useEffect(() => {
+        onHashtagQueryChangeRef.current = onHashtagQueryChange;
+    }, [onHashtagQueryChange]);
+
+    useEffect(() => {
+        editorRef.current = editor;
+
+        return () => {
+            if (editorRef.current === editor) {
+                editorRef.current = null;
+            }
+        };
+    }, [editor]);
+
+    useEffect(() => {
+        hashtagSuggestionsRef.current = hashtagSuggestions;
+    }, [hashtagSuggestions]);
+
+    useEffect(() => {
+        hashtagActiveIndexRef.current = hashtagActiveIndex;
+    }, [hashtagActiveIndex]);
+
+    useEffect(() => {
+        if (!editor || !hashtagAutocompleteEnabled) return;
+
+        editor.on("update", updateHashtagAutocomplete);
+        editor.on("selectionUpdate", updateHashtagAutocomplete);
+        editor.on("focus", updateHashtagAutocomplete);
+        editor.on("blur", closeHashtagAutocomplete);
+
+        return () => {
+            editor.off("update", updateHashtagAutocomplete);
+            editor.off("selectionUpdate", updateHashtagAutocomplete);
+            editor.off("focus", updateHashtagAutocomplete);
+            editor.off("blur", closeHashtagAutocomplete);
+        };
+    }, [
+        closeHashtagAutocomplete,
+        editor,
+        hashtagAutocompleteEnabled,
+        updateHashtagAutocomplete,
+    ]);
+
+    const dropdownActiveIndex =
+        hashtagSuggestions.length > 0
+            ? Math.min(hashtagActiveIndex, hashtagSuggestions.length - 1)
+            : 0;
+
     return (
-        <div className="flex flex-col w-full">
+        <div ref={containerRef} className="relative flex w-full flex-col">
             {showToolbar && <TiptapToolbar editor={editor} />}
             <EditorContent editor={editor} />
+            {hashtagState ? (
+                <HashtagSuggestionDropdown
+                    state={hashtagState}
+                    items={hashtagSuggestions}
+                    isLoading={hashtagSuggestionsLoading}
+                    activeIndex={dropdownActiveIndex}
+                    onSelect={selectHashtagSuggestion}
+                />
+            ) : null}
         </div>
     );
 }

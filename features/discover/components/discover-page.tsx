@@ -113,6 +113,14 @@ import {
 } from "@/redux/features/social/socialApi";
 import { CommentsSection } from "./comments-section";
 import { PremiumUpgradeCard } from "./premium-upgrade-card";
+import { HashtagChip } from "@/features/hashtags/components/hashtag-chip";
+import { TrendingHashtags } from "@/features/hashtags/components/trending-hashtags";
+import { useDebounce } from "@/features/hashtags/hooks";
+import {
+    useGetHashtagSuggestionsQuery,
+    useGetTrendingHashtagsQuery,
+} from "@/redux/features/hashtags/hashtagsApi";
+import { extractUniqueHashtags } from "@/features/hashtags/utils";
 
 export type DiscoverViewer = AuthUser &
     Partial<
@@ -908,7 +916,38 @@ export function PostComposerTrigger({
     const avatarUrl = currentActorAvatarUrl(user);
     const [activeCategoryId, setActiveCategoryId] =
         useState<ComposerCategoryId>("announcement");
+    const [hashtagQuery, setHashtagQuery] = useState<string | null>(null);
+    const debouncedHashtagQuery = useDebounce(hashtagQuery ?? "", 250);
     const fileInputRef = useRef<HTMLInputElement>(null);
+    const hashtagAutocompleteOpen = hashtagQuery !== null;
+    const { data: hashtagSuggestions = [], isFetching: hashtagSearchLoading } =
+        useGetHashtagSuggestionsQuery(
+            { q: debouncedHashtagQuery, limit: 8 },
+            {
+                skip:
+                    !open ||
+                    !hashtagAutocompleteOpen ||
+                    debouncedHashtagQuery.length === 0,
+            },
+        );
+    const { data: trendingHashtagSuggestions = [], isFetching: trendingLoading } =
+        useGetTrendingHashtagsQuery(
+            { limit: 6 },
+            {
+                skip:
+                    !open ||
+                    !hashtagAutocompleteOpen ||
+                    debouncedHashtagQuery.length > 0,
+            },
+        );
+    const composerHashtagSuggestions =
+        debouncedHashtagQuery.length > 0
+            ? hashtagSuggestions
+            : trendingHashtagSuggestions;
+    const hashtagSuggestionsLoading =
+        debouncedHashtagQuery.length > 0
+            ? hashtagSearchLoading
+            : trendingLoading;
 
     // Only treat the upload as active when the type still matches
     const activeMediaUpload =
@@ -1068,6 +1107,11 @@ export function PostComposerTrigger({
                                 value={composerBody}
                                 onChange={onBodyChange}
                                 placeholder="Share an update, win, collab, or idea..."
+                                hashtagSuggestions={composerHashtagSuggestions}
+                                hashtagSuggestionsLoading={
+                                    hashtagSuggestionsLoading
+                                }
+                                onHashtagQueryChange={setHashtagQuery}
                             />
                         </div>
                     </div>
@@ -2829,22 +2873,15 @@ export function DiscoverPostCard({
                     {simpleRepostOriginal?.formatLabel ?? mediaKindLabel}
                 </span>
                 {nicheTag ? (
-                    <span
-                        className={cn(
-                            "max-w-full whitespace-normal wrap-break-word rounded-full border px-2.5 py-0.5 text-[0.7rem] font-medium",
-                            tone.soft,
-                        )}
-                    >
-                        {nicheTag}
-                    </span>
+                    <HashtagChip tag={nicheTag} variant="feed-pill" source="post" />
                 ) : null}
                 {secondaryTags.map((tag) => (
-                    <span
+                    <HashtagChip
                         key={`${post.id}-${tag}`}
-                        className="max-w-full whitespace-normal wrap-break-word rounded-full border border-slate-200/70 bg-slate-50 px-2.5 py-0.5 text-[0.7rem] font-medium text-slate-600 dark:border-white/10 dark:bg-white/4 dark:text-slate-300"
-                    >
-                        {tag}
-                    </span>
+                        tag={tag}
+                        variant="feed-pill"
+                        source="post"
+                    />
                 ))}
             </div>
 
@@ -3143,6 +3180,9 @@ function InsightRail({
                     )}
                 </div>
             </section>
+
+            {/* Trending hashtags */}
+            <TrendingHashtags limit={8} title="Trending Tags" />
 
             {/* Trending creators carousel */}
             <section className="rounded-sm border border-slate-200/80 bg-white p-4 shadow-sm dark:border-white/[0.08] dark:bg-[#0f1a2e] ">
@@ -4027,6 +4067,7 @@ function DiscoverReadyPage({
         const bodyJson = bodyPlainText
             ? composerBodyJson
             : richTextJsonFromText(body);
+        const tags = extractUniqueHashtags(body);
 
         if (!bodyPlainText && !activeUpload) {
             setComposerSubmitError(
@@ -4155,7 +4196,7 @@ function DiscoverReadyPage({
                     : undefined,
             mediaAspectRatio,
             highlights: [],
-            tags: [],
+            tags,
             signalActionLabel: "Signal",
             engagement: {
                 likes: 0,
@@ -4198,6 +4239,7 @@ function DiscoverReadyPage({
                 mediaMeta: uploadedMedia?.fileName,
                 mediaAspectRatio,
                 mediaKey: uploadedMedia?.key,
+                tags,
                 modes: serverModes,
             }).unwrap();
 

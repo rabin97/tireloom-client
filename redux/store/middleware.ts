@@ -15,6 +15,7 @@ import {
 } from "../features/subscription/subscriptionApi";
 import { BrandProfileApi } from "../features/brand/brandProfileApi";
 import { SearchApi } from "../features/search/searchApi";
+import { HashtagsApi } from "../features/hashtags/hashtagsApi";
 
 export const apiMiddlewares: Middleware[] = [
   AuthApi.middleware,
@@ -32,4 +33,5 @@ export const apiMiddlewares: Middleware[] = [
   SubscriptionPlansApi.middleware,
   BrandProfileApi.middleware,
   SearchApi.middleware,
+  HashtagsApi.middleware,
 ];
