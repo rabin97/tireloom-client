@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useMemo } from "react";
 import { useSearchParams } from "next/navigation";
 import { Sparkles, Building2, ArrowRight, Star } from "lucide-react";
 import { LandingNav } from "@/components/landing-nav";
@@ -10,16 +10,11 @@ import type { RegisterFormValues } from "@/features/auth/schemas";
 
 export function RegisterPageClient() {
   const searchParams = useSearchParams();
-  const [selectedRole, setSelectedRole] = useState<RegisterFormValues["role"] | null>(null);
-
-  // Sync role selection from URL query parameters (role or type)
-  useEffect(() => {
+  const selectedRole = useMemo(() => {
     const roleParam = (searchParams.get("role") || searchParams.get("type"))?.toUpperCase();
-    if (roleParam === "CREATOR" || roleParam === "BRAND") {
-      setSelectedRole(roleParam as RegisterFormValues["role"]);
-    } else {
-      setSelectedRole(null);
-    }
+    return (roleParam === "CREATOR" || roleParam === "BRAND")
+      ? (roleParam as RegisterFormValues["role"])
+      : null;
   }, [searchParams]);
 
   const updateRoleUrl = (role: RegisterFormValues["role"] | null) => {
@@ -32,7 +27,6 @@ export function RegisterPageClient() {
       url.searchParams.delete("type");
     }
     window.history.pushState({}, "", url.toString());
-    setSelectedRole(role);
   };
 
   const handleBack = () => {
@@ -62,7 +56,7 @@ export function RegisterPageClient() {
               <div className="flex flex-col items-center text-center gap-6 mx-auto max-w-3xl mb-10">
                 <span className="inline-flex items-center gap-2 rounded-full border border-primary/20 bg-primary/10 px-4 py-2 text-sm text-primary dark:border-primary/20 dark:bg-primary/10 dark:text-primary-foreground">
                   <Sparkles className="size-4" />
-                  Let's get started
+                  Let&apos;s get started
                 </span>
                 
                 <div className="space-y-3">

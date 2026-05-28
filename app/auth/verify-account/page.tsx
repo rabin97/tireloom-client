@@ -61,7 +61,7 @@ function VerifyLayout({ children }: { children: React.ReactNode }) {
                   Confirm Access
                 </h1>
                 <p className="text-sm sm:text-base text-slate-600 dark:text-slate-300 leading-relaxed">
-                  We're validating your magic link token to securely authenticate your session and prepare your workspace.
+                  We&apos;re validating your magic link token to securely authenticate your session and prepare your workspace.
                 </p>
               </div>
             </div>

@@ -63,7 +63,7 @@ export function TestimonialsCarousel({ testimonials }: { testimonials: Testimoni
                 ))}
               </div>
               <p className="mt-6 text-lg leading-relaxed text-slate-700 dark:text-slate-300 font-medium">
-                "{testimonial.quote}"
+                &quot;{testimonial.quote}&quot;
               </p>
             </div>
             <div className="mt-8 flex items-center gap-4">
@@ -85,6 +85,7 @@ export function TestimonialsCarousel({ testimonials }: { testimonials: Testimoni
         <button 
           onClick={scrollLeft}
           disabled={!canScrollLeft}
+          aria-label="Scroll left"
           className="flex size-12 items-center justify-center rounded-full border border-slate-200/80 bg-white text-slate-600 shadow-sm transition-all hover:bg-slate-50 disabled:opacity-50 disabled:cursor-not-allowed dark:border-white/10 dark:bg-[#0f1a2e] dark:text-slate-300 dark:hover:bg-white/5"
         >
           <ChevronLeft className="size-6" />
@@ -92,6 +93,7 @@ export function TestimonialsCarousel({ testimonials }: { testimonials: Testimoni
         <button 
           onClick={scrollRight}
           disabled={!canScrollRight}
+          aria-label="Scroll right"
           className="flex size-12 items-center justify-center rounded-full border border-slate-200/80 bg-white text-slate-600 shadow-sm transition-all hover:bg-slate-50 disabled:opacity-50 disabled:cursor-not-allowed dark:border-white/10 dark:bg-[#0f1a2e] dark:text-slate-300 dark:hover:bg-white/5"
         >
           <ChevronRight className="size-6" />

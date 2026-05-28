@@ -324,7 +324,7 @@ export default function Home() {
                     className="h-14 rounded-full bg-primary px-8 text-base font-semibold text-primary-foreground hover:bg-primary/90 transition-all hover:scale-105"
                   >
                     <Link href="/register?role=creator">
-                      I'm a Creator
+                      I&apos;m a Creator
                       <ArrowRight className="size-4 ml-2" />
                     </Link>
                   </Button>
@@ -335,7 +335,7 @@ export default function Home() {
                     className="h-14 rounded-full border-2 border-primary/20 bg-white/80 px-8 text-base font-semibold text-primary hover:bg-primary/5 hover:border-primary/40 dark:border-primary/20 dark:bg-white/5 dark:text-primary-foreground dark:hover:bg-primary/20 dark:hover:border-primary/40 transition-all"
                   >
                     <Link href="/register?role=brand">
-                      I'm a Brand
+                      I&apos;m a Brand
                     </Link>
                   </Button>
                 </div>

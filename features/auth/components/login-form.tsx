@@ -180,7 +180,7 @@ export function LoginForm({
       </form>
 
       <div className="mt-2 flex items-center justify-center gap-2 text-sm text-slate-500 dark:text-slate-400">
-        <span>Don't have an account?</span>
+        <span>Don&apos;t have an account?</span>
         <Link
           className="font-semibold text-primary hover:text-primary/80 transition-colors"
           href="/register"
