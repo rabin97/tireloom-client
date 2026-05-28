@@ -16,54 +16,52 @@ export function AuthNav({ mode = "login" }: AuthNavProps) {
   const router = useRouter();
 
   return (
-    <header className="sticky top-0 z-50 w-full border-b border-slate-200/80 bg-white/95 backdrop-blur-md dark:border-white/[0.08] dark:bg-slate-950/90 px-4 py-3 sm:px-6 lg:px-8">
-      <div className="mx-auto flex h-14 w-full max-w-[90rem] items-center justify-between">
-        <Link href="/" className="flex items-center gap-3 transition-opacity hover:opacity-90">
-          <Logo className="size-9" />
-          <div className="hidden sm:block min-w-0">
-            <p className="font-heading text-lg font-semibold leading-none tracking-tight text-slate-950 dark:text-white">
+    <header className="sticky top-0 z-50 w-full border-b border-slate-200/80 bg-white/90 backdrop-blur-xl dark:border-white/[0.08] dark:bg-[#0f1a2e]/90 shadow-sm transition-all duration-300">
+      <div className="mx-auto flex h-20 w-full max-w-7xl items-center justify-between px-6 lg:px-8">
+        <Link href="/" className="flex items-center gap-2 group">
+          <div className="flex size-9 items-center justify-center rounded-md border-2 border-primary bg-transparent transition-colors group-hover:bg-primary/5">
+            <Logo className="size-5 text-primary" />
+          </div>
+          <div className="hidden min-w-0 sm:block">
+            <p className="font-heading text-xl font-bold leading-none tracking-tight text-slate-950 dark:text-white">
               Tierloom
-            </p>
-            <p className="mt-1 text-[0.68rem] uppercase tracking-[0.16em] text-slate-500 dark:text-slate-400">
-              creator commerce
             </p>
           </div>
         </Link>
 
-        <div className="flex items-center gap-3 sm:gap-4">
+        <div className="flex items-center gap-3 sm:gap-6">
           <ModeToggle />
           {mode === "login" && (
-            <div className="flex items-center gap-2">
-              <span className="hidden text-sm text-slate-500 dark:text-slate-400 sm:inline">
+            <div className="flex items-center gap-4">
+              <span className="hidden text-sm font-medium text-slate-600 dark:text-slate-300 sm:inline">
                 Don&apos;t have an account?
               </span>
               <Button
                 asChild
-                variant="outline"
-                className="rounded-full border-slate-200 dark:border-white/[0.08] text-slate-950 dark:text-white hover:bg-slate-50 dark:hover:bg-white/[0.04]"
+                className="rounded-full bg-primary px-6 text-sm font-semibold text-primary-foreground shadow-sm hover:bg-primary/90 hover:-translate-y-[1px] transition-all duration-300"
               >
                 <Link href="/register">Sign up</Link>
               </Button>
             </div>
           )}
           {mode === "register" && (
-            <div className="flex items-center gap-2">
-              <span className="hidden text-sm text-slate-500 dark:text-slate-400 sm:inline">
+            <div className="flex items-center gap-4">
+              <span className="hidden text-sm font-medium text-slate-600 dark:text-slate-300 sm:inline">
                 Already have an account?
               </span>
               <Button
                 asChild
                 variant="outline"
-                className="rounded-full border-slate-200 dark:border-white/[0.08] text-slate-950 dark:text-white hover:bg-slate-50 dark:hover:bg-white/[0.04]"
+                className="rounded-full border-slate-200 px-6 text-sm font-semibold text-slate-950 hover:bg-slate-50 dark:border-white/10 dark:text-white dark:hover:bg-white/5 transition-all duration-300"
               >
-                <Link href="/login">Login</Link>
+                <Link href="/login">Log in</Link>
               </Button>
             </div>
           )}
           {mode === "onboarding" && (
             <Button
               variant="ghost"
-              className="rounded-full text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-white/[0.06]"
+              className="rounded-full px-5 text-sm font-medium text-slate-600 hover:bg-slate-100 hover:text-slate-950 dark:text-slate-300 dark:hover:bg-white/10 dark:hover:text-white transition-all"
               onClick={async () => {
                 await DeleteSessionCookie();
                 router.push("/login");

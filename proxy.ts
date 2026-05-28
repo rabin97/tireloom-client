@@ -3,7 +3,7 @@ import type { NextRequest } from 'next/server';
 import { GetSession } from './lib/session';
 
 const guestOnlyRoutes = ['/', '/login', '/register'] as const;
-const publicRoutes = ['/', '/login', '/register', '/privacy-policy', '/terms-and-conditions', '/contact', '/auth/verify-account'] as const;
+const publicRoutes = ['/', '/login', '/register', '/privacy-policy', '/terms-and-conditions', '/contact', '/auth/verify-account', '/forgot-password'] as const;
 
 function matchesRoute(pathname: string, route: string) {
   if (route === '/') return pathname === '/';

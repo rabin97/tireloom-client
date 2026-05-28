@@ -2,6 +2,8 @@ import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { LandingNav } from "@/components/landing-nav";
 import { PublicFooter } from "@/components/public-footer";
+import { PublicCTA } from "@/components/public-cta";
+import { TestimonialsCarousel } from "@/components/testimonials-carousel";
 import type { LucideIcon } from "lucide-react";
 import {
   ArrowRight,
@@ -15,6 +17,7 @@ import {
   Globe2,
   Handshake,
   MessageSquare,
+  HelpCircle,
   Mic,
   PenSquare,
   Search,
@@ -23,21 +26,16 @@ import {
   Star,
   Users,
   Video,
+  LayoutGrid,
 } from "lucide-react";
-
-const trustStats = [
-  { value: "Trust layer", label: "verified profiles, tiers, badges, and proof" },
-  { value: "Campaign ops", label: "briefs, approvals, messages, and teams" },
-  { value: "Payout ready", label: "deals, deliverables, payments, and reporting" },
-];
-
-const heroVisualImage =
-  "https://images.unsplash.com/photo-1522202176988-66273c2fd55f?w=1200&auto=format&fit=crop&q=80";
+import Image from "next/image";
+import heroVisualImage from "@/public/hero-image.avif";
+import heroVisualImageLight from "@/public/hero-image-light.avif";
 
 const creatorCategories = [
   {
     title: "Photographers",
-    subtitle: "Portfolio-led profiles with licensing notes, approvals, and client-ready media kits.",
+    subtitle: "Showcase your portfolio, manage approvals, and share a ready-to-go media kit with clients.",
     icon: Camera,
     chips: ["Usage rights", "Proof galleries", "Client approvals"],
     imageUrl:
@@ -48,7 +46,7 @@ const creatorCategories = [
   },
   {
     title: "Influencers",
-    subtitle: "Verified audience metrics, platform sync, and campaign invitations in one pipeline.",
+    subtitle: "Sync your platforms, show verified reach, and manage campaign invites in one simple flow.",
     icon: Sparkles,
     chips: ["Verified reach", "Tier gating", "Brand invites"],
     imageUrl:
@@ -60,7 +58,7 @@ const creatorCategories = [
   },
   {
     title: "Content Writers",
-    subtitle: "Briefs, revision requests, and approval flows for blogs, newsletters, and scripts.",
+    subtitle: "Keep track of project briefs, handle revisions, and get faster approvals for your writing.",
     icon: PenSquare,
     chips: ["Brief tracking", "Revisions", "Editorial workflow"],
     imageUrl:
@@ -72,7 +70,7 @@ const creatorCategories = [
   },
   {
     title: "Podcasters",
-    subtitle: "Host reads, sponsorship slots, performance reporting, and audience geography.",
+    subtitle: "Manage sponsor slots, share your audience map, and easily report performance metrics.",
     icon: Mic,
     chips: ["Episode slots", "Audience geo", "Performance reports"],
     imageUrl:
@@ -84,7 +82,7 @@ const creatorCategories = [
   },
   {
     title: "Video Creators",
-    subtitle: "Deliverables, deadlines, and post-metrics for reels, long-form, and UGC.",
+    subtitle: "Stay on top of deadlines, manage deliverables, and share stats for all your videos.",
     icon: Video,
     chips: ["Reels", "UGC", "Publishing windows"],
     imageUrl:
@@ -96,7 +94,7 @@ const creatorCategories = [
   },
   {
     title: "Agency Pods",
-    subtitle: "Manage creators and brands together with team roles, messaging, and shared visibility.",
+    subtitle: "Work together smoothly. Set team roles, chat easily, and keep everyone on the same page.",
     icon: Building2,
     chips: ["Workspaces", "Custom roles", "Multi-seat ops"],
     imageUrl:
@@ -110,32 +108,32 @@ const creatorCategories = [
 const platformFeatures = [
   {
     title: "Identity-rich creator profiles",
-    body: "Go beyond follower count with tiers, endorsements, experience, certifications, media kits, and audience insights.",
+    body: "Showcase your true value beyond just follower numbers. Share your experience, verified achievements, professional portfolio, and audience details in a clear, beautiful profile that brands can trust.",
     icon: BadgeCheck,
   },
   {
     title: "Workspaces for brands and agencies",
-    body: "Give companies real team structure with owners, managers, analysts, invites, and plan-based access controls.",
+    body: "Collaborate smoothly with your entire team. Easily invite team members, set up helpful roles, and manage permissions so everyone has exactly what they need to work together in one organized space.",
     icon: Users,
   },
   {
     title: "Campaign marketplace with trust gates",
-    body: "Match campaigns by niche, geography, platforms, and creator tier so opportunities feel curated instead of chaotic.",
+    body: "Discover opportunities that are a perfect fit for your voice. We help connect you to campaigns based on your unique style, location, and focus area, making collaboration feel natural and rewarding.",
     icon: Search,
   },
   {
     title: "Deal execution built in",
-    body: "Handle deliverables, revisions, contracts, approvals, and payment states without leaving the platform.",
+    body: "Manage your partnerships step-by-step from start to finish. Easily track project goals, share drafts for feedback, sign agreements, and see payment status in a clear, stress-free flow.",
     icon: Handshake,
   },
   {
     title: "Realtime messaging and notifications",
-    body: "Keep conversations, updates, invites, and workflow alerts connected to campaigns and deals.",
+    body: "Stay connected and keep everyone updated without switching apps. Message your partners directly, share instant updates, and get gentle reminders about important project milestones.",
     icon: MessageSquare,
   },
   {
     title: "Analytics and reporting loop",
-    body: "Turn performance and reviews back into trust signals that strengthen discovery, ranking, and future deals.",
+    body: "Celebrate your success and build a lasting professional reputation. Every successful project and positive review helps you stand out, showing new brands that you are a reliable and trusted partner.",
     icon: BarChart3,
   },
 ];
@@ -211,7 +209,7 @@ const faqs = [
   {
     question: "Can the platform support both creators and B2B workspaces?",
     answer:
-      "Yes. The backend already models individual creator identities separately from brand and agency workspaces, so multi-seat operations and personal creator profiles can coexist cleanly.",
+      "Yes. Tierloom handles individual creator profiles separately from brand and agency workspaces, meaning team operations and personal creator profiles can coexist smoothly.",
   },
   {
     question: "Does the product handle the full campaign lifecycle?",
@@ -247,43 +245,47 @@ function CreatorCard({ item }: { item: CardItem }) {
 
   return (
     <article
-      className={`group relative min-h-[16rem] overflow-hidden rounded-2xl border border-slate-200/80 bg-gradient-to-br ${item.accentClass} dark:border-white/[0.08] dark:bg-[#0f1a2e] dark:bg-none p-5 shadow-sm backdrop-blur-xl transition-all duration-300 hover:shadow-md hover:-translate-y-0.5 ${item.className}`}
+      className={`group relative overflow-hidden rounded-3xl border border-slate-200/80 bg-gradient-to-br ${item.accentClass} dark:border-white/[0.08] dark:bg-[#0f1a2e] dark:bg-none p-4 backdrop-blur-xl transition-all duration-500 hover:-translate-y-1 ${item.className || "h-[12rem]"}`}
     >
       <div
-        className="absolute inset-0 bg-cover bg-center opacity-5 grayscale transition duration-300 group-hover:scale-105 group-hover:opacity-10 pointer-events-none"
+        className="absolute inset-0 bg-cover bg-center opacity-15 blur-[2px] transition-all duration-500 group-hover:scale-110 pointer-events-none"
         style={{ backgroundImage: `url(${item.imageUrl})` }}
       />
-      <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(255,255,255,0.45),transparent_35%)] opacity-70 dark:opacity-10" />
-      <div className="absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-white/78 dark:from-slate-950/50 to-transparent" />
-      <div className="relative flex min-h-[14rem] flex-col gap-4">
-        <div className="space-y-3">
-          <div className="inline-flex rounded-xl bg-slate-100 dark:bg-white/[0.06] p-3 text-slate-900 dark:text-white ring-1 ring-slate-200/50 dark:ring-white/10">
-            <Icon className="size-5" />
+      <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(255,255,255,0.45),transparent_35%)] opacity-70 dark:opacity-10 pointer-events-none" />
+      <div className="absolute inset-x-0 bottom-0 h-full bg-gradient-to-t from-white/95 via-white/40 dark:from-slate-950/90 dark:via-slate-950/40 to-transparent pointer-events-none" />
+      
+      <div className="relative flex h-full flex-col justify-end gap-2 z-10">
+        <div className="space-y-2">
+          <div className="inline-flex rounded-lg bg-white/80 dark:bg-white/[0.06] p-2 text-slate-900 dark:text-white ring-1 ring-slate-200/50 dark:ring-white/10">
+            <Icon className="size-3.5" />
           </div>
-          <div className="space-y-2">
-            <h3 className="font-heading text-2xl font-semibold leading-tight tracking-[-0.02em] text-slate-950 dark:text-white sm:text-[1.65rem]">
+          
+          <div className="space-y-1">
+            <h3 className="font-heading text-lg font-bold leading-tight tracking-[-0.01em] text-slate-950 dark:text-white sm:text-xl">
               {item.title}
             </h3>
-            <p
-              className={`text-slate-700 dark:text-slate-300 ${
-                item.compact
-                  ? "line-clamp-3 max-w-[18rem] text-sm leading-6"
-                  : "line-clamp-4 max-w-sm text-[0.95rem] leading-6"
-              }`}
-            >
-              {item.subtitle}
-            </p>
+            
+            <div className="grid transition-[grid-template-rows] duration-500 grid-rows-[1fr] lg:grid-rows-[0fr] lg:group-hover:grid-rows-[1fr]">
+              <div className="overflow-hidden">
+                <div className="space-y-1 transition-all duration-500 lg:opacity-0 lg:group-hover:opacity-100 lg:translate-y-2 lg:group-hover:translate-y-0">
+                  <p className="text-slate-700 dark:text-slate-300 pt-1 line-clamp-2 text-xs leading-relaxed font-medium">
+                    {item.subtitle}
+                  </p>
+                  
+                  <div className="mt-2 flex flex-wrap gap-1.5 pb-0.5">
+                    {chips.map((chip) => (
+                      <span
+                        key={chip}
+                        className="rounded-full bg-white/90 px-2 py-0.5 text-[9px] uppercase tracking-wider font-bold text-primary ring-1 ring-primary/20 backdrop-blur-md dark:bg-white/[0.12] dark:text-primary-foreground dark:ring-white/20"
+                      >
+                        {chip}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            </div>
           </div>
-        </div>
-        <div className="mt-auto flex flex-wrap gap-2">
-          {chips.map((chip) => (
-            <span
-              key={chip}
-              className="rounded-full bg-white/85 px-3 py-1 text-xs font-medium text-slate-700 ring-1 ring-slate-950/8 backdrop-blur-sm dark:bg-white/[0.12] dark:text-slate-100 dark:ring-white/10"
-            >
-              {chip}
-            </span>
-          ))}
         </div>
       </div>
     </article>
@@ -298,521 +300,340 @@ export default function Home() {
       <LandingNav />
 
       <section className="relative">
-        <div className="mx-auto flex w-full max-w-[90rem] flex-col gap-12 px-6 pb-20 pt-24 lg:px-8 lg:pb-28 lg:pt-28">
-          <div className="relative overflow-hidden rounded-3xl border border-slate-200/80 bg-white/90 dark:border-white/[0.08] dark:bg-[#0f1a2e] px-6 py-8 shadow-sm backdrop-blur-2xl lg:px-12 lg:py-12">
-            <div className="grid-surface absolute inset-0 opacity-15" />
-            <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_left,rgba(56,189,248,0.18),transparent_26%),radial-gradient(circle_at_86%_18%,rgba(251,191,36,0.1),transparent_18%),linear-gradient(180deg,rgba(255,255,255,0.05),transparent_38%)]" />
-            <div className="relative grid gap-10 lg:grid-cols-[0.92fr_1.08fr] lg:items-center">
-              <div className="space-y-7">
-                <div className="inline-flex items-center gap-2 rounded-full border border-cyan-400/20 bg-cyan-400/10 px-4 py-2 text-sm text-cyan-700 dark:text-cyan-100">
-                  <Sparkles className="size-4" />
-                  Trusted campaign ops for creator teams
-                </div>
-
-                <div className="space-y-5">
-                  <h1 className="font-heading max-w-3xl text-5xl font-semibold tracking-[-0.035em] text-slate-950 dark:text-white sm:text-6xl lg:text-[5.45rem] lg:leading-[0.92]">
-                    Run creator campaigns from profile to payout.
+        <div className="relative overflow-hidden border-b border-slate-200/85 bg-white/90 dark:border-white/[0.08] dark:bg-[#0f1a2e] px-8 pt-32 pb-24 md:px-12 lg:px-20 lg:pt-48 lg:pb-40 xl:px-32 shadow-sm backdrop-blur-2xl w-full min-h-screen flex items-center">
+          <div className="grid-surface absolute inset-0 opacity-15" />
+          <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_left,rgba(56,189,248,0.18),transparent_26%),radial-gradient(circle_at_86%_18%,rgba(251,191,36,0.1),transparent_18%),linear-gradient(180deg,rgba(255,255,255,0.05),transparent_38%)]" />
+          <div className="mx-auto max-w-7xl w-full">
+            <div className="relative grid gap-20 lg:grid-cols-2 lg:gap-24 lg:items-center">
+              <div className="space-y-12">
+                <div className="space-y-8">
+                  <h1 className="font-heading max-w-2xl text-4xl font-bold tracking-tight text-slate-950 dark:text-white sm:text-5xl lg:text-[3.5rem] lg:leading-[1.05]">
+                    Run <span className="text-primary">creator campaigns</span> from profile to payout.
                   </h1>
-                  <p className="max-w-2xl text-lg leading-8 text-slate-700 dark:text-slate-200 sm:text-xl">
+                  <p className="max-w-xl text-lg leading-relaxed text-slate-700 dark:text-slate-200">
                     Tierloom gives brands, agencies, and creators one trusted place
                     to discover talent, manage briefs, approve deliverables, settle
                     payments, and turn results into proof.
                   </p>
                 </div>
 
-                <div className="flex flex-col gap-3 sm:flex-row">
+                <div className="flex flex-col gap-4 sm:flex-row">
                   <Button
                     asChild
                     size="lg"
-                    className="h-12 rounded-full bg-slate-950 px-6 text-base font-semibold text-white shadow-[0_16px_42px_rgba(15,23,42,0.18)] hover:bg-slate-800 dark:bg-cyan-300 dark:text-slate-950 dark:hover:bg-cyan-200"
+                    className="h-14 rounded-full bg-primary px-8 text-base font-semibold text-primary-foreground hover:bg-primary/90 transition-all hover:scale-105"
                   >
-                    <Link href="/register">
-                      Start building trust
-                      <ArrowRight className="size-4" />
+                    <Link href="/register?role=creator">
+                      I&apos;m a Creator
+                      <ArrowRight className="size-4 ml-2" />
                     </Link>
                   </Button>
                   <Button
                     asChild
                     size="lg"
                     variant="outline"
-                    className="h-12 rounded-full border-slate-200 bg-white/88 px-6 text-base text-slate-950 hover:bg-white hover:text-slate-950 dark:border-white/20 dark:bg-white/8 dark:text-white dark:hover:bg-white/14 dark:hover:text-white"
+                    className="h-14 rounded-full border-2 border-primary/20 bg-white/80 px-8 text-base font-semibold text-primary hover:bg-primary/5 hover:border-primary/40 dark:border-primary/20 dark:bg-white/5 dark:text-primary-foreground dark:hover:bg-primary/20 dark:hover:border-primary/40 transition-all"
                   >
-                    <a href="#platform">See the workflow</a>
+                    <Link href="/register?role=brand">
+                      I&apos;m a Brand
+                    </Link>
                   </Button>
                 </div>
-
-                <div className="grid gap-4 pt-2 sm:grid-cols-3">
-                  {trustStats.map((stat) => (
-                    <div
-                      key={stat.value}
-                      className="rounded-2xl border border-slate-200/80 dark:border-white/[0.08] bg-white dark:bg-white/[0.04] p-5 text-slate-950 dark:text-white shadow-sm backdrop-blur-md"
-                    >
-                      <p className="font-heading text-lg font-semibold">{stat.value}</p>
-                      <p className="mt-2 text-sm leading-6 text-slate-700 dark:text-slate-200">
-                        {stat.label}
-                      </p>
-                    </div>
-                  ))}
-                </div>
               </div>
 
-              <div className="relative">
-                <div className="relative overflow-hidden rounded-3xl border border-slate-200/80 bg-white/80 dark:border-white/[0.08] dark:bg-[#0f1a2e] p-6 text-slate-950 dark:text-white shadow-sm backdrop-blur-xl">
-                  <div className="grid-surface absolute inset-0 opacity-25" />
-                  <div
-                    className="absolute inset-x-5 top-5 h-56 rounded-[1.7rem] bg-cover bg-center opacity-20 grayscale"
-                    style={{ backgroundImage: `url(${heroVisualImage})` }}
+              <div className="relative w-full h-full min-h-[300px] flex items-center justify-center lg:justify-end">
+                <div className="relative w-full max-w-[32rem] xl:max-w-[36rem] scale-[1.15] sm:scale-100 transition-transform">
+                  <Image
+                    src={heroVisualImageLight}
+                    alt="Tierloom Campaign Operations"
+                    className="relative w-full h-auto block dark:hidden"
+                    width={600}
+                    height={400}
                   />
-                  <div className="absolute inset-x-5 top-5 h-56 rounded-[1.7rem] bg-gradient-to-br from-white/80 via-white/62 to-cyan-100/40 dark:from-slate-950/74 dark:via-slate-950/54 dark:to-cyan-950/40" />
-
-                  <div className="relative grid gap-4 md:grid-cols-2">
-                    <div className="rounded-2xl border border-slate-200/80 bg-white/90 dark:border-white/[0.08] dark:bg-white/[0.04] p-6 text-slate-900 dark:text-white shadow-sm backdrop-blur-xl md:col-span-2">
-                      <div className="flex items-start justify-between gap-4">
-                        <div>
-                          <p className="text-sm font-medium text-slate-500 dark:text-slate-400">
-                            Campaign command center
-                          </p>
-                          <h2 className="font-heading mt-2 max-w-xl text-2xl font-semibold leading-tight">
-                            Discovery, briefs, approvals, payouts, and proof in one operating layer.
-                          </h2>
-                        </div>
-                        <BadgeCheck className="mt-1 size-6 text-cyan-600" />
-                      </div>
-                      <div className="mt-6 grid gap-3 sm:grid-cols-3">
-                        <div className="rounded-2xl bg-slate-950 px-4 py-3 text-white shadow-[0_14px_36px_rgba(15,23,42,0.2)]">
-                          <p className="text-xs uppercase tracking-[0.2em] text-slate-500 dark:text-slate-400">
-                            Trust
-                          </p>
-                          <p className="mt-2 text-sm font-medium">
-                            verified socials, badges, tiers
-                          </p>
-                        </div>
-                        <div className="rounded-2xl bg-white/90 px-4 py-3 ring-1 ring-slate-200 dark:bg-white/[0.08] dark:ring-white/10">
-                          <p className="text-xs uppercase tracking-[0.2em] text-slate-500 dark:text-slate-400">
-                            Ops
-                          </p>
-                          <p className="mt-2 text-sm font-medium text-slate-800 dark:text-slate-100">
-                            workspaces, roles, approvals
-                          </p>
-                        </div>
-                        <div className="rounded-2xl bg-cyan-50 px-4 py-3 ring-1 ring-cyan-100 dark:bg-cyan-300/10 dark:ring-cyan-200/15">
-                          <p className="text-xs uppercase tracking-[0.2em] text-cyan-700 dark:text-cyan-200">
-                            Revenue
-                          </p>
-                          <p className="mt-2 text-sm font-medium text-slate-800 dark:text-slate-100">
-                            deals, payments, reporting
-                          </p>
-                        </div>
-                      </div>
-                    </div>
-
-                    <div className="animate-float rounded-2xl border border-slate-200/80 bg-white/90 p-5 backdrop-blur-xl dark:border-white/[0.08] dark:bg-white/[0.04] shadow-sm">
-                      <p className="text-xs uppercase tracking-[0.2em] text-cyan-600 dark:text-cyan-200">
-                        Creator card
-                      </p>
-                      <div className="mt-4 flex items-start gap-3">
-                        <div className="flex size-12 items-center justify-center rounded-2xl bg-gradient-to-br from-cyan-300 to-blue-500 text-sm font-semibold text-slate-950">
-                          AR
-                        </div>
-                        <div>
-                          <p className="font-heading text-lg font-semibold text-slate-950 dark:text-white">
-                            Aisha Rao
-                          </p>
-                          <p className="text-sm text-slate-600 dark:text-slate-300">
-                            Tech educator • Trusted tier
-                          </p>
-                        </div>
-                      </div>
-                      <div className="mt-5 grid grid-cols-2 gap-3 text-sm">
-                        <div className="rounded-2xl bg-white/90 dark:bg-white/8 p-3">
-                          <p className="text-slate-500 dark:text-slate-400">Reach</p>
-                          <p className="mt-1 font-semibold text-slate-950 dark:text-white">2.4M</p>
-                        </div>
-                        <div className="rounded-2xl bg-white/90 dark:bg-white/8 p-3">
-                          <p className="text-slate-500 dark:text-slate-400">Rating</p>
-                          <p className="mt-1 font-semibold text-slate-950 dark:text-white">4.9 / 5</p>
-                        </div>
-                      </div>
-                    </div>
-
-                    <div className="animate-float-delayed rounded-2xl border border-slate-200/80 bg-slate-50/90 p-5 backdrop-blur-xl dark:border-white/[0.08] dark:bg-white/[0.02] shadow-sm">
-                      <p className="text-xs uppercase tracking-[0.2em] text-amber-500 dark:text-amber-200">
-                        Brand workspace
-                      </p>
-                      <div className="mt-4 flex items-center justify-between">
-                        <p className="font-heading text-lg font-semibold text-slate-950 dark:text-white">
-                          Spring launch campaign
-                        </p>
-                        <span className="rounded-full bg-emerald-300/15 px-3 py-1 text-xs text-emerald-200">
-                          12 shortlisted
-                        </span>
-                      </div>
-                      <ul className="mt-4 space-y-3 text-sm text-slate-600 dark:text-slate-300">
-                        {[
-                          "Invite creators by tier and niche",
-                          "Track approvals and revisions",
-                          "Review payments and reports",
-                        ].map((item) => (
-                          <li key={item} className="flex items-center gap-2">
-                            <CheckCircle2 className="size-4 text-cyan-300" />
-                            {item}
-                          </li>
-                        ))}
-                      </ul>
-                    </div>
-                  </div>
+                  <Image
+                    src={heroVisualImage}
+                    alt="Tierloom Campaign Operations"
+                    className="relative w-full h-auto hidden dark:block"
+                    width={600}
+                    height={400}
+                  />
                 </div>
               </div>
             </div>
           </div>
+        </div>
 
-          <div className="rounded-2xl border border-slate-200/80 bg-white/80 dark:border-white/[0.08] dark:bg-[#0f1a2e] px-8 py-6 shadow-sm backdrop-blur-xl">
-            <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
-              <div>
-                <p className="text-sm font-semibold uppercase tracking-[0.24em] text-slate-500 dark:text-slate-400">
-                  Built for creator ecosystems
-                </p>
-                <p className="mt-2 max-w-3xl text-base leading-7 text-slate-600 dark:text-slate-300">
-                  Tierloom is designed for brands, agencies, creator networks, and
-                  marketplace operators who need trust, collaboration, and revenue
-                  operations to coexist in one platform.
+      </section>
+
+      <section id="creators" className="relative py-20 lg:py-32">
+        <div className="mx-auto w-full max-w-7xl px-6 lg:px-8">
+          <div className="flex flex-col gap-16">
+            <div className="flex flex-col items-center text-center gap-8 mx-auto max-w-3xl">
+              <span className="inline-flex items-center gap-2 rounded-full border border-primary/20 bg-primary/10 px-4 py-2 text-sm text-primary dark:border-primary/20 dark:bg-primary/10 dark:text-primary-foreground">
+                <LayoutGrid className="size-4" />
+                Creator categories that feel curated
+              </span>
+              
+              <div className="space-y-6">
+                <h2 className="font-heading text-4xl font-semibold tracking-[-0.03em] text-slate-950 dark:text-white sm:text-5xl lg:text-[3.5rem] lg:leading-[1.1]">
+                  From photographers to podcasters, every creator type gets a home.
+                </h2>
+                <p className="text-lg leading-relaxed text-slate-600 dark:text-slate-300">
+                  We handle everything behind the scenes—from profiles and trust badges to campaigns and analytics. All of this comes together to give brands a clear and simple way to find and collaborate with you.
                 </p>
               </div>
-              <div className="flex flex-wrap gap-3 text-sm font-medium text-slate-700 dark:text-slate-100">
-                {["Creators", "Brands", "Agencies", "Operator teams", "Community platforms"].map(
-                  (item) => (
-                    <span
-                      key={item}
-                      className="rounded-full bg-white px-4 py-2 ring-1 ring-slate-200 dark:bg-white/[0.08] dark:ring-white/10"
-                    >
-                      {item}
-                    </span>
-                  ),
-                )}
+
+              <div className="flex flex-col sm:flex-row gap-12 sm:gap-24 pt-8 border-t border-slate-200/50 dark:border-white/10 w-full justify-center">
+                <div className="text-center">
+                  <p className="font-heading text-4xl font-bold text-primary dark:text-primary-foreground">
+                    12+
+                  </p>
+                  <p className="mt-3 text-sm font-medium uppercase tracking-widest text-slate-500 dark:text-slate-400">
+                    Categories
+                  </p>
+                </div>
+                <div className="text-center">
+                  <p className="font-heading text-4xl font-bold text-primary dark:text-primary-foreground">
+                    1 Layer
+                  </p>
+                  <p className="mt-3 text-sm font-medium uppercase tracking-widest text-slate-500 dark:text-slate-400">
+                    Of Trust Built In
+                  </p>
+                </div>
               </div>
+            </div>
+
+            <div className="grid gap-3 md:grid-cols-2 lg:grid-cols-3">
+              {creatorCategories.map((item, index) => {
+                const isWide = index === 0 || index === 3 || index === 4;
+                const bentoClass = isWide ? "md:col-span-2 h-[12rem]" : "col-span-1 h-[12rem]";
+                return <CreatorCard key={item.title} item={{ ...item, className: bentoClass }} />;
+              })}
             </div>
           </div>
         </div>
       </section>
 
-      <section id="creators" className="relative pb-20 lg:pb-28">
-        <div className="mx-auto w-full max-w-[90rem] px-6 lg:px-8">
-          <div className="relative overflow-hidden rounded-3xl border border-slate-200/80 bg-white/80 dark:border-white/[0.08] dark:bg-[#0f1a2e] px-6 py-8 text-slate-900 dark:text-white shadow-sm backdrop-blur-xl lg:px-12 lg:py-12">
-            <div className="grid-surface absolute inset-0 opacity-50" />
-            <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_left,rgba(125,211,252,0.2),transparent_28%),radial-gradient(circle_at_85%_15%,rgba(253,224,71,0.18),transparent_24%),radial-gradient(circle_at_bottom_right,rgba(147,197,253,0.18),transparent_26%)]" />
-            <div className="relative grid gap-10 lg:grid-cols-[0.84fr_1.16fr]">
-              <div className="flex flex-col justify-between gap-8">
-                <div className="space-y-5">
-                  <span className="inline-flex items-center gap-2 rounded-full border border-cyan-200 bg-white/80 px-4 py-2 text-sm text-cyan-700 shadow-sm dark:border-cyan-200/20 dark:bg-cyan-300/10 dark:text-cyan-100">
-                    <Sparkles className="size-4" />
-                    Creator categories that feel curated
-                  </span>
-                  <div className="space-y-4">
-                    <h2 className="font-heading max-w-2xl text-4xl font-semibold tracking-[-0.03em] text-slate-950 dark:text-white sm:text-5xl">
-                      From photographers to podcasters, every creator type gets a home.
-                    </h2>
-                    <p className="max-w-xl text-base leading-7 text-slate-600 dark:text-slate-300">
-                      The backend already supports identity, trust, deliverables,
-                      reviews, media kits, campaigns, and social analytics. This
-                      section translates that power into a visual story buyers can
-                      understand immediately.
-                    </p>
-                  </div>
-                </div>
-
-                <div className="grid gap-4 sm:grid-cols-2">
-                  <div className="rounded-[1.5rem] border border-white/80 bg-white/75 p-5 shadow-[0_12px_36px_rgba(15,23,42,0.05)] backdrop-blur-sm dark:border-white/10 dark:bg-white/[0.08]">
-                    <p className="text-sm text-slate-500 dark:text-slate-400">Category coverage</p>
-                    <p className="font-heading mt-2 text-4xl font-semibold text-slate-950 dark:text-white">
-                      12+
-                    </p>
-                    <p className="mt-2 text-sm leading-6 text-slate-600 dark:text-slate-300">
-                      Visual creators, editorial talent, educators, streamers, UGC
-                      specialists, and agencies.
-                    </p>
-                  </div>
-                  <div className="rounded-[1.5rem] border border-white/80 bg-white/75 p-5 shadow-[0_12px_36px_rgba(15,23,42,0.05)] backdrop-blur-sm dark:border-white/10 dark:bg-white/[0.08]">
-                    <p className="text-sm text-slate-500 dark:text-slate-400">Trust built in</p>
-                    <p className="font-heading mt-2 text-4xl font-semibold text-slate-950 dark:text-white">
-                      1 layer
-                    </p>
-                    <p className="mt-2 text-sm leading-6 text-slate-600 dark:text-slate-300">
-                      Verification, reviews, tiers, and performance reporting woven
-                      into discovery.
-                    </p>
-                  </div>
-                </div>
-              </div>
-
-              <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-6 lg:auto-rows-[minmax(16rem,auto)]">
-                {creatorCategories.map((item) => (
-                  <CreatorCard key={item.title} item={item} />
-                ))}
+      <section id="platform" className="relative py-24 lg:py-36 border-y border-slate-200/50 dark:border-white/5 bg-slate-50/30 dark:bg-slate-900/10">
+        <div className="mx-auto w-full max-w-7xl px-6 lg:px-8">
+          <div className="flex flex-col gap-16">
+            <div className="flex flex-col items-center text-center gap-8 mx-auto max-w-3xl">
+              <span className="inline-flex items-center gap-2 rounded-full border border-primary/20 bg-primary/10 px-4 py-2 text-sm text-primary dark:border-primary/20 dark:bg-primary/10 dark:text-primary-foreground">
+                <Building2 className="size-4" />
+                Platform pillars
+              </span>
+              
+              <div className="space-y-6">
+                <h2 className="font-heading text-4xl font-semibold tracking-[-0.03em] text-slate-950 dark:text-white sm:text-5xl lg:text-[3.5rem] lg:leading-[1.1]">
+                  A creator platform that sells the whole lifecycle, not just discovery.
+                </h2>
+                <p className="text-lg leading-relaxed text-slate-600 dark:text-slate-300">
+                  We have designed a complete, secure ecosystem to support your partnerships 
+                  from start to finish. We combine verified profiles, collaborative workspaces, 
+                  structured campaigns, clear deal flow, and secure payments in one trusted space.
+                </p>
               </div>
             </div>
-          </div>
-        </div>
-      </section>
 
-      <section id="platform" className="pb-20 lg:pb-28">
-        <div className="mx-auto w-full max-w-[90rem] px-6 lg:px-8">
-          <div className="mx-auto max-w-3xl text-center">
-            <p className="text-sm font-semibold uppercase tracking-[0.24em] text-slate-500 dark:text-slate-400">
-              Platform pillars
-            </p>
-            <h2 className="font-heading mt-4 text-4xl font-semibold tracking-[-0.03em] text-slate-950 dark:text-white sm:text-5xl">
-              A creator platform that sells the whole lifecycle, not just discovery.
-            </h2>
-            <p className="mt-4 text-base leading-7 text-slate-600 dark:text-slate-300 sm:text-lg">
-              Every major concept in the NestJS backend becomes a clear marketing
-              promise here: trust, workspaces, campaigns, collaboration, payments,
-              and measurable outcomes.
-            </p>
-          </div>
+            <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+              {platformFeatures.map((feature) => {
+                const Icon = feature.icon;
 
-          <div className="mt-12 grid gap-5 md:grid-cols-2 xl:grid-cols-3">
-            {platformFeatures.map((feature) => {
-              const Icon = feature.icon;
-
-              return (
-                <article
-                  key={feature.title}
-                  className="rounded-2xl border border-slate-200/80 bg-white/80 dark:border-white/[0.08] dark:bg-[#0f1a2e] p-6 shadow-sm backdrop-blur-xl transition-all hover:shadow-md"
-                >
-                  <div className="flex size-12 items-center justify-center rounded-2xl bg-slate-950 text-cyan-300">
-                    <Icon className="size-5" />
-                  </div>
-                  <h3 className="font-heading mt-6 text-2xl font-semibold tracking-tight text-slate-950 dark:text-white">
-                    {feature.title}
-                  </h3>
-                  <p className="mt-3 text-sm leading-7 text-slate-600 dark:text-slate-300">
-                    {feature.body}
-                  </p>
-                </article>
-              );
-            })}
-          </div>
-        </div>
-      </section>
-
-      <section id="workflow" className="pb-20 lg:pb-28">
-        <div className="mx-auto grid w-full max-w-[90rem] gap-10 px-6 lg:grid-cols-[0.9fr_1.1fr] lg:px-8">
-          <div className="space-y-5">
-            <p className="text-sm font-semibold uppercase tracking-[0.24em] text-slate-500 dark:text-slate-400">
-              Workflow
-            </p>
-            <h2 className="font-heading text-4xl font-semibold tracking-[-0.03em] text-slate-950 dark:text-white sm:text-5xl">
-              One operating system from profile creation to paid results.
-            </h2>
-            <p className="max-w-xl text-base leading-7 text-slate-600 dark:text-slate-300 sm:text-lg">
-              This flow mirrors the backend mental model: identity, profile, campaign,
-              deal, reporting, then trust compounding back into discovery.
-            </p>
-
-            <div className="rounded-2xl border border-slate-200/80 bg-white/80 dark:border-white/[0.08] dark:bg-[#0f1a2e] p-6 shadow-sm backdrop-blur-xl">
-              <div className="flex items-center gap-3">
-                <div className="flex size-11 items-center justify-center rounded-2xl bg-cyan-100 text-cyan-700">
-                  <ShieldCheck className="size-5" />
-                </div>
-                <div>
-                  <p className="font-heading text-xl font-semibold text-slate-950 dark:text-white">
-                    Trust compounds over time
-                  </p>
-                  <p className="text-sm text-slate-600 dark:text-slate-300">
-                    Reviews, badges, analytics, and completion history increase
-                    discoverability after each successful campaign.
-                  </p>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <div className="space-y-4">
-            {workflowSteps.map((step, index) => {
-              const Icon = step.icon;
-
-              return (
-                <article
-                  key={step.title}
-                  className="rounded-2xl border border-slate-200/80 bg-white/80 dark:border-white/[0.08] dark:bg-[#0f1a2e] p-6 shadow-sm backdrop-blur-xl transition-all hover:shadow-md"
-                >
-                  <div className="flex flex-col gap-5 sm:flex-row sm:items-start">
-                    <div className="flex items-center gap-4">
-                      <div className="flex size-12 items-center justify-center rounded-2xl bg-slate-950 text-white">
-                        <Icon className="size-5" />
-                      </div>
-                      <div className="rounded-full bg-slate-950 px-3 py-1 text-sm font-semibold text-white">
-                        0{index + 1}
-                      </div>
+                return (
+                  <article
+                    key={feature.title}
+                    className="group flex flex-col gap-5 rounded-3xl border border-transparent bg-transparent p-8 transition-all duration-300 hover:border-slate-200/50 hover:bg-white/60 hover:-translate-y-1 dark:hover:border-white/[0.08] dark:hover:bg-white/[0.02]"
+                  >
+                    <div className="inline-flex size-14 items-center justify-center rounded-2xl bg-primary/10 text-primary ring-1 ring-primary/20 transition-transform duration-300 group-hover:scale-110 dark:bg-primary/20 dark:text-primary-foreground dark:ring-primary/30">
+                      <Icon className="size-6" />
                     </div>
                     <div>
-                      <h3 className="font-heading text-2xl font-semibold text-slate-950 dark:text-white">
-                        {step.title}
+                      <h3 className="font-heading text-2xl font-bold tracking-tight text-slate-950 dark:text-white">
+                        {feature.title}
                       </h3>
-                      <p className="mt-3 text-sm leading-7 text-slate-600 dark:text-slate-300">
-                        {step.body}
+                      <p className="mt-4 text-base leading-relaxed text-slate-600 dark:text-slate-300">
+                        {feature.body}
                       </p>
-                    </div>
-                  </div>
-                </article>
-              );
-            })}
-          </div>
-        </div>
-      </section>
-
-      <section id="testimonials" className="pb-20 lg:pb-28">
-        <div className="mx-auto w-full max-w-[90rem] px-6 lg:px-8">
-          <div className="grid gap-6 lg:grid-cols-[1fr_0.8fr]">
-            <div className="rounded-3xl border border-slate-200/80 bg-white/80 dark:border-white/[0.08] dark:bg-[#0f1a2e] p-8 text-slate-950 dark:text-white shadow-sm backdrop-blur-xl">
-              <p className="text-sm font-semibold uppercase tracking-[0.24em] text-cyan-700 dark:text-cyan-100">
-                Testimonials
-              </p>
-              <h2 className="font-heading mt-4 text-4xl font-semibold tracking-[-0.03em] sm:text-5xl">
-                Marketing proof that matches the product’s depth.
-              </h2>
-              <p className="mt-4 max-w-2xl text-base leading-7 text-slate-600 dark:text-slate-300">
-                Position the platform around credibility, collaboration, and
-                commercial outcomes instead of generic creator-marketplace claims.
-              </p>
-
-              <div className="mt-8 grid gap-5 lg:grid-cols-3">
-                {testimonials.map((testimonial) => (
-                  <article
-                    key={testimonial.name}
-                    className="rounded-2xl border border-slate-200/80 bg-white/90 dark:border-white/[0.08] dark:bg-white/[0.04] p-6 shadow-sm backdrop-blur-xl"
-                  >
-                    <div className="flex items-center gap-1 text-amber-300">
-                      {Array.from({ length: 5 }).map((_, index) => (
-                        <Star key={index} className="size-4 fill-current" />
-                      ))}
-                    </div>
-                    <p className="mt-4 text-sm leading-7 text-slate-700 dark:text-slate-200">
-                      “{testimonial.quote}”
-                    </p>
-                    <div className="mt-6 border-t border-slate-200/70 dark:border-white/10 pt-4">
-                      <p className="font-heading text-lg font-semibold">
-                        {testimonial.name}
-                      </p>
-                      <p className="text-sm text-slate-500 dark:text-slate-400">{testimonial.role}</p>
                     </div>
                   </article>
-                ))}
+                );
+              })}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="workflow" className="relative py-24 lg:py-36">
+        <div className="mx-auto w-full max-w-7xl px-6 lg:px-8">
+          <div className="flex flex-col gap-16">
+            <div className="flex flex-col items-center text-center gap-8 mx-auto max-w-3xl">
+              <span className="inline-flex items-center gap-2 rounded-full border border-primary/20 bg-primary/10 px-4 py-2 text-sm text-primary dark:border-primary/20 dark:bg-primary/10 dark:text-primary-foreground">
+                <CheckCircle2 className="size-4" />
+                Workflow
+              </span>
+              
+              <div className="space-y-6">
+                <h2 className="font-heading text-4xl font-semibold tracking-[-0.03em] text-slate-950 dark:text-white sm:text-5xl lg:text-[3.5rem] lg:leading-[1.1]">
+                  One operating system from profile creation to paid results.
+                </h2>
+                <p className="text-lg leading-relaxed text-slate-600 dark:text-slate-300">
+                  Our process is designed to grow with your success: from verifying your 
+                  professional identity and matching with campaigns, to executing deals 
+                  and gathering feedback that builds long-term reputation.
+                </p>
               </div>
             </div>
 
-            <div className="space-y-5">
+            <div className="mx-auto w-full max-w-4xl relative pt-8">
+              <div className="absolute left-[1.75rem] sm:left-[2.25rem] top-12 bottom-12 w-px bg-slate-200 dark:bg-white/10 z-0 transition-all"></div>
+              
+              <div className="space-y-12 sm:space-y-16">
+                {workflowSteps.map((step, index) => {
+                  const Icon = step.icon;
+
+                  return (
+                    <div key={step.title} className="relative flex gap-6 sm:gap-12 group">
+                      <div className="flex-shrink-0 flex items-start z-10">
+                        <div className="flex size-14 sm:size-[4.5rem] items-center justify-center rounded-2xl sm:rounded-3xl bg-white ring-1 ring-slate-950/5 dark:bg-[#0f1a2e] dark:ring-white/10 group-hover:scale-110 group-hover:ring-primary/30 transition-all duration-500 shadow-sm">
+                           <span className="font-heading text-xl sm:text-2xl font-bold text-primary dark:text-primary-foreground">0{index + 1}</span>
+                        </div>
+                      </div>
+                      
+                      <article className="flex-1 rounded-2xl sm:rounded-3xl border border-transparent bg-transparent pt-1 sm:pt-4 transition-all duration-300 hover:border-slate-200/50 hover:bg-white/60 dark:hover:border-white/[0.08] dark:hover:bg-white/[0.02] p-4 -m-4 sm:p-0 sm:m-0 sm:hover:p-8 sm:hover:-m-8">
+                        <div className="flex flex-col gap-4 sm:gap-5">
+                          <div className="inline-flex size-10 sm:size-12 items-center justify-center rounded-xl sm:rounded-2xl bg-primary/10 text-primary dark:bg-primary/20 dark:text-primary-foreground transition-transform duration-300 group-hover:-translate-y-1">
+                            <Icon className="size-4 sm:size-5" />
+                          </div>
+                          <div>
+                            <h3 className="font-heading text-xl sm:text-2xl font-bold tracking-tight text-slate-950 dark:text-white">
+                              {step.title}
+                            </h3>
+                            <p className="mt-2 sm:mt-3 text-base sm:text-lg leading-relaxed text-slate-600 dark:text-slate-300 max-w-2xl">
+                              {step.body}
+                            </p>
+                          </div>
+                        </div>
+                      </article>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+
+            <div className="mx-auto max-w-3xl mt-12 w-full">
+              <div className="rounded-[2rem] border border-primary/20 bg-gradient-to-br from-primary/10 to-transparent p-10 text-center backdrop-blur-xl transition-all dark:border-primary/20 dark:from-primary/10">
+                <div className="inline-flex size-16 items-center justify-center rounded-2xl bg-primary/20 text-primary mb-6 dark:bg-primary/30 dark:text-primary-foreground">
+                  <ShieldCheck className="size-7" />
+                </div>
+                <h3 className="font-heading text-3xl font-bold text-slate-950 dark:text-white mb-4">
+                  Trust compounds over time
+                </h3>
+                <p className="text-lg leading-relaxed text-slate-600 dark:text-slate-300 mx-auto max-w-xl">
+                  Reviews, badges, analytics, and completion history increase
+                  discoverability after each successful campaign.
+                </p>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </section>
+
+      <section id="testimonials" className="relative py-24 lg:py-36 bg-slate-50/50 dark:bg-slate-900/20 border-t border-slate-200/50 dark:border-white/5">
+        <div className="mx-auto w-full max-w-7xl px-6 lg:px-8">
+          <div className="flex flex-col gap-16">
+            <div className="flex flex-col items-center text-center gap-8 mx-auto max-w-3xl">
+              <span className="inline-flex items-center gap-2 rounded-full border border-primary/20 bg-primary/10 px-4 py-2 text-sm text-primary dark:border-primary/20 dark:bg-primary/10 dark:text-primary-foreground">
+                <MessageSquare className="size-4" />
+                Testimonials
+              </span>
+              
+              <div className="space-y-6">
+                <h2 className="font-heading text-4xl font-semibold tracking-[-0.03em] text-slate-950 dark:text-white sm:text-5xl lg:text-[3.5rem] lg:leading-[1.1]">
+                  Marketing proof that matches the product’s depth.
+                </h2>
+                <p className="text-lg leading-relaxed text-slate-600 dark:text-slate-300">
+                  See how leading teams and independent creators use Tierloom to build 
+                  verified trust, simplify their daily operations, and achieve better 
+                  campaign results together.
+                </p>
+              </div>
+            </div>
+
+            <div className="grid gap-6 md:grid-cols-3 max-w-5xl mx-auto w-full pb-8">
               {reviewCards.map((review) => (
-                <article
-                  key={review.title}
-                  className="rounded-2xl border border-slate-200/80 bg-white/80 dark:border-white/[0.08] dark:bg-[#0f1a2e] p-6 shadow-sm backdrop-blur-xl"
-                >
-                  <div className="flex items-center justify-between gap-4">
-                    <div>
-                      <p className="text-sm font-medium text-slate-500 dark:text-slate-400">
-                        {review.title}
-                      </p>
-                      <p className="font-heading mt-2 text-4xl font-semibold text-slate-950 dark:text-white">
-                        {review.rating}
-                      </p>
-                    </div>
-                    <div className="flex items-center gap-1 text-amber-500">
-                      {Array.from({ length: 5 }).map((_, index) => (
-                        <Star key={index} className="size-4 fill-current" />
-                      ))}
-                    </div>
+                <div key={review.title} className="flex flex-col items-center text-center rounded-3xl border border-transparent bg-transparent p-6 transition-all duration-300 hover:border-slate-200/50 hover:bg-white/60 dark:hover:border-white/[0.08] dark:hover:bg-white/[0.02]">
+                  <p className="text-sm font-medium uppercase tracking-widest text-slate-500 dark:text-slate-400">
+                    {review.title}
+                  </p>
+                  <p className="font-heading mt-3 text-5xl font-bold text-slate-950 dark:text-white">
+                    {review.rating}
+                  </p>
+                  <div className="mt-3 flex items-center justify-center gap-1 text-primary">
+                    {Array.from({ length: 5 }).map((_, index) => (
+                      <Star key={index} className="size-4 fill-current" />
+                    ))}
                   </div>
-                  <p className="mt-4 text-sm leading-7 text-slate-600 dark:text-slate-300">
+                  <p className="mt-4 text-sm leading-relaxed text-slate-600 dark:text-slate-300">
                     {review.body}
                   </p>
-                </article>
+                </div>
+              ))}
+            </div>
+
+            <div className="w-full">
+              <TestimonialsCarousel testimonials={testimonials} />
+            </div>
+
+          </div>
+        </div>
+      </section>
+
+      <section id="faq" className="relative py-24 lg:py-36">
+        <div className="mx-auto w-full max-w-4xl px-6 lg:px-8">
+          <div className="flex flex-col gap-16">
+            <div className="flex flex-col items-center text-center gap-8">
+              <span className="inline-flex items-center gap-2 rounded-full border border-primary/20 bg-primary/10 px-4 py-2 text-sm text-primary dark:border-primary/20 dark:bg-primary/10 dark:text-primary-foreground">
+                <HelpCircle className="size-4" />
+                FAQ
+              </span>
+              
+              <div className="space-y-6">
+                <h2 className="font-heading text-4xl font-semibold tracking-[-0.03em] text-slate-950 dark:text-white sm:text-5xl lg:text-[3.5rem] lg:leading-[1.1]">
+                  The questions buyers ask before they say yes.
+                </h2>
+                <p className="text-lg leading-relaxed text-slate-600 dark:text-slate-300">
+                  Find simple, direct answers to common questions about how Tierloom 
+                  protects payments, verifies creator metrics, and helps teams collaborate.
+                </p>
+              </div>
+            </div>
+
+            <div className="divide-y divide-slate-200/50 dark:divide-white/5">
+              {faqs.map((faq) => (
+                <details
+                  key={faq.question}
+                  className="group py-8 first:pt-0 last:pb-0 transition-all"
+                >
+                  <summary className="flex cursor-pointer list-none items-center justify-between gap-4 font-heading text-xl font-semibold text-slate-950 dark:text-white hover:text-primary transition-colors">
+                    {faq.question}
+                    <span className="flex size-10 flex-shrink-0 items-center justify-center rounded-full border border-slate-200/80 bg-white text-slate-500 transition-all group-hover:border-primary/30 group-hover:text-primary group-open:rotate-45 dark:border-white/10 dark:bg-[#0f1a2e] dark:text-slate-400">
+                      +
+                    </span>
+                  </summary>
+                  <div className="mt-6 pr-12">
+                    <p className="text-lg leading-relaxed text-slate-600 dark:text-slate-300">
+                      {faq.answer}
+                    </p>
+                  </div>
+                </details>
               ))}
             </div>
           </div>
         </div>
       </section>
 
-      <section id="faq" className="pb-20 lg:pb-28">
-        <div className="mx-auto grid w-full max-w-[90rem] gap-10 px-6 lg:grid-cols-[0.86fr_1.14fr] lg:px-8">
-          <div>
-            <p className="text-sm font-semibold uppercase tracking-[0.24em] text-slate-500 dark:text-slate-400">
-              FAQ
-            </p>
-            <h2 className="font-heading mt-4 text-4xl font-semibold tracking-[-0.03em] text-slate-950 dark:text-white sm:text-5xl">
-              The questions buyers ask before they say yes.
-            </h2>
-            <p className="mt-4 max-w-xl text-base leading-7 text-slate-600 dark:text-slate-300 sm:text-lg">
-              These answers are written to match the actual backend architecture,
-              so the landing page is grounded in what the product is really built to
-              support.
-            </p>
-          </div>
-
-          <div className="space-y-4">
-            {faqs.map((faq) => (
-              <details
-                key={faq.question}
-                className="group rounded-2xl border border-slate-200/80 bg-white/80 dark:border-white/[0.08] dark:bg-[#0f1a2e] p-6 shadow-sm backdrop-blur-xl transition-all"
-              >
-                <summary className="flex cursor-pointer list-none items-center justify-between gap-4 font-heading text-xl font-semibold text-slate-950 dark:text-white">
-                  {faq.question}
-                  <span className="rounded-full bg-slate-950 px-3 py-1 text-xs font-medium text-white transition-transform group-open:rotate-45">
-                    +
-                  </span>
-                </summary>
-                <p className="mt-4 max-w-3xl text-sm leading-7 text-slate-600 dark:text-slate-300">
-                  {faq.answer}
-                </p>
-              </details>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      <section id="cta" className="pb-16">
-        <div className="mx-auto w-full max-w-[90rem] px-6 lg:px-8">
-          <div className="relative overflow-hidden rounded-3xl border border-slate-200/80 bg-white/90 dark:border-white/[0.08] dark:bg-[#0f1a2e] px-6 py-10 text-slate-950 dark:text-white shadow-sm backdrop-blur-xl sm:px-8 sm:py-12 lg:px-12">
-            <div className="absolute inset-y-0 right-0 w-1/2 bg-[radial-gradient(circle_at_center,rgba(255,255,255,0.1),transparent_55%)]" />
-            <div className="relative flex flex-col gap-8 lg:flex-row lg:items-end lg:justify-between">
-              <div className="max-w-3xl">
-                <p className="text-sm font-semibold uppercase tracking-[0.24em] text-cyan-700 dark:text-cyan-100">
-                  Ready to launch
-                </p>
-                <h2 className="font-heading mt-4 text-4xl font-semibold tracking-[-0.03em] sm:text-5xl">
-                  Turn Tierloom into the marketing page your platform deserves.
-                </h2>
-                <p className="mt-4 text-base leading-7 text-slate-600 dark:text-slate-300 sm:text-lg">
-                  Position your product around trust, creator identity, collaborative
-                  workspaces, campaign execution, and measurable outcomes from the
-                  first scroll.
-                </p>
-              </div>
-
-              <div className="flex flex-col gap-3 sm:flex-row">
-                <Button
-                  asChild
-                  size="lg"
-                  className="h-12 rounded-full bg-white px-6 text-base font-semibold text-slate-950 hover:bg-slate-100"
-                >
-                  <a href="mailto:hello@tierloom.io">
-                    Book a walkthrough
-                    <ArrowRight className="size-4" />
-                  </a>
-                </Button>
-                <Button
-                  asChild
-                  size="lg"
-                  variant="outline"
-                  className="h-12 rounded-full border-white/20 bg-white/82 dark:bg-white/5 px-6 text-base text-slate-950 dark:text-white hover:bg-white/10 hover:text-slate-950 dark:hover:text-white"
-                >
-                  <a href="#platform">See the platform pillars</a>
-                </Button>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
+      <PublicCTA />
       <PublicFooter />
     </main>
   );
