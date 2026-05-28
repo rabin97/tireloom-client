@@ -6,15 +6,14 @@ import { ModeToggle } from "@/components/mode-toggle";
 
 export function MinimalHeader() {
   return (
-    <header className="absolute inset-x-0 top-0 z-50 w-full px-4 py-3 sm:px-6 lg:px-8">
-      <div className="mx-auto flex h-16 w-full max-w-[90rem] items-center justify-between rounded-full border border-slate-200/80 bg-white/80 px-3 shadow-sm backdrop-blur-xl dark:border-white/[0.08] dark:bg-slate-950/80 sm:px-4">
-        <Link
-          href="/"
-          className="flex min-w-0 items-center gap-3 rounded-full px-2 py-1.5 text-slate-950 transition-colors hover:bg-slate-950/5 dark:text-white dark:hover:bg-white/8"
-        >
-          <Logo className="size-10" />
+    <header className="sticky top-0 z-50 w-full border-b border-slate-200/80 bg-white/90 backdrop-blur-xl dark:border-white/[0.08] dark:bg-[#0f1a2e]/90 shadow-sm transition-all duration-300">
+      <div className="mx-auto flex h-20 w-full max-w-7xl items-center justify-between px-6 lg:px-8">
+        <Link href="/" className="flex items-center gap-2 group">
+          <div className="flex size-9 items-center justify-center rounded-md border-2 border-primary bg-transparent transition-colors group-hover:bg-primary/5">
+            <Logo className="size-5 text-primary" />
+          </div>
           <div className="hidden min-w-0 sm:block">
-            <p className="font-heading text-lg font-semibold leading-none tracking-tight">
+            <p className="font-heading text-lg font-bold leading-none tracking-tight text-slate-950 dark:text-white">
               Tierloom
             </p>
             <p className="mt-1 text-[0.68rem] uppercase tracking-[0.16em] text-slate-500 dark:text-slate-400">
@@ -28,7 +27,7 @@ export function MinimalHeader() {
           <Button
             asChild
             variant="ghost"
-            className="rounded-full px-4 text-slate-700 hover:bg-slate-950/5 hover:text-slate-950 dark:text-slate-200 dark:hover:bg-white/10 dark:hover:text-white flex items-center gap-2"
+            className="rounded-full px-5 text-sm font-medium text-slate-600 hover:bg-slate-100 hover:text-slate-950 dark:text-slate-300 dark:hover:bg-white/10 dark:hover:text-white transition-all flex items-center gap-2"
           >
             <Link href="/">
               <ArrowLeft className="size-4" />

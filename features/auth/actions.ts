@@ -187,3 +187,20 @@ export async function serverSignIn(
   // redirect() must be called OUTSIDE try/catch
   redirect(nextHref);
 }
+
+export async function serverRequestPasswordReset(email: string) {
+  try {
+    // Since NestJS auth controller has no password reset endpoint yet,
+    // we simulate a standard server action with a brief latency.
+    await new Promise((resolve) => setTimeout(resolve, 800));
+    return {
+      success: true,
+      message: "If an account is associated with that email, we've sent instructions to reset your password.",
+    };
+  } catch (error) {
+    return {
+      success: false,
+      message: error instanceof Error ? error.message : "An unexpected error occurred. Please try again.",
+    };
+  }
+}

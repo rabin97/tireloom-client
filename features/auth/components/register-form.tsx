@@ -3,19 +3,17 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { type FormEvent, startTransition, useState } from "react";
+import { type FormEvent, startTransition, useState, useEffect } from "react";
 import { useForm, useWatch } from "react-hook-form";
+import { LoaderCircle, CheckCircle2 } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import {
   AuthInput,
   Field,
-  FormSection,
   FormNotice,
 } from "@/features/auth/components/auth-form-primitives";
-import { AuthRoleExperiencePanel } from "@/features/auth/components/auth-role-experience-panel";
 import {
-  SIGNUP_DISABLED_ROLES,
   SIGNUP_DISABLED_ROLE_MESSAGE,
   isSignupRoleAllowed,
 } from "@/features/auth/constants";
@@ -28,24 +26,13 @@ import type { RegisterResult } from "@/features/auth/types";
 import { getOnboardingHref } from "@/features/auth/utils";
 import { useRegisterMutation } from "@/redux/features/auth/authApi";
 
-const registerRoleCopy: Record<
-  RegisterFormValues["role"],
-  {
-    railDescription: string;
-  }
-> = {
-  CREATOR: {
-    railDescription: "Profile, proof, and creator-ready setup",
-  },
-  BRAND: {
-    railDescription: "Team identity, targeting, and campaign setup",
-  },
-  AGENCY: {
-    railDescription: "Services, clients, talent, and delivery flow",
-  },
-};
-
-export function RegisterForm() {
+export function RegisterForm({
+  role = "CREATOR",
+  onBack,
+}: {
+  role?: RegisterFormValues["role"];
+  onBack?: () => void;
+}) {
   const router = useRouter();
   const [submissionError, setSubmissionError] = useState<string | null>(null);
   const [pendingVerification, setPendingVerification] = useState<{
@@ -59,7 +46,7 @@ export function RegisterForm() {
   const form = useForm<RegisterFormValues>({
     resolver: zodResolver(registerSchema as never),
     defaultValues: {
-      role: "CREATOR",
+      role: role,
       firstName: "",
       lastName: "",
       email: "",
@@ -70,11 +57,15 @@ export function RegisterForm() {
     },
   });
 
+  useEffect(() => {
+    form.setValue("role", role);
+  }, [role, form]);
+
   const selectedRole = useWatch({
     control: form.control,
     name: "role",
   });
-  const selectedRoleValue = (selectedRole ?? "CREATOR") as RegisterFormValues["role"];
+  const selectedRoleValue = (selectedRole ?? role) as RegisterFormValues["role"];
 
   function blockDisabledSignup() {
     form.setError("role", {
@@ -82,19 +73,6 @@ export function RegisterForm() {
       message: SIGNUP_DISABLED_ROLE_MESSAGE,
     });
     setSubmissionError(SIGNUP_DISABLED_ROLE_MESSAGE);
-  }
-
-  function handleRoleSelect(nextValue: RegisterFormValues["role"]) {
-    if (!isSignupRoleAllowed(nextValue)) {
-      blockDisabledSignup();
-      return;
-    }
-
-    form.clearErrors("role");
-    form.setValue("role", nextValue, {
-      shouldDirty: true,
-      shouldValidate: true,
-    });
   }
 
   async function onSubmit(values: RegisterFormValues) {
@@ -186,24 +164,25 @@ export function RegisterForm() {
       : null;
 
     return (
-      <div className="space-y-4">
-        <div className="space-y-1.5">
-          <p className="text-sm font-semibold uppercase tracking-[0.24em] text-slate-500 dark:text-slate-400">
-            Verify email
-          </p>
-          <h2 className="font-heading text-3xl font-semibold tracking-[-0.04em] text-slate-950 dark:text-white">
+      <div className="flex flex-col gap-6 text-center py-4">
+        <div className="mx-auto flex size-12 items-center justify-center rounded-full bg-emerald-100 dark:bg-emerald-950/30 text-emerald-600 dark:text-emerald-400">
+          <CheckCircle2 className="size-6" />
+        </div>
+
+        <div className="space-y-2">
+          <h2 className="font-heading text-2xl font-bold tracking-tight text-slate-950 dark:text-white">
             {pendingVerification.verificationEmailQueued
-              ? "Check your inbox."
-              : "Account created. Verify next."}
+              ? "Check your inbox"
+              : "Account created"}
           </h2>
-          <p className="max-w-2xl text-sm leading-6 text-slate-600 dark:text-slate-300">
+          <p className="text-sm text-slate-500 dark:text-slate-400 max-w-sm mx-auto leading-relaxed">
             {pendingVerification.verificationEmailQueued ? (
               <>
                 We sent a magic link to{" "}
                 <span className="font-semibold text-slate-950 dark:text-white">
                   {pendingVerification.email}
                 </span>
-                . Open it to verify your account and continue onboarding.
+                . Open it to verify your account and continue.
               </>
             ) : (
               <>
@@ -211,55 +190,65 @@ export function RegisterForm() {
                 <span className="font-semibold text-slate-950 dark:text-white">
                   {pendingVerification.email}
                 </span>
-                , but the verification email could not be queued right away.
+                , but verification email could not be sent.
               </>
             )}
           </p>
         </div>
 
-        <FormNotice
-          tone={pendingVerification.verificationEmailQueued ? "success" : "default"}
-          title={
-            pendingVerification.verificationEmailQueued
-              ? "Magic link sent"
-              : "How to get a fresh link"
-          }
-          description={
-            pendingVerification.verificationEmailQueued
-              ? expiresInMinutes
-                ? `The link expires in ${expiresInMinutes} minutes. If it expires, sign in with this email and password and the server will send a fresh link automatically.`
-                : "If the link expires, sign in with this email and password and the server will send a fresh link automatically."
-              : "Sign in with this email and password. The server will automatically send a new verification link if the account is still unverified."
-          }
-        />
+        <div className="mt-2">
+          <FormNotice
+            tone={pendingVerification.verificationEmailQueued ? "success" : "default"}
+            title={
+              pendingVerification.verificationEmailQueued
+                ? "Magic link sent"
+                : "How to verify"
+            }
+            description={
+              pendingVerification.verificationEmailQueued
+                ? expiresInMinutes
+                  ? `The link expires in ${expiresInMinutes} minutes. If it expires, sign in to send a new one.`
+                  : "If the link expires, sign in to send a new one."
+                : "Sign in with your email and password to receive a new verification link."
+            }
+          />
+        </div>
 
-        <p className="text-sm text-slate-600 dark:text-slate-400">
-          Need another link later?{" "}
-          <Link
-            className="font-semibold text-slate-950 dark:text-white"
-            href={`/login?email=${encodeURIComponent(pendingVerification.email)}`}
+        <div className="mt-4 flex flex-col gap-3">
+          <Button
+            asChild
+            size="lg"
+            className="w-full rounded-[1rem] bg-primary text-base font-semibold text-white shadow-[0_8px_20px_rgba(133,92,255,0.25)] hover:bg-primary/90 transition-all"
           >
-            Sign in
-          </Link>
-          {" "}and the server will handle it automatically.
-        </p>
+            <Link href={`/login?email=${encodeURIComponent(pendingVerification.email)}`}>
+              Sign In to Continue
+            </Link>
+          </Button>
+        </div>
       </div>
     );
   }
 
   return (
-    <div className="space-y-3">
-      <div className="space-y-1.5">
-        <p className="text-sm font-semibold uppercase tracking-[0.24em] text-slate-500 dark:text-slate-400">
-          Account Setup
-        </p>
-        <h2 className="font-heading text-3xl font-semibold tracking-[-0.04em] text-slate-950 dark:text-white">
-          Create your account and keep moving.
-        </h2>
-        <p className="max-w-2xl text-sm leading-5 text-slate-600 dark:text-slate-300">
-          Choose your role, add your details, and we will move you straight into
-          the setup flow that fits your workspace.
-        </p>
+    <div className="flex flex-col gap-6">
+      <div className="flex items-center justify-between">
+        <div className="space-y-1">
+          <h2 className="font-heading text-2xl font-bold tracking-tight text-slate-950 dark:text-white">
+            Register as a {role === "CREATOR" ? "Creator" : "Brand"}
+          </h2>
+          <p className="text-sm text-slate-500 dark:text-slate-400">
+            Enter your details to create your workspace.
+          </p>
+        </div>
+        {onBack && (
+          <button
+            type="button"
+            onClick={onBack}
+            className="text-xs font-semibold text-primary hover:text-primary/80 transition-colors"
+          >
+            Change role
+          </button>
+        )}
       </div>
 
       {submissionError ? (
@@ -270,167 +259,153 @@ export function RegisterForm() {
         />
       ) : null}
 
-      <form className="space-y-3" onSubmit={handleFormSubmit}>
-        <AuthRoleExperiencePanel
-          value={selectedRoleValue}
-          onChange={handleRoleSelect}
-          error={form.formState.errors.role?.message}
-          disabled={form.formState.isSubmitting}
-          disabledRoles={SIGNUP_DISABLED_ROLES}
-          disabledRoleMessage={SIGNUP_DISABLED_ROLE_MESSAGE}
-          sectionEyebrow="Role"
-          sectionDescription="Pick your workspace lane."
-          fieldLabel="Join Tierloom as"
-          copyByRole={registerRoleCopy}
-        />
-
-        <FormSection
-          title="Account details"
-          description="Add the basics for the account you want to start with."
-          className="p-4 sm:p-4"
-        >
-          <div className="grid gap-4 sm:grid-cols-2">
-            <Field
-              label="First name"
-              error={form.formState.errors.firstName?.message}
-            >
-              <AuthInput
-                {...form.register("firstName")}
-                autoComplete="given-name"
-                className="h-11"
-                placeholder="Rabin"
-                error={Boolean(form.formState.errors.firstName)}
-              />
-            </Field>
-
-            <Field
-              label="Last name"
-              error={form.formState.errors.lastName?.message}
-            >
-              <AuthInput
-                {...form.register("lastName")}
-                autoComplete="family-name"
-                className="h-11"
-                placeholder="Karmakar"
-                error={Boolean(form.formState.errors.lastName)}
-              />
-            </Field>
-
-            <Field label="Email" error={form.formState.errors.email?.message}>
-              <AuthInput
-                {...form.register("email")}
-                autoComplete="email"
-                className="h-11"
-                placeholder="you@company.com"
-                error={Boolean(form.formState.errors.email)}
-              />
-            </Field>
-
-            <Field
-              label="Username"
-              error={form.formState.errors.username?.message}
-            >
-              <AuthInput
-                {...form.register("username")}
-                autoCapitalize="none"
-                autoComplete="username"
-                className="h-11"
-                placeholder="rabin.builds"
-                error={Boolean(form.formState.errors.username)}
-              />
-            </Field>
-
-            <Field
-              label="Password"
-              error={form.formState.errors.password?.message}
-            >
-              <AuthInput
-                {...form.register("password")}
-                autoComplete="new-password"
-                className="h-11"
-                placeholder="StrongPass123!"
-                type="password"
-                error={Boolean(form.formState.errors.password)}
-              />
-            </Field>
-
-            <Field
-              label="Confirm password"
-              error={form.formState.errors.confirmPassword?.message}
-            >
-              <AuthInput
-                {...form.register("confirmPassword")}
-                autoComplete="new-password"
-                className="h-11"
-                placeholder="Repeat password"
-                type="password"
-                error={Boolean(form.formState.errors.confirmPassword)}
-              />
-            </Field>
-          </div>
-
-          <label className="auth-panel mt-4 flex items-start gap-3 rounded-[1.3rem] p-3.5">
-            <input
-              type="checkbox"
-              className="mt-1 size-4 rounded border-slate-300 text-slate-950 focus:ring-cyan-300 dark:border-white/20 dark:bg-slate-950 dark:text-cyan-300"
-              {...form.register("acceptTermsAndConditions")}
+      <form className="flex flex-col gap-5" onSubmit={handleFormSubmit}>
+        <div className="grid gap-4 sm:grid-cols-2">
+          <Field
+            label="First name"
+            error={form.formState.errors.firstName?.message}
+          >
+            <AuthInput
+              {...form.register("firstName")}
+              autoComplete="given-name"
+              className="pl-4 h-12 bg-white/70 dark:bg-slate-950/40 border-slate-200/60 dark:border-white/5 focus:border-primary/50 focus:ring-primary/10"
+              placeholder="e.g. John"
+              error={Boolean(form.formState.errors.firstName)}
             />
-            <span className="space-y-1 text-sm text-slate-600 dark:text-slate-300">
-              <span className="block font-medium text-slate-950 dark:text-slate-100">
-                I accept the platform{" "}
-                <Link
-                  href="/terms-and-conditions"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="text-cyan-600 underline underline-offset-2 hover:text-cyan-700 dark:text-cyan-300 dark:hover:text-cyan-200"
-                  onClick={(e) => e.stopPropagation()}
-                >
-                  Terms &amp; Conditions
-                </Link>{" "}
-                and{" "}
-                <Link
-                  href="/privacy-policy"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="text-cyan-600 underline underline-offset-2 hover:text-cyan-700 dark:text-cyan-300 dark:hover:text-cyan-200"
-                  onClick={(e) => e.stopPropagation()}
-                >
-                  Privacy Policy
-                </Link>
-                .
-              </span>
-              <span className="block leading-6">
-                This lets us create your account and continue into setup.
-              </span>
-              {form.formState.errors.acceptTermsAndConditions?.message ? (
-                <span className="block font-medium text-rose-600 dark:text-rose-400">
-                  {form.formState.errors.acceptTermsAndConditions.message}
-                </span>
-              ) : null}
+          </Field>
+
+          <Field
+            label="Last name"
+            error={form.formState.errors.lastName?.message}
+          >
+            <AuthInput
+              {...form.register("lastName")}
+              autoComplete="family-name"
+              className="pl-4 h-12 bg-white/70 dark:bg-slate-950/40 border-slate-200/60 dark:border-white/5 focus:border-primary/50 focus:ring-primary/10"
+              placeholder="e.g. Doe"
+              error={Boolean(form.formState.errors.lastName)}
+            />
+          </Field>
+
+          <Field label="Email" error={form.formState.errors.email?.message}>
+            <AuthInput
+              {...form.register("email")}
+              autoComplete="email"
+              className="pl-4 h-12 bg-white/70 dark:bg-slate-950/40 border-slate-200/60 dark:border-white/5 focus:border-primary/50 focus:ring-primary/10"
+              placeholder="you@example.com"
+              error={Boolean(form.formState.errors.email)}
+            />
+          </Field>
+
+          <Field
+            label="Username"
+            error={form.formState.errors.username?.message}
+          >
+            <AuthInput
+              {...form.register("username")}
+              autoCapitalize="none"
+              autoComplete="username"
+              className="pl-4 h-12 bg-white/70 dark:bg-slate-950/40 border-slate-200/60 dark:border-white/5 focus:border-primary/50 focus:ring-primary/10"
+              placeholder="e.g. johndoe"
+              error={Boolean(form.formState.errors.username)}
+            />
+          </Field>
+
+          <Field
+            label="Password"
+            error={form.formState.errors.password?.message}
+          >
+            <AuthInput
+              {...form.register("password")}
+              autoComplete="new-password"
+              className="pl-4 h-12 bg-white/70 dark:bg-slate-950/40 border-slate-200/60 dark:border-white/5 focus:border-primary/50 focus:ring-primary/10"
+              placeholder="••••••••"
+              type="password"
+              error={Boolean(form.formState.errors.password)}
+            />
+          </Field>
+
+          <Field
+            label="Confirm password"
+            error={form.formState.errors.confirmPassword?.message}
+          >
+            <AuthInput
+              {...form.register("confirmPassword")}
+              autoComplete="new-password"
+              className="pl-4 h-12 bg-white/70 dark:bg-slate-950/40 border-slate-200/60 dark:border-white/5 focus:border-primary/50 focus:ring-primary/10"
+              placeholder="••••••••"
+              type="password"
+              error={Boolean(form.formState.errors.confirmPassword)}
+            />
+          </Field>
+        </div>
+
+        <label className="auth-panel flex items-start gap-3 rounded-[1.3rem] p-3.5 border border-slate-200/40 dark:border-white/5 bg-slate-50/20 dark:bg-transparent">
+          <input
+            type="checkbox"
+            className="mt-1 size-4 rounded border-slate-300 text-primary focus:ring-primary/20 dark:border-white/20 dark:bg-slate-950 dark:text-primary"
+            {...form.register("acceptTermsAndConditions")}
+          />
+          <span className="space-y-1 text-xs text-slate-500 dark:text-slate-400">
+            <span className="block font-semibold text-slate-900 dark:text-slate-200">
+              I accept the platform{" "}
+              <Link
+                href="/terms-and-conditions"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-primary hover:underline hover:text-primary/80"
+                onClick={(e) => e.stopPropagation()}
+              >
+                Terms &amp; Conditions
+              </Link>{" "}
+              and{" "}
+              <Link
+                href="/privacy-policy"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-primary hover:underline hover:text-primary/80"
+                onClick={(e) => e.stopPropagation()}
+              >
+                Privacy Policy
+              </Link>
+              .
             </span>
-          </label>
-        </FormSection>
+            <span className="block leading-5">
+              This lets us create your account and continue into setup.
+            </span>
+            {form.formState.errors.acceptTermsAndConditions?.message ? (
+              <span className="block font-medium text-rose-600 dark:text-rose-400">
+                {form.formState.errors.acceptTermsAndConditions.message}
+              </span>
+            ) : null}
+          </span>
+        </label>
 
         <Button
           type="submit"
           size="lg"
-          className="h-11 w-full rounded-full bg-slate-950 text-base text-white shadow-[0_18px_40px_rgba(15,23,42,0.16)] hover:bg-slate-800 dark:bg-white dark:text-slate-950 dark:shadow-[0_18px_44px_rgba(0,0,0,0.34)] dark:hover:bg-slate-200"
+          className="mt-2 h-12 w-full rounded-[1rem] bg-primary text-base font-semibold text-white shadow-[0_8px_20px_rgba(133,92,255,0.25)] hover:bg-primary/90 hover:shadow-[0_8px_25px_rgba(133,92,255,0.35)] hover:-translate-y-[1px] transition-all duration-300 dark:shadow-[0_8px_20px_rgba(133,92,255,0.15)] disabled:opacity-70 disabled:hover:bg-primary disabled:hover:translate-y-0"
           disabled={
-            form.formState.isSubmitting || !isSignupRoleAllowed(selectedRoleValue)
+            form.formState.isSubmitting || !isSignupRoleAllowed(role)
           }
         >
-          {form.formState.isSubmitting
-            ? "Creating account and sending magic link..."
-            : "Create account"}
+          {form.formState.isSubmitting ? (
+            <>
+              <LoaderCircle className="mr-2 size-5 animate-spin" />
+              Creating account...
+            </>
+          ) : (
+            "Create account"
+          )}
         </Button>
       </form>
 
-      <p className="text-sm text-slate-600 dark:text-slate-400">
-        Already have an account?{" "}
-        <Link className="font-semibold text-slate-950 dark:text-white" href="/login">
+      <div className="mt-2 flex items-center justify-center gap-2 text-sm text-slate-500 dark:text-slate-400">
+        <span>Already have an account?</span>
+        <Link className="font-semibold text-primary hover:text-primary/80 transition-colors" href="/login">
           Sign in
         </Link>
-      </p>
+      </div>
     </div>
   );
 }
