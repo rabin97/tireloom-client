@@ -28,7 +28,7 @@ export const metadata: Metadata = {
 // ── Section heading chip ────────────────────────────────────────────────────
 function SectionTag({ label }: { label: string }) {
   return (
-    <p className="mb-3 text-[10px] font-bold uppercase tracking-[0.22em] text-cyan-600 dark:text-cyan-400">
+    <p className="mb-3 text-[10px] font-bold uppercase tracking-[0.22em] text-primary dark:text-primary-foreground">
       {label}
     </p>
   );
@@ -78,7 +78,7 @@ function BulletList({ items }: { items: string[] }) {
     <ul className="ml-4 space-y-2">
       {items.map((item, i) => (
         <li key={i} className="flex gap-2">
-          <span className="mt-2 size-1.5 shrink-0 rounded-full bg-cyan-500 dark:bg-cyan-400" />
+          <span className="mt-2 size-1.5 shrink-0 rounded-full bg-primary dark:bg-primary-foreground" />
           <span>{item}</span>
         </li>
       ))}
@@ -97,7 +97,7 @@ function Callout({
   const styles =
     variant === "warning"
       ? "border-amber-200 bg-amber-50 text-amber-800 dark:border-amber-400/20 dark:bg-amber-400/10 dark:text-amber-300"
-      : "border-cyan-200 bg-cyan-50 text-cyan-800 dark:border-cyan-400/20 dark:bg-cyan-400/10 dark:text-cyan-200";
+      : "border-primary/20 bg-primary/5 text-primary dark:border-primary/30 dark:bg-primary/10 dark:text-primary-foreground";
   return (
     <div className={`rounded-xl border px-4 py-3 text-sm leading-6 ${styles}`}>
       {children}
@@ -128,13 +128,13 @@ export default function PrivacyPolicyPage() {
       <div className="absolute inset-x-0 top-0 -z-10 h-[36rem] bg-[radial-gradient(circle_at_top_left,rgba(56,189,248,0.15),transparent_35%),radial-gradient(circle_at_top_right,rgba(251,191,36,0.12),transparent_30%),linear-gradient(180deg,rgba(15,23,42,0.92),rgba(15,23,42,0.82)_40%,transparent)]" />
       <MinimalHeader />
 
-      <main className="mx-auto max-w-[90rem] px-4 pt-24 pb-20 sm:px-6 lg:px-8">
+      <main className="mx-auto max-w-[90rem] px-4 pt-12 pb-20 sm:px-6 lg:px-8">
         {/* ── Modern Professional Hero ── */}
         <div className="relative mb-16 rounded-2xl border border-slate-200/80 bg-white/60 px-8 py-12 backdrop-blur-xl dark:border-white/[0.08] dark:bg-slate-950/40 lg:px-12 lg:py-16">
           <div className="absolute inset-0 rounded-2xl bg-[radial-gradient(circle_at_top_left,rgba(56,189,248,0.08),transparent_40%)] pointer-events-none" />
           <div className="relative z-10 max-w-3xl">
             <div className="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white px-3 py-1 text-xs font-medium text-slate-600 shadow-sm dark:border-white/10 dark:bg-white/5 dark:text-slate-300 mb-6">
-              <ShieldCheck className="size-3.5 text-cyan-500" />
+              <ShieldCheck className="size-3.5 text-primary" />
               <span>Legal &amp; Compliance</span>
             </div>
             <h1 className="font-heading text-3xl font-bold tracking-tight text-slate-950 dark:text-white sm:text-4xl lg:text-5xl">
@@ -205,7 +205,7 @@ export default function PrivacyPolicyPage() {
                   have questions, reach us at:{" "}
                   <a
                     href="mailto:support@tierloom.com"
-                    className="font-medium text-cyan-600 underline-offset-2 hover:underline dark:text-cyan-400"
+                    className="font-medium text-primary underline-offset-2 hover:underline dark:text-primary-foreground"
                   >
                     support@tierloom.com
                   </a>
@@ -424,7 +424,7 @@ export default function PrivacyPolicyPage() {
                   To exercise any of these rights, contact us at{" "}
                   <a
                     href="mailto:support@tierloom.com"
-                    className="font-medium text-cyan-600 underline-offset-2 hover:underline dark:text-cyan-400"
+                    className="font-medium text-primary underline-offset-2 hover:underline dark:text-primary-foreground"
                   >
                     support@tierloom.com
                   </a>
@@ -537,7 +537,7 @@ export default function PrivacyPolicyPage() {
                   </div>
                   <Link
                     href="/contact"
-                    className="inline-flex items-center justify-center gap-2 rounded-xl bg-cyan-600 px-6 py-3 text-sm font-medium text-white shadow-sm transition hover:bg-cyan-500 dark:bg-cyan-500 dark:text-slate-950 dark:hover:bg-cyan-400 shrink-0"
+                    className="inline-flex items-center justify-center gap-2 rounded-xl bg-primary px-6 py-3 text-sm font-medium text-primary-foreground shadow-sm transition hover:bg-primary/90 shrink-0"
                   >
                     <span>Contact Us</span>
                     <ArrowUpRight className="size-4" />

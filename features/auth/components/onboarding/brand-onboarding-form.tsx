@@ -277,17 +277,17 @@ export function BrandOnboardingForm({ user }: { user: CurrentUser }) {
           <div className="flex flex-col gap-3 sm:flex-row">
             <Button
               asChild
-              className="rounded-full bg-slate-950 text-white hover:bg-slate-800"
+              className="rounded-full bg-primary text-primary-foreground hover:bg-primary/90 shadow-sm transition-all hover:-translate-y-[1px]"
             >
               <Link href={workspaceHref}>
                 Open workspace
-                <ArrowRight className="size-4" />
+                <ArrowRight className="size-4 ml-1.5" />
               </Link>
             </Button>
             <Button
               asChild
               variant="outline"
-              className="rounded-full bg-white/80"
+              className="rounded-full bg-white/80 dark:bg-white/5 border-slate-200 dark:border-white/10"
             >
               <Link href={getProductHomeHref()}>Explore our platform</Link>
             </Button>
@@ -739,7 +739,7 @@ export function BrandOnboardingForm({ user }: { user: CurrentUser }) {
             {currentStep < BRAND_ONBOARDING_STEPS.length - 1 ? (
               <Button
                 type="button"
-                className="rounded-full bg-slate-950 text-white hover:bg-slate-800"
+                className="rounded-full bg-primary text-primary-foreground hover:bg-primary/90 shadow-sm transition-all hover:-translate-y-[1px]"
                 onClick={() => void goNextStep()}
                 disabled={
                   form.formState.isValidating || form.formState.isSubmitting
@@ -750,7 +750,7 @@ export function BrandOnboardingForm({ user }: { user: CurrentUser }) {
             ) : (
               <Button
                 type="button"
-                className="rounded-full bg-slate-950 text-white hover:bg-slate-800"
+                className="rounded-full bg-primary text-primary-foreground hover:bg-primary/90 shadow-sm transition-all hover:-translate-y-[1px]"
                 onClick={() => void form.handleSubmit(onSubmit)()}
                 disabled={form.formState.isSubmitting}
               >

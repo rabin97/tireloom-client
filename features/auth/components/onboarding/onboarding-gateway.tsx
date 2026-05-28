@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useTransition } from "react";
+import { Fingerprint } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { FormNotice } from "@/features/auth/components/auth-form-primitives";
@@ -28,12 +29,24 @@ export function OnboardingGateway({ role }: { role: SystemRole }) {
 
   if (isLoading) {
     return (
-      <main className="flex min-h-screen items-center justify-center bg-[linear-gradient(180deg,rgba(252,253,255,0.98),rgba(243,247,251,1))] px-6 text-slate-950 dark:bg-slate-950 dark:text-white">
-        <div className="space-y-3 text-center">
-          <p className="font-heading text-3xl font-semibold">Loading onboarding…</p>
-          <p className="text-slate-600 dark:text-slate-300">
-            We are checking your session and matching the role-specific flow.
-          </p>
+      <main className="relative flex min-h-screen items-center justify-center overflow-hidden bg-slate-50 px-6 text-slate-950 dark:bg-slate-950 dark:text-white">
+        <div className="absolute inset-0 z-0 bg-[radial-gradient(circle_at_top_left,rgba(56,189,248,0.15),transparent_28%),radial-gradient(circle_at_top_right,rgba(251,191,36,0.12),transparent_25%),linear-gradient(180deg,rgba(255,255,255,0.01),rgba(255,255,255,0.8)_80%)] dark:bg-[radial-gradient(circle_at_top_left,rgba(56,189,248,0.15),transparent_28%),radial-gradient(circle_at_top_right,rgba(251,191,36,0.12),transparent_25%),linear-gradient(180deg,rgba(15,23,42,0.9),rgba(15,23,42,0.98)_80%)] pointer-events-none" />
+        <div className="grid-surface absolute inset-0 opacity-[0.03] dark:opacity-[0.08] z-0 pointer-events-none" />
+        
+        <div className="relative z-10 flex flex-col items-center justify-center space-y-6 text-center">
+          <div className="relative flex items-center justify-center size-20">
+            <div className="absolute inset-0 rounded-full border-4 border-primary/20 animate-pulse" />
+            <div className="absolute inset-0 rounded-full border-t-4 border-r-4 border-primary animate-spin" />
+            <div className="absolute inset-2 rounded-full bg-primary/5 flex items-center justify-center">
+              <Fingerprint className="size-8 text-primary animate-pulse" />
+            </div>
+          </div>
+          <div className="space-y-2">
+            <p className="font-heading text-2xl font-bold tracking-tight text-slate-900 dark:text-white">Preparing your dashboard...</p>
+            <p className="text-sm text-slate-500 dark:text-slate-400 max-w-xs mx-auto">
+              We are verifying your session and matching the role-specific flow.
+            </p>
+          </div>
         </div>
       </main>
     );
@@ -42,8 +55,11 @@ export function OnboardingGateway({ role }: { role: SystemRole }) {
   if (error || !user) {
     const is401 = error && 'status' in error && error.status === 401;
     return (
-      <main className="flex min-h-screen items-center justify-center bg-[linear-gradient(180deg,rgba(252,253,255,0.98),rgba(243,247,251,1))] px-6 text-slate-950 dark:bg-slate-950 dark:text-white">
-        <div className="glass-panel soft-ring max-w-xl rounded-[2rem] border border-white/70 p-8 text-slate-950">
+      <main className="relative flex min-h-screen items-center justify-center overflow-hidden bg-slate-50 px-6 text-slate-950 dark:bg-slate-950 dark:text-white">
+        <div className="absolute inset-0 z-0 bg-[radial-gradient(circle_at_top_left,rgba(56,189,248,0.15),transparent_28%),radial-gradient(circle_at_top_right,rgba(251,191,36,0.12),transparent_25%),linear-gradient(180deg,rgba(255,255,255,0.01),rgba(255,255,255,0.8)_80%)] dark:bg-[radial-gradient(circle_at_top_left,rgba(56,189,248,0.15),transparent_28%),radial-gradient(circle_at_top_right,rgba(251,191,36,0.12),transparent_25%),linear-gradient(180deg,rgba(15,23,42,0.9),rgba(15,23,42,0.98)_80%)] pointer-events-none" />
+        <div className="grid-surface absolute inset-0 opacity-[0.03] dark:opacity-[0.08] z-0 pointer-events-none" />
+        
+        <div className="relative z-10 w-full max-w-xl rounded-[2rem] border border-white/60 bg-white/80 p-8 shadow-[0_8px_30px_rgb(0,0,0,0.04)] backdrop-blur-2xl dark:border-white/[0.08] dark:bg-[#0f1a2e]/80 dark:shadow-none text-slate-950 dark:text-slate-200">
           {is401 ? (
             <FormNotice
               title="Sign in first"
@@ -71,8 +87,11 @@ export function OnboardingGateway({ role }: { role: SystemRole }) {
 
   if (user.systemRole !== role) {
     return (
-      <main className="flex min-h-screen items-center justify-center bg-[linear-gradient(180deg,rgba(252,253,255,0.98),rgba(243,247,251,1))] px-6 text-slate-950 dark:bg-slate-950 dark:text-white">
-        <div className="glass-panel soft-ring max-w-xl rounded-[2rem] border border-white/70 p-8 text-slate-950">
+      <main className="relative flex min-h-screen items-center justify-center overflow-hidden bg-slate-50 px-6 text-slate-950 dark:bg-slate-950 dark:text-white">
+        <div className="absolute inset-0 z-0 bg-[radial-gradient(circle_at_top_left,rgba(56,189,248,0.15),transparent_28%),radial-gradient(circle_at_top_right,rgba(251,191,36,0.12),transparent_25%),linear-gradient(180deg,rgba(255,255,255,0.01),rgba(255,255,255,0.8)_80%)] dark:bg-[radial-gradient(circle_at_top_left,rgba(56,189,248,0.15),transparent_28%),radial-gradient(circle_at_top_right,rgba(251,191,36,0.12),transparent_25%),linear-gradient(180deg,rgba(15,23,42,0.9),rgba(15,23,42,0.98)_80%)] pointer-events-none" />
+        <div className="grid-surface absolute inset-0 opacity-[0.03] dark:opacity-[0.08] z-0 pointer-events-none" />
+        
+        <div className="relative z-10 w-full max-w-xl rounded-[2rem] border border-white/60 bg-white/80 p-8 shadow-[0_8px_30px_rgb(0,0,0,0.04)] backdrop-blur-2xl dark:border-white/[0.08] dark:bg-[#0f1a2e]/80 dark:shadow-none text-slate-950 dark:text-slate-200">
           <FormNotice
             tone="error"
             title="Wrong onboarding track"
@@ -95,8 +114,11 @@ export function OnboardingGateway({ role }: { role: SystemRole }) {
 
   if (user.isActive === false || user.isVerified === false) {
     return (
-      <main className="flex min-h-screen items-center justify-center bg-[linear-gradient(180deg,rgba(252,253,255,0.98),rgba(243,247,251,1))] px-6 text-slate-950 dark:bg-slate-950 dark:text-white">
-        <div className="glass-panel soft-ring max-w-xl rounded-[2rem] border border-white/70 p-8 text-slate-950">
+      <main className="relative flex min-h-screen items-center justify-center overflow-hidden bg-slate-50 px-6 text-slate-950 dark:bg-slate-950 dark:text-white">
+        <div className="absolute inset-0 z-0 bg-[radial-gradient(circle_at_top_left,rgba(56,189,248,0.15),transparent_28%),radial-gradient(circle_at_top_right,rgba(251,191,36,0.12),transparent_25%),linear-gradient(180deg,rgba(255,255,255,0.01),rgba(255,255,255,0.8)_80%)] dark:bg-[radial-gradient(circle_at_top_left,rgba(56,189,248,0.15),transparent_28%),radial-gradient(circle_at_top_right,rgba(251,191,36,0.12),transparent_25%),linear-gradient(180deg,rgba(15,23,42,0.9),rgba(15,23,42,0.98)_80%)] pointer-events-none" />
+        <div className="grid-surface absolute inset-0 opacity-[0.03] dark:opacity-[0.08] z-0 pointer-events-none" />
+        
+        <div className="relative z-10 w-full max-w-xl rounded-[2rem] border border-white/60 bg-white/80 p-8 shadow-[0_8px_30px_rgb(0,0,0,0.04)] backdrop-blur-2xl dark:border-white/[0.08] dark:bg-[#0f1a2e]/80 dark:shadow-none text-slate-950 dark:text-slate-200">
           <FormNotice
             tone="error"
             title="Verify your account first"

@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Loader2 } from "lucide-react";
+import { CheckCircle2, Fingerprint } from "lucide-react";
 import { VerifyAccountFallback } from "./verify-account-fallback";
 
 type VerifyAccountClientProps = {
@@ -36,28 +36,45 @@ export function VerifyAccountClient({ token, verifyAction }: VerifyAccountClient
 
   if (status === "verifying") {
     return (
-      <div className="flex flex-col items-center justify-center py-16 text-center space-y-4">
-        <Loader2 className="size-10 animate-spin text-cyan-600 dark:text-cyan-400 mx-auto" />
-        <h3 className="font-heading text-xl font-semibold text-slate-900 dark:text-white">
-          Verifying your secure magic link...
-        </h3>
-        <p className="text-sm text-slate-500 dark:text-slate-400 max-w-sm mx-auto">
-          Please hold on while we authenticate your session.
-        </p>
+      <div className="flex flex-col items-center justify-center text-center space-y-6 py-6 w-full">
+        {/* Pulsing secure fingerprint loader */}
+        <div className="relative flex items-center justify-center size-20">
+          <div className="absolute inset-0 rounded-full border-4 border-primary/20 animate-pulse" />
+          <div className="absolute inset-0 rounded-full border-t-4 border-r-4 border-primary animate-spin" />
+          <div className="absolute inset-2 rounded-full bg-primary/5 flex items-center justify-center">
+            <Fingerprint className="size-8 text-primary animate-pulse" />
+          </div>
+        </div>
+        
+        <div className="space-y-2">
+          <h3 className="font-heading text-xl font-bold text-slate-900 dark:text-white">
+            Verifying security token...
+          </h3>
+          <p className="text-sm text-slate-500 dark:text-slate-400 max-w-xs mx-auto">
+            Please hold on while we securely authenticate and establish your session.
+          </p>
+        </div>
       </div>
     );
   }
 
   if (status === "success") {
     return (
-      <div className="flex flex-col items-center justify-center py-16 text-center space-y-4">
-        <Loader2 className="size-10 animate-spin text-emerald-600 dark:text-emerald-400 mx-auto" />
-        <h3 className="font-heading text-xl font-semibold text-slate-900 dark:text-white">
-          Account verified successfully!
-        </h3>
-        <p className="text-sm text-slate-500 dark:text-slate-400 max-w-sm mx-auto">
-          Redirecting you to your destination...
-        </p>
+      <div className="flex flex-col items-center justify-center text-center space-y-6 py-6 w-full">
+        {/* Success Pop Animation */}
+        <div className="relative flex items-center justify-center size-20 rounded-full bg-emerald-500/10 border-2 border-emerald-500/20 text-emerald-500">
+          <CheckCircle2 className="size-10" />
+          <div className="absolute -inset-1 rounded-full bg-emerald-500/5 blur-md animate-pulse" />
+        </div>
+        
+        <div className="space-y-2">
+          <h3 className="font-heading text-xl font-bold text-slate-900 dark:text-white">
+            Account verified!
+          </h3>
+          <p className="text-sm text-slate-500 dark:text-slate-400 max-w-xs mx-auto">
+            Your session is confirmed. Redirecting you to your dashboard...
+          </p>
+        </div>
       </div>
     );
   }
