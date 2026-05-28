@@ -108,32 +108,32 @@ const creatorCategories = [
 const platformFeatures = [
   {
     title: "Identity-rich creator profiles",
-    body: "Go beyond follower count with tiers, endorsements, experience, certifications, media kits, and audience insights.",
+    body: "Showcase your true value beyond just follower numbers. Share your experience, verified achievements, professional portfolio, and audience details in a clear, beautiful profile that brands can trust.",
     icon: BadgeCheck,
   },
   {
     title: "Workspaces for brands and agencies",
-    body: "Give companies real team structure with owners, managers, analysts, invites, and plan-based access controls.",
+    body: "Collaborate smoothly with your entire team. Easily invite team members, set up helpful roles, and manage permissions so everyone has exactly what they need to work together in one organized space.",
     icon: Users,
   },
   {
     title: "Campaign marketplace with trust gates",
-    body: "Match campaigns by niche, geography, platforms, and creator tier so opportunities feel curated instead of chaotic.",
+    body: "Discover opportunities that are a perfect fit for your voice. We help connect you to campaigns based on your unique style, location, and focus area, making collaboration feel natural and rewarding.",
     icon: Search,
   },
   {
     title: "Deal execution built in",
-    body: "Handle deliverables, revisions, contracts, approvals, and payment states without leaving the platform.",
+    body: "Manage your partnerships step-by-step from start to finish. Easily track project goals, share drafts for feedback, sign agreements, and see payment status in a clear, stress-free flow.",
     icon: Handshake,
   },
   {
     title: "Realtime messaging and notifications",
-    body: "Keep conversations, updates, invites, and workflow alerts connected to campaigns and deals.",
+    body: "Stay connected and keep everyone updated without switching apps. Message your partners directly, share instant updates, and get gentle reminders about important project milestones.",
     icon: MessageSquare,
   },
   {
     title: "Analytics and reporting loop",
-    body: "Turn performance and reviews back into trust signals that strengthen discovery, ranking, and future deals.",
+    body: "Celebrate your success and build a lasting professional reputation. Every successful project and positive review helps you stand out, showing new brands that you are a reliable and trusted partner.",
     icon: BarChart3,
   },
 ];
@@ -209,7 +209,7 @@ const faqs = [
   {
     question: "Can the platform support both creators and B2B workspaces?",
     answer:
-      "Yes. The backend already models individual creator identities separately from brand and agency workspaces, so multi-seat operations and personal creator profiles can coexist cleanly.",
+      "Yes. Tierloom handles individual creator profiles separately from brand and agency workspaces, meaning team operations and personal creator profiles can coexist smoothly.",
   },
   {
     question: "Does the product handle the full campaign lifecycle?",
@@ -428,9 +428,9 @@ export default function Home() {
                   A creator platform that sells the whole lifecycle, not just discovery.
                 </h2>
                 <p className="text-lg leading-relaxed text-slate-600 dark:text-slate-300">
-                  Every major concept in the NestJS backend becomes a clear marketing
-                  promise here: trust, workspaces, campaigns, collaboration, payments,
-                  and measurable outcomes.
+                  We have designed a complete, secure ecosystem to support your partnerships 
+                  from start to finish. We combine verified profiles, collaborative workspaces, 
+                  structured campaigns, clear deal flow, and secure payments in one trusted space.
                 </p>
               </div>
             </div>
@@ -477,8 +477,9 @@ export default function Home() {
                   One operating system from profile creation to paid results.
                 </h2>
                 <p className="text-lg leading-relaxed text-slate-600 dark:text-slate-300">
-                  This flow mirrors the backend mental model: identity, profile, campaign,
-                  deal, reporting, then trust compounding back into discovery.
+                  Our process is designed to grow with your success: from verifying your 
+                  professional identity and matching with campaigns, to executing deals 
+                  and gathering feedback that builds long-term reputation.
                 </p>
               </div>
             </div>
@@ -552,8 +553,9 @@ export default function Home() {
                   Marketing proof that matches the product’s depth.
                 </h2>
                 <p className="text-lg leading-relaxed text-slate-600 dark:text-slate-300">
-                  Position the platform around credibility, collaboration, and
-                  commercial outcomes instead of generic creator-marketplace claims.
+                  See how leading teams and independent creators use Tierloom to build 
+                  verified trust, simplify their daily operations, and achieve better 
+                  campaign results together.
                 </p>
               </div>
             </div>
@@ -601,9 +603,8 @@ export default function Home() {
                   The questions buyers ask before they say yes.
                 </h2>
                 <p className="text-lg leading-relaxed text-slate-600 dark:text-slate-300">
-                  These answers are written to match the actual backend architecture,
-                  so the landing page is grounded in what the product is really built to
-                  support.
+                  Find simple, direct answers to common questions about how Tierloom 
+                  protects payments, verifies creator metrics, and helps teams collaborate.
                 </p>
               </div>
             </div>
