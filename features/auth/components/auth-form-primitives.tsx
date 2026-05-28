@@ -225,7 +225,7 @@ export function OptionCards({
                       className={cn(
                         "flex size-10 items-center justify-center rounded-2xl text-white shadow-[0_12px_24px_rgba(15,23,42,0.18)]",
                         selected
-                          ? "bg-slate-950 dark:bg-white dark:text-slate-950"
+                          ? "bg-primary text-primary-foreground dark:bg-primary dark:text-primary-foreground"
                           : "bg-slate-950/95 group-hover:bg-slate-900 dark:bg-white/10 dark:group-hover:bg-white/20",
                       )}
                     >
@@ -246,7 +246,7 @@ export function OptionCards({
                 className={cn(
                   "flex size-6 items-center justify-center rounded-full border",
                   selected
-                    ? "border-slate-950 bg-slate-950 text-white dark:border-white dark:bg-white dark:text-slate-950"
+                    ? "border-primary bg-primary text-primary-foreground dark:border-primary dark:bg-primary dark:text-primary-foreground"
                     : "border-slate-200 bg-white text-transparent dark:border-white/10 dark:bg-slate-900",
                 )}
               >
@@ -293,7 +293,7 @@ export function ChipMultiSelect({
             className={cn(
               "rounded-full border px-3 py-2 text-sm font-medium transition",
               selected
-                ? "border-slate-950 bg-slate-950 text-white shadow-[0_10px_24px_rgba(15,23,42,0.16)] dark:bg-white dark:text-slate-950 dark:border-white"
+                ? "border-primary bg-primary text-primary-foreground shadow-[0_10px_24px_rgba(15,23,42,0.16)] dark:bg-primary dark:text-primary-foreground dark:border-primary"
                 : "border-slate-200/80 bg-white/85 text-slate-700 hover:border-slate-300 hover:bg-white dark:border-white/10 dark:bg-white/5 dark:text-slate-300 dark:hover:bg-white/10 dark:hover:text-white",
             )}
           >
@@ -350,7 +350,7 @@ export function TagsInput({
         {items.map((item) => (
           <span
             key={item}
-            className="inline-flex items-center gap-2 rounded-full bg-slate-950 px-3 py-1.5 text-sm font-medium text-white shadow-[0_12px_24px_rgba(15,23,42,0.14)] dark:bg-white/[0.08] dark:text-slate-200 dark:border dark:border-white/5"
+            className="inline-flex items-center gap-2 rounded-full bg-primary px-3 py-1.5 text-sm font-medium text-primary-foreground shadow-[0_12px_24px_rgba(15,23,42,0.14)] dark:bg-primary dark:text-primary-foreground dark:border dark:border-primary/50"
           >
             {item}
             <button
@@ -385,7 +385,7 @@ export function TagsInput({
         <button
           type="button"
           onClick={() => addTag(draft)}
-          className="flex h-12 items-center justify-center rounded-[1.15rem] border border-slate-200/80 bg-slate-950 px-4 text-white transition hover:bg-slate-800 dark:border-white/10 dark:bg-white dark:text-slate-950 dark:hover:bg-slate-200"
+          className="flex h-12 items-center justify-center rounded-[1.15rem] border border-primary/80 bg-primary px-4 text-primary-foreground transition hover:bg-primary/90 dark:border-primary/50 dark:bg-primary dark:text-primary-foreground dark:hover:bg-primary/90"
         >
           <Plus className="size-4" />
         </button>
@@ -457,7 +457,7 @@ export function SegmentedControl({ value, onChange, options }: SegmentedControlP
               className={cn(
                 "absolute right-3 top-3 flex size-5 items-center justify-center rounded-full border transition-all",
                 selected
-                  ? "border-slate-300 bg-white text-slate-950 shadow-sm dark:border-white/20 dark:bg-slate-800 dark:text-white"
+                  ? "border-primary bg-primary text-primary-foreground shadow-sm dark:border-primary dark:bg-primary dark:text-primary-foreground"
                   : "border-slate-200 bg-white text-transparent dark:border-white/10 dark:bg-slate-950",
               )}
             >
@@ -508,7 +508,7 @@ export function CheckboxCard({
         className={cn(
           "mt-0.5 flex size-6 items-center justify-center rounded-full border",
           checked
-            ? "border-slate-950 bg-slate-950 text-white dark:border-white dark:bg-white dark:text-slate-950"
+            ? "border-primary bg-primary text-primary-foreground dark:border-primary dark:bg-primary dark:text-primary-foreground"
             : "border-slate-200 bg-white text-transparent dark:border-white/20 dark:bg-slate-950",
         )}
       >
@@ -573,7 +573,7 @@ export function Stepper({ steps, currentStep }: StepperProps) {
       {/* Background connecting line */}
       <div className="absolute left-14 right-14 sm:left-16 sm:right-16 top-[1.875rem] h-1.5 -translate-y-1/2 rounded-full bg-slate-100 dark:bg-white/10 overflow-hidden">
         <div
-          className="h-full rounded-full bg-gradient-to-r from-cyan-500 to-blue-600 dark:from-cyan-400 dark:to-blue-500 transition-all duration-500 shadow-sm"
+          className="h-full rounded-full bg-primary transition-all duration-500 shadow-sm"
           style={{ width: `${(currentStep / Math.max(1, steps.length - 1)) * 100}%` }}
         />
       </div>
@@ -589,8 +589,8 @@ export function Stepper({ steps, currentStep }: StepperProps) {
               <div
                 className={cn(
                   "flex size-11 shrink-0 items-center justify-center rounded-full border text-sm transition-all duration-300 relative z-10",
-                  active && "border-cyan-500 bg-cyan-500 text-white shadow-[0_0_20px_rgba(6,182,212,0.4)] dark:border-cyan-400 dark:bg-cyan-400 dark:text-slate-950 font-bold ring-4 ring-cyan-500/20 dark:ring-cyan-400/20 scale-105",
-                  completed && "border-emerald-500/40 bg-emerald-50 text-emerald-600 dark:border-emerald-500/30 dark:bg-[#13273e] dark:text-emerald-400 font-semibold",
+                  active && "border-primary bg-primary text-primary-foreground shadow-[0_0_20px_rgba(var(--primary),0.4)] font-bold ring-4 ring-primary/20 scale-105",
+                  completed && "border-primary/40 bg-primary/10 text-primary dark:border-primary/30 dark:bg-primary/20 dark:text-primary font-semibold",
                   !active && !completed && "border-slate-200 bg-slate-50 text-slate-400 dark:border-white/10 dark:bg-[#13273e] dark:text-slate-500 font-medium",
                 )}
               >
@@ -600,7 +600,7 @@ export function Stepper({ steps, currentStep }: StepperProps) {
                 className={cn(
                   "text-xs sm:text-sm transition-colors duration-300 max-w-full px-1 line-clamp-2 leading-tight",
                   active && "font-bold text-slate-950 dark:text-white",
-                  completed && "font-semibold text-emerald-700 dark:text-emerald-300",
+                  completed && "font-semibold text-primary dark:text-primary",
                   !active && !completed && "font-medium text-slate-400 dark:text-slate-500",
                 )}
               >

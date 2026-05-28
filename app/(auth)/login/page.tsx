@@ -1,12 +1,14 @@
-import { AuthShell } from "@/features/auth/components/auth-shell";
 import { LoginForm } from "@/features/auth/components/login-form";
 import { GetSession } from "@/lib/session";
 import { redirect } from "next/navigation";
+import { LandingNav } from "@/components/landing-nav";
+import { PublicFooter } from "@/components/public-footer";
+import { Sparkles } from "lucide-react";
 
 type LoginPageProps = {
   searchParams: Promise<{
     email?: string;
-    redirectTo?: string;   // ← added: where to send the user after sign-in
+    redirectTo?: string;
   }>;
 };
 
@@ -17,86 +19,61 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
   const params = await searchParams;
 
   return (
-    <AuthShell
-      eyebrow="Welcome back"
-      title="Pick up the campaigns already in motion."
-      description="Tierloom brings creators, brands, and agencies back into one shared workspace so you can return to briefs, approvals, and conversations without friction."
-      visuals={
-        <div className="grid gap-4 lg:grid-cols-[1.08fr_0.92fr] [@media(max-height:920px)]:hidden">
-          <div className="relative overflow-hidden rounded-[1.7rem] border border-slate-200/70 bg-white/70 p-4 shadow-[0_18px_48px_rgba(15,23,42,0.08)] backdrop-blur-xl">
-            <div
-              className="h-32 rounded-[1.35rem] bg-cover bg-center lg:h-36"
-              style={{
-                backgroundImage:
-                  "url(https://images.unsplash.com/photo-1522202176988-66273c2fd55f?w=1200&auto=format&fit=crop&q=80)",
-              }}
-            />
-            <div className="mt-4 flex items-center justify-between gap-4">
-              <div>
-                <p className="font-heading text-lg font-semibold text-slate-950">
-                  Shared campaign rhythm
-                </p>
-                <p className="mt-1 text-sm leading-6 text-slate-600">
-                  Creators, operators, and brand teams all pick up the same thread.
-                </p>
-              </div>
-              <div className="rounded-full border border-cyan-200 bg-cyan-50 px-3 py-1.5 text-xs font-semibold uppercase tracking-[0.18em] text-cyan-700">
-                Live
-              </div>
-            </div>
-          </div>
+    <main className="relative flex flex-col min-h-screen">
+      {/* Background with login shades (cyan, amber, sky) */}
+      <div className="absolute inset-0 overflow-hidden pointer-events-none -z-10">
+        <div className="absolute inset-x-0 top-0 h-[44rem] bg-[radial-gradient(circle_at_top_left,rgba(34,211,238,0.15),transparent_28%),radial-gradient(circle_at_top_right,rgba(251,191,36,0.12),transparent_22%),radial-gradient(circle_at_bottom_left,rgba(192,132,252,0.1),transparent_30%),linear-gradient(180deg,rgba(15,23,42,0.95),rgba(15,23,42,0.86)_45%,transparent)] dark:bg-transparent" />
+        <div className="absolute left-[-8rem] top-24 size-80 rounded-full bg-cyan-400/10 blur-3xl" />
+        <div className="absolute right-[10%] top-[20%] size-64 rounded-full bg-sky-300/8 blur-3xl" />
+        <div className="absolute bottom-[-6rem] right-[-5rem] size-72 rounded-full bg-amber-300/10 blur-3xl" />
+      </div>
+      
+      <LandingNav />
 
-          <div className="grid gap-4 lg:gap-3">
-            <div
-              className="overflow-hidden rounded-[1.7rem] border border-slate-200/70 bg-cover bg-center shadow-[0_18px_48px_rgba(15,23,42,0.08)]"
-              style={{
-                backgroundImage:
-                  "linear-gradient(180deg, rgba(255,255,255,0.25), rgba(255,255,255,0.78)), url(https://images.unsplash.com/photo-1516321318423-f06f85e504b3?w=900&auto=format&fit=crop&q=80)",
-              }}
-            >
-              <div className="p-5">
-                <p className="text-[0.72rem] font-semibold uppercase tracking-[0.22em] text-slate-500">
-                  Approvals
-                </p>
-                <p className="font-heading mt-3 text-base font-semibold text-slate-950">
-                  Feedback stays close to the work.
+      <section className="relative flex-grow flex items-center pt-32 pb-24 md:pt-48 md:pb-32 bg-slate-50/30 dark:bg-transparent border-b border-slate-200/50 dark:border-transparent">
+        <div className="grid-surface absolute inset-0 opacity-15" />
+        <div className="mx-auto max-w-7xl w-full px-6 lg:px-8">
+          <div className="relative grid gap-16 lg:grid-cols-2 lg:gap-24 lg:items-center">
+            
+            {/* Left side texts - reduced and similar to landing page */}
+            <div className="space-y-10">
+              <span className="inline-flex items-center gap-2 rounded-full border border-primary/20 bg-primary/10 px-4 py-2 text-sm text-primary dark:border-primary/20 dark:bg-primary/10 dark:text-primary-foreground">
+                <Sparkles className="size-4" />
+                Welcome back
+              </span>
+              
+              <div className="space-y-6">
+                <h1 className="font-heading max-w-xl text-4xl font-bold tracking-tight text-slate-950 dark:text-white sm:text-5xl lg:text-[3.5rem] lg:leading-[1.05]">
+                  Pick up the <span className="text-primary">campaigns</span> already in motion.
+                </h1>
+                <p className="max-w-xl text-lg leading-relaxed text-slate-600 dark:text-slate-300">
+                  Return to your workspace to manage briefs, approvals, and conversations without friction.
                 </p>
               </div>
             </div>
 
-            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-1">
-              <div className="rounded-[1.5rem] border border-slate-200/70 bg-white/75 p-4 shadow-[0_14px_36px_rgba(15,23,42,0.06)] backdrop-blur-xl">
-                <p className="text-[0.72rem] font-semibold uppercase tracking-[0.22em] text-slate-500">
-                  Messages
-                </p>
-                <p className="mt-2 text-sm leading-6 text-slate-600">
-                  Conversations and next steps stay in one place.
-                </p>
-              </div>
-              <div className="rounded-[1.5rem] border border-slate-200/70 bg-white/75 p-4 shadow-[0_14px_36px_rgba(15,23,42,0.06)] backdrop-blur-xl">
-                <p className="text-[0.72rem] font-semibold uppercase tracking-[0.22em] text-slate-500">
-                  Payouts
-                </p>
-                <p className="mt-2 text-sm leading-6 text-slate-600">
-                  Deliverables, proof, and payment all move together.
-                </p>
+            {/* Right side form */}
+            <div className="relative w-full max-w-md mx-auto lg:mx-0 lg:max-w-lg lg:justify-self-end">
+              {/* Outer premium glow aura */}
+              <div className="absolute -inset-1.5 rounded-[2.5rem] bg-gradient-to-tr from-primary/20 via-cyan-400/10 to-amber-300/10 opacity-60 blur-xl dark:opacity-40" />
+
+              <div className="auth-paper relative isolate overflow-hidden rounded-[2.5rem] border border-slate-200/50 p-8 text-slate-950 dark:text-slate-100 sm:p-10 shadow-[0_24px_70px_-10px_rgba(15,23,42,0.15)] dark:shadow-[0_24px_70px_-10px_rgba(0,0,0,0.45)] dark:border-white/[0.06]">
+                <div className="grid-surface absolute inset-0 opacity-[0.03] [mask-image:linear-gradient(180deg,rgba(255,255,255,0.92),transparent_90%)]" />
+                <div className="relative z-10">
+                  <LoginForm
+                    initialEmail={params.email ?? ""}
+                    showResumeNotice={Boolean(params.email)}
+                    redirectTo={params.redirectTo}  
+                  />
+                </div>
               </div>
             </div>
+
           </div>
         </div>
-      }
-      footer={
-        <p>
-          If your account is already verified, sign in here to continue into
-          your workspace.
-        </p>
-      }
-    >
-      <LoginForm
-        initialEmail={params.email ?? ""}
-        showResumeNotice={Boolean(params.email)}
-        redirectTo={params.redirectTo}  
-      />
-    </AuthShell>
+      </section>
+
+      <PublicFooter />
+    </main>
   );
 }

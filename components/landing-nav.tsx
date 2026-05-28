@@ -1,7 +1,10 @@
+"use client";
+
 import Link from "next/link";
 import { Logo } from "@/components/logo";
 import { Button } from "@/components/ui/button";
-import { ModeToggle } from "@/components/mode-toggle";
+import { Menu, X } from "lucide-react";
+import { useState, useEffect, useRef } from "react";
 
 const navigation = [
   { label: "Platform", href: "/#platform" },
@@ -12,69 +15,170 @@ const navigation = [
 ];
 
 export function LandingNav() {
+  const [isScrolled, setIsScrolled] = useState(false);
+  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const [isHidden, setIsHidden] = useState(false);
+  const lastScrollYRef = useRef(0);
+
+  useEffect(() => {
+    const handleScroll = () => {
+      const currentScrollY = window.scrollY;
+      
+      if (currentScrollY < 50) {
+        setIsScrolled(false);
+        setIsHidden(false);
+      } else {
+        setIsScrolled(true);
+        if (currentScrollY > lastScrollYRef.current && currentScrollY > 100) {
+          setIsHidden(true);
+        } else {
+          setIsHidden(false);
+        }
+      }
+      lastScrollYRef.current = currentScrollY;
+    };
+
+    window.addEventListener("scroll", handleScroll, { passive: true });
+    return () => window.removeEventListener("scroll", handleScroll);
+  }, []);
+
+  useEffect(() => {
+    if (isMobileMenuOpen) {
+      document.body.style.overflow = "hidden";
+    } else {
+      document.body.style.overflow = "";
+    }
+    return () => {
+      document.body.style.overflow = "";
+    };
+  }, [isMobileMenuOpen]);
+
   return (
-    <header className="absolute inset-x-0 top-0 z-50 w-full px-4 py-3 sm:px-6 lg:px-8">
-      <div className="mx-auto flex h-16 w-full max-w-[90rem] items-center justify-between rounded-full border border-slate-200/80 bg-white/88 px-3 shadow-sm backdrop-blur-xl dark:border-white/[0.08] dark:bg-slate-950/80 sm:px-4">
-        <Link
-          href="/"
-          className="flex min-w-0 items-center gap-3 rounded-full px-2 py-1.5 text-slate-950 transition-colors hover:bg-slate-950/5 dark:text-white dark:hover:bg-white/8"
-        >
-          <Logo className="size-10" />
-          <div className="hidden min-w-0 sm:block">
-            <p className="font-heading text-lg font-semibold leading-none tracking-tight">
-              Tierloom
-            </p>
-            <p className="mt-1 text-[0.68rem] uppercase tracking-[0.16em] text-slate-500 dark:text-slate-400">
-              creator commerce
-            </p>
+    <>
+      <header
+        className={`fixed inset-x-0 top-0 z-50 w-full transition-all duration-300 border-b ${
+          isHidden ? "-translate-y-full" : "translate-y-0"
+        } ${
+          isScrolled
+            ? "bg-white/90 border-slate-200/80 backdrop-blur-xl dark:bg-[#0f1a2e]/90 dark:border-white/[0.08] shadow-sm"
+            : "bg-transparent border-transparent"
+        }`}
+      >
+        <div className="mx-auto flex h-20 max-w-7xl items-center justify-between px-6 lg:px-8">
+          <Link
+            href="/"
+            className="flex min-w-0 items-center gap-2 px-2 py-1.5 text-slate-950 transition-colors dark:text-white group"
+          >
+            <div className="flex size-9 items-center justify-center rounded-md border-2 border-primary bg-transparent">
+              <Logo className="size-5 text-primary" />
+            </div>
+            <div className="hidden min-w-0 sm:block">
+              <p className="font-heading text-xl font-bold leading-none tracking-tight">
+                Tierloom
+              </p>
+            </div>
+          </Link>
+
+          <nav className="hidden items-center gap-8 lg:flex">
+            {navigation.map((item) => (
+              <Link
+                key={item.href}
+                href={item.href}
+                className="text-sm font-medium text-slate-600 transition-colors hover:text-slate-950 dark:text-slate-300 dark:hover:text-white"
+              >
+                {item.label}
+              </Link>
+            ))}
+          </nav>
+
+          <div className="hidden items-center gap-6 lg:flex">
+            <div className="flex items-center gap-1.5">
+              <Button
+                asChild
+                variant="ghost"
+                className="rounded-full px-5 text-sm font-medium text-slate-600 hover:bg-slate-100 hover:text-slate-950 dark:text-slate-300 dark:hover:bg-white/10 dark:hover:text-white transition-all"
+              >
+                <Link href="/login">Log in</Link>
+              </Button>
+              <Button
+                asChild
+                className="rounded-full bg-primary px-6 text-sm font-semibold text-primary-foreground shadow-sm hover:bg-primary/90 hover:-translate-y-[1px] transition-all duration-300"
+              >
+                <Link href="/register">Sign up</Link>
+              </Button>
+            </div>
           </div>
-        </Link>
 
-        <nav className="hidden items-center rounded-full border border-slate-200/70 bg-slate-50/80 p-1 text-sm text-slate-600 shadow-inner shadow-white/60 dark:border-white/10 dark:bg-white/6 dark:text-slate-300 lg:flex">
-          {navigation.map((item) => (
-            <Link
-              key={item.href}
-              href={item.href}
-              className="rounded-full px-4 py-2 transition-colors hover:bg-white hover:text-slate-950 hover:shadow-sm dark:hover:bg-white/10 dark:hover:text-white"
+          <div className="flex items-center gap-2 lg:hidden">
+            <Button 
+              variant="ghost" 
+              size="icon" 
+              className="rounded-full text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-white/10"
+              onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
             >
-              {item.label}
+              <Menu className="size-5" />
+            </Button>
+          </div>
+        </div>
+      </header>
+
+      {isMobileMenuOpen && (
+        <div className="fixed inset-0 z-[100] bg-white dark:bg-[#0f1a2e] lg:hidden flex flex-col">
+          <div className="flex h-20 items-center justify-between px-6 border-b border-slate-200/50 dark:border-white/5">
+            <Link
+              href="/"
+              className="flex items-center gap-2"
+              onClick={() => setIsMobileMenuOpen(false)}
+            >
+              <div className="flex size-9 items-center justify-center rounded-md border-2 border-primary bg-transparent">
+                <Logo className="size-5 text-primary" />
+              </div>
+              <p className="font-heading text-xl font-bold leading-none tracking-tight text-slate-950 dark:text-white">
+                Tierloom
+              </p>
             </Link>
-          ))}
-        </nav>
-
-        <div className="hidden items-center gap-3 sm:flex">
-          <ModeToggle />
-          <Button
-            asChild
-            variant="ghost"
-            className="rounded-full px-5 text-slate-700 hover:bg-slate-950/5 hover:text-slate-950 dark:text-slate-200 dark:hover:bg-white/10 dark:hover:text-white"
-          >
-            <Link href="/login">Login</Link>
-          </Button>
-          <Button
-            asChild
-            className="animate-pulse-glow rounded-full bg-slate-950 px-5 text-white hover:bg-slate-800 dark:bg-white dark:text-slate-950 dark:hover:bg-slate-100"
-          >
-            <Link href="/register">Create account</Link>
-          </Button>
+            <Button 
+              variant="ghost" 
+              size="icon" 
+              className="rounded-full text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-white/10"
+              onClick={() => setIsMobileMenuOpen(false)}
+            >
+              <X className="size-6" />
+            </Button>
+          </div>
+          
+          <nav className="flex-1 flex flex-col justify-between px-8 py-12 overflow-y-auto">
+            <div className="flex flex-col gap-8">
+              {navigation.map((item) => (
+                <Link
+                  key={item.label}
+                  href={item.href}
+                  className="font-heading text-4xl font-bold tracking-tight text-slate-950 hover:text-primary dark:text-white transition-colors"
+                  onClick={() => setIsMobileMenuOpen(false)}
+                >
+                  {item.label}
+                </Link>
+              ))}
+            </div>
+            
+            <div className="mt-12 pt-8 border-t border-slate-200/50 dark:border-white/5 flex flex-col gap-4">
+              <Button
+                asChild
+                variant="outline"
+                className="w-full justify-center rounded-full h-14 text-lg font-semibold border-slate-200 dark:border-white/10 dark:text-white dark:hover:bg-white/10 transition-all"
+              >
+                <Link href="/login" onClick={() => setIsMobileMenuOpen(false)}>Log in</Link>
+              </Button>
+              <Button
+                asChild
+                className="w-full justify-center rounded-full bg-primary h-14 text-lg font-semibold text-primary-foreground hover:bg-primary/90 hover:-translate-y-[1px] transition-all duration-300"
+              >
+                <Link href="/register" onClick={() => setIsMobileMenuOpen(false)}>Sign up</Link>
+              </Button>
+            </div>
+          </nav>
         </div>
-
-        <div className="flex items-center gap-2 sm:hidden">
-          <Button
-            asChild
-            variant="ghost"
-            className="h-9 rounded-full px-3 text-sm text-slate-700 hover:bg-slate-950/5 hover:text-slate-950 dark:text-slate-200 dark:hover:bg-white/10 dark:hover:text-white"
-          >
-            <Link href="/login">Login</Link>
-          </Button>
-          <Button
-            asChild
-            className="h-9 rounded-full bg-slate-950 px-3 text-sm text-white hover:bg-slate-800 dark:bg-white dark:text-slate-950 dark:hover:bg-slate-100"
-          >
-            <Link href="/register">Sign up</Link>
-          </Button>
-        </div>
-      </div>
-    </header>
+      )}
+    </>
   );
 }

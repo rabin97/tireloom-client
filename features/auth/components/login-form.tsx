@@ -7,7 +7,7 @@ import {
   EyeOff,
   LoaderCircle,
   Mail,
-  ShieldCheck,
+  Lock,
 } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
@@ -29,7 +29,7 @@ export function LoginForm({
 }: {
   initialEmail?: string;
   showResumeNotice?: boolean;
-  redirectTo?: string;               // ← where to go after successful sign-in
+  redirectTo?: string;
 }) {
   const [submissionError, setSubmissionError] = useState<string | null>(null);
   const [verificationNotice, setVerificationNotice] = useState<string | null>(null);
@@ -51,13 +51,8 @@ export function LoginForm({
     setVerificationNotice(null);
     setStatusMessage("Checking your credentials and loading your account.");
 
-    // Pass redirectTo so serverSignIn knows where to send the user after
-    // a successful sign-in (e.g. they were on /discover, session expired,
-    // got sent to /login?redirectTo=/discover, should go back after login).
     const result = await serverSignIn(values, redirectTo);
 
-    // If we get here, sign-in failed — success always redirects server-side
-    // and never returns to this function.
     if (!result.success) {
       if (result.verificationEmailSent) {
         setVerificationNotice(result.message);
@@ -79,36 +74,18 @@ export function LoginForm({
   }
 
   return (
-    <div className="space-y-4">
-      {/* Screen reader live region — announces status to assistive technology */}
+    <div className="flex flex-col gap-6">
       <p className="sr-only" aria-live="polite">
         {statusMessage}
       </p>
 
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-        <div className="space-y-2.5">
-          <div className="flex justify-between">
-            <div className="inline-flex items-center gap-2 rounded-full border border-slate-200/80 bg-white/85 px-3 py-2 text-xs font-semibold uppercase tracking-[0.18em] text-slate-600 shadow-[0_10px_24px_rgba(15,23,42,0.06)] dark:border-white/10 dark:bg-white/[0.08] dark:text-slate-300 dark:shadow-none">
-              <ShieldCheck className="size-3.5 text-cyan-600 dark:text-cyan-300" />
-              Secure sign-in
-            </div>
-            <Link
-              className="inline-flex items-center gap-2 self-start rounded-full border border-slate-200/80 bg-white/85 px-4 py-2 text-sm font-semibold text-slate-950 shadow-[0_12px_24px_rgba(15,23,42,0.06)] transition hover:-translate-y-0.5 hover:bg-white dark:border-white/10 dark:bg-white/[0.08] dark:text-white dark:shadow-none dark:hover:bg-white/[0.12]"
-              href="/register"
-            >
-              New account
-              <ArrowRight className="size-4" />
-            </Link>
-          </div>
-          <div className="space-y-2">
-            <h2 className="font-heading max-w-md text-3xl font-semibold tracking-[-0.05em] text-slate-950 dark:text-white sm:text-[2rem]">
-              Continue where your account left off.
-            </h2>
-            <p className="max-w-2xl text-sm leading-6 text-slate-600 dark:text-slate-300">
-              Sign in to reopen your campaigns, approvals, and conversations.
-            </p>
-          </div>
-        </div>
+      <div className="space-y-1">
+        <h2 className="font-heading text-2xl font-bold tracking-tight text-slate-950 dark:text-white">
+          Sign in to your account
+        </h2>
+        <p className="text-sm text-slate-500 dark:text-slate-400">
+          Enter your credentials to access your workspace.
+        </p>
       </div>
 
       {showResumeNotice ? (
@@ -135,93 +112,82 @@ export function LoginForm({
         />
       ) : null}
 
-      <form className="space-y-3" onSubmit={form.handleSubmit(onSubmit)}>
-        <section className="auth-panel rounded-[1.85rem] p-4 sm:p-5">
-          <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-            <div className="space-y-1.5">
-              <p className="text-[0.72rem] font-semibold uppercase tracking-[0.22em] text-slate-500 dark:text-slate-400">
-                Credentials
-              </p>
-              <p className="max-w-2xl text-sm leading-6 text-slate-600 dark:text-slate-300">
-                Use the email and password connected to your Tierloom account.
-              </p>
-            </div>
+      <form className="flex flex-col gap-5" onSubmit={form.handleSubmit(onSubmit)}>
+        <Field label="Email address" error={form.formState.errors.email?.message}>
+          <div className="relative group">
+            <Mail className="pointer-events-none absolute left-4 top-1/2 size-4 -translate-y-1/2 text-slate-400 group-focus-within:text-primary transition-colors" />
+            <AuthInput
+              {...form.register("email")}
+              autoComplete="email"
+              autoFocus={!initialEmail}
+              className="pl-11 bg-white/70 dark:bg-slate-950/40 border-slate-200/60 dark:border-white/5 focus:border-primary/50 focus:ring-primary/10"
+              disabled={isBusy}
+              placeholder="you@company.com"
+              error={Boolean(form.formState.errors.email)}
+            />
           </div>
+        </Field>
 
-          <div className="mt-4 space-y-3">
-            <Field label="Email" error={form.formState.errors.email?.message}>
-              <div className="relative">
-                <Mail className="pointer-events-none absolute left-4 top-1/2 size-4 -translate-y-1/2 text-slate-400 dark:text-slate-500" />
-                <AuthInput
-                  {...form.register("email")}
-                  autoComplete="email"
-                  autoFocus={!initialEmail}
-                  className="pl-11"
-                  disabled={isBusy}
-                  placeholder="you@company.com"
-                  error={Boolean(form.formState.errors.email)}
-                />
-              </div>
-            </Field>
-
-            <Field
-              label="Password"
-              error={form.formState.errors.password?.message}
+        <Field label="Password" error={form.formState.errors.password?.message}>
+          <div className="relative group">
+            <Lock className="pointer-events-none absolute left-4 top-1/2 size-4 -translate-y-1/2 text-slate-400 group-focus-within:text-primary transition-colors" />
+            <AuthInput
+              {...form.register("password")}
+              autoComplete="current-password"
+              className="pl-11 pr-12 bg-white/70 dark:bg-slate-950/40 border-slate-200/60 dark:border-white/5 focus:border-primary/50 focus:ring-primary/10"
+              disabled={isBusy}
+              placeholder="Enter your password"
+              type={showPassword ? "text" : "password"}
+              error={Boolean(form.formState.errors.password)}
+            />
+            <button
+              type="button"
+              aria-label={showPassword ? "Hide password" : "Show password"}
+              className="absolute right-2 top-1/2 flex size-8 -translate-y-1/2 items-center justify-center rounded-full text-slate-400 transition hover:bg-slate-100 hover:text-slate-900 dark:hover:bg-white/10 dark:hover:text-white"
+              onClick={() => setShowPassword((current) => !current)}
             >
-              <div className="relative">
-                <AuthInput
-                  {...form.register("password")}
-                  autoComplete="current-password"
-                  className="pr-12"
-                  disabled={isBusy}
-                  placeholder="Enter your password"
-                  type={showPassword ? "text" : "password"}
-                  error={Boolean(form.formState.errors.password)}
-                />
-                <button
-                  type="button"
-                  aria-label={showPassword ? "Hide password" : "Show password"}
-                  className="absolute right-3 top-1/2 flex size-8 -translate-y-1/2 items-center justify-center rounded-full text-slate-500 transition hover:bg-slate-100 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-white/[0.08] dark:hover:text-white"
-                  onClick={() => setShowPassword((current) => !current)}
-                >
-                  {showPassword ? (
-                    <EyeOff className="size-4" />
-                  ) : (
-                    <Eye className="size-4" />
-                  )}
-                </button>
-              </div>
-            </Field>
+              {showPassword ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
+            </button>
           </div>
+          <div className="mt-1.5 flex justify-end">
+            <Link
+              href="/forgot-password"
+              className="text-xs font-medium text-slate-500 hover:text-primary transition-colors dark:text-slate-400 dark:hover:text-primary"
+            >
+              Forgot password?
+            </Link>
+          </div>
+        </Field>
 
-          <Button
-            type="submit"
-            size="lg"
-            className="mt-4 h-11 w-full rounded-full bg-slate-950 text-base text-white shadow-[0_18px_40px_rgba(15,23,42,0.16)] hover:bg-slate-800 dark:bg-white dark:text-slate-950 dark:shadow-[0_18px_44px_rgba(0,0,0,0.34)] dark:hover:bg-slate-200"
-            disabled={isBusy}
-          >
-            {isBusy ? (
-              <>
-                <LoaderCircle className="size-4 animate-spin" />
-                Opening your workspace...
-              </>
-            ) : (
-              <>
-                Continue to Tierloom
-                <ArrowRight className="size-4" />
-              </>
-            )}
-          </Button>
-        </section>
+        <Button
+          type="submit"
+          size="lg"
+          className="mt-2 h-12 w-full rounded-[1rem] bg-primary text-base font-semibold text-white shadow-[0_8px_20px_rgba(133,92,255,0.25)] hover:bg-primary/90 hover:shadow-[0_8px_25px_rgba(133,92,255,0.35)] hover:-translate-y-[1px] transition-all duration-300 dark:shadow-[0_8px_20px_rgba(133,92,255,0.15)] disabled:opacity-70 disabled:hover:bg-primary disabled:hover:translate-y-0"
+          disabled={isBusy}
+        >
+          {isBusy ? (
+            <>
+              <LoaderCircle className="mr-2 size-5 animate-spin" />
+              Signing in...
+            </>
+          ) : (
+            <>
+              Sign in to Tierloom
+              <ArrowRight className="ml-2 size-4" />
+            </>
+          )}
+        </Button>
       </form>
 
-      <p className="text-sm leading-6 text-slate-600 dark:text-slate-400">
-        New to Tierloom?{" "}
-        <Link className="font-semibold text-slate-950 dark:text-white" href="/register">
-          Create an account
-        </Link>{" "}
-        to start your first workspace.
-      </p>
+      <div className="mt-2 flex items-center justify-center gap-2 text-sm text-slate-500 dark:text-slate-400">
+        <span>Don&apos;t have an account?</span>
+        <Link
+          className="font-semibold text-primary hover:text-primary/80 transition-colors"
+          href="/register"
+        >
+          Create one now
+        </Link>
+      </div>
     </div>
   );
 }
