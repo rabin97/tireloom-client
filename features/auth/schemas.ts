@@ -81,10 +81,12 @@ const optionalNumberString = z
 
 export const registerSchema = z
   .object({
-    role: z.enum(SYSTEM_ROLES).refine(
-      (role) => isSignupRoleAllowed(role),
-      SIGNUP_DISABLED_ROLE_MESSAGE,
-    ),
+    role: z
+      .enum(SYSTEM_ROLES)
+      .refine(
+        (role) => isSignupRoleAllowed(role),
+        SIGNUP_DISABLED_ROLE_MESSAGE,
+      ),
     firstName: z
       .string()
       .trim()
@@ -275,3 +277,27 @@ export const forgotPasswordSchema = z.object({
   email: z.string().trim().email("Enter a valid email address."),
 });
 export type ForgotPasswordFormValues = z.infer<typeof forgotPasswordSchema>;
+
+export const resetPasswordSchema = z
+  .object({
+    password: z
+      .string()
+      .min(8, "Password must be at least 8 characters.")
+      .max(100, "Password must be 100 characters or fewer.")
+      .regex(
+        PASSWORD_REGEX,
+        "Use uppercase, lowercase, a number, and a special character.",
+      ),
+    confirmPassword: z.string(),
+  })
+  .superRefine((values, ctx) => {
+    if (values.password !== values.confirmPassword) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["confirmPassword"],
+        message: "Passwords do not match.",
+      });
+    }
+  });
+
+export type ResetPasswordFormValues = z.infer<typeof resetPasswordSchema>;

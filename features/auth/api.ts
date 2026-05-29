@@ -74,7 +74,8 @@ async function request<T>(path: string, options: RequestOptions = {}) {
   } catch {
     throw new ApiError({
       statusCode: 0,
-      message: "We could not complete your request right now. Please try again.",
+      message:
+        "We could not complete your request right now. Please try again.",
     });
   }
 
@@ -151,6 +152,23 @@ export function verifyRegistrationMagicLink(payload: { token: string }) {
   );
 }
 
+export function requestPasswordReset(payload: { email: string }) {
+  return request<{ message: string }>("/auth/password-reset/request", {
+    method: "POST",
+    body: JSON.stringify(payload),
+  });
+}
+
+export function confirmPasswordReset(payload: {
+  token: string;
+  newPassword: string;
+}) {
+  return request<{ reset: boolean }>("/auth/password-reset/confirm", {
+    method: "POST",
+    body: JSON.stringify(payload),
+  });
+}
+
 export function fetchCurrentUser(token: string) {
   return request<CurrentUser>("/user/me", {
     method: "GET",
@@ -213,10 +231,7 @@ export function onboardBrand(token: string, payload: Record<string, unknown>) {
   });
 }
 
-export function onboardAgency(
-  token: string,
-  payload: Record<string, unknown>,
-) {
+export function onboardAgency(token: string, payload: Record<string, unknown>) {
   return request<OrganizationOnboardingResult>("/user/onboard/agency", {
     method: "PUT",
     token,
