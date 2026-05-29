@@ -17,7 +17,7 @@ import {
 import Link from "next/link";
 import ReactPlayer from "react-player";
 import { useEffect, useRef, useState } from "react";
-import type { ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
 
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
@@ -206,24 +206,72 @@ function resolveDocumentSource(post: DiscoverPost) {
   return undefined;
 }
 
+function parseMediaAspectRatio(value?: string) {
+  const normalized = value?.trim().toLowerCase();
+
+  if (!normalized) {
+    return null;
+  }
+
+  const pair = normalized.match(
+    /^(\d+(?:\.\d+)?)\s*(?:\/|:|x)\s*(\d+(?:\.\d+)?)$/,
+  );
+
+  if (pair) {
+    const width = Number(pair[1]);
+    const height = Number(pair[2]);
+
+    return width > 0 && height > 0 ? width / height : null;
+  }
+
+  const decimal = Number(normalized);
+  return Number.isFinite(decimal) && decimal > 0 ? decimal : null;
+}
+
+function normalizeMediaAspectRatio(width: number, height: number) {
+  if (!width || !height) {
+    return undefined;
+  }
+
+  return `${Math.round(width)} / ${Math.round(height)}`;
+}
+
 function resolveAspectRatioClass(post: DiscoverPost) {
-  if (post.mediaAspectRatio === "9/16") {
+  const ratio = parseMediaAspectRatio(post.mediaAspectRatio);
+
+  if (ratio && ratio <= 0.68) {
     return "aspect-[9/16]";
   }
 
-  if (post.mediaAspectRatio === "4/5") {
+  if (ratio && ratio <= 0.9) {
     return "aspect-[4/5]";
   }
 
-  if (post.mediaAspectRatio === "1/1") {
+  if (ratio && ratio <= 1.15) {
     return "aspect-square";
   }
 
   return "aspect-[16/9]";
 }
 
+function resolveAspectRatioStyle(post: DiscoverPost): CSSProperties | undefined {
+  const ratio = parseMediaAspectRatio(post.mediaAspectRatio);
+
+  return ratio ? { aspectRatio: String(ratio) } : undefined;
+}
+
 function PublicPostMedia({ post }: { post: DiscoverPost }) {
   const aspectRatioClass = resolveAspectRatioClass(post);
+  const aspectRatioStyle = resolveAspectRatioStyle(post);
+  const [imageAspectRatios, setImageAspectRatios] = useState<
+    Record<string, string>
+  >({});
+
+  const resolveImageAspectStyle = (source: string) => {
+    const ratio = parseMediaAspectRatio(imageAspectRatios[source]);
+
+    return ratio ? { aspectRatio: String(ratio) } : aspectRatioStyle;
+  };
 
   if (post.mediaKind === "video") {
     const videoSource = resolveVideoSource(post);
@@ -232,7 +280,8 @@ function PublicPostMedia({ post }: { post: DiscoverPost }) {
       return null;
     }
 
-    const isReel = post.mediaAspectRatio === "9/16";
+    const videoRatio = parseMediaAspectRatio(post.mediaAspectRatio);
+    const isReel = Boolean(videoRatio && videoRatio <= 0.68);
 
     return (
       <div className={cn("mt-5 flex w-full", isReel ? "justify-center" : "")}>
@@ -242,7 +291,10 @@ function PublicPostMedia({ post }: { post: DiscoverPost }) {
             isReel ? "w-full max-w-[22rem]" : "w-full",
           )}
         >
-          <div className={cn("relative w-full", aspectRatioClass)}>
+          <div
+            className={cn("relative w-full", aspectRatioClass)}
+            style={aspectRatioStyle}
+          >
             <ReactPlayer
               src={videoSource}
               controls
@@ -302,13 +354,32 @@ function PublicPostMedia({ post }: { post: DiscoverPost }) {
             key={`${src}-${index}`}
             className="overflow-hidden rounded-sm border border-slate-200/80 bg-slate-50 dark:border-white/10 dark:bg-slate-950"
           >
-            <div className={cn("relative w-full", aspectRatioClass)}>
+            <div
+              className={cn("relative w-full", aspectRatioClass)}
+              style={resolveImageAspectStyle(src)}
+            >
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src={src}
                 alt={`${safeText(post.mediaTitle, post.title ?? "Post image")} ${index + 1}`}
                 className="absolute inset-0 h-full w-full object-contain"
                 loading={index === 0 ? "eager" : "lazy"}
+                onLoad={(event) => {
+                  const ratio = normalizeMediaAspectRatio(
+                    event.currentTarget.naturalWidth,
+                    event.currentTarget.naturalHeight,
+                  );
+
+                  if (!ratio) {
+                    return;
+                  }
+
+                  setImageAspectRatios((currentRatios) =>
+                    currentRatios[src] === ratio
+                      ? currentRatios
+                      : { ...currentRatios, [src]: ratio },
+                  );
+                }}
               />
             </div>
           </div>

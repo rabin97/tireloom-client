@@ -39,6 +39,7 @@ import {
     useMemo,
     useRef,
     useState,
+    type CSSProperties,
     type ReactNode,
 } from "react";
 import { toast } from "sonner";
@@ -750,21 +751,7 @@ function normalizeMediaAspectRatio(width: number, height: number) {
         return undefined;
     }
 
-    const ratio = width / height;
-
-    if (ratio <= 0.68) {
-        return "9/16";
-    }
-
-    if (ratio <= 0.9) {
-        return "4/5";
-    }
-
-    if (ratio <= 1.15) {
-        return "1/1";
-    }
-
-    return "16/9";
+    return `${Math.round(width)} / ${Math.round(height)}`;
 }
 
 export function readUploadMediaMetrics(
@@ -1448,6 +1435,12 @@ function resolveAspectRatioClass(post: DiscoverPost) {
     return "aspect-[16/9]";
 }
 
+function resolveAspectRatioStyle(post: DiscoverPost): CSSProperties | undefined {
+    const ratio = parseMediaAspectRatio(post.mediaAspectRatio);
+
+    return ratio ? { aspectRatio: String(ratio) } : undefined;
+}
+
 function resolveMediaFrameClass(post: DiscoverPost) {
     const presentation = resolveMediaPresentation(post);
 
@@ -1466,10 +1459,8 @@ function resolveMediaFrameClass(post: DiscoverPost) {
     return "w-full";
 }
 
-function resolveImageObjectClass(post: DiscoverPost) {
-    const presentation = resolveMediaPresentation(post);
-
-    return presentation === "landscape" ? "object-contain" : "object-cover";
+function resolveImageObjectClass() {
+    return "object-contain";
 }
 
 function PdfPageCarousel({
@@ -1576,17 +1567,24 @@ function ImageCarousel({
     images,
     alt,
     aspectClass,
+    aspectStyle,
     frameClassName,
     imageClassName,
+    onPrimaryImageAspectRatio,
 }: {
     images: string[];
     alt: string;
     aspectClass: string;
+    aspectStyle?: CSSProperties;
     frameClassName?: string;
     imageClassName?: string;
+    onPrimaryImageAspectRatio?: (aspectRatio: string, source: string) => void;
 }) {
     const [api, setApi] = useState<CarouselApi>();
     const [current, setCurrent] = useState(1);
+    const [imageAspectRatios, setImageAspectRatios] = useState<
+        Record<string, string>
+    >({});
 
     useEffect(() => {
         if (!api) return;
@@ -1600,6 +1598,36 @@ function ImageCarousel({
         };
     }, [api]);
 
+    const handleImageLoad = useCallback(
+        (source: string, image: HTMLImageElement) => {
+            const aspectRatio = normalizeMediaAspectRatio(
+                image.naturalWidth,
+                image.naturalHeight,
+            );
+
+            if (!aspectRatio) {
+                return;
+            }
+
+            setImageAspectRatios((currentRatios) =>
+                currentRatios[source] === aspectRatio
+                    ? currentRatios
+                    : { ...currentRatios, [source]: aspectRatio },
+            );
+
+            if (source === images[0]) {
+                onPrimaryImageAspectRatio?.(aspectRatio, source);
+            }
+        },
+        [images, onPrimaryImageAspectRatio],
+    );
+
+    const resolveItemAspectStyle = (source: string) => {
+        const ratio = parseMediaAspectRatio(imageAspectRatios[source]);
+
+        return ratio ? { aspectRatio: String(ratio) } : aspectStyle;
+    };
+
     if (images.length === 1) {
         return (
             <div
@@ -1608,7 +1636,10 @@ function ImageCarousel({
                     frameClassName,
                 )}
             >
-                <div className={cn("relative w-full", aspectClass)}>
+                <div
+                    className={cn("relative w-full", aspectClass)}
+                    style={resolveItemAspectStyle(images[0])}
+                >
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img
                         src={images[0]}
@@ -1618,6 +1649,9 @@ function ImageCarousel({
                             imageClassName,
                         )}
                         loading="lazy"
+                        onLoad={(event) =>
+                            handleImageLoad(images[0], event.currentTarget)
+                        }
                     />
                 </div>
             </div>
@@ -1636,7 +1670,10 @@ function ImageCarousel({
             <CarouselContent className="-ml-0">
                 {images.map((src, index) => (
                     <CarouselItem key={`${src}-${index}`} className="pl-0">
-                        <div className={cn("relative w-full", aspectClass)}>
+                        <div
+                            className={cn("relative w-full", aspectClass)}
+                            style={resolveItemAspectStyle(src)}
+                        >
                             {/* eslint-disable-next-line @next/next/no-img-element */}
                             <img
                                 src={src}
@@ -1646,6 +1683,9 @@ function ImageCarousel({
                                     imageClassName,
                                 )}
                                 loading="lazy"
+                                onLoad={(event) =>
+                                    handleImageLoad(src, event.currentTarget)
+                                }
                             />
                         </div>
                     </CarouselItem>
@@ -1671,7 +1711,13 @@ function ImageCarousel({
 function PostMediaSurface({ post }: { post: DiscoverPost }) {
     const videoSource = resolveVideoSource(post);
     const documentSource = resolveDocumentSource(post);
+    const postImages = resolvePostImages(post);
     const [detectedVideo, setDetectedVideo] = useState<{
+        postId: string;
+        source?: string;
+        aspectRatio: string;
+    } | null>(null);
+    const [detectedImage, setDetectedImage] = useState<{
         postId: string;
         source?: string;
         aspectRatio: string;
@@ -1685,6 +1731,7 @@ function PostMediaSurface({ post }: { post: DiscoverPost }) {
         ? { ...post, mediaAspectRatio: detectedVideoAspectRatio }
         : post;
     const aspectRatioClass = resolveAspectRatioClass(displayPost);
+    const aspectRatioStyle = resolveAspectRatioStyle(displayPost);
     const frameClassName = resolveMediaFrameClass(displayPost);
 
     if (post.mediaKind === "video") {
@@ -1696,6 +1743,7 @@ function PostMediaSurface({ post }: { post: DiscoverPost }) {
                         "overflow-hidden rounded-xl border border-slate-200/70 bg-slate-950 shadow-[0_18px_40px_rgba(15,23,42,0.12)] dark:border-white/10",
                         aspectRatioClass,
                     )}
+                    style={aspectRatioStyle}
                 >
                     <div className="relative h-full w-full">
                         <video
@@ -1733,15 +1781,31 @@ function PostMediaSurface({ post }: { post: DiscoverPost }) {
     }
 
     if (post.mediaKind === "photo") {
-        const images = resolvePostImages(post);
-        if (!images.length) return null;
+        if (!postImages.length) return null;
+        const primaryImage = postImages[0];
+        const detectedImageAspectRatio =
+            detectedImage?.postId === post.id &&
+            detectedImage.source === primaryImage
+                ? detectedImage.aspectRatio
+                : null;
+        const imageDisplayPost = detectedImageAspectRatio
+            ? { ...post, mediaAspectRatio: detectedImageAspectRatio }
+            : post;
         return (
             <ImageCarousel
-                images={images}
+                images={postImages}
                 alt={post.mediaTitle}
-                aspectClass={aspectRatioClass}
-                frameClassName={frameClassName}
-                imageClassName={resolveImageObjectClass(displayPost)}
+                aspectClass={resolveAspectRatioClass(imageDisplayPost)}
+                aspectStyle={resolveAspectRatioStyle(imageDisplayPost)}
+                frameClassName={resolveMediaFrameClass(imageDisplayPost)}
+                imageClassName={resolveImageObjectClass()}
+                onPrimaryImageAspectRatio={(aspectRatio, source) => {
+                    setDetectedImage({
+                        postId: post.id,
+                        source,
+                        aspectRatio,
+                    });
+                }}
             />
         );
     }
