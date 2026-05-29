@@ -20,24 +20,26 @@ import {
   Field,
   FormNotice,
 } from "@/features/auth/components/auth-form-primitives";
-import { serverConfirmPasswordReset } from "@/features/auth/actions";
+import { serverConfirmForgotPassword } from "@/features/auth/actions";
 import {
-  type ResetPasswordFormValues,
-  resetPasswordSchema,
+  type ForgotPasswordConfirmFormValues,
+  forgotPasswordConfirmSchema,
 } from "@/features/auth/schemas";
 
-type ResetPasswordFormProps = {
+type ForgotPasswordConfirmFormProps = {
   token?: string;
 };
 
-export function ResetPasswordForm({ token }: ResetPasswordFormProps) {
+export function ForgotPasswordConfirmForm({
+  token,
+}: ForgotPasswordConfirmFormProps) {
   const [submissionError, setSubmissionError] = useState<string | null>(null);
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
   const [statusMessage, setStatusMessage] = useState("");
   const [showPassword, setShowPassword] = useState(false);
 
-  const form = useForm<ResetPasswordFormValues>({
-    resolver: zodResolver(resetPasswordSchema as never),
+  const form = useForm<ForgotPasswordConfirmFormValues>({
+    resolver: zodResolver(forgotPasswordConfirmSchema as never),
     defaultValues: {
       password: "",
       confirmPassword: "",
@@ -46,22 +48,22 @@ export function ResetPasswordForm({ token }: ResetPasswordFormProps) {
 
   const isBusy = form.formState.isSubmitting;
 
-  async function onSubmit(values: ResetPasswordFormValues) {
+  async function onSubmit(values: ForgotPasswordConfirmFormValues) {
     if (!token) return;
 
     setSubmissionError(null);
     setSuccessMessage(null);
-    setStatusMessage("Resetting your password...");
+    setStatusMessage("Updating your password...");
 
-    const result = await serverConfirmPasswordReset(token, values.password);
+    const result = await serverConfirmForgotPassword(token, values.password);
 
     if (result.success) {
       setSuccessMessage(result.message);
-      setStatusMessage("Password reset successfully.");
+      setStatusMessage("Password updated successfully.");
       form.reset();
     } else {
       setSubmissionError(result.message);
-      setStatusMessage("Password reset failed. Try again.");
+      setStatusMessage("Password update failed. Try again.");
     }
   }
 
@@ -73,10 +75,10 @@ export function ResetPasswordForm({ token }: ResetPasswordFormProps) {
         </div>
         <div className="space-y-2">
           <h2 className="font-heading text-2xl font-bold tracking-tight text-slate-950 dark:text-white">
-            Reset link missing
+            Magic link missing
           </h2>
           <p className="mx-auto max-w-sm text-sm leading-relaxed text-slate-500 dark:text-slate-400">
-            Request a fresh password reset link and open the newest email from
+            Request a fresh forgot password link and open the newest email from
             Tierloom.
           </p>
         </div>
@@ -85,7 +87,7 @@ export function ResetPasswordForm({ token }: ResetPasswordFormProps) {
           size="lg"
           className="w-full rounded-[1rem] bg-primary text-base font-semibold text-white shadow-[0_8px_20px_rgba(133,92,255,0.25)] transition-all hover:bg-primary/90"
         >
-          <Link href="/forgot-password">Request reset link</Link>
+          <Link href="/forgot-password">Request forgot password link</Link>
         </Button>
       </div>
     );
@@ -136,7 +138,7 @@ export function ResetPasswordForm({ token }: ResetPasswordFormProps) {
       {submissionError ? (
         <FormNotice
           tone="error"
-          title="Reset Failed"
+          title="Forgot Password Failed"
           description={submissionError}
         />
       ) : null}
@@ -208,7 +210,7 @@ export function ResetPasswordForm({ token }: ResetPasswordFormProps) {
             </>
           ) : (
             <>
-              Reset password
+              Update password
               <ArrowRight className="ml-2 size-4" />
             </>
           )}

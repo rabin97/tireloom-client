@@ -1,22 +1,32 @@
-import { NextResponse } from 'next/server';
-import type { NextRequest } from 'next/server';
-import { GetSession } from './lib/session';
+import { NextResponse } from "next/server";
+import type { NextRequest } from "next/server";
+import { GetSession } from "./lib/session";
 
-const guestOnlyRoutes = ['/', '/login', '/register'] as const;
-const publicRoutes = ['/', '/login', '/register', '/privacy-policy', '/terms-and-conditions', '/contact', '/auth/verify-account', '/forgot-password'] as const;
+const guestOnlyRoutes = ["/", "/login", "/register"] as const;
+const publicRoutes = [
+  "/",
+  "/login",
+  "/register",
+  "/privacy-policy",
+  "/terms-and-conditions",
+  "/contact",
+  "/auth/verify-account",
+  "/forgot-password",
+  "/forgot-password/confirm",
+] as const;
 
 function matchesRoute(pathname: string, route: string) {
-  if (route === '/') return pathname === '/';
+  if (route === "/") return pathname === "/";
   return pathname === route || pathname.startsWith(`${route}/`);
 }
 
 export async function proxy(req: NextRequest) {
   const { pathname } = req.nextUrl;
   const isGuestOnlyRoute = guestOnlyRoutes.some((route) =>
-    matchesRoute(pathname, route)
+    matchesRoute(pathname, route),
   );
   const isPublicRoute = publicRoutes.some((route) =>
-    matchesRoute(pathname, route)
+    matchesRoute(pathname, route),
   );
 
   const session = await GetSession();
@@ -28,13 +38,13 @@ export async function proxy(req: NextRequest) {
   // 1. Redirect authenticated users away from guest-only pages (login, register, landing)
   if (isAuthenticated && isGuestOnlyRoute) {
     const destination =
-      !onboardingCompleted && role ? `/onboarding/${role}` : '/discover';
+      !onboardingCompleted && role ? `/onboarding/${role}` : "/discover";
     return NextResponse.redirect(new URL(destination, req.url));
   }
 
   // 2. Redirect unauthenticated users away from protected pages
-  if (!isAuthenticated && !isPublicRoute && !pathname.startsWith('/api/v1')) {
-    return NextResponse.redirect(new URL('/login', req.url));
+  if (!isAuthenticated && !isPublicRoute && !pathname.startsWith("/api/v1")) {
+    return NextResponse.redirect(new URL("/login", req.url));
   }
 
   //3 Redirect authenticated users to onboarding if they haven't completed it
@@ -51,6 +61,6 @@ export async function proxy(req: NextRequest) {
 
 export const config = {
   matcher: [
-    '/((?!api|_next/static|_next/image|favicon.ico|robots.txt|sitemap.xml).*)',
+    "/((?!api|_next/static|_next/image|favicon.ico|robots.txt|sitemap.xml).*)",
   ],
 };

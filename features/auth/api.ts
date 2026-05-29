@@ -152,18 +152,18 @@ export function verifyRegistrationMagicLink(payload: { token: string }) {
   );
 }
 
-export function requestPasswordReset(payload: { email: string }) {
-  return request<{ message: string }>("/auth/password-reset/request", {
+export function requestForgotPasswordLink(payload: { email: string }) {
+  return request<{ message: string }>("/auth/forgot-password/request", {
     method: "POST",
     body: JSON.stringify(payload),
   });
 }
 
-export function confirmPasswordReset(payload: {
+export function confirmForgotPassword(payload: {
   token: string;
   newPassword: string;
 }) {
-  return request<{ reset: boolean }>("/auth/password-reset/confirm", {
+  return request<{ updated: boolean }>("/auth/forgot-password/confirm", {
     method: "POST",
     body: JSON.stringify(payload),
   });

@@ -4,8 +4,8 @@ import { redirect } from "next/navigation";
 
 import {
   ApiError,
-  confirmPasswordReset,
-  requestPasswordReset,
+  confirmForgotPassword,
+  requestForgotPasswordLink,
   signIn,
 } from "@/features/auth/api";
 import type { LoginFormValues } from "@/features/auth/schemas";
@@ -200,14 +200,14 @@ export async function serverSignIn(
   redirect(nextHref);
 }
 
-export async function serverRequestPasswordReset(email: string) {
+export async function serverRequestForgotPasswordLink(email: string) {
   try {
-    const result = await requestPasswordReset({ email });
+    const result = await requestForgotPasswordLink({ email });
     return {
       success: true,
       message:
         result.message ||
-        "If an account is associated with that email, we've sent instructions to reset your password.",
+        "If an account is associated with that email, we've sent forgot password instructions.",
     };
   } catch (error) {
     if (error instanceof ApiError) {
@@ -230,15 +230,15 @@ export async function serverRequestPasswordReset(email: string) {
   }
 }
 
-export async function serverConfirmPasswordReset(
+export async function serverConfirmForgotPassword(
   token: string,
   newPassword: string,
 ) {
   try {
-    const result = await confirmPasswordReset({ token, newPassword });
+    const result = await confirmForgotPassword({ token, newPassword });
     return {
-      success: result.reset === true,
-      message: "Your password has been reset. You can sign in now.",
+      success: result.updated === true,
+      message: "Your password has been updated. You can sign in now.",
     };
   } catch (error) {
     if (error instanceof ApiError) {

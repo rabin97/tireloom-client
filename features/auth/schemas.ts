@@ -278,7 +278,7 @@ export const forgotPasswordSchema = z.object({
 });
 export type ForgotPasswordFormValues = z.infer<typeof forgotPasswordSchema>;
 
-export const resetPasswordSchema = z
+export const forgotPasswordConfirmSchema = z
   .object({
     password: z
       .string()
@@ -300,4 +300,6 @@ export const resetPasswordSchema = z
     }
   });
 
-export type ResetPasswordFormValues = z.infer<typeof resetPasswordSchema>;
+export type ForgotPasswordConfirmFormValues = z.infer<
+  typeof forgotPasswordConfirmSchema
+>;

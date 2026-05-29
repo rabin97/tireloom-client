@@ -18,8 +18,11 @@ import {
   Field,
   FormNotice,
 } from "@/features/auth/components/auth-form-primitives";
-import { type ForgotPasswordFormValues, forgotPasswordSchema } from "@/features/auth/schemas";
-import { serverRequestPasswordReset } from "@/features/auth/actions";
+import {
+  type ForgotPasswordFormValues,
+  forgotPasswordSchema,
+} from "@/features/auth/schemas";
+import { serverRequestForgotPasswordLink } from "@/features/auth/actions";
 
 export function ForgotPasswordForm() {
   const [submissionError, setSubmissionError] = useState<string | null>(null);
@@ -38,17 +41,17 @@ export function ForgotPasswordForm() {
   async function onSubmit(values: ForgotPasswordFormValues) {
     setSubmissionError(null);
     setSuccessMessage(null);
-    setStatusMessage("Sending password reset request...");
+    setStatusMessage("Sending forgot password request...");
 
-    const result = await serverRequestPasswordReset(values.email);
+    const result = await serverRequestForgotPasswordLink(values.email);
 
     if (result.success) {
       setSuccessMessage(result.message);
-      setStatusMessage("Reset instructions sent successfully.");
+      setStatusMessage("Forgot-password instructions sent successfully.");
       form.reset();
     } else {
       setSubmissionError(result.message);
-      setStatusMessage("Failed to send reset link. Try again.");
+      setStatusMessage("Failed to send forgot password link. Try again.");
     }
   }
 
@@ -58,7 +61,7 @@ export function ForgotPasswordForm() {
         <div className="mx-auto flex size-12 items-center justify-center rounded-full bg-emerald-100 dark:bg-emerald-950/30 text-emerald-600 dark:text-emerald-400">
           <CheckCircle2 className="size-6" />
         </div>
-        
+
         <div className="space-y-2">
           <h2 className="font-heading text-2xl font-bold tracking-tight text-slate-950 dark:text-white">
             Check your email
@@ -74,9 +77,7 @@ export function ForgotPasswordForm() {
             size="lg"
             className="w-full rounded-[1rem] bg-primary text-base font-semibold text-white shadow-[0_8px_20px_rgba(133,92,255,0.25)] hover:bg-primary/90 transition-all"
           >
-            <Link href="/login">
-              Back to Sign In
-            </Link>
+            <Link href="/login">Back to Sign In</Link>
           </Button>
           <button
             onClick={() => setSuccessMessage(null)}
@@ -97,10 +98,10 @@ export function ForgotPasswordForm() {
 
       <div className="space-y-1">
         <h2 className="font-heading text-2xl font-bold tracking-tight text-slate-950 dark:text-white">
-          Reset password
+          Forgot password
         </h2>
         <p className="text-sm text-slate-500 dark:text-slate-400">
-          Enter your email to receive recovery instructions.
+          Enter your email to receive a secure magic link.
         </p>
       </div>
 
@@ -112,8 +113,14 @@ export function ForgotPasswordForm() {
         />
       ) : null}
 
-      <form className="flex flex-col gap-5" onSubmit={form.handleSubmit(onSubmit)}>
-        <Field label="Email address" error={form.formState.errors.email?.message}>
+      <form
+        className="flex flex-col gap-5"
+        onSubmit={form.handleSubmit(onSubmit)}
+      >
+        <Field
+          label="Email address"
+          error={form.formState.errors.email?.message}
+        >
           <div className="relative group">
             <Mail className="pointer-events-none absolute left-4 top-1/2 size-4 -translate-y-1/2 text-slate-400 group-focus-within:text-primary transition-colors" />
             <AuthInput
@@ -141,7 +148,7 @@ export function ForgotPasswordForm() {
             </>
           ) : (
             <>
-              Send Reset Link
+              Send Magic Link
               <ArrowRight className="ml-2 size-4" />
             </>
           )}

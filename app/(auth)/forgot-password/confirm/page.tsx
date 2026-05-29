@@ -1,19 +1,19 @@
 import { LandingNav } from "@/components/landing-nav";
 import { PublicFooter } from "@/components/public-footer";
-import { ResetPasswordForm } from "@/features/auth/components/reset-password-form";
+import { ForgotPasswordConfirmForm } from "@/features/auth/components/forgot-password-confirm-form";
 import { GetSession } from "@/lib/session";
 import { KeyRound } from "lucide-react";
 import { redirect } from "next/navigation";
 
-type ResetPasswordPageProps = {
+type ForgotPasswordConfirmPageProps = {
   searchParams: Promise<{
     token?: string;
   }>;
 };
 
-export default async function ResetPasswordPage({
+export default async function ForgotPasswordConfirmPage({
   searchParams,
-}: ResetPasswordPageProps) {
+}: ForgotPasswordConfirmPageProps) {
   const session = await GetSession();
   if (session) redirect("/discover");
 
@@ -37,7 +37,7 @@ export default async function ResetPasswordPage({
             <div className="space-y-10">
               <span className="inline-flex items-center gap-2 rounded-full border border-primary/20 bg-primary/10 px-4 py-2 text-sm text-primary dark:border-primary/20 dark:bg-primary/10 dark:text-primary-foreground">
                 <KeyRound className="size-4" />
-                Secure reset
+                Forgot password
               </span>
 
               <div className="space-y-6">
@@ -57,7 +57,7 @@ export default async function ResetPasswordPage({
               <div className="auth-paper relative isolate overflow-hidden rounded-[2.5rem] border border-slate-200/50 p-8 text-slate-950 shadow-[0_24px_70px_-10px_rgba(15,23,42,0.15)] dark:border-white/[0.06] dark:text-slate-100 dark:shadow-[0_24px_70px_-10px_rgba(0,0,0,0.45)] sm:p-10">
                 <div className="grid-surface absolute inset-0 opacity-[0.03] [mask-image:linear-gradient(180deg,rgba(255,255,255,0.92),transparent_90%)]" />
                 <div className="relative z-10">
-                  <ResetPasswordForm token={params.token} />
+                  <ForgotPasswordConfirmForm token={params.token} />
                 </div>
               </div>
             </div>
