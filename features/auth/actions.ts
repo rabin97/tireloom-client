@@ -2,9 +2,17 @@
 
 import { redirect } from "next/navigation";
 
-import { ApiError, signIn } from "@/features/auth/api";
+import {
+  ApiError,
+  confirmForgotPassword,
+  requestForgotPasswordLink,
+  signIn,
+} from "@/features/auth/api";
 import type { LoginFormValues } from "@/features/auth/schemas";
-import { hasCompletedOnboarding, resolvePostSignInHref } from "@/features/auth/utils";
+import {
+  hasCompletedOnboarding,
+  resolvePostSignInHref,
+} from "@/features/auth/utils";
 import { CreateSession } from "@/lib/session";
 import { logger } from "@/lib/logger";
 
@@ -43,7 +51,9 @@ function isSafeRedirect(value: string | undefined | null): value is string {
     if (decoded.includes("\\") || decoded.includes("..")) return false;
 
     const url = new URL(value, "https://tierloom.com");
-    return url.origin === "https://tierloom.com" && url.pathname.startsWith("/");
+    return (
+      url.origin === "https://tierloom.com" && url.pathname.startsWith("/")
+    );
   } catch {
     return false;
   }
@@ -148,16 +158,18 @@ export async function serverSignIn(
       }
 
       const accountAccessMessage =
-        error.statusCode === 401 ? getAccountAccessMessage(error.message) : null;
+        error.statusCode === 401
+          ? getAccountAccessMessage(error.message)
+          : null;
       const message =
         accountAccessMessage ??
         (error.statusCode === 401
           ? "Your email or password is incorrect."
           : error.statusCode === 403
-          ? "Your account has been suspended. Contact support."
-          : error.statusCode === 429
-          ? "Too many sign-in attempts. Please wait a moment and try again."
-          : error.message || "We could not sign you in right now.");
+            ? "Your account has been suspended. Contact support."
+            : error.statusCode === 429
+              ? "Too many sign-in attempts. Please wait a moment and try again."
+              : error.message || "We could not sign you in right now.");
 
       return {
         success: false,
@@ -188,19 +200,70 @@ export async function serverSignIn(
   redirect(nextHref);
 }
 
-export async function serverRequestPasswordReset(email: string) {
+export async function serverRequestForgotPasswordLink(email: string) {
   try {
-    // Since NestJS auth controller has no password reset endpoint yet,
-    // we simulate a standard server action with a brief latency.
-    await new Promise((resolve) => setTimeout(resolve, 800));
+    const result = await requestForgotPasswordLink({ email });
     return {
       success: true,
-      message: "If an account is associated with that email, we've sent instructions to reset your password.",
+      message:
+        result.message ||
+        "If an account is associated with that email, we've sent forgot password instructions.",
     };
   } catch (error) {
+    if (error instanceof ApiError) {
+      return {
+        success: false,
+        message:
+          error.statusCode === 429
+            ? "Too many reset requests. Please wait a moment and try again."
+            : error.message || "We could not send a reset link right now.",
+      };
+    }
+
     return {
       success: false,
-      message: error instanceof Error ? error.message : "An unexpected error occurred. Please try again.",
+      message:
+        error instanceof Error
+          ? error.message
+          : "An unexpected error occurred. Please try again.",
+    };
+  }
+}
+
+export async function serverConfirmForgotPassword(
+  token: string,
+  newPassword: string,
+) {
+  try {
+    const result = await confirmForgotPassword({ token, newPassword });
+    const updated = result.updated === true;
+
+    return {
+      success: updated,
+      message: updated
+        ? "Your password has been updated. You can sign in now."
+        : "Failed to update password. Please try again or request a new reset link.",
+    };
+  } catch (error) {
+    if (error instanceof ApiError) {
+      return {
+        success: false,
+        message:
+          error.statusCode === 401
+            ? "This reset link is invalid or expired. Request a fresh link and use the newest email in your inbox."
+            : error.statusCode === 429
+              ? "Too many reset attempts. Please wait a moment and try again."
+              : error.message || "We could not reset your password right now.",
+        fieldErrors: error.fieldErrors,
+      };
+    }
+
+    return {
+      success: false,
+      message:
+        error instanceof Error
+          ? error.message
+          : "An unexpected error occurred. Please try again.",
     };
   }
 }
