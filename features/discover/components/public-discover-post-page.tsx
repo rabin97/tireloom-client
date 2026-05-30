@@ -21,6 +21,7 @@ import type { CSSProperties, ReactNode } from "react";
 
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
+import { TiptapRichTextPreview } from "@/components/rich-text/tiptap-rich-text";
 import type { SystemRole } from "@/features/auth/types";
 import type { DiscoverPost } from "@/features/discover/data";
 import {
@@ -419,9 +420,6 @@ export function PublicDiscoverPostPage({
   const timestampLabel = safeText(post.timestampLabel, "Just now");
   const title = safeText(post.title, "Creator post");
   const body = safeText(post.body, "");
-  const tags = Array.isArray(post.tags)
-    ? post.tags.filter(Boolean).slice(0, 5)
-    : [];
   const [copied, setCopied] = useState(false);
   const copiedTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const engagement = resolvePostEngagement(post);
@@ -603,9 +601,12 @@ export function PublicDiscoverPostPage({
                 </Link>
               </h1>
               {body ? (
-                <p className="mt-2 whitespace-pre-wrap text-[0.95rem] leading-7 text-slate-700 dark:text-slate-200">
-                  {body}
-                </p>
+                <TiptapRichTextPreview
+                  content={post.bodyJson}
+                  fallbackHtml={body}
+                  linkHashtags
+                  className="discover-post-body mt-2 whitespace-pre-wrap text-[0.95rem] leading-7 text-slate-700 dark:text-slate-200"
+                />
               ) : null}
             </div>
 
@@ -620,14 +621,6 @@ export function PublicDiscoverPostPage({
               >
                 {safeText(post.formatLabel, "Post")}
               </span>
-              {tags.map((tag) => (
-                <span
-                  key={`${post.id}-${tag}`}
-                  className="max-w-full whitespace-normal break-words rounded-full border border-slate-200/70 bg-slate-50 px-2.5 py-0.5 text-[0.72rem] font-medium text-slate-600 dark:border-white/10 dark:bg-white/[0.04] dark:text-slate-300"
-                >
-                  {tag}
-                </span>
-              ))}
             </div>
           </div>
 

@@ -114,7 +114,6 @@ import {
 } from "@/redux/features/social/socialApi";
 import { CommentsSection } from "./comments-section";
 import { PremiumUpgradeCard } from "./premium-upgrade-card";
-import { HashtagChip } from "@/features/hashtags/components/hashtag-chip";
 import { TrendingHashtags } from "@/features/hashtags/components/trending-hashtags";
 import { useDebounce } from "@/features/hashtags/hooks";
 import {
@@ -168,6 +167,8 @@ const toneStyles = {
 } as const;
 
 const INLINE_COMMENT_REPLY_DEPTH_CAP = 3;
+const DISCOVER_POST_TITLE_MAX_LENGTH = 100;
+const DISCOVER_POST_DESCRIPTION_MAX_LENGTH = 1000;
 
 const roleChipClasses = {
     CREATOR:
@@ -939,6 +940,9 @@ export function PostComposerTrigger({
     // Only treat the upload as active when the type still matches
     const activeMediaUpload =
         composerUpload?.type === composerMediaType ? composerUpload : null;
+    const titleCharacterCount = composerTitle.length;
+    const descriptionCharacterCount =
+        richTextHtmlToPlainText(composerBody).length;
 
     return (
         <Dialog open={open} onOpenChange={onOpenChange}>
@@ -1080,12 +1084,25 @@ export function PostComposerTrigger({
                     </div>
 
                     {/* Headline */}
-                    <input
-                        value={composerTitle}
-                        onChange={(event) => onTitleChange(event.target.value)}
-                        className="h-10 w-full rounded-xl border border-slate-200/70 bg-slate-50/50 px-4 text-sm font-semibold text-slate-950 outline-none transition placeholder:text-slate-400 focus:border-cyan-500/30 focus:bg-white dark:border-white/10 dark:bg-white/[0.02] dark:text-white dark:focus:border-cyan-400/20 dark:focus:bg-white/[0.04]"
-                        placeholder="Headline (optional)"
-                    />
+                    <div className="space-y-1">
+                        <input
+                            value={composerTitle}
+                            maxLength={DISCOVER_POST_TITLE_MAX_LENGTH}
+                            onChange={(event) =>
+                                onTitleChange(
+                                    event.target.value.slice(
+                                        0,
+                                        DISCOVER_POST_TITLE_MAX_LENGTH,
+                                    ),
+                                )
+                            }
+                            className="h-10 w-full rounded-xl border border-slate-200/70 bg-slate-50/50 px-4 text-sm font-semibold text-slate-950 outline-none transition placeholder:text-slate-400 focus:border-cyan-500/30 focus:bg-white dark:border-white/10 dark:bg-white/[0.02] dark:text-white dark:focus:border-cyan-400/20 dark:focus:bg-white/[0.04]"
+                            placeholder="Headline (optional)"
+                        />
+                        <p className="text-right text-[0.65rem] font-medium text-slate-400 dark:text-slate-500">
+                            {titleCharacterCount}/{DISCOVER_POST_TITLE_MAX_LENGTH}
+                        </p>
+                    </div>
 
                     {/* Editor */}
                     <div className="rounded-xl border border-slate-200/70 bg-slate-50/50 transition-all focus-within:border-cyan-500/30 focus-within:bg-white dark:border-white/10 dark:bg-white/[0.02] dark:focus-within:border-cyan-400/20 dark:focus-within:bg-white/[0.04]">
@@ -1094,6 +1111,9 @@ export function PostComposerTrigger({
                                 value={composerBody}
                                 onChange={onBodyChange}
                                 placeholder="Share an update, win, collab, or idea..."
+                                maxPlainTextLength={
+                                    DISCOVER_POST_DESCRIPTION_MAX_LENGTH
+                                }
                                 hashtagSuggestions={composerHashtagSuggestions}
                                 hashtagSuggestionsLoading={
                                     hashtagSuggestionsLoading
@@ -1102,6 +1122,10 @@ export function PostComposerTrigger({
                             />
                         </div>
                     </div>
+                    <p className="text-right text-[0.65rem] font-medium text-slate-400 dark:text-slate-500">
+                        {descriptionCharacterCount}/
+                        {DISCOVER_POST_DESCRIPTION_MAX_LENGTH}
+                    </p>
 
                     {/* Media Type Selection */}
                     <div className="space-y-1.5">
@@ -2634,10 +2658,7 @@ export function DiscoverPostCard({
         }
     };
 
-    const tags = safeStringArray(post.tags);
     const mediaKindLabel = safeText(post.formatLabel, "Post");
-    const nicheTag = tags[0];
-    const secondaryTags = tags.slice(1, 4);
 
     useEffect(() => {
         const element = bodyRef.current;
@@ -2901,6 +2922,7 @@ export function DiscoverPostCard({
                             content={bodyJson}
                             fallbackHtml={body}
                             contentRef={bodyRef}
+                            linkHashtags
                             className={cn(
                                 "discover-post-body",
                                 !bodyExpanded && "line-clamp-3",
@@ -2936,17 +2958,6 @@ export function DiscoverPostCard({
                 >
                     {simpleRepostOriginal?.formatLabel ?? mediaKindLabel}
                 </span>
-                {nicheTag ? (
-                    <HashtagChip tag={nicheTag} variant="feed-pill" source="post" />
-                ) : null}
-                {secondaryTags.map((tag) => (
-                    <HashtagChip
-                        key={`${post.id}-${tag}`}
-                        tag={tag}
-                        variant="feed-pill"
-                        source="post"
-                    />
-                ))}
             </div>
 
             <div className="mt-3 flex flex-wrap items-center justify-between gap-3 px-5 text-[0.78rem] text-slate-500 dark:text-slate-400">
@@ -4132,6 +4143,20 @@ function DiscoverReadyPage({
             ? composerBodyJson
             : richTextJsonFromText(body);
         const tags = extractUniqueHashtags(body);
+
+        if (title.length > DISCOVER_POST_TITLE_MAX_LENGTH) {
+            setComposerSubmitError(
+                `Keep the title under ${DISCOVER_POST_TITLE_MAX_LENGTH} characters.`,
+            );
+            return false;
+        }
+
+        if (richTextHtmlToPlainText(body).length > DISCOVER_POST_DESCRIPTION_MAX_LENGTH) {
+            setComposerSubmitError(
+                `Keep the description under ${DISCOVER_POST_DESCRIPTION_MAX_LENGTH} characters.`,
+            );
+            return false;
+        }
 
         if (!bodyPlainText && !activeUpload) {
             setComposerSubmitError(
