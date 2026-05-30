@@ -9,6 +9,7 @@ import {
 import LinkExtension from "@tiptap/extension-link";
 import Placeholder from "@tiptap/extension-placeholder";
 import { Plugin, PluginKey } from "@tiptap/pm/state";
+import type { EditorView } from "@tiptap/pm/view";
 import { EditorContent, useEditor, Editor } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
 import Underline from "@tiptap/extension-underline";
@@ -32,7 +33,11 @@ import {
 import { cn } from "@/lib/utils";
 import { renderToReactElement } from "@tiptap/static-renderer/pm/react";
 import { marked } from "marked";
+import Link from "next/link";
 import {
+    cloneElement,
+    Fragment,
+    isValidElement,
     useCallback,
     useEffect,
     useMemo,
@@ -43,6 +48,10 @@ import {
 } from "react";
 
 import { sanitizeRichTextHtml } from "@/lib/sanitize-html";
+import {
+    buildHashtagHref,
+    segmentTextByHashtags,
+} from "@/features/hashtags/utils";
 
 const MARKDOWN_PATTERN =
     /^#{1,6}\s|\*\*[^*]+\*\*|\*[^*]+\*|^[*-]\s|^>\s|^\d+\.\s|```|`[^`]+`/m;
@@ -249,6 +258,51 @@ function renderRichTextJson(content: JSONContent): ReactNode {
     });
 }
 
+function renderTextWithHashtagLinks(text: string): ReactNode {
+    return segmentTextByHashtags(text).map((segment, index) => {
+        if (segment.type === "text") {
+            return <Fragment key={`text-${index}`}>{segment.content}</Fragment>;
+        }
+
+        return (
+            <Link
+                key={`${segment.tag}-${index}`}
+                href={buildHashtagHref(segment.tag)}
+                className="font-semibold text-cyan-700 transition-colors hover:text-cyan-600 hover:underline dark:text-cyan-400 dark:hover:text-cyan-300"
+                aria-label={`Browse posts tagged ${segment.raw}`}
+            >
+                {segment.raw}
+            </Link>
+        );
+    });
+}
+
+function linkHashtagsInNode(node: ReactNode): ReactNode {
+    if (typeof node === "string") {
+        return renderTextWithHashtagLinks(node);
+    }
+
+    if (Array.isArray(node)) {
+        return node.map((child, index) => (
+            <Fragment key={index}>{linkHashtagsInNode(child)}</Fragment>
+        ));
+    }
+
+    if (!isValidElement<{ children?: ReactNode }>(node)) {
+        return node;
+    }
+
+    if (node.type === "a") {
+        return node;
+    }
+
+    return cloneElement(
+        node,
+        undefined,
+        linkHashtagsInNode(node.props.children),
+    );
+}
+
 function renderLegacyRichTextHtml(value: string): ReactNode {
     const sanitized = sanitizeRichTextHtml(value);
 
@@ -287,11 +341,13 @@ export function TiptapRichTextPreview({
     fallbackHtml,
     className,
     contentRef,
+    linkHashtags = false,
 }: {
     content?: JSONContent;
     fallbackHtml?: string;
     className?: string;
     contentRef?: Ref<HTMLDivElement>;
+    linkHashtags?: boolean;
 }) {
     const renderedJsonContent = useMemo(() => {
         if (!content) {
@@ -314,9 +370,24 @@ export function TiptapRichTextPreview({
 
     return (
         <div ref={contentRef} className={className}>
-            {renderedJsonContent ?? renderedFallbackContent}
+            {linkHashtags
+                ? linkHashtagsInNode(renderedJsonContent ?? renderedFallbackContent)
+                : (renderedJsonContent ?? renderedFallbackContent)}
         </div>
     );
+}
+
+function getRemainingPlainTextCapacity(
+    view: EditorView,
+    from: number,
+    to: number,
+    maxPlainTextLength: number,
+) {
+    const doc = view.state.doc;
+    const currentLength = doc.textBetween(0, doc.content.size, "\n", "\n").length;
+    const selectedLength = doc.textBetween(from, to, "\n", "\n").length;
+
+    return maxPlainTextLength - (currentLength - selectedLength);
 }
 
 const MarkdownPaste = Extension.create({
@@ -519,6 +590,7 @@ export function TiptapRichTextEditor({
     hashtagSuggestions = [],
     hashtagSuggestionsLoading = false,
     onHashtagQueryChange,
+    maxPlainTextLength,
 }: {
     value: string;
     onChange: (value: string, content: JSONContent) => void;
@@ -530,6 +602,7 @@ export function TiptapRichTextEditor({
     hashtagSuggestions?: RichTextHashtagSuggestion[];
     hashtagSuggestionsLoading?: boolean;
     onHashtagQueryChange?: (query: string | null) => void;
+    maxPlainTextLength?: number;
 }) {
     const containerRef = useRef<HTMLDivElement>(null);
     const editorRef = useRef<Editor | null>(null);
@@ -627,6 +700,63 @@ export function TiptapRichTextEditor({
                 }
 
                 return false;
+            },
+            handleTextInput: (view: EditorView, from: number, to: number, text: string) => {
+                if (typeof maxPlainTextLength !== "number") {
+                    return false;
+                }
+
+                const remaining = getRemainingPlainTextCapacity(
+                    view,
+                    from,
+                    to,
+                    maxPlainTextLength,
+                );
+
+                if (text.length <= remaining) {
+                    return false;
+                }
+
+                if (remaining > 0) {
+                    view.dispatch(
+                        view.state.tr.insertText(text.slice(0, remaining), from, to),
+                    );
+                }
+
+                return true;
+            },
+            handlePaste: (view: EditorView, event: ClipboardEvent) => {
+                if (typeof maxPlainTextLength !== "number") {
+                    return false;
+                }
+
+                const text = event.clipboardData?.getData("text/plain");
+
+                if (!text) {
+                    return false;
+                }
+
+                const { from, to } = view.state.selection;
+                const remaining = getRemainingPlainTextCapacity(
+                    view,
+                    from,
+                    to,
+                    maxPlainTextLength,
+                );
+
+                if (text.length <= remaining) {
+                    return false;
+                }
+
+                event.preventDefault();
+
+                if (remaining > 0) {
+                    view.dispatch(
+                        view.state.tr.insertText(text.slice(0, remaining), from, to),
+                    );
+                }
+
+                return true;
             },
         },
         onUpdate: ({ editor }) => {

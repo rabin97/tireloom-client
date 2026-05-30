@@ -54,6 +54,7 @@ export function ForgotPasswordConfirmForm({
     setSubmissionError(null);
     setSuccessMessage(null);
     setStatusMessage("Updating your password...");
+    form.clearErrors();
 
     const result = await serverConfirmForgotPassword(token, values.password);
 
@@ -62,8 +63,17 @@ export function ForgotPasswordConfirmForm({
       setStatusMessage("Password updated successfully.");
       form.reset();
     } else {
-      setSubmissionError(result.message);
+      setSubmissionError(result.fieldErrors?.general || result.message);
       setStatusMessage("Password update failed. Try again.");
+
+      Object.entries(result.fieldErrors ?? {}).forEach(([field, message]) => {
+        if (field === "password" || field === "confirmPassword") {
+          form.setError(field, {
+            type: "server",
+            message,
+          });
+        }
+      });
     }
   }
 

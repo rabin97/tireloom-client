@@ -246,6 +246,8 @@ export async function serverConfirmForgotPassword(
     };
   } catch (error) {
     if (error instanceof ApiError) {
+      const generalError = error.fieldErrors?.general;
+
       return {
         success: false,
         message:
@@ -253,7 +255,9 @@ export async function serverConfirmForgotPassword(
             ? "This reset link is invalid or expired. Request a fresh link and use the newest email in your inbox."
             : error.statusCode === 429
               ? "Too many reset attempts. Please wait a moment and try again."
-              : error.message || "We could not reset your password right now.",
+              : generalError ||
+                error.message ||
+                "We could not reset your password right now.",
         fieldErrors: error.fieldErrors,
       };
     }
