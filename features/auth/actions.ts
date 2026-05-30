@@ -236,9 +236,13 @@ export async function serverConfirmForgotPassword(
 ) {
   try {
     const result = await confirmForgotPassword({ token, newPassword });
+    const updated = result.updated === true;
+
     return {
-      success: result.updated === true,
-      message: "Your password has been updated. You can sign in now.",
+      success: updated,
+      message: updated
+        ? "Your password has been updated. You can sign in now."
+        : "Failed to update password. Please try again or request a new reset link.",
     };
   } catch (error) {
     if (error instanceof ApiError) {
