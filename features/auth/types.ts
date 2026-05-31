@@ -35,6 +35,7 @@ export type AuthUser = {
   systemRole: SystemRole;
   isActive?: boolean;
   isVerified?: boolean;
+  isOnboarded?: boolean;
   isSuspended?: boolean;
   followerCount?: number | string | null;
   followersCount?: number | string | null;

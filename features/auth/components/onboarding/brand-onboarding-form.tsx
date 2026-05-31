@@ -195,113 +195,30 @@ export function BrandOnboardingForm({ user }: { user: CurrentUser }) {
       steps={["Overview"]}
       currentStep={0}
       showStepper={false}
-      entityName={activeCompanyName}
-      entityDetails="Complete your brand profile"
       sidebar={
         <div className="space-y-8">
-          {/* Real-time Interactive Brand Card */}
-          <div className="relative group overflow-hidden rounded-3xl border border-slate-200/80 bg-white/70 p-6 shadow-xl backdrop-blur-xl dark:border-white/[0.08] dark:bg-slate-900/60 dark:shadow-2xl transition-all duration-300 hover:shadow-2xl hover:border-slate-300 dark:hover:border-white/20">
-            {/* Ambient glows inside card */}
-            <div className="absolute -right-10 -top-10 size-32 rounded-full bg-cyan-400/20 blur-2xl pointer-events-none group-hover:bg-cyan-400/30 transition-all duration-500" />
-            <div className="absolute -left-10 -bottom-10 size-32 rounded-full bg-violet-400/20 blur-2xl pointer-events-none group-hover:bg-violet-400/30 transition-all duration-500" />
-            
-            <div className="relative space-y-5">
-              {/* Header: Logo avatar + Name/City */}
-              <div className="flex items-center gap-4">
-                <div className="flex size-14 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-cyan-500 to-violet-600 text-white font-bold text-xl shadow-lg shadow-cyan-500/20">
-                  {activeCompanyName ? activeCompanyName.charAt(0).toUpperCase() : "B"}
-                </div>
-                <div className="space-y-1">
-                  <span className="inline-flex items-center rounded-full bg-cyan-500/10 px-2 py-0.5 text-xs font-semibold text-cyan-600 dark:text-cyan-400">
-                    Live Preview
-                  </span>
-                  <h3 className="text-xl font-bold tracking-tight text-slate-900 dark:text-white truncate max-w-[200px]">
-                    {activeCompanyName}
-                  </h3>
-                  <p className="text-xs text-slate-500 flex items-center gap-1.5 flex-wrap">
-                    <Building2 className="size-3.5 text-slate-400" />
-                    <span>{city || "India"}</span>
-                    {companySize && (
-                      <>
-                        <span className="text-slate-300 dark:text-slate-700 font-bold">•</span>
-                        <span className="bg-slate-100 dark:bg-slate-800 px-1.5 py-0.5 rounded text-[10px] font-medium text-slate-600 dark:text-slate-400">
-                          {companySize} employees
-                        </span>
-                      </>
-                    )}
-                  </p>
-                </div>
+          {/* Basic User Card */}
+          <div className="relative group overflow-hidden rounded-3xl border border-slate-200/80 bg-white/70 p-6 shadow-xl backdrop-blur-xl dark:border-white/[0.08] dark:bg-slate-900/60 dark:shadow-2xl transition-all duration-300">
+            <div className="absolute -right-10 -top-10 size-32 rounded-full bg-amber-400/10 blur-2xl pointer-events-none" />
+            <div className="flex items-center gap-4">
+              <div className="flex size-14 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-amber-500 to-orange-600 text-white font-bold text-xl shadow-lg shadow-amber-500/20">
+                {user.firstName ? user.firstName.charAt(0).toUpperCase() : "B"}
               </div>
-
-              {/* Website */}
-              {websiteUrl && (
-                <a
-                  href={websiteUrl}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="inline-flex items-center gap-1.5 text-sm font-medium text-cyan-600 dark:text-cyan-400 hover:underline"
-                >
-                  <Globe className="size-4" />
-                  <span className="truncate max-w-[240px]">{websiteUrl.replace(/^https?:\/\//, "")}</span>
-                </a>
-              )}
-
-              {/* Industry badge & Platforms */}
-              <div className="space-y-3 pt-3 border-t border-slate-100 dark:border-slate-800">
-                {singleIndustry && (
-                  <div className="space-y-1">
-                    <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Industry</p>
-                    <span className="inline-block text-xs font-semibold text-slate-700 dark:text-slate-300 bg-slate-100 dark:bg-slate-800 px-2.5 py-1 rounded-lg">
-                      {formatEnumLabel(singleIndustry)}
-                    </span>
-                  </div>
-                )}
-
-                {preferredPlatforms.length > 0 && (
-                  <div className="space-y-1.5">
-                    <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Target Platforms</p>
-                    <div className="flex flex-wrap gap-1.5">
-                      {preferredPlatforms.map((platform) => (
-                        <span
-                          key={platform}
-                          className="text-[11px] font-medium bg-violet-500/10 text-violet-600 dark:text-violet-400 px-2.5 py-1 rounded-full border border-violet-500/20 shadow-sm"
-                        >
-                          {formatEnumLabel(platform)}
-                        </span>
-                      ))}
-                    </div>
-                  </div>
-                )}
+              <div className="space-y-0.5">
+                <span className="inline-flex items-center rounded-full bg-amber-500/10 px-2.5 py-0.5 text-[10px] font-semibold text-amber-600 dark:text-amber-400">
+                  Brand Account
+                </span>
+                <h3 className="text-lg font-bold tracking-tight text-slate-900 dark:text-white truncate max-w-[180px]">
+                  {user.firstName} {user.lastName}
+                </h3>
+                <p className="text-xs text-slate-500 dark:text-slate-400">
+                  @{user.username}
+                </p>
               </div>
-
-              {/* Social Handles */}
-              {(instagramUrl || linkedinUrl || twitterUrl || facebookUrl) && (
-                <div className="space-y-2 pt-3 border-t border-slate-100 dark:border-slate-800">
-                  <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Connected Accounts</p>
-                  <div className="flex gap-2">
-                    {instagramUrl && (
-                      <span className="flex size-8 items-center justify-center rounded-xl bg-pink-500/10 text-pink-600 dark:text-pink-400 border border-pink-500/20 shadow-sm">
-                        <InstagramIcon className="size-4" />
-                      </span>
-                    )}
-                    {linkedinUrl && (
-                      <span className="flex size-8 items-center justify-center rounded-xl bg-blue-500/10 text-blue-600 dark:text-blue-400 border border-blue-500/20 shadow-sm">
-                        <LinkedinIcon className="size-4" />
-                      </span>
-                    )}
-                    {twitterUrl && (
-                      <span className="flex size-8 items-center justify-center rounded-xl bg-sky-500/10 text-sky-600 dark:text-sky-400 border border-sky-500/20 shadow-sm">
-                        <TwitterIcon className="size-4" />
-                      </span>
-                    )}
-                    {facebookUrl && (
-                      <span className="flex size-8 items-center justify-center rounded-xl bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 border border-indigo-500/20 shadow-sm">
-                        <FacebookIcon className="size-4" />
-                      </span>
-                    )}
-                  </div>
-                </div>
-              )}
+            </div>
+            <div className="mt-4 pt-3 border-t border-slate-100 dark:border-slate-800 text-xs text-slate-500 dark:text-slate-400 space-y-1">
+              <p>Email: <span className="font-semibold text-slate-700 dark:text-slate-300">{user.email}</span></p>
+              <p>Setup status: <span className="font-semibold text-slate-700 dark:text-slate-300">Pending Overview</span></p>
             </div>
           </div>
 
@@ -407,7 +324,7 @@ export function BrandOnboardingForm({ user }: { user: CurrentUser }) {
                   onCountryChange={(code) => {
                     setSelectedCountryCode(code);
                   }}
-                  cityValue={field.value}
+                  cityValue={field.value || ""}
                   onCityChange={field.onChange}
                   cityError={form.formState.errors.city?.message}
                   detecting={geoLoading}
