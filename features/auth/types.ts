@@ -35,6 +35,7 @@ export type AuthUser = {
   systemRole: SystemRole;
   isActive?: boolean;
   isVerified?: boolean;
+  isOnboarded?: boolean;
   isSuspended?: boolean;
   followerCount?: number | string | null;
   followersCount?: number | string | null;
@@ -148,6 +149,7 @@ export type BrandProfile = {
   foundedYear?: number | null;
   headquarters?: string | null;
   country?: string | null;
+  city?: string | null;
   operatingIn: string[];
   instagramUrl?: string | null;
   youtubeUrl?: string | null;

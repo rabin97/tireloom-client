@@ -6,6 +6,7 @@ import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
 import type { AuthUser, CurrentUser } from '@/features/auth/types';
 import { verifySessionToken, type SessionPayload } from './session-verify';
+import { recentRefreshes } from './session-cache';
 
 export type { SessionPayload } from './session-verify';
 
@@ -32,7 +33,7 @@ function getApiBaseUrl() {
   return upstream ? `${upstream}/api/v1` : null;
 }
 
-function toSessionUser(user: Pick<AuthUser, 'id' | 'email' | 'username' | 'firstName' | 'lastName' | 'avatarUrl' | 'coverImageUrl' | 'systemRole' | 'isActive' | 'isVerified' | 'isSuspended' | 'creatorProfile' | 'brandProfile' | 'agencyProfile'>): AuthUser {
+function toSessionUser(user: Pick<AuthUser, 'id' | 'email' | 'username' | 'firstName' | 'lastName' | 'avatarUrl' | 'coverImageUrl' | 'systemRole' | 'isActive' | 'isVerified' | 'isOnboarded' | 'isSuspended' | 'creatorProfile' | 'brandProfile' | 'agencyProfile'>): AuthUser {
   return {
     id: user.id,
     email: user.email,
@@ -44,6 +45,7 @@ function toSessionUser(user: Pick<AuthUser, 'id' | 'email' | 'username' | 'first
     systemRole: user.systemRole,
     isActive: user.isActive,
     isVerified: user.isVerified,
+    isOnboarded: user.isOnboarded,
     isSuspended: user.isSuspended,
     creatorProfile: user.creatorProfile ?? null,
     brandProfile: user.brandProfile ?? null,
@@ -97,6 +99,8 @@ export async function GetSession(): Promise<SessionPayload | null> {
   redirect('/login');
 }
 
+
+
 let _activeRefreshPromise: Promise<SessionPayload | null> | null = null;
 
 async function tryRefreshSession(): Promise<SessionPayload | null> {
@@ -123,6 +127,19 @@ async function _doRefreshSession(): Promise<SessionPayload | null> {
 
     const refreshToken = decoded.refreshToken;
     if (!refreshToken) return null;
+
+    // Check if recently refreshed in this process (10-second grace period)
+    const recent = recentRefreshes.get(refreshToken);
+    if (recent && Date.now() - recent.timestamp < 10000) {
+      const newPayload: SessionPayload = {
+        user: recent.user,
+        accessToken: recent.accessToken,
+        refreshToken: recent.refreshToken,
+        onboardingCompleted: decoded.onboardingCompleted ?? false,
+      };
+      await CreateSession(newPayload);
+      return newPayload;
+    }
 
     const res = await fetch(`${apiBaseUrl}/auth/refresh`, {
       method: 'POST',
@@ -153,8 +170,21 @@ async function _doRefreshSession(): Promise<SessionPayload | null> {
     const meEnvelope = await meRes.json() as { data?: CurrentUser };
     if (!meEnvelope.data) return null;
 
+    const sessionUser = toSessionUser(meEnvelope.data);
+
+    // Cache the refresh result for 10 seconds to handle concurrent/in-flight requests
+    recentRefreshes.set(refreshToken, {
+      accessToken: result.accessToken,
+      refreshToken: result.refreshToken,
+      user: sessionUser,
+      timestamp: Date.now(),
+    });
+    setTimeout(() => {
+      recentRefreshes.delete(refreshToken);
+    }, 10000);
+
     const newPayload: SessionPayload = {
-      user: toSessionUser(meEnvelope.data),
+      user: sessionUser,
       accessToken: result.accessToken,
       refreshToken: result.refreshToken,
       onboardingCompleted: decoded.onboardingCompleted ?? false,

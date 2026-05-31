@@ -65,6 +65,19 @@ export type ContentCategory =
   | "BUSINESS"
   | "SAAS"
   | "STARTUP"
+  | "RETAIL"
+  | "FMCG"
+  | "HOSPITALITY"
+  | "HEALTHCARE"
+  | "E_COMMERCE"
+  | "AGRITECH"
+  | "EDTECH"
+  | "FINTECH"
+  | "LOGISTICS"
+  | "MANUFACTURING"
+  | "MEDIA"
+  | "ENTERTAINMENT"
+  | "TELECOM"
   | "OTHER";
 
 // ── Response shapes ───────────────────────────────────────────────────────────

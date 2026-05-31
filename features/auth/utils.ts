@@ -1,4 +1,4 @@
-import { ROLE_OPTIONS, SYSTEM_ROLES } from "@/features/auth/constants";
+import { ROLE_OPTIONS, SYSTEM_ROLES, CONTENT_CATEGORIES } from "@/features/auth/constants";
 import type {
   AgencyOnboardingValues,
   BrandOnboardingValues,
@@ -185,6 +185,7 @@ export function buildBrandDefaults(
     registrationNo: "",
     headquarters: profile?.headquarters ?? "",
     country: profile?.country ?? "",
+    city: profile?.city ?? profile?.headquarters ?? "",
     operatingIn: profile?.operatingIn ?? [],
     instagramUrl: profile?.instagramUrl ?? "",
     youtubeUrl: profile?.youtubeUrl ?? "",
@@ -261,19 +262,43 @@ export function toCreatorPayload(values: CreatorOnboardingValues) {
 }
 
 export function toBrandPayload(values: BrandOnboardingValues) {
+  const dbCategories = new Set<string>(CONTENT_CATEGORIES);
+  const customIndustries = values.industry.filter((ind) => !dbCategories.has(ind));
+  const customNiches = values.targetNiches.filter((n) => !dbCategories.has(n));
+
+  let suffix = "";
+  if (customIndustries.length > 0) {
+    suffix += `\nPrimary Industries: ${customIndustries.map(formatEnumLabel).join(", ")}`;
+  }
+  if (customNiches.length > 0) {
+    suffix += `\nTarget Niches: ${customNiches.map(formatEnumLabel).join(", ")}`;
+  }
+
+  const rawDesc = values.description || "";
+  const finalDescription = suffix
+    ? `${rawDesc}${rawDesc ? "\n\n" : ""}---\nAdditional Profile Details:${suffix}`
+    : values.description;
+
+  const mappedIndustry = values.industry.map((ind) =>
+    dbCategories.has(ind) ? ind : ("OTHER" as const)
+  );
+  const mappedTargetNiches = values.targetNiches.map((n) =>
+    dbCategories.has(n) ? n : ("OTHER" as const)
+  );
+
   return {
     companyName: values.companyName.trim(),
     tagline: trimOptional(values.tagline),
-    description: trimOptional(values.description),
+    description: trimOptional(finalDescription),
     logoUrl: trimOptional(values.logoUrl),
     coverImageUrl: trimOptional(values.coverImageUrl),
     websiteUrl: trimOptional(values.websiteUrl),
-    industry: values.industry,
+    industry: mappedIndustry,
     companySize: trimOptional(values.companySize),
     foundedYear: values.foundedYear ? Number(values.foundedYear) : undefined,
     taxId: trimOptional(values.taxId),
     registrationNo: trimOptional(values.registrationNo),
-    headquarters: trimOptional(values.headquarters),
+    headquarters: trimOptional(values.city),
     country: trimOptional(values.country),
     operatingIn: cleanStringArray(values.operatingIn),
     instagramUrl: trimOptional(values.instagramUrl),
@@ -286,7 +311,7 @@ export function toBrandPayload(values: BrandOnboardingValues) {
       : undefined,
     currency: values.currency,
     preferredPaymentMethod: values.preferredPaymentMethod || undefined,
-    targetNiches: values.targetNiches,
+    targetNiches: mappedTargetNiches,
     targetAudienceCountries: cleanStringArray(values.targetAudienceCountries),
     preferredPlatforms: values.preferredPlatforms,
     preferredCreatorTiers: values.preferredCreatorTiers,

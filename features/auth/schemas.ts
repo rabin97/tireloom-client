@@ -15,6 +15,7 @@ import {
   USERNAME_REGEX,
   WORKSPACE_SLUG_REGEX,
   isSignupRoleAllowed,
+  EXTENDED_INDUSTRIES,
 } from "@/features/auth/constants";
 
 const optionalTrimmedString = (max: number) =>
@@ -194,7 +195,7 @@ export const brandOnboardingSchema = z.object({
   coverImageUrl: optionalUrl,
   websiteUrl: optionalUrl,
   industry: z
-    .array(z.enum(CONTENT_CATEGORIES))
+    .array(z.enum(EXTENDED_INDUSTRIES))
     .min(1, "Pick at least one industry."),
   companySize: z.enum(COMPANY_SIZES).optional().or(z.literal("")),
   foundedYear: optionalFoundedYear,
@@ -202,17 +203,18 @@ export const brandOnboardingSchema = z.object({
   registrationNo: optionalTrimmedString(120),
   headquarters: optionalTrimmedString(120),
   country: optionalTrimmedString(120),
+  city: z.string().trim().min(1, "Pick a city"),
   operatingIn: z.array(z.string().trim().min(1)).max(100),
-  instagramUrl: optionalUrl,
-  youtubeUrl: optionalUrl,
-  twitterUrl: optionalUrl,
-  linkedinUrl: optionalUrl,
-  facebookUrl: optionalUrl,
+  instagramUrl: z.union([z.literal(""), z.string().url("Invalid URL").includes("instagram.com", { message: "Must be an Instagram URL" })]).optional().transform((e) => (e === "" ? null : e)),
+  youtubeUrl: z.union([z.literal(""), z.string().url("Invalid URL").includes("youtube.com", { message: "Must be a YouTube URL" })]).optional().transform((e) => (e === "" ? null : e)),
+  twitterUrl: z.union([z.literal(""), z.string().url("Invalid URL").regex(/twitter\.com|x\.com/, "Must be a Twitter or X URL")]).optional().transform((e) => (e === "" ? null : e)),
+  linkedinUrl: z.union([z.literal(""), z.string().url("Invalid URL").includes("linkedin.com", { message: "Must be a LinkedIn URL" })]).optional().transform((e) => (e === "" ? null : e)),
+  facebookUrl: z.union([z.literal(""), z.string().url("Invalid URL").includes("facebook.com", { message: "Must be a Facebook URL" })]).optional().transform((e) => (e === "" ? null : e)),
   avgCampaignBudget: optionalNumberString,
   currency: z.enum(CURRENCIES),
   preferredPaymentMethod: z.enum(PAYMENT_METHODS).optional(),
   targetNiches: z
-    .array(z.enum(CONTENT_CATEGORIES))
+    .array(z.enum(EXTENDED_INDUSTRIES))
     .min(1, "Pick at least one target niche."),
   targetAudienceCountries: z.array(z.string().trim().min(1)).max(100),
   preferredPlatforms: z

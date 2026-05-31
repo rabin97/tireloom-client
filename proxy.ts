@@ -10,6 +10,7 @@ const publicRoutes = [
   "/privacy-policy",
   "/terms-and-conditions",
   "/contact",
+  "/insights",
   "/auth/verify-account",
   "/forgot-password",
   "/forgot-password/confirm",
