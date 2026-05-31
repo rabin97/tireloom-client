@@ -46,6 +46,7 @@ import {
   CURRENCIES,
   PAYMENT_METHODS,
   PLATFORM_TYPES,
+  EXTENDED_INDUSTRIES,
 } from "@/features/auth/constants";
 import {
   brandOnboardingSchema,
@@ -860,7 +861,7 @@ function BrandProfileStudioWorkspace({
                         <ChipMultiSelect
                           value={field.value}
                           onChange={field.onChange}
-                          options={CONTENT_CATEGORIES.map((item) => ({
+                          options={EXTENDED_INDUSTRIES.map((item) => ({
                             value: item,
                             label: formatEnumLabel(item),
                           }))}
@@ -913,7 +914,7 @@ function BrandProfileStudioWorkspace({
                         <ChipMultiSelect
                           value={field.value}
                           onChange={field.onChange}
-                          options={CONTENT_CATEGORIES.map((item) => ({
+                          options={EXTENDED_INDUSTRIES.map((item) => ({
                             value: item,
                             label: formatEnumLabel(item),
                           }))}

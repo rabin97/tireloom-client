@@ -1,8 +1,10 @@
+import { cookies } from "next/headers";
 import { NextRequest, NextResponse } from "next/server";
 
 import type { AuthUser, CurrentUser } from "@/features/auth/types";
 import { hasCompletedOnboarding } from "@/features/auth/utils";
 import { CreateSession, GetSession } from "@/lib/session";
+import { recentRefreshes } from "@/lib/session-cache";
 import type { SessionPayload } from "@/lib/session-verify";
 
 const HOP_BY_HOP_HEADERS = new Set([
@@ -140,10 +142,35 @@ async function refreshSession(session: SessionPayload) {
   if (!session.refreshToken) return null;
 
   const refreshToken = session.refreshToken;
+
+  // Check if recently refreshed in this process (10-second grace period)
+  const recent = recentRefreshes.get(refreshToken);
+  if (recent && Date.now() - recent.timestamp < 10000) {
+    return {
+      accessToken: recent.accessToken,
+      refreshToken: recent.refreshToken,
+      user: recent.user,
+    };
+  }
+
   let refreshPromise = refreshPromises.get(refreshToken);
 
   if (!refreshPromise) {
-    refreshPromise = fetchRefreshedSession(session).finally(() => {
+    refreshPromise = fetchRefreshedSession(session).then((result) => {
+      if (result?.accessToken && result?.refreshToken && result?.user) {
+        // Cache the refresh result for 10 seconds to handle concurrent/in-flight requests
+        recentRefreshes.set(refreshToken, {
+          accessToken: result.accessToken,
+          refreshToken: result.refreshToken,
+          user: result.user,
+          timestamp: Date.now(),
+        });
+        setTimeout(() => {
+          recentRefreshes.delete(refreshToken);
+        }, 10000);
+      }
+      return result;
+    }).finally(() => {
       refreshPromises.delete(refreshToken);
     });
     refreshPromises.set(refreshToken, refreshPromise);
@@ -211,11 +238,45 @@ async function proxyRequest(request: NextRequest, context: RouteContext) {
     }
   });
 
-  return new NextResponse(response.body, {
+  const nextResponse = new NextResponse(response.body, {
     status: response.status,
     statusText: response.statusText,
     headers: responseHeaders,
   });
+
+  // Propagate session cookie updates back to the browser
+  const incomingSession = request.cookies.get("session")?.value;
+  const currentSession = (await cookies()).get("session")?.value;
+
+  if (currentSession !== incomingSession) {
+    if (currentSession) {
+      let expires: Date | undefined = undefined;
+      try {
+        const parts = currentSession.split(".");
+        if (parts.length === 3) {
+          const payload = JSON.parse(
+            Buffer.from(parts[1], "base64url").toString("utf8")
+          );
+          if (typeof payload.exp === "number") {
+            expires = new Date(payload.exp * 1000);
+          }
+        }
+      } catch (err) {
+        console.error("Failed to parse session cookie expiration:", err);
+      }
+      nextResponse.cookies.set("session", currentSession, {
+        httpOnly: true,
+        secure: process.env.NODE_ENV === "production",
+        sameSite: "strict",
+        path: "/",
+        expires,
+      });
+    } else {
+      nextResponse.cookies.delete("session");
+    }
+  }
+
+  return nextResponse;
 }
 
 export const GET = proxyRequest;

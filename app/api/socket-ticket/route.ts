@@ -1,3 +1,4 @@
+import { cookies } from "next/headers";
 import { NextRequest, NextResponse } from "next/server";
 
 import { GetSession } from "@/lib/session";
@@ -101,9 +102,43 @@ export async function POST(request: NextRequest) {
     );
   }
 
-  return NextResponse.json(ticket, {
+  const response = NextResponse.json(ticket, {
     headers: {
       "Cache-Control": "no-store, max-age=0",
     },
   });
+
+  // Propagate session cookie updates back to the browser
+  const incomingSession = request.cookies.get("session")?.value;
+  const currentSession = (await cookies()).get("session")?.value;
+
+  if (currentSession !== incomingSession) {
+    if (currentSession) {
+      let expires: Date | undefined = undefined;
+      try {
+        const parts = currentSession.split(".");
+        if (parts.length === 3) {
+          const payload = JSON.parse(
+            Buffer.from(parts[1], "base64url").toString("utf8")
+          );
+          if (typeof payload.exp === "number") {
+            expires = new Date(payload.exp * 1000);
+          }
+        }
+      } catch (err) {
+        console.error("Failed to parse session cookie expiration:", err);
+      }
+      response.cookies.set("session", currentSession, {
+        httpOnly: true,
+        secure: process.env.NODE_ENV === "production",
+        sameSite: "strict",
+        path: "/",
+        expires,
+      });
+    } else {
+      response.cookies.delete("session");
+    }
+  }
+
+  return response;
 }

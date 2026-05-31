@@ -59,6 +59,11 @@ export function RegisterForm({
 
   useEffect(() => {
     form.setValue("role", role);
+    if (role === "BRAND") {
+      form.setValue("lastName", "Brand");
+    } else {
+      form.setValue("lastName", "");
+    }
   }, [role, form]);
 
   const selectedRole = useWatch({
@@ -261,31 +266,50 @@ export function RegisterForm({
 
       <form className="flex flex-col gap-5" onSubmit={handleFormSubmit}>
         <div className="grid gap-4 sm:grid-cols-2">
-          <Field
-            label="First name"
-            error={form.formState.errors.firstName?.message}
-          >
-            <AuthInput
-              {...form.register("firstName")}
-              autoComplete="given-name"
-              className="pl-4 h-12 bg-white/70 dark:bg-slate-950/40 border-slate-200/60 dark:border-white/5 focus:border-primary/50 focus:ring-primary/10"
-              placeholder="e.g. John"
-              error={Boolean(form.formState.errors.firstName)}
-            />
-          </Field>
+          {selectedRoleValue === "BRAND" ? (
+            <div className="sm:col-span-2">
+              <Field
+                label="Company name"
+                error={form.formState.errors.firstName?.message}
+              >
+                <AuthInput
+                  {...form.register("firstName")}
+                  autoComplete="organization"
+                  className="pl-4 h-12 bg-white/70 dark:bg-slate-950/40 border-slate-200/60 dark:border-white/5 focus:border-primary/50 focus:ring-primary/10"
+                  placeholder="e.g. Acme Corp"
+                  error={Boolean(form.formState.errors.firstName)}
+                />
+              </Field>
+            </div>
+          ) : (
+            <>
+              <Field
+                label="First name"
+                error={form.formState.errors.firstName?.message}
+              >
+                <AuthInput
+                  {...form.register("firstName")}
+                  autoComplete="given-name"
+                  className="pl-4 h-12 bg-white/70 dark:bg-slate-950/40 border-slate-200/60 dark:border-white/5 focus:border-primary/50 focus:ring-primary/10"
+                  placeholder="e.g. John"
+                  error={Boolean(form.formState.errors.firstName)}
+                />
+              </Field>
 
-          <Field
-            label="Last name"
-            error={form.formState.errors.lastName?.message}
-          >
-            <AuthInput
-              {...form.register("lastName")}
-              autoComplete="family-name"
-              className="pl-4 h-12 bg-white/70 dark:bg-slate-950/40 border-slate-200/60 dark:border-white/5 focus:border-primary/50 focus:ring-primary/10"
-              placeholder="e.g. Doe"
-              error={Boolean(form.formState.errors.lastName)}
-            />
-          </Field>
+              <Field
+                label="Last name"
+                error={form.formState.errors.lastName?.message}
+              >
+                <AuthInput
+                  {...form.register("lastName")}
+                  autoComplete="family-name"
+                  className="pl-4 h-12 bg-white/70 dark:bg-slate-950/40 border-slate-200/60 dark:border-white/5 focus:border-primary/50 focus:ring-primary/10"
+                  placeholder="e.g. Doe"
+                  error={Boolean(form.formState.errors.lastName)}
+                />
+              </Field>
+            </>
+          )}
 
           <Field label="Email" error={form.formState.errors.email?.message}>
             <AuthInput

@@ -148,6 +148,7 @@ export type BrandProfile = {
   foundedYear?: number | null;
   headquarters?: string | null;
   country?: string | null;
+  city?: string | null;
   operatingIn: string[];
   instagramUrl?: string | null;
   youtubeUrl?: string | null;
