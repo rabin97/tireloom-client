@@ -11,7 +11,7 @@ const navigation = [
   { label: "Creators", href: "/#creators" },
   { label: "Workflow", href: "/#workflow" },
   { label: "Testimonials", href: "/#testimonials" },
-  { label: "FAQ", href: "/#faq" },
+  { label: "Insights", href: "/insights" },
 ];
 
 export function LandingNav() {
