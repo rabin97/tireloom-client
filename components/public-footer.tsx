@@ -5,6 +5,7 @@ import { ModeToggle } from "@/components/mode-toggle";
 export function PublicFooter() {
   const links = [
     { label: "Platform", href: "/#platform" },
+    { label: "Insights", href: "/insights" },
     { label: "Privacy Policy", href: "/privacy-policy" },
     { label: "Terms", href: "/terms-and-conditions" },
     { label: "Contact", href: "/contact" },
