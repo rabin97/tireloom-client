@@ -1,20 +1,28 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { ArrowRight, BadgeCheck, Compass, ShieldCheck, Sparkles } from "lucide-react";
+import {
+  ArrowRight,
+  BadgeCheck,
+  Compass,
+  ShieldCheck,
+  Sparkles,
+  Check,
+  Plus,
+  X,
+  ChevronsUpDown,
+  Globe,
+  User,
+  Languages,
+  Briefcase,
+  Film,
+} from "lucide-react";
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
-import { Controller, useForm } from "react-hook-form";
+import { Controller, useForm, useWatch } from "react-hook-form";
+import { useRouter } from "next/navigation";
 
 import { Button } from "@/components/ui/button";
-import { TiptapRichTextEditor } from "@/components/rich-text/tiptap-rich-text";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
 import { useOnboardCreatorMutation } from "@/redux/features/auth/authApi";
 import {
   AuthInput,
@@ -22,12 +30,31 @@ import {
   ChipMultiSelect,
   Field,
   FormNotice,
-  TagsInput,
 } from "@/features/auth/components/auth-form-primitives";
 import { OnboardingShell } from "@/features/auth/components/onboarding/onboarding-shell";
+import { CountryCitySelector } from "@/features/auth/components/onboarding/country-city-selector";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import {
+  Command,
+  CommandEmpty,
+  CommandGroup,
+  CommandInput,
+  CommandItem,
+  CommandList,
+} from "@/components/ui/command";
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@/components/ui/popover";
 import {
   CONTENT_CATEGORIES,
-  CREATOR_ONBOARDING_STEPS,
   CURRENCIES,
   GENDERS,
   MEDIA_TYPES,
@@ -45,49 +72,194 @@ import {
   toCreatorPayload,
 } from "@/features/auth/utils";
 import { updateSessionOnboarding } from "@/lib/session";
+import { useGeoCountry } from "@/hooks/use-geo-country";
+import { Country } from "country-state-city";
+import { cn } from "@/lib/utils";
 
-const creatorStepDescriptions = [
-  "Shape the public identity that appears on cards, media kits, and discovery surfaces.",
-  "Tell the platform what you make, where you publish, and how brands should understand your creative fit.",
-  "Set commercial context so campaigns, trust signals, and opportunities can route more intelligently.",
-] as const;
+// ─── Constants ────────────────────────────────────────────────────────────────
 
-const creatorStepFields: Array<Array<keyof CreatorOnboardingValues>> = [
-  ["tagline", "headline", "bio", "city", "state", "country"],
-  ["primaryPlatform", "niches", "contentTypes", "languages", "contentStyle"],
-  ["skills", "minRate", "maxRate", "currency", "isOpenToWork", "tags"],
+const INDIAN_LANGUAGES = [
+  "Hindi", "Bengali", "Marathi", "Telugu", "Tamil", "Gujarati", "Urdu", 
+  "Kannada", "Odia", "Malayalam", "Punjabi", "Sanskrit", "Assamese", 
+  "Maithili", "Santali", "Kashmiri", "Nepali", "Konkani", "Sindhi", 
+  "Dogri", "Manipuri", "Bodo"
 ];
 
-const languageSuggestions = [
-  "English",
-  "Hindi",
-  "Bengali",
-  "Spanish",
-  "French",
-  "Arabic",
+const INTERNATIONAL_LANGUAGES = [
+  "English", "Spanish", "French", "German", "Mandarin Chinese", "Portuguese", 
+  "Russian", "Japanese", "Arabic", "Korean", "Italian", "Turkish", 
+  "Vietnamese", "Polish", "Ukrainian", "Dutch", "Thai", "Swedish", 
+  "Indonesian", "Persian"
 ];
 
-const skillSuggestions = [
-  "UGC",
-  "Storytelling",
+const LANGUAGES_LIST = [...INDIAN_LANGUAGES, ...INTERNATIONAL_LANGUAGES];
+
+const CREATOR_SKILLS = [
+  "UGC (User Generated Content)",
   "Video Editing",
   "Photography",
-  "B2B Education",
+  "Storytelling",
   "Creative Strategy",
+  "B2B Education",
+  "Scriptwriting",
+  "Copywriting",
+  "SEO Optimization",
+  "Graphic Design",
+  "Motion Graphics",
+  "Thumbnail Design",
+  "Community Building",
+  "Brand Strategy",
+  "Audio Engineering",
+  "Podcasting",
+  "Public Speaking",
+  "Influencer Marketing",
+  "Data Analytics",
+  "Product Reviews",
+  "Unboxing",
+  "Live Streaming",
+  "Vlogging",
+  "Tutorials & How-To",
+  "Affiliate Marketing",
+  "Email Marketing",
+  "Sponsorship Negotiation",
+  "Creative Direction",
+  "Short-form Video Production",
+  "Long-form Video Production",
+  "Social Media Growth",
+  "Content Scheduling & Planning",
+  "Community Management",
+  "Camera Operation",
+  "Lighting Design",
+  "Sound Design"
 ];
 
-const tagSuggestions = [
-  "saas",
-  "ai",
-  "education",
-  "fintech",
-  "fashion",
-  "travel",
-];
+const ALL_COUNTRIES = Country.getAllCountries();
 
-const digitsOnly = (value: string) => value.replace(/\D/g, "");
+// ─── MultiSelectCombobox ──────────────────────────────────────────────────────
+
+interface MultiSelectComboboxProps {
+  value: string[];
+  onChange: (value: string[]) => void;
+  options: { label: string; value: string }[];
+  placeholder?: string;
+  emptyText?: string;
+  allowCustom?: boolean;
+}
+
+export function MultiSelectCombobox({
+  value = [],
+  onChange,
+  options,
+  placeholder = "Select options...",
+  emptyText = "No option found.",
+  allowCustom = false,
+}: MultiSelectComboboxProps) {
+  const [open, setOpen] = useState(false);
+  const [search, setSearch] = useState("");
+
+  const filteredOptions = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    if (!q) return options;
+    return options.filter((o) => o.label.toLowerCase().includes(q));
+  }, [options, search]);
+
+  const handleSelect = (val: string) => {
+    const isSelected = value.includes(val);
+    if (isSelected) {
+      onChange(value.filter((v) => v !== val));
+    } else {
+      onChange([...value, val]);
+    }
+  };
+
+  const showCustomOption =
+    allowCustom &&
+    search.trim() !== "" &&
+    !options.some((o) => o.value.toLowerCase() === search.trim().toLowerCase()) &&
+    !value.some((v) => v.toLowerCase() === search.trim().toLowerCase());
+
+  return (
+    <Popover open={open} onOpenChange={setOpen}>
+      <PopoverTrigger asChild>
+        <Button
+          variant="outline"
+          role="combobox"
+          aria-expanded={open}
+          className="w-full justify-between font-normal h-11 rounded-[1rem] bg-white border-slate-200/80 hover:bg-slate-50 text-left dark:bg-slate-900/60 dark:border-white/10"
+        >
+          <span className="truncate text-slate-400">
+            {placeholder}
+          </span>
+          <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
+        </Button>
+      </PopoverTrigger>
+      <PopoverContent className="w-[var(--radix-popover-trigger-width)] p-0" align="start">
+        <Command shouldFilter={false}>
+          <CommandInput
+            placeholder="Search..."
+            value={search}
+            onValueChange={setSearch}
+            onKeyDown={(e) => {
+              if (e.key === "Enter" && showCustomOption) {
+                e.preventDefault();
+                const customVal = search.trim();
+                if (customVal && !value.includes(customVal)) {
+                  onChange([...value, customVal]);
+                }
+                setSearch("");
+              }
+            }}
+          />
+          <CommandList className="max-h-[220px] overflow-y-auto">
+            {filteredOptions.length === 0 && !showCustomOption && (
+              <CommandEmpty>{emptyText}</CommandEmpty>
+            )}
+            <CommandGroup>
+              {filteredOptions.map((option) => {
+                const isSelected = value.includes(option.value);
+                return (
+                  <CommandItem
+                    key={option.value}
+                    value={option.value}
+                    onSelect={() => handleSelect(option.value)}
+                  >
+                    <Check
+                      className={cn(
+                        "mr-2 h-4 w-4",
+                        isSelected ? "opacity-100" : "opacity-0"
+                      )}
+                    />
+                    {option.label}
+                  </CommandItem>
+                );
+              })}
+              {showCustomOption && (
+                <CommandItem
+                  value={search}
+                  onSelect={() => {
+                    const customVal = search.trim();
+                    if (customVal && !value.includes(customVal)) {
+                      onChange([...value, customVal]);
+                    }
+                    setSearch("");
+                  }}
+                >
+                  <Plus className="mr-2 h-4 w-4 text-primary" />
+                  Add "{search.trim()}"
+                </CommandItem>
+              )}
+            </CommandGroup>
+          </CommandList>
+        </Command>
+      </PopoverContent>
+    </Popover>
+  );
+}
+
+// ─── Main Form Component ──────────────────────────────────────────────────────
 
 export function CreatorOnboardingForm({ user }: { user: CurrentUser }) {
+  const router = useRouter();
   const defaults = useMemo(
     () => buildCreatorDefaults(user.creatorProfile) as CreatorOnboardingValues,
     [user.creatorProfile],
@@ -95,468 +267,455 @@ export function CreatorOnboardingForm({ user }: { user: CurrentUser }) {
 
   const form = useForm<CreatorOnboardingValues>({
     resolver: zodResolver(creatorOnboardingSchema as never),
-    defaultValues: defaults,
+    defaultValues: {
+      ...defaults,
+      city: defaults.city || "",
+      country: defaults.country || "IN",
+      currency: defaults.currency || "INR",
+      isOpenToWork: defaults.isOpenToWork ?? true,
+      languages: defaults.languages.length ? defaults.languages : [],
+      niches: defaults.niches.length ? defaults.niches : [],
+      contentTypes: defaults.contentTypes.length ? defaults.contentTypes : [],
+      skills: defaults.skills.length ? defaults.skills : [],
+    },
     mode: "onChange",
     reValidateMode: "onChange",
   });
 
   const [onboardCreator] = useOnboardCreatorMutation();
-
-  const [currentStep, setCurrentStep] = useState(0);
   const [submissionError, setSubmissionError] = useState<string | null>(null);
-  const [completion, setCompletion] = useState<{
-    profileSlug?: string | null;
-  } | null>(null);
+
+  // Geo-detection: auto-detect country, then let user change it
+  const { detected: geoCountry, loading: geoLoading } = useGeoCountry();
+  const [selectedCountryCode, setSelectedCountryCode] = useState<string>(
+    defaults.country || "IN",
+  );
+
+  // Once geo-detection resolves, set the detected country if not already set by defaults
+  useEffect(() => {
+    if (geoCountry && !geoLoading && !defaults.country) {
+      setSelectedCountryCode(geoCountry.isoCode);
+    }
+  }, [geoCountry, geoLoading, defaults.country]);
+
+  // Synchronize country value into react-hook-form
+  useEffect(() => {
+    form.setValue("country", selectedCountryCode, {
+      shouldDirty: true,
+      shouldValidate: true,
+    });
+  }, [selectedCountryCode, form]);
 
   useEffect(() => {
-    form.reset(defaults);
-  }, [defaults, form]);
-
-  async function goNextStep() {
-    const isValid = await form.trigger(creatorStepFields[currentStep]);
-
-    if (isValid) {
-      setCurrentStep((step) =>
-        Math.min(step + 1, CREATOR_ONBOARDING_STEPS.length - 1),
-      );
-    }
-  }
+    form.reset({
+      ...defaults,
+      city: defaults.city || "",
+      country: selectedCountryCode,
+      currency: defaults.currency || "INR",
+      isOpenToWork: defaults.isOpenToWork ?? true,
+      languages: defaults.languages.length ? defaults.languages : [],
+      niches: defaults.niches.length ? defaults.niches : [],
+      contentTypes: defaults.contentTypes.length ? defaults.contentTypes : [],
+      skills: defaults.skills.length ? defaults.skills : [],
+    });
+  }, [defaults, form, selectedCountryCode]);
 
   async function onSubmit(values: CreatorOnboardingValues) {
     setSubmissionError(null);
 
     try {
-      const profile = await onboardCreator(toCreatorPayload(values)).unwrap();
+      await onboardCreator(toCreatorPayload(values)).unwrap();
       await updateSessionOnboarding(true);
-      setCompletion(profile as { profileSlug?: string | null });
+      router.push(getProductHomeHref());
     } catch (error) {
-      const err = error as { data?: { message?: string; errors?: Record<string, string> } };
-      setSubmissionError(err.data?.message ?? "We could not save your creator profile.");
+      const err = error as {
+        data?: { message?: string; errors?: Record<string, string> };
+      };
+      setSubmissionError(
+        err.data?.message ?? "We could not save your creator profile.",
+      );
 
       Object.entries(err.data?.errors ?? {}).forEach(([field, message]) => {
         if (field in values) {
-          form.setError(field as keyof CreatorOnboardingValues, { type: "server", message });
+          form.setError(field as keyof CreatorOnboardingValues, {
+            type: "server",
+            message,
+          });
         }
       });
     }
   }
 
-  if (completion) {
-    const snapshot = form.getValues();
-    const creatorChips = [
-      snapshot.primaryPlatform ? formatEnumLabel(snapshot.primaryPlatform) : null,
-      snapshot.niches[0] ? formatEnumLabel(snapshot.niches[0]) : null,
-      snapshot.skills[0] ?? null,
-    ].filter(Boolean) as string[];
-    const avatarLabel = `${user.firstName.charAt(0)}${user.lastName.charAt(0)}`.toUpperCase();
+  // Watch fields for live preview
+  const headline = useWatch({ control: form.control, name: "headline" });
+  const gender = useWatch({ control: form.control, name: "gender" });
+  const city = useWatch({ control: form.control, name: "city" });
+  const primaryPlatform = useWatch({ control: form.control, name: "primaryPlatform" });
+  const languages = useWatch({ control: form.control, name: "languages" }) || [];
+  const niches = useWatch({ control: form.control, name: "niches" }) || [];
+  const contentTypes = useWatch({ control: form.control, name: "contentTypes" }) || [];
+  const skills = useWatch({ control: form.control, name: "skills" }) || [];
 
-    return (
-      <OnboardingShell
-        role="CREATOR"
-        title="You're live on Tierloom."
-        description="Your profile can now show up in discovery, trust checks, and campaign matching."
-        steps={CREATOR_ONBOARDING_STEPS}
-        currentStep={CREATOR_ONBOARDING_STEPS.length - 1}
-        showStepper={false}
-        sidebar={
-          <div className="rounded-[2rem] border border-slate-200/70 bg-slate-100/90 p-5 backdrop-blur-md dark:border-white/10 dark:bg-slate-950/30">
-            <div className="flex items-center gap-4">
-              <div className="flex size-16 items-center justify-center rounded-[1.5rem] bg-slate-950 text-lg font-semibold text-white shadow-[0_18px_40px_-24px_rgba(15,23,42,0.8)]">
-                {avatarLabel}
-              </div>
-              <div>
-                <p className="font-heading text-2xl font-semibold text-slate-950 dark:text-white">
-                  {user.firstName} {user.lastName}
-                </p>
-                <p className="mt-1 text-sm text-slate-600 dark:text-slate-300">@{user.username}</p>
-              </div>
-            </div>
+  const avatarLabel = `${user.firstName.charAt(0)}${user.lastName.charAt(0)}`.toUpperCase();
 
-            {creatorChips.length ? (
-              <div className="mt-5 flex flex-wrap gap-2">
-                {creatorChips.map((chip) => (
-                  <span
-                    key={chip}
-                    className="rounded-full border border-slate-200 bg-white/80 px-3 py-1.5 text-sm text-slate-700"
-                  >
-                    {chip}
-                  </span>
-                ))}
-              </div>
-            ) : null}
-
-            <div className="mt-5 grid grid-cols-3 gap-3 text-center">
-              <div className="rounded-[1.25rem] bg-white/70 px-3 py-4">
-                <p className="text-2xl font-semibold text-slate-950">01</p>
-                <p className="mt-1 text-xs uppercase tracking-[0.22em] text-slate-500">Profile live</p>
-              </div>
-              <div className="rounded-[1.25rem] bg-white/70 px-3 py-4">
-                <p className="text-2xl font-semibold text-slate-950">02</p>
-                <p className="mt-1 text-xs uppercase tracking-[0.22em] text-slate-500">Trust ready</p>
-              </div>
-              <div className="rounded-[1.25rem] bg-white/70 px-3 py-4">
-                <p className="text-2xl font-semibold text-slate-950">03</p>
-                <p className="mt-1 text-xs uppercase tracking-[0.22em] text-slate-500">Matchable</p>
-              </div>
-            </div>
-          </div>
-        }
-      >
-        <div className="space-y-6">
-          <div className="grid gap-4 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)]">
-            <div className="relative overflow-hidden rounded-[2rem] border border-slate-200 bg-[radial-gradient(circle_at_top_left,rgba(34,211,238,0.16),transparent_34%),radial-gradient(circle_at_bottom_right,rgba(251,191,36,0.18),transparent_34%),rgba(255,255,255,0.82)] p-6 shadow-[0_24px_60px_-40px_rgba(15,23,42,0.3)] backdrop-blur-sm">
-              <div className="absolute right-5 top-5 rounded-full bg-white/85 px-3 py-1 text-xs font-semibold uppercase tracking-[0.24em] text-emerald-700">
-                Published
-              </div>
-              <p className="text-sm font-semibold uppercase tracking-[0.24em] text-slate-500">
-                Creator card
-              </p>
-              <div className="mt-8 flex items-center gap-4">
-                <div className="flex size-16 items-center justify-center rounded-[1.5rem] bg-slate-950 text-lg font-semibold text-white">
-                  {avatarLabel}
-                </div>
-                <div>
-                  <p className="font-heading text-3xl font-semibold tracking-[-0.03em] text-slate-950">
-                    {user.firstName} {user.lastName}
-                  </p>
-                  <p className="mt-1 text-sm text-slate-600">
-                    {completion.profileSlug ? `/${completion.profileSlug}` : `/${user.username}`}
-                  </p>
-                </div>
-              </div>
-
-              <div className="mt-6 flex flex-wrap gap-2">
-                {creatorChips.map((chip) => (
-                  <span
-                    key={chip}
-                    className="rounded-full border border-white/70 bg-white/85 px-3 py-1.5 text-sm text-slate-700 shadow-sm"
-                  >
-                    {chip}
-                  </span>
-                ))}
-              </div>
-
-              <div className="mt-8 grid gap-3 sm:grid-cols-1">
-                <div className="rounded-[1.25rem] border border-white/70 bg-white/75 p-4 flex items-center gap-3">
-                  <Compass className="size-4 text-cyan-700" />
-                  <p className=" text-sm font-medium text-slate-900">Discoverable</p>
-                </div>
-                <div className="rounded-[1.25rem] border border-white/70 bg-white/75 p-4 flex items-center gap-3">
-                  <ShieldCheck className="size-4 text-cyan-700" />
-                  <p className=" text-sm font-medium text-slate-900">Trust-ready</p>
-                </div>
-                <div className="rounded-[1.25rem] border border-white/70 bg-white/75 p-4 flex items-center gap-3">
-                  <Sparkles className="size-4 text-cyan-700" />
-                  <p className=" text-sm font-medium text-slate-900">Campaign-fit</p>
-                </div>
-              </div>
-            </div>
-
-            <div className="grid gap-4 sm:grid-cols-3 lg:grid-cols-1">
-              <div className="rounded-[1.6rem] border border-emerald-200/80 bg-emerald-50/80 p-5">
-                <div className="flex items-center gap-3">
-                  <div className="rounded-full bg-white/90 p-2 text-emerald-700 shadow-sm">
-                    <BadgeCheck className="size-5" />
-                  </div>
-                  <div>
-                    <p className="font-medium text-emerald-950">Profile live</p>
-                    <p className="text-sm text-emerald-900/80">Ready for creator cards</p>
-                  </div>
-                </div>
-              </div>
-
-              <div className="rounded-[1.6rem] border border-slate-200 bg-white/80 p-5 shadow-[0_24px_60px_-40px_rgba(15,23,42,0.25)] backdrop-blur-sm">
-                <div className="flex items-center gap-3">
-                  <div className="rounded-full bg-cyan-50 p-2 text-cyan-700">
-                    <ShieldCheck className="size-5" />
-                  </div>
-                  <div>
-                    <p className="font-medium text-slate-950">Trust layer on</p>
-                    <p className="text-sm text-slate-600">Verification can build here</p>
-                  </div>
-                </div>
-              </div>
-
-              <div className="rounded-[1.6rem] border border-slate-200 bg-white/80 p-5 shadow-[0_24px_60px_-40px_rgba(15,23,42,0.25)] backdrop-blur-sm">
-                <div className="flex items-center gap-3">
-                  <div className="rounded-full bg-amber-50 p-2 text-amber-700">
-                    <Sparkles className="size-5" />
-                  </div>
-                  <div>
-                    <p className="font-medium text-slate-950">Matching ready</p>
-                    <p className="text-sm text-slate-600">Skills and tags can route fit</p>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <div className="flex flex-col items-start justify-between gap-4 rounded-[1.75rem] border border-slate-200 bg-white/80 p-5 shadow-[0_24px_60px_-40px_rgba(15,23,42,0.3)] backdrop-blur-sm sm:flex-row sm:items-center">
-            <div>
-              <p className="text-sm font-semibold uppercase tracking-[0.24em] text-slate-500">
-                Next move
-              </p>
-              <p className="mt-2 text-sm text-slate-600">
-                Tweak the profile, then jump into discovery.
-              </p>
-            </div>
-
-            <div className="flex flex-col gap-3 sm:flex-row">
-              <Button asChild className="rounded-full bg-primary text-primary-foreground hover:bg-primary/90 shadow-sm transition-all hover:scale-105">
-                <Link href="/profile-new">
-                  Open profile studio
-                  <ArrowRight className="size-4 ml-1.5" />
-                </Link>
-              </Button>
-              <Button asChild variant="outline" className="rounded-full bg-white/80 dark:bg-white/5 border-slate-200 dark:border-white/10">
-                <Link href={getProductHomeHref()}>Explore Tierloom</Link>
-              </Button>
-            </div>
-          </div>
-        </div>
-      </OnboardingShell>
+  const currentCountryObj = useMemo(() => {
+    return ALL_COUNTRIES.find(
+      (c) => c.isoCode.toUpperCase() === selectedCountryCode.toUpperCase()
     );
-  }
+  }, [selectedCountryCode]);
+
+  const countryName = currentCountryObj?.name ?? "India";
+
+  // Define unique styles for primary platforms to make preview pop
+  const getPlatformStyle = (platform?: string) => {
+    if (!platform) return "bg-slate-100 text-slate-600 border-slate-200/50 dark:bg-slate-800 dark:text-slate-300 dark:border-white/10";
+    switch (platform) {
+      case "INSTAGRAM":
+        return "bg-gradient-to-r from-pink-500/10 to-purple-500/10 text-pink-600 dark:text-pink-400 border-pink-500/20";
+      case "YOUTUBE":
+        return "bg-red-500/10 text-red-600 dark:text-red-400 border-red-500/20";
+      case "TIKTOK":
+        return "bg-slate-900/10 text-slate-950 dark:bg-white/10 dark:text-slate-100 border-slate-900/20 dark:border-white/20";
+      case "TWITTER_X":
+        return "bg-sky-500/10 text-sky-600 dark:text-sky-400 border-sky-500/20";
+      case "LINKEDIN":
+        return "bg-blue-500/10 text-blue-600 dark:text-blue-400 border-blue-500/20";
+      case "FACEBOOK":
+        return "bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 border-indigo-500/20";
+      case "PINTEREST":
+        return "bg-rose-600/10 text-rose-600 dark:text-rose-400 border-rose-600/20";
+      case "TWITCH":
+        return "bg-violet-600/10 text-violet-600 dark:text-violet-400 border-violet-600/20";
+      default:
+        return "bg-cyan-500/10 text-cyan-600 dark:text-cyan-400 border-cyan-500/20";
+    }
+  };
+
+
+
+  // ── Main Layout (Form & Sidebar Preview) ──────────────────────────────────
 
   return (
     <OnboardingShell
       role="CREATOR"
-      title="Shape the creator profile brands will trust."
-      description="The backend treats creator identity as a first-class product. This onboarding flow mirrors that by collecting the profile, content, and commercial signals that make discovery meaningful."
-      steps={CREATOR_ONBOARDING_STEPS}
-      currentStep={currentStep}
+      title="Establish Your Profile"
+      description="Shape the professional identity that brands will trust and discover."
+      steps={["Overview"]}
+      currentStep={0}
+      showStepper={false}
+      entityName={`${user.firstName} ${user.lastName}`}
+      entityDetails="Complete your creator profile"
       sidebar={
-        <div className="space-y-4">
-          <div className="rounded-[2rem] border border-slate-200/70 dark:border-white/10 bg-slate-100/90 dark:bg-slate-950/30 p-5 backdrop-blur-md">
-            <p className="text-sm font-semibold uppercase tracking-[0.24em] text-cyan-700 dark:text-cyan-100">
-              Account identity
-            </p>
-            <p className="font-heading mt-3 text-2xl font-semibold text-slate-950 dark:text-white">
-              {user.firstName} {user.lastName}
-            </p>
-            <p className="mt-1 text-sm text-slate-600 dark:text-slate-300">@{user.username}</p>
-            <p className="mt-4 text-sm leading-6 text-slate-600 dark:text-slate-300">{user.email}</p>
+        <div className="space-y-8">
+          {/* Real-time Interactive Creator Card */}
+          <div className="relative group overflow-hidden rounded-3xl border border-slate-200/80 bg-white/70 p-6 shadow-xl backdrop-blur-xl dark:border-white/[0.08] dark:bg-slate-900/60 dark:shadow-2xl transition-all duration-300 hover:shadow-2xl hover:border-slate-300 dark:hover:border-white/20">
+            {/* Ambient glows inside card */}
+            <div className="absolute -right-10 -top-10 size-32 rounded-full bg-cyan-400/20 blur-2xl pointer-events-none group-hover:bg-cyan-400/30 transition-all duration-500" />
+            <div className="absolute -left-10 -bottom-10 size-32 rounded-full bg-violet-400/20 blur-2xl pointer-events-none group-hover:bg-violet-400/30 transition-all duration-500" />
+            
+            <div className="relative space-y-5">
+              {/* Header: Logo avatar + Name/City */}
+              <div className="flex items-center gap-4">
+                <div className="flex size-14 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-cyan-500 to-violet-600 text-white font-bold text-xl shadow-lg shadow-cyan-500/20">
+                  {avatarLabel}
+                </div>
+                <div className="space-y-0.5">
+                  <span className="inline-flex items-center rounded-full bg-cyan-500/10 px-2 py-0.5 text-[10px] font-semibold text-cyan-600 dark:text-cyan-400">
+                    Live Preview
+                  </span>
+                  <h3 className="text-lg font-bold tracking-tight text-slate-900 dark:text-white truncate max-w-[180px]">
+                    {user.firstName} {user.lastName}
+                  </h3>
+                  <p className="text-xs text-slate-500 flex items-center gap-1.5 flex-wrap">
+                    <User className="size-3.5 text-slate-400" />
+                    <span>{city || "India"}</span>
+                    {gender && (
+                      <>
+                        <span className="text-slate-300 dark:text-slate-700 font-bold">•</span>
+                        <span className="bg-slate-100 dark:bg-slate-800 px-1.5 py-0.5 rounded text-[10px] font-medium text-slate-600 dark:text-slate-400">
+                          {formatEnumLabel(gender)}
+                        </span>
+                      </>
+                    )}
+                  </p>
+                </div>
+              </div>
+
+              {/* Headline */}
+              <div className="pt-1">
+                <p className="text-sm italic leading-relaxed text-slate-600 dark:text-slate-300 line-clamp-3">
+                  {headline ? `"${headline}"` : "Headline summary will show here..."}
+                </p>
+              </div>
+
+              {/* Primary platform & Languages */}
+              <div className="space-y-3 pt-3 border-t border-slate-100 dark:border-slate-800">
+                <div className="flex justify-between items-center gap-2">
+                  <div className="space-y-1">
+                    <p className="text-[9px] font-bold text-slate-400 uppercase tracking-wider">Primary Platform</p>
+                    <span className={cn("inline-block text-[11px] font-semibold px-2.5 py-0.5 rounded-full border shadow-sm", getPlatformStyle(primaryPlatform))}>
+                      {primaryPlatform ? formatEnumLabel(primaryPlatform) : "Not Selected"}
+                    </span>
+                  </div>
+                  {languages.length > 0 && (
+                    <div className="space-y-1 text-right">
+                      <p className="text-[9px] font-bold text-slate-400 uppercase tracking-wider">Languages</p>
+                      <p className="text-xs font-semibold text-slate-700 dark:text-slate-300 truncate max-w-[120px]">
+                        {languages.slice(0, 2).join(", ")}{languages.length > 2 ? ` +${languages.length - 2}` : ""}
+                      </p>
+                    </div>
+                  )}
+                </div>
+
+                {niches.length > 0 && (
+                  <div className="space-y-1.5">
+                    <p className="text-[9px] font-bold text-slate-400 uppercase tracking-wider">Niches</p>
+                    <div className="flex flex-wrap gap-1.5">
+                      {niches.map((n) => (
+                        <span
+                          key={n}
+                          className="text-[10px] font-semibold bg-violet-500/10 text-violet-600 dark:text-violet-400 px-2 py-0.5 rounded border border-violet-500/20 shadow-sm"
+                        >
+                          {formatEnumLabel(n)}
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                {skills.length > 0 && (
+                  <div className="space-y-1.5">
+                    <p className="text-[9px] font-bold text-slate-400 uppercase tracking-wider">Skills</p>
+                    <div className="flex flex-wrap gap-1">
+                      {skills.slice(0, 4).map((skill) => (
+                        <span
+                          key={skill}
+                          className="text-[10px] font-medium bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 px-2 py-0.5 rounded-full border border-emerald-500/20"
+                        >
+                          {skill}
+                        </span>
+                      ))}
+                      {skills.length > 4 && (
+                        <span className="text-[9px] font-bold text-slate-400 px-1 bg-slate-100 dark:bg-slate-800 rounded flex items-center justify-center">
+                          +{skills.length - 4} more
+                        </span>
+                      )}
+                    </div>
+                  </div>
+                )}
+
+                {contentTypes.length > 0 && (
+                  <div className="space-y-1.5">
+                    <p className="text-[9px] font-bold text-slate-400 uppercase tracking-wider">Formats</p>
+                    <div className="flex flex-wrap gap-1">
+                      {contentTypes.map((t) => (
+                        <span
+                          key={t}
+                          className="text-[10px] font-semibold bg-amber-500/10 text-amber-600 dark:text-amber-400 px-2 py-0.5 rounded border border-amber-500/20 shadow-sm"
+                        >
+                          {formatEnumLabel(t)}
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+                )}
+              </div>
+            </div>
           </div>
 
-          <div className="rounded-[2rem] border border-slate-200/70 dark:border-white/10 bg-slate-100/90 dark:bg-slate-950/30 p-5 backdrop-blur-md">
-            <p className="text-sm font-semibold uppercase tracking-[0.24em] text-cyan-700 dark:text-cyan-100">
-              Why this step matters
-            </p>
-            <p className="mt-3 text-sm leading-7 text-slate-600 dark:text-slate-300">
-              {creatorStepDescriptions[currentStep]}
-            </p>
+          {/* Value Props & Trust Badges */}
+          <div className="space-y-4 px-2">
+            <div className="flex gap-3 items-start">
+              <div className="mt-1 flex size-5 items-center justify-center rounded-full bg-emerald-500/10 text-emerald-500">
+                <Check className="size-3.5 stroke-[3]" />
+              </div>
+              <div>
+                <h4 className="text-sm font-semibold text-slate-900 dark:text-slate-100">Instant Discovery Fit</h4>
+                <p className="text-xs text-slate-500 mt-0.5 leading-relaxed">Your selected platforms and niches dynamically target relevant brand search algorithms.</p>
+              </div>
+            </div>
+            <div className="flex gap-3 items-start">
+              <div className="mt-1 flex size-5 items-center justify-center rounded-full bg-emerald-500/10 text-emerald-500">
+                <Check className="size-3.5 stroke-[3]" />
+              </div>
+              <div>
+                <h4 className="text-sm font-semibold text-slate-900 dark:text-slate-100">Verification Readiness</h4>
+                <p className="text-xs text-slate-500 mt-0.5 leading-relaxed">Establish your location, languages, and primary channel to prepare for trust verification.</p>
+              </div>
+            </div>
           </div>
         </div>
       }
     >
-      <div className="space-y-6">
-        <div className="space-y-2">
-          <p className="text-sm font-semibold uppercase tracking-[0.24em] text-slate-500">
-            {CREATOR_ONBOARDING_STEPS[currentStep]}
-          </p>
-          <h2 className="font-heading text-3xl font-semibold tracking-[-0.03em] text-slate-950 dark:text-white">
-            {currentStep === 0 && "Introduce the creator behind the profile"}
-            {currentStep === 1 && "Capture content fit and publishing context"}
-            {currentStep === 2 && "Add rates, skills, and availability signals"}
-          </h2>
-        </div>
-
-        {submissionError ? (
+      {submissionError ? (
+        <div className="mb-8">
           <FormNotice
             tone="error"
-            title="We could not save this step"
+            title="We could not save your profile"
             description={submissionError}
           />
-        ) : null}
+        </div>
+      ) : null}
 
-        <form className="space-y-5" onSubmit={(e) => e.preventDefault()}>
-          {currentStep === 0 ? (
-            <>
-              <div className="grid gap-4 sm:grid-cols-2">
-                <Field
-                  label="Tagline"
-                  hint="A short line for cards and compact profile surfaces."
-                  error={form.formState.errors.tagline?.message}
-                >
-                  <AuthInput
-                    {...form.register("tagline")}
-                    maxLength={150}
-                    placeholder="AI educator | SaaS creator"
-                    error={Boolean(form.formState.errors.tagline)}
-                  />
-                </Field>
+      <form className="space-y-10" onSubmit={(e) => void form.handleSubmit(onSubmit)(e)}>
+        <div className="space-y-6">
+          <div className="flex items-center gap-3 border-b border-slate-200 pb-4 dark:border-slate-800">
+            <div className="rounded-full bg-cyan-100 p-2 text-cyan-600 dark:bg-cyan-900/30 dark:text-cyan-400">
+              <User className="h-5 w-5" />
+            </div>
+            <h2 className="text-xl font-semibold text-slate-900 dark:text-slate-100">Creator Details</h2>
+          </div>
 
-                <Field
-                  label="Headline"
-                  hint="A stronger summary for richer profile views."
-                  error={form.formState.errors.headline?.message}
-                >
-                  <AuthInput
-                    {...form.register("headline")}
-                    maxLength={160}
-                    placeholder="Helping B2B brands earn trust with educational content"
-                    error={Boolean(form.formState.errors.headline)}
-                  />
-                </Field>
-              </div>
-
+          <div className="grid gap-6">
+            {/* Headline (with full width) */}
+            <div className="w-full">
               <Field
-                label="Bio"
+                label="Headline"
+                hint="A stronger summary for richer profile views."
+                error={form.formState.errors.headline?.message}
+              >
+                <AuthInput
+                  {...form.register("headline")}
+                  maxLength={160}
+                  placeholder="Helping B2B brands earn trust with educational content"
+                  error={Boolean(form.formState.errors.headline)}
+                />
+              </Field>
+            </div>
+
+            {/* Gender and City Selector */}
+            <div className="grid gap-6 sm:grid-cols-2">
+              <Field
+                label="Gender"
                 optional
-                error={form.formState.errors.bio?.message}
+                error={form.formState.errors.gender?.message}
               >
                 <Controller
                   control={form.control}
-                  name="bio"
+                  name="gender"
                   render={({ field }) => (
-                    <div className="auth-input-surface rounded-[1rem] border border-slate-200/80 p-1 focus-within:border-slate-300 focus-within:ring-4 focus-within:ring-slate-100 dark:border-white/10 dark:focus-within:border-white/20 dark:focus-within:ring-white/5">
-                      <TiptapRichTextEditor
-                        value={field.value || ""}
-                        onChange={(val) => field.onChange(val)}
-                        placeholder="Tell brands what you make, how you think, and what kinds of collaborations fit best."
-                        editorClassName="min-h-[128px] max-h-[240px] overflow-y-auto scrollbar-hide w-full px-3.5 py-3 text-[0.95rem] text-slate-950 dark:text-white outline-none prose-composer"
-                      />
-                    </div>
+                    <Select
+                      value={field.value || ""}
+                      onValueChange={(value) => field.onChange(value || undefined)}
+                    >
+                      <SelectTrigger className="h-11 rounded-[1rem] w-full">
+                        <SelectValue placeholder="Select gender" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {GENDERS.map((gender) => (
+                          <SelectItem key={gender} value={gender}>
+                            {formatEnumLabel(gender)}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
                   )}
                 />
               </Field>
 
-              <div className="grid gap-4 sm:grid-cols-2 2xl:grid-cols-4">
-                <Field
-                  label="Gender"
-                  optional
-                  error={form.formState.errors.gender?.message}
-                >
-                  <Controller
-                    control={form.control}
-                    name="gender"
-                    render={({ field }) => (
-                      <Select
-                        value={field.value || ""}
-                        onValueChange={(value) =>
-                          field.onChange(value || undefined)
-                        }
-                      >
-                        <SelectTrigger className="h-11 rounded-[1rem]">
-                          <SelectValue placeholder="Select gender" />
-                        </SelectTrigger>
-                        <SelectContent>
-                          {GENDERS.map((gender) => (
-                            <SelectItem key={gender} value={gender}>
-                              {formatEnumLabel(gender)}
-                            </SelectItem>
-                          ))}
-                        </SelectContent>
-                      </Select>
-                    )}
+              {/* Dynamic Country + City selector */}
+              <Controller
+                control={form.control}
+                name="city"
+                render={({ field }) => (
+                  <CountryCitySelector
+                    countryCode={selectedCountryCode}
+                    onCountryChange={(code) => {
+                      setSelectedCountryCode(code);
+                    }}
+                    cityValue={field.value || ""}
+                    onCityChange={field.onChange}
+                    cityError={form.formState.errors.city?.message}
+                    detecting={geoLoading}
                   />
-                </Field>
+                )}
+              />
+            </div>
 
-                <Field
-                  label="City"
-                  optional
-                  error={form.formState.errors.city?.message}
-                >
-                  <AuthInput
-                    {...form.register("city")}
-                    maxLength={120}
-                    placeholder="Kolkata"
-                    error={Boolean(form.formState.errors.city)}
-                  />
-                </Field>
+            {/* Primary Platform */}
+            <div className="w-full">
+              <Field
+                label="Primary Platform"
+                error={form.formState.errors.primaryPlatform?.message}
+              >
+                <Controller
+                  control={form.control}
+                  name="primaryPlatform"
+                  render={({ field }) => (
+                    <Select
+                      value={field.value || ""}
+                      onValueChange={field.onChange}
+                    >
+                      <SelectTrigger className="h-11 rounded-[1rem] w-full">
+                        <SelectValue placeholder="Choose a platform" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {PLATFORM_TYPES.map((platform) => (
+                          <SelectItem key={platform} value={platform}>
+                            {formatEnumLabel(platform)}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  )}
+                />
+              </Field>
+            </div>
 
-                <Field
-                  label="State"
-                  optional
-                  error={form.formState.errors.state?.message}
-                >
-                  <AuthInput
-                    {...form.register("state")}
-                    maxLength={120}
-                    placeholder="West Bengal"
-                    error={Boolean(form.formState.errors.state)}
-                  />
-                </Field>
-
-                <Field
-                  label="Country"
-                  optional
-                  error={form.formState.errors.country?.message}
-                >
-                  <AuthInput
-                    {...form.register("country")}
-                    maxLength={120}
-                    placeholder="India"
-                    error={Boolean(form.formState.errors.country)}
-                  />
-                </Field>
-              </div>
-            </>
-          ) : null}
-
-          {currentStep === 1 ? (
-            <>
-              <div className="grid gap-4 sm:grid-cols-2">
-                <Field
-                  label="Primary platform"
-                  error={form.formState.errors.primaryPlatform?.message}
-                >
-                  <Controller
-                    control={form.control}
-                    name="primaryPlatform"
-                    render={({ field }) => (
-                      <Select
-                        value={field.value || ""}
-                        onValueChange={field.onChange}
-                      >
-                        <SelectTrigger className="h-11 rounded-[1rem]">
-                          <SelectValue placeholder="Choose a platform" />
-                        </SelectTrigger>
-                        <SelectContent>
-                          {PLATFORM_TYPES.map((platform) => (
-                            <SelectItem key={platform} value={platform}>
-                              {formatEnumLabel(platform)}
-                            </SelectItem>
-                          ))}
-                        </SelectContent>
-                      </Select>
-                    )}
-                  />
-                </Field>
-
-                <Field
-                  label="Content style"
-                  optional
-                  error={form.formState.errors.contentStyle?.message}
-                >
-                  <AuthInput
-                    {...form.register("contentStyle")}
-                    maxLength={120}
-                    placeholder="Educational, direct, product-led"
-                    error={Boolean(form.formState.errors.contentStyle)}
-                  />
-                </Field>
-              </div>
-
+            {/* Languages Picker */}
+            <div className="w-full">
               <Field
                 label="Languages"
-                hint="Languages you publish or collaborate in."
+                hint="Languages you publish or collaborate in. Supports 22 Indian regional languages and 20 popular international languages."
                 error={form.formState.errors.languages?.message}
               >
                 <Controller
                   control={form.control}
                   name="languages"
-                  render={({ field }) => (
-                    <TagsInput
-                      placeholder="Add a language"
-                      suggestions={languageSuggestions}
-                      value={field.value}
-                      onChange={field.onChange}
-                    />
-                  )}
+                  render={({ field }) => {
+                    const currentLangs = field.value || [];
+                    return (
+                      <div className="space-y-3">
+                        {/* Render selected languages above the selector */}
+                        {currentLangs.length > 0 && (
+                          <div className="flex flex-wrap gap-2">
+                            {currentLangs.map((item) => (
+                              <span
+                                key={item}
+                                className="inline-flex items-center gap-1.5 rounded-full bg-primary/10 border border-primary/20 px-3 py-1 text-xs font-semibold text-primary"
+                              >
+                                {item}
+                                <button
+                                  type="button"
+                                  onClick={() => field.onChange(currentLangs.filter((v) => v !== item))}
+                                  className="rounded-full hover:bg-primary/20 p-0.5 text-primary transition-colors focus:outline-none"
+                                >
+                                  <X className="size-3" />
+                                </button>
+                              </span>
+                            ))}
+                          </div>
+                        )}
+                        <MultiSelectCombobox
+                          value={currentLangs}
+                          onChange={field.onChange}
+                          options={LANGUAGES_LIST.map((lang) => ({
+                            value: lang,
+                            label: lang,
+                          }))}
+                          placeholder="Select languages..."
+                          emptyText="No language found."
+                          allowCustom={false}
+                        />
+                      </div>
+                    );
+                  }}
                 />
               </Field>
+            </div>
 
+            {/* Niches Picker */}
+            <div className="w-full">
               <Field
                 label="Niches"
                 error={form.formState.errors.niches?.message}
@@ -564,21 +723,52 @@ export function CreatorOnboardingForm({ user }: { user: CurrentUser }) {
                 <Controller
                   control={form.control}
                   name="niches"
-                  render={({ field }) => (
-                    <ChipMultiSelect
-                      options={CONTENT_CATEGORIES.map((item) => ({
-                        value: item,
-                        label: formatEnumLabel(item),
-                      }))}
-                      value={field.value}
-                      onChange={field.onChange}
-                    />
-                  )}
+                  render={({ field }) => {
+                    const currentNiches = field.value || [];
+                    return (
+                      <div className="space-y-3">
+                        {/* Render selected niches above the selector */}
+                        {currentNiches.length > 0 && (
+                          <div className="flex flex-wrap gap-2">
+                            {currentNiches.map((item) => (
+                              <span
+                                key={item}
+                                className="inline-flex items-center gap-1.5 rounded-full bg-violet-500/10 border border-violet-500/20 px-3 py-1 text-xs font-semibold text-violet-600 dark:text-violet-400"
+                              >
+                                {formatEnumLabel(item)}
+                                <button
+                                  type="button"
+                                  onClick={() => field.onChange(currentNiches.filter((v) => v !== item))}
+                                  className="rounded-full hover:bg-violet-500/20 p-0.5 text-violet-600 dark:text-violet-400 transition-colors focus:outline-none"
+                                >
+                                  <X className="size-3" />
+                                </button>
+                              </span>
+                            ))}
+                          </div>
+                        )}
+                        <MultiSelectCombobox
+                          value={currentNiches}
+                          onChange={field.onChange}
+                          options={CONTENT_CATEGORIES.map((item) => ({
+                            value: item,
+                            label: formatEnumLabel(item),
+                          }))}
+                          placeholder="Search niches..."
+                          emptyText="No niche found."
+                          allowCustom={false}
+                        />
+                      </div>
+                    );
+                  }}
                 />
               </Field>
+            </div>
 
+            {/* Content Formats */}
+            <div className="w-full">
               <Field
-                label="Content formats"
+                label="Content Formats"
                 error={form.formState.errors.contentTypes?.message}
               >
                 <Controller
@@ -596,163 +786,78 @@ export function CreatorOnboardingForm({ user }: { user: CurrentUser }) {
                   )}
                 />
               </Field>
-            </>
-          ) : null}
+            </div>
 
-          {currentStep === 2 ? (
-            <>
-              <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-                <Field
-                  label="Minimum rate"
-                  optional
-                  error={form.formState.errors.minRate?.message}
-                >
-                  <AuthInput
-                    {...form.register("minRate", {
-                      onChange: (event) => {
-                        event.target.value = digitsOnly(event.target.value);
-                      },
-                    })}
-                    inputMode="numeric"
-                    pattern="[0-9]*"
-                    placeholder="15000"
-                    error={Boolean(form.formState.errors.minRate)}
-                  />
-                </Field>
-
-                <Field
-                  label="Maximum rate"
-                  optional
-                  error={form.formState.errors.maxRate?.message}
-                >
-                  <AuthInput
-                    {...form.register("maxRate", {
-                      onChange: (event) => {
-                        event.target.value = digitsOnly(event.target.value);
-                      },
-                    })}
-                    inputMode="numeric"
-                    pattern="[0-9]*"
-                    placeholder="50000"
-                    error={Boolean(form.formState.errors.maxRate)}
-                  />
-                </Field>
-
-                <Field
-                  label="Currency"
-                  error={form.formState.errors.currency?.message}
-                >
-                  <Controller
-                    control={form.control}
-                    name="currency"
-                    render={({ field }) => (
-                      <Select value={field.value} onValueChange={field.onChange}>
-                        <SelectTrigger className="h-11 rounded-[1rem]">
-                          <SelectValue />
-                        </SelectTrigger>
-                        <SelectContent>
-                          {CURRENCIES.map((currency) => (
-                            <SelectItem key={currency} value={currency}>
-                              {currency}
-                            </SelectItem>
-                          ))}
-                        </SelectContent>
-                      </Select>
-                    )}
-                  />
-                </Field>
-              </div>
-
+            {/* Skills Picker */}
+            <div className="w-full">
               <Field
                 label="Skills"
-                hint="These can later connect to endorsements and discovery."
+                hint="Add skills that help you build content on the internet. You can select from the suggestions or type and add your own custom skills."
                 error={form.formState.errors.skills?.message}
               >
                 <Controller
                   control={form.control}
                   name="skills"
-                  render={({ field }) => (
-                    <TagsInput
-                      placeholder="Add a skill"
-                      suggestions={skillSuggestions}
-                      value={field.value}
-                      onChange={field.onChange}
-                      getCurrentValue={() => form.getValues("skills")}
-                    />
-                  )}
+                  render={({ field }) => {
+                    const currentSkills = field.value || [];
+                    return (
+                      <div className="space-y-3">
+                        {/* Render selected skills above the selector */}
+                        {currentSkills.length > 0 && (
+                          <div className="flex flex-wrap gap-2">
+                            {currentSkills.map((item) => (
+                              <span
+                                key={item}
+                                className="inline-flex items-center gap-1.5 rounded-full bg-emerald-500/10 border border-emerald-500/20 px-3 py-1 text-xs font-semibold text-emerald-600 dark:text-emerald-400"
+                              >
+                                {item}
+                                <button
+                                  type="button"
+                                  onClick={() => field.onChange(currentSkills.filter((v) => v !== item))}
+                                  className="rounded-full hover:bg-emerald-500/20 p-0.5 text-emerald-600 dark:text-emerald-400 transition-colors focus:outline-none"
+                                >
+                                  <X className="size-3" />
+                                </button>
+                              </span>
+                            ))}
+                          </div>
+                        )}
+                        <MultiSelectCombobox
+                          value={currentSkills}
+                          onChange={field.onChange}
+                          options={CREATOR_SKILLS.map((skill) => ({
+                            value: skill,
+                            label: skill,
+                          }))}
+                          placeholder="Search or add skills..."
+                          emptyText="Search skills or press enter to add custom ones."
+                          allowCustom={true}
+                        />
+                      </div>
+                    );
+                  }}
                 />
               </Field>
-
-              <Field
-                label="Discoverability tags"
-                optional
-                error={form.formState.errors.tags?.message}
-              >
-                <Controller
-                  control={form.control}
-                  name="tags"
-                  render={({ field }) => (
-                    <TagsInput
-                      placeholder="Add a tag"
-                      suggestions={tagSuggestions}
-                      value={field.value}
-                      onChange={field.onChange}
-                      getCurrentValue={() => form.getValues("tags")}
-                    />
-                  )}
-                />
-              </Field>
-
-              <Controller
-                control={form.control}
-                name="isOpenToWork"
-                render={({ field }) => (
-                  <CheckboxCard
-                    checked={field.value}
-                    onCheckedChange={field.onChange}
-                    title="Open to new collaborations"
-                    description="Use this to surface the profile more confidently in campaign discovery and outreach flows."
-                  />
-                )}
-              />
-            </>
-          ) : null}
-
-          <div className="flex flex-col gap-3 pt-2 sm:flex-row sm:justify-between">
-            <Button
-              type="button"
-              variant="outline"
-              className="rounded-full"
-              onClick={() => setCurrentStep((step) => Math.max(step - 1, 0))}
-              disabled={currentStep === 0 || form.formState.isSubmitting}
-            >
-              Back
-            </Button>
-
-            {currentStep < CREATOR_ONBOARDING_STEPS.length - 1 ? (
-              <Button
-                type="button"
-                className="rounded-full bg-primary text-primary-foreground hover:bg-primary/90 shadow-sm transition-all hover:-translate-y-[1px]"
-                onClick={() => void goNextStep()}
-                disabled={form.formState.isValidating || form.formState.isSubmitting}
-              >
-                Continue
-              </Button>
-            ) : (
-              <Button
-                type="button"
-                className="rounded-full bg-primary text-primary-foreground hover:bg-primary/90 shadow-sm transition-all hover:-translate-y-[1px]"
-                onClick={() => void form.handleSubmit(onSubmit)()}
-                disabled={form.formState.isSubmitting}
-              >
-                {form.formState.isSubmitting
-                  ? "Saving creator profile..."
-                  : "Complete creator onboarding"}
-              </Button>
-            )}
+            </div>
           </div>
-        </form>
-      </div>
+        </div>
+
+        <div className="pt-8">
+          <Button
+            type="submit"
+            className="w-full rounded-full h-12 text-base font-medium bg-primary text-primary-foreground hover:bg-primary/90 shadow-lg transition-all hover:-translate-y-0.5"
+            disabled={form.formState.isSubmitting}
+          >
+            {form.formState.isSubmitting ? (
+              "Setting up your workspace..."
+            ) : (
+              <span className="flex items-center justify-center">
+                Complete Setup <ArrowRight className="ml-2 h-5 w-5" />
+              </span>
+            )}
+          </Button>
+        </div>
+      </form>
     </OnboardingShell>
   );
 }
