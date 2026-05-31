@@ -1,7 +1,9 @@
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 
 import { OnboardingGateway } from "@/features/auth/components/onboarding/onboarding-gateway";
 import { isSystemRole } from "@/features/auth/utils";
+import { GetSession } from "@/lib/session";
+
 
 type OnboardingPageProps = {
   params: Promise<{
@@ -14,6 +16,11 @@ export default async function OnboardingPage({
 }: OnboardingPageProps) {
   const { role } = await params;
   const normalizedRole = role.toUpperCase();
+  const session = await GetSession();
+  
+  if (session?.onboardingCompleted) {
+    redirect('/discover');
+  }
 
   if (!isSystemRole(normalizedRole)) {
     notFound();

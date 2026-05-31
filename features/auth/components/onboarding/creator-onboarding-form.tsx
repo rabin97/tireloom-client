@@ -3,43 +3,17 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import {
   ArrowRight,
-  BadgeCheck,
-  Compass,
-  ShieldCheck,
-  Sparkles,
   Check,
-  Plus,
-  X,
   ChevronsUpDown,
-  Globe,
+  Plus,
   User,
-  Languages,
-  Briefcase,
-  Film,
+  X
 } from "lucide-react";
-import Link from "next/link";
-import { useEffect, useMemo, useState } from "react";
-import { Controller, useForm, useWatch } from "react-hook-form";
 import { useRouter } from "next/navigation";
+import { useEffect, useMemo, useState } from "react";
+import { Controller, useForm } from "react-hook-form";
 
 import { Button } from "@/components/ui/button";
-import { useOnboardCreatorMutation } from "@/redux/features/auth/authApi";
-import {
-  AuthInput,
-  CheckboxCard,
-  ChipMultiSelect,
-  Field,
-  FormNotice,
-} from "@/features/auth/components/auth-form-primitives";
-import { OnboardingShell } from "@/features/auth/components/onboarding/onboarding-shell";
-import { CountryCitySelector } from "@/features/auth/components/onboarding/country-city-selector";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
 import {
   Command,
   CommandEmpty,
@@ -54,11 +28,25 @@ import {
   PopoverTrigger,
 } from "@/components/ui/popover";
 import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import {
+  AuthInput,
+  ChipMultiSelect,
+  Field,
+  FormNotice
+} from "@/features/auth/components/auth-form-primitives";
+import { CountryCitySelector } from "@/features/auth/components/onboarding/country-city-selector";
+import { OnboardingShell } from "@/features/auth/components/onboarding/onboarding-shell";
+import {
   CONTENT_CATEGORIES,
-  CURRENCIES,
   GENDERS,
   MEDIA_TYPES,
-  PLATFORM_TYPES,
+  PLATFORM_TYPES
 } from "@/features/auth/constants";
 import {
   creatorOnboardingSchema,
@@ -71,10 +59,11 @@ import {
   getProductHomeHref,
   toCreatorPayload,
 } from "@/features/auth/utils";
-import { updateSessionOnboarding } from "@/lib/session";
 import { useGeoCountry } from "@/hooks/use-geo-country";
-import { Country } from "country-state-city";
+import { updateSessionOnboarding } from "@/lib/session";
 import { cn } from "@/lib/utils";
+import { useOnboardCreatorMutation } from "@/redux/features/auth/authApi";
+import { City, Country } from "country-state-city";
 
 // ─── Constants ────────────────────────────────────────────────────────────────
 
@@ -256,6 +245,95 @@ export function MultiSelectCombobox({
   );
 }
 
+function CityCombobox({
+  options,
+  value,
+  onChange,
+  placeholder,
+  emptyText,
+}: {
+  options: { label: string; value: string }[];
+  value: string;
+  onChange: (val: string) => void;
+  placeholder: string;
+  emptyText: string;
+}) {
+  const [open, setOpen] = useState(false);
+  const [search, setSearch] = useState("");
+
+  const filtered = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    const base = q
+      ? options.filter((o) => o.label.toLowerCase().includes(q))
+      : options;
+    return base.slice(0, 100);
+  }, [options, search]);
+
+  const displayLabel = value
+    ? options.find((o) => o.value === value)?.label ?? value
+    : placeholder;
+
+  return (
+    <Popover
+      open={open}
+      onOpenChange={(next) => {
+        setOpen(next);
+        if (!next) setSearch("");
+      }}
+    >
+      <PopoverTrigger asChild>
+        <Button
+          variant="outline"
+          role="combobox"
+          aria-expanded={open}
+          className="w-full justify-between font-normal h-11 rounded-[1rem] bg-white border-slate-200/80 hover:bg-slate-50 text-left dark:bg-slate-900/60 dark:border-white/10 text-slate-700 dark:text-slate-300"
+        >
+          <span className={cn("truncate", !value && "text-slate-400")}>
+            {displayLabel}
+          </span>
+          <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
+        </Button>
+      </PopoverTrigger>
+      <PopoverContent
+        className="w-[var(--radix-popover-trigger-width)] p-0"
+        align="start"
+      >
+        <Command shouldFilter={false}>
+          <CommandInput
+            placeholder="Search city…"
+            value={search}
+            onValueChange={setSearch}
+          />
+          <CommandList>
+            <CommandEmpty>{emptyText}</CommandEmpty>
+            <CommandGroup>
+              {filtered.map((opt) => (
+                <CommandItem
+                  key={opt.value}
+                  value={opt.value}
+                  onSelect={(current) => {
+                    onChange(current === value ? "" : current);
+                    setOpen(false);
+                    setSearch("");
+                  }}
+                >
+                  <Check
+                    className={cn(
+                      "mr-2 h-4 w-4",
+                      value === opt.value ? "opacity-100" : "opacity-0"
+                    )}
+                  />
+                  {opt.label}
+                </CommandItem>
+              ))}
+            </CommandGroup>
+          </CommandList>
+        </Command>
+      </PopoverContent>
+    </Popover>
+  );
+}
+
 // ─── Main Form Component ──────────────────────────────────────────────────────
 
 export function CreatorOnboardingForm({ user }: { user: CurrentUser }) {
@@ -290,6 +368,31 @@ export function CreatorOnboardingForm({ user }: { user: CurrentUser }) {
   const [selectedCountryCode, setSelectedCountryCode] = useState<string>(
     defaults.country || "IN",
   );
+  
+  // Country dialog search state
+  const [countryDialogOpen, setCountryDialogOpen] = useState(false);
+  const [countrySearch, setCountrySearch] = useState("");
+
+  const filteredCountries = useMemo(() => {
+    const q = countrySearch.trim().toLowerCase();
+    if (!q) return ALL_COUNTRIES;
+    return ALL_COUNTRIES.filter(
+      (c) =>
+        c.name.toLowerCase().includes(q) ||
+        c.isoCode.toLowerCase().includes(q)
+    );
+  }, [countrySearch]);
+
+  const cityOptions = useMemo(() => {
+    if (!selectedCountryCode) return [];
+    const raw = City.getCitiesOfCountry(selectedCountryCode.toUpperCase()) ?? [];
+    return raw
+      .map((c) => {
+        const label = c.stateCode ? `${c.name}, ${c.stateCode}` : c.name;
+        return { label, value: label };
+      })
+      .sort((a, b) => a.label.localeCompare(b.label));
+  }, [selectedCountryCode]);
 
   // Once geo-detection resolves, set the detected country if not already set by defaults
   useEffect(() => {
@@ -346,54 +449,20 @@ export function CreatorOnboardingForm({ user }: { user: CurrentUser }) {
     }
   }
 
-  // Watch fields for live preview
-  const headline = useWatch({ control: form.control, name: "headline" });
-  const gender = useWatch({ control: form.control, name: "gender" });
-  const city = useWatch({ control: form.control, name: "city" });
-  const primaryPlatform = useWatch({ control: form.control, name: "primaryPlatform" });
-  const languages = useWatch({ control: form.control, name: "languages" }) || [];
-  const niches = useWatch({ control: form.control, name: "niches" }) || [];
-  const contentTypes = useWatch({ control: form.control, name: "contentTypes" }) || [];
-  const skills = useWatch({ control: form.control, name: "skills" }) || [];
-
-  const avatarLabel = `${user.firstName.charAt(0)}${user.lastName.charAt(0)}`.toUpperCase();
-
   const currentCountryObj = useMemo(() => {
     return ALL_COUNTRIES.find(
       (c) => c.isoCode.toUpperCase() === selectedCountryCode.toUpperCase()
     );
   }, [selectedCountryCode]);
 
-  const countryName = currentCountryObj?.name ?? "India";
-
-  // Define unique styles for primary platforms to make preview pop
-  const getPlatformStyle = (platform?: string) => {
-    if (!platform) return "bg-slate-100 text-slate-600 border-slate-200/50 dark:bg-slate-800 dark:text-slate-300 dark:border-white/10";
-    switch (platform) {
-      case "INSTAGRAM":
-        return "bg-gradient-to-r from-pink-500/10 to-purple-500/10 text-pink-600 dark:text-pink-400 border-pink-500/20";
-      case "YOUTUBE":
-        return "bg-red-500/10 text-red-600 dark:text-red-400 border-red-500/20";
-      case "TIKTOK":
-        return "bg-slate-900/10 text-slate-950 dark:bg-white/10 dark:text-slate-100 border-slate-900/20 dark:border-white/20";
-      case "TWITTER_X":
-        return "bg-sky-500/10 text-sky-600 dark:text-sky-400 border-sky-500/20";
-      case "LINKEDIN":
-        return "bg-blue-500/10 text-blue-600 dark:text-blue-400 border-blue-500/20";
-      case "FACEBOOK":
-        return "bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 border-indigo-500/20";
-      case "PINTEREST":
-        return "bg-rose-600/10 text-rose-600 dark:text-rose-400 border-rose-600/20";
-      case "TWITCH":
-        return "bg-violet-600/10 text-violet-600 dark:text-violet-400 border-violet-600/20";
-      default:
-        return "bg-cyan-500/10 text-cyan-600 dark:text-cyan-400 border-cyan-500/20";
-    }
-  };
-
-
-
   // ── Main Layout (Form & Sidebar Preview) ──────────────────────────────────
+
+  function handleCountrySelect(isoCode: string) {
+    setSelectedCountryCode(isoCode);
+    form.setValue("city", ""); // reset city when country changes
+    setCountryDialogOpen(false);
+    setCountrySearch("");
+  }
 
   return (
     <OnboardingShell
@@ -403,123 +472,30 @@ export function CreatorOnboardingForm({ user }: { user: CurrentUser }) {
       steps={["Overview"]}
       currentStep={0}
       showStepper={false}
-      entityName={`${user.firstName} ${user.lastName}`}
-      entityDetails="Complete your creator profile"
       sidebar={
         <div className="space-y-8">
-          {/* Real-time Interactive Creator Card */}
-          <div className="relative group overflow-hidden rounded-3xl border border-slate-200/80 bg-white/70 p-6 shadow-xl backdrop-blur-xl dark:border-white/[0.08] dark:bg-slate-900/60 dark:shadow-2xl transition-all duration-300 hover:shadow-2xl hover:border-slate-300 dark:hover:border-white/20">
-            {/* Ambient glows inside card */}
-            <div className="absolute -right-10 -top-10 size-32 rounded-full bg-cyan-400/20 blur-2xl pointer-events-none group-hover:bg-cyan-400/30 transition-all duration-500" />
-            <div className="absolute -left-10 -bottom-10 size-32 rounded-full bg-violet-400/20 blur-2xl pointer-events-none group-hover:bg-violet-400/30 transition-all duration-500" />
-            
-            <div className="relative space-y-5">
-              {/* Header: Logo avatar + Name/City */}
-              <div className="flex items-center gap-4">
-                <div className="flex size-14 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-cyan-500 to-violet-600 text-white font-bold text-xl shadow-lg shadow-cyan-500/20">
-                  {avatarLabel}
-                </div>
-                <div className="space-y-0.5">
-                  <span className="inline-flex items-center rounded-full bg-cyan-500/10 px-2 py-0.5 text-[10px] font-semibold text-cyan-600 dark:text-cyan-400">
-                    Live Preview
-                  </span>
-                  <h3 className="text-lg font-bold tracking-tight text-slate-900 dark:text-white truncate max-w-[180px]">
-                    {user.firstName} {user.lastName}
-                  </h3>
-                  <p className="text-xs text-slate-500 flex items-center gap-1.5 flex-wrap">
-                    <User className="size-3.5 text-slate-400" />
-                    <span>{city || "India"}</span>
-                    {gender && (
-                      <>
-                        <span className="text-slate-300 dark:text-slate-700 font-bold">•</span>
-                        <span className="bg-slate-100 dark:bg-slate-800 px-1.5 py-0.5 rounded text-[10px] font-medium text-slate-600 dark:text-slate-400">
-                          {formatEnumLabel(gender)}
-                        </span>
-                      </>
-                    )}
-                  </p>
-                </div>
+          {/* Basic User Card */}
+          <div className="relative group overflow-hidden rounded-3xl border border-slate-200/80 bg-white/70 p-6 shadow-xl backdrop-blur-xl dark:border-white/[0.08] dark:bg-slate-900/60 dark:shadow-2xl transition-all duration-300">
+            <div className="absolute -right-10 -top-10 size-32 rounded-full bg-cyan-400/10 blur-2xl pointer-events-none" />
+            <div className="flex items-center gap-4">
+              <div className="flex size-14 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-cyan-500 to-violet-600 text-white font-bold text-xl shadow-lg shadow-cyan-500/20">
+                {user.firstName ? user.firstName.charAt(0).toUpperCase() : "C"}
               </div>
-
-              {/* Headline */}
-              <div className="pt-1">
-                <p className="text-sm italic leading-relaxed text-slate-600 dark:text-slate-300 line-clamp-3">
-                  {headline ? `"${headline}"` : "Headline summary will show here..."}
+              <div className="space-y-0.5">
+                <span className="inline-flex items-center rounded-full bg-cyan-500/10 px-2.5 py-0.5 text-[10px] font-semibold text-cyan-600 dark:text-cyan-400">
+                  Creator Account
+                </span>
+                <h3 className="text-lg font-bold tracking-tight text-slate-900 dark:text-white truncate max-w-[180px]">
+                  {user.firstName} {user.lastName}
+                </h3>
+                <p className="text-xs text-slate-500 dark:text-slate-400">
+                  @{user.username}
                 </p>
               </div>
-
-              {/* Primary platform & Languages */}
-              <div className="space-y-3 pt-3 border-t border-slate-100 dark:border-slate-800">
-                <div className="flex justify-between items-center gap-2">
-                  <div className="space-y-1">
-                    <p className="text-[9px] font-bold text-slate-400 uppercase tracking-wider">Primary Platform</p>
-                    <span className={cn("inline-block text-[11px] font-semibold px-2.5 py-0.5 rounded-full border shadow-sm", getPlatformStyle(primaryPlatform))}>
-                      {primaryPlatform ? formatEnumLabel(primaryPlatform) : "Not Selected"}
-                    </span>
-                  </div>
-                  {languages.length > 0 && (
-                    <div className="space-y-1 text-right">
-                      <p className="text-[9px] font-bold text-slate-400 uppercase tracking-wider">Languages</p>
-                      <p className="text-xs font-semibold text-slate-700 dark:text-slate-300 truncate max-w-[120px]">
-                        {languages.slice(0, 2).join(", ")}{languages.length > 2 ? ` +${languages.length - 2}` : ""}
-                      </p>
-                    </div>
-                  )}
-                </div>
-
-                {niches.length > 0 && (
-                  <div className="space-y-1.5">
-                    <p className="text-[9px] font-bold text-slate-400 uppercase tracking-wider">Niches</p>
-                    <div className="flex flex-wrap gap-1.5">
-                      {niches.map((n) => (
-                        <span
-                          key={n}
-                          className="text-[10px] font-semibold bg-violet-500/10 text-violet-600 dark:text-violet-400 px-2 py-0.5 rounded border border-violet-500/20 shadow-sm"
-                        >
-                          {formatEnumLabel(n)}
-                        </span>
-                      ))}
-                    </div>
-                  </div>
-                )}
-
-                {skills.length > 0 && (
-                  <div className="space-y-1.5">
-                    <p className="text-[9px] font-bold text-slate-400 uppercase tracking-wider">Skills</p>
-                    <div className="flex flex-wrap gap-1">
-                      {skills.slice(0, 4).map((skill) => (
-                        <span
-                          key={skill}
-                          className="text-[10px] font-medium bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 px-2 py-0.5 rounded-full border border-emerald-500/20"
-                        >
-                          {skill}
-                        </span>
-                      ))}
-                      {skills.length > 4 && (
-                        <span className="text-[9px] font-bold text-slate-400 px-1 bg-slate-100 dark:bg-slate-800 rounded flex items-center justify-center">
-                          +{skills.length - 4} more
-                        </span>
-                      )}
-                    </div>
-                  </div>
-                )}
-
-                {contentTypes.length > 0 && (
-                  <div className="space-y-1.5">
-                    <p className="text-[9px] font-bold text-slate-400 uppercase tracking-wider">Formats</p>
-                    <div className="flex flex-wrap gap-1">
-                      {contentTypes.map((t) => (
-                        <span
-                          key={t}
-                          className="text-[10px] font-semibold bg-amber-500/10 text-amber-600 dark:text-amber-400 px-2 py-0.5 rounded border border-amber-500/20 shadow-sm"
-                        >
-                          {formatEnumLabel(t)}
-                        </span>
-                      ))}
-                    </div>
-                  </div>
-                )}
-              </div>
+            </div>
+            <div className="mt-4 pt-3 border-t border-slate-100 dark:border-slate-800 text-xs text-slate-500 dark:text-slate-400 space-y-1">
+              <p>Email: <span className="font-semibold text-slate-700 dark:text-slate-300">{user.email}</span></p>
+              <p>Setup status: <span className="font-semibold text-slate-700 dark:text-slate-300">Pending Profile</span></p>
             </div>
           </div>
 
@@ -567,7 +543,7 @@ export function CreatorOnboardingForm({ user }: { user: CurrentUser }) {
           </div>
 
           <div className="grid gap-6">
-            {/* Headline (with full width) */}
+            {/* Row 1: Headline */}
             <div className="w-full">
               <Field
                 label="Headline"
@@ -583,56 +559,7 @@ export function CreatorOnboardingForm({ user }: { user: CurrentUser }) {
               </Field>
             </div>
 
-            {/* Gender and City Selector */}
-            <div className="grid gap-6 sm:grid-cols-2">
-              <Field
-                label="Gender"
-                optional
-                error={form.formState.errors.gender?.message}
-              >
-                <Controller
-                  control={form.control}
-                  name="gender"
-                  render={({ field }) => (
-                    <Select
-                      value={field.value || ""}
-                      onValueChange={(value) => field.onChange(value || undefined)}
-                    >
-                      <SelectTrigger className="h-11 rounded-[1rem] w-full">
-                        <SelectValue placeholder="Select gender" />
-                      </SelectTrigger>
-                      <SelectContent>
-                        {GENDERS.map((gender) => (
-                          <SelectItem key={gender} value={gender}>
-                            {formatEnumLabel(gender)}
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
-                  )}
-                />
-              </Field>
-
-              {/* Dynamic Country + City selector */}
-              <Controller
-                control={form.control}
-                name="city"
-                render={({ field }) => (
-                  <CountryCitySelector
-                    countryCode={selectedCountryCode}
-                    onCountryChange={(code) => {
-                      setSelectedCountryCode(code);
-                    }}
-                    cityValue={field.value || ""}
-                    onCityChange={field.onChange}
-                    cityError={form.formState.errors.city?.message}
-                    detecting={geoLoading}
-                  />
-                )}
-              />
-            </div>
-
-            {/* Primary Platform */}
+            {/* Row 2: Primary Platform */}
             <div className="w-full">
               <Field
                 label="Primary Platform"
@@ -662,59 +589,7 @@ export function CreatorOnboardingForm({ user }: { user: CurrentUser }) {
               </Field>
             </div>
 
-            {/* Languages Picker */}
-            <div className="w-full">
-              <Field
-                label="Languages"
-                hint="Languages you publish or collaborate in. Supports 22 Indian regional languages and 20 popular international languages."
-                error={form.formState.errors.languages?.message}
-              >
-                <Controller
-                  control={form.control}
-                  name="languages"
-                  render={({ field }) => {
-                    const currentLangs = field.value || [];
-                    return (
-                      <div className="space-y-3">
-                        {/* Render selected languages above the selector */}
-                        {currentLangs.length > 0 && (
-                          <div className="flex flex-wrap gap-2">
-                            {currentLangs.map((item) => (
-                              <span
-                                key={item}
-                                className="inline-flex items-center gap-1.5 rounded-full bg-primary/10 border border-primary/20 px-3 py-1 text-xs font-semibold text-primary"
-                              >
-                                {item}
-                                <button
-                                  type="button"
-                                  onClick={() => field.onChange(currentLangs.filter((v) => v !== item))}
-                                  className="rounded-full hover:bg-primary/20 p-0.5 text-primary transition-colors focus:outline-none"
-                                >
-                                  <X className="size-3" />
-                                </button>
-                              </span>
-                            ))}
-                          </div>
-                        )}
-                        <MultiSelectCombobox
-                          value={currentLangs}
-                          onChange={field.onChange}
-                          options={LANGUAGES_LIST.map((lang) => ({
-                            value: lang,
-                            label: lang,
-                          }))}
-                          placeholder="Select languages..."
-                          emptyText="No language found."
-                          allowCustom={false}
-                        />
-                      </div>
-                    );
-                  }}
-                />
-              </Field>
-            </div>
-
-            {/* Niches Picker */}
+            {/* Row 3: Niches */}
             <div className="w-full">
               <Field
                 label="Niches"
@@ -765,7 +640,7 @@ export function CreatorOnboardingForm({ user }: { user: CurrentUser }) {
               </Field>
             </div>
 
-            {/* Content Formats */}
+            {/* Row 4: Content Formats */}
             <div className="w-full">
               <Field
                 label="Content Formats"
@@ -788,10 +663,10 @@ export function CreatorOnboardingForm({ user }: { user: CurrentUser }) {
               </Field>
             </div>
 
-            {/* Skills Picker */}
+            {/* Row 5: Toolkit (Renamed from Skills) */}
             <div className="w-full">
               <Field
-                label="Skills"
+                label="Toolkit"
                 hint="Add skills that help you build content on the internet. You can select from the suggestions or type and add your own custom skills."
                 error={form.formState.errors.skills?.message}
               >
@@ -838,6 +713,104 @@ export function CreatorOnboardingForm({ user }: { user: CurrentUser }) {
                   }}
                 />
               </Field>
+            </div>
+
+            {/* Row 6: Languages */}
+            <div className="w-full">
+              <Field
+                label="Languages"
+                error={form.formState.errors.languages?.message}
+              >
+                <Controller
+                  control={form.control}
+                  name="languages"
+                  render={({ field }) => {
+                    const currentLangs = field.value || [];
+                    return (
+                      <div className="space-y-3">
+                        {/* Render selected languages above the selector */}
+                        {currentLangs.length > 0 && (
+                          <div className="flex flex-wrap gap-2">
+                            {currentLangs.map((item) => (
+                              <span
+                                key={item}
+                                className="inline-flex items-center gap-1.5 rounded-full bg-primary/10 border border-primary/20 px-3 py-1 text-xs font-semibold text-primary"
+                              >
+                                {item}
+                                <button
+                                  type="button"
+                                  onClick={() => field.onChange(currentLangs.filter((v) => v !== item))}
+                                  className="rounded-full hover:bg-primary/20 p-0.5 text-primary transition-colors focus:outline-none"
+                                >
+                                  <X className="size-3" />
+                                </button>
+                              </span>
+                            ))}
+                          </div>
+                        )}
+                        <MultiSelectCombobox
+                          value={currentLangs}
+                          onChange={field.onChange}
+                          options={LANGUAGES_LIST.map((lang) => ({
+                            value: lang,
+                            label: lang,
+                          }))}
+                          placeholder="Select languages..."
+                          emptyText="No language found."
+                          allowCustom={false}
+                        />
+                      </div>
+                    );
+                  }}
+                />
+              </Field>
+            </div>
+                            {/* Row 7: Gender and City Selector */}
+            <div className="grid gap-6 sm:grid-cols-2">
+              <Field
+                label="Gender"
+                optional
+                error={form.formState.errors.gender?.message}
+              >
+                <Controller
+                  control={form.control}
+                  name="gender"
+                  render={({ field }) => (
+                    <Select
+                      value={field.value || ""}
+                      onValueChange={(value) => field.onChange(value || undefined)}
+                    >
+                      <SelectTrigger className="h-11 rounded-[1rem] w-full">
+                        <SelectValue placeholder="Select gender" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {GENDERS.map((gender) => (
+                          <SelectItem key={gender} value={gender}>
+                            {formatEnumLabel(gender)}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  )}
+                />
+              </Field>
+
+              <Controller
+                control={form.control}
+                name="city"
+                render={({ field }) => (
+                  <CountryCitySelector
+                    countryCode={selectedCountryCode}
+                    onCountryChange={(code) => {
+                      setSelectedCountryCode(code);
+                    }}
+                    cityValue={field.value || ""}
+                    onCityChange={field.onChange}
+                    cityError={form.formState.errors.city?.message}
+                    detecting={geoLoading}
+                  />
+                )}
+              />
             </div>
           </div>
         </div>

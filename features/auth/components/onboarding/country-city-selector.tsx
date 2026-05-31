@@ -16,10 +16,6 @@
  *  - `country-state-city` — static country/state/city data with emoji flags
  */
 
-import { useMemo, useState } from "react";
-import { Country, City } from "country-state-city";
-import { Pencil, Check, ChevronsUpDown, Globe } from "lucide-react";
-import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import {
   Command,
@@ -30,17 +26,20 @@ import {
   CommandList,
 } from "@/components/ui/command";
 import {
-  Popover,
-  PopoverContent,
-  PopoverTrigger,
-} from "@/components/ui/popover";
-import {
   Dialog,
   DialogContent,
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { Field } from "@/features/auth/components/auth-form-primitives";
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@/components/ui/popover";
+import { cn } from "@/lib/utils";
+import { City, Country } from "country-state-city";
+import { Check, ChevronsUpDown, Globe, Pencil } from "lucide-react";
+import { useMemo, useState } from "react";
 
 // ─── Props ────────────────────────────────────────────────────────────────────
 
@@ -127,29 +126,31 @@ export function CountryCitySelector({
   // ── Render ──────────────────────────────────────────────────────────────
 
   return (
-    <Field label="City" error={cityError}>
-      {/* ── Country badge — shows flag + name + edit pencil ──────── */}
-      <div className="mb-2 flex items-center justify-between">
-        <span className="text-xs text-slate-500 dark:text-slate-400">
-          Showing cities in:
-        </span>
+    <div className="mb-2 space-y-2">
+      {/* ── Label row: City + Country badge ────────────────────────────── */}
+      <div className="flex items-center justify-between">
+        <label className="text-sm font-medium text-slate-700 dark:text-slate-300">
+          City
+        </label>
+        
+        {/* ── Country badge — shows flag + name + edit pencil ──────── */}
         <button
           type="button"
           onClick={() => {
             setCountrySearch("");
             setDialogOpen(true);
           }}
-          className="inline-flex items-center gap-1.5 rounded-full bg-slate-100/90 pl-2.5 pr-2 py-0.5 text-xs font-semibold text-slate-700 border border-slate-200/50 shadow-sm hover:bg-slate-200 dark:bg-slate-800/90 dark:text-slate-300 dark:border-white/[0.05] dark:hover:bg-slate-700 transition-colors select-none"
+          className="inline-flex items-center gap-1.5 rounded-full bg-slate-100/90 pl-2.5 pr-2 py-0.5 text-xs font-semibold text-slate-700 border border-slate-200/50 shadow-sm hover:bg-slate-200 dark:bg-slate-800/90 dark:text-slate-300 dark:border-white/5 dark:hover:bg-slate-700 transition-colors select-none"
           title="Change country"
         >
           {currentCountry && (
             <img
               src={`https://flagcdn.com/w40/${currentCountry.isoCode.toLowerCase()}.png`}
               alt=""
-              className="w-5 h-3.5 object-cover rounded-[2px] border border-slate-200/30 dark:border-white/10 shrink-0"
+              className="w-5 h-3.5 object-cover rounded-xs border border-slate-200/30 dark:border-white/10 shrink-0"
             />
           )}
-          <span className="max-w-[140px] truncate leading-none">
+          <span className="max-w-35 truncate leading-none">
             {detecting
               ? "Detecting…"
               : currentCountry?.name ?? countryCode}
@@ -174,11 +175,18 @@ export function CountryCitySelector({
             : "No city found."
         }
       />
+      
+      {/* ── Error message ────────────────────────────────────────── */}
+      {cityError && (
+        <p className="text-xs font-medium text-red-500 dark:text-red-400">
+          {cityError}
+        </p>
+      )}
 
       {/* ── Country picker dialog ────────────────────────────────── */}
       <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
-        <DialogContent className="sm:max-w-[440px] rounded-[1.5rem] p-0 overflow-hidden gap-0">
-          <DialogHeader className="px-6 pt-6 pb-4 border-b border-slate-100 dark:border-white/[0.06]">
+        <DialogContent className="sm:max-w-110 rounded-[1.5rem] p-0 overflow-hidden gap-0">
+          <DialogHeader className="px-6 pt-6 pb-4 border-b border-slate-100 dark:border-white/6">
             <DialogTitle className="text-lg font-bold text-slate-900 dark:text-white flex items-center gap-2">
               <Globe className="size-5 text-slate-400" />
               Select Country
@@ -186,7 +194,7 @@ export function CountryCitySelector({
           </DialogHeader>
 
           {/* Search input */}
-          <div className="px-4 py-3 border-b border-slate-100 dark:border-white/[0.06]">
+          <div className="px-4 py-3 border-b border-slate-100 dark:border-white/6">
             <input
               type="text"
               autoFocus
@@ -198,7 +206,7 @@ export function CountryCitySelector({
           </div>
 
           {/* Scrollable country list */}
-          <ul className="max-h-[340px] overflow-y-auto py-2 px-2 space-y-0.5">
+          <ul className="max-h-85 overflow-y-auto py-2 px-2 space-y-0.5">
             {filteredCountries.map((c) => {
               const isSelected =
                 c.isoCode.toUpperCase() === countryCode.toUpperCase();
@@ -219,7 +227,7 @@ export function CountryCitySelector({
                       <img
                         src={`https://flagcdn.com/w40/${c.isoCode.toLowerCase()}.png`}
                         alt=""
-                        className="w-5 h-3.5 object-cover rounded-[2px] border border-slate-200/30 dark:border-white/10 shadow-sm"
+                        className="w-5 h-3.5 object-cover rounded-xs border border-slate-200/30 dark:border-white/10 shadow-sm"
                       />
                     </div>
                     {/* Country name */}
@@ -244,7 +252,7 @@ export function CountryCitySelector({
           </ul>
         </DialogContent>
       </Dialog>
-    </Field>
+    </div>
   );
 }
 
@@ -312,7 +320,7 @@ function CityCombobox({
       </PopoverTrigger>
 
       <PopoverContent
-        className="w-[var(--radix-popover-trigger-width)] p-0"
+        className="w-(--radix-popover-trigger-width) p-0"
         align="start"
       >
         <Command shouldFilter={false}>
