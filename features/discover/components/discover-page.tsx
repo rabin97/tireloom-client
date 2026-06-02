@@ -1968,6 +1968,7 @@ function InlineCommentArea({
     const meName = currentActorName(currentUser);
     const meRoleLabel = currentActorRoleLabel(currentUser.systemRole);
     const meAvatarUrl = currentActorAvatarUrl(currentUser);
+    const isPremium = isUserPremium(currentUser);
     const [draft, setDraft] = useState("");
     const [inlineComments, setInlineComments] = useState<InlineCommentItem[]>(
         () => buildInlineCommentItems(post.comments),
@@ -1994,6 +1995,7 @@ function InlineCommentArea({
                     currentUserId={currentUserId}
                     currentUserName={meName}
                     currentUserAvatarUrl={meAvatarUrl}
+                    currentUserIsPremium={isPremium}
                     autoFocusComposer={autoFocusServerComposer}
                     initialReplyTargetId={serverReplyTargetId}
                     onComposerAutoFocusHandled={onServerComposerFocusHandled}
@@ -2032,6 +2034,7 @@ function InlineCommentArea({
                 <ActorAvatar
                     name={meName}
                     avatarUrl={meAvatarUrl}
+                    isPremium={isPremium}
                     className="size-8 shrink-0 border border-slate-200 dark:border-white/10 sm:size-9"
                     fallbackClassName={cn(
                         "bg-gradient-to-br font-semibold text-slate-950 sm:text-[0.76rem] text-[0.72rem]",

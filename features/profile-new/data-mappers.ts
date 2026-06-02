@@ -499,7 +499,7 @@ function mapCreatorServices(
     name: item.name,
     duration: item.duration,
     price: item.price,
-    features: item.features,
+    features: item.features ?? [],
     iconKey: item.iconKey ?? "",
   }));
 }
@@ -510,10 +510,10 @@ export function mapCreatorProfileToProfileNewData(
   options: CreatorProfileMappingOptions = {},
 ): ProfileNewData {
   const creator = profile as CreatorProfileWithAvatar;
-  const galleryItems = profile.portfolioItems.filter((item) => !item.isFeatured);
+  const galleryItems = (profile.portfolioItems ?? []).filter((item) => !item.isFeatured);
   const displayName =
     `${user.firstName} ${user.lastName}`.trim() || user.username;
-  const skills = options.skills ?? profile.skills;
+  const skills = options.skills ?? profile.skills ?? [];
 
   const hero: HeroSectionData = {
     coverUrl: creator.coverImageUrl ?? "",
@@ -523,7 +523,7 @@ export function mapCreatorProfileToProfileNewData(
     tagline: creator.tagline ?? "",
     bio: creator.bio ?? "",
     location: formatLocation(creator.city, creator.state, creator.country),
-    languages: creator.languages,
+    languages: creator.languages ?? [],
     availability:
       creator.availabilityStatus
         ? creatorAvailabilityToUiMap[creator.availabilityStatus]
@@ -531,15 +531,15 @@ export function mapCreatorProfileToProfileNewData(
           ? "open"
           : "unavailable",
     availabilityNote: creator.availabilityNote ?? "",
-    trustChips: creator.trustChips,
+    trustChips: creator.trustChips ?? [],
     isVerified: false,
     tier: creator.careerTier ? creatorTierToUiMap[creator.careerTier] : "MID",
     metrics: buildCreatorHeroMetrics(creator),
   };
 
   const context: ContextSectionData = {
-    niches: creator.niches.map(formatEnumLabel),
-    formats: creator.contentTypes.map(formatEnumLabel),
+    niches: (creator.niches ?? []).map(formatEnumLabel),
+    formats: (creator.contentTypes ?? []).map(formatEnumLabel),
     workStyle: creator.workStyle ?? "",
     preferredDuration: creator.preferredDuration ?? "",
     exclusivity: creator.exclusivityNote ?? "",
@@ -548,18 +548,18 @@ export function mapCreatorProfileToProfileNewData(
     currency: creator.currency ?? "USD",
   };
 
-  const proofItems: ProofItem[] = profile.workHighlights.map((item) => ({
+  const proofItems: ProofItem[] = (profile.workHighlights ?? []).map((item) => ({
     id: item.id,
     title: item.title,
     client: item.client ?? "",
     platform: item.platform ?? "",
     summary: item.summary,
     result: item.result ?? "",
-    tags: item.tags,
+    tags: item.tags ?? [],
     coverUrl: item.coverUrl ?? "",
   }));
 
-  const careerEntries: CareerEntry[] = creator.careerExperiences.map((entry) => ({
+  const careerEntries: CareerEntry[] = (creator.careerExperiences ?? []).map((entry) => ({
     id: entry.id,
     title: entry.title,
     organization: entry.organizationName,
@@ -570,7 +570,7 @@ export function mapCreatorProfileToProfileNewData(
   }));
 
   const credentials: CredentialEntry[] = [
-    ...creator.educations.map((entry) => ({
+    ...(creator.educations ?? []).map((entry) => ({
       id: entry.id,
       type: "education" as const,
       title:
@@ -587,7 +587,7 @@ export function mapCreatorProfileToProfileNewData(
               : "",
       credentialUrl: "",
     })),
-    ...creator.certifications.map((entry) => ({
+    ...(creator.certifications ?? []).map((entry) => ({
       id: entry.id,
       type: "certification" as const,
       title: entry.name,
@@ -602,7 +602,7 @@ export function mapCreatorProfileToProfileNewData(
     type: creatorMediaTypeToPortfolioType(item.mediaType),
     title: item.title,
     platform: item.platform ? formatEnumLabel(item.platform) : "",
-    date: readHiddenTag(item.tags, HIDDEN_DATE_TAG) || formatMonthYear(item.publishedAt),
+    date: readHiddenTag(item.tags ?? [], HIDDEN_DATE_TAG) || formatMonthYear(item.publishedAt),
     url: item.mediaUrl,
     brand: item.brandName ?? "",
     thumbnailUrl: item.thumbnailUrl ?? "",
@@ -613,13 +613,13 @@ export function mapCreatorProfileToProfileNewData(
   return {
     hero,
     context,
-    services: mapCreatorServices(options.services ?? creator.servicePackages),
+    services: mapCreatorServices(options.services ?? creator.servicePackages ?? []),
     proofItems,
     careerEntries,
     credentials,
     portfolioItems,
     skills: skills.map((name) => ({ name, count: 1 })),
-    achievements: mapCreatorAchievements(options.achievements),
+    achievements: mapCreatorAchievements(options.achievements ?? []),
   };
 }
 
@@ -763,14 +763,14 @@ export function mapBrandProfileToProfileNewData(profile: BrandProfileFull): Bran
     coverUrl: profile.coverImageUrl ?? "",
     logoUrl: profile.logoUrl ?? "",
     companyName: profile.companyName,
-    industry: profile.industry.map(formatEnumLabel),
+    industry: (profile.industry ?? []).map(formatEnumLabel),
     tagline: profile.tagline ?? "",
     description: profile.description ?? "",
     headquarters: profile.headquarters ?? "",
     foundedYear: formatYear(profile.foundedYear),
     companySize: profile.companySize ?? "",
     websiteUrl: profile.websiteUrl ?? "",
-    trustChips: profile.trustChips,
+    trustChips: profile.trustChips ?? [],
     partnershipStatus: profile.partnershipStatus
       ? partnershipToUiMap[profile.partnershipStatus]
       : "open",
@@ -783,11 +783,11 @@ export function mapBrandProfileToProfileNewData(profile: BrandProfileFull): Bran
     paymentMethod: profile.preferredPaymentMethod
       ? formatEnumLabel(profile.preferredPaymentMethod)
       : "",
-    operatingIn: profile.operatingIn,
-    targetNiches: profile.targetNiches.map(formatEnumLabel),
-    preferredPlatforms: profile.preferredPlatforms.map(formatEnumLabel),
-    preferredCreatorTiers: profile.preferredCreatorTiers.map(formatEnumLabel),
-    targetAudienceMarkets: profile.targetAudienceCountries,
+    operatingIn: profile.operatingIn ?? [],
+    targetNiches: (profile.targetNiches ?? []).map(formatEnumLabel),
+    preferredPlatforms: (profile.preferredPlatforms ?? []).map(formatEnumLabel),
+    preferredCreatorTiers: (profile.preferredCreatorTiers ?? []).map(formatEnumLabel),
+    targetAudienceMarkets: profile.targetAudienceCountries ?? [],
   };
 
   const campaignShowcases = profile.campaignShowcase ?? profile.campaignShowcases ?? [];
@@ -797,10 +797,10 @@ export function mapBrandProfileToProfileNewData(profile: BrandProfileFull): Bran
     title: item.title,
     outcome: toBrandCampaignOutcome(item.outcome),
     body: item.body,
-    chips: item.chips,
+    chips: item.chips ?? [],
   }));
 
-  const socialLinks: BrandSocialLink[] = profile.socialLinks.map((item) => ({
+  const socialLinks: BrandSocialLink[] = (profile.socialLinks ?? []).map((item) => ({
     id: item.id,
     platform: item.platform,
     url: item.url,
@@ -879,14 +879,14 @@ export function mapAgencyProfileToProfileNewData(
     coverUrl: profile.coverImageUrl ?? "",
     logoUrl: profile.logoUrl ?? "",
     agencyName: profile.agencyName,
-    specializations: profile.specializations.map(formatEnumLabel),
+    specializations: (profile.specializations ?? []).map(formatEnumLabel),
     tagline: profile.tagline ?? "",
     description: profile.description ?? "",
     location: formatLocation(profile.city, undefined, profile.country),
     foundedYear: formatYear(profile.foundedYear),
     teamSize: profile.teamSize ?? "",
     websiteUrl: profile.websiteUrl ?? "",
-    trustChips: profile.trustChips,
+    trustChips: profile.trustChips ?? [],
     partnershipStatus: profile.partnershipStatus
       ? partnershipToUiMap[profile.partnershipStatus]
       : "open",
@@ -894,21 +894,21 @@ export function mapAgencyProfileToProfileNewData(
   };
 
   const context: AgencyContextData = {
-    serviceAreas: profile.serviceAreas,
+    serviceAreas: profile.serviceAreas ?? [],
     creatorNetworkSize: profile.creatorNetworkSize ?? "",
-    managedPlatforms: profile.managedPlatforms.map(formatEnumLabel),
-    industryFocus: profile.industryFocus.map(formatEnumLabel),
-    engagementTypes: profile.engagementTypes,
+    managedPlatforms: (profile.managedPlatforms ?? []).map(formatEnumLabel),
+    industryFocus: (profile.industryFocus ?? []).map(formatEnumLabel),
+    engagementTypes: profile.engagementTypes ?? [],
     websiteUrl: profile.websiteUrl ?? "",
   };
 
-  const services: AgencyServiceEntry[] = profile.serviceOfferings.map((item) => ({
+  const services: AgencyServiceEntry[] = (profile.serviceOfferings ?? []).map((item) => ({
     id: item.id,
     name: item.name,
     category: item.category,
     description: item.description ?? "",
     deliverable: item.deliverable ?? "",
-    tags: item.tags,
+    tags: item.tags ?? [],
   }));
 
   const clientShowcases = profile.clientShowcase ?? profile.clientShowcases ?? [];

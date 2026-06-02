@@ -825,7 +825,7 @@ export function CreatorOnboardingForm({ user }: { user: CurrentUser }) {
               "Setting up your workspace..."
             ) : (
               <span className="flex items-center justify-center">
-                Complete Setup <ArrowRight className="ml-2 h-5 w-5" />
+                Complete Onboarding <ArrowRight className="ml-2 h-5 w-5" />
               </span>
             )}
           </Button>

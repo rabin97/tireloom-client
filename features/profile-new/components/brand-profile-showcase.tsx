@@ -55,6 +55,7 @@ import type { CreatorCampaign } from "@/features/campaigns/data";
 import { buildInboxRecipientHref } from "@/features/profile/profile-routing";
 import { cn } from "@/lib/utils";
 import { useGetCurrentUserQuery } from "@/redux/features/auth/authApi";
+import type { ProfileApiResponse } from "@/features/profile-unified/types";
 import {
   useCreatePostMutation,
   useCreatePresignedUploadMutation,
@@ -62,7 +63,6 @@ import {
 } from "@/redux/features/discover/postsApi";
 import {
   useGetBrandProfileByIdQuery,
-  useGetBrandProfileQuery,
   useListGalleryCategoriesQuery,
   useListGalleryItemsQuery,
   useListPublicGalleryCategoriesQuery,
@@ -74,6 +74,7 @@ import {
   useUnfollowUserMutation,
 } from "@/redux/features/social/socialApi";
 import { useSearchCampaignsQuery } from "@/redux/features/campaigns/campaignApi";
+import { TiptapRichTextPreview } from "@/components/rich-text/tiptap-rich-text";
 import {
   AboutEditModal,
   EditTrigger,
@@ -166,17 +167,19 @@ function ProfileShell({
   isOwner,
   brandId,
   username,
+  viewedProfile,
 }: {
   isOwner: boolean;
   brandId?: string;
   username?: string;
+  viewedProfile?: ProfileApiResponse;
 }) {
   const {
-    data: ownerProfile,
-    isLoading: ownerProfileLoading,
-    isError: ownerProfileError,
-  } = useGetBrandProfileQuery(undefined, {
-    skip: !isOwner,
+    data: currentUser,
+    isLoading: currentUserLoading,
+    isError: currentUserError,
+  } = useGetCurrentUserQuery(undefined, {
+    refetchOnMountOrArgChange: 600,
   });
   const {
     data: publicProfile,
@@ -185,24 +188,29 @@ function ProfileShell({
   } = useGetBrandProfileByIdQuery(brandId ?? "", {
     skip: isOwner || !brandId,
   });
-  const apiProfile = isOwner ? ownerProfile : publicProfile;
-  const isProfileLoading = isOwner ? ownerProfileLoading : publicProfileLoading;
-  const isProfileError = isOwner ? ownerProfileError : publicProfileError || !brandId;
+  const apiProfile = isOwner
+    ? (currentUser?.brandProfile as unknown as BrandProfileFull | undefined)
+    : publicProfile;
+  const isProfileLoading = isOwner ? currentUserLoading : publicProfileLoading;
+  const isProfileError = isOwner
+    ? (currentUserError || (!currentUserLoading && !currentUser?.brandProfile))
+    : (publicProfileError || !brandId);
   const displayName = apiProfile?.companyName ?? "Brand profile";
   const displayTagline = apiProfile?.tagline ?? "";
   const displayLogo = apiProfile?.logoUrl ?? undefined;
   const displayCover = apiProfile?.coverImageUrl ?? undefined;
   const [heroOpen, setHeroOpen] = useState(false);
-  const { data: currentUser } = useGetCurrentUserQuery(undefined, {
-    skip: isOwner,
-    refetchOnMountOrArgChange: 600,
-  });
   const isCreatorViewer = currentUser?.systemRole === "CREATOR";
   const isPremiumCreatorViewer = isCreatorViewer && isUserPremium(currentUser);
   const canMessageBrand = !isOwner && isPremiumCreatorViewer && Boolean(apiProfile?.userId);
   const messageHref = canMessageBrand
     ? buildInboxRecipientHref(username, apiProfile?.userId)
     : "";
+  const isPremiumBrand = isOwner
+    ? isUserPremium(currentUser)
+    : viewedProfile?.user
+      ? isUserPremium(viewedProfile.user as any)
+      : false;
 
   if (isProfileLoading) {
     return (
@@ -241,7 +249,10 @@ function ProfileShell({
             <div className="absolute inset-0 bg-[linear-gradient(90deg,rgba(2,6,23,0.9)_0%,rgba(2,6,23,0.72)_34%,rgba(2,6,23,0.34)_68%,rgba(2,6,23,0.18)_100%)]" />
             <div className="absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-slate-950/62 to-transparent" />
             <div className="absolute inset-x-6 bottom-0 flex translate-y-7 items-end gap-4 sm:inset-x-8 sm:translate-y-8">
-              <Avatar className="size-24 border-4 border-white bg-white shadow-lg sm:size-28">
+              <Avatar
+                isPremium={isPremiumBrand}
+                className="size-24 border-4 border-white bg-white shadow-lg sm:size-28"
+              >
                 <AvatarImage src={displayLogo} alt={`${displayName} logo`} />
                 <AvatarFallback>{getInitials(displayName)}</AvatarFallback>
               </Avatar>
@@ -370,7 +381,9 @@ function BrandRail({
   });
 
   const about = apiProfile?.description ?? "";
-  const location = [apiProfile?.headquarters, apiProfile?.country].filter(Boolean).join(", ");
+  const location = apiProfile?.headquarters?.includes(",")
+    ? apiProfile.headquarters
+    : [apiProfile?.headquarters, apiProfile?.country].filter(Boolean).join(", ");
   const founded = apiProfile?.foundedYear ? String(apiProfile.foundedYear) : "";
   const website = apiProfile?.websiteUrl ?? "";
   const companySize = apiProfile?.companySize;
@@ -406,7 +419,10 @@ function BrandRail({
         }
       >
         {about ? (
-          <p className="mb-5 text-sm leading-6 text-slate-700 dark:text-slate-300">{about}</p>
+          <TiptapRichTextPreview
+            fallbackHtml={about}
+            className="mb-5 text-sm leading-6 text-slate-700 dark:text-slate-300 discover-post-body"
+          />
         ) : (
           <p className="mb-5 text-sm leading-6 text-slate-500 dark:text-slate-400">No brand description yet.</p>
         )}
@@ -538,8 +554,9 @@ function BrandPostComposer({
   const [composerSubmitError, setComposerSubmitError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  const brandLocation =
-    [currentUser?.brandProfile?.headquarters, currentUser?.brandProfile?.country]
+  const brandLocation = currentUser?.brandProfile?.headquarters?.includes(",")
+    ? currentUser.brandProfile.headquarters
+    : [currentUser?.brandProfile?.headquarters, currentUser?.brandProfile?.country]
       .filter(Boolean)
       .join(", ");
 
@@ -707,6 +724,7 @@ function BrandPostComposer({
   return (
     <PostComposerTrigger
       user={currentUser as DiscoverViewer}
+      isPremium={isUserPremium(currentUser)}
       open={composerOpen}
       onOpenChange={setComposerOpen}
       composerTitle={composerTitle}
@@ -1305,14 +1323,21 @@ export function BrandProfileShowcase({
   isOwner = false,
   brandId,
   username,
+  viewedProfile,
 }: {
   isOwner?: boolean;
   brandId?: string;
   username?: string;
+  viewedProfile?: ProfileApiResponse;
 }) {
   return (
     <div className="min-h-screen bg-background text-foreground">
-      <ProfileShell isOwner={isOwner} brandId={brandId} username={username} />
+      <ProfileShell
+        isOwner={isOwner}
+        brandId={brandId}
+        username={username}
+        viewedProfile={viewedProfile}
+      />
     </div>
   );
 }
