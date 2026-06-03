@@ -26,12 +26,14 @@ export function InboxRealtimeProvider() {
       }, 250);
     };
 
+    socket.on("connect", refreshInboxSummary);
     socket.on("new_message", refreshInboxSummary);
     socket.on("messages_read", refreshInboxSummary);
     socket.on("offer_card_update", refreshInboxSummary);
     socket.connect();
 
     return () => {
+      socket.off("connect", refreshInboxSummary);
       socket.off("new_message", refreshInboxSummary);
       socket.off("messages_read", refreshInboxSummary);
       socket.off("offer_card_update", refreshInboxSummary);

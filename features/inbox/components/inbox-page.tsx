@@ -1375,6 +1375,14 @@ function InboxLayout({
       socket.emit("mark_read", { conversationId });
     };
 
+    const handleConnect = () => {
+      void refetchConversations();
+      const conversationId = activeConversationIdRef.current;
+      if (!conversationId || !isChatPaneVisibleRef.current) return;
+      void reloadConversationMessages(conversationId);
+      markReadRealtime(conversationId);
+    };
+
     const handleNewMessage = (payload: { conversationId: string; message: ApiMessage }) => {
       if (seenSocketMessageIdsRef.current.has(payload.message.id)) return;
       seenSocketMessageIdsRef.current.add(payload.message.id);
@@ -1463,6 +1471,7 @@ function InboxLayout({
       }
     };
 
+    socket.on("connect", handleConnect);
     socket.on("new_message", handleNewMessage);
     socket.on("message_delivered", handleMessageDelivered);
     socket.on("messages_read", handleMessagesRead);
@@ -1471,6 +1480,7 @@ function InboxLayout({
     socket.connect();
 
     return () => {
+      socket.off("connect", handleConnect);
       socket.off("new_message", handleNewMessage);
       socket.off("message_delivered", handleMessageDelivered);
       socket.off("messages_read", handleMessagesRead);

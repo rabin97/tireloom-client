@@ -68,6 +68,12 @@ let inboxSocket: InboxSocket | null = null;
 function getSocketBaseUrl() {
   const configured = process.env.NEXT_PUBLIC_WS_URL?.trim();
   if (configured) return configured.replace(/\/+$/, "");
+
+  const apiBaseUrl = process.env.NEXT_PUBLIC_API_BASE_URL?.trim();
+  if (apiBaseUrl) {
+    return apiBaseUrl.replace(/\/api\/v\d+\/?$/, "").replace(/\/+$/, "");
+  }
+
   return typeof window !== "undefined" ? window.location.origin : "";
 }
 
@@ -94,7 +100,13 @@ export function getInboxSocket(): InboxSocket {
 
   inboxSocket = io(`${getSocketBaseUrl()}/messaging`, {
     autoConnect: false,
+    transports: ["websocket"],
     withCredentials: true,
+    reconnection: true,
+    reconnectionAttempts: Infinity,
+    reconnectionDelay: 500,
+    reconnectionDelayMax: 5000,
+    timeout: 10000,
     auth: async (callback) => {
       try {
         callback({ ticket: await fetchSocketTicket() });
