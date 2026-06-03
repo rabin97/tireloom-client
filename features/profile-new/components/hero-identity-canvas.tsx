@@ -38,6 +38,7 @@ const availabilityLabels = {
 type HeroIdentityCanvasProps = {
     data: HeroSectionData;
     isOwner: boolean;
+    isPremium?: boolean;
     messageHref?: string;
     isFollowing?: boolean;
     isFollowPending?: boolean;
@@ -80,6 +81,7 @@ function MetricIcon({ id }: { id: HeroMetricData["id"] }) {
 export function HeroIdentityCanvas({
     data,
     isOwner,
+    isPremium = false,
     messageHref,
     isFollowing = false,
     isFollowPending = false,
@@ -92,8 +94,6 @@ export function HeroIdentityCanvas({
     >(null);
     const coverFileRef = useRef<HTMLInputElement>(null);
     const avatarFileRef = useRef<HTMLInputElement>(null);
-
-
 
     async function handleImageUpload(
         event: ChangeEvent<HTMLInputElement>,
@@ -112,8 +112,6 @@ export function HeroIdentityCanvas({
             }
         }
     }
-
-
 
     const displayData = data;
     const metrics = displayData.metrics ?? [];
@@ -214,6 +212,7 @@ export function HeroIdentityCanvas({
                 <div className="relative -mt-12 z-20 mb-4 flex items-end justify-between sm:-mt-16">
                     <div className="relative inline-block">
                         <Avatar
+                            isPremium={isPremium}
                             className="h-24 w-24 rounded-full border-4 border-white bg-white shadow-xl dark:border-slate-900 sm:h-32 sm:w-32">
                             <AvatarImage
                                 src={displayData.avatarUrl || ""}

@@ -238,7 +238,7 @@ const RichTextStarterKit = StarterKit.configure({
 export const RichTextExtensions: Extensions = [
     RichTextStarterKit,
     RichTextLinkExtension,
-    Underline,
+    Underline.configure(),
 ];
 
 export function richTextHtmlToPlainText(html: string) {
@@ -642,7 +642,7 @@ export function TiptapRichTextEditor({
         extensions: [
             RichTextStarterKit,
             RichTextLinkExtension,
-            Underline,
+            Underline.configure(),
             Placeholder.configure({
                 placeholder,
             }),

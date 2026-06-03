@@ -8,6 +8,7 @@ import { toast } from "sonner";
 
 import { ApiError, fetchCurrentUser, updateCurrentUser } from "@/features/auth/api";
 import type { CurrentUser } from "@/features/auth/types";
+import { isUserPremium } from "@/features/auth/utils";
 import { creatorProfileApi } from "@/features/profile-new/api";
 import type { CreatorProfileFull } from "@/features/profile-new/api/creator-profile.api";
 import { buildInboxRecipientHref } from "@/features/profile/profile-routing";
@@ -68,6 +69,7 @@ type GatewayState =
     status: "ready";
     data: ProfileNewData;
     profileUser: CurrentUser;
+    freshUser: CurrentUser | null;
     errorMessage: string | null;
     isSaving: boolean;
   };
@@ -115,6 +117,7 @@ function createReadonlyCurrentUser(profileUser: ProfileUser): CurrentUser {
     brandProfile: null,
     agencyProfile: null,
     ownedWorkspaces: [],
+    subscription: profileUser.subscription ?? null,
   };
 }
 
@@ -259,22 +262,27 @@ export function CreatorProfileGateway({
       );
     }
 
-    const [profile, freshUser, toolkit, achievements, services] = await Promise.all([
-      creatorProfileApi.getCreatorProfile(accessToken),
+    const [freshUser, toolkit, achievements, services] = await Promise.all([
       fetchCurrentUser(accessToken),
       creatorProfileApi.getCreatorToolkit(accessToken),
       creatorProfileApi.listCreatorAchievements(accessToken),
       creatorProfileApi.listServicePackages(accessToken),
     ]);
     const profileUser = freshUser.username ? freshUser : user;
+    const profile = profileUser.creatorProfile;
+
+    if (!profile) {
+      throw new Error("No creator profile found on this account.");
+    }
 
     return {
-      data: mapCreatorProfileToProfileNewData(profile, profileUser, {
+      data: mapCreatorProfileToProfileNewData(profile as unknown as CreatorProfileFull, profileUser, {
         skills: toolkit.skills,
         achievements,
         services,
       }),
       profileUser,
+      freshUser,
       isFollowing: false,
     };
   }, [accessToken, user, username, viewOnly, viewedProfile]);
@@ -284,14 +292,15 @@ export function CreatorProfileGateway({
 
     async function bootstrap() {
       try {
-        const { data, profileUser, isFollowing } = await loadProfile();
+        const result = await loadProfile();
 
         if (active) {
-          setIsProfileFollowing(isFollowing);
+          setIsProfileFollowing(result.isFollowing);
           setState({
             status: "ready",
-            data,
-            profileUser,
+            data: result.data,
+            profileUser: result.profileUser,
+            freshUser: ("freshUser" in result ? result.freshUser as CurrentUser : null),
             errorMessage: null,
             isSaving: false,
           });
@@ -323,12 +332,13 @@ export function CreatorProfileGateway({
 
     try {
       await change();
-      const { data, profileUser, isFollowing } = await reloadProfile();
-      setIsProfileFollowing(isFollowing);
+      const result = await reloadProfile();
+      setIsProfileFollowing(result.isFollowing);
       setState({
         status: "ready",
-        data,
-        profileUser,
+        data: result.data,
+        profileUser: result.profileUser,
+        freshUser: ("freshUser" in result ? result.freshUser as CurrentUser : null),
         errorMessage: null,
         isSaving: false,
       });
@@ -648,6 +658,7 @@ export function CreatorProfileGateway({
             <HeroIdentityCanvas
               data={data.hero}
               isOwner={isOwner}
+              isPremium={isOwner ? isUserPremium(state.freshUser ?? user) : isUserPremium(state.profileUser)}
               messageHref={messageHref}
               isFollowing={isProfileFollowing}
               isFollowPending={isProfileFollowPending}

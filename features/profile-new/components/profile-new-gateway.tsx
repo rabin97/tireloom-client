@@ -21,7 +21,15 @@ export function ProfileNewGateway({ session, user, username, viewOnly = false, v
     // Route to the correct profile type based on the viewed profile
     if (viewedProfile?.profileType === "BRAND") {
       const brandId = viewedProfile.profile?.id as string | undefined;
-      return <BrandProfileGateway session={session} viewOnly brandId={brandId} username={username} />;
+      return (
+        <BrandProfileGateway
+          session={session}
+          viewOnly
+          brandId={brandId}
+          username={username}
+          viewedProfile={viewedProfile}
+        />
+      );
     }
 
     return <CreatorProfileGateway session={session} user={user} username={username} viewOnly viewedProfile={viewedProfile} />;

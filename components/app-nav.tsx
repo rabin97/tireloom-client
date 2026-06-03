@@ -40,9 +40,11 @@ import {
 } from "@/components/ui/sheet";
 import type { SystemRole } from "@/features/auth/types";
 import { cn } from "@/lib/utils";
-import { useSignOutMutation } from "@/redux/features/auth/authApi";
+import { useSignOutMutation, useGetCurrentUserQuery } from "@/redux/features/auth/authApi";
 import { useGetInboxSummaryQuery } from "@/redux/features/inbox/inboxApi";
 import { useGetUnreadNotificationCountQuery } from "@/redux/features/notifications/notificationsApi";
+import { isUserPremium } from "@/features/auth/utils";
+import type { CurrentUser } from "@/features/auth/types";
 import {
   usePollingInterval,
   useRefetchOnFocus,
@@ -68,6 +70,7 @@ type NavItem = {
   label: string;
   href: string;
   icon: NavIcon;
+  isPremiumStyle?: boolean;
 };
 
 function getInitials(name: string) {
@@ -192,6 +195,20 @@ export function AppNav({
   const notifBadgeLabel =
     unreadNotifCount > 99 ? "99+" : String(unreadNotifCount);
 
+  // Reactively sync avatar + premium from Redux cache so uploads reflect immediately
+  const { data: liveUser } = useGetCurrentUserQuery(undefined, {
+    refetchOnMountOrArgChange: false,
+  });
+  const liveAvatarUrl = liveUser
+    ? liveUser.systemRole === "BRAND"
+      ? (liveUser as CurrentUser).brandProfile?.logoUrl || liveUser.avatarUrl
+      : liveUser.systemRole === "AGENCY"
+        ? (liveUser as CurrentUser).agencyProfile?.logoUrl || liveUser.avatarUrl
+        : liveUser.avatarUrl
+    : undefined;
+  const effectiveAvatarUrl = liveAvatarUrl ?? avatarUrl;
+  const effectiveIsPremium = liveUser ? isUserPremium(liveUser as CurrentUser) : isPremium;
+
   const baseDesktopNavItems: NavItem[] = [
     {
       id: "discover",
@@ -261,16 +278,24 @@ export function AppNav({
     { id: "wallet", label: "Wallet", href: "/wallet", icon: Wallet },
     {
       id: "settings",
-      label: "Settings & Privacy",
+      label: "Settings",
       href: "/settings",
       icon: Settings,
     },
-    {
-      id: "premium",
-      label: "Premium Subscription",
-      href: "/premium/upgrade",
-      icon: Crown,
-    },
+    effectiveIsPremium
+      ? {
+          id: "premium",
+          label: "Manage Subscription",
+          href: "/settings?tab=subscriptions",
+          icon: Crown,
+          isPremiumStyle: true,
+        }
+      : {
+          id: "premium",
+          label: "Upgrade to Premium",
+          href: "/premium/upgrade",
+          icon: Crown,
+        },
     { id: "help", label: "Help Center", href: "/help", icon: HelpCircle },
     {
       id: "privacy",
@@ -460,11 +485,11 @@ export function AppNav({
                   aria-label="Open user menu"
                 >
                   <AppNavUserAvatar
-                    avatarUrl={avatarUrl}
+                    avatarUrl={effectiveAvatarUrl}
                     fullName={fullName}
                     identity={identity}
                     accent={userTone.accent}
-                    isPremium={isPremium}
+                    isPremium={effectiveIsPremium}
                     className="size-9"
                   />
                 </button>
@@ -486,7 +511,7 @@ export function AppNav({
 
                 <div className="flex flex-1 flex-col min-h-0">
                   <div className="flex-1 overflow-y-auto px-5 py-3 space-y-5">
-                    {!isPremium && (
+                    {!effectiveIsPremium && (
                       <SheetClose asChild>
                         <Link
                           href="/premium/upgrade"
@@ -526,7 +551,7 @@ export function AppNav({
                                   : "text-slate-600 hover:bg-slate-100 hover:text-slate-950 dark:text-slate-300 dark:hover:bg-white/[0.06] dark:hover:text-white",
                               )}
                             >
-                              <Icon className="size-4" />
+                              <Icon className={cn("size-4", item.isPremiumStyle && "text-[#d39a2d] fill-[#d39a2d]/10")} />
                               <span>{item.label}</span>
                             </Link>
                           </SheetClose>
@@ -840,11 +865,11 @@ export function AppNav({
                 aria-expanded={profileMenuOpen}
               >
                 <AppNavUserAvatar
-                  avatarUrl={avatarUrl}
+                  avatarUrl={effectiveAvatarUrl}
                   fullName={fullName}
                   identity={identity}
                   accent={userTone.accent}
-                  isPremium={isPremium}
+                  isPremium={effectiveIsPremium}
                   className="size-9"
                 />
                 <div className="flex items-center gap-0.5">
@@ -864,11 +889,11 @@ export function AppNav({
                   <div className="px-4 py-4 border-b border-slate-100 dark:border-white/6">
                     <div className="flex items-center gap-3">
                       <AppNavUserAvatar
-                        avatarUrl={avatarUrl}
+                        avatarUrl={effectiveAvatarUrl}
                         fullName={fullName}
                         identity={identity}
                         accent={userTone.accent}
-                        isPremium={isPremium}
+                        isPremium={effectiveIsPremium}
                         className="size-10"
                       />
                       <div className="min-w-0 flex-1">
@@ -909,16 +934,27 @@ export function AppNav({
                       onClick={() => setProfileMenuOpen(false)}
                     >
                       <Settings className="size-3.5" />
-                      <span>Settings & Privacy</span>
+                      <span>Settings</span>
                     </Link>
-                    <Link
-                      href="/premium/upgrade"
-                      className="flex items-center gap-3 px-4 py-2 text-[0.8rem] font-medium text-slate-700 transition hover:bg-slate-50 dark:text-slate-300 dark:hover:bg-white/5"
-                      onClick={() => setProfileMenuOpen(false)}
-                    >
-                      <Crown className="size-3.5" />
-                      <span>Premium Subscription</span>
-                    </Link>
+                    {effectiveIsPremium ? (
+                      <Link
+                        href="/settings?tab=subscriptions"
+                        className="flex items-center gap-3 px-4 py-2 text-[0.8rem] font-medium text-slate-700 transition hover:bg-slate-50 dark:text-slate-300 dark:hover:bg-white/5"
+                        onClick={() => setProfileMenuOpen(false)}
+                      >
+                        <Crown className="size-3.5 text-[#d39a2d] fill-[#d39a2d]/10" />
+                        <span>Manage Subscription</span>
+                      </Link>
+                    ) : (
+                      <Link
+                        href="/premium/upgrade"
+                        className="flex items-center gap-3 px-4 py-2 text-[0.8rem] font-medium text-slate-700 transition hover:bg-slate-50 dark:text-slate-300 dark:hover:bg-white/5"
+                        onClick={() => setProfileMenuOpen(false)}
+                      >
+                        <Crown className="size-3.5" />
+                        <span>Upgrade to Premium</span>
+                      </Link>
+                    )}
                   </div>
 
                   {/* Support Section */}
@@ -983,25 +1019,32 @@ export function AppNav({
               aria-label="Open user menu"
             >
               <AppNavUserAvatar
-                avatarUrl={avatarUrl}
+                avatarUrl={effectiveAvatarUrl}
                 fullName={fullName}
                 identity={identity}
                 accent={userTone.accent}
-                isPremium={isPremium}
+                isPremium={effectiveIsPremium}
                 className="size-9"
               />
             </button>
           </SheetTrigger>
           <SheetContent className="w-[280px] p-0 flex flex-col h-full">
             <SheetHeader className="px-5 py-4 border-b border-slate-200/80 dark:border-white/10 shrink-0">
-              <div className="flex items-center gap-2.5">
-                <Logo className="size-9" />
-                <div className="min-w-0 text-left">
-                  <SheetTitle className="text-base font-semibold leading-none">Tierloom</SheetTitle>
+              <div className="flex items-center gap-3">
+                <AppNavUserAvatar
+                  avatarUrl={effectiveAvatarUrl}
+                  fullName={fullName}
+                  identity={identity}
+                  accent={userTone.accent}
+                  isPremium={effectiveIsPremium}
+                  className="size-10"
+                />
+                <div className="min-w-0 text-left flex-1">
+                  <SheetTitle className="text-base font-semibold leading-none truncate">
+                    {fullName || identity}
+                  </SheetTitle>
                   <SheetDescription className="truncate text-xs mt-1">
-                    {fullName || roleLabel
-                      ? [fullName, roleLabel].filter(Boolean).join(" · ")
-                      : "Creator commerce workspace"}
+                    {roleLabel || "User"}
                   </SheetDescription>
                 </div>
               </div>
@@ -1009,7 +1052,7 @@ export function AppNav({
 
             <div className="flex flex-1 flex-col min-h-0 bg-slate-50/50 dark:bg-[#0a1220]/50">
               <div className="flex-1 overflow-y-auto px-4 py-3 space-y-4">
-                {!isPremium && (
+                {!effectiveIsPremium && (
                   <SheetClose asChild>
                     <Link
                       href="/premium/upgrade"
@@ -1048,7 +1091,7 @@ export function AppNav({
                               : "text-slate-600 hover:bg-slate-100 hover:text-slate-950 dark:text-slate-300 dark:hover:bg-white/[0.06] dark:hover:text-white",
                           )}
                         >
-                          <Icon className="size-3.5" />
+                          <Icon className={cn("size-3.5", item.isPremiumStyle && "text-[#d39a2d] fill-[#d39a2d]/10")} />
                           <span>{item.label}</span>
                         </Link>
                       </SheetClose>
