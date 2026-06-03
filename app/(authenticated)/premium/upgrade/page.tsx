@@ -1,11 +1,14 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import Link from "next/link";
-import { CheckCircle2, Sparkles } from "lucide-react";
+import { CheckCircle2, Sparkles, Crown, ArrowRight } from "lucide-react";
 
 import { PremiumUpgradeCheckout } from "@/features/subscription/components/premium-upgrade-checkout";
 import { GetSession } from "@/lib/session";
 import { Logo } from "@/components/logo";
+import { fetchCurrentUser } from "@/features/auth/api";
+import { isUserPremium } from "@/features/auth/utils";
+import type { CurrentUser } from "@/features/auth/types";
 
 export const metadata: Metadata = {
   title: "Tierloom Premium",
@@ -19,12 +22,21 @@ export default async function PremiumUpgradePage() {
     redirect("/login?next=/premium/upgrade");
   }
 
+  const currentUser = session.accessToken
+    ? await fetchCurrentUser(session.accessToken).catch(() => session.user)
+    : session.user;
+  const isPremium = isUserPremium(currentUser as CurrentUser);
+
   const isCreator = session.user.systemRole === "CREATOR";
   const firstName = session.user.firstName || session.user.username || "there";
 
-  const headline = isCreator
-    ? `${firstName}, unlock your full potential with Premium`
-    : `${firstName}, find the best creators faster with Premium`;
+  const headline = isPremium
+    ? (isCreator
+        ? `Congratulations ${firstName}, you are a Creator Premium member!`
+        : `Congratulations ${firstName}, you have Brand Premium access!`)
+    : (isCreator
+        ? `${firstName}, unlock your full potential with Premium`
+        : `${firstName}, find the best creators faster with Premium`);
 
   const stat = isCreator ? {
     number: "3.4x",
@@ -187,13 +199,17 @@ export default async function PremiumUpgradePage() {
             {headline}
           </h1>
           <div className="flex items-center justify-center gap-3 mb-2">
-            <div className="flex -space-x-2">
-              <img className="inline-block h-8 w-8 rounded-full ring-2 ring-white dark:ring-slate-900" src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=32&h=32" alt="" />
-              <img className="inline-block h-8 w-8 rounded-full ring-2 ring-white dark:ring-slate-900" src="https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?auto=format&fit=crop&w=32&h=32" alt="" />
-              <img className="inline-block h-8 w-8 rounded-full ring-2 ring-white dark:ring-slate-900" src="https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=32&h=32" alt="" />
-            </div>
+            {!isPremium && (
+              <div className="flex -space-x-2">
+                <img className="inline-block h-8 w-8 rounded-full ring-2 ring-white dark:ring-slate-900" src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=32&h=32" alt="" />
+                <img className="inline-block h-8 w-8 rounded-full ring-2 ring-white dark:ring-slate-900" src="https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?auto=format&fit=crop&w=32&h=32" alt="" />
+                <img className="inline-block h-8 w-8 rounded-full ring-2 ring-white dark:ring-slate-900" src="https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=32&h=32" alt="" />
+              </div>
+            )}
             <p className="text-sm font-medium text-slate-600 dark:text-slate-400">
-              Join thousands of top performers using Premium
+              {isPremium
+                ? "You've unlocked the ultimate suite of tools to supercharge your presence on Tierloom."
+                : "Join thousands of top performers using Premium"}
             </p>
           </div>
         </div>
@@ -203,7 +219,7 @@ export default async function PremiumUpgradePage() {
         {/* The Split Card - Tierloom Styled */}
         <div className="flex flex-col md:flex-row rounded-[2rem] bg-white shadow-xl shadow-slate-200/40 border border-slate-200/60 overflow-hidden mb-12 dark:bg-slate-900 dark:border-slate-800 dark:shadow-none relative">
 
-          {/* Left Column - Stat & Pricing */}
+          {/* Left Column - Stat & Pricing / Premium Status */}
           <div className="w-full md:w-[38%] relative p-8 sm:p-12 overflow-hidden border-b md:border-b-0 md:border-r border-slate-200/60 dark:border-slate-800">
             {/* Tierloom Gradient Background */}
             <div className={`absolute inset-0 bg-gradient-to-br ${colors.bgGradient} z-0`} />
@@ -212,29 +228,80 @@ export default async function PremiumUpgradePage() {
             <div className={`absolute -top-24 -right-24 h-64 w-64 rounded-full ${colors.glow} blur-3xl z-0 pointer-events-none`} />
 
             <div className="relative z-10 flex h-full flex-col">
-              <div className="mb-auto">
-                <div className={`inline-flex items-center gap-1.5 rounded-full ${colors.badge} px-3 py-1 text-xs font-bold uppercase tracking-widest mb-8`}>
-                  <Sparkles className="size-3.5" /> Premium
-                </div>
+              {isPremium ? (
+                <>
+                  <div className="mb-auto">
+                    <div className="inline-flex items-center gap-1.5 rounded-full bg-amber-100/80 text-amber-800 dark:bg-amber-900/50 dark:text-amber-300 px-3 py-1 text-xs font-bold uppercase tracking-widest mb-8 animate-pulse">
+                      <Crown className="size-3.5 fill-amber-500 text-amber-500" /> Active Plan
+                    </div>
 
-                <div className={`font-heading text-[80px] font-bold leading-none ${colors.text} mb-6 drop-shadow-sm`}>
-                  {stat.number}
-                </div>
-                <p className="text-xl font-medium text-slate-800 dark:text-slate-200 leading-relaxed mb-10">
-                  {stat.text}
-                </p>
-              </div>
+                    <div className="font-heading text-4xl font-bold leading-tight text-slate-900 dark:text-white mb-6 drop-shadow-sm">
+                      Tierloom Premium
+                    </div>
+                    <p className="text-sm font-medium text-slate-600 dark:text-slate-400 mb-8 leading-relaxed">
+                      Your subscription is active. You have full access to all premium features. Here is what you can access now:
+                    </p>
 
-              <div className="mt-8">
-                <PremiumUpgradeCheckout
-                  role={role}
-                  billingProfile={{
-                    name: [session.user.firstName, session.user.lastName].filter(Boolean).join(" "),
-                    email: session.user.email ?? "",
-                  }}
-                  buttonClassName={`w-full rounded-full ${colors.primary} px-6 py-4 text-base font-semibold text-white shadow-md ${colors.shadow} transition-all ${colors.primaryHover} hover:shadow-lg ${colors.shadowHover} hover:-translate-y-0.5 mb-6 disabled:cursor-not-allowed disabled:opacity-70`}
-                />
-              </div>
+                    <ul className="space-y-4 mb-10">
+                      {(isCreator
+                        ? [
+                            "Priority search ranking & profile badge",
+                            "Unlimited direct messaging & outreach",
+                            "Full Media Kit & profile view history",
+                          ]
+                        : [
+                            "Unlimited active campaigns (no limits)",
+                            "Direct collab requests & unblurred rosters",
+                            "Full demographic insights & analytics",
+                          ]
+                      ).map((feat, idx) => (
+                        <li key={idx} className="flex items-center gap-3 text-sm text-slate-850 dark:text-slate-200 font-semibold">
+                          <div className="flex size-5 shrink-0 items-center justify-center rounded-full bg-amber-100 dark:bg-amber-900/40 text-amber-600 dark:text-amber-405">
+                            <Sparkles className="size-3.5 fill-amber-500/25 text-amber-500" />
+                          </div>
+                          <span>{feat}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+
+                  <div className="mt-8">
+                    <Link
+                      href="/settings?tab=subscriptions"
+                      className={`flex w-full items-center justify-center gap-2 rounded-full ${colors.primary} px-6 py-4 text-base font-semibold text-white shadow-md ${colors.shadow} transition-all ${colors.primaryHover} hover:shadow-lg ${colors.shadowHover} hover:-translate-y-0.5 mb-6`}
+                    >
+                      Manage Subscription
+                      <ArrowRight className="size-4" />
+                    </Link>
+                  </div>
+                </>
+              ) : (
+                <>
+                  <div className="mb-auto">
+                    <div className={`inline-flex items-center gap-1.5 rounded-full ${colors.badge} px-3 py-1 text-xs font-bold uppercase tracking-widest mb-8`}>
+                      <Sparkles className="size-3.5" /> Premium
+                    </div>
+
+                    <div className={`font-heading text-[80px] font-bold leading-none ${colors.text} mb-6 drop-shadow-sm`}>
+                      {stat.number}
+                    </div>
+                    <p className="text-xl font-medium text-slate-800 dark:text-slate-200 leading-relaxed mb-10">
+                      {stat.text}
+                    </p>
+                  </div>
+
+                  <div className="mt-8">
+                    <PremiumUpgradeCheckout
+                      role={role}
+                      billingProfile={{
+                        name: [session.user.firstName, session.user.lastName].filter(Boolean).join(" "),
+                        email: session.user.email ?? "",
+                      }}
+                      buttonClassName={`w-full rounded-full ${colors.primary} px-6 py-4 text-base font-semibold text-white shadow-md ${colors.shadow} transition-all ${colors.primaryHover} hover:shadow-lg ${colors.shadowHover} hover:-translate-y-0.5 mb-6 disabled:cursor-not-allowed disabled:opacity-70`}
+                    />
+                  </div>
+                </>
+              )}
             </div>
           </div>
 

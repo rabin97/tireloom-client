@@ -1,4 +1,4 @@
-import type { SystemRole } from "@/features/auth/types";
+import type { SystemRole, UserSubscription } from "@/features/auth/types";
 
 export type UnifiedProfileType = "CREATOR" | "BRAND" | "AGENCY";
 
@@ -18,6 +18,7 @@ export type ProfileUser = {
   isVerified?: boolean;
   systemRole: SystemRole;
   createdAt?: string;
+  subscription?: UserSubscription | null;
 };
 
 export type ProfileApiResponse = {

@@ -127,15 +127,7 @@ export function getWorkspaceHref(user: CurrentUser) {
 }
 
 export function hasCompletedOnboarding(user: CurrentUser | AuthUser, role: SystemRole) {
-  if (role === "CREATOR") {
-    return Boolean(user.creatorProfile?.id);
-  }
-
-  if (role === "BRAND") {
-    return Boolean(user.brandProfile?.id);
-  }
-
-  return Boolean(user.agencyProfile?.id);
+  return user.isOnboarded ?? false;
 }
 
 export function resolvePostSignInHref(user: CurrentUser | AuthUser) {

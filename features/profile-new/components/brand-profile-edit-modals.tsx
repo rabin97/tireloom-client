@@ -13,17 +13,23 @@
  */
 
 import {
+  Calendar,
   Globe2,
   ImagePlus,
   Loader2,
+  MapPin,
   Pencil,
   Plus,
   Trash2,
   Upload,
+  Users,
   X,
 } from "lucide-react";
 import { useRef, useState } from "react";
 import { toast } from "sonner";
+
+import { TiptapRichTextEditor } from "@/components/rich-text/tiptap-rich-text";
+import { CountryCitySelector } from "@/features/auth/components/onboarding/country-city-selector";
 
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
@@ -104,11 +110,11 @@ function ModalSaveFooter({
   disabled?: boolean;
 }) {
   return (
-    <DialogFooter>
-      <Button type="button" variant="outline" onClick={onCancel} disabled={isSaving}>
+    <DialogFooter className="border-t border-slate-100 bg-slate-50/50 dark:border-slate-800 dark:bg-slate-900/30">
+      <Button type="button" variant="outline" onClick={onCancel} disabled={isSaving} className="rounded-lg">
         Cancel
       </Button>
-      <Button type="submit" disabled={isSaving || disabled}>
+      <Button type="submit" disabled={isSaving || disabled} className="rounded-lg">
         {isSaving ? <Loader2 className="mr-2 size-4 animate-spin" /> : null}
         Save changes
       </Button>
@@ -409,25 +415,64 @@ export function AboutEditModal({
   const [updateHero, { isLoading }] = useUpdateBrandHeroMutation();
 
   const [description, setDescription] = useState(profile.description ?? "");
-  const [headquarters, setHeadquarters] = useState(profile.headquarters ?? "");
   const [companySize, setCompanySize] = useState(profile.companySize ?? "");
   const [foundedYear, setFoundedYear] = useState(
     profile.foundedYear ? String(profile.foundedYear) : "",
   );
   const [websiteUrl, setWebsiteUrl] = useState(profile.websiteUrl ?? "");
 
+  // Parse headquarters (e.g. "Kolkata, IN") into city and countryCode components
+  const [countryCode, setCountryCode] = useState(() => {
+    const parts = (profile.headquarters || "").split(", ");
+    return parts[1] && parts[1].length === 2 ? parts[1] : (profile.country ?? "IN");
+  });
+  const [headquarters, setHeadquarters] = useState(() => {
+    const parts = (profile.headquarters || "").split(", ");
+    return parts[0] || "";
+  });
+
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
-    const year = parseInt(foundedYear, 10);
+    
+    // ── Validation ─────────────────────────────────────────────────────────────
+    const currentYear = new Date().getFullYear();
+    let year: number | undefined = undefined;
+
+    if (foundedYear.trim()) {
+      if (!/^\d{4}$/.test(foundedYear.trim())) {
+        toast.error("Founded year must be exactly a 4-digit number.");
+        return;
+      }
+      const yearInt = parseInt(foundedYear.trim(), 10);
+      if (yearInt > currentYear) {
+        toast.error(`Founded year cannot be in the future (must be ${currentYear} or earlier).`);
+        return;
+      }
+      if (yearInt < 1800) {
+        toast.error("Founded year must be 1800 or later.");
+        return;
+      }
+      year = yearInt;
+    }
+
+    // Normalizing empty description (Tiptap returns <p></p> when cleared)
+    const isEditorEmpty = !description || description === "<p></p>" || description.trim() === "";
+    const submitDescription = isEditorEmpty ? undefined : description.trim();
+
+    // Store both city and country in headquarters to avoid modifying server code
+    const formattedHeadquarters = headquarters.trim() && countryCode
+      ? `${headquarters.trim()}, ${countryCode}`
+      : headquarters.trim();
+
     try {
       await updateHero({
-        description: description.trim() || undefined,
-        headquarters: headquarters.trim() || undefined,
+        description: submitDescription,
+        headquarters: formattedHeadquarters || undefined,
         companySize: companySize || undefined,
-        foundedYear: !isNaN(year) ? year : undefined,
+        foundedYear: year,
         websiteUrl: websiteUrl.trim() || undefined,
       }).unwrap();
-      toast.success("About updated");
+      toast.success("About details updated");
       onOpenChange(false);
     } catch {
       toast.error("Failed to save changes. Please try again.");
@@ -436,84 +481,94 @@ export function AboutEditModal({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-lg">
-        <DialogHeader>
-          <DialogTitle>Edit about</DialogTitle>
+      <DialogContent className="max-w-xl rounded-2xl border-slate-200 dark:border-slate-800">
+        <DialogHeader className="px-6 pt-6 pb-2">
+          <DialogTitle className="text-xl font-semibold text-slate-950 dark:text-white">Edit About Details</DialogTitle>
+          <p className="text-xs text-slate-500 dark:text-slate-400">
+            Introduce your brand, location, size, and website to build trust with creators.
+          </p>
         </DialogHeader>
-        <form onSubmit={handleSubmit} className="space-y-5 px-6">
-          <div>
-            <Label htmlFor="about-desc" className="mb-1.5 block text-sm font-medium">
+        <form onSubmit={handleSubmit} className="space-y-6 px-6">
+          {/* Description (Tiptap Editor) */}
+          <div className="space-y-1.5">
+            <Label className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
               Description
             </Label>
-            <textarea
-              id="about-desc"
-              value={description}
-              onChange={(e: React.ChangeEvent<HTMLTextAreaElement>) => setDescription(e.target.value)}
-              maxLength={2000}
-              rows={4}
-              placeholder="What your brand does and stands for…"
-              className="min-h-36 w-full resize-y rounded-md border border-slate-200 bg-white px-3 py-2 text-sm leading-6 text-slate-900 placeholder:text-slate-400 focus:border-slate-400 focus:outline-none focus:ring-0"
-            />
-          </div>
-          <div className="grid grid-cols-2 gap-3">
-            <div>
-              <Label htmlFor="about-hq" className="mb-1.5 block text-sm font-medium">
-                Location
-              </Label>
-              <Input
-                id="about-hq"
-                value={headquarters}
-                onChange={(e) => setHeadquarters(e.target.value)}
-                placeholder="City, Country"
-              />
-            </div>
-            <div>
-              <Label htmlFor="about-year" className="mb-1.5 block text-sm font-medium">
-                Founded year
-              </Label>
-              <Input
-                id="about-year"
-                value={foundedYear}
-                onChange={(e) => setFoundedYear(e.target.value)}
-                placeholder="2018"
-                type="number"
-                min={1800}
-                max={new Date().getFullYear()}
+            <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm focus-within:border-slate-400 focus-within:ring-1 focus-within:ring-slate-400 dark:border-slate-800 dark:bg-slate-950 dark:focus-within:border-slate-700 dark:focus-within:ring-slate-700">
+              <TiptapRichTextEditor
+                value={description}
+                onChange={(html) => setDescription(html)}
+                placeholder="Describe your brand's mission, values, and products…"
+                showToolbar={true}
+                editorClassName="min-h-[140px] max-h-[220px] overflow-y-auto w-full px-3 py-2 text-sm leading-6 focus:outline-none prose-composer dark:text-white"
               />
             </div>
           </div>
-          <div>
-            <Label htmlFor="about-size" className="mb-1.5 block text-sm font-medium">
-              Company size
-            </Label>
-            <Select value={companySize} onValueChange={setCompanySize}>
-              <SelectTrigger id="about-size">
-                <SelectValue placeholder="Select size" />
-              </SelectTrigger>
-              <SelectContent>
-                {COMPANY_SIZE_OPTIONS.map((s) => (
-                  <SelectItem key={s} value={s}>
-                    {s} employees
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </div>
-          <div>
-            <Label htmlFor="about-web" className="mb-1.5 block text-sm font-medium">
-              Website
-            </Label>
-            <div className="flex items-center gap-2">
-              <Globe2 className="size-4 shrink-0 text-slate-400" />
+
+          {/* Grid Layout for Location and Details */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+            {/* Headquarters (Country + City selection) */}
+            <div className="sm:col-span-2">
+              <CountryCitySelector
+                countryCode={countryCode}
+                onCountryChange={(code) => setCountryCode(code)}
+                cityValue={headquarters}
+                onCityChange={(city) => setHeadquarters(city)}
+              />
+            </div>
+
+            {/* Website URL */}
+            <div className="sm:col-span-2">
+              <Label htmlFor="about-web" className="mb-1.5 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                <Globe2 className="size-3.5 text-slate-400" />
+                Website URL
+              </Label>
               <Input
                 id="about-web"
                 value={websiteUrl}
                 onChange={(e) => setWebsiteUrl(e.target.value)}
                 placeholder="https://yoursite.com"
                 type="url"
+                className="h-10 rounded-lg border-slate-200 focus-visible:ring-slate-400 dark:border-slate-800"
               />
             </div>
+
+            {/* Founded Year */}
+            <div>
+              <Label htmlFor="about-year" className="mb-1.5 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                <Calendar className="size-3.5 text-slate-400" />
+                Founded Year
+              </Label>
+              <Input
+                id="about-year"
+                value={foundedYear}
+                onChange={(e) => setFoundedYear(e.target.value)}
+                placeholder="e.g. 2018"
+                className="h-10 rounded-lg border-slate-200 focus-visible:ring-slate-400 dark:border-slate-800"
+              />
+            </div>
+
+            {/* Company Size */}
+            <div>
+              <Label htmlFor="about-size" className="mb-1.5 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                <Users className="size-3.5 text-slate-400" />
+                Company Size
+              </Label>
+              <Select value={companySize} onValueChange={setCompanySize}>
+                <SelectTrigger id="about-size" className="h-10 rounded-lg border-slate-200 focus:ring-slate-400 dark:border-slate-800">
+                  <SelectValue placeholder="Select size" />
+                </SelectTrigger>
+                <SelectContent>
+                  {COMPANY_SIZE_OPTIONS.map((s) => (
+                    <SelectItem key={s} value={s}>
+                      {s} employees
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
           </div>
+
           <div className="-mx-6">
             <ModalSaveFooter onCancel={() => onOpenChange(false)} isSaving={isLoading} />
           </div>

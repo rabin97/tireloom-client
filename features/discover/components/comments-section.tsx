@@ -63,6 +63,7 @@ type Props = {
   currentUserId: string | null;
   currentUserName?: string;
   currentUserAvatarUrl?: string | null;
+  currentUserIsPremium?: boolean;
   autoFocusComposer?: boolean;
   initialReplyTargetId?: string | null;
   onComposerAutoFocusHandled?: () => void;
@@ -76,6 +77,7 @@ export function CommentsSection({
   currentUserId,
   currentUserName,
   currentUserAvatarUrl,
+  currentUserIsPremium = false,
   autoFocusComposer = false,
   initialReplyTargetId = null,
   onComposerAutoFocusHandled,
@@ -172,6 +174,7 @@ export function CommentsSection({
             <CommentUserAvatar
               name={composerName}
               avatarUrl={currentUserAvatarUrl}
+              isPremium={currentUserIsPremium}
             />
             <div className="min-w-0 flex-1">
               <textarea
@@ -213,6 +216,7 @@ export function CommentsSection({
                 currentUserId={currentUserId}
                 currentUserName={composerName}
                 currentUserAvatarUrl={currentUserAvatarUrl}
+                currentUserIsPremium={currentUserIsPremium}
                 depth={0}
                 sort={sort}
                 initialReplies={top.replies}
@@ -325,13 +329,16 @@ function SortToggle({
 function CommentUserAvatar({
   name,
   avatarUrl,
+  isPremium = false,
 }: {
   name: string;
   avatarUrl?: string | null;
+  isPremium?: boolean;
 }) {
   return (
     <Avatar
       size="default"
+      isPremium={isPremium}
       className="border border-slate-200 dark:border-white/10"
     >
       {avatarUrl ? <AvatarImage src={avatarUrl} alt={name} /> : null}
@@ -364,6 +371,7 @@ type NodeProps = {
   currentUserId: string | null;
   currentUserName?: string;
   currentUserAvatarUrl?: string | null;
+  currentUserIsPremium?: boolean;
   depth: number;
   sort: CommentSort;
   /** For top-level nodes, inline replies supplied by the list endpoint. */
@@ -383,6 +391,7 @@ function CommentNode({
   currentUserId,
   currentUserName,
   currentUserAvatarUrl,
+  currentUserIsPremium = false,
   depth,
   sort,
   initialReplies,
@@ -607,6 +616,7 @@ function CommentNode({
             sort={sort}
             currentUserName={currentUserName}
             currentUserAvatarUrl={currentUserAvatarUrl}
+            currentUserIsPremium={currentUserIsPremium}
             onCommentCreated={onCommentCreated}
             onCreated={(reply) => {
               setCreatedReplies((current) => [...current, reply]);
@@ -635,6 +645,7 @@ function CommentNode({
                     currentUserId={currentUserId}
                     currentUserName={currentUserName}
                     currentUserAvatarUrl={currentUserAvatarUrl}
+                    currentUserIsPremium={currentUserIsPremium}
                     depth={depth + 1}
                     sort={sort}
                     activeReplyTargetId={activeReplyTargetId}
@@ -662,6 +673,7 @@ function CommentNode({
             currentUserId={currentUserId}
             currentUserName={currentUserName}
             currentUserAvatarUrl={currentUserAvatarUrl}
+            currentUserIsPremium={currentUserIsPremium}
             depth={depth + 1}
             sort={sort}
             alreadyShown={renderedInlineReplies.map((r) => r.id)}
@@ -713,6 +725,7 @@ function ReplyComposer({
   sort,
   currentUserName,
   currentUserAvatarUrl,
+  currentUserIsPremium = false,
   onCommentCreated,
   onCreated,
   onDone,
@@ -722,6 +735,7 @@ function ReplyComposer({
   sort: CommentSort;
   currentUserName?: string;
   currentUserAvatarUrl?: string | null;
+  currentUserIsPremium?: boolean;
   onCommentCreated?: () => void;
   onCreated?: (comment: DiscoverCommentDto) => void;
   onDone: () => void;
@@ -759,6 +773,7 @@ function ReplyComposer({
         <CommentUserAvatar
           name={composerName}
           avatarUrl={currentUserAvatarUrl}
+          isPremium={currentUserIsPremium}
         />
         <div className="min-w-0 flex-1">
           <textarea
@@ -880,6 +895,7 @@ function ExpandRepliesBlock({
   currentUserId,
   currentUserName,
   currentUserAvatarUrl,
+  currentUserIsPremium = false,
   depth,
   sort,
   alreadyShown,
@@ -897,6 +913,7 @@ function ExpandRepliesBlock({
   currentUserId: string | null;
   currentUserName?: string;
   currentUserAvatarUrl?: string | null;
+  currentUserIsPremium?: boolean;
   depth: number;
   sort: CommentSort;
   alreadyShown: string[];
@@ -953,6 +970,7 @@ function ExpandRepliesBlock({
                 currentUserId={currentUserId}
                 currentUserName={currentUserName}
                 currentUserAvatarUrl={currentUserAvatarUrl}
+                currentUserIsPremium={currentUserIsPremium}
                 depth={depth}
                 sort={sort}
                 activeReplyTargetId={activeReplyTargetId}

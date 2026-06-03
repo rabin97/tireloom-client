@@ -14,6 +14,7 @@ const publicRoutes = [
   "/auth/verify-account",
   "/forgot-password",
   "/forgot-password/confirm",
+  "/subscription/plans",
 ] as const;
 
 function matchesRoute(pathname: string, route: string) {
@@ -62,6 +63,7 @@ export async function proxy(req: NextRequest) {
 
 export const config = {
   matcher: [
-    "/((?!api|_next/static|_next/image|favicon.ico|robots.txt|sitemap.xml).*)",
+    "/((?!api|_next/static|_next/image|favicon\\.ico|robots\\.txt|sitemap\\.xml|sitemap-\\d+\\.xml|icon\\.svg|icon\\.png|icon\\.ico|apple-icon\\.png|apple-icon\\.jpg|opengraph-image\\.png|opengraph-image\\.jpg|twitter-image\\.png|twitter-image\\.jpg|manifest\\.json|manifest\\.webmanifest).*)",
   ],
 };
+
